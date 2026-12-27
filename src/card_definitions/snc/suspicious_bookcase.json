@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/streets-new-capenna-release-notes-2022-04-20",
-  "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs",
+  "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs::scuttling_butler_rechecks_both_permanents_and_bookcase_grants_evasion",
   "scryfall_reference": {
     "scryfall_id": "fc574b42-e1bb-428f-a71f-bc3d7f5451da",
     "set": "snc",

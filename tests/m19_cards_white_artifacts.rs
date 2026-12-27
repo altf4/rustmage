@@ -907,3 +907,100 @@ fn white_and_artifact_canonical_reprints_still_play_in_the_m19_pool() {
     assert_eq!(stats(&game, vanguard), (2, 2));
     assert_eq!(game.state.players[P.index()].life, 24);
 }
+
+#[test]
+fn herald_of_faith_and_make_a_stand_keep_the_attack_and_resolution_cohorts() {
+    let mut game = scenario(P);
+    let herald = put(&mut game, P, "Herald of Faith", Zone::Battlefield);
+    let ally = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let enemy = put(&mut game, P.other(), "Grizzly Bears", Zone::Battlefield);
+    let late = put(&mut game, P, "Grizzly Bears", Zone::Hand);
+    assert_eq!(stats(&game, herald), (4, 3));
+    assert!(game.keywords(herald).contains(Keywords::FLYING));
+
+    play(&mut game, P, "Make a Stand", None);
+    for (id, expected) in [(herald, (5, 3)), (ally, (3, 2))] {
+        assert_eq!(stats(&game, id), expected);
+        assert!(game.keywords(id).contains(Keywords::INDESTRUCTIBLE));
+    }
+    assert_eq!(stats(&game, enemy), (2, 2));
+    assert!(!game.keywords(enemy).contains(Keywords::INDESTRUCTIBLE));
+    cast(&mut game, late, None);
+    settle_white(&mut game);
+    assert_eq!(stats(&game, late), (2, 2));
+    assert!(!game.keywords(late).contains(Keywords::INDESTRUCTIBLE));
+
+    attackers(&mut game);
+    act(&mut game, Action::Attack { card: herald });
+    act(&mut game, Action::FinishAttackers);
+    settle_white(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 22);
+    assert_eq!(game.state.players[P.other().index()].life, 20);
+    game.begin_step(Step::Cleanup);
+    game.finish_cleanup();
+    assert_eq!(stats(&game, herald), (4, 3));
+    assert!(!game.keywords(herald).contains(Keywords::INDESTRUCTIBLE));
+}
+
+#[test]
+fn mentor_of_the_meek_pays_when_another_small_controlled_creature_enters() {
+    let mut game = scenario(P);
+    play(&mut game, P, "Mentor of the Meek", None);
+    play(&mut game, P, "Hill Giant", None);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 0);
+
+    let enemy = put(&mut game, P.other(), "Grizzly Bears", Zone::Hand);
+    let mut opposing = game.clone();
+    opposing.state.active = P.other();
+    opposing.give_priority();
+    cast(&mut opposing, enemy, None);
+    settle_white(&mut opposing);
+    assert_eq!(opposing.state.players[P.index()].cards_drawn_this_turn, 0);
+
+    let little = put(&mut game, P, "Grizzly Bears", Zone::Hand);
+    let top = game.top_library_card(P).unwrap();
+    cast(&mut game, little, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    let mut decline = game.clone();
+    act(&mut decline, Action::DeclineResolutionMana);
+    assert_eq!(decline.object_view(top).zone, Zone::Library);
+    choose(&mut game, |action| {
+        matches!(action, Action::PayResolutionMana { .. })
+    });
+    assert_eq!(game.object_view(top).zone, Zone::Hand);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 1);
+}
+
+#[test]
+fn welcome_and_hoard_observe_their_own_entry_only_with_the_qualifying_type() {
+    for (name, ordinary_x) in [("Ajani's Welcome", 1), ("Dragon's Hoard", 3)] {
+        for x in [ordinary_x, 6] {
+            let mut game = scenario(P);
+            put(&mut game, P, "Maskwood Nexus", Zone::Battlefield);
+            let source = put(&mut game, P, name, Zone::Graveyard);
+            let dance = put(&mut game, P, "Dance of the Manse", Zone::Hand);
+            act(&mut game, Action::AnnounceCast { card: dance });
+            act(&mut game, Action::ChooseX { value: x });
+            act(&mut game, target(source));
+            if game.legal_actions().contains(&Action::FinishTargets) {
+                act(&mut game, Action::FinishTargets);
+            }
+            pay(&mut game);
+            settle_white(&mut game);
+            assert_eq!(game.object_view(source).zone, Zone::Battlefield);
+            assert_eq!(game.object_view(source).kinds & 1 != 0, x == 6);
+            assert_eq!(game.has_subtype(source, "Dragon"), x == 6);
+            assert_eq!(
+                game.state.players[P.index()].life,
+                20 + i128::from(name == "Ajani's Welcome" && x == 6),
+                "{name} with X={x}"
+            );
+            assert_eq!(
+                game.counter_count(source, CounterKind::Gold),
+                u64::from(name == "Dragon's Hoard" && x == 6),
+                "{name} with X={x}"
+            );
+        }
+    }
+}

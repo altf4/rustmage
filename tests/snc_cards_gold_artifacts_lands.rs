@@ -514,6 +514,8 @@ fn scuttling_butler_rechecks_both_permanents_and_bookcase_grants_evasion() {
     let mut game = scenario(p);
     let butler = put(&mut game, p, "Scuttling Butler", Zone::Battlefield);
     let bookcase = put(&mut game, p, "Suspicious Bookcase", Zone::Battlefield);
+    let blocker = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+    assert!(game.can_block_pair(blocker, butler));
     let first = put(&mut game, p, "Queza, Augur of Agonies", Zone::Battlefield);
     put(&mut game, p, "Jetmir's Fixer", Zone::Battlefield);
     assert!(game.keywords(bookcase).contains(Keywords::DEFENDER));
@@ -522,7 +524,21 @@ fn scuttling_butler_rechecks_both_permanents_and_bookcase_grants_evasion() {
     pay(&mut game);
     settle(&mut game);
     assert!(game.object_view(bookcase).tapped);
-    assert!(game.keywords(butler).contains(Keywords::CANT_BE_BLOCKED));
+    assert!(!game.keywords(butler).contains(Keywords::CANT_BE_BLOCKED));
+    assert!(!game.can_block_pair(blocker, butler));
+    let mut blanked = game.clone();
+    let spell = put(&mut blanked, p, "Mercurial Transformation", Zone::Hand);
+    cast(&mut blanked, spell, Some(Target::Card(butler)));
+    pass_pair(&mut blanked);
+    act(&mut blanked, Action::ChooseOptional { accept: true });
+    settle(&mut blanked);
+    assert_eq!(stats(&blanked, butler), (1, 1));
+    assert!(!blanked.can_block_pair(blocker, butler));
+    for _ in 0..2 {
+        blanked.begin_step(Step::Cleanup);
+        blanked.finish_cleanup();
+    }
+    assert!(blanked.can_block_pair(blocker, butler));
     game.begin_step(Step::BeginCombat);
     game.prepare_triggers();
     let mut lost = game.clone();

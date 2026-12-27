@@ -1,7 +1,7 @@
 //! Played Core Set 2019 decks with exact receipts from ordinary constructed games.
 use rustmage::*;
 use serde_json::{Value, json};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[path = "support/complete_games.rs"]
 mod complete_games;
@@ -25,6 +25,8 @@ struct M19Mechanics {
     events: BTreeSet<&'static str>,
     receipts: Vec<Value>,
     wand_offer: Option<(u64, ObjectRef, Player)>,
+    dragon_triggers: BTreeMap<u64, ObjectRef>,
+    artifact_triggers: BTreeMap<u64, u64>,
 }
 
 fn object(view: &Observation, id: CardId) -> Option<&ObjectView> {
@@ -69,6 +71,18 @@ impl M19Mechanics {
 impl Mechanics for M19Mechanics {
     fn preferred_action(&self, before: &Observation, actions: &[Action]) -> Option<usize> {
         actions.iter().position(|action| match action {
+            Action::AnnounceCast { card } | Action::Cast { card, .. } => {
+                !self.events.contains(THOPTER)
+                    && object(before, *card).is_some_and(|card| {
+                        card.card.name() == "Sai, Master Thopterist"
+                            || (card.kinds & 16 != 0
+                                && before.objects.iter().any(|source| {
+                                    source.zone == Zone::Battlefield
+                                        && source.controller == before.viewer
+                                        && source.card.name() == "Sai, Master Thopterist"
+                                }))
+                    })
+            }
             Action::CastExiledDuringResolution { .. } => {
                 !self.events.contains(WAND)
                     && before
@@ -162,6 +176,44 @@ impl Mechanics for M19Mechanics {
             }
         }
 
+        for trigger in after.stack.iter().chain(&after.waiting_triggers) {
+            if !matches!(trigger.kind, StackKind::TriggeredAbility { ability: 0 })
+                || before
+                    .stack
+                    .iter()
+                    .chain(&before.waiting_triggers)
+                    .any(|old| old.id == trigger.id)
+            {
+                continue;
+            }
+            if source_named(trigger, "Dragon's Hoard")
+                && let Some(dragon) = trigger.entering_object
+                && exact(after, dragon).is_some_and(|object| {
+                    object.zone == Zone::Battlefield
+                        && object.controller == trigger.controller
+                        && object.has_subtype("Dragon")
+                })
+                && exact(before, dragon).is_none()
+            {
+                self.dragon_triggers.insert(trigger.id, dragon);
+            }
+            if source_named(trigger, "Sai, Master Thopterist")
+                && let Some(spell) = after.stack.iter().find(|spell| {
+                    spell.kind == StackKind::Spell
+                        && !spell.is_copy
+                        && spell
+                            .cast
+                            .is_some_and(|cast| cast.caster == trigger.controller)
+                        && before.stack.iter().all(|old| old.id != spell.id)
+                        && spell.source_identity().is_some_and(|(source, _)| {
+                            exact(after, source).is_some_and(|card| card.kinds & 16 != 0)
+                        })
+                })
+            {
+                self.artifact_triggers.insert(trigger.id, spell.id);
+            }
+        }
+
         let Some(packet) = finishing(before, after, action) else {
             return;
         };
@@ -169,13 +221,17 @@ impl Mechanics for M19Mechanics {
             return;
         };
         match definition.name() {
-            "Militia Bugler" => {
+            "Militia Bugler"
+                if matches!(packet.kind, StackKind::TriggeredAbility { ability: 0 }) =>
+            {
                 if matches!(action, Action::FinishLibrarySelection)
                     && let Some(look) = before
                         .library_selection
                         .as_ref()
                         .filter(|look| !look.public && look.reveal)
                     && let Some(chosen) = look.selected.first()
+                    && chosen.kinds & 1 != 0
+                    && chosen.power <= 2
                     && let Some(revealed) = object(after, chosen.id).filter(|row| {
                         row.zone == Zone::Hand
                             && next_incarnation(chosen.reference, row.reference)
@@ -244,26 +300,44 @@ impl Mechanics for M19Mechanics {
                     }
                 }
             }
-            "Ajani's Pridemate" | "Dragon's Hoard" => {
-                let (kind, event) = if definition.name() == "Dragon's Hoard" {
-                    (CounterKind::Gold, GOLD)
-                } else {
-                    (CounterKind::PlusOne, PRIDEMATE)
-                };
-                if matches!(packet.kind, StackKind::TriggeredAbility { ability: 0 })
+            "Ajani's Pridemate"
+                if matches!(packet.kind, StackKind::TriggeredAbility { ability: 0 }) =>
+            {
+                let kind = CounterKind::PlusOne;
+                if let Some(life) = packet.life_event
+                    && life.player == packet.controller
+                    && life.amount > 0
                     && let (Some(old), Some(new)) = (exact(before, source), exact(after, source))
                     && new.counters.get(kind) == old.counters.get(kind) + 1
                 {
                     self.note(
                         coverage,
-                        event,
-                        json!({ "source": source, "stack_id": packet.id }),
+                        PRIDEMATE,
+                        json!({ "source": source, "stack_id": packet.id, "gained": life.amount }),
+                    );
+                }
+            }
+            "Dragon's Hoard"
+                if matches!(packet.kind, StackKind::TriggeredAbility { ability: 0 }) =>
+            {
+                let kind = CounterKind::Gold;
+                if let Some(dragon) = self.dragon_triggers.remove(&packet.id)
+                    && let (Some(old), Some(new)) = (exact(before, source), exact(after, source))
+                    && new.counters.get(kind) == old.counters.get(kind) + 1
+                {
+                    self.note(
+                        coverage,
+                        GOLD,
+                        json!({ "source": source, "stack_id": packet.id, "dragon": dragon }),
                     );
                 }
             }
             "Sai, Master Thopterist"
                 if matches!(packet.kind, StackKind::TriggeredAbility { ability: 0 }) =>
             {
+                let Some(artifact_spell) = self.artifact_triggers.remove(&packet.id) else {
+                    return;
+                };
                 for token in &after.objects {
                     if token.zone == Zone::Battlefield
                         && token.controller == packet.controller
@@ -276,7 +350,7 @@ impl Mechanics for M19Mechanics {
                         self.note(
                             coverage,
                             THOPTER,
-                            json!({ "source": source, "thopter": token.reference }),
+                            json!({ "source": source, "thopter": token.reference, "spell": artifact_spell }),
                         );
                     }
                 }

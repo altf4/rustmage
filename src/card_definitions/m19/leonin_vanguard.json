@@ -38,5 +38,6 @@
       "path": "Mage/src/main/java/mage/abilities/triggers/AtStepTriggeredAbility.java",
       "sha256": "acaebe5709a15b181c6f315684db3969eb622d6dcc45f2994bf54c05b00d22af"
     }
-  ]
+  ],
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::white_and_artifact_canonical_reprints_still_play_in_the_m19_pool"
 }
