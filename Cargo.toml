@@ -567,3 +567,7 @@ path = "tests/suite_m19_scenarios.rs"
 [[test]]
 name = "m19_complete_games"
 path = "tests/m19_complete_games.rs"
+
+[[test]]
+name = "dom_scenarios"
+path = "tests/suite_dom_scenarios.rs"

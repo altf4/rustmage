@@ -431,6 +431,8 @@ pub enum StaticAbilityFragment {
     },
     /// Increase the cost of every noncreature spell independently of its controller.
     NoncreatureSpellTax(u32),
+    /// Increase each caster's cost for every spell they completed earlier this turn.
+    SpellTaxPerPriorCast,
     /// Generic increase for opposing spells with the source's chosen name.
     OpponentNamedSpellTax(u32),
     /// An opponent cannot cast a spell sharing a name with a linked exiled card.

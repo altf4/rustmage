@@ -137,12 +137,13 @@ impl Game {
             ChosenCardTypeSpellTax, EnchantedPlayerNamedSpellTax, NoncreatureSpellTax,
             OpponentGraveyardOrExileSpellTax, OpponentNamedSpellTax, OpponentNoncreatureSpellTax,
             OpponentNoncreatureSpellTaxAtManaValue, OpponentSpellKindTax,
-            OpponentSpellTaxDuringOwnTurn,
+            OpponentSpellTaxDuringOwnTurn, SpellTaxPerPriorCast,
         };
 
         let object = self.object_ref(card);
         let kinds = self.spell_face_kinds_for(actor, object, definition);
         let graveyard_or_exile = matches!(self.spell_origin(card), Zone::Graveyard | Zone::Exile);
+        let prior_spells = self.state.players[actor.index()].spells_cast_this_turn;
         let mut total = self.turn_spell_generic_cost_increase(actor);
         if kinds & 1 == 0
             && let Some(roles) = &self.state.roles
@@ -181,7 +182,11 @@ impl Game {
                 let amount = group
                     .fragments
                     .iter()
-                    .filter_map(|fragment| match *fragment {
+                    .filter_map(|fragment| {
+                        if matches!(fragment, SpellTaxPerPriorCast) {
+                            return Some(prior_spells);
+                        }
+                        let amount = match *fragment {
                         OpponentSpellKindTax { kinds: taxed, generic }
                             if object.controller != actor && kinds & taxed != 0 => Some(generic),
                         _ if only_kind_taxes => None,
@@ -221,8 +226,9 @@ impl Game {
                             Some(amount)
                         }
                         _ => None,
+                        };
+                        amount.map(u64::from)
                     })
-                    .map(u64::from)
                     .fold(0, u64::saturating_add);
                 if amount != 0
                     && query
