@@ -1198,7 +1198,13 @@ fn greatest_power_sacrifice_uses_the_target_players_choice_and_departure_receipt
                 object: game.object_ref(card),
             });
             let actions = game.legal_actions();
-            assert_eq!(actions.len(), 2);
+            assert_eq!(
+                actions
+                    .iter()
+                    .filter(|action| **action != Action::Concede)
+                    .count(),
+                2
+            );
             assert!(actions.contains(&options[0]) && actions.contains(&options[1]));
             let checkpoint = game.snapshot();
             let index = actions
@@ -1266,7 +1272,12 @@ fn greatest_power_sacrifice_compares_signed_power_and_gains_zero_when_impossible
     let expected = Action::Sacrifice {
         object: game.object_ref(first),
     };
-    assert_eq!(game.legal_actions(), vec![expected.clone()]);
+    let menu: Vec<_> = game
+        .legal_actions()
+        .into_iter()
+        .filter(|action| *action != Action::Concede)
+        .collect();
+    assert_eq!(menu, vec![expected.clone()]);
     act(&mut game, expected);
     assert_eq!(game.object_view(first).zone, Zone::Graveyard);
     assert_eq!(game.object_view(lesser).zone, Zone::Battlefield);
