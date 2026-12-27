@@ -371,6 +371,8 @@ fn ghalta_prices_signed_power_and_locks_its_quote_before_mana_activation() {
     let announcement = Action::AnnounceCast { card: ghalta };
     game.state.players[player.index()].mana = [0, 0, 0, 0, 2, 2];
 
+    let mut signed = game.clone();
+    signed.move_object(skirk, Zone::Graveyard);
     let mut early_mana = game.clone();
     sacrifice_for_red(&mut early_mana, skirk);
     early_mana.state.players[player.index()].mana[5] = 1;
@@ -390,19 +392,19 @@ fn ghalta_prices_signed_power_and_locks_its_quote_before_mana_activation() {
         1
     );
 
-    early_mana.state.objects[small as usize].growth.power = -3;
-    early_mana.state.players[player.index()].mana = [0, 0, 0, 0, 2, 5];
-    reject(&mut early_mana, announcement.clone());
-    early_mana.state.players[player.index()].mana[5] = 6;
-    assert!(early_mana.legal_actions().contains(&announcement));
-    early_mana.state.objects[dreadmaw as usize].growth.power = -7;
-    early_mana.state.players[player.index()].mana[5] = 9;
-    reject(&mut early_mana, announcement.clone());
-    early_mana.state.players[player.index()].mana[5] = 10;
-    act(&mut early_mana, announcement);
-    pay(&mut early_mana);
-    settle(&mut early_mana);
-    assert_eq!(stats(&early_mana, ghalta), (12, 12));
+    signed.state.objects[small as usize].growth.power = -3;
+    signed.state.players[player.index()].mana = [0, 0, 0, 0, 2, 5];
+    reject(&mut signed, announcement.clone());
+    signed.state.players[player.index()].mana[5] = 6;
+    assert!(signed.legal_actions().contains(&announcement));
+    signed.state.objects[dreadmaw as usize].growth.power = -7;
+    signed.state.players[player.index()].mana[5] = 9;
+    reject(&mut signed, announcement.clone());
+    signed.state.players[player.index()].mana[5] = 10;
+    act(&mut signed, announcement);
+    pay(&mut signed);
+    settle(&mut signed);
+    assert_eq!(stats(&signed, ghalta), (12, 12));
 }
 
 const HATCHLING: CardRules = CardRules {
