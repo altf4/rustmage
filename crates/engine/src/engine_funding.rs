@@ -795,11 +795,13 @@ fn reserve_obligations<W: CharacteristicWorld + ?Sized>(
                     world, goal.actor, reference, spec.kind,
                 );
         }
-        if matches!(
-            spec.kind.payment_kind(),
-            EffectChoiceKind::ReturnSnowLands(_)
-        ) {
-            return additional_costs::snow_land_return_candidate(world, goal.actor, reference);
+        if let Some((_, require_snow)) = spec.kind.return_land_group() {
+            return additional_costs::land_return_candidate(
+                world,
+                goal.actor,
+                reference,
+                require_snow,
+            );
         }
         object.is_some_and(|o| {
             if matches!(
@@ -1495,6 +1497,7 @@ impl<'g> FundingState<'g> {
                             | EffectChoiceKind::SacrificeRange { .. }
                             | EffectChoiceKind::SacrificePermanents(_)
                             | EffectChoiceKind::ReturnSnowLands(_)
+                            | EffectChoiceKind::ReturnLands(_)
                             | EffectChoiceKind::ExileGraveyardRange { .. }
                             | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
                             | EffectChoiceKind::ExileGraveyardCards(_)
@@ -1678,12 +1681,14 @@ impl<'g> FundingState<'g> {
                         })
                     });
                 }
-                if matches!(
-                    spec.kind.payment_kind(),
-                    EffectChoiceKind::ReturnSnowLands(_)
-                ) {
+                if let Some((_, require_snow)) = spec.kind.return_land_group() {
                     return group.iter().all(|&object| {
-                        additional_costs::snow_land_return_candidate(self, goal.actor, object)
+                        additional_costs::land_return_candidate(
+                            self,
+                            goal.actor,
+                            object,
+                            require_snow,
+                        )
                     });
                 }
                 group.iter().all(|r| {
@@ -6360,6 +6365,7 @@ impl Game {
                 spec.kind.payment_kind(),
                 EffectChoiceKind::TapPermanents(_)
                     | EffectChoiceKind::ReturnSnowLands(_)
+                    | EffectChoiceKind::ReturnLands(_)
                     | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
                     | EffectChoiceKind::ExileGraveyardCards(_)
                     | EffectChoiceKind::ExileHandCardsOfColor { .. }

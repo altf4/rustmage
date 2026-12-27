@@ -381,3 +381,102 @@ fn equipped_attackers_trigger_and_live_bearers_lose_only_the_current_equipment()
     assert_eq!(game.object_view(initial).attached_to, Some(spare_ref));
     assert_eq!(game.object_view(current).zone, Zone::Graveyard);
 }
+
+const RETURN_FOR_LANDS: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    activated: &[ActivatedAbility {
+        origin: ActivationOrigin::Graveyard,
+        guard: ActivationGuard::Always,
+        cost: ActivationCost {
+            generic: 1,
+            colored: [0, 0, 0, 0, 1, 0],
+            mana_component: true,
+            additional: Some(AdditionalCost {
+                kind: EffectChoiceKind::ReturnLands(2),
+                filter: SacrificeFilter {
+                    kinds: 2,
+                    other: false,
+                    keywords: Keywords::NONE,
+                    source_only: false,
+                    nonland: false,
+                    tokens: None,
+                    artifact_enchantment_or_token: false,
+                    subtype: None,
+                },
+            }),
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ReturnSourceToHand(TargetZone::Graveyard)],
+        sorcery: false,
+        once_per_turn: false,
+        cycling: false,
+        exhaust: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn two_land_return_cost_reserves_exact_objects_and_pays_with_the_same_lands() {
+    let creature = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(creature, &RETURN_FOR_LANDS)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, creature, Zone::Graveyard);
+    let first = put(&mut game, player, "Forest", Zone::Battlefield);
+    let borrowed = put(&mut game, player.other(), "Island", Zone::Battlefield);
+    let foreign = put(&mut game, player.other(), "Mountain", Zone::Battlefield);
+    let grave = put(&mut game, player, "Plains", Zone::Graveyard);
+    let unsuitable = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let activate = Action::AnnounceActivate {
+        card: source,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    reject(&mut game, activate.clone());
+    let first_ref = game.object_ref(first);
+    let borrowed_ref = game.object_ref(borrowed);
+    game.change_controller(borrowed_ref, player);
+    game.state.players[player.index()].mana = [0; 6];
+
+    act(&mut game, activate);
+    assert!(matches!(game.state.pending, Pending::AdditionalCost { .. }));
+    for invalid in [foreign, grave, unsuitable] {
+        let object = game.object_ref(invalid);
+        reject(&mut game, Action::ChooseAdditionalCost { object });
+    }
+    let choose_first = Action::ChooseAdditionalCost { object: first_ref };
+    act(&mut game, choose_first.clone());
+    assert_eq!(game.object_view(first).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(borrowed).zone, Zone::Battlefield);
+    reject(&mut game, choose_first);
+    reject(&mut game, Action::Pass);
+
+    let last = Action::ChooseAdditionalCost {
+        object: borrowed_ref,
+    };
+    let saved = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| action == &last)
+        .unwrap();
+    act(&mut game, last);
+    let expected = game.snapshot();
+    game.restore(&saved).unwrap();
+    game.apply_index(player, game.revision(), index).unwrap();
+    assert_eq!(game.snapshot(), expected);
+    assert_eq!(game.object_ref(first), first_ref);
+    assert_eq!(game.object_ref(borrowed), borrowed_ref);
+    act(&mut game, Action::TapMana { card: first });
+    act(&mut game, Action::TapMana { card: borrowed });
+    pay(&mut game);
+    assert_eq!(game.object_view(first).zone, Zone::Hand);
+    assert_eq!(game.object_view(borrowed).zone, Zone::Hand);
+    assert_eq!(game.object_view(borrowed).owner, player.other());
+    assert_eq!(game.object_view(foreign).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+    settle(&mut game);
+    assert_eq!(game.object_view(source).zone, Zone::Hand);
+}

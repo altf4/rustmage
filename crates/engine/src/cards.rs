@@ -2823,6 +2823,8 @@ pub enum EffectChoiceKind {
     SacrificeDifferentNames(u16),
     SacrificePermanents(u32),
     ReturnSnowLands(u32),
+    /// Return exactly this many controlled lands to their owners as a cost.
+    ReturnLands(u32),
     /// Declare how many permanents to sacrifice. Each reduces the generic spell cost by one.
     SacrificeForGenericReduction,
     /// Each declared sacrifice reduces this spell's generic cost by the chosen rate.
@@ -3350,6 +3352,15 @@ impl EffectChoiceKind {
             _ => None,
         }
     }
+    #[doc(hidden)]
+    pub fn return_land_group(self) -> Option<(u32, bool)> {
+        match self.payment_kind() {
+            Self::ReturnSnowLands(count) => Some((count, true)),
+            Self::ReturnLands(count) => Some((count, false)),
+            _ => None,
+        }
+    }
+
     #[doc(hidden)]
     pub fn sacrifices_permanent_as_cost(self) -> bool {
         matches!(
