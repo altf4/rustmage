@@ -80,5 +80,6 @@
     "oracle_text_sha256": "a591a2fa78ffb562f8db496ad0128dd22d132d3078e42e31e1567f9230ae559c",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_advanced.rs::fight_with_fire_uses_its_declared_division_instead_of_normal_damage"
 }

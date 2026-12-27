@@ -100,5 +100,6 @@
     "oracle_text_sha256": "46db2afad458c97806693eb68791f2472cbd0d760d255d05238c5b5ff0c429a5",
     "response_sha256": "2b9ac566bbc1f33610ca2ad853624ebd33541380c7d85b8584cc8d17fcf1c172"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_advanced.rs::jaya_ballard_restricts_her_mana_and_her_emblem_to_spells_of_the_printed_kinds"
 }

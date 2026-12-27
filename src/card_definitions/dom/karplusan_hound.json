@@ -80,5 +80,6 @@
     "oracle_text_sha256": "50b9edbf13a6cdd52df832b0cc8d423cc4aaf575e4f01c924aa6e32b29f10810",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_advanced.rs::attacking_hound_and_warcaller_qualify_different_exact_objects"
 }

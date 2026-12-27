@@ -60,5 +60,6 @@
     "oracle_text_sha256": "c5fed05e1fa7830e9247afdf15adca24a34e9e68e0f739522dbca107421a3e02",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_advanced.rs::chandras_outburst_hits_a_walker_and_finds_chandra_from_the_selected_zone"
 }

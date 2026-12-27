@@ -105,5 +105,6 @@
     "oracle_text_sha256": "7493d5b6054f0927b6355ea46a49866b5e46a23f8ec2b19743560fa44701bb24",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_advanced.rs::kazarov_counts_each_enemy_creature_damaged_by_its_paid_ability"
 }

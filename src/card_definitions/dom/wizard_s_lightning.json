@@ -90,5 +90,6 @@
     "oracle_text_sha256": "4c70c19559fb93bbacb82a628657806a9cbc375caa13b917ccacab41081c1a45",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_advanced.rs::wizards_lightning_gets_only_the_generic_discount_for_a_controlled_wizard"
 }

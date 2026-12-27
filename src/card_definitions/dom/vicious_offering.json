@@ -85,5 +85,6 @@
     "oracle_text_sha256": "06d72b65f2ef7014ae734571aed63bb4a7cc07a92e10c488d039170dd5dc9c27",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_advanced.rs::sacrifice_kickers_distinguish_the_paid_targets_and_the_replacement_debuff"
 }

@@ -65,5 +65,6 @@
     "oracle_text_sha256": "75af548a88f6ba0a5c991d754da4e2ce1387bf2e2ba33719640816321641634f",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_advanced.rs::legendary_sorceries_require_a_legendary_creature_or_walker_and_keep_their_distinct_effects"
 }

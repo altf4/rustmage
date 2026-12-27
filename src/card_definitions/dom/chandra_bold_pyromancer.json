@@ -90,5 +90,6 @@
     "oracle_text_sha256": "71962d9db33531c3ec12c11a691ae19d0f8a1f8f1702b4cfd702ce390f9de3e3",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_advanced.rs::chandra_bold_pyromancer_uses_three_distinct_target_routes"
 }
