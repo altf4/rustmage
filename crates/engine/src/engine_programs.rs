@@ -14110,14 +14110,27 @@ impl Game {
                 }
                 Instruction::CreateTokensThenCleanup {
                     token,
-                    amount,
                     attacking,
                     cleanup,
+                    ..
+                }
+                | Instruction::CreateTokensThenCleanupScaled {
+                    token,
+                    attacking,
+                    cleanup,
+                    ..
                 } => {
+                    let amount = match instruction {
+                        Instruction::CreateTokensThenCleanup { amount, .. } => u128::from(amount),
+                        Instruction::CreateTokensThenCleanupScaled { amount, .. } => {
+                            self.item_amount(amount, &item)
+                        }
+                        _ => unreachable!(),
+                    };
                     self.stage_token_creation(
                         item.controller,
                         token,
-                        u128::from(amount),
+                        amount,
                         attacking,
                         replacements::TokenCompletion::TemporaryTokens(Box::new(
                             temporary_tokens::TokenInstructions {

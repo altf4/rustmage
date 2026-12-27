@@ -5681,6 +5681,13 @@ pub enum Instruction {
         attacking: bool,
         cleanup: crate::engine::temporary_tokens::TokenCleanup,
     },
+    /// Use the resolving scalar for a replacement-aware cohort with its own cleanup.
+    CreateTokensThenCleanupScaled {
+        token: Card,
+        amount: AmountValue,
+        attacking: bool,
+        cleanup: crate::engine::temporary_tokens::TokenCleanup,
+    },
     CreateTemporaryTokens {
         token: Card,
         amount: AmountValue,
