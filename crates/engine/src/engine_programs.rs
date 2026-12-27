@@ -162,16 +162,49 @@ impl Resolution {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum LibraryArrangement {
+    #[default]
+    Scry,
+    Surveil,
+    RememberSurveilKept,
+    ReturnSurveilledByLifeGained,
+    ReturnSurveilledNoncreatureNonland,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct SurveilIncrease {
+    look: usize,
+    offers: Vec<(ObjectRef, u16)>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct LibraryChoice {
-    pub surveil: bool,
-    remember_top: bool,
-    pub return_within_life_gained: bool,
-    pub return_noncreature_nonland: bool,
+    operation: LibraryArrangement,
+    pub increase: Option<Box<SurveilIncrease>>,
     pub remaining: legality_work::Rows<CardId>,
     pub top: legality_work::Rows<CardId>,
     pub bottom: legality_work::Rows<CardId>,
     pub graveyard: legality_work::Rows<CardId>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl LibraryChoice {
+    pub(super) fn surveil(&self) -> bool {
+        self.operation != LibraryArrangement::Scry
+    }
+
+    pub(super) fn owned_bytes(&self) -> usize {
+        std::mem::size_of::<Self>()
+            + self.increase.as_ref().map_or(0, |increase| {
+                std::mem::size_of::<SurveilIncrease>()
+                    + std::mem::size_of_val(increase.offers.as_slice())
+            })
+            + (self.remaining.len() + self.top.len() + self.bottom.len() + self.graveyard.len())
+                * std::mem::size_of::<CardId>()
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -296,6 +329,71 @@ impl Game {
         amount: usize,
         surveil: bool,
     ) -> bool {
+        let operation = if surveil {
+            LibraryArrangement::Surveil
+        } else {
+            LibraryArrangement::Scry
+        };
+        self.start_library_arrangement_with(player, amount, operation)
+    }
+
+    fn start_library_arrangement_with(
+        &mut self,
+        player: Player,
+        amount: usize,
+        operation: LibraryArrangement,
+    ) -> bool {
+        if amount == 0 {
+            return false;
+        }
+        let mut choice = LibraryChoice {
+            operation,
+            ..Default::default()
+        };
+        if choice.surveil() {
+            let mut offers = Vec::new();
+            for &id in self.state.static_sources.iter().rev() {
+                let source = &self.state.objects[id as usize];
+                if source.zone != Zone::Battlefield || source.controller != player {
+                    continue;
+                }
+                for fragment in source
+                    .card
+                    .static_ability_groups()
+                    .iter()
+                    .rev()
+                    .flat_map(|group| group.fragments.iter().rev())
+                {
+                    if let StaticAbilityFragment::OptionalAdditionalSurveilCards(additional) =
+                        *fragment
+                        && additional != 0
+                        && self.continuous_fragment_available(id, |found| {
+                            std::ptr::eq(found, fragment)
+                        })
+                    {
+                        offers.push((self.object_ref(id), additional));
+                    }
+                }
+            }
+            if !offers.is_empty() {
+                choice.increase = Some(Box::new(SurveilIncrease {
+                    look: amount,
+                    offers,
+                }));
+                self.state.active_resolution_mut().library = Some(Box::new(choice));
+                self.state.pending = Pending::SurveilIncrease { player };
+                return true;
+            }
+        }
+        self.look_at_library(player, amount, choice)
+    }
+
+    fn look_at_library(
+        &mut self,
+        player: Player,
+        amount: usize,
+        mut choice: LibraryChoice,
+    ) -> bool {
         let remaining: Vec<_> = self.state.players[player.index()]
             .library
             .iter()
@@ -305,23 +403,48 @@ impl Game {
             .copied()
             .collect();
         if remaining.is_empty() {
-            if amount != 0 {
-                self.library_arrangement_completed(player, surveil, 0);
-            }
+            self.library_arrangement_completed(player, choice.surveil(), 0);
             return false;
         }
-        self.state.active_resolution_mut().library = Some(Box::new(LibraryChoice {
-            surveil,
-            remember_top: false,
-            return_within_life_gained: false,
-            return_noncreature_nonland: false,
-            remaining: remaining.into(),
-            top: Default::default(),
-            bottom: Default::default(),
-            graveyard: Default::default(),
-        }));
+        choice.remaining = remaining.into();
+        self.state.active_resolution_mut().library = Some(Box::new(choice));
         self.state.pending = Pending::EffectLibrary { player };
         true
+    }
+
+    pub(super) fn surveil_increase_view(&self) -> Option<SurveilIncreaseView> {
+        let increase = self
+            .state
+            .resolving
+            .as_ref()?
+            .library
+            .as_ref()?
+            .increase
+            .as_ref()?;
+        let &(source, additional_cards) = increase.offers.last()?;
+        Some(SurveilIncreaseView {
+            source,
+            additional_cards,
+            current_look: increase.look,
+        })
+    }
+
+    pub(super) fn choose_surveil_increase(&mut self, player: Player, accept: bool) {
+        let arrangement = &mut self.state.active_resolution_mut().library;
+        let choice = arrangement.as_mut().or_rollback("library arrangement");
+        let increase = choice.increase.as_mut().or_rollback("surveil increase");
+        let (_, additional_cards) = increase.offers.pop().or_rollback("surveil provider");
+        if accept {
+            increase.look = increase.look.saturating_add(usize::from(additional_cards));
+        }
+        if increase.offers.is_empty() {
+            let look = increase.look;
+            let mut choice = arrangement.take().or_rollback("library arrangement");
+            choice.increase = None;
+            if !self.look_at_library(player, look, *choice) {
+                self.run_program();
+            }
+        }
     }
 
     pub(super) fn arrange_library(
@@ -383,10 +506,10 @@ impl Game {
                 && event.destination == Zone::Graveyard
                 && self.object_ref(card) == event.after
                 && self.state.objects[card as usize].zone == Zone::Graveyard
-                && ((choice.return_within_life_gained
+                && ((choice.operation == LibraryArrangement::ReturnSurveilledByLifeGained
                     && u128::from(self.state.objects[card as usize].card.fixed_mana_value())
                         <= self.state.players[player.index()].life_gained_this_turn)
-                    || (choice.return_noncreature_nonland
+                    || (choice.operation == LibraryArrangement::ReturnSurveilledNoncreatureNonland
                         && self.current_kinds(card) & (1 | 2) == 0))
             {
                 return_cards.push(event.after);
@@ -404,7 +527,7 @@ impl Game {
                 .filter(|event| event.moved && event.destination != Zone::Library);
             // If exactly one inspected card remains and every departure is
             // public, existing witnesses can deduce whether their top stayed.
-            let survivor_is_inferable = choice.surveil
+            let survivor_is_inferable = choice.surveil()
                 && choice.bottom.is_empty()
                 && departures.clone().count() + 1 == inspected
                 && departures.all(|event| self.public_library_entry_redirect(event.after));
@@ -424,18 +547,18 @@ impl Game {
         if let Some(card) = observed_top {
             self.remember_private_library_top(player, player, self.object_ref(card));
         }
-        if choice.remember_top {
+        if choice.operation == LibraryArrangement::RememberSurveilKept {
             self.state.active_resolution_mut().moved_count =
                 Some(u64::try_from(choice.top.len()).capacity("surveil kept count exhausted"));
         }
         self.refresh_controllers();
         self.finish_zone_events(&events, &[]);
-        let bottom = if choice.surveil {
+        let bottom = if choice.surveil() {
             0
         } else {
             choice.bottom.len()
         };
-        self.library_arrangement_completed(player, choice.surveil, bottom);
+        self.library_arrangement_completed(player, choice.surveil(), bottom);
         for reference in return_cards {
             if self.object_ref(reference.card) == reference
                 && self.state.objects[reference.card as usize].zone == Zone::Graveyard
@@ -17137,55 +17260,25 @@ impl Game {
                         .as_mut()
                         .ok_or("active resolution")?
                         .moved_count = Some(0);
-                    if self.start_library_arrangement(item.controller, usize::from(amount), true) {
-                        self.state
-                            .resolving
-                            .as_mut()
-                            .ok_or("active resolution")?
-                            .library
-                            .as_mut()
-                            .ok_or("library")?
-                            .remember_top = true;
+                    if self.start_library_arrangement_with(
+                        item.controller,
+                        usize::from(amount),
+                        LibraryArrangement::RememberSurveilKept,
+                    ) {
                         return Ok(());
                     }
                 }
                 Instruction::SurveilOneReturnByLifeGained
                 | Instruction::SurveilOneReturnNoncreatureNonland => {
-                    let remaining: Vec<_> = self.state.players[item.controller.index()]
-                        .library
-                        .iter()
-                        .rev()
-                        .filter(|&&id| self.state.objects[id as usize].is_card())
-                        .take(1)
-                        .copied()
-                        .collect();
-                    if !remaining.is_empty() {
-                        self.state
-                            .resolving
-                            .as_mut()
-                            .ok_or("active resolution")?
-                            .library = Some(Box::new(LibraryChoice {
-                            surveil: true,
-                            remember_top: false,
-                            return_within_life_gained: matches!(
-                                instruction,
-                                Instruction::SurveilOneReturnByLifeGained
-                            ),
-                            return_noncreature_nonland: matches!(
-                                instruction,
-                                Instruction::SurveilOneReturnNoncreatureNonland
-                            ),
-                            remaining: remaining.into(),
-                            top: Default::default(),
-                            bottom: Default::default(),
-                            graveyard: Default::default(),
-                        }));
-                        self.state.pending = Pending::EffectLibrary {
-                            player: item.controller,
-                        };
+                    let operation = match instruction {
+                        Instruction::SurveilOneReturnByLifeGained => {
+                            LibraryArrangement::ReturnSurveilledByLifeGained
+                        }
+                        _ => LibraryArrangement::ReturnSurveilledNoncreatureNonland,
+                    };
+                    if self.start_library_arrangement_with(item.controller, 1, operation) {
                         return Ok(());
                     }
-                    self.library_arrangement_completed(item.controller, true, 0);
                 }
                 Instruction::CounterRelatedUnlessSacrifice(_)
                 | Instruction::CounterRelatedUnlessSacrificeSubtype(_) => {

@@ -592,6 +592,8 @@ pub enum StaticAbilityFragment {
     GrantManaCostMayhem,
     /// Matching instant and sorcery faces in your graveyard have jump-start.
     GrantGraveyardJumpStartForColorCount(u8),
+    /// An optional replacement adding cards to one positive surveil before any look.
+    OptionalAdditionalSurveilCards(u16),
     /// Nonland cards in your graveyard gain escape for their mana cost plus
     /// exile this many other cards in your graveyard.
     GrantGraveyardEscape(u16),

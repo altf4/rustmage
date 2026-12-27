@@ -149,6 +149,7 @@ decision_kinds! {
     EquipmentAttachment(player),
     EffectLibrarySelection(player),
     EffectLibrary(player),
+    SurveilIncrease(player),
     EffectSearch(player),
     CreatureTypeChoice(player),
     HandLibrarySearch(player),

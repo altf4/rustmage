@@ -274,13 +274,12 @@ fn self_library_graveyard_trigger_binds_the_exact_destination_card() {
 
 #[test]
 fn optional_self_exile_funds_damage_and_life_gain_only_on_acceptance() {
-    let duress = Card::from_name("Duress").unwrap();
-    let _rules =
-        fixture_rules::activate(&[(Card::Shock, &MILL), (duress, &MAY_EXILE_IF_MILLED)]);
+    let chill = Card::from_name("Duress").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::Shock, &MILL), (chill, &MAY_EXILE_IF_MILLED)]);
     let player = Player::P0;
     let opponent = player.other();
     let mut game = scenario(player);
-    let source = spawn(&mut game, player, duress, Zone::Library);
+    let source = spawn(&mut game, player, chill, Zone::Library);
     let spell = spawn(&mut game, player, Card::Shock, Zone::Hand);
     cast(&mut game, spell, None);
     pass_pair(&mut game);
@@ -554,4 +553,100 @@ fn a_live_surveil_condition_tracks_control_and_only_player_combat_damage() {
     settle(&mut game);
     assert_eq!(game.object_view(top).zone, Zone::Hand);
     assert_eq!(game.object_view(top).owner, player);
+}
+
+const SURVEIL_PROVIDER: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::OptionalAdditionalSurveilCards(2)],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn optional_surveillance_stacks_before_one_private_look() {
+    let _rules = fixture_rules::activate(&[
+        (Card::Shock, &SCRY),
+        (Card::Opt, &SURVEIL),
+        (Card::GrizzlyBears, &SURVEIL_PROVIDER),
+        (Card::HillGiant, &FIRST_SURVEIL),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let first = spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+    let second = spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+    spawn(&mut game, opponent, Card::GrizzlyBears, Zone::Battlefield);
+    let gone = spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+    game.move_object(gone, Zone::Exile);
+    spawn(&mut game, player, Card::HillGiant, Zone::Battlefield);
+    let scry = spawn(&mut game, player, Card::Shock, Zone::Hand);
+    let spell = spawn(&mut game, player, Card::Opt, Zone::Hand);
+    let top = put(&mut game, player, "Mountain", Zone::Library);
+    cast(&mut game, scry, None);
+    pass_pair(&mut game);
+    assert!(game.observe(player).surveil_increase.is_none());
+    arrange(&mut game, top, LibraryDestination::Top);
+
+    cast(&mut game, spell, None);
+    pass_pair(&mut game);
+    let before = game.observe(player);
+    let offer = before.surveil_increase.unwrap();
+    assert_eq!(offer.current_look, 1);
+    assert_eq!(offer.additional_cards, 2);
+    assert_eq!(offer.source, game.object_ref(first));
+    assert!(before.library_choice.is_none());
+    assert_eq!(game.observe(opponent).surveil_increase, Some(offer));
+    assert!(game.observe(opponent).library_choice.is_none());
+    assert!(!before.players[player.index()].surveilled_this_turn);
+    let accept = Action::ChooseOptional { accept: true };
+    assert_eq!(game.apply(opponent, accept.clone()), Err(Error::WrongActor));
+
+    let mut declined = game.clone();
+    act(&mut declined, Action::ChooseOptional { accept: false });
+    act(&mut declined, Action::ChooseOptional { accept: false });
+    assert_eq!(
+        declined
+            .observe(player)
+            .library_choice
+            .unwrap()
+            .remaining
+            .len(),
+        1
+    );
+
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == accept)
+        .unwrap();
+    let revision = game.revision();
+    let mut indexed = game.clone();
+    act(&mut game, accept.clone());
+    indexed.apply_index(player, revision, index).unwrap();
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    let next = game.observe(player);
+    assert_eq!(
+        next.surveil_increase.unwrap().source,
+        game.object_ref(second)
+    );
+    assert_eq!(next.surveil_increase.unwrap().current_look, 3);
+    assert!(next.library_choice.is_none());
+    act(&mut game, accept);
+    let looked = game.observe(player).library_choice.unwrap();
+    assert_eq!(looked.remaining.len(), 5);
+    assert_eq!(looked.remaining[0].id, top);
+    assert!(game.observe(opponent).library_choice.is_none());
+    let mut cards = looked.remaining.iter();
+    let first = cards.next().unwrap().id;
+    arrange(&mut game, first, LibraryDestination::Graveyard);
+    assert_eq!(game.object_view(first).zone, Zone::Library);
+    for card in cards {
+        arrange(&mut game, card.id, LibraryDestination::Top);
+    }
+    assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(game.state.players[opponent.index()].life, 19);
 }

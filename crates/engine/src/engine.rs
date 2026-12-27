@@ -3215,6 +3215,9 @@ enum Pending {
     EffectLibrary {
         player: Player,
     },
+    SurveilIncrease {
+        player: Player,
+    },
     EffectSearch {
         player: Player,
     },
@@ -4128,6 +4131,14 @@ pub struct ModeChoiceView {
     pub additional_mana: Option<ManaCost>,
 }
 
+/// Public terms of an optional increase, offered before any cards are inspected.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct SurveilIncreaseView {
+    pub source: ObjectRef,
+    pub additional_cards: u16,
+    pub current_look: usize,
+}
+
 /// Private cards and partial order of a resolving scry/surveil choice.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Serialize)]
@@ -4895,6 +4906,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub optional_wheel_choices: Option<[Option<bool>; 2]>,
     pub library_choice: Option<LibraryChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub surveil_increase: Option<SurveilIncreaseView>,
     pub library_selection: Option<LibrarySelectionView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub resolution_card_type: Option<crate::cards::CardTypeChoice>,
@@ -5758,6 +5771,7 @@ impl Game {
             | Pending::EquipmentAttachment { player }
             | Pending::EffectLibrarySelection { player }
             | Pending::EffectLibrary { player }
+            | Pending::SurveilIncrease { player }
             | Pending::EffectMana { player, .. }
             | Pending::PayCosts { player }
             | Pending::Modes { player }
@@ -9585,7 +9599,7 @@ impl Game {
                 for &card in &choice.remaining {
                     for destination in [
                         LibraryDestination::Top,
-                        if choice.surveil {
+                        if choice.surveil() {
                             LibraryDestination::Graveyard
                         } else {
                             LibraryDestination::Bottom
@@ -9608,7 +9622,9 @@ impl Game {
                     }
                 }
             }
-            Pending::EffectOptional { .. } | Pending::UntapStepChoice(_) => {
+            Pending::EffectOptional { .. }
+            | Pending::SurveilIncrease { .. }
+            | Pending::UntapStepChoice(_) => {
                 if emit(Action::ChooseOptional { accept: true })
                     || emit(Action::ChooseOptional { accept: false })
                 {
@@ -12572,6 +12588,11 @@ impl Game {
                 if matches!(self.state.pending, Pending::OptionalSearch(_)) =>
             {
                 self.choose_optional_search(actor, accept);
+            }
+            Action::ChooseOptional { accept }
+                if matches!(self.state.pending, Pending::SurveilIncrease { .. }) =>
+            {
+                self.choose_surveil_increase(actor, accept);
             }
             Action::ChooseOptional { accept } => {
                 if self.complete_dice_repeat(accept) {
@@ -17200,6 +17221,7 @@ impl Game {
                 Pending::Forage { .. } => "forage",
                 Pending::EffectMana { .. } => "mana_choice",
                 Pending::EffectLibrary { .. } => "library_choice",
+                Pending::SurveilIncrease { .. } => "surveil_increase",
                 Pending::EquipmentAttachment { .. } => "equipment_attachment",
                 Pending::EffectLibrarySelection { .. } => "library_selection",
                 Pending::HandCardChoice { .. } => "hand_card_choice",
@@ -17918,12 +17940,14 @@ impl Game {
                 .resolving
                 .as_ref()
                 .and_then(|r| r.optional_wheel.map(|w| w.choices)),
+            surveil_increase: self.surveil_increase_view(),
             library_choice: if owns_choice {
                 s.resolving
                     .as_ref()
                     .and_then(|r| r.library.as_ref())
+                    .filter(|choice| choice.increase.is_none())
                     .map(|choice| LibraryChoiceView {
-                        surveil: choice.surveil,
+                        surveil: choice.surveil(),
                         remaining: choice
                             .remaining
                             .iter()
@@ -18651,15 +18675,7 @@ impl Game {
                         + resolution
                             .library
                             .as_ref()
-                            .map(|choice| {
-                                std::mem::size_of::<programs::LibraryChoice>()
-                                    + (choice.remaining.len()
-                                        + choice.top.len()
-                                        + choice.bottom.len()
-                                        + choice.graveyard.len())
-                                        * std::mem::size_of::<CardId>()
-                            })
-                            .unwrap_or(0)
+                            .map_or(0, |choice| choice.owned_bytes())
                         + resolution.selection.as_ref().map_or(0, |f| f.bytes())
                         + resolution
                             .return_attachment
