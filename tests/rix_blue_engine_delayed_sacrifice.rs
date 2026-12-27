@@ -58,8 +58,9 @@ fn delayed_sacrifice_rechecks_live_mana_value_at_resolution() {
     assert_eq!(unchanged.object_view(creature).zone, Zone::Battlefield);
 
     let mut changed_controller = game.clone();
-    changed_controller.state.objects[creature as usize].controller = owner;
     let exact = game.object_ref(creature);
+    changed_controller.record_control(exact, owner, None);
+    assert_eq!(changed_controller.object_view(creature).controller, owner);
     for branch in [&mut game, &mut changed_controller] {
         branch.apply_temporary_copy(
             exact,

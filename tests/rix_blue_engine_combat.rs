@@ -130,7 +130,7 @@ const RAID_CLONE: CardRules = CardRules {
         entry_copy: Some(EntryCopySpec {
             filters: &[BattlefieldFilter {
                 kinds: 1,
-                relation: 0,
+                relation: -1,
                 nonland: false,
                 tapped: None,
                 without: Keywords::NONE,
@@ -151,12 +151,14 @@ const RAID_CLONE: CardRules = CardRules {
 #[test]
 fn raid_clone_uses_the_prospective_controller_and_needs_an_actual_attack() {
     let clone = Card::from_name("Hill Giant").unwrap();
-    let _rules = fixture_rules::activate(&[(clone, &RAID_CLONE)]);
+    let donor_card = Card::from_name("Serra Angel").unwrap();
+    let _rules = fixture_rules::activate(&[(clone, &RAID_CLONE), (donor_card, &HEXPROOF)]);
     let player = Player::P0;
     let other = player.other();
     let mut game = scenario(player);
     let attacker = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
-    let donor = put(&mut game, other, "Serra Angel", Zone::Battlefield);
+    let donor = spawn(&mut game, other, donor_card, Zone::Battlefield);
+    assert!(game.keywords(donor).contains(Keywords::HEXPROOF));
     let entrant = spawn(&mut game, player, clone, Zone::Hand);
 
     let mut unraided = game.clone();

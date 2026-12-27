@@ -29,41 +29,57 @@ const AURA: CardRules = CardRules {
     },
     ..CardRules::EMPTY
 };
-const BACK: CardRules = CardRules {
-    effect: Effect::Permanent,
-    ..CardRules::EMPTY
-};
-
 #[test]
 fn attached_death_returns_the_stolen_host_and_exact_departed_source_in_order() {
     let front = Card::from_name("Radiant Grace").unwrap();
-    let back = front.back_face().unwrap();
-    let _rules = fixture_rules::activate(&[(front, &AURA), (back, &BACK)]);
+    let back = Card::Island;
+    let rules = fixture_rules::activate(&[(front, &AURA)]);
+    rules.pair_faces(front, back);
     let player = Player::P0;
     let other = player.other();
-    let mut game = scenario(player);
+    let mut game = scenario(other);
     let creature = put(&mut game, other, "Grizzly Bears", Zone::Battlefield);
-    game.state.objects[creature as usize].controller = player;
-    let aura = spawn(&mut game, player, front, Zone::Hand);
+    let host_before = game.object_ref(creature);
+    game.record_control(host_before, player, None);
+    let aura = spawn(&mut game, other, front, Zone::Hand);
     cast(&mut game, aura, Some(Target::Card(creature)));
     settle(&mut game);
     assert_eq!(
         game.object_view(aura).attached_to,
         Some(game.object_ref(creature))
     );
-    game.state.objects[aura as usize].owner = other;
-    let host_before = game.object_ref(creature);
     let aura_before = game.object_ref(aura);
+    game.record_control(aura_before, player, None);
+
+    let mut sequential = game.clone();
+    sequential.destroy_objects_outcome([host_before]);
+    sequential.state_based_actions();
+    sequential.give_priority();
+    sequential.prepare_triggers();
+    settle(&mut sequential);
+    assert_eq!(sequential.object_view(creature).controller, player);
+    assert_eq!(sequential.object_view(aura).zone, Zone::Battlefield);
+    assert_eq!(sequential.object_view(aura).card, back);
 
     game.destroy_objects_outcome([host_before, aura_before]);
     game.give_priority();
     game.prepare_triggers();
     assert_eq!(game.state.stack.len(), 1);
+    let movement = game.state.stack[0].source_move.as_ref().unwrap();
+    assert_eq!(movement.before, aura_before);
+    assert_eq!(movement.after, game.object_ref(aura));
     let mut stale_host = game.clone();
     stale_host.move_object(creature, Zone::Exile);
     settle(&mut stale_host);
     assert_eq!(stale_host.object_view(creature).zone, Zone::Exile);
+    assert_eq!(stale_host.object_view(aura).zone, Zone::Battlefield);
     assert_eq!(stale_host.object_view(aura).card, back);
+
+    let mut stale_aura = game.clone();
+    stale_aura.move_object(aura, Zone::Exile);
+    settle(&mut stale_aura);
+    assert_eq!(stale_aura.object_view(creature).zone, Zone::Battlefield);
+    assert_eq!(stale_aura.object_view(aura).zone, Zone::Exile);
 
     settle(&mut game);
     let host = game.object_view(creature);
