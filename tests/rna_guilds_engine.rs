@@ -1357,3 +1357,169 @@ fn controlled_creature_counter_trigger_remembers_actual_entry_and_batch_amounts(
         assert_eq!(game.counter_count(observer, CounterKind::Growth), 5);
     }
 }
+
+const NONMANA_LAND: TargetRule = TargetRule::Filtered {
+    base: &TargetRule::Object {
+        zone: TargetZone::Battlefield,
+        kinds: 2,
+        relation: 2,
+        other: false,
+        nonland: false,
+        tapped: false,
+        min_mana: 0,
+        max_mana: u32::MAX,
+    },
+    predicate: &TargetPredicate::HasNonmanaActivatedAbility,
+};
+
+const ENTRY_LAND_OR_FIGHT: CardRules = CardRules {
+    effect: Effect::Creature(4, 5),
+    keywords: Keywords::RIOT,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ModalUpToStat {
+            modes: &[
+                SpellMode {
+                    text: "Choose no mode",
+                    targets: TargetPlan::NONE,
+                    program: &[],
+                },
+                SpellMode {
+                    text: "Fight another player's creature",
+                    targets: one(TargetRule::Object {
+                        zone: TargetZone::Battlefield,
+                        kinds: 1,
+                        relation: 1,
+                        other: false,
+                        nonland: false,
+                        tapped: false,
+                        min_mana: 0,
+                        max_mana: u32::MAX,
+                    }),
+                    program: &[Instruction::FightSource],
+                },
+                SpellMode {
+                    text: "Destroy a land with a nonmana activation",
+                    targets: one(NONMANA_LAND),
+                    program: &[Instruction::Destroy],
+                },
+            ],
+            counts: &[0, 1, 1],
+            maximum: StatValue::Fixed(1),
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+const LAND_NONMANA_GRANT: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::ControlledLandActivation(0)],
+    }],
+    activated: &[ActivatedAbility {
+        origin: ActivationOrigin::Battlefield,
+        guard: ActivationGuard::Always,
+        cycling: false,
+        exhaust: false,
+        once_per_turn: false,
+        sorcery: true,
+        cost: ActivationCost {
+            generic: 100,
+            tap: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn up_to_one_entry_mode_rechecks_printed_and_granted_nonmana_abilities_on_lands() {
+    let definition = Card::from_name("Hill Giant").unwrap();
+    let provider = Card::from_name("Candy Trail").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (definition, &ENTRY_LAND_OR_FIGHT),
+        (provider, &LAND_NONMANA_GRANT),
+    ]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = spawn(&mut game, p, definition, Zone::Hand);
+    let basic = put(&mut game, p.other(), "Forest", Zone::Battlefield);
+    let mut no_targets = game.clone();
+    let granted = put(&mut game, p, "Swamp", Zone::Battlefield);
+    let printed = put(&mut game, p.other(), "Evolving Wilds", Zone::Battlefield);
+    let cycling = put(&mut game, p.other(), "Zagoth Triome", Zone::Battlefield);
+    let enemy = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+    let provider = spawn(&mut game, p, provider, Zone::Battlefield);
+    game.state.objects[granted as usize].tapped = true;
+    for branch in [&mut game, &mut no_targets] {
+        cast(branch, source, None);
+        resolve_next(branch);
+        assert!(
+            !branch
+                .legal_actions()
+                .contains(&Action::ChooseMode { mode: 0 })
+        );
+        act(branch, Action::ChooseEntryRiot { counter: true });
+        assert_eq!(branch.counter_count(source, CounterKind::PlusOne), 1);
+    }
+    assert!(
+        no_targets
+            .legal_actions()
+            .contains(&Action::ChooseMode { mode: 0 })
+    );
+    reject(&mut no_targets, Action::ChooseMode { mode: 1 });
+    reject(&mut no_targets, Action::ChooseMode { mode: 2 });
+    act(&mut no_targets, Action::ChooseMode { mode: 0 });
+    assert!(no_targets.state.stack.is_empty());
+
+    let mut decline = game.clone();
+    act(&mut decline, Action::ChooseMode { mode: 0 });
+    assert!(decline.state.stack.is_empty());
+    let mut fight = game.clone();
+    act(&mut fight, Action::ChooseMode { mode: 1 });
+    act(
+        &mut fight,
+        Action::ChooseTarget {
+            target: Target::Card(enemy),
+        },
+    );
+    settle(&mut fight);
+    assert_eq!(fight.object_view(enemy).zone, Zone::Graveyard);
+    assert_eq!(fight.object_view(source).zone, Zone::Battlefield);
+
+    act(&mut game, Action::ChooseMode { mode: 2 });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(basic),
+        },
+    );
+    for id in [granted, printed, cycling] {
+        assert!(game.legal_actions().contains(&Action::ChooseTarget {
+            target: Target::Card(id)
+        }));
+    }
+    let mut destroy = game.clone();
+    act(
+        &mut destroy,
+        Action::ChooseTarget {
+            target: Target::Card(printed),
+        },
+    );
+    settle(&mut destroy);
+    assert_eq!(destroy.object_view(printed).zone, Zone::Graveyard);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(granted),
+        },
+    );
+    game.move_object(provider, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(game.object_view(granted).zone, Zone::Battlefield);
+}

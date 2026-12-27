@@ -385,6 +385,23 @@ pub(super) fn has_ability_other_than_flattened_mana<W: CharacteristicWorld + ?Si
     })
 }
 
+/// Inspect the same ordered ability inventory as inheritance. Activation timing,
+/// costs, and restrictions cannot remove a matching ability from this inventory.
+pub(super) fn has_nonmana_activated_ability<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+) -> bool {
+    let evaluation = ability_evaluation::evaluate_inherited(world);
+    let state = &evaluation.result.objects[id as usize];
+    DonorInventory::new(world, id).visit(world, state, |template| {
+        template.mana.is_none()
+            && template
+                .definition
+                .try_activation(template.ability)
+                .is_some_and(|ability| ability.mana_production().is_none())
+    })
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn descriptor<W: CharacteristicWorld + ?Sized>(
     world: &W,

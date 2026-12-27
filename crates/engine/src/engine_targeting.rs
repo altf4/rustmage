@@ -4222,6 +4222,9 @@ impl Game {
                     TargetPredicate::HasCycling => {
                         world.definition(id).has_cycling() && world.printed_abilities_available(id)
                     }
+                    TargetPredicate::HasNonmanaActivatedAbility => {
+                        inherited_activations::has_nonmana_activated_ability(world, id)
+                    }
                     TargetPredicate::HasKicker => {
                         world.definition(id).has_kicker() && world.printed_abilities_available(id)
                     }

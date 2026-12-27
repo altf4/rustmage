@@ -760,6 +760,8 @@ pub enum TargetPredicate {
     HasKicker,
     /// A cycling ability, including any typecycling variant.
     HasCycling,
+    /// A live activated ability other than a mana ability, regardless of playability.
+    HasNonmanaActivatedAbility,
     SourceChosenCreatureType,
     OwnedByController,
     /// Compare the owners of spell and target independently of their controllers.
