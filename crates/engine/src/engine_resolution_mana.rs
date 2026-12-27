@@ -327,7 +327,7 @@ impl Game {
                     .uncounterable_spell_ids
                     .as_deref()
                     .is_some_and(|ids| ids.contains(&victim.id))
-                    && !source.card.cannot_be_countered()
+                    && !source.card.cannot_be_countered_at_x(victim.x)
                     && !self.controlled_spells_uncounterable(victim, source.id)
             })
     }

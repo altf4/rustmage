@@ -778,6 +778,8 @@ pub struct CardExtras {
     pub has_improvise: bool,
     pub static_cast_restriction: u8,
     pub uncounterable: bool,
+    /// Only this spell with at least this chosen X cannot be countered.
+    pub uncounterable_x_minimum: Option<u32>,
     /// This Aura may enchant an artifact or a non-Aura enchantment.
     pub aura_artifact_or_non_aura_enchantment: bool,
     /// Live subtype accepted in addition to the listed kinds, or alone when the kind mask is zero.
@@ -969,6 +971,7 @@ impl CardExtras {
         has_improvise: false,
         static_cast_restriction: 0,
         uncounterable: false,
+        uncounterable_x_minimum: None,
         aura_artifact_or_non_aura_enchantment: false,
         aura_kind_or_subtype: None,
         enchant_legendary: false,

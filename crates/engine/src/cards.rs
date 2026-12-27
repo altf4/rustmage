@@ -8469,6 +8469,10 @@ pub enum Instruction {
         keywords: Keywords,
     },
     DamageScaled(AmountValue),
+    /// Deal damage equal to the spell’s chosen X, unpreventable at this threshold.
+    DamageChosenX {
+        unpreventable_at: u32,
+    },
     /// Sample the amount once per resolution. Each legal target occurrence contributes to its recipient’s single simultaneous damage event.
     DamageAllTargetsScaled(AmountValue),
     /// The resolving ability's source deals damage equal to the entrant's current or last power.
@@ -15204,6 +15208,12 @@ impl Card {
     /// Unsupported bodies do not emit this metadata.
     pub fn cannot_be_countered(self) -> bool {
         generated::uncounterable(self)
+    }
+    #[doc(hidden)]
+    pub fn cannot_be_countered_at_x(self, x: Option<u32>) -> bool {
+        self.cannot_be_countered()
+            || x.zip(authored::extras(self).uncounterable_x_minimum)
+                .is_some_and(|(x, minimum)| x >= minimum)
     }
     #[doc(hidden)]
     pub fn exhaust_mask(self) -> u64 {

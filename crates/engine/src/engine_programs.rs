@@ -20042,6 +20042,7 @@ impl Game {
                 | Instruction::DamageRememberCreatures(_)
                 | Instruction::DamageRememberPlayersScaled(_)
                 | Instruction::DamageScaled(_)
+                | Instruction::DamageChosenX { .. }
                 | Instruction::DamageByEnteringPower
                 | Instruction::DamagePlayers(_, _)
                 | Instruction::DamagePlayersScaled(_, _)
@@ -20058,6 +20059,7 @@ impl Game {
                             i128::try_from(self.item_amount(value, &item))
                                 .capacity("damage amount representation exhausted")
                         }
+                        Instruction::DamageChosenX { .. } => i128::from(item.x.unwrap_or(0)),
                         Instruction::DamageByEnteringPower => self
                             .resolved_stat_value(&item, ResolvedStatValue::EnteringPower)
                             .unwrap_or(0)
@@ -20070,8 +20072,9 @@ impl Game {
                         _ => unreachable!(),
                     };
                     let source = self.program_damage_source(&item);
+                    let preventable = !matches!(instruction, Instruction::DamageChosenX { unpreventable_at } if item.x.is_some_and(|x| x >= unpreventable_at));
                     let event = |target| DamageEvent {
-                        preventable: true,
+                        preventable,
                         source,
                         target,
                         amount,
