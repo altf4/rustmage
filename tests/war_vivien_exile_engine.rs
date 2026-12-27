@@ -151,10 +151,10 @@ fn resolving_controller_keeps_private_creature_spell_permission_after_source_con
         let cast_creature = Action::AnnounceExile { card: creature };
         let main = game.snapshot();
         game.begin_step(Step::End);
-        assert!(game.cast_timing_granted(player, name));
+        assert!(game.cast_timing_granted(player, exact, name));
         assert!(game.legal_actions().contains(&cast_creature));
         game.record_control(source_ref, other, None);
-        assert!(!game.cast_timing_granted(player, name));
+        assert!(!game.cast_timing_granted(player, exact, name));
         reject(&mut game, cast_creature.clone());
         assert!(game.can_view_hideaway(player, exact));
         assert!(!game.can_view_hideaway(other, exact));

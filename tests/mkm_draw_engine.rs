@@ -469,5 +469,5 @@ fn temporary_sorcery_timing_coexists_with_next_spell_copy_and_expires_at_cleanup
         act(&mut game, Action::Pass);
     }
     assert_ne!(game.state.turn, turn);
-    assert!(!game.cast_timing_granted(player, named("Divination")));
+    assert!(!game.cast_timing_granted(player, game.object_ref(second), named("Divination")));
 }
