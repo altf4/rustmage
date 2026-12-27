@@ -362,7 +362,12 @@ impl Game {
     ) {
         while let Some(card) = self.top_library_card(player) {
             let definition = self.state.objects[card as usize].card;
-            let events = self.move_objects_raw(&[card], Zone::Exile);
+            let events = self.move_objects_raw_configured(
+                &[card],
+                Zone::Exile,
+                None,
+                BatchMoveCause::ExileLibraryPrefix,
+            );
             let moved = events
                 .iter()
                 .find(|event| event.moved && event.destination == Zone::Exile)
@@ -635,7 +640,12 @@ impl Game {
             return;
         }
         self.state.rng.shuffle(&mut cards);
-        let events = self.move_objects_to_library_bottom(&cards, false);
+        let events = self.move_objects_raw_configured(
+            &cards,
+            Zone::Library,
+            None,
+            BatchMoveCause::BottomExiledCards,
+        );
         self.finish_zone_events(&events, &[]);
     }
 

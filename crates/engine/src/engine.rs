@@ -3829,6 +3829,8 @@ struct LibraryTopWitnesses {
 #[derive(Clone, Copy)]
 enum BatchMoveCause {
     Ordinary,
+    ExileLibraryPrefix,
+    BottomExiledCards,
     PrivateLibraryHandPick,
     Discard(Option<Player>),
     PutOnLibrary {
@@ -13461,6 +13463,8 @@ impl Game {
                 let counters = self.pre_entry_counters(&view, destination);
                 let rules = match cause {
                     BatchMoveCause::Ordinary
+                    | BatchMoveCause::ExileLibraryPrefix
+                    | BatchMoveCause::BottomExiledCards
                     | BatchMoveCause::PrivateLibraryHandPick
                     | BatchMoveCause::PutOnLibrary { .. } => {
                         self.freeze_zone_rules(&view, destination, None)
@@ -13506,12 +13510,48 @@ impl Game {
                 )
             })
             .flatten();
-        let control_watch = self.freeze_control_watch();
+        // Layer two reads only battlefield control bases, attachments and
+        // exact source links. An ordinary move from library to exile changes
+        // none of those inputs. Preserve the full route for replacement plans.
+        let plain_prefix_exile = matches!(cause, BatchMoveCause::ExileLibraryPrefix)
+            && matches!(planned.as_slice(), [(before, plan, _)]
+                if before.zone == Zone::Library
+                    && *plan == zone_replacements::Plan::unreplaced(Zone::Exile));
+        let control_watch = (!plain_prefix_exile).then(|| self.freeze_control_watch());
+
+        // Commit ordered bottom arrivals into an empty segment and append the
+        // untouched library once. Only plain, same-owner physical arrivals
+        // qualify, so no replacement or linked completion can observe or
+        // shuffle the detached segment between individual receipts.
+        let bottom_suffix =
+            if matches!(cause, BatchMoveCause::BottomExiledCards) && planned.len() > 1 {
+                planned
+                    .first()
+                    .map(|(before, _, _)| before.owner)
+                    .filter(|owner| {
+                        planned.iter().all(|(before, plan, _)| {
+                            before.owner == *owner
+                                && before.zone == Zone::Exile
+                                && self.state.objects[before.id as usize].is_card()
+                                && *plan == zone_replacements::Plan::unreplaced(Zone::Library)
+                        })
+                    })
+                    .map(|owner| {
+                        let original_top = self.top_library_card(owner);
+                        let suffix = std::mem::take(&mut self.state.players[owner.index()].library);
+                        (owner, original_top, suffix)
+                    })
+            } else {
+                None
+            };
+        let arrangement =
+            arrangement.or_else(|| bottom_suffix.as_ref().map(|(owner, _, _)| *owner));
         let mut library_insertion = match cause {
             BatchMoveCause::PutOnLibrary {
                 insertion_from_bottom,
                 ..
             } => [Some(insertion_from_bottom); 2],
+            BatchMoveCause::BottomExiledCards => [Some(0); 2],
             _ => [None; 2],
         };
         let events = planned
@@ -13555,7 +13595,7 @@ impl Game {
                         BatchMoveCause::PutOnLibrary {
                             first_highest: false,
                             ..
-                        }
+                        } | BatchMoveCause::BottomExiledCards
                     ) && event.moved
                         && event.was_card
                         && event.destination == Zone::Library
@@ -13567,9 +13607,22 @@ impl Game {
                 },
             )
             .collect();
+        if let Some((owner, original_top, suffix)) = bottom_suffix {
+            #[cfg(feature = "test-support")]
+            legality_work::library_bottom_slot_moves(suffix.len());
+            self.state.players[owner.index()].library.extend(suffix);
+            if self.top_library_card(owner) != original_top {
+                self.forget_library_top(owner);
+            }
+        }
         // A surveil caller must first restore reserved library positions.
         if positions.is_none() {
-            self.refresh_controllers_after(Some(control_watch));
+            if plain_prefix_exile {
+                self.refresh_copy_grant_availability();
+                self.refresh_enduring_stories();
+            } else {
+                self.refresh_controllers_after(control_watch);
+            }
         }
         events
     }
