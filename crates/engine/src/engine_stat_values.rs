@@ -15,11 +15,6 @@ impl Game {
     }
 }
 
-#[cfg(feature = "test-support")]
-fn shareable_basic_land_count(filter: CountFilter) -> bool {
-    filter.zone == CountZone::Battlefield && filter.basic && !filter.other
-}
-
 /// CR 700.5a. Read the layer-one definitions and controller, before changes to
 /// card types or abilities. Calling a layer-six query here would recurse through
 /// the type of the very God whose devotion is being calculated.
@@ -1245,7 +1240,7 @@ impl Game {
                         .count()
                 };
                 let count = if filter.zone == CountZone::Battlefield && !filter.other {
-                    ability_evaluation::named_battlefield_count(world, filter, owner, name, count)
+                    ability_evaluation::battlefield_count(world, filter, owner, Some(name), count)
                 } else {
                     count()
                 };
@@ -1269,18 +1264,26 @@ impl Game {
                 } else {
                     0
                 };
-                #[cfg(feature = "test-support")]
-                if shareable_basic_land_count(filter) {
-                    BASIC_LAND_COUNT_ROWS
-                        .set(BASIC_LAND_COUNT_ROWS.get() + self.state.objects.len());
-                }
-                let count = objects()
-                    .filter(|&(id, object)| {
-                        Self::count_object_matches(
-                            filter, source, owner, id, object, subtypes, kinds,
-                        )
-                    })
-                    .count();
+                let share = filter.zone == CountZone::Battlefield && filter.basic && !filter.other;
+                let count = || {
+                    #[cfg(feature = "test-support")]
+                    if share {
+                        BASIC_LAND_COUNT_ROWS
+                            .set(BASIC_LAND_COUNT_ROWS.get() + self.state.objects.len());
+                    }
+                    objects()
+                        .filter(|&(id, object)| {
+                            Self::count_object_matches(
+                                filter, source, owner, id, object, subtypes, kinds,
+                            )
+                        })
+                        .count()
+                };
+                let count = if share {
+                    ability_evaluation::battlefield_count(world, filter, owner, None, count)
+                } else {
+                    count()
+                };
                 if count >= threshold { count as i128 } else { 0 }
             }
             StatValue::LargestControlledCreatureTypeGroup => {

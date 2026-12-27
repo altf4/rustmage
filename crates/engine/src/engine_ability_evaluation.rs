@@ -30,10 +30,10 @@ pub(super) enum LayerOwner {
     },
 }
 
-struct NamedBattlefieldCount {
+struct BattlefieldCount {
     filter: CountFilter,
     controller: Player,
-    name: &'static str,
+    name: Option<&'static str>,
     value: usize,
 }
 
@@ -45,7 +45,7 @@ struct Layers {
     controlled_subtypes: Vec<(Player, &'static [&'static str], bool)>,
     cross_zone_creature_subtypes: [Option<(bool, subtypes::CreatureTypeSet)>; 2],
     named_land_effects: Option<Rc<subtypes::NamedLandEffects>>,
-    named_battlefield_counts: Vec<NamedBattlefieldCount>,
+    battlefield_counts: Vec<BattlefieldCount>,
     controlled_land_mana_types: [Option<[u8; 2]>; 2],
     noncreature_cast_limits: [Option<cast_permissions::NoncreatureCastLimit>; 2],
     legendary_cast_enablers: [Option<bool>; 2],
@@ -128,7 +128,7 @@ pub(super) fn during_visit<T>(
             controlled_subtypes: Vec::new(),
             cross_zone_creature_subtypes: [None; 2],
             named_land_effects: None,
-            named_battlefield_counts: Vec::new(),
+            battlefield_counts: Vec::new(),
             controlled_land_mana_types: [None; 2],
             noncreature_cast_limits: [None; 2],
             legendary_cast_enablers: [None; 2],
@@ -249,16 +249,16 @@ impl Game {
 
 /// Share a source-independent count across providers in this one world.
 /// The callback reads effective types and names, which may query other layers.
-pub(super) fn named_battlefield_count<W: CharacteristicWorld + ?Sized>(
+pub(super) fn battlefield_count<W: CharacteristicWorld + ?Sized>(
     world: &W,
     filter: CountFilter,
     controller: Player,
-    name: &'static str,
+    name: Option<&'static str>,
     count: impl FnOnce() -> usize,
 ) -> usize {
     if let Some(found) = current(world, |layers| {
         layers
-            .named_battlefield_counts
+            .battlefield_counts
             .iter()
             .find(|row| row.filter == filter && row.controller == controller && row.name == name)
             .map(|row| row.value)
@@ -268,11 +268,13 @@ pub(super) fn named_battlefield_count<W: CharacteristicWorld + ?Sized>(
         return found;
     }
     #[cfg(feature = "test-support")]
-    NAMED_BATTLEFIELD_COUNT_ROWS
-        .set(NAMED_BATTLEFIELD_COUNT_ROWS.get() + world.game().state.objects.len());
+    if name.is_some() {
+        NAMED_BATTLEFIELD_COUNT_ROWS
+            .set(NAMED_BATTLEFIELD_COUNT_ROWS.get() + world.game().state.objects.len());
+    }
     let value = count();
     current(world, |layers| {
-        layers.named_battlefield_counts.push(NamedBattlefieldCount {
+        layers.battlefield_counts.push(BattlefieldCount {
             filter,
             controller,
             name,
