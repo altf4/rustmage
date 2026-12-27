@@ -179,7 +179,7 @@ pub mod zone_replacements;
 pub use emblems::EntryEmblemLink;
 pub use linked_choices::{
     BattlefieldPile, BattlefieldPilesView, KeepTypesView, LibraryPile, LibraryPilesView,
-    LinkedCardName, LinkedExileView,
+    AbilityExileLinkView, LinkedCardName, LinkedExileView,
 };
 pub use zone_replacements::{
     ZoneReplacementChoiceView, ZoneReplacementKind, ZoneReplacementPickView, ZoneRevealView,
@@ -4547,6 +4547,8 @@ pub struct Observation {
     pub hand_deployment: Option<HandDeploymentView>,
     pub keep_types: Option<KeepTypesView>,
     pub linked_exile: Vec<LinkedExileView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub ability_exile_links: Vec<AbilityExileLinkView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub linked_card_names: Vec<LinkedCardName>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -16860,6 +16862,13 @@ impl Game {
                 .linked_choices
                 .as_ref()
                 .map_or_else(Vec::new, |c| c.card_names.to_vec()),
+            ability_exile_links: s.linked_choices.as_ref().map_or_else(Vec::new, |state| {
+                state.ability_exile_links
+                    .iter()
+                    .copied()
+                    .filter(|row| self.can_view_hideaway(viewer, row.exile.exiled))
+                    .collect()
+            }),
             linked_exile: s.linked_choices.as_ref().map_or_else(Vec::new, |c| {
                 c.links
                     .iter()

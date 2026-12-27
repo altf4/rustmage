@@ -166,3 +166,110 @@ fn actual_exile_offers_only_the_owners_free_cast_of_that_incarnation() {
     assert_eq!(game.object_view(permanent).controller, owner);
     assert_eq!(game.state.players[owner.index()].mana, [0; 6]);
 }
+
+const fn link_activation(targets: TargetPlan, program: &'static [Instruction]) -> ActivatedAbility {
+    ActivatedAbility {
+        exhaust: false,
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cycling: false,
+        cost: ActivationCost::ZERO,
+        targets,
+        program,
+        sorcery: false,
+        once_per_turn: false,
+    }
+}
+const TARGET_CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const TWO_LINKS: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[
+        link_activation(
+            TARGET_CREATURE,
+            &[
+                Instruction::ExileTargetsLinkedToAbility(0),
+                Instruction::IfAbilityLinkedExileCountAtLeast {
+                    link: 0,
+                    minimum: 2,
+                    skip: 1,
+                },
+                Instruction::GainLife(PlayerSet::Controller, 1),
+            ],
+        ),
+        link_activation(
+            TARGET_CREATURE,
+            &[Instruction::ExileTargetsLinkedToAbility(1)],
+        ),
+        link_activation(
+            TargetPlan::NONE,
+            &[Instruction::ChooseAbilityLinkedCreatureReturn(0)],
+        ),
+    ],
+    ..CardRules::EMPTY
+};
+
+fn activate_link(game: &mut Game, card: CardId, ability: u16, target: Option<Target>) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card,
+            ability,
+            counter_payment: Counters::default(),
+        },
+    );
+    if let Some(target) = target {
+        act(game, Action::ChooseTarget { target });
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(game, Action::FinishTargets);
+        }
+    }
+    pay(game);
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+#[test]
+fn printed_exile_pairs_on_the_same_permanent_keep_distinct_thresholds_and_choices() {
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(opt, &TWO_LINKS)]);
+    let player = Player::P0;
+    let other = player.other();
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, opt, Zone::Battlefield);
+    let unrelated = put(&mut game, other, "Grizzly Bears", Zone::Battlefield);
+    let first = put(&mut game, other, "Grizzly Bears", Zone::Battlefield);
+    let second = put(&mut game, other, "Serra Angel", Zone::Battlefield);
+    let life = game.state.players[player.index()].life;
+    activate_link(&mut game, source, 1, Some(Target::Card(unrelated)));
+    activate_link(&mut game, source, 0, Some(Target::Card(first)));
+    assert_eq!(game.state.players[player.index()].life, life);
+    activate_link(&mut game, source, 0, Some(Target::Card(second)));
+    assert_eq!(game.state.players[player.index()].life, life + 1);
+    assert_eq!(game.observe(other).ability_exile_links.len(), 3);
+
+    activate_link(&mut game, source, 2, None);
+    reject(
+        &mut game,
+        Action::ChooseLinkedExile {
+            object: game.object_ref(unrelated),
+        },
+    );
+    let action = Action::ChooseLinkedExile {
+        object: game.object_ref(second),
+    };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|candidate| *candidate == action)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(player, indexed.revision(), index)
+        .unwrap();
+    act(&mut game, action);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.object_view(second).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(second).controller, player);
+    assert_eq!(game.object_view(unrelated).zone, Zone::Exile);
+    assert_eq!(game.object_view(first).zone, Zone::Exile);
+}

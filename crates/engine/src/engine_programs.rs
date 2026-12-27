@@ -7350,6 +7350,16 @@ impl Game {
                 | Instruction::ExileAllTargetsLinkedToSource => {
                     self.exile_targets_linked(&item, false);
                 }
+                Instruction::ExileTargetsLinkedToAbility(link) => {
+                    self.exile_targets_linked_to_ability(&item, link);
+                }
+                Instruction::IfAbilityLinkedExileCountAtLeast { link, minimum, skip } => {
+                    if self.ability_linked_exiles(&item, link).take(usize::from(minimum)).count()
+                        < usize::from(minimum)
+                    {
+                        self.state.active_resolution_mut().pc += skip;
+                    }
+                }
                 Instruction::ExileTargetsLinkedRememberGreatestManaValue => {
                     self.exile_targets_linked_remember_greatest_mana_value(&item);
                 }
@@ -7388,6 +7398,7 @@ impl Game {
                     self.exile_targets_linked(&item, true)
                 }
                 Instruction::ChooseLinkedCreatureReturn
+                | Instruction::ChooseAbilityLinkedCreatureReturn(_)
                 | Instruction::ChooseLinkedCreatureReturnWithCounters(_)
                 | Instruction::ChooseLinkedCreatureAbilities
                 | Instruction::CopyUntilDetachedFromLinkedExile
@@ -7395,10 +7406,13 @@ impl Game {
                     use linked_exile_effects::LinkedExileMode;
                     let mode = match instruction {
                         Instruction::ChooseLinkedCreatureReturn => {
-                            LinkedExileMode::ReturnCreature { plus_one: 0 }
+                            LinkedExileMode::ReturnCreature { plus_one: 0, link: None }
+                        }
+                        Instruction::ChooseAbilityLinkedCreatureReturn(link) => {
+                            LinkedExileMode::ReturnCreature { plus_one: 0, link: Some(link) }
                         }
                         Instruction::ChooseLinkedCreatureReturnWithCounters(plus_one) => {
-                            LinkedExileMode::ReturnCreature { plus_one }
+                            LinkedExileMode::ReturnCreature { plus_one, link: None }
                         }
                         Instruction::ChooseLinkedCreatureAbilities => {
                             LinkedExileMode::BorrowCreatureAbilities

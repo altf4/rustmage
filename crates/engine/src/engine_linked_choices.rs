@@ -134,6 +134,13 @@ pub struct LinkedExileView {
     pub acquired_link_cohort: Option<u64>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct AbilityExileLinkView {
+    pub link: u16,
+    #[serde(flatten)]
+    pub exile: LinkedExileView,
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct NullCastLink {
     pub exiled_turn: u32,
@@ -180,6 +187,7 @@ pub(super) struct ChoiceState {
     // Some(None) means tracking this instruction but no successful own sacrifice.
     sacrifice: Option<Option<ObjectRef>>,
     pub links: legality_work::Rows<LinkedExileView>,
+    pub ability_exile_links: legality_work::Rows<AbilityExileLinkView>,
     pub card_names: legality_work::Rows<LinkedCardName>,
     pub entry_emblems: legality_work::Rows<EntryEmblemLink>,
     /// Cost exiles use the same public link view and a separate ability identity.
@@ -388,6 +396,7 @@ impl ChoiceState {
             + self.deployment.as_ref().map_or(0, |h| h.bytes())
             + self.hidden.len() * std::mem::size_of::<(ObjectRef, HiddenExile)>()
             + (self.links.len() + self.craft_links.len()) * std::mem::size_of::<LinkedExileView>()
+            + self.ability_exile_links.len() * std::mem::size_of::<AbilityExileLinkView>()
             + std::mem::size_of_val(self.entry_emblems.as_slice())
             + std::mem::size_of_val(self.card_names.as_slice())
             + self.evidence_links.len() * std::mem::size_of::<evidence::LinkedEvidenceExile>()
@@ -1293,6 +1302,11 @@ impl Game {
         data.null_cast_links.retain(|link| {
             let o = &objects[link.exiled.card as usize];
             matches!(o.zone, Zone::Exile | Zone::Stack) && o.generation == link.exiled.generation
+        });
+        data.ability_exile_links.retain(|row| {
+            let object = row.exile.exiled;
+            let card = &objects[object.card as usize];
+            card.zone == Zone::Exile && card.generation == object.generation
         });
         for links in [&mut data.links, &mut data.craft_links] {
             links.retain(|link| {

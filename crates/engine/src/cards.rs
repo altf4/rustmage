@@ -4910,6 +4910,14 @@ pub enum Instruction {
     },
     ReturnOneLinkedExileToHand,
     ExileTargetsLinkedToSource,
+    /// Attribute physical exiles to one printed linked ability pair.
+    ExileTargetsLinkedToAbility(u16),
+    /// Count live physical exile arrivals for this exact source and printed ability pair.
+    IfAbilityLinkedExileCountAtLeast {
+        link: u16,
+        minimum: u16,
+        skip: usize,
+    },
     /// Exile surviving targets with the source and remember the greatest mana
     /// value among the actual exiles as RememberedCount (zero on no exile).
     ExileTargetsLinkedRememberGreatestManaValue,
@@ -4940,6 +4948,7 @@ pub enum Instruction {
     /// that spell's move to a graveyard with a move to its owner's library bottom.
     GrantExiledTargetFreeCastWithBottomReplacement,
     ChooseLinkedCreatureReturn,
+    ChooseAbilityLinkedCreatureReturn(u16),
     ChooseLinkedCreatureReturnWithCounters(u64),
     /// Choose one face-up creature card linked to this exact source ability.
     ChooseLinkedCreatureAbilities,
