@@ -142,13 +142,48 @@ impl Game {
         }));
         self.state.pending = Pending::ResolutionCasts { player };
     }
+    pub(super) fn reveal_library_top_play_free_else_exile(&mut self, player: Player) -> bool {
+        let Some(id) = self.top_library_card(player) else {
+            return false;
+        };
+        let object = self.object_ref(id);
+        self.remember_library_top(player, object);
+        self.record_zone_reveal(self.state.objects[id as usize].card, player, Zone::Library);
+        self.state
+            .linked_choices
+            .get_or_insert_default()
+            .library_cast = Some(Box::new(LibraryCastLook {
+            player,
+            greatest_power: 0,
+            public: true,
+            objects: vec![object].into(),
+        }));
+        self.offer_exact_free_cast(player, object, Zone::Library, None);
+        self.state
+            .resolution_free_casts
+            .as_mut()
+            .or_rollback("revealed library play")
+            .allow_lands = true;
+        if self.visit_resolution_casts(player, &mut |action| {
+            action != Action::FinishResolutionCasts
+        }) {
+            return true;
+        }
+        self.finish_resolution_free_casts();
+        false
+    }
+
     pub(super) fn finish_committed_library_top_play(&mut self) -> bool {
         if self
             .state
             .resolution_free_casts
             .as_ref()
             .is_some_and(|offer| {
-                offer.origin == Zone::Library && offer.uncast_to_hand && offer.remaining.is_empty()
+                offer.origin == Zone::Library
+                    && offer.remaining.is_empty()
+                    && (offer.uncast_to_hand
+                        || self.resolution_cast_instruction()
+                            == Some(Instruction::RevealLibraryTopPlayFreeElseExile))
             })
         {
             self.finish_resolution_free_casts();
@@ -158,10 +193,11 @@ impl Game {
         }
     }
 
-    pub(super) fn finish_private_library_cast_to_hand(
+    pub(super) fn move_unplayed_library_cards(
         &mut self,
         player: Player,
         remaining: &[ObjectRef],
+        destination: Zone,
     ) {
         if let Some(choices) = &mut self.state.linked_choices {
             choices.library_cast = None;
@@ -176,7 +212,7 @@ impl Game {
             .map(|object| object.card)
             .collect();
         if !ids.is_empty() {
-            let events = self.move_objects_raw(&ids, Zone::Hand);
+            let events = self.move_objects_raw(&ids, destination);
             self.finish_zone_events(&events, &[]);
         }
     }

@@ -197,3 +197,101 @@ fn target_players_library_exile_keeps_the_exact_bottom_and_is_face_up() {
         }
     }
 }
+
+const TOP_PLAY_OR_EXILE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::RevealLibraryTopPlayFreeElseExile],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn revealed_library_play_keeps_its_exact_exile_or_paid_land_result() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &TOP_PLAY_OR_EXILE)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let land = put(&mut game, player, "Island", Zone::Library);
+    let card = spawn(&mut game, player, Card::Shock, Zone::Hand);
+    cast(&mut game, card, None);
+    pass_pair(&mut game);
+    let object = game.object_ref(land);
+    for viewer in [player, player.other()] {
+        let view = game.observe(viewer).library_cast_look.unwrap();
+        assert!(view.public);
+        assert_eq!(view.cards.len(), 1);
+        assert_eq!(view.cards[0].reference, object);
+    }
+
+    let mut declined = game.clone();
+    act(&mut declined, Action::FinishResolutionCasts);
+    assert_eq!(declined.object_view(land).zone, Zone::Exile);
+    assert!(!declined.state.land_played);
+
+    act(&mut game, Action::PlayLand { card: land });
+    assert!(game.state.land_played);
+    assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+    assert!(game.state.resolving.is_none());
+    assert!(game.observe(player.other()).library_cast_look.is_none());
+
+    let mut off_turn = scenario(player.other());
+    let land = put(&mut off_turn, player, "Mountain", Zone::Library);
+    let card = spawn(&mut off_turn, player, Card::Shock, Zone::Hand);
+    act(&mut off_turn, Action::Pass);
+    cast(&mut off_turn, card, None);
+    pass_pair(&mut off_turn);
+    assert_eq!(off_turn.object_view(land).zone, Zone::Exile);
+    assert!(off_turn.state.resolving.is_none());
+    assert!(!off_turn.state.land_played);
+}
+
+#[test]
+fn revealed_library_spell_is_cast_from_library_and_pays_its_mandatory_cost() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &TOP_PLAY_OR_EXILE)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let discard = put(&mut game, player, "Forest", Zone::Hand);
+    let spell = put(&mut game, player, "Thrill of Possibility", Zone::Library);
+    let card = spawn(&mut game, player, Card::Shock, Zone::Hand);
+    cast(&mut game, card, None);
+    game.state.players[player.index()].mana = [0; 6];
+    pass_pair(&mut game);
+    let object = game.object_ref(spell);
+    let play = Action::CastRevealedDuringResolution {
+        object,
+        face: CastFace::Normal,
+    };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == play)
+        .unwrap();
+    let revision = game.revision();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, revision, index).unwrap();
+    act(&mut game, play);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    for _ in 0..10 {
+        if game.state.pending == Pending::Priority {
+            break;
+        }
+        choose(&mut game, |action| {
+            matches!(
+                action,
+                Action::PayCosts { .. }
+                    | Action::BeginOrderedCosts
+                    | Action::ChooseAdditionalCost { .. }
+                    | Action::ChooseSpellCost { .. }
+            )
+        });
+    }
+    assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
+    assert!(game.state.resolving.is_none());
+    let cast = game.state.stack.last().unwrap().cast.unwrap();
+    assert_eq!(cast.method, CastMethod::Free);
+    assert_eq!(cast.origin, Zone::Library);
+    assert_eq!(cast.payment, [0; 6]);
+    settle(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
+}

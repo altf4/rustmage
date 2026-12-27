@@ -12033,6 +12033,11 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::RevealLibraryTopPlayFreeElseExile => {
+                    if self.reveal_library_top_play_free_else_exile(item.controller) {
+                        return Ok(());
+                    }
+                }
                 Instruction::CastFilteredHandFree(_) => {
                     self.offer_hand_free_cast(item.controller, u128::MAX, None, false);
                     return Ok(());

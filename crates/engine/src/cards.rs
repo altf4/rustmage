@@ -7335,6 +7335,9 @@ pub enum Instruction {
     /// Privately look at the top card, allow one land play or a free spell
     /// within this inclusive bound, and move the unplayed card to hand.
     LookLibraryTopPlayFreeElseHand(AmountValue),
+    /// Reveal the exact top card and offer a land play or a free spell cast now.
+    /// Exile the card if it is still in the library and was not played.
+    RevealLibraryTopPlayFreeElseExile,
     /// Privately offer one immediate free spell from hand with at most this mana value.
     CastHandFreeUpTo(AmountValue),
     /// Offer one eligible hand spell without paying its mana cost during resolution.

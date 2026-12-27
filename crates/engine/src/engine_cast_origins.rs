@@ -1277,7 +1277,7 @@ impl ResolutionFreeCasts {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    fn resolution_cast_instruction(&self) -> Option<Instruction> {
+    pub(super) fn resolution_cast_instruction(&self) -> Option<Instruction> {
         let resolution = self.state.resolving.as_ref()?;
         resolution
             .program
@@ -1306,6 +1306,7 @@ impl Game {
             Some(
                 Instruction::RevealTopLandOrCastFor(_)
                     | Instruction::RevealLibraryUntilMayCastFree(_)
+                    | Instruction::RevealLibraryTopPlayFreeElseExile
             )
         )
     }
@@ -1368,9 +1369,13 @@ impl Game {
             for object in offer.remaining {
                 self.cease_card_copy(object);
             }
+        } else if self.resolution_cast_instruction()
+            == Some(Instruction::RevealLibraryTopPlayFreeElseExile)
+        {
+            self.move_unplayed_library_cards(offer.player, &offer.remaining, Zone::Exile);
         } else if offer.uncast_to_hand {
             if offer.origin == Zone::Library {
-                self.finish_private_library_cast_to_hand(offer.player, &offer.remaining);
+                self.move_unplayed_library_cards(offer.player, &offer.remaining, Zone::Hand);
             } else {
                 self.move_exact_exiles_to_hand(&offer.remaining);
             }
