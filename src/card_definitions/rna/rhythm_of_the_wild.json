@@ -150,5 +150,6 @@
     "oracle_text_sha256": "72e96d1b12154fe56c425aa7d0e82811596d4daa361cec5bd5732e3ea24492bd",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::rhythm_grants_a_second_riot_and_spellbreaker_protects_only_on_its_turn"
 }

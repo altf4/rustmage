@@ -50,5 +50,6 @@
     "oracle_text_sha256": "7a3cd8f2cb381b97792091cc46f8fc8c534e078f94aac9a62275628439dfe3a9",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::spiral_places_the_drawn_land_and_open_the_gates_finds_a_gate"
 }

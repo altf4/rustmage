@@ -130,5 +130,6 @@
     "oracle_text_sha256": "45dd5871a87edcf1c61388267f1570fe091e01abd03a7e645bdddeb4392b1628",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::guardian_project_and_zegana_check_their_different_entry_conditions"
 }

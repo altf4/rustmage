@@ -75,5 +75,6 @@
     "oracle_text_sha256": "5becdacf83265a26cf41055c288eafc8dfd274c374b53ed5ae335f2fb44d1a60",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::growth_chamber_and_sharktocrab_trigger_on_placed_counters"
 }

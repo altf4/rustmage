@@ -115,5 +115,6 @@
     "oracle_text_sha256": "e3e9d71e3cf1e7373e9093eb9853dd4e5567bad0bcb7035b2773a3c31648fc04",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::combine_and_lizrog_resolve_exact_counter_moves_and_actual_removal"
 }

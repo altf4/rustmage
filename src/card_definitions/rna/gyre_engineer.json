@@ -65,5 +65,6 @@
     "oracle_text_sha256": "496602dee1500fed7439fb77721eba8ccd1dfb3f07cbbcb226483ca0d831607d",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::druid_gyre_and_nikya_use_actual_types_and_creature_spell_restrictions"
 }

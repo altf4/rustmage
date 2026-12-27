@@ -318,3 +318,379 @@ fn brushstrider_boar_and_stony_strength_use_current_entry_and_target_facts() {
     assert_eq!(stats(&game, boar), (4, 4));
     assert!(!game.object_view(boar).tapped);
 }
+
+fn choose_search(game: &mut Game, card: CardId) {
+    act(game, Action::ChooseSearch { card });
+    if game.legal_actions().contains(&Action::FinishSearch) {
+        act(game, Action::FinishSearch);
+    }
+}
+
+fn tap_for(game: &mut Game, card: CardId, expected: Mana) {
+    choose(
+        game,
+        |action| matches!(action, Action::ActivateMana { card: source, production, .. } if *source == card && *production == expected),
+    );
+}
+
+#[test]
+fn familiar_discounts_aeromunculus_and_allows_only_one_exceptional_adapt() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let familiar = put(&mut game, p, "Biomancer's Familiar", Zone::Battlefield);
+    let mutant = put(&mut game, p, "Aeromunculus", Zone::Battlefield);
+    game.add_counter(mutant, CounterKind::PlusOne, 1);
+    activate(&mut game, familiar, 0, &[Target::Card(mutant)]);
+    settle(&mut game);
+    for expected in [2, 2] {
+        game.state.players[p.index()].mana = [0, 1, 0, 0, 1, 0];
+        activate(&mut game, mutant, 0, &[]);
+        settle(&mut game);
+        assert_eq!(game.counter_count(mutant, CounterKind::PlusOne), expected);
+        assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+    }
+}
+
+#[test]
+fn combine_and_lizrog_resolve_exact_counter_moves_and_actual_removal() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let combine = put(&mut game, p, "Combine Guildmage", Zone::Battlefield);
+    let donor = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let recipient = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    game.add_counter(donor, CounterKind::PlusOne, 4);
+    activate(
+        &mut game,
+        combine,
+        1,
+        &[Target::Card(donor), Target::Card(recipient)],
+    );
+    settle(&mut game);
+    assert_eq!(game.counter_count(donor, CounterKind::PlusOne), 3);
+    assert_eq!(game.counter_count(recipient, CounterKind::PlusOne), 1);
+    game.state.objects[combine as usize].tapped = false;
+    activate(&mut game, combine, 0, &[]);
+    settle(&mut game);
+    game.move_object(combine, Zone::Graveyard);
+    let lizrog = put(&mut game, p, "Galloping Lizrog", Zone::Hand);
+    cast(&mut game, lizrog, None);
+    pass_pair(&mut game);
+    assert_eq!(game.counter_count(lizrog, CounterKind::PlusOne), 1);
+    assert!(game.keywords(lizrog).contains(Keywords::TRAMPLE));
+    pass_pair(&mut game);
+    for (id, amount) in [(donor, 2), (lizrog, 1)] {
+        let object = game.object_ref(id);
+        act(&mut game, Action::ChooseEffectObject { object });
+        act(
+            &mut game,
+            Action::ChooseCounterRemoval {
+                counters: Counters::of(CounterKind::PlusOne, amount),
+            },
+        );
+    }
+    act(&mut game, Action::FinishTargetCounterRemoval);
+    assert_eq!(game.counter_count(donor, CounterKind::PlusOne), 1);
+    assert_eq!(game.counter_count(recipient, CounterKind::PlusOne), 1);
+    assert_eq!(game.counter_count(lizrog, CounterKind::PlusOne), 6);
+}
+
+#[test]
+fn guardian_project_and_zegana_check_their_different_entry_conditions() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    put(&mut game, p, "Guardian Project", Zone::Battlefield);
+    put(&mut game, p, "Bear Cub", Zone::Graveyard);
+    let duplicate = put(&mut game, p, "Bear Cub", Zone::Hand);
+    cast(&mut game, duplicate, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 0);
+    let unique = put(&mut game, p, "Grizzly Bears", Zone::Hand);
+    cast(&mut game, unique, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 1);
+
+    let mut game = scenario(p);
+    let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    game.add_counter(bear, CounterKind::PlusOne, 1);
+    let zegana = put(&mut game, p, "Zegana, Utopian Speaker", Zone::Hand);
+    cast(&mut game, zegana, None);
+    pass_pair(&mut game);
+    assert!(game.keywords(bear).contains(Keywords::TRAMPLE));
+    let mut lost = game.clone();
+    lost.move_object(bear, Zone::Exile);
+    settle(&mut lost);
+    assert_eq!(lost.state.players[p.index()].cards_drawn_this_turn, 0);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 1);
+    game.state.players[p.index()].mana = [0, 1, 0, 0, 1, 4];
+    activate(&mut game, zegana, 0, &[]);
+    settle(&mut game);
+    assert_eq!(game.counter_count(zegana, CounterKind::PlusOne), 4);
+    assert!(game.keywords(zegana).contains(Keywords::TRAMPLE));
+}
+
+#[test]
+fn ascendancy_records_actual_counter_amounts_and_rechecks_its_upkeep() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let enchantment = put(&mut game, p, "Simic Ascendancy", Zone::Battlefield);
+    let recipient = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let hybrid = put(&mut game, p, "Sauroform Hybrid", Zone::Battlefield);
+    activate(&mut game, enchantment, 0, &[Target::Card(recipient)]);
+    settle(&mut game);
+    assert_eq!(game.counter_count(recipient, CounterKind::PlusOne), 1);
+    activate(&mut game, hybrid, 0, &[]);
+    settle(&mut game);
+    assert_eq!(game.counter_count(enchantment, CounterKind::Growth), 5);
+    game.add_counter(enchantment, CounterKind::Growth, 15);
+    game.begin_step(Step::Upkeep);
+    game.give_priority();
+    let mut lost = game.clone();
+    lost.pay_counters(enchantment, &Counters::of(CounterKind::Growth, 1));
+    settle(&mut lost);
+    assert_eq!(lost.outcome(), None);
+    game.move_object(enchantment, Zone::Exile);
+    settle(&mut game);
+    assert_eq!(game.outcome(), Some(Outcome::Winner(p)));
+}
+
+#[test]
+fn druid_gyre_and_nikya_use_actual_types_and_creature_spell_restrictions() {
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let druid = put(&mut game, p, "Incubation Druid", Zone::Battlefield);
+    let gyre = put(&mut game, p, "Gyre Engineer", Zone::Battlefield);
+    let land = put(&mut game, p, "Simic Growth Chamber", Zone::Battlefield);
+    game.state.objects[land as usize].tapped = true;
+    tap_for(&mut game, druid, [0, 1, 0, 0, 0, 0]);
+    tap_for(&mut game, gyre, [0, 1, 0, 0, 1, 0]);
+    game.state.objects[druid as usize].tapped = false;
+    activate(&mut game, druid, 1, &[]);
+    settle(&mut game);
+    assert_eq!(game.counter_count(druid, CounterKind::PlusOne), 3);
+    tap_for(&mut game, druid, [0, 0, 0, 0, 3, 0]);
+
+    let mut game = scenario(p);
+    put(&mut game, p, "Nikya of the Old Ways", Zone::Battlefield);
+    let land = put(&mut game, p, "Simic Growth Chamber", Zone::Battlefield);
+    let forest = put(&mut game, p, "Forest", Zone::Hand);
+    let own_creature = put(&mut game, p, "Bear Cub", Zone::Hand);
+    let own_opt = put(&mut game, p, "Opt", Zone::Hand);
+    let their_opt = put(&mut game, p.other(), "Opt", Zone::Hand);
+    reject(&mut game, Action::AnnounceCast { card: own_opt });
+    act(&mut game, Action::PlayLand { card: forest });
+    cast(&mut game, own_creature, None);
+    settle(&mut game);
+    game.state.players[p.index()].mana = [0; 6];
+    tap_for(&mut game, land, [0, 1, 0, 0, 1, 0]);
+    act(
+        &mut game,
+        Action::ChooseMana {
+            production: [0, 0, 0, 0, 1, 0],
+        },
+    );
+    assert_eq!(game.state.players[p.index()].mana, [0, 1, 0, 0, 2, 0]);
+    act(&mut game, Action::Pass);
+    cast(&mut game, their_opt, None);
+    assert_eq!(game.object_view(their_opt).zone, Zone::Stack);
+}
+
+#[test]
+fn rhythm_grants_a_second_riot_and_spellbreaker_protects_only_on_its_turn() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    put(&mut game, p, "Rhythm of the Wild", Zone::Battlefield);
+    let breaker = put(&mut game, p, "Gruul Spellbreaker", Zone::Hand);
+    let counter = put(&mut game, p.other(), "Counterspell", Zone::Hand);
+    let shock = put(&mut game, p.other(), "Shock", Zone::Hand);
+    cast(&mut game, breaker, None);
+    act(&mut game, Action::Pass);
+    cast(&mut game, counter, Some(Target::Spell(breaker)));
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(breaker).zone, Zone::Stack);
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseEntryRiot { counter: true });
+    act(&mut game, Action::ChooseEntryRiot { counter: false });
+    assert_eq!(stats(&game, breaker), (4, 4));
+    assert!(
+        game.keywords(breaker)
+            .contains(Keywords::HASTE.union(Keywords::TRAMPLE))
+    );
+    act(&mut game, Action::Pass);
+    let mut off_turn = game.clone();
+    off_turn.state.active = p.other();
+    act(&mut game, Action::AnnounceCast { card: shock });
+    for target in [Target::Player(p), Target::Card(breaker)] {
+        reject(&mut game, Action::ChooseTarget { target });
+    }
+    act(&mut off_turn, Action::AnnounceCast { card: shock });
+    for target in [Target::Player(p), Target::Card(breaker)] {
+        assert!(
+            off_turn
+                .legal_actions()
+                .contains(&Action::ChooseTarget { target })
+        );
+    }
+}
+
+#[test]
+fn spiral_places_the_drawn_land_and_open_the_gates_finds_a_gate() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let gate = put(&mut game, p, "Simic Guildgate", Zone::Library);
+    let drawn = put(&mut game, p, "Island", Zone::Library);
+    let ordinary = put(&mut game, p, "Forest", Zone::Hand);
+    let spiral = put(&mut game, p, "Growth Spiral", Zone::Hand);
+    cast(&mut game, spiral, None);
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(drawn).zone, Zone::Hand);
+    let object = game.object_ref(drawn);
+    act(&mut game, Action::PutHandLand { object });
+    assert_eq!(game.object_view(drawn).zone, Zone::Battlefield);
+    assert!(!game.object_view(drawn).tapped);
+    act(&mut game, Action::PlayLand { card: ordinary });
+    let nonbasic = put(&mut game, p, "Breeding Pool", Zone::Library);
+    let search = put(&mut game, p, "Open the Gates", Zone::Hand);
+    cast(&mut game, search, None);
+    pass_pair(&mut game);
+    reject(&mut game, Action::ChooseSearch { card: nonbasic });
+    choose_search(&mut game, gate);
+    assert_eq!(game.object_view(gate).zone, Zone::Hand);
+}
+
+#[test]
+fn rampage_gives_centaur_tokens_to_the_predeparture_controllers() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let artifact = put(&mut game, p.other(), "Springleaf Drum", Zone::Battlefield);
+    game.change_controller(game.object_ref(artifact), p);
+    let enchantment = put(&mut game, p.other(), "Glorious Anthem", Zone::Battlefield);
+    let rampage = put(&mut game, p, "Rampage of the Clans", Zone::Hand);
+    cast(&mut game, rampage, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(artifact).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(enchantment).zone, Zone::Graveyard);
+    for owner in [p, p.other()] {
+        let tokens: Vec<_> = game.controlled_token_ids(owner).collect();
+        assert_eq!(tokens.len(), 1);
+        assert_eq!(stats(&game, tokens[0]), (3, 3));
+        assert!(game.object_view(tokens[0]).has_subtype("Centaur"));
+    }
+}
+
+#[test]
+fn root_snare_prevents_damage_to_both_combatants_and_bypasses_noncombat() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let attacker = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let unblocked = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let blocker = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+    let fog = put(&mut game, p, "Root Snare", Zone::Hand);
+    let shock = put(&mut game, p, "Shock", Zone::Hand);
+    game.begin_step(Step::BeginCombat);
+    game.give_priority();
+    advance_until(&mut game, |game| game.state.pending == Pending::Attackers);
+    for card in [attacker, unblocked] {
+        act(&mut game, Action::Attack { card });
+    }
+    act(&mut game, Action::FinishAttackers);
+    advance_until(&mut game, |game| game.state.pending == Pending::Blockers);
+    act(
+        &mut game,
+        Action::Block {
+            card: blocker,
+            attacker,
+        },
+    );
+    act(&mut game, Action::FinishBlockers);
+    cast(&mut game, fog, None);
+    settle(&mut game);
+    advance_until(&mut game, |game| game.state.step == Step::Main2);
+    assert_eq!(game.state.players[p.other().index()].life, 20);
+    for card in [attacker, blocker, unblocked] {
+        assert_eq!(game.object_view(card).zone, Zone::Battlefield);
+        assert_eq!(game.object_view(card).damage, 0);
+    }
+    cast(&mut game, shock, Some(Target::Player(p.other())));
+    settle(&mut game);
+    assert_eq!(game.state.players[p.other().index()].life, 18);
+}
+
+#[test]
+fn sagittars_volley_damages_only_the_opponents_fliers_after_destruction() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let own = put(&mut game, p, "Wind Drake", Zone::Battlefield);
+    let opposing = put(&mut game, p.other(), "Wind Drake", Zone::Battlefield);
+    let ground = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+    let volley = put(&mut game, p, "Sagittars' Volley", Zone::Hand);
+    cast(&mut game, volley, Some(Target::Card(own)));
+    settle(&mut game);
+    assert_eq!(game.object_view(own).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(opposing).damage, 1);
+    assert_eq!(game.object_view(ground).damage, 0);
+}
+
+#[test]
+fn regenesis_revalidates_each_retrieval_and_reclamation_untaps_only_own_lands() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let first = put(&mut game, p, "Forest", Zone::Graveyard);
+    let second = put(&mut game, p, "Grizzly Bears", Zone::Graveyard);
+    let regenesis = put(&mut game, p, "Regenesis", Zone::Hand);
+    announce(
+        &mut game,
+        regenesis,
+        &[Target::Card(first), Target::Card(second)],
+    );
+    game.move_object(first, Zone::Exile);
+    settle(&mut game);
+    assert_eq!(game.object_view(first).zone, Zone::Exile);
+    assert_eq!(game.object_view(second).zone, Zone::Hand);
+    let nature = put(&mut game, p, "Wilderness Reclamation", Zone::Battlefield);
+    let own = put(&mut game, p, "Simic Guildgate", Zone::Battlefield);
+    let rival = put(&mut game, p.other(), "Island", Zone::Battlefield);
+    for land in [own, rival] {
+        game.state.objects[land as usize].tapped = true;
+    }
+    game.begin_step(Step::End);
+    game.give_priority();
+    game.move_object(nature, Zone::Exile);
+    settle(&mut game);
+    assert!(!game.object_view(own).tapped);
+    assert!(game.object_view(rival).tapped);
+}
+
+#[test]
+fn growth_chamber_and_sharktocrab_trigger_on_placed_counters() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let guardian = put(&mut game, p, "Growth-Chamber Guardian", Zone::Battlefield);
+    let found = put(&mut game, p, "Growth-Chamber Guardian", Zone::Library);
+    activate(&mut game, guardian, 0, &[]);
+    pass_pair(&mut game);
+    assert_eq!(game.counter_count(guardian, CounterKind::PlusOne), 2);
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseOptional { accept: true });
+    choose_search(&mut game, found);
+    assert_eq!(game.object_view(found).zone, Zone::Hand);
+
+    let mut game = scenario(p);
+    let crab = put(&mut game, p, "Sharktocrab", Zone::Battlefield);
+    let enemy = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+    let strength = put(&mut game, p, "Stony Strength", Zone::Hand);
+    cast(&mut game, strength, Some(Target::Card(crab)));
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(enemy),
+        },
+    );
+    settle(&mut game);
+    assert!(game.object_view(enemy).tapped);
+    game.begin_step(Step::End);
+    game.give_priority();
+    advance_until(&mut game, |game| game.state.active != p);
+    assert!(game.object_view(enemy).tapped);
+}

@@ -95,5 +95,6 @@
     "oracle_text_sha256": "1ac8e5a4e5e85a19b67fd6dd67963a1e492520b3640f92f9a1989218e2da518b",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::familiar_discounts_aeromunculus_and_allows_only_one_exceptional_adapt"
 }

@@ -50,5 +50,6 @@
     "oracle_text_sha256": "1105e1997039862c920451772be3e10301eca986fbd9f3be3fb98e730942b99f",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::regenesis_revalidates_each_retrieval_and_reclamation_untaps_only_own_lands"
 }

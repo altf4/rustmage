@@ -75,5 +75,6 @@
     "oracle_text_sha256": "7c79b2ccdd5301291b68cc9b5f64a2778f7f7457a6c9b82abd211cb068ec255a",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::sagittars_volley_damages_only_the_opponents_fliers_after_destruction"
 }
