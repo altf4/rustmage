@@ -1393,3 +1393,87 @@ fn knight_tap_threshold_keeps_all_raw_x_and_indexes_a_wide_funding_domain() {
     assert_eq!(indexed.object_view(target).zone, Zone::Battlefield);
     assert!(indexed.object_view(source).tapped);
 }
+
+const UNRELATED_LOYALTY_OBSERVATION_PROVIDER: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::NonbasicLandsEnterTapped],
+    }],
+    ..CardRules::EMPTY
+};
+
+const SELF_LOYALTY_WALKER: CardRules = CardRules {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::SourceLoyaltyTwice],
+    }],
+    ..SIMPLE_WALKER
+};
+
+#[test]
+fn wide_loyalty_observation_scans_providers_once_per_player_and_world() {
+    let walker = card("Jace, Wielder of Mysteries");
+    let self_granted = card("Teferi, Time Raveler");
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &LOYALTY_PROVIDER),
+        (Card::HillGiant, &UNRELATED_LOYALTY_OBSERVATION_PROVIDER),
+        (walker, &SIMPLE_WALKER),
+        (self_granted, &SELF_LOYALTY_WALKER),
+    ]);
+    for scale in [12, 72] {
+        let mut game = scenario(Player::P0);
+        for player in [Player::P0, Player::P1] {
+            for _ in 0..scale {
+                spawn(&mut game, player, Card::HillGiant, Zone::Battlefield);
+                let id = spawn(&mut game, player, walker, Zone::Battlefield);
+                game.state.objects[id as usize].loyalty_usage.record_use();
+            }
+            spawn(&mut game, player, self_granted, Zone::Battlefield);
+        }
+        assert!(game.state.static_sources.len() >= scale * 2);
+        let check = |game: &Game, granted_player, scans_per_view| {
+            for viewer in [Player::P0, Player::P1] {
+                Game::take_loyalty_grant_scans();
+                let observation = game.observe(viewer);
+                let mut counts = [0; 2];
+                for row in observation
+                    .objects
+                    .iter()
+                    .filter(|row| row.card == walker || row.card == self_granted)
+                {
+                    let own_permission = row.card == self_granted;
+                    let granted = own_permission || granted_player == Some(row.controller);
+                    let permissions =
+                        granted.then(|| [Player::P0, Player::P1].map(|p| p == row.controller));
+                    assert_eq!(row.loyalty_twice_allowed_for, permissions);
+                    assert_eq!(
+                        row.loyalty_uses_with_two_allowed,
+                        granted.then_some(u8::from(!own_permission))
+                    );
+                    counts[row.controller.index()] += 1;
+                }
+                assert_eq!(counts, [scale + 1; 2]);
+                assert_eq!(Game::take_loyalty_grant_scans(), scans_per_view);
+            }
+        };
+        check(&game, None, 2);
+        let oath = spawn(&mut game, Player::P0, Card::GrizzlyBears, Zone::Battlefield);
+        check(&game, Some(Player::P0), 2);
+        game.state.objects[oath as usize].controller = Player::P1;
+        check(&game, Some(Player::P1), 2);
+        game.remove_abilities_exact(
+            &[game.object_ref(oath)],
+            game.object_ref(oath),
+            Player::P0,
+            AnimationDuration::EndOfTurn,
+        );
+        check(&game, None, 2);
+        game.move_object(oath, Zone::Graveyard);
+        check(&game, None, 2);
+        game.allow_controlled_planeswalker_loyalty_twice(Player::P0);
+        check(&game, Some(Player::P0), 1);
+    }
+}

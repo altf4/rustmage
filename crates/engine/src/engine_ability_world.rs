@@ -18,6 +18,32 @@ thread_local! {
     pub(super) static TEST_ENTRY_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static LOYALTY_GRANT_SCANS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_loyalty_grant_scans() -> usize {
+        LOYALTY_GRANT_SCANS.replace(0)
+    }
+}
+
+fn has_loyalty_activation_grant<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+) -> bool {
+    #[cfg(feature = "test-support")]
+    LOYALTY_GRANT_SCANS.set(LOYALTY_GRANT_SCANS.get().saturating_add(1));
+    cast_origins::has_fragment(world, player, |fragment| {
+        matches!(
+            fragment,
+            StaticAbilityFragment::ControlledPlaneswalkerLoyaltyTwice
+        )
+    })
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) trait CharacteristicWorld {
     fn departed_source_power(&self, source: ObjectRef) -> Option<i128> {
@@ -1167,12 +1193,7 @@ pub(super) trait CharacteristicWorld {
                     .game()
                     .player_cast_grants_view(object.controller.index())
                     .is_some_and(|grants| grants.controlled_planeswalker_loyalty_twice)
-                    || cast_origins::has_fragment(self, object.controller, |fragment| {
-                        matches!(
-                            fragment,
-                            StaticAbilityFragment::ControlledPlaneswalkerLoyaltyTwice
-                        )
-                    }))
+                    || has_loyalty_activation_grant(self, object.controller))
             {
                 usage.enable_two(object.controller);
             }
