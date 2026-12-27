@@ -292,3 +292,51 @@ fn weatherlight_crews_for_three_and_reveals_one_historic_combat_find() {
         assert_eq!(game.object_view(card).zone, Zone::Library);
     }
 }
+
+#[test]
+fn triumph_greatest_power_uses_one_legendary_count_for_a_wide_honor_guard_cohort() {
+    for count in [8, 72] {
+        let mut game = scenario(P);
+        let saga = put(&mut game, P, "Triumph of Gerrard", Zone::Hand);
+        put(&mut game, P, "Danitha Capashen, Paragon", Zone::Battlefield);
+        put(&mut game, P, "Baird, Steward of Argive", Zone::Battlefield);
+        let opposing = put(
+            &mut game,
+            P.other(),
+            "Kwende, Pride of Femeref",
+            Zone::Battlefield,
+        );
+        for _ in 0..64 {
+            put(&mut game, P.other(), "Grizzly Bears", Zone::Battlefield);
+        }
+        let guards: Vec<_> = (0..count)
+            .map(|_| put(&mut game, P, "Benalish Honor Guard", Zone::Battlefield))
+            .collect();
+        cast(&mut game, saga, None);
+        advance_to_choice(&mut game, |pending| {
+            matches!(pending, Pending::Targets { .. })
+        });
+        assert_eq!(stats(&game, guards[0]), (4, 2));
+        assert_eq!(stats(&game, opposing), (2, 2));
+        Game::take_layered_stat_work();
+        target_card(&mut game, guards[count - 1]);
+        let (provider_visits, legend_walks) = Game::take_layered_stat_work();
+        assert!(
+            provider_visits <= 20 * count + 128,
+            "{count} guards required {provider_visits} visited scaling provider rows"
+        );
+        assert!(
+            legend_walks <= 6,
+            "{count} guards required {legend_walks} whole-world legendary counts"
+        );
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        settle(&mut game);
+        assert_eq!(
+            game.counter_count(guards[count - 1], CounterKind::PlusOne),
+            1
+        );
+        assert_eq!(game.counter_count(guards[0], CounterKind::PlusOne), 0);
+    }
+}

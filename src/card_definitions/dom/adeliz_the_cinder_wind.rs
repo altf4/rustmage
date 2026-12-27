@@ -9,18 +9,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowCreatures {
-            filter: CreatureFilter {
-                relation: 0,
-                other: false,
+        program: &[Instruction::BoostControlledPermanents {
+            filter: ControlledPermanentFilter {
                 subtype: Some("Wizard"),
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
+                ..ControlledPermanentFilter::ANY
             },
-            power: 1,
-            toughness: 1,
+            stats: Stats {
+                power: 1,
+                toughness: 1,
+            },
+            keywords: Keywords::NONE,
         }],
     }],
     ..CardRules::EMPTY

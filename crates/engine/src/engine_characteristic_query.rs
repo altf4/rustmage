@@ -8,6 +8,24 @@ use crate::cards::{LiveStatValue, LiveStaticEffect, RoleKind, StaticAbilityFragm
 use std::cell::{LazyCell, OnceCell, RefCell};
 use std::ops::RangeBounds;
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static LAYERED_STAT_WORK: std::cell::Cell<(usize, usize)> = const { std::cell::Cell::new((0, 0)) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_layered_stat_work() -> (usize, usize) {
+        LAYERED_STAT_WORK.replace((0, 0))
+    }
+}
+
+#[cfg(feature = "test-support")]
+pub(super) fn record_legendary_creature_stat_walk() {
+    let (sources, counts) = LAYERED_STAT_WORK.get();
+    LAYERED_STAT_WORK.set((sources, counts + 1));
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game> {
     world: &'a W,
@@ -468,6 +486,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         // maintain it, and snapshots own it; no derived stat cache needs invalidation.
         let mut multicolored = None;
         for &source in self.static_sources() {
+            #[cfg(feature = "test-support")]
+            {
+                let (sources, counts) = LAYERED_STAT_WORK.get();
+                LAYERED_STAT_WORK.set((sources + 1, counts));
+            }
             let object = self.object(source);
             if object.zone != Zone::Battlefield
                 && !(object.zone == Zone::Command && object.card.is_emblem())

@@ -607,6 +607,10 @@ impl Game {
             StatValue::LegendaryCreaturesYouControl
             | StatValue::LegendaryCreaturesOrPlaneswalkersYouControl
             | StatValue::OtherLegendaryCreaturesYouControl => {
+                #[cfg(feature = "test-support")]
+                if value == StatValue::LegendaryCreaturesYouControl {
+                    characteristic_query::record_legendary_creature_stat_walk();
+                }
                 let matching_kinds = match value {
                     StatValue::LegendaryCreaturesOrPlaneswalkersYouControl => 1 | PLANESWALKER_KIND,
                     _ => 1,

@@ -19,6 +19,7 @@ mod dom_cards_white_historic;
 mod dom_cards_white_interactions;
 mod dom_cards_white_sagas;
 mod dom_green_engine;
+mod dom_mox_color_engine;
 mod dom_skirk_guided_engine;
 mod dom_wand_subtype_engine;
 mod dom_white_engine;
