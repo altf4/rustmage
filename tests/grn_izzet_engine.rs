@@ -477,64 +477,73 @@ fn an_exiled_token_does_not_count_and_a_stale_sole_target_cancels_the_shuffle() 
 
 #[test]
 fn expansion_target_menu_checks_irrelevant_price_providers_once() {
-    let mut game = scenario(P);
-    game.state.players[P.index()].mana = [0, 64, 0, 0, 0, 0];
-    let candidates = (0..48)
-        .map(|_| {
-            let spell = put(&mut game, P, "Opt", Zone::Hand);
-            cast(&mut game, spell, None);
-            Action::ChooseTarget {
-                target: Target::Spell(spell),
+    let work = |game: &Game, expected: &[Action]| {
+        let (mut low, mut high) = (0, 1 << 20);
+        while low < high {
+            let middle = low + (high - low) / 2;
+            Game::limit_next_legality_check(middle);
+            if game.legal_actions() == expected {
+                high = middle;
+            } else {
+                low = middle + 1;
             }
-        })
-        .collect::<Vec<_>>();
-    let expansion = put(&mut game, P, "Expansion // Explosion", Zone::Hand);
-    act(
-        &mut game,
-        Action::AnnounceSplit {
-            card: expansion,
-            half: SplitHalf::Left,
-            method: CastMethod::Normal,
-            flash_surcharge: false,
-        },
-    );
-    if matches!(game.state.pending, Pending::SpellCost { .. }) {
-        choose(&mut game, |action| {
-            matches!(action, Action::ChooseSpellCost { .. })
-        });
-    }
-    assert_eq!(game.state.pending, Pending::Targets { player: P });
-    let expected = game.legal_actions();
-    assert!(candidates.iter().all(|action| expected.contains(action)));
-
-    // Isolate the cost of additional static providers from the existing
-    // stack traversal. The full baseline must fit at the measured boundary.
-    let (mut low, mut high) = (0, 1 << 20);
-    while low < high {
-        let middle = low + (high - low) / 2;
-        Game::limit_next_legality_check(middle);
-        if game.legal_actions() == expected {
-            high = middle;
-        } else {
-            low = middle + 1;
         }
-    }
-    Game::limit_next_legality_check(low);
-    assert_eq!(game.legal_actions(), expected);
+        Game::limit_next_legality_check(low);
+        assert_eq!(game.legal_actions(), expected);
+        low
+    };
+    let added_work = |spells| {
+        let mut game = scenario(P);
+        game.state.players[P.index()].mana = [0, 64, 0, 0, 0, 0];
+        let candidates = (0..spells)
+            .map(|_| {
+                let spell = put(&mut game, P, "Opt", Zone::Hand);
+                cast(&mut game, spell, None);
+                Action::ChooseTarget {
+                    target: Target::Spell(spell),
+                }
+            })
+            .collect::<Vec<_>>();
+        let expansion = put(&mut game, P, "Expansion // Explosion", Zone::Hand);
+        act(
+            &mut game,
+            Action::AnnounceSplit {
+                card: expansion,
+                half: SplitHalf::Left,
+                method: CastMethod::Normal,
+                flash_surcharge: false,
+            },
+        );
+        if matches!(game.state.pending, Pending::SpellCost { .. }) {
+            choose(&mut game, |action| {
+                matches!(action, Action::ChooseSpellCost { .. })
+            });
+        }
+        assert_eq!(game.state.pending, Pending::Targets { player: P });
+        let expected = game.legal_actions();
+        assert!(candidates.iter().all(|action| expected.contains(action)));
 
-    let providers = 128;
-    for index in 0..providers {
-        let (controller, name) = if index % 2 == 0 {
-            (P, "Glorious Anthem")
-        } else {
-            (P.other(), "One with the Multiverse")
-        };
-        put(&mut game, controller, name, Zone::Battlefield);
-    }
-    // Allow a fixed number of additional reads per provider, independent of
-    // the number of legal spells in the target menu.
-    Game::limit_next_legality_check(low + 10 * providers);
-    assert_eq!(game.legal_actions(), expected);
+        let baseline = work(&game, &expected);
+        [32, 128].map(|providers| {
+            let mut with_providers = game.clone();
+            for index in 0..providers {
+                let (controller, name) = if index % 2 == 0 {
+                    (P, "Glorious Anthem")
+                } else {
+                    (P.other(), "One with the Multiverse")
+                };
+                put(&mut with_providers, controller, name, Zone::Battlefield);
+            }
+            work(&with_providers, &expected) - baseline
+        })
+    };
+    let short_stack = added_work(8);
+    let long_stack = added_work(48);
+    assert!(short_stack[0] > 0);
+    // Four times as many providers cost at most four times the work.
+    assert!(short_stack[1] <= 4 * short_stack[0], "{short_stack:?}");
+    // More qualifying stack packets do not multiply provider work.
+    assert_eq!(long_stack, short_stack);
 }
 
 #[test]
