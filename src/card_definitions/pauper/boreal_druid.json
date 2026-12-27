@@ -1,0 +1,59 @@
+{
+  "name": "Boreal Druid",
+  "catalogue_id": 12775,
+  "oracle_id": "2fcc69ff-8ab5-4e14-afe3-db892049a872",
+  "facts_sha256": "9626d7db65f7b51e0a4d7497821c162fe06e68e2f40ba6fb9426f8cd125d6be8",
+  "physical_metadata_sha256": "6b44446bcd8d66f99e8f53806a728f9a0c0df3d5e32347f6021e7584b95a54d8",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BorealDruid.java",
+  "java_sha256": "e33c6edf73c345b0f476ea282b14c834910a9d971f97801aa795b2a99e2d6a6f",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/ColorlessManaAbility.java",
+      "sha256": "4987cb71ee89f496075de0f3a30824281e53300d701d9c7442230e7a7ec2e03a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SuperType.java",
+      "sha256": "4ec4cf97e8c73dee7d1d0e4be9f4b90eb980dcdcd26698fcb610aed30da9e6cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "473d3633-6dc7-4026-a50e-3ea76b9e8c20",
+    "set": "csp",
+    "collector_number": "105",
+    "uri": "https://scryfall.com/card/csp/105/boreal-druid?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/473d3633-6dc7-4026-a50e-3ea76b9e8c20",
+    "type_line": "Snow Creature — Elf Druid",
+    "oracle_text_sha256": "1e39776a27d528f18d8e8fa7b94cf267392d30d95d0ef24359946d0daf1e600a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Zealous Guardian",
+  "catalogue_id": 12737,
+  "oracle_id": "508fdfb1-87d6-4342-a05a-01158f253896",
+  "facts_sha256": "ba4ea368353df00299b2cc4405191d467b510c21280fb54b3cc9029007163f58",
+  "physical_metadata_sha256": "e1e2ddd114191bcadca8c5dc3733d6895948091246ebaa0c6f3c04b91b8052c2",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/z/ZealousGuardian.java",
+  "java_sha256": "867d073b5a0dcbcc1ef6088817504a43305aeb9ebe698d8949c2317584e0ed14",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlashAbility.java",
+      "sha256": "f5bbe5b3d23af9bc03709718cf2fc47ca00dd9413b5d19a68adbd0fe48a53549"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9951214b-43a9-4c51-bbb4-05bac81b9866",
+    "set": "shm",
+    "collector_number": "157",
+    "uri": "https://scryfall.com/card/shm/157/zealous-guardian?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9951214b-43a9-4c51-bbb4-05bac81b9866",
+    "type_line": "Creature — Kithkin Soldier",
+    "oracle_text_sha256": "f3577cb543db90ce388e8461dd0e5f65b7d5b2f9ae4c4e497b104f4dc72539dd",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

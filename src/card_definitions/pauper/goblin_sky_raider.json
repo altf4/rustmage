@@ -1,0 +1,54 @@
+{
+  "name": "Goblin Sky Raider",
+  "catalogue_id": 12569,
+  "oracle_id": "9e0ebf3b-9295-43a9-9b5c-4ffac6a6b630",
+  "facts_sha256": "9b4212df127d75e44db85742cd58e17b8e6d0d114882a28c1b4ad8b96d0a4c43",
+  "physical_metadata_sha256": "fe44b02cf4309328dce634bd917ce6960c4a440fea133af23eda10af5009bc34",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GoblinSkyRaider.java",
+  "java_sha256": "050736cb887eee5db94395d304b944fb3dd8667d8b1a0e22b80999c334834393",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "ebbd596b-56c2-475c-93e4-c72f9f29281b",
+    "set": "10e",
+    "collector_number": "210",
+    "uri": "https://scryfall.com/card/10e/210/goblin-sky-raider?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ebbd596b-56c2-475c-93e4-c72f9f29281b",
+    "type_line": "Creature — Goblin Warrior",
+    "oracle_text_sha256": "3d1fb46cfb4fd830be5434dc8e5718e457ba550c24ef9c684bb2e0532012fe5a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

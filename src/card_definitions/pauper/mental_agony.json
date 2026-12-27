@@ -1,0 +1,54 @@
+{
+  "name": "Mental Agony",
+  "catalogue_id": 12333,
+  "oracle_id": "e80a7118-dd6b-4907-ad69-09387e0c2114",
+  "facts_sha256": "dd5c7fa96ed5cc93999539cb3986410badb39b833a4917d807b4c3b5ff719409",
+  "physical_metadata_sha256": "9562b6ea566029cfc50dbd19c73c84a0ff2fcdfcf89f5997aecb3a65d71dbc92",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MentalAgony.java",
+  "java_sha256": "975158baed1b883a2fd54a9d6e306d1f2419c5a5cb642979ceff6f7202e36536",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeTargetEffect.java",
+      "sha256": "cb540577a835c69b5b4bd5182c58715215e03ee165d349a7d19d388c03224e37"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardTargetEffect.java",
+      "sha256": "1011f870b5768153b7d9d7d194431db724bfc61844195b66efc06e759dae57a3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "4f8a1d51-aa7f-41fd-b97d-56bc48221615",
+    "set": "avr",
+    "collector_number": "114",
+    "uri": "https://scryfall.com/card/avr/114/mental-agony?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4f8a1d51-aa7f-41fd-b97d-56bc48221615",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "95d63525a88b693509573a082cd14cd62e33aed55e65d45d274e18167fdd5be5",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

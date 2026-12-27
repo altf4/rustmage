@@ -1,0 +1,54 @@
+{
+  "name": "Ardent Militia",
+  "catalogue_id": 12491,
+  "oracle_id": "23625877-b6db-480c-8885-a62b7d0457df",
+  "facts_sha256": "6222160e3bf449c8b763e39bad226656928fdd6e78637861f9c2b697ee5916cc",
+  "physical_metadata_sha256": "dc9d5d0b4396a83dd73553ac6fe83c7d6458648dbd3052c6a36d76e5abdd2710",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/ArdentMilitia.java",
+  "java_sha256": "bd09e0b0ea2ccb3814a0cc46b090dab9183cc6f8315f5a5223c0b385c2c9fb4d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "8c78d392-9f2f-4241-9a10-6ac9b1e86154",
+    "set": "8ed",
+    "collector_number": "3",
+    "uri": "https://scryfall.com/card/8ed/3/ardent-militia?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8c78d392-9f2f-4241-9a10-6ac9b1e86154",
+    "type_line": "Creature — Human Soldier",
+    "oracle_text_sha256": "7b186aaf815451ab3e721bb76dd8520e11c31a6f4b35688c8ffdf1a560625a06",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

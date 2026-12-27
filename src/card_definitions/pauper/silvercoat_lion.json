@@ -1,0 +1,50 @@
+{
+  "name": "Silvercoat Lion",
+  "catalogue_id": 13234,
+  "oracle_id": "e3c0b11e-7340-4e0a-98b7-91b38439d4f9",
+  "facts_sha256": "c23a764d4074123f30e39e316fb075e4cf747f42e935f961b27eb214355944e1",
+  "physical_metadata_sha256": "9b57cd8baee38f91965663e5aa5e3f05afb5dc7887dba1464e0dc9cf079485bf",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SilvercoatLion.java",
+  "java_sha256": "0a8b3b762e671e6d2f15c3bbc83f99f067d2250ac19a5cec639b87e54c4104a2",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9d33e866-cfd8-44e6-8070-df8df1ce965d",
+    "set": "m13",
+    "collector_number": "35",
+    "uri": "https://scryfall.com/card/m13/35/silvercoat-lion?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9d33e866-cfd8-44e6-8070-df8df1ce965d",
+    "type_line": "Creature — Cat",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

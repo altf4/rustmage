@@ -1,0 +1,54 @@
+{
+  "name": "Porcelain Legionnaire",
+  "catalogue_id": 12633,
+  "oracle_id": "66442396-f804-47f3-8daa-0d43d8cfb482",
+  "facts_sha256": "420afa1b0822123db453c39ad38cedb5e98b3e078bec4bebfa8b79ac6a53c616",
+  "physical_metadata_sha256": "460462ab32f2195aa39ee7442038b7513d149c5d582b0b936988de0c497eafb0",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/PorcelainLegionnaire.java",
+  "java_sha256": "b0a61be2a67b2e92c462c6860d523d57f1a00fa22cba53e4e6ef55777aadda81",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FirstStrikeAbility.java",
+      "sha256": "997831ae93b8f148ce96ac211e3e2a86e2df46403677fe1106d7c20554678235"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "2616aa0e-8413-4e63-877c-bffd5263f552",
+    "set": "nph",
+    "collector_number": "19",
+    "uri": "https://scryfall.com/card/nph/19/porcelain-legionnaire?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2616aa0e-8413-4e63-877c-bffd5263f552",
+    "type_line": "Artifact Creature — Phyrexian Soldier",
+    "oracle_text_sha256": "4a117acf28c67b620e20d9665b36514444a767e23be83e9bc3cc59ae4a86f211",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

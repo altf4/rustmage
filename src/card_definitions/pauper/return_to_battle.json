@@ -1,0 +1,54 @@
+{
+  "name": "Return to Battle",
+  "catalogue_id": 12345,
+  "oracle_id": "cf6676b7-b40a-46bd-b166-bd3cbb49d80d",
+  "facts_sha256": "36080c7d2186a3c201d5d0586d13349e42298cf2dd5bb2005a684cd39ce352d9",
+  "physical_metadata_sha256": "6c8c8fbe1ca93efc4c23368365b6434b22b101198e149dd0cfd43aa4ee562ca1",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/ReturnToBattle.java",
+  "java_sha256": "1e17c4c1896934933416f5778b9eff7054dae419861f8087b3ca5b9a141cfa06",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardToHandTargetEffect.java",
+      "sha256": "cf61cc4b2968d71da7451ff35e5f796d948ffa287bd8ef70dd35b00ff0858e63"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "1841e615-fdcd-4187-bd69-d07abde0e1ae",
+    "set": "ptk",
+    "collector_number": "81",
+    "uri": "https://scryfall.com/card/ptk/81/return-to-battle?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1841e615-fdcd-4187-bd69-d07abde0e1ae",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "b852587da41bbcd0e1ac6d868a2110319303b1b1af2333b70f603cd6f0ac3812",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

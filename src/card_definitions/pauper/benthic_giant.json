@@ -1,0 +1,54 @@
+{
+  "name": "Benthic Giant",
+  "catalogue_id": 12361,
+  "oracle_id": "43c449d1-51a9-45e0-8102-823a6811ff54",
+  "facts_sha256": "d6ebeb0167b528b203365b43d9857cf26f474ab42076ca76d42f269ad7d9d0d0",
+  "physical_metadata_sha256": "bc586fdda550ec47e603f7cede13dc651fd5225e3889897d571d80c731ecef79",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BenthicGiant.java",
+  "java_sha256": "adb8f915903a1077da059a6e379878e8d0d22c6174c6320a0b41fd402e2a3860",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HexproofAbility.java",
+      "sha256": "dd6ceb5e1dac42ece34947ba678be1057bf0f4ecc5e5eb24fc1995763954259a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "1ff8671d-4da4-4dc2-a8c4-d695ff1aca0f",
+    "set": "bbd",
+    "collector_number": "113",
+    "uri": "https://scryfall.com/card/bbd/113/benthic-giant?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1ff8671d-4da4-4dc2-a8c4-d695ff1aca0f",
+    "type_line": "Creature — Giant",
+    "oracle_text_sha256": "c4368931a6bfb4eda8ba006e6420a1466c621ccb96cbf075422e91c3d23c0f05",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Bathe in Dragonfire",
+  "catalogue_id": 12759,
+  "oracle_id": "72d793e8-1d19-4ca1-894c-8851a2ebecde",
+  "facts_sha256": "a0c97f077532c07365dfbd9d6d0471f0f00a7426625cbcbf3bcf02d176dafff9",
+  "physical_metadata_sha256": "0996b316db0d8a2142c94f996d7f15a24f76e69843291ec1d9fa456e24d2a413",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BatheInDragonfire.java",
+  "java_sha256": "17336571dd7efc1649e7c2cf65a9c830cf76fe709f54dc5a79fcb38606a98222",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "a02fbfbf-3113-498a-bd98-127f44750cc3",
+    "set": "j25",
+    "collector_number": "519",
+    "uri": "https://scryfall.com/card/j25/519/bathe-in-dragonfire?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a02fbfbf-3113-498a-bd98-127f44750cc3",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "1a8dd66d7ff37ebe5a93ea0e77c7fc2956888d604b8ccaac7296c2d9e2d9f962",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

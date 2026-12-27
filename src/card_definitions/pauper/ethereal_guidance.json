@@ -1,0 +1,54 @@
+{
+  "name": "Ethereal Guidance",
+  "catalogue_id": 12827,
+  "oracle_id": "0e24c0d2-2333-425c-952e-9a13e6519cd3",
+  "facts_sha256": "d951be871ce5122ec847cc10c3fe1482df7bfa8448bb8f7caec87d8443322d68",
+  "physical_metadata_sha256": "149d8009e05a5c2d1ef1088d3501400ec5ed44d36f2adfb4283af599f8732112",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/e/EtherealGuidance.java",
+  "java_sha256": "f072d7287c06656e089500d6e28b6f68cb3cf8ca5464d32a9e54c536b8d637d1",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f47dd220-6193-4e31-a1df-591b6424ad27",
+    "set": "soi",
+    "collector_number": "18",
+    "uri": "https://scryfall.com/card/soi/18/ethereal-guidance?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f47dd220-6193-4e31-a1df-591b6424ad27",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "ca617bae549772c91a45c56490e8869f2f8c6f160a2d2da9e9e350746e3f9463",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

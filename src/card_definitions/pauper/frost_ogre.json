@@ -1,0 +1,50 @@
+{
+  "name": "Frost Ogre",
+  "catalogue_id": 13141,
+  "oracle_id": "b039997c-2115-4f6d-9f7b-0ad35a4796a6",
+  "facts_sha256": "c1f37cf3c0cde2f15f2aae9c597944c8d1bd5d5e735df3a59d10acbbbeb43266",
+  "physical_metadata_sha256": "cb80f0eae077b69dad565793c765d7e6605dde9c4a97308a45666069f0c77064",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FrostOgre.java",
+  "java_sha256": "ac64659b241136c17262052dd5c1c3cd8e80a95331df88faafe5606535b7c0c0",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "1a91e5f1-9179-4763-b7c9-b7ad5451f6d0",
+    "set": "bok",
+    "collector_number": "102",
+    "uri": "https://scryfall.com/card/bok/102/frost-ogre?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1a91e5f1-9179-4763-b7c9-b7ad5451f6d0",
+    "type_line": "Creature — Ogre Warrior",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

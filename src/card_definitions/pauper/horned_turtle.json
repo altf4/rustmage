@@ -1,0 +1,50 @@
+{
+  "name": "Horned Turtle",
+  "catalogue_id": 13159,
+  "oracle_id": "7a4ae76b-6241-4fa8-b239-5ec941a0e7df",
+  "facts_sha256": "b72d0a202471658800ffb1b45cb3ed1ddf6c65157ce900a2e37cb523b859de44",
+  "physical_metadata_sha256": "2f62c1f4bc9522aad4416f856d56104c9f42d5982cdc05f8b17e2e50979d58fc",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HornedTurtle.java",
+  "java_sha256": "645c28d44b66d3b3dc69ee741d02f69c3b2b8a4308f65b227aec90f15f969310",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f8f2b7c1-9f2a-481d-94ee-04728828f7df",
+    "set": "tpr",
+    "collector_number": "53",
+    "uri": "https://scryfall.com/card/tpr/53/horned-turtle?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f8f2b7c1-9f2a-481d-94ee-04728828f7df",
+    "type_line": "Creature — Turtle",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

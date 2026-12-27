@@ -1,0 +1,50 @@
+{
+  "name": "Hexplate Golem",
+  "catalogue_id": 13157,
+  "oracle_id": "bacb9d63-5950-4bcd-a056-40c02ecf4ce8",
+  "facts_sha256": "388adbcbcb676aa8dfef3a2126ab4b6344d8165b3b7d19c1e58f65cfc4cc6b5c",
+  "physical_metadata_sha256": "c6575491cf2b318c2cf2f7806fc39027676a083b2f4e4c3d4535ff902e0490ee",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HexplateGolem.java",
+  "java_sha256": "acfab425df9f06d00c006edd466bf392c4ed5cda6b507fd261c738e46bfae667",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "98534255-d8cd-4f42-8b90-f5672fb879a2",
+    "set": "bbd",
+    "collector_number": "237",
+    "uri": "https://scryfall.com/card/bbd/237/hexplate-golem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/98534255-d8cd-4f42-8b90-f5672fb879a2",
+    "type_line": "Artifact Creature — Golem",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

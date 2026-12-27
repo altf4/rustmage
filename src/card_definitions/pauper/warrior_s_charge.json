@@ -1,0 +1,49 @@
+{
+  "name": "Warrior's Charge",
+  "catalogue_id": 13077,
+  "oracle_id": "5cf28c04-76af-4eb8-9969-366dc8e04690",
+  "facts_sha256": "ec644d7003d80723772595db705e867e158d9de506feb14c65eb16a6598a89bc",
+  "physical_metadata_sha256": "3c473427a0e11c624233d1c3df3ec94acc2c278141cb94bb2f9923e21fe1422d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WarriorsCharge.java",
+  "java_sha256": "80fef485c634be45a0f900cfa7808512837e9430a03faeaff9913d213eb73785",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "8668e4af-ae89-4fab-8015-8dc643c6cd36",
+    "set": "por",
+    "collector_number": "38",
+    "uri": "https://scryfall.com/card/por/38/warriors-charge?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8668e4af-ae89-4fab-8015-8dc643c6cd36",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "98c14d97f0fd80e76bb1d0691b92bd4c7e5ace3cb04694f6d46dd39fd70817f0",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

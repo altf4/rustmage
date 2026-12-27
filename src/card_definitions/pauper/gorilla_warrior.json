@@ -1,0 +1,50 @@
+{
+  "name": "Gorilla Warrior",
+  "catalogue_id": 13151,
+  "oracle_id": "c0e6ae0f-6cf7-48ca-acb8-73d4c38b9005",
+  "facts_sha256": "ad47ea4c73f3df46995d392b4dbc83c97fd8d65c034baafd0933501a8aead98f",
+  "physical_metadata_sha256": "9bfee07567dc06f8cea66228517c04ee7c6b60c459bea94c3ed28ce0c6a07356",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GorillaWarrior.java",
+  "java_sha256": "194da89fabb58726e582fedf35c41b469fe94dc469a7ee45b61ee298b0bfaa5c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d6997a75-42c9-4706-ac34-69fa34011eca",
+    "set": "s99",
+    "collector_number": "128",
+    "uri": "https://scryfall.com/card/s99/128/gorilla-warrior?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d6997a75-42c9-4706-ac34-69fa34011eca",
+    "type_line": "Creature — Ape Warrior",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Puncturing Blow",
+  "catalogue_id": 12966,
+  "oracle_id": "1128d2ab-0b6e-4912-8735-15521bc314e6",
+  "facts_sha256": "7850f64596deb5c14881217202f448da68faad1a56dd37fd1d36619e83b49d58",
+  "physical_metadata_sha256": "abdbf03e071b997d96a1f17c4b37a331b1bef0a4da1a52c46b8096b5d62ba81c",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/PuncturingBlow.java",
+  "java_sha256": "7a38727c7e02460d4511d5031897200cf06f74700569168938c6ade9ea6dc0c7",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetIfDiesEffect.java",
+      "sha256": "db2301f8fef9f5ce4777ebcc942f426194f6cd372156955efb846eeeed3b9c03"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d7d88da5-d9a3-49b3-a091-458b058c9114",
+    "set": "hou",
+    "collector_number": "106",
+    "uri": "https://scryfall.com/card/hou/106/puncturing-blow?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d7d88da5-d9a3-49b3-a091-458b058c9114",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "42b1333691b5bc94ba26431cef0b51c777268e860d810fd3a97ae6b9142c74aa",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Lightning Javelin",
+  "catalogue_id": 12910,
+  "oracle_id": "a6f6b062-cd7e-4631-9921-40e054ab835d",
+  "facts_sha256": "2b6a138c50388bc43887688a6c492344ea1dc811243acdce9f75c251220d0f19",
+  "physical_metadata_sha256": "ccead9310e86f63b5811cee423e4c3940d1d26576b2d8da66b63efe144c484aa",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/l/LightningJavelin.java",
+  "java_sha256": "17b61582608cc4c88f0839c4bd331d0df7288d192b69810a03a31d24d80a6f09",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c1ccaeed-9670-4432-8a45-d5c06119fa9f",
+    "set": "ori",
+    "collector_number": "153",
+    "uri": "https://scryfall.com/card/ori/153/lightning-javelin?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c1ccaeed-9670-4432-8a45-d5c06119fa9f",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "ba4769b91fa437af13b8fd0166de48f63a323248d8f31be416b90644eef0011a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

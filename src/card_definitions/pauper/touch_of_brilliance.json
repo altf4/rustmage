@@ -1,0 +1,44 @@
+{
+  "name": "Touch of Brilliance",
+  "catalogue_id": 13051,
+  "oracle_id": "6365aba1-78d3-416c-89cd-9449578eedbf",
+  "facts_sha256": "f132fb05b66550913dc0584a1580f567b862623655f307332f6da4d934b13772",
+  "physical_metadata_sha256": "3aecedd0223c30c62b65774901f0de32a72aa018a6d2218ea92c84032d6a9e24",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TouchOfBrilliance.java",
+  "java_sha256": "df014a667e28e12a8a7ed72f5fcfd222bd000b1fe760889533da76cb0951107d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "bddd159a-6a42-465c-afcc-69ad6695f35a",
+    "set": "s99",
+    "collector_number": "57",
+    "uri": "https://scryfall.com/card/s99/57/touch-of-brilliance?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/bddd159a-6a42-465c-afcc-69ad6695f35a",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "6fad500ac8bcb7545b9c91657704f68beb07f6b12e264edff0d07f3de3be9f36",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

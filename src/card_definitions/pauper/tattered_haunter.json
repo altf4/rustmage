@@ -1,0 +1,59 @@
+{
+  "name": "Tattered Haunter",
+  "catalogue_id": 13039,
+  "oracle_id": "754a72fd-e837-44f7-9bd7-5bf55ee8134c",
+  "facts_sha256": "ba36261690f3e31056c9239155c1f2d47f4b30a06c898a482f59cb61c441898a",
+  "physical_metadata_sha256": "4863e674a328a0da71af9b7129806e88b3c329a0b2288ef80837ee9f4bf9e35a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TatteredHaunter.java",
+  "java_sha256": "4bb52b8c1654fcbdc55345f91cbd0535b0bfd6489a196a9d9ca8659bb2f18a7c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/CanBlockOnlyFlyingAbility.java",
+      "sha256": "87823f56d6bf407f68e320a5a06c155e80f2a6fbd86725fdf83f1fb6367e00cd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "fd8ac8da-7497-4b07-af86-29bac1361c8e",
+    "set": "emn",
+    "collector_number": "77",
+    "uri": "https://scryfall.com/card/emn/77/tattered-haunter?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fd8ac8da-7497-4b07-af86-29bac1361c8e",
+    "type_line": "Creature — Spirit",
+    "oracle_text_sha256": "a8db459c2ebf382e5da14c29f7254b75b783e8dbcc5395c1894738beec09af59",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

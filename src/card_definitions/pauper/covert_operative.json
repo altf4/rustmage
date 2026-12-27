@@ -1,0 +1,54 @@
+{
+  "name": "Covert Operative",
+  "catalogue_id": 12802,
+  "oracle_id": "c1f33eac-0f85-4f0f-8562-1737b5f6b23a",
+  "facts_sha256": "c08c90e7c1d062600e83c228a82e0a9ceca740174e299e92effcbe4a66c55747",
+  "physical_metadata_sha256": "4b006438da3e4c705e5cccd5f460468990af3a6adcb3e657e7a6a4c5fdb16a91",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/CovertOperative.java",
+  "java_sha256": "b22697142d2c3e20e1968849072905efd5fbdff797fedda2510dce8137e89836",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CantBeBlockedSourceAbility.java",
+      "sha256": "db5a7fc24b93fadd2bb8e9fd2e03c5ac39dc413d3e35d1a532fcc53aa08fadcb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "dbda6799-3b55-4714-8305-713e1e198a15",
+    "set": "lgn",
+    "collector_number": "33",
+    "uri": "https://scryfall.com/card/lgn/33/covert-operative?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/dbda6799-3b55-4714-8305-713e1e198a15",
+    "type_line": "Creature — Human Wizard",
+    "oracle_text_sha256": "7540809bd7730a0a5bad46af0633452e5397286f07a579880cc8b31591e88883",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

@@ -577,6 +577,10 @@ name = "dom_complete_games"
 path = "tests/dom_complete_games.rs"
 
 [[test]]
+name = "pauper_scenarios"
+path = "tests/pauper_scenarios/main.rs"
+
+[[test]]
 name = "rix_scenarios"
 path = "tests/suite_rix_scenarios.rs"
 

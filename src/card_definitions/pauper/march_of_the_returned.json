@@ -1,0 +1,54 @@
+{
+  "name": "March of the Returned",
+  "catalogue_id": 12925,
+  "oracle_id": "53a40369-0e62-4ad2-a6bd-65a5ff0da65e",
+  "facts_sha256": "7b9b1b86c4ecf2c83b3aee6bf747d499ab63bafe52bfbdd92dfcab3f7d4aa354",
+  "physical_metadata_sha256": "a39267b89326051d097900a1aebc428ae1b1c0eec1d413335c8645f50e6927f2",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MarchOfTheReturned.java",
+  "java_sha256": "3ecd0dead918a227f217c2f75604981cbee96a71b104cd00486918fd8e02f350",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardToHandTargetEffect.java",
+      "sha256": "cf61cc4b2968d71da7451ff35e5f796d948ffa287bd8ef70dd35b00ff0858e63"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "983f7521-16e3-4057-a482-7d86392daa57",
+    "set": "ths",
+    "collector_number": "96",
+    "uri": "https://scryfall.com/card/ths/96/march-of-the-returned?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/983f7521-16e3-4057-a482-7d86392daa57",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "806bccd76949a46e358841c03c881427a23f9c46632ccdaffe61bc7eff5ad055",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

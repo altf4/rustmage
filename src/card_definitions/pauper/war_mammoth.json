@@ -1,0 +1,54 @@
+{
+  "name": "War Mammoth",
+  "catalogue_id": 12725,
+  "oracle_id": "b2a8fcf9-2ec2-40a9-9955-90f8605b11a3",
+  "facts_sha256": "51eda17a567a73821cd68d2b49753063fe795cb430a5c7705d4d97bf76111b4f",
+  "physical_metadata_sha256": "7659c7504d905a37a9e27bb5f3411fa3b19c8de9292dc0aca7404e635aac0c4e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WarMammoth.java",
+  "java_sha256": "885dd7fc451afbfa7adb5769d169eef16f986b821104bf7305138be40cea2d82",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "7e892859-81cc-461a-a79f-39af43dbfb4f",
+    "set": "me4",
+    "collector_number": "172",
+    "uri": "https://scryfall.com/card/me4/172/war-mammoth?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7e892859-81cc-461a-a79f-39af43dbfb4f",
+    "type_line": "Creature — Elephant",
+    "oracle_text_sha256": "06d375c77047aa371fc0cbdea553e466d534b93acefbe31155df800f7d54381f",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

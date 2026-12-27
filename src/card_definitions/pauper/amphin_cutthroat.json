@@ -1,0 +1,50 @@
+{
+  "name": "Amphin Cutthroat",
+  "catalogue_id": 13095,
+  "oracle_id": "e766a5eb-684b-4939-b164-6093d15600c9",
+  "facts_sha256": "5ff000471145f4ea246dddcc51ed688c5388df87838f0e7f85c1b86f3f6032ca",
+  "physical_metadata_sha256": "b802e241727e212e79659932694bbbca67c3a8dc3524cb0cd3a6c30a3d9c936b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/AmphinCutthroat.java",
+  "java_sha256": "6675f395be0486d4eb72b283284dd159cde7c7ef467a31c06855a31fa31918ed",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "fd169064-9c7b-40bd-8be0-a89fcb28ae2f",
+    "set": "m12",
+    "collector_number": "43",
+    "uri": "https://scryfall.com/card/m12/43/amphin-cutthroat?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fd169064-9c7b-40bd-8be0-a89fcb28ae2f",
+    "type_line": "Creature — Salamander Rogue",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

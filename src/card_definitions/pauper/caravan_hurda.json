@@ -1,0 +1,54 @@
+{
+  "name": "Caravan Hurda",
+  "catalogue_id": 12511,
+  "oracle_id": "2c0b8cc3-b1c1-498d-b34c-f317c2c9468f",
+  "facts_sha256": "347b8b147a1de2220da4d92e1c2f0afa74e669516482aef5e71d13a34e1de4ca",
+  "physical_metadata_sha256": "ecbbc7bae7ace7b9f2e8dd2bef0d2dc6d5cbdc6b46ccc3d37913f94239e80f50",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/CaravanHurda.java",
+  "java_sha256": "e90a8ce9eebb476dbc21f212d4c1f9974b5f8c14a18aba66e9dad6b2dff4f406",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/LifelinkAbility.java",
+      "sha256": "69092b45fa1ae21ecaadabdb5bc28e6ae306ed510a894839155a5ec9dc9ada81"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "ffdf3a3d-292d-40b9-b28c-34ad33a76bb4",
+    "set": "zen",
+    "collector_number": "5",
+    "uri": "https://scryfall.com/card/zen/5/caravan-hurda?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ffdf3a3d-292d-40b9-b28c-34ad33a76bb4",
+    "type_line": "Creature — Giant",
+    "oracle_text_sha256": "d671d3cbff8e25915c020bc067e36e088a74e1c459ac0a62be8d6c9b8222c240",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

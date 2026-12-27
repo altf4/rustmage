@@ -1,0 +1,49 @@
+{
+  "name": "Zuko's Offense",
+  "catalogue_id": 13092,
+  "oracle_id": "90a2ec9c-2f1c-4ed4-820d-dfdb6b58c0db",
+  "facts_sha256": "9528188ac085085da8bdf0731e5f1f06f02b3fddc1dcbf82c84824c1e637f448",
+  "physical_metadata_sha256": "3bcb30b594c961dbbbfd750650700dca338c89f389a4c1baccec43b5585db085",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/z/ZukosOffense.java",
+  "java_sha256": "586c262e9368c3516ddc3a8dea2a1707f6e2e150b4ae907b1dcae059d4ba683e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "efc6eea1-9872-47e5-a3bc-3c8c1b9705be",
+    "set": "tle",
+    "collector_number": "247",
+    "uri": "https://scryfall.com/card/tle/247/zukos-offense?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/efc6eea1-9872-47e5-a3bc-3c8c1b9705be",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "c5a824799ac741156dacada9fd1720171c1e95bf3f2e539500117e26fe73b7cd",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

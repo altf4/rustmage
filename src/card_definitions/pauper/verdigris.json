@@ -1,0 +1,49 @@
+{
+  "name": "Verdigris",
+  "catalogue_id": 13066,
+  "oracle_id": "fb41ea1d-3491-4193-a390-8eb202fbae12",
+  "facts_sha256": "2f9cb200b5d16a379d9f91f6242fbf5cfac56811d01d3231be80c758ee417431",
+  "physical_metadata_sha256": "ded7f64c1344bfa6d41459694eace171df59e9f1a1905a0b7b97c6bc41e3e7f8",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/v/Verdigris.java",
+  "java_sha256": "7f83ff6975db8829de6117a21f33df1451e08a88b5dc1068e0b973bd7123ad51",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetArtifactPermanent.java",
+      "sha256": "7cbfb4763fc203a4f36b4b779bad8102d058066579a47e323b1ba1dc02153d53"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "683c74be-ba8a-4c6b-b637-ce22f98a7cda",
+    "set": "tpr",
+    "collector_number": "204",
+    "uri": "https://scryfall.com/card/tpr/204/verdigris?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/683c74be-ba8a-4c6b-b637-ce22f98a7cda",
+    "type_line": "Instant",
+    "oracle_text_sha256": "0e70d1cb13e4dac4028d88de06de11273bfca593a52a7f1725299ba8c1516749",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

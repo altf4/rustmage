@@ -1,0 +1,50 @@
+{
+  "name": "Shu Foot Soldiers",
+  "catalogue_id": 13232,
+  "oracle_id": "4d7ff9d5-dc06-4a70-a9c8-d6f88f02fd67",
+  "facts_sha256": "fe2c85e573569532488b4195b6951be2e7961b79140221a4898aa3bf8e911e3b",
+  "physical_metadata_sha256": "f8a6a5213fdc80e2b5deb681dba14acb09689201652497929883355672c38865",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/ShuFootSoldiers.java",
+  "java_sha256": "b14f0dbebafbc62f8d0936d14a3b1686d728b237385caeea485e6d1e6586b14b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "cd4268d5-f27b-44a5-91f6-6c90521825fd",
+    "set": "ptk",
+    "collector_number": "24",
+    "uri": "https://scryfall.com/card/ptk/24/shu-foot-soldiers?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cd4268d5-f27b-44a5-91f6-6c90521825fd",
+    "type_line": "Creature — Human Soldier",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

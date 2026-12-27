@@ -1,0 +1,54 @@
+{
+  "name": "Tarfire",
+  "catalogue_id": 13038,
+  "oracle_id": "f07b821c-bbc1-4def-b009-6c03689478d0",
+  "facts_sha256": "732802af67e96c4e82c5f738aa144c0d294eab45c7476c0927df82632846921d",
+  "physical_metadata_sha256": "034bdf5fda96a8e9f99e4ef6b5ccd5d4cc10c7211874861fa607485d2e28b4af",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/Tarfire.java",
+  "java_sha256": "f73be766b53b4a190be332229347f2365cc341529b1b2a1e6b5c0310d96a300f",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "5841e5dd-2a4a-42b9-a04f-d7c5c4840d74",
+    "set": "ddt",
+    "collector_number": "55",
+    "uri": "https://scryfall.com/card/ddt/55/tarfire?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5841e5dd-2a4a-42b9-a04f-d7c5c4840d74",
+    "type_line": "Kindred Instant — Goblin",
+    "oracle_text_sha256": "0f92cdcb901681b282f55d72e472419d9885545c270e4adbd5623605130d343b",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

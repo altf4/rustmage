@@ -1,0 +1,50 @@
+{
+  "name": "Nema Siltlurker",
+  "catalogue_id": 13190,
+  "oracle_id": "f4542dff-1ba1-4b15-beaf-51a7a42782cf",
+  "facts_sha256": "4b0863ded2dbf50f7b2f7a64b0739413086ff5876469560910f54cedc55791f7",
+  "physical_metadata_sha256": "f69118014ce03669a2ed5c169f4e993bf977afc307e91c285a9705a005dd874b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/n/NemaSiltlurker.java",
+  "java_sha256": "f4b7af340a527bb68e30f29416a776ce0b4b36251b5875ec88b086e870058fc1",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "a477e081-949f-4cf0-b0d2-b9bdff6c760d",
+    "set": "roe",
+    "collector_number": "200",
+    "uri": "https://scryfall.com/card/roe/200/nema-siltlurker?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a477e081-949f-4cf0-b0d2-b9bdff6c760d",
+    "type_line": "Creature — Lizard",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

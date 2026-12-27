@@ -1,0 +1,50 @@
+{
+  "name": "Minotaur Abomination",
+  "catalogue_id": 13185,
+  "oracle_id": "017568ea-613f-4057-9a8d-61b087d6dc92",
+  "facts_sha256": "686d0165d2c3f42b6db8ea9f32286ce8113103ad2b8107a20ef1b1a66ff65495",
+  "physical_metadata_sha256": "264cc077ffea16ad3bdcc3711b2aea428bed778a31de86839cbee683f2c09b70",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MinotaurAbomination.java",
+  "java_sha256": "1baff2ad9effbb15350245bc92c2ce79908e069946299e74005c68f4a6c5814e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9dca75a1-443d-4f8e-b12b-2aada3a8e3e4",
+    "set": "m14",
+    "collector_number": "107",
+    "uri": "https://scryfall.com/card/m14/107/minotaur-abomination?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9dca75a1-443d-4f8e-b12b-2aada3a8e3e4",
+    "type_line": "Creature — Zombie Minotaur",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

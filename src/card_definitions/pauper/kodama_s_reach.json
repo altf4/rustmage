@@ -1,0 +1,49 @@
+{
+  "name": "Kodama's Reach",
+  "catalogue_id": 12402,
+  "oracle_id": "1593ea18-2f2f-4ab4-83fb-6ccc0bec8a90",
+  "facts_sha256": "c6248cce17d7930f1b79d49e343de97028ac0795196deded36ccf64277319038",
+  "physical_metadata_sha256": "ab90516e15210e95f76709d37fa2c046ba6ed7e3a8081866d8d40a3cce2c3772",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/k/KodamasReach.java",
+  "java_sha256": "d98b97ae79e3a80110713251a95999268920e56b78a6c61aa759f519a4ddb734",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutOntoBattlefieldTappedRestInHandEffect.java",
+      "sha256": "52b593d496c49f76c87e729cc95fb31bf44350f75df260960df6dd4132eea67f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "90c423cc-1264-4067-9c50-e7c88c68ef2d",
+    "set": "ecc",
+    "collector_number": "113",
+    "uri": "https://scryfall.com/card/ecc/113/kodamas-reach?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/90c423cc-1264-4067-9c50-e7c88c68ef2d",
+    "type_line": "Sorcery — Arcane",
+    "oracle_text_sha256": "f8952bf1d76fc6e53e288385c7844b5bfbe2ee3919b661ecb284ec286849729c",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

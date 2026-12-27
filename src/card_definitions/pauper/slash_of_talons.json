@@ -1,0 +1,49 @@
+{
+  "name": "Slash of Talons",
+  "catalogue_id": 12349,
+  "oracle_id": "ef331f13-bdd0-4123-9e61-b2e4b6b6d8b8",
+  "facts_sha256": "0a39bd723830ecdc06651543308ee3defc66831961cdd130c638c312cb3e7cdb",
+  "physical_metadata_sha256": "7c12b98554c76005b16c1cb4ab579456504254df0a33eda3bb58b80fe4e13c6f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SlashOfTalons.java",
+  "java_sha256": "3435f52a92cfc0ea69e17f1a498976a76e00f0b5db56767707d44a7befb919e8",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAttackingOrBlockingCreature.java",
+      "sha256": "9189ffcb3f50a8a262aa70b884d39333a1b1681897b0957724c77eb0bb163f09"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "a97d474e-83b6-4969-81b4-51f5315057d7",
+    "set": "xln",
+    "collector_number": "38",
+    "uri": "https://scryfall.com/card/xln/38/slash-of-talons?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a97d474e-83b6-4969-81b4-51f5315057d7",
+    "type_line": "Instant",
+    "oracle_text_sha256": "2b94c882bcaafa0be01750d852e2b5200115996fa46dbb6374ae719c11bd0661",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

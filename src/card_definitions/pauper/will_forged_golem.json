@@ -1,0 +1,54 @@
+{
+  "name": "Will-Forged Golem",
+  "catalogue_id": 13085,
+  "oracle_id": "25fb0396-7355-4ff1-8ad3-d5a82adf6cc1",
+  "facts_sha256": "f8668c112ebac5a5011cef32910dc6c63dffed162460a1c1202aaa06685041d4",
+  "physical_metadata_sha256": "661ac65fbf7ed16b217e56e8661ede7dd97ea5292fb6818b0ee20ce6fcb78f82",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WillForgedGolem.java",
+  "java_sha256": "bbc6454cf1472757694741d33ac84acbb62b2c58e53b633e207d851db15644b8",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ConvokeAbility.java",
+      "sha256": "6fc895e50f70dc47cf8e159c6a59ea474a14241decc9fd2e2c995465d3162220"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "0175bafa-dc9f-464c-8f9e-dd4131732652",
+    "set": "m15",
+    "collector_number": "239",
+    "uri": "https://scryfall.com/card/m15/239/will-forged-golem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0175bafa-dc9f-464c-8f9e-dd4131732652",
+    "type_line": "Artifact Creature — Golem",
+    "oracle_text_sha256": "1709c8b31d9ba8e36bfe4067301346cab1c718dc738bde3f13b1c3748a4498b5",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

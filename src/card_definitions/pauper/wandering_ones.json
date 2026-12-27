@@ -1,0 +1,50 @@
+{
+  "name": "Wandering Ones",
+  "catalogue_id": 13265,
+  "oracle_id": "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73",
+  "facts_sha256": "31d8e0f72991daad71b844c6716fdf5593a9c1a17c7e5621104c6ccb815b9e83",
+  "physical_metadata_sha256": "2758eedfe0c9a7684bbb1208154fac252d9845b459988c59f7581e322f37499e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WanderingOnes.java",
+  "java_sha256": "c148a0990151ea2bcc2da1c166ddeecb31b33d8b3d63a217001240b8eb134b8e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "8f973d6b-4a34-4b0e-b092-ead05bf2e535",
+    "set": "chk",
+    "collector_number": "100",
+    "uri": "https://scryfall.com/card/chk/100/wandering-ones?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8f973d6b-4a34-4b0e-b092-ead05bf2e535",
+    "type_line": "Creature — Spirit",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

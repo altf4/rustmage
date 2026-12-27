@@ -1,0 +1,50 @@
+{
+  "name": "Devoted Hero",
+  "catalogue_id": 13123,
+  "oracle_id": "fff6f2d0-22b5-41d0-99dc-bc817c3bd166",
+  "facts_sha256": "cb0a0ae2dbb121c23619f8d8edca1bb20bcefdf6d963c7e035038e3ecf915fa3",
+  "physical_metadata_sha256": "b549c3173d0ab1cd7a2dc37efb13f94e3e5ec4322e1c4fbf2182e85528fc05d5",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DevotedHero.java",
+  "java_sha256": "6ea00afb61cac8b096925925eac283fd1e4ec8bd97be275d20c0e4e823a2a41b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c0cdbd28-958a-4955-badd-4848eef3f0fa",
+    "set": "s99",
+    "collector_number": "13",
+    "uri": "https://scryfall.com/card/s99/13/devoted-hero?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c0cdbd28-958a-4955-badd-4848eef3f0fa",
+    "type_line": "Creature — Elf Soldier",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

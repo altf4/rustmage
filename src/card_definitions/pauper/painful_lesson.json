@@ -1,0 +1,54 @@
+{
+  "name": "Painful Lesson",
+  "catalogue_id": 12959,
+  "oracle_id": "6be78177-aef0-408c-9769-a1be0775f06d",
+  "facts_sha256": "bdc6396c3f266e66c1e6231f538730ca50884d21e7de3846c4b97549fd7cd544",
+  "physical_metadata_sha256": "96f3204a54f9ce9f6462382c12262716508fcb48e0029e015fdc1b0214e2a897",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/PainfulLesson.java",
+  "java_sha256": "271fd4e9238b715c71ecc39d2eeec8719768754d68a90376ce999686619ddc23",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardTargetEffect.java",
+      "sha256": "1d131bf3ff4ac75e46660190098938610581d961ad6d8f39e553c9c200f7a467"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeTargetEffect.java",
+      "sha256": "cb540577a835c69b5b4bd5182c58715215e03ee165d349a7d19d388c03224e37"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "e16fa034-f89e-497a-8fd0-533b1932bff5",
+    "set": "bbd",
+    "collector_number": "154",
+    "uri": "https://scryfall.com/card/bbd/154/painful-lesson?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e16fa034-f89e-497a-8fd0-533b1932bff5",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "3f5a30580f494fb753f6eaecf5459da71874af81c58a46fb77b74643aabc12c5",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Preemptive Strike",
+  "catalogue_id": 12340,
+  "oracle_id": "250f8642-9754-48fd-8f09-70ed13d7a42c",
+  "facts_sha256": "173f2d838e82006ac82949d1e3757b610e594a70e657a771b115f2a1b2fa8443",
+  "physical_metadata_sha256": "446f1bcafeeb607d569598f04d4e892bc15e64282ec77104e1581786feb2ed1a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/PreemptiveStrike.java",
+  "java_sha256": "d43a7fbac4e976a889010313bd614e29b20986fe91667cfcbd3f01a0707e1a9e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetEffect.java",
+      "sha256": "49282767e8f8d631bb38ae1d35bc91a29ab2ae8173030e3a89d3da495c1cf233"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreatureSpell.java",
+      "sha256": "69d4089d83ed550f12a33a594de04758902f4f7a4b1f2b1e0fe52bf7be0ef90a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c2314bf1-b22d-48c2-860f-e1081f56296b",
+    "set": "ptk",
+    "collector_number": "50",
+    "uri": "https://scryfall.com/card/ptk/50/preemptive-strike?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c2314bf1-b22d-48c2-860f-e1081f56296b",
+    "type_line": "Instant",
+    "oracle_text_sha256": "610b3ff41023168008e4b70606e2006b047d2609505b546d3617a13af020cbf9",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

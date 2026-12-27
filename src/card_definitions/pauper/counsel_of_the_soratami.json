@@ -1,0 +1,44 @@
+{
+  "name": "Counsel of the Soratami",
+  "catalogue_id": 12314,
+  "oracle_id": "62ddc5ae-ced9-4319-854c-1a114c6afc3f",
+  "facts_sha256": "5931a26ead9f0ebb924448a4d8ef894f89caa8a77fe9c755c783bb7a8f8cbee8",
+  "physical_metadata_sha256": "4714522dd0f0e62893e16b2fee6854e84a0856749ab4c377630f7415f46157d7",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/CounselOfTheSoratami.java",
+  "java_sha256": "d7e852b19ad07f930b5449cc302ed5deead43b8f6a9f1eb165000a245a8aac6d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "1224718a-e1a7-473d-ac9d-497e624376cd",
+    "set": "10e",
+    "collector_number": "76",
+    "uri": "https://scryfall.com/card/10e/76/counsel-of-the-soratami?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1224718a-e1a7-473d-ac9d-497e624376cd",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "6fad500ac8bcb7545b9c91657704f68beb07f6b12e264edff0d07f3de3be9f36",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Forked Bolt",
+  "catalogue_id": 12848,
+  "oracle_id": "e0548f0d-4aec-4c39-8c34-52bfa2bf7c60",
+  "facts_sha256": "901c64d9896a40833a84bbccb33dcacbd0f7a8ab5fbae8f6f808f1aeb348c900",
+  "physical_metadata_sha256": "158bb6b56e0ec4c6554338319f4afb3447b3681c4f3b9f5f243a9d87cc28366c",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/ForkedBolt.java",
+  "java_sha256": "57016d58bbe7ebb20a0f15e435f78bd92273ca2ee48d99da5dfaaac61a5b8ed2",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageMultiEffect.java",
+      "sha256": "8abe9d89813203699d21532058cc5a3ffb2fc4cd247dc3cd960a076863a96818"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTargetAmount.java",
+      "sha256": "94951c7cb0e4950835abd2ac318730a5a91117712814c670fce37ab9d6e9302f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "364ed745-0dff-477a-a2c5-987639936337",
+    "set": "ddp",
+    "collector_number": "60",
+    "uri": "https://scryfall.com/card/ddp/60/forked-bolt?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/364ed745-0dff-477a-a2c5-987639936337",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "0ddbd06cb2543088433903e1206d1b379e531ec731f2de476c7783f99b221096",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Zap",
+  "catalogue_id": 13090,
+  "oracle_id": "56115482-3fd4-45fb-b800-be68c5509cf2",
+  "facts_sha256": "463ca025bbb0b92a5d804efebe92d32fb341eb83dddbda61c3ed48dcce7bdd40",
+  "physical_metadata_sha256": "bc09f58bf118caabc4f0aa2cf9ae3897fac3b6955ec360a494ed5abc62193561",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/z/Zap.java",
+  "java_sha256": "ef73dfddc74620799fa4adab1bca30f6ed65c2e652fea332892a3739c66f5813",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "7502ce01-b762-40fe-a064-c7b20b08a722",
+    "set": "inv",
+    "collector_number": "180",
+    "uri": "https://scryfall.com/card/inv/180/zap?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7502ce01-b762-40fe-a064-c7b20b08a722",
+    "type_line": "Instant",
+    "oracle_text_sha256": "78574b3d004a0ddd372f8ed9286bc8e266c0bd5fbf49a3fea0f5570ab4f18b4e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

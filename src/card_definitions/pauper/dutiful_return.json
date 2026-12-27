@@ -1,0 +1,54 @@
+{
+  "name": "Dutiful Return",
+  "catalogue_id": 12820,
+  "oracle_id": "c8f958da-3a31-4064-9a78-66e9b65b85ab",
+  "facts_sha256": "cd452e1188db5ed5f94a697b3cf9a07ee99dd8cf41c7ccdc4305bc41e32e89f1",
+  "physical_metadata_sha256": "17330dc298fa196247446eeb4db2efd5d97e452a8e66ceba4a4fff9d574c29c1",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DutifulReturn.java",
+  "java_sha256": "58331923f14539f438184be7de8ff45d90ef9d20450235cf84a50ec7602e0492",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardToHandTargetEffect.java",
+      "sha256": "cf61cc4b2968d71da7451ff35e5f796d948ffa287bd8ef70dd35b00ff0858e63"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "55d6cb71-c911-4f82-93e9-654e8ffa85c9",
+    "set": "bfz",
+    "collector_number": "110",
+    "uri": "https://scryfall.com/card/bfz/110/dutiful-return?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/55d6cb71-c911-4f82-93e9-654e8ffa85c9",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "806bccd76949a46e358841c03c881427a23f9c46632ccdaffe61bc7eff5ad055",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

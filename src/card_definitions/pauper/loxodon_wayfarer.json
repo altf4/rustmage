@@ -1,0 +1,50 @@
+{
+  "name": "Loxodon Wayfarer",
+  "catalogue_id": 13181,
+  "oracle_id": "cd990c63-ba29-46f8-afa5-4cd5fe0b0166",
+  "facts_sha256": "4a037047fe2996ede8f69a7b883703a01e5e975080a73b804f3b69234bbc8e70",
+  "physical_metadata_sha256": "73ff8c8f79d8e3d49608b1d24d0a41cc22cf486507d34c2efe70de046bb343cc",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/l/LoxodonWayfarer.java",
+  "java_sha256": "6a87452a4120b475abcc9d423e646bb4de4f794d6abe7bcacf67b379d9a69ec8",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "356c5e6a-c0bd-43f7-bc84-a6ae8718a7a2",
+    "set": "som",
+    "collector_number": "15",
+    "uri": "https://scryfall.com/card/som/15/loxodon-wayfarer?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/356c5e6a-c0bd-43f7-bc84-a6ae8718a7a2",
+    "type_line": "Creature — Elephant Monk",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

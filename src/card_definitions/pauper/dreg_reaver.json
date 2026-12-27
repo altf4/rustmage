@@ -1,0 +1,50 @@
+{
+  "name": "Dreg Reaver",
+  "catalogue_id": 13124,
+  "oracle_id": "ecc5467d-d327-4a9c-b935-09afbea111dc",
+  "facts_sha256": "86a40a66027889d9df71010b71129f8f2a7f059d7a2b1208a9bebaaa3ebe196f",
+  "physical_metadata_sha256": "b08040f9bd97e03bc792b7b8ed7c0fc166765a0ba5c39f640c9cb1e8226b6fa5",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DregReaver.java",
+  "java_sha256": "09f4b3361a9687ccf96d2e61d55c44e56f8a0976652b3f33b0f95cf25c5bfb9f",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "e7771eba-bc2d-40f2-bab4-5e9cc4fe8f34",
+    "set": "ala",
+    "collector_number": "73",
+    "uri": "https://scryfall.com/card/ala/73/dreg-reaver?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e7771eba-bc2d-40f2-bab4-5e9cc4fe8f34",
+    "type_line": "Creature — Zombie Beast",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

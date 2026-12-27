@@ -1,0 +1,50 @@
+{
+  "name": "Gilded Sentinel",
+  "catalogue_id": 13145,
+  "oracle_id": "a382165d-d715-4836-b1ce-9e5d8dc56fb4",
+  "facts_sha256": "426942e68ca48a6062494908e62af97a5ed1327ce5ba5a77424bd18f59b1f875",
+  "physical_metadata_sha256": "168cd3b1bf186918443598d2ef94c54358ca3b9654e7b4841cf7160a67613b0e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GildedSentinel.java",
+  "java_sha256": "ec08403d69c3c7ad9f74aa3b9843ee2622795d18b8b85772204327de8f110030",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "01cc1a59-76bf-4721-b4a7-ef746f3d3990",
+    "set": "xln",
+    "collector_number": "239",
+    "uri": "https://scryfall.com/card/xln/239/gilded-sentinel?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/01cc1a59-76bf-4721-b4a7-ef746f3d3990",
+    "type_line": "Artifact Creature — Golem",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

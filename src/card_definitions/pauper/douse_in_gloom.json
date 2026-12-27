@@ -1,0 +1,54 @@
+{
+  "name": "Douse in Gloom",
+  "catalogue_id": 12816,
+  "oracle_id": "1fd754fd-c053-4638-b379-46d903357b01",
+  "facts_sha256": "34bc2577fd7238e40e273c7776d17cb6f7ee731c8556055d2bcc6f040effdf7d",
+  "physical_metadata_sha256": "fc7c662359d3917e8dbbe7c31cd148d8e64e83fb737c46f7c40977f726b5f1c9",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DouseInGloom.java",
+  "java_sha256": "6668ecefbe84477b0f07e344576968409ad2cb203a85231edfc6d784c77faf2c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "e34fa15b-4559-4a8f-aa29-5c43eb4eeef9",
+    "set": "jmp",
+    "collector_number": "223",
+    "uri": "https://scryfall.com/card/jmp/223/douse-in-gloom?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e34fa15b-4559-4a8f-aa29-5c43eb4eeef9",
+    "type_line": "Instant",
+    "oracle_text_sha256": "6039b87c6fba537fcf280403e1d87e8165a971286f4930097d0040a6536bf9c0",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Turtle-Seals",
+  "catalogue_id": 12709,
+  "oracle_id": "e0172cad-8b93-4d1a-b442-5eced3212b17",
+  "facts_sha256": "1b7bfebfcf1978783651ff3d796cd2172dacd6634a3c74bb8e882d67f3090e46",
+  "physical_metadata_sha256": "1af8ef3c39564c9648815bf77dfa2742342a03458b7f1a084f70543fb0f00a79",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TurtleSeals.java",
+  "java_sha256": "a94897487604db965b1c4360e68bdcaa965035ba3b697dfec4859fc2220097b5",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3a144e7f-e0f7-4346-a4e8-f4a358c3b4a9",
+    "set": "tle",
+    "collector_number": "226",
+    "uri": "https://scryfall.com/card/tle/226/turtle-seals?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3a144e7f-e0f7-4346-a4e8-f4a358c3b4a9",
+    "type_line": "Creature — Turtle Seal",
+    "oracle_text_sha256": "713185635adb649f365b07ed8e8b0bd39a7dc84b34a41ece29fb179fdd2086ef",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

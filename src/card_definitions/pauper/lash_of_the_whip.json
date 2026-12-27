@@ -1,0 +1,54 @@
+{
+  "name": "Lash of the Whip",
+  "catalogue_id": 12904,
+  "oracle_id": "e2ac369a-f6d4-4b58-8695-a7c5b906e999",
+  "facts_sha256": "5574ac53298466d48b6bd5ca153b68613cf99551cc0469995936c031e8f421fc",
+  "physical_metadata_sha256": "e608f73113666014beeffcda2cf3a43caca03078c07bd523141b7c5a70a6da26",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/l/LashOfTheWhip.java",
+  "java_sha256": "323d720b9a65633593e912c4434744eed2f1359316c3ca7e01932832235f9748",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "ba32cf1f-375c-4cc5-9963-c4f9510e3b39",
+    "set": "ths",
+    "collector_number": "94",
+    "uri": "https://scryfall.com/card/ths/94/lash-of-the-whip?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ba32cf1f-375c-4cc5-9963-c4f9510e3b39",
+    "type_line": "Instant",
+    "oracle_text_sha256": "be69225ab88ad8cfba49baae01c9b5d81b3d8a14549329dff337313624ee9855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

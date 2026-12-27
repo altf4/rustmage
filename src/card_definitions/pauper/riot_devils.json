@@ -1,0 +1,50 @@
+{
+  "name": "Riot Devils",
+  "catalogue_id": 13216,
+  "oracle_id": "228ee6b0-2012-4ef8-8aab-552feece801d",
+  "facts_sha256": "a52df8cbb43c39da67347ee733c742dea7ba872f468b9c24f86609270045030e",
+  "physical_metadata_sha256": "6d20f9942b0a6eedbcb4d7c2e1c916e191c721953c3249da7e7f3039e371d348",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/RiotDevils.java",
+  "java_sha256": "63fd4329ca7f5a29ccbd52753d865d1c10548a4e02a48001805feb68fccd127c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "cd35107b-6aaf-4fd8-bf1c-12b724d1482e",
+    "set": "isd",
+    "collector_number": "160",
+    "uri": "https://scryfall.com/card/isd/160/riot-devils?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cd35107b-6aaf-4fd8-bf1c-12b724d1482e",
+    "type_line": "Creature — Devil",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

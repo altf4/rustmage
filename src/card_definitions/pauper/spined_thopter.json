@@ -1,0 +1,54 @@
+{
+  "name": "Spined Thopter",
+  "catalogue_id": 12679,
+  "oracle_id": "45f2af87-0235-49f8-a63d-370faff3a097",
+  "facts_sha256": "420b6bde4212573c4513f527c3df80bf558a1d23222b27e2e7e0764b5915dc0b",
+  "physical_metadata_sha256": "d43cfb42de6032144ab67a0ab6c9e16f14a11f035666648722b5c34f762aeb8e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SpinedThopter.java",
+  "java_sha256": "52d682913f12febcff36c7cce41d27c138e2ccd99d05e8c1ad81752eebed52ce",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "bd27f71a-cd22-4b5e-9536-3e160111875a",
+    "set": "nph",
+    "collector_number": "45",
+    "uri": "https://scryfall.com/card/nph/45/spined-thopter?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/bd27f71a-cd22-4b5e-9536-3e160111875a",
+    "type_line": "Artifact Creature — Phyrexian Thopter",
+    "oracle_text_sha256": "6e9d7a7832a7615cc7f46c50bb7b7595be36f21c153eae61bce712d60767c5fe",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

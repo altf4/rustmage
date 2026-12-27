@@ -1,0 +1,54 @@
+{
+  "name": "Essence Drain",
+  "catalogue_id": 12826,
+  "oracle_id": "4bf5402f-7bba-4c0c-aebd-1b231768f2b2",
+  "facts_sha256": "5cd9391e561b32cdbdffb879e47af37d2c69c8d27cb6315dd7e65641f8082a97",
+  "physical_metadata_sha256": "9042cdbab6c523e41ed54c77ed3876dcd79b2ecf26f66c5197fa87edc4db4a13",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/e/EssenceDrain.java",
+  "java_sha256": "13a32e918f33a4fbee50b25e255d8cfb541860bdef1a3d6e559d11adecb885c5",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "58df0c6d-3fd2-4d87-81e2-6640e6e75985",
+    "set": "m13",
+    "collector_number": "93",
+    "uri": "https://scryfall.com/card/m13/93/essence-drain?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/58df0c6d-3fd2-4d87-81e2-6640e6e75985",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "982ce372e49c4eb3b0a0b7b2f9638ec8ec0f1a45949390b2e98bfb842fa6e46a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

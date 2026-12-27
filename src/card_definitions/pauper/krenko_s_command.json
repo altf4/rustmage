@@ -1,0 +1,49 @@
+{
+  "name": "Krenko's Command",
+  "catalogue_id": 12328,
+  "oracle_id": "9cfe86ae-eebe-44aa-a956-4b3e9e621105",
+  "facts_sha256": "ac5d5e5a62cfdc832ce85e30facf91a751559e5ab7ede32fb850c3cbe1d3af91",
+  "physical_metadata_sha256": "9f91eb8bfe6972b5cc66ff71e3b150b21b1b12cc31c3cd26c3c6914d03dcb801",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/k/KrenkosCommand.java",
+  "java_sha256": "304c87c98b708e3b62ef3483babe54fda16195324ba8659c81ced32991e65acd",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/GoblinToken.java",
+      "sha256": "16e001f88ad007f0445ce679eea218189f6c226eced65a5144fe17dfe7a72131"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "699295ea-edf4-46f4-972e-82359c80bb2e",
+    "set": "j25",
+    "collector_number": "140",
+    "uri": "https://scryfall.com/card/j25/140/krenkos-command?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/699295ea-edf4-46f4-972e-82359c80bb2e",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "b75c20b710694947f47a2c5f8f6907dd9d8cd721fc2d41dd2a5a476435fda7fd",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

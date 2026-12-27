@@ -1,0 +1,49 @@
+{
+  "name": "Sizzle",
+  "catalogue_id": 13005,
+  "oracle_id": "938cc97f-3908-401e-94cd-32004aff1ef1",
+  "facts_sha256": "bd53fec48e91bf9809482d016ef3214e6297647b14b264f2f0de5992d4abd21d",
+  "physical_metadata_sha256": "a84f30b586b1942a5aca69582eab73896447f1bc678813239c03db8344dbade9",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/Sizzle.java",
+  "java_sha256": "b6f5b5ca2832c4c8a48a4322d2409174a6dd95e6e2a35fdb6c224b0c8443d8f7",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamagePlayersEffect.java",
+      "sha256": "ae765ca40d5968e18120a0ef35393677f0e96300ec0d174d3c070d0958410dfe"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "dfdfe2a9-1323-4f15-b2ce-d8dd404b914d",
+    "set": "8ed",
+    "collector_number": "224",
+    "uri": "https://scryfall.com/card/8ed/224/sizzle?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/dfdfe2a9-1323-4f15-b2ce-d8dd404b914d",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "636d6ab21598fb07fe861671891a1989dcd1840f416e9e4f9a22d0d39b7776a8",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Remove Soul",
+  "catalogue_id": 12344,
+  "oracle_id": "b13c0f76-fbda-4911-9442-c3d7e97f1aac",
+  "facts_sha256": "263696996446c2321690716c3782af7952f740b2f912db071ef027c073a4ed09",
+  "physical_metadata_sha256": "2cc0ff2edcf34d88bea9585d01bf646b5999a297e89f629f2619a614e3660a3b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/RemoveSoul.java",
+  "java_sha256": "7442c87269b3148f312e48bb02ee2c5c8742bb401ea1b145cb304b8d6c637206",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetEffect.java",
+      "sha256": "49282767e8f8d631bb38ae1d35bc91a29ab2ae8173030e3a89d3da495c1cf233"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "75c4b4d6-2230-4fb0-b127-b9e820d56048",
+    "set": "me3",
+    "collector_number": "47",
+    "uri": "https://scryfall.com/card/me3/47/remove-soul?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/75c4b4d6-2230-4fb0-b127-b9e820d56048",
+    "type_line": "Instant",
+    "oracle_text_sha256": "610b3ff41023168008e4b70606e2006b047d2609505b546d3617a13af020cbf9",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

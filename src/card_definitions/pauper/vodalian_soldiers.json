@@ -1,0 +1,50 @@
+{
+  "name": "Vodalian Soldiers",
+  "catalogue_id": 13263,
+  "oracle_id": "0e3ac78c-8a98-4786-b86c-ecfe61e13c83",
+  "facts_sha256": "de9f294004fed265799d9f0be97828cfaeef36b161bea62a34716add82b74a97",
+  "physical_metadata_sha256": "5346e53b3155f5b446b8af282df98703a469a343f7d77671f0873a2945900680",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/v/VodalianSoldiers.java",
+  "java_sha256": "df870ba2c0a05db88ccd5e2b6e991f1a3dd84970125ef8b30fe056c1f2bdc189",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f8fae146-a0dd-4622-ab11-f00b372f8221",
+    "set": "6ed",
+    "collector_number": "104",
+    "uri": "https://scryfall.com/card/6ed/104/vodalian-soldiers?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f8fae146-a0dd-4622-ab11-f00b372f8221",
+    "type_line": "Creature — Merfolk Soldier",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

@@ -1,0 +1,50 @@
+{
+  "name": "Russet Wolves",
+  "catalogue_id": 12464,
+  "oracle_id": "e788e9dd-449d-495b-adad-6d49e408b003",
+  "facts_sha256": "ab3d329548b7f64a1883943488eb969aebec7630a578385876f27277c2ca805e",
+  "physical_metadata_sha256": "df9b7ad685bbce47cb26d9b028b3602e4cc35adc890ab9e4f98b1b566de3939a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/RussetWolves.java",
+  "java_sha256": "61981ba12ed42411b70cbedb2fab4f4c603a446f5beec843f4e16b1dfeba8b54",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b3c7c972-5a11-4709-b3ef-e2acb3b51dd9",
+    "set": "dka",
+    "collector_number": "102",
+    "uri": "https://scryfall.com/card/dka/102/russet-wolves?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b3c7c972-5a11-4709-b3ef-e2acb3b51dd9",
+    "type_line": "Creature — Wolf",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

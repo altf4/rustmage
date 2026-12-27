@@ -1,0 +1,50 @@
+{
+  "name": "Meng Huo's Horde",
+  "catalogue_id": 12456,
+  "oracle_id": "27e6de72-68c4-4154-807f-5944fe97c92b",
+  "facts_sha256": "6252ac7473c3f47ddd5c9c07b4ed92f9d03d462aad718251d6faacd36be97d30",
+  "physical_metadata_sha256": "1bb11d9a1ce8df55804f1c6f29d39c148e2c501d7e7fab3db2985fee3e8f6026",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MengHuosHorde.java",
+  "java_sha256": "ca5646b23a295d9f02d2f8975c3ccd33716aaaff8e4cdf0bec70593665b6e8b0",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9a9b3f7a-1ae9-443b-8433-ac96cdaeaed8",
+    "set": "me3",
+    "collector_number": "129",
+    "uri": "https://scryfall.com/card/me3/129/meng-huos-horde?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9a9b3f7a-1ae9-443b-8433-ac96cdaeaed8",
+    "type_line": "Creature — Human Soldier",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

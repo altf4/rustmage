@@ -1,0 +1,59 @@
+{
+  "name": "Ninja of the New Moon",
+  "catalogue_id": 12947,
+  "oracle_id": "bf44b9b7-180c-4d8c-a410-9561e4c8fb9b",
+  "facts_sha256": "974c892d8755a6d592fcc37a4ccbc1cd952c3d5e27072bc96a5c76d0611bdc8e",
+  "physical_metadata_sha256": "157719c42862be44e0684b5c3d6ca7ccda56bde518debeedabebf7664383da2d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/n/NinjaOfTheNewMoon.java",
+  "java_sha256": "dae1a0ba926c4fbf3c9f459dbdf6e31899c2b4dce5df4d510e5d8fd98f6eadbc",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/NinjutsuAbility.java",
+      "sha256": "8e95e1e45baae1c3aca73cdf6259e4916d9d22d73d5fda4ec9c0cc44e08446f8"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "08be60eb-15ec-4112-919c-995062a9ed54",
+    "set": "mh1",
+    "collector_number": "99",
+    "uri": "https://scryfall.com/card/mh1/99/ninja-of-the-new-moon?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/08be60eb-15ec-4112-919c-995062a9ed54",
+    "type_line": "Creature — Spirit Ninja",
+    "oracle_text_sha256": "7997d6f26be0c2349e8a7c27e57176c2e260e8bd253b06ae4c59a551b33d665f",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

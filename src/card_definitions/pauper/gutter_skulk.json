@@ -1,0 +1,50 @@
+{
+  "name": "Gutter Skulk",
+  "catalogue_id": 12445,
+  "oracle_id": "1e775053-ab50-4cf7-8eef-e19a6eb79e1b",
+  "facts_sha256": "a06f0c17901889fd272df582e606d7763c723f820f558af56089d348e9e88d3b",
+  "physical_metadata_sha256": "0146bdb29e920dbcd8bd0524e155cbdccc075236ca6c3e0890e1e40db495526d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GutterSkulk.java",
+  "java_sha256": "d86b1cfda187051e83ad0e9ef9ca988c72061e2cfd13a62b58136fc4e6820610",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "830c7c77-20c4-429f-88c7-b85ab7a0e38b",
+    "set": "gtc",
+    "collector_number": "67",
+    "uri": "https://scryfall.com/card/gtc/67/gutter-skulk?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/830c7c77-20c4-429f-88c7-b85ab7a0e38b",
+    "type_line": "Creature — Zombie Rat",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

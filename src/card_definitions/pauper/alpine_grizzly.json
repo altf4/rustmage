@@ -1,0 +1,50 @@
+{
+  "name": "Alpine Grizzly",
+  "catalogue_id": 12419,
+  "oracle_id": "86e3c86c-d50e-4aa9-b080-f68b6afee87c",
+  "facts_sha256": "acd5c7eb12948bd606a812f0cbf10ec063a2b5f093c3bcf6230352fc0cfd5a38",
+  "physical_metadata_sha256": "643d10e0a8941e2f3ea34439a08a657fbbb4a1137d243969f7843f47ac226228",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/AlpineGrizzly.java",
+  "java_sha256": "a23138984d9a2ca43485066d6a15bc714b0a337cf2faa33839d13f25a42783d7",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "38bbf983-df71-4403-86f3-2e86aa8765b8",
+    "set": "ktk",
+    "collector_number": "127",
+    "uri": "https://scryfall.com/card/ktk/127/alpine-grizzly?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/38bbf983-df71-4403-86f3-2e86aa8765b8",
+    "type_line": "Creature — Bear",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

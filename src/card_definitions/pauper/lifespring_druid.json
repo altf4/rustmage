@@ -1,0 +1,54 @@
+{
+  "name": "Lifespring Druid",
+  "catalogue_id": 12909,
+  "oracle_id": "165c1b17-2bde-4c96-892d-4a8fdc7a57b7",
+  "facts_sha256": "1838937df88c6e5acb942d7f28af8c8fb22fdd0fdfb5b70cdbe01e73f6a04bf3",
+  "physical_metadata_sha256": "ca17dc715e631c93d886ff03ca39a7b4d002a3dae2122d9898f11248bf8dae9b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/l/LifespringDruid.java",
+  "java_sha256": "31153eae6903f9f13dbbfe0fab7344fe8bfa6efd678fc493f1934d5cd14d2752",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/AnyColorManaAbility.java",
+      "sha256": "00c9d147d7ae5aea30cf0213451ea9b3e4e78819226fe14ed5569c25549a8a11"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "a3657719-7d4d-46db-a5f4-699ee2032ebe",
+    "set": "bfz",
+    "collector_number": "177",
+    "uri": "https://scryfall.com/card/bfz/177/lifespring-druid?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a3657719-7d4d-46db-a5f4-699ee2032ebe",
+    "type_line": "Creature — Elf Druid",
+    "oracle_text_sha256": "8f936f93056579215d4375dd86511c58e9c0a1a079579b6cea430d5f87bfcec0",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

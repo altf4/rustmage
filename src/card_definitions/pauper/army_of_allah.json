@@ -1,0 +1,54 @@
+{
+  "name": "Army of Allah",
+  "catalogue_id": 12755,
+  "oracle_id": "3483946d-8645-4c22-b0ba-a65a44456324",
+  "facts_sha256": "9561cd56a4af674786a8cc55fffe190f7fc6b1449782d173b9a5ed1c5c03086a",
+  "physical_metadata_sha256": "2a3c3affe13ed74a0327eb1888dc3bd75863a7d0bb1e73e3a975d605f716a7d3",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/ArmyOfAllah.java",
+  "java_sha256": "89b4b6d3c3868265c6277392abd0c66fb524e09638e577ec89112d94c9ff59d4",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostAllEffect.java",
+      "sha256": "207759bf847022c212e713d520d0899243c37ef89c90c19473082c0ddd03099e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3d170015-b125-49a6-a15e-8fd116bbcb14",
+    "set": "arn",
+    "collector_number": "2",
+    "uri": "https://scryfall.com/card/arn/2/army-of-allah?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3d170015-b125-49a6-a15e-8fd116bbcb14",
+    "type_line": "Instant",
+    "oracle_text_sha256": "7598edce80ab5a4b741483366fb67d20a7ecc081e6dedaaad575be94ac147caf",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

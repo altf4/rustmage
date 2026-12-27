@@ -1,0 +1,54 @@
+{
+  "name": "Faithbearer Paladin",
+  "catalogue_id": 12547,
+  "oracle_id": "725dc451-cae4-4345-9741-6c58e5a1a1dc",
+  "facts_sha256": "d30ebe05e04bd3b93bc71b30b0bfce82a07e4420486ee0aa7e8683291eebbd08",
+  "physical_metadata_sha256": "53a8ea303abd3dc76d318bc7b846ac64dcedc47573eda6be9b6d3149ed59c05a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FaithbearerPaladin.java",
+  "java_sha256": "77db3dd0c46d67e5f5f31893d71e42f182d5cac1b6c439580979938c0dc746e1",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/LifelinkAbility.java",
+      "sha256": "69092b45fa1ae21ecaadabdb5bc28e6ae306ed510a894839155a5ec9dc9ada81"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "af15a774-b97f-4bc0-913d-4d2a047fed8a",
+    "set": "emn",
+    "collector_number": "25",
+    "uri": "https://scryfall.com/card/emn/25/faithbearer-paladin?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/af15a774-b97f-4bc0-913d-4d2a047fed8a",
+    "type_line": "Creature — Human Knight",
+    "oracle_text_sha256": "d671d3cbff8e25915c020bc067e36e088a74e1c459ac0a62be8d6c9b8222c240",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Breath of Life",
+  "catalogue_id": 12778,
+  "oracle_id": "30d9e200-b944-43ff-89b8-a550a788ae03",
+  "facts_sha256": "3a4931c2b594a1d3b218417d2a294369ee80c23c5400e3a864cb4d505a4f610b",
+  "physical_metadata_sha256": "a1fec3dfeb96eb4105c8f2a35f707f648b5140f1615cbb557bc1740fd7a1014b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BreathOfLife.java",
+  "java_sha256": "5b6847723c62cdffeecb135e896af9ec46eff29e393e4fbb6ab3f933aa3774e4",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardToBattlefieldTargetEffect.java",
+      "sha256": "abe66ed520da230ceeb0b52a5f89f86e188e49e6606da66ff0f83b2d55747287"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d6828916-c19e-4857-a6ba-047b81314d1f",
+    "set": "vma",
+    "collector_number": "18",
+    "uri": "https://scryfall.com/card/vma/18/breath-of-life?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d6828916-c19e-4857-a6ba-047b81314d1f",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "4266896af29a04ba976d96bedc6e481924da46e136ca72aec19c6094756bdf58",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

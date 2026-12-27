@@ -1,0 +1,50 @@
+{
+  "name": "Feral Krushok",
+  "catalogue_id": 13135,
+  "oracle_id": "8c42883d-8b70-4691-a1e7-4659e7954b88",
+  "facts_sha256": "ba09fcc8dc48c32501a0d678d0c73d99cc6f3d7d06fc0f541ad476148e00cc31",
+  "physical_metadata_sha256": "dcd0f1685cfefd30dd07301c0815022fcec7417a20133b64bb3bc3e30ca150f8",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FeralKrushok.java",
+  "java_sha256": "94a235fea1622468a4b036bd4e8b12d2f090b276c9f21b93cd751ca5610ee093",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "5041996b-c265-4c4f-a52c-dfe29b2e282d",
+    "set": "frf",
+    "collector_number": "128",
+    "uri": "https://scryfall.com/card/frf/128/feral-krushok?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5041996b-c265-4c4f-a52c-dfe29b2e282d",
+    "type_line": "Creature — Beast",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

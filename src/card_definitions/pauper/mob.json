@@ -1,0 +1,54 @@
+{
+  "name": "Mob",
+  "catalogue_id": 12932,
+  "oracle_id": "5307a61f-2142-4e12-8329-ceb729f6eb79",
+  "facts_sha256": "036e86d49d045cc729159c37f9a40c82ff535758745b53ddc99a31b393a2264e",
+  "physical_metadata_sha256": "4e90c68f34f116ea3536c1c7da06673d5bad126632b7de675e33e09783ab4034",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/Mob.java",
+  "java_sha256": "178b14ace8fa8b47d2c5a0aabc18aaad5bbb55104bf145b5ba68c589608bdf83",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ConvokeAbility.java",
+      "sha256": "6fc895e50f70dc47cf8e159c6a59ea474a14241decc9fd2e2c995465d3162220"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3c216e13-3779-4734-b481-9aad7aba9925",
+    "set": "mh1",
+    "collector_number": "97",
+    "uri": "https://scryfall.com/card/mh1/97/mob?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3c216e13-3779-4734-b481-9aad7aba9925",
+    "type_line": "Instant",
+    "oracle_text_sha256": "b8849e87ca7375b2a39a1c17a430d92cbeeba733f2c5e93c38320e91a060fad2",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

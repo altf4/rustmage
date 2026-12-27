@@ -1,0 +1,50 @@
+{
+  "name": "Plated Wurm",
+  "catalogue_id": 12461,
+  "oracle_id": "d7316cc6-a2c2-479c-80b5-53c86165e3d1",
+  "facts_sha256": "ba297d263b077a9de2d9cecb9e87887d620d6bc79b91edb5e159c2d90bdfb705",
+  "physical_metadata_sha256": "ef60bdee269696f4a4291686e24992a97f6c3aee05a9efca29a05cb72e51d8bb",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/PlatedWurm.java",
+  "java_sha256": "f787973476dbe18cf44c37a4b672921fa737222a014f1774025c2fc5efac8f30",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b51f8724-8f26-4a9d-b586-4223354ae7fc",
+    "set": "p02",
+    "collector_number": "141",
+    "uri": "https://scryfall.com/card/p02/141/plated-wurm?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b51f8724-8f26-4a9d-b586-4223354ae7fc",
+    "type_line": "Creature — Wurm",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

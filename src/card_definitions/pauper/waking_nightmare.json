@@ -1,0 +1,54 @@
+{
+  "name": "Waking Nightmare",
+  "catalogue_id": 12415,
+  "oracle_id": "f3f34ef2-1255-4da2-9f29-8c79fee7a2c5",
+  "facts_sha256": "fe467ae830f8a076c8bef6e4568e44f118fb146bb2e39ac9a4532c923b059f42",
+  "physical_metadata_sha256": "9e898b0e1083d90092901fc3dfe7d6d00e0bd150572f2264c2fe28909bd82527",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WakingNightmare.java",
+  "java_sha256": "82e1022b268df4457a447d2f80242623024a5b82c3cc65adb8000451296fd398",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardTargetEffect.java",
+      "sha256": "1011f870b5768153b7d9d7d194431db724bfc61844195b66efc06e759dae57a3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3cc87c53-0612-42a7-9c32-f7d1adf246af",
+    "set": "mm2",
+    "collector_number": "103",
+    "uri": "https://scryfall.com/card/mm2/103/waking-nightmare?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3cc87c53-0612-42a7-9c32-f7d1adf246af",
+    "type_line": "Sorcery — Arcane",
+    "oracle_text_sha256": "be31d499187526e99277a6b1646affbaea8bd58e28a08082da042dcaca0d55bd",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}
