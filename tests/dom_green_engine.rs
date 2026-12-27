@@ -587,14 +587,10 @@ fn exact_mana_grants_survive_opposing_turn_and_expire_on_the_grantors_extra_turn
         rows.iter()
             .all(|row| row.expires_at_next_turn_of == Some(player))
     );
-    reject(
-        &mut game,
-        make_mana(game.object_ref(late), [0, 1, 0, 0, 0, 0]),
-    );
-    reject(
-        &mut game,
-        make_mana(game.object_ref(enemy), [0, 1, 0, 0, 0, 0]),
-    );
+    let late_ref = game.object_ref(late);
+    let enemy_ref = game.object_ref(enemy);
+    reject(&mut game, make_mana(late_ref, [0, 1, 0, 0, 0, 0]));
+    reject(&mut game, make_mana(enemy_ref, [0, 1, 0, 0, 0, 0]));
 
     let turn = game.state.turn;
     let mut extra_turn = game.clone();
@@ -702,10 +698,10 @@ fn return_land_funding_preserves_the_selected_prefix_without_reserving_other_lan
     );
     let forbidden = select(&game, first);
     reject(&mut game, forbidden);
-    let second = select(&game, second);
-    act(&mut game, second);
-    let third = select(&game, third);
-    act(&mut game, third);
+    let second_choice = select(&game, second);
+    act(&mut game, second_choice);
+    let third_choice = select(&game, third);
+    act(&mut game, third_choice);
     act(
         &mut game,
         Action::AnnounceMana {
@@ -719,7 +715,11 @@ fn return_land_funding_preserves_the_selected_prefix_without_reserving_other_lan
     act(&mut game, fuel);
     pay(&mut game);
     assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(second).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(third).zone, Zone::Battlefield);
     pay(&mut game);
+    assert_eq!(game.object_view(second).zone, Zone::Hand);
+    assert_eq!(game.object_view(third).zone, Zone::Hand);
     settle(&mut game);
     assert_eq!(game.object_view(source).zone, Zone::Hand);
 }
