@@ -3290,7 +3290,8 @@ impl Game {
         for player in [Player::P0, Player::P1] {
             for kind in crate::cards::PlayerCounterKind::ALL {
                 let amount = player_counters[player.index()][kind.index()];
-                if amount > 0 && !self.player_counters_prohibited_by_continuous_effect(player, kind) {
+                if amount > 0 && !self.player_counters_prohibited_by_continuous_effect(player, kind)
+                {
                     self.state.players[player.index()].add_player_counter(kind, amount);
                     player_placements[player.index()] += u128::from(amount);
                 }

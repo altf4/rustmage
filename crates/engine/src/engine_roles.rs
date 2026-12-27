@@ -195,7 +195,10 @@ impl RoleState {
             })
             + self.keyword_effects.len() * std::mem::size_of::<KeywordEffectView>()
             + self.source_linked_effects.len() * std::mem::size_of::<SourceLinkedEffectView>()
-            + self.counter_prohibitions.as_ref().map_or(0, |index| index.bytes())
+            + self
+                .counter_prohibitions
+                .as_ref()
+                .map_or(0, |index| index.bytes())
             + self.phase_in_holds.as_ref().map_or(0, |rows| {
                 rows.iter().map(phasing::PhaseInHold::bytes).sum::<usize>()
             })
