@@ -850,3 +850,78 @@ fn grn_reprint_lands_keep_their_printed_entry_routes() {
         assert_eq!(game.state.players[P.index()].life, 18);
     }
 }
+
+#[test]
+fn canonical_black_and_artifact_reprints_preserve_discards_auras_deaths_and_costs() {
+    let mut rat_game = scenario(P);
+    let hand = put(&mut rat_game, Q, "Opt", Zone::Hand);
+    cast_named(&mut rat_game, "Burglar Rat", None);
+    pass_pair(&mut rat_game);
+    pass_pair(&mut rat_game);
+    act(&mut rat_game, Action::Discard { card: hand });
+    assert_eq!(rat_game.object_view(hand).zone, Zone::Graveyard);
+
+    let mut weight = scenario(P);
+    let victim = put(&mut weight, Q, "Hill Giant", Zone::Battlefield);
+    cast_named(&mut weight, "Dead Weight", Some(Target::Card(victim)));
+    settle(&mut weight);
+    assert_eq!(stats(&weight, victim), (1, 1));
+
+    let mut reaper = scenario(P);
+    enter(&mut reaper, "Midnight Reaper");
+    let body = put(&mut reaper, P, "Bear Cub", Zone::Battlefield);
+    cast_named(&mut reaper, "Shock", Some(Target::Card(body)));
+    settle(&mut reaper);
+    assert_eq!(reaper.state.players[P.index()].life, 19);
+    assert_eq!(reaper.state.players[P.index()].cards_drawn_this_turn, 1);
+
+    let mut dart_game = scenario(P);
+    let dart = enter(&mut dart_game, "Silent Dart");
+    let target = put(&mut dart_game, Q, "Hill Giant", Zone::Battlefield);
+    announce_activation(&mut dart_game, dart, 0);
+    act(
+        &mut dart_game,
+        Action::ChooseTarget {
+            target: Target::Card(target),
+        },
+    );
+    pay(&mut dart_game);
+    assert_eq!(dart_game.object_view(dart).zone, Zone::Graveyard);
+    settle(&mut dart_game);
+    assert_eq!(dart_game.object_view(target).zone, Zone::Graveyard);
+}
+
+#[test]
+fn canonical_basics_and_gateway_plaza_pay_their_distinct_mana_routes() {
+    for (color, name) in ["Plains", "Island", "Swamp", "Mountain", "Forest"]
+        .into_iter()
+        .enumerate()
+    {
+        let mut game = scenario(P);
+        let card = put(&mut game, P, name, Zone::Hand);
+        game.state.players[P.index()].mana = [0; 6];
+        act(&mut game, Action::PlayLand { card });
+        act(&mut game, Action::TapMana { card });
+        let mut expected = [0; 6];
+        expected[color] = 1;
+        assert_eq!(game.state.players[P.index()].mana, expected);
+    }
+    let mut plaza = scenario(P);
+    let card = put(&mut plaza, P, "Gateway Plaza", Zone::Hand);
+    act(&mut plaza, Action::PlayLand { card });
+    pass_pair(&mut plaza);
+    let mut unpaid = plaza.clone();
+    act(&mut unpaid, Action::DeclineResolutionMana);
+    settle(&mut unpaid);
+    assert_eq!(unpaid.object_view(card).zone, Zone::Graveyard);
+
+    act(
+        &mut plaza,
+        Action::PayResolutionMana {
+            payment: [0, 0, 0, 0, 0, 1],
+        },
+    );
+    settle(&mut plaza);
+    assert_eq!(plaza.object_view(card).zone, Zone::Battlefield);
+    assert!(plaza.object_view(card).tapped);
+}
