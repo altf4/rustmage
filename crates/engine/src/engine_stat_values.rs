@@ -1587,6 +1587,7 @@ impl Game {
             AmountValue::PaidSourceCounterQuantity(_)
             | AmountValue::Opponents
             | AmountValue::TargetPlayerHandSize
+            | AmountValue::TargetPlayerStat { .. }
             | AmountValue::TargetPlayerCounterDeficit { .. }
             | AmountValue::TargetPermanentStat { .. }
             | AmountValue::TargetPermanentManaValue(_)

@@ -10034,6 +10034,11 @@ pub enum AmountValue {
     OpponentHandSizeExcess,
     /// Current hand size of the spell's surviving targeted player.
     TargetPlayerHandSize,
+    /// Evaluate a stat for the player currently targeted by this group.
+    TargetPlayerStat {
+        group: u16,
+        value: StatValue,
+    },
     /// The nonnegative difference between the specified total and the target's counters.
     TargetPlayerCounterDeficit {
         kind: PlayerCounterKind,

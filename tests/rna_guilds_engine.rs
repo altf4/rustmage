@@ -1666,3 +1666,77 @@ fn own_turn_hexproof_protects_the_live_source_and_controller_from_opponents_only
         );
     }
 }
+
+const OWNED_EXILE_STAT: StatValue = StatValue::Count(CountFilter {
+    zone: CountZone::Exile,
+    relation: 0,
+    kind: 0,
+    exclude: 0,
+    subtype: None,
+    basic: false,
+    other: false,
+    cards_only: true,
+});
+
+const SAMPLE_TARGET_EXILE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cost: ActivationCost {
+            loyalty: Some(-5),
+            ..ActivationCost::ZERO
+        },
+        targets: one(TargetRule::Player {
+            opponent_only: false,
+        }),
+        program: &[
+            Instruction::RememberCount(AmountValue::TargetPlayerStat {
+                group: 0,
+                value: OWNED_EXILE_STAT,
+            }),
+            Instruction::DamageScaled(AmountValue::MovedCount),
+            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::MovedCount),
+        ],
+        sorcery: true,
+        once_per_turn: false,
+        cycling: false,
+        exhaust: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn target_relative_exile_count_uses_card_owners_and_gains_life_through_prevention() {
+    let definition = Card::from_name("Ajani, Caller of the Pride").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &SAMPLE_TARGET_EXILE)]);
+    for caster in [Player::P0, Player::P1] {
+        let target = caster.other();
+        let mut game = scenario(caster);
+        let source = spawn(&mut game, caster, definition, Zone::Battlefield);
+        game.add_counter(source, CounterKind::Loyalty, 5);
+        let hidden = put(&mut game, target, "Island", Zone::Exile);
+        let hidden = game.object_ref(hidden);
+        game.remember_face_down_exile(hidden, 1 << target.index(), None);
+        assert!(game.exiled_face_down(hidden));
+        let stolen = put(&mut game, target, "Hill Giant", Zone::Battlefield);
+        game.change_controller(game.object_ref(stolen), caster);
+        game.move_object(stolen, Zone::Exile);
+        let unrelated = put(&mut game, caster, "Bear Cub", Zone::Battlefield);
+        game.change_controller(game.object_ref(unrelated), target);
+        game.move_object(unrelated, Zone::Exile);
+        let later = put(&mut game, target, "Mountain", Zone::Hand);
+        activate(&mut game, source, Some(Target::Player(target)));
+        assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+        game.move_object(later, Zone::Exile);
+        let mut prevent = game.clone();
+        let wanderer = put(&mut prevent, target, "The Wanderer", Zone::Battlefield);
+        prevent.add_counter(wanderer, CounterKind::Loyalty, 5);
+        settle(&mut prevent);
+        assert_eq!(prevent.state.players[caster.index()].life, 23);
+        assert_eq!(prevent.state.players[target.index()].life, 20);
+        settle(&mut game);
+        assert_eq!(game.state.players[caster.index()].life, 23);
+        assert_eq!(game.state.players[target.index()].life, 17);
+    }
+}

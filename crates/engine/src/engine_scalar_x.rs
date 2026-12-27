@@ -909,6 +909,18 @@ impl Game {
                     }
                 })
                 .unwrap_or(0),
+            AmountValue::TargetPlayerStat { group, value } => item
+                .targets
+                .iter()
+                .filter(|bound| bound.group == group)
+                .find_map(|bound| match bound.target {
+                    Target::Player(player) => Some(player),
+                    _ => None,
+                })
+                .zip(item.source)
+                .map_or(0, |(player, source)| {
+                    self.stat_value(value, source.object, player).max(0) as u128
+                }),
             AmountValue::TargetPlayerCounterDeficit { kind, total } => {
                 item.targets
                     .iter()
