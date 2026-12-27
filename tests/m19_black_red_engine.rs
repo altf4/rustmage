@@ -1113,3 +1113,80 @@ fn graveyard_subtype_action_visit_shares_live_type_providers_and_entry_values() 
         "the menu read {reads} relation rows for {count} choices"
     );
 }
+
+#[test]
+fn graveyard_dragon_entry_trigger_uses_exact_source_and_optional_red_payment() {
+    const RETURN: CardRules = CardRules {
+        effect: Effect::Spell(TargetPlan::NONE, &[]),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::InZone {
+                zone: TargetZone::Graveyard,
+                event: &TriggerCondition::PermanentEntersYou {
+                    kinds: 0,
+                    nontoken: false,
+                    subtype: Some("Dragon"),
+                    include_source: false,
+                },
+            },
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::MayPayMana {
+                    cost: ManaCost {
+                        colored: [0, 0, 0, 1, 0, 0],
+                        generic: 0,
+                    },
+                    skip: 1,
+                },
+                Instruction::ReturnSourceToHand(TargetZone::Graveyard),
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let definition = Card::from_name("Shock").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &RETURN)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let source = spawn(&mut game, player, definition, Zone::Graveyard);
+        let original = game.object_ref(source);
+        let from_hand = spawn(&mut game, player, definition, Zone::Hand);
+        let dragon = put(&mut game, player, "Shivan Dragon", Zone::Hand);
+        let bear = put(&mut game, player, "Bear Cub", Zone::Hand);
+        let opposing_dragon = put(&mut game, player.other(), "Shivan Dragon", Zone::Hand);
+        let moves = [dragon, bear, opposing_dragon]
+            .map(|card| game.entry_move(card, Zone::Battlefield, false));
+        game.stage_entries(moves.into(), None);
+        assert!(!game.advance_entries());
+        game.prepare_triggers();
+        assert_eq!(game.state.stack.len(), 1);
+        assert_eq!(game.state.stack[0].source().unwrap().object, original);
+
+        let red = Action::PayResolutionMana {
+            payment: [0, 0, 0, 1, 0, 0],
+        };
+        let pass_pair = |game: &mut Game| {
+            act(game, Action::Pass);
+            act(game, Action::Pass);
+        };
+        let mut stale = game.clone();
+        stale.move_object(source, Zone::Exile);
+        stale.move_object(source, Zone::Graveyard);
+        assert_ne!(stale.object_ref(source), original);
+        pass_pair(&mut stale);
+        if matches!(stale.state.pending, Pending::EffectMana { .. }) {
+            act(&mut stale, red.clone());
+        }
+        settle(&mut stale);
+        assert_eq!(stale.object_view(source).zone, Zone::Graveyard);
+
+        pass_pair(&mut game);
+        assert_eq!(game.actor(), Some(player));
+        let mut decline = game.clone();
+        act(&mut decline, Action::DeclineResolutionMana);
+        settle(&mut decline);
+        assert_eq!(decline.object_ref(source), original);
+        act(&mut game, red);
+        settle(&mut game);
+        assert_eq!(game.object_view(source).zone, Zone::Hand);
+        assert_eq!(game.object_view(from_hand).zone, Zone::Hand);
+    }
+}
