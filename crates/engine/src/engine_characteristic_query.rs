@@ -42,6 +42,7 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     source_terms: RefCell<linear::IdMap<Vec<(StatValue, i128)>>>,
     stat_providers: Option<StatProviderIndex>,
     legendary_creature_counts: [OnceCell<i128>; 2],
+    distinct_name_counts: RefCell<Vec<(Player, CountFilter, i128)>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<W: CharacteristicWorld + ?Sized> std::ops::Deref for CharacteristicQuery<'_, W> {
@@ -71,6 +72,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             source_terms: Default::default(),
             stat_providers: None,
             legendary_creature_counts: Default::default(),
+            distinct_name_counts: Default::default(),
         }
     }
 
@@ -85,25 +87,36 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let mut index: Option<StatProviderIndex> = None;
         for (slot, &source) in legality_work::rows(sources).iter().enumerate() {
             let card = self.world.object(source).card;
+            let fragments = || {
+                card.static_ability_groups()
+                    .iter()
+                    .flat_map(|group| group.fragments)
+            };
             let scaling = card.scaling_modifiers();
-            let source_only = !scaling.is_empty()
+            let no_group_modifiers =
+                card.static_modifiers().is_empty() && card.enchanted_modifiers().is_empty();
+            let source_only = no_group_modifiers
+                && !scaling.is_empty()
                 && scaling
                     .iter()
                     .all(|modifier| modifier.subject == Subject::Source)
-                && card.static_modifiers().is_empty()
-                && card.enchanted_modifiers().is_empty()
-                && card
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|group| group.fragments)
+                && fragments()
                     .all(|fragment| matches!(fragment, StaticAbilityFragment::ScalingModifier(..)));
-            if source_only {
+            // A CDA already supplied this object's layer-seven base stats. It cannot add a modifier here.
+            let cda_only = no_group_modifiers
+                && scaling.is_empty()
+                && card.dynamic_stats().is_some()
+                && fragments()
+                    .all(|fragment| matches!(fragment, StaticAbilityFragment::DynamicStats(..)));
+            if source_only || cda_only {
                 let index = index.get_or_insert_with(|| StatProviderIndex {
                     shared: sources[..slot].to_vec(),
                     ..StatProviderIndex::default()
                 });
-                let key = linear::identity(Some(self.world.reference(source)));
-                *index.local_positions.entry(key) = index.shared.len();
+                if source_only {
+                    let key = linear::identity(Some(self.world.reference(source)));
+                    *index.local_positions.entry(key) = index.shared.len();
+                }
             } else if let Some(index) = &mut index {
                 index.shared.push(source);
             }
@@ -288,6 +301,26 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         )
                 };
             return count - i128::from(excludes_source);
+        }
+        // With no source exclusion, all copies on a seat can use the same live name inventory.
+        if let StatValue::DistinctNames(filter) = value
+            && filter.zone == CountZone::Battlefield
+            && !filter.other
+        {
+            let cached = {
+                let counts = self.distinct_name_counts.borrow();
+                legality_work::charge(counts.len());
+                counts.iter().find_map(|&(player, prior, count)| {
+                    (player == owner && prior == filter).then_some(count)
+                })
+            };
+            return cached.unwrap_or_else(|| {
+                let count = evaluate();
+                self.distinct_name_counts
+                    .borrow_mut()
+                    .push((owner, filter, count));
+                count
+            });
         }
         if self.stat_providers.is_some() && value == StatValue::LegendaryCreaturesYouControl {
             *self.legendary_creature_counts[owner.index()].get_or_init(evaluate)
