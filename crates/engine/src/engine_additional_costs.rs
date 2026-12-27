@@ -1926,7 +1926,7 @@ impl Game {
                 life_loss::CostKind::item(&a.item),
                 i128::from(amount),
             ));
-            self.pay_life(a.item.controller, i128::from(amount));
+            self.pay_life_for_item(&a.item, i128::from(amount));
             a.additional_paid = true;
             return;
         }

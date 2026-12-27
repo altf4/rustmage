@@ -620,7 +620,7 @@ impl Game {
                     life_loss::CostKind::item(&a.item),
                     i128::from(amount),
                 ));
-                self.pay_life(a.item.controller, i128::from(amount));
+                self.pay_life_for_item(&a.item, i128::from(amount));
                 let c = a.cast_costs.as_mut().or_rollback("declared costs");
                 c.clauses[usize::from(index)].paid = true;
                 c.active = None;

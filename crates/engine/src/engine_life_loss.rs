@@ -347,6 +347,15 @@ impl Game {
     }
 
     pub(super) fn commit_loss_plan(&mut self, player: Player, plan: &LossPlan) -> bool {
+        self.commit_loss_plan_caused_by(player, plan, self.resolving_white_spell_causes_life_gain())
+    }
+
+    fn commit_loss_plan_caused_by(
+        &mut self,
+        player: Player,
+        plan: &LossPlan,
+        from_white_spell: bool,
+    ) -> bool {
         let first = self.state.players[player.index()].life_lost_this_turn == 0;
         self.lose_life_unobserved(player, plan.lost);
         for &(source, transformed) in &plan.transforms {
@@ -355,7 +364,7 @@ impl Game {
             }
         }
         if plan.gained > 0 {
-            self.commit_life_gain(player, plan.gained);
+            self.commit_life_gain_caused_by(player, plan.gained, from_white_spell);
         }
         first
     }
@@ -365,9 +374,23 @@ impl Game {
         plans: &[LossPlan; 2],
         order: [Player; 2],
     ) {
+        self.commit_and_observe_loss_plans_caused_by(
+            plans,
+            order,
+            self.resolving_white_spell_causes_life_gain(),
+        );
+    }
+
+    pub(super) fn commit_and_observe_loss_plans_caused_by(
+        &mut self,
+        plans: &[LossPlan; 2],
+        order: [Player; 2],
+        from_white_spell: bool,
+    ) {
         let mut first = [false; 2];
         for player in order {
-            first[player.index()] = self.commit_loss_plan(player, &plans[player.index()]);
+            first[player.index()] =
+                self.commit_loss_plan_caused_by(player, &plans[player.index()], from_white_spell);
         }
         self.observe_loss_plans(plans, first);
     }
@@ -387,8 +410,25 @@ impl Game {
     }
 
     pub(super) fn apply_single_loss_plan(&mut self, player: Player, plan: LossPlan) {
+        self.apply_single_loss_plan_caused_by(
+            player,
+            plan,
+            self.resolving_white_spell_causes_life_gain(),
+        );
+    }
+
+    pub(super) fn apply_single_loss_plan_caused_by(
+        &mut self,
+        player: Player,
+        plan: LossPlan,
+        from_white_spell: bool,
+    ) {
         let mut plans = [LossPlan::default(), LossPlan::default()];
         plans[player.index()] = plan;
-        self.commit_and_observe_loss_plans(&plans, [player, player.other()]);
+        self.commit_and_observe_loss_plans_caused_by(
+            &plans,
+            [player, player.other()],
+            from_white_spell,
+        );
     }
 }

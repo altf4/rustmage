@@ -808,6 +808,7 @@ struct DamageBatch {
     events: legality_work::Rows<DamageEvent>,
     /// Exact resolving instruction which owns the player-damage result.
     remembering: Option<u64>,
+    from_white_spell: bool,
     heals: legality_work::Rows<ObjectRef>,
     damage_counters: legality_work::Rows<DamageCounterReceipt>,
     damage_mills: legality_work::Rows<(Player, u128)>,
@@ -3116,7 +3117,7 @@ impl Game {
         if self.damage_replacement_candidates_exist(&[event]) {
             self.stage_damage_in_mode(&[event], None, ResumeMode::ManaEffects);
         } else {
-            self.commit_damage_batch(&[event], None);
+            self.commit_damage_batch(&[event], None, false);
         }
     }
 
@@ -3126,6 +3127,8 @@ impl Game {
         remembering: Option<u64>,
         resume: ResumeMode,
     ) {
+        let from_white_spell =
+            resume == ResumeMode::Program && self.resolving_white_spell_causes_life_gain();
         let state = self.state.replacements.get_or_insert_with(|| {
             Box::new(ReplacementState {
                 work: VecDeque::new(),
@@ -3167,6 +3170,7 @@ impl Game {
         state.work.push_back(Work::Damage(DamageBatch {
             events: events.into(),
             remembering,
+            from_white_spell,
             heals: Default::default(),
             damage_counters: Default::default(),
             damage_mills: Default::default(),
@@ -5249,7 +5253,7 @@ impl Game {
                                 )));
                             }
                         }
-                        let results = self.prepare_damage_results(&events);
+                        let results = self.prepare_damage_results(&events, batch.from_white_spell);
                         let placements = self.wither_damage_counters(&events);
                         let player_events = self.toxic_combat_counters(&events);
                         if placements.is_empty() && player_events.events().is_empty() {

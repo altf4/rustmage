@@ -13224,6 +13224,8 @@ pub enum TriggerCondition {
     ScryOrSurveil,
     /// This exact face-up exiled card has this counter at the start of its owner's upkeep.
     ExiledWithCounterAtOwnersUpkeep(CounterKind),
+    /// A white instant or sorcery spell caused its observer's controller to gain life.
+    LifeGainedFromWhiteInstantSorcery,
     /// The controller completed one positive surveil.
     Surveilled,
     /// The controller completed their first positive surveil of this turn.

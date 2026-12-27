@@ -1073,6 +1073,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             definition,
             keywords,
             self.kinds(id) & (4 | 8) != 0,
+            || self.world.colors(id),
             |subtype| CharacteristicWorld::subtypes(self, id).has(definition, subtype),
         )
     }
@@ -1087,6 +1088,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             definition,
             definition.keywords(),
             definition.kind_mask() & (4 | 8) != 0,
+            || definition.colors(),
             |subtype| subtypes.has(definition, subtype),
         )
     }
@@ -1096,6 +1098,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         definition: Card,
         mut keywords: Keywords,
         instant_or_sorcery: bool,
+        colors: impl FnOnce() -> u8,
         has_subtype: impl Fn(&str) -> bool,
     ) -> Keywords {
         // The ability that grants this spell flash functions on the stack (CR 113.6e).
@@ -1112,6 +1115,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         if !instant_or_sorcery {
             return keywords;
         }
+        let spell_colors = std::cell::LazyCell::new(colors);
         for &source in self.static_sources() {
             let object = self.object(source);
             if object.zone != Zone::Battlefield || object.controller != controller {
@@ -1128,6 +1132,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         Keywords::SPLIT_SECOND
                     }
                     StaticAbilityFragment::ControlledInstantSorceryKeywords(grant) => grant,
+                    StaticAbilityFragment::ControlledInstantSorceryColorKeywords {
+                        colors,
+                        keywords: grant,
+                    } if *spell_colors & colors != 0 => grant,
                     StaticAbilityFragment::ControlledInstantSorcerySubtypeKeywords {
                         subtype,
                         keywords: grant,

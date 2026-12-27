@@ -264,6 +264,11 @@ pub enum StaticAbilityFragment {
     ControlledInstantSorcerySplitSecond,
     /// Grant keywords to controlled instant and sorcery spells on the stack.
     ControlledInstantSorceryKeywords(Keywords),
+    /// Grant the keywords to controlled instant and sorcery spells of any of these colors.
+    ControlledInstantSorceryColorKeywords {
+        colors: u8,
+        keywords: Keywords,
+    },
     /// Grant keywords to controlled instant and sorcery spells of this subtype.
     ControlledInstantSorcerySubtypeKeywords {
         subtype: &'static str,

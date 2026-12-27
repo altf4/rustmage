@@ -2844,6 +2844,7 @@ pub struct CounterPlacementView {
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct DamageResults {
     gains: legality_work::Rows<LifeTriggerView>,
+    from_white_spell: bool,
     excess_recipients: legality_work::Rows<ExcessDamageRecipient>,
     excess_damage_controllers: u8,
 }
@@ -15792,7 +15793,11 @@ impl Game {
         {
             self.stage_damage_replacements(events, remembering);
         } else {
-            self.commit_damage_batch(events, remembering);
+            self.commit_damage_batch(
+                events,
+                remembering,
+                self.resolving_white_spell_causes_life_gain(),
+            );
         }
     }
 
@@ -15874,7 +15879,12 @@ impl Game {
             )
     }
 
-    fn commit_damage_batch(&mut self, events: &[DamageEvent], remembering: Option<u64>) {
+    fn commit_damage_batch(
+        &mut self,
+        events: &[DamageEvent],
+        remembering: Option<u64>,
+        from_white_spell: bool,
+    ) {
         // Avoid allocating on the ordinary, unprevented damage path.
         let dealt = events
             .iter()
@@ -15887,11 +15897,15 @@ impl Game {
                     .collect::<Vec<_>>()
             });
         let events = dealt.as_deref().unwrap_or(events);
-        let results = self.prepare_damage_results(events);
+        let results = self.prepare_damage_results(events, from_white_spell);
         self.commit_unprevented_damage_batch(events, remembering, &results);
     }
 
-    fn prepare_damage_results(&mut self, events: &[DamageEvent]) -> DamageResults {
+    fn prepare_damage_results(
+        &mut self,
+        events: &[DamageEvent],
+        from_white_spell: bool,
+    ) -> DamageResults {
         // Lifelink is simultaneous with the other damage results. Freeze
         // per-source gains after prevention, and settle their replacement
         // choices before exposing any of the damage results.
@@ -15932,6 +15946,7 @@ impl Game {
         let (excess_recipients, excess_damage_controllers) = self.excess_damage_results(events);
         DamageResults {
             gains: gains.into(),
+            from_white_spell,
             excess_recipients: excess_recipients.into(),
             excess_damage_controllers,
         }
@@ -16057,9 +16072,13 @@ impl Game {
                 lifelink_events: results.gains.len(),
             });
         }
-        self.commit_and_observe_loss_plans(&plans, [Player::P0, Player::P1]);
+        self.commit_and_observe_loss_plans_caused_by(
+            &plans,
+            [Player::P0, Player::P1],
+            results.from_white_spell,
+        );
         for gain in &results.gains {
-            self.commit_life_gain(gain.player, gain.amount);
+            self.commit_life_gain_caused_by(gain.player, gain.amount, results.from_white_spell);
         }
         self.record_combat_and_excess_damage(events);
         // Cohort guards see the actual life lost to this completed damage batch.

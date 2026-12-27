@@ -624,6 +624,14 @@ impl Game {
 
     /// Pay a life cost, as distinct from an instruction that causes life loss.
     pub(super) fn pay_life(&mut self, player: Player, amount: i128) {
+        self.pay_life_caused_by(player, amount, false);
+    }
+
+    pub(super) fn pay_life_for_item(&mut self, item: &SpellView, amount: i128) {
+        self.pay_life_caused_by(item.controller, amount, self.white_instant_or_sorcery(item));
+    }
+
+    fn pay_life_caused_by(&mut self, player: Player, amount: i128, from_white_spell: bool) {
         if amount <= 0 {
             return;
         }
@@ -641,7 +649,11 @@ impl Game {
                     self.fail_frozen_mana_replay();
                     return;
                 }
-                self.apply_single_loss_plan(player, receipt.loss.clone());
+                self.apply_single_loss_plan_caused_by(
+                    player,
+                    receipt.loss.clone(),
+                    from_white_spell,
+                );
                 // Mana rollback restores the original observed trigger packets.
                 return;
             }
@@ -698,7 +710,7 @@ impl Game {
         }
         let plan = self.plan_life_loss(player, amount, 0);
         self.record_cast_mana_life_payment(player, amount, plan.clone(), None);
-        self.apply_single_loss_plan(player, plan);
+        self.apply_single_loss_plan_caused_by(player, plan, from_white_spell);
         // The paid amount survives a replacement that changes the resulting
         // life loss. Replacing the payment itself already returned above.
         self.life_paid_event(player, amount);
@@ -1112,6 +1124,19 @@ impl Game {
     }
 
     pub(super) fn commit_life_gain(&mut self, player: Player, amount: i128) {
+        self.commit_life_gain_caused_by(
+            player,
+            amount,
+            self.resolving_white_spell_causes_life_gain(),
+        );
+    }
+
+    pub(super) fn commit_life_gain_caused_by(
+        &mut self,
+        player: Player,
+        amount: i128,
+        from_white_spell: bool,
+    ) {
         if amount <= 0 {
             return;
         }
@@ -1141,6 +1166,7 @@ impl Game {
                         own_turn,
                     } => (!first_only || first) && (!own_turn || self.state.active == player),
                     TriggerCondition::LifeGainedOrLostOwnTurn => self.state.active == player,
+                    TriggerCondition::LifeGainedFromWhiteInstantSorcery => from_white_spell,
                     _ => false,
                 };
                 if matched && self.queue_trigger_from(&source, index, grant.map(Box::new)) {

@@ -446,6 +446,7 @@ impl Game {
                     | TriggerCondition::FirstLifeLostThisTurn
                     | TriggerCondition::LifePaid { .. }
                     | TriggerCondition::LifeGainedOrLostOwnTurn
+                    | TriggerCondition::LifeGainedFromWhiteInstantSorcery
             )
         }) {
             register(&mut self.state.life_sources);
@@ -571,6 +572,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::PermanentsCantPhaseIn
                             | crate::cards::StaticAbilityFragment::ControlledInstantSorceryKeywords(_)
                             | crate::cards::StaticAbilityFragment::ControlledInstantSorcerySubtypeKeywords { .. }
+                            | crate::cards::StaticAbilityFragment::ControlledInstantSorceryColorKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ReplaceLifePaymentWithLibraryExile
                             | crate::cards::StaticAbilityFragment::NoSpellsOrNonmanaDuringCombat
                             | crate::cards::StaticAbilityFragment::OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast
