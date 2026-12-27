@@ -16665,8 +16665,25 @@ impl Game {
                     self.replace_controlled_permanent_forms(item.controller, kinds, color, spec);
                 }
                 Instruction::AnimatePermanentGroup { filters, spec } => {
-                    self.animate_permanent_group(&item, filters, spec);
+                    self.animate_permanent_group(&item, filters, spec, false);
                 }
+                Instruction::AnimatePermanentGroupUntilNextTurn {
+                    filters,
+                    creature_types,
+                    base,
+                    keywords,
+                } => self.animate_permanent_group(
+                    &item,
+                    filters,
+                    crate::cards::AnimationSpec {
+                        artifact: false,
+                        creature_types,
+                        base: Some(base),
+                        keywords,
+                        duration: crate::cards::AnimationDuration::Permanent,
+                    },
+                    true,
+                ),
                 Instruction::CaptureSearchResult => {
                     self.state
                         .resolving

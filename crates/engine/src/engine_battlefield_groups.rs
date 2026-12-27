@@ -1094,6 +1094,7 @@ impl Game {
         item: &SpellView,
         filters: &[BattlefieldFilter],
         spec: AnimationSpec,
+        until_next_turn: bool,
     ) {
         let recipients: Vec<_> = self
             .battlefield_group(item, filters)
@@ -1101,11 +1102,15 @@ impl Game {
             .map(|id| self.object_ref(id))
             .collect();
         for recipient in recipients {
-            self.change_object_form(
-                recipient,
-                spec,
-                characteristic_layers::AnimationTypeMode::AddCreature,
-            );
+            if until_next_turn {
+                self.animate_object_until_next_turn(recipient, spec, item.controller);
+            } else {
+                self.change_object_form(
+                    recipient,
+                    spec,
+                    characteristic_layers::AnimationTypeMode::AddCreature,
+                );
+            }
         }
     }
     pub(super) fn return_graveyard_with_delayed_sacrifice(

@@ -8332,6 +8332,13 @@ pub enum Instruction {
         filters: &'static [BattlefieldFilter],
         spec: AnimationSpec,
     },
+    /// Animate a frozen nontargeted group until the resolving player's next turn.
+    AnimatePermanentGroupUntilNextTurn {
+        filters: &'static [BattlefieldFilter],
+        creature_types: AnimationCreatureTypes,
+        base: (i128, i128),
+        keywords: Keywords,
+    },
     /// Freeze the currently controlled permanents of these types. They become
     /// creatures of the given color, retaining other abilities and supertypes.
     ReplaceControlledPermanentForms {

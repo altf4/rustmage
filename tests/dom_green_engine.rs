@@ -93,3 +93,114 @@ fn legendary_target_branch_uses_the_live_incarnation_and_independent_fight() {
     assert_eq!(game.object_view(primary).damage, 2);
     assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
 }
+
+const LAND_ANIMATION: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::AnimatePermanentGroupUntilNextTurn {
+            filters: &[BattlefieldFilter {
+                kinds: 2,
+                relation: 0,
+                nonland: false,
+                tapped: None,
+                without: Keywords::NONE,
+                subtype: None,
+                max_mana: u32::MAX,
+            }],
+            creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
+            base: (2, 2),
+            keywords: Keywords::REACH
+                .union(Keywords::INDESTRUCTIBLE)
+                .union(Keywords::HASTE),
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn advance_to_turn(game: &mut Game, player: Player, later_than: u32) {
+    for _ in 0..80 {
+        if game.state.active == player && game.state.turn > later_than {
+            return;
+        }
+        choose(game, |action| {
+            matches!(
+                action,
+                Action::Pass | Action::FinishAttackers | Action::FinishBlockers
+            )
+        });
+    }
+    panic!("next turn did not begin");
+}
+
+#[test]
+fn permanent_group_animation_retains_land_types_and_expires_on_its_controllers_turn() {
+    let spell = Card::from_name("Root Snare").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &LAND_ANIMATION)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let forest = put(&mut game, player, "Forest", Zone::Battlefield);
+    let island = put(&mut game, player, "Island", Zone::Battlefield);
+    let hall = put(&mut game, player, "Hall of Storm Giants", Zone::Battlefield);
+    let opposing_land = put(&mut game, player.other(), "Forest", Zone::Battlefield);
+    let late = put(&mut game, player, "Mountain", Zone::Hand);
+    let awakening = spawn(&mut game, player, spell, Zone::Hand);
+    act(&mut game, Action::TapMana { card: forest });
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: hall,
+            ability: 1,
+            counter_payment: Counters::default(),
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    settle(&mut game);
+    assert!(game.object_view(hall).has_subtype("Giant"));
+    assert_eq!(stats(&game, hall), (7, 7));
+
+    cast(&mut game, awakening, None);
+    settle(&mut game);
+    for land in [forest, island, hall] {
+        let animated = game.object_view(land);
+        assert_eq!(animated.kinds & 3, 3);
+        assert_eq!(stats(&game, land), (2, 2));
+        assert!(animated.has_subtype("Elemental"));
+        assert!(animated.keywords.contains(Keywords::REACH));
+        assert!(animated.keywords.contains(Keywords::INDESTRUCTIBLE));
+        assert!(animated.keywords.contains(Keywords::HASTE));
+    }
+    assert!(game.object_view(forest).tapped);
+    assert!(game.object_view(forest).has_subtype("Forest"));
+    assert!(game.object_view(island).has_subtype("Island"));
+    assert!(game.object_view(hall).has_subtype("Giant"));
+    assert_eq!(game.object_view(opposing_land).kinds & 3, 2);
+    let blue_before = game.state.players[player.index()].mana[1];
+    act(&mut game, Action::TapMana { card: island });
+    assert_eq!(game.state.players[player.index()].mana[1], blue_before + 1);
+    act(&mut game, Action::PlayLand { card: late });
+    assert_eq!(game.object_view(late).kinds & 3, 2);
+
+    let mut blinked = game.clone();
+    let prior = blinked.object_ref(island);
+    blinked.move_object(island, Zone::Exile);
+    blinked.move_object(island, Zone::Battlefield);
+    assert_ne!(blinked.object_ref(island), prior);
+    assert_eq!(blinked.object_view(island).kinds & 3, 2);
+
+    game.change_controller(game.object_ref(hall), player.other());
+    let turn = game.state.turn;
+    advance_to_turn(&mut game, player.other(), turn);
+    assert_eq!(game.object_view(island).kinds & 3, 3);
+    assert_eq!(game.object_view(hall).kinds & 3, 3);
+    assert!(!game.object_view(hall).has_subtype("Giant"));
+    assert!(game.object_view(hall).has_subtype("Elemental"));
+    let intervening_turn = game.state.turn;
+    advance_to_turn(&mut game, player, intervening_turn);
+    for land in [forest, island, hall] {
+        assert_eq!(game.object_view(land).kinds & 3, 2);
+        assert!(!game.object_view(land).tapped);
+        assert!(!game.object_view(land).has_subtype("Elemental"));
+    }
+}

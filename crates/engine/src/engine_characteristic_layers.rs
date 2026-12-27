@@ -1815,6 +1815,20 @@ impl Game {
             AnimationLimit::NextTurn(item.controller),
         );
     }
+    pub(super) fn animate_object_until_next_turn(
+        &mut self,
+        object: ObjectRef,
+        spec: AnimationSpec,
+        player: Player,
+    ) {
+        self.change_object_form_colored(
+            object,
+            spec,
+            AnimationTypeMode::AddCreature,
+            None,
+            AnimationLimit::NextTurn(player),
+        );
+    }
     fn change_targets_form_with_limit(
         &mut self,
         item: &SpellView,
