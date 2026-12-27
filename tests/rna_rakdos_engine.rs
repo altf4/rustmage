@@ -1629,7 +1629,7 @@ const COIN_COPIES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::DelayedTargetEvent,
             targets: TargetPlan::NONE,
-            program: &[Instruction::ExileDelayedCreatedTokens],
+            program: &[Instruction::ExileDelayedBattlefieldObjects],
         },
     ],
     ..CardRules::EMPTY

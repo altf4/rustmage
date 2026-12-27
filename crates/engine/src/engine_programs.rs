@@ -5866,6 +5866,7 @@ impl Game {
                     | Instruction::DeployFirstCreatureFromTargetControllersLibrary
                     | Instruction::LoseLifeTargetController(_)
                     | Instruction::DamageTargetController(_)
+                    | Instruction::DamageOtherCreaturesOfTargetController { .. }
                     | Instruction::DecreaseLeadingSpeed {
                         players: PlayerSet::TargetController,
                         ..
