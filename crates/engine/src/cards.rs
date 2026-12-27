@@ -5828,6 +5828,11 @@ pub enum Instruction {
         kinds: u16,
         skip: usize,
     },
+    /// Skip unless this group contains a surviving legendary permanent target.
+    IfTargetLegendary {
+        group: u16,
+        skip: usize,
+    },
     /// Save whether a surviving creature target is tapped before moving it.
     RememberTargetTapped,
     /// Branch on the current incarnation of a surviving target in one group.

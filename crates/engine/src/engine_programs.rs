@@ -6875,6 +6875,7 @@ impl Game {
                     | Instruction::ExileTargetUntilSecondTargetLeaves
                     | Instruction::IfTargetEnteredThisTurn { .. }
                     | Instruction::IfTargetCardKinds { .. }
+                    | Instruction::IfTargetLegendary { .. }
                     | Instruction::FightForExcess { .. }
                     | Instruction::GroupPowerDamage { .. }
                     | Instruction::GroupPowerDamageAny { .. }
@@ -9262,6 +9263,22 @@ impl Game {
                             && matches!(bound.target, Target::Card(id)
                                 if self.state.objects[id as usize].is_card()
                                     && self.current_kinds(id) & kinds != 0)
+                    });
+                    if !matched {
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
+                    }
+                }
+                Instruction::IfTargetLegendary { group, skip } => {
+                    let matched = item.targets.iter().any(|bound| {
+                        bound.group == group
+                            && bound.object.is_some_and(|object| {
+                                self.on_battlefield(object.card)
+                                    && self.object_ref(object.card) == object
+                                    && ability_world::CharacteristicWorld::legendary(
+                                        self,
+                                        object.card,
+                                    )
+                            })
                     });
                     if !matched {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
