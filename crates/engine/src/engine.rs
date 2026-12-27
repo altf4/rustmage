@@ -178,8 +178,8 @@ pub use life_loss::{DamageLifeFloorView, LifeLossChoice, LifeLossEffect, LifeLos
 pub mod zone_replacements;
 pub use emblems::EntryEmblemLink;
 pub use linked_choices::{
-    BattlefieldPile, BattlefieldPilesView, KeepTypesView, LibraryPile, LibraryPilesView,
-    AbilityExileLinkView, LinkedCardName, LinkedExileView,
+    AbilityExileLinkView, BattlefieldPile, BattlefieldPilesView, KeepTypesView, LibraryPile,
+    LibraryPilesView, LinkedCardName, LinkedExileView,
 };
 pub use zone_replacements::{
     ZoneReplacementChoiceView, ZoneReplacementKind, ZoneReplacementPickView, ZoneRevealView,
@@ -16865,7 +16865,8 @@ impl Game {
                 .as_ref()
                 .map_or_else(Vec::new, |c| c.card_names.to_vec()),
             ability_exile_links: s.linked_choices.as_ref().map_or_else(Vec::new, |state| {
-                state.ability_exile_links
+                state
+                    .ability_exile_links
                     .iter()
                     .copied()
                     .filter(|row| self.can_view_hideaway(viewer, row.exile.exiled))
@@ -18898,10 +18899,13 @@ impl Game {
                         + resolution.facts.as_deref().map_or(0, |facts| {
                             std::mem::size_of_val(facts)
                                 + std::mem::size_of_val(facts.targets.as_slice())
-                                + facts.creature_destruction_power.as_ref().map_or(0, |capture| {
-                                    std::mem::size_of::<programs::CreatureDestructionPower>()
-                                        + std::mem::size_of_val(capture.cohort.as_slice())
-                                })
+                                + facts
+                                    .creature_destruction_power
+                                    .as_ref()
+                                    .map_or(0, |capture| {
+                                        std::mem::size_of::<programs::CreatureDestructionPower>()
+                                            + std::mem::size_of_val(capture.cohort.as_slice())
+                                    })
                                 + facts.remembered_counter_distribution.as_ref().map_or(
                                     0,
                                     color_sequences::RememberedCounterDistribution::owned_bytes,
