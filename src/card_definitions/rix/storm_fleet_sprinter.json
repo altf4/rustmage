@@ -45,5 +45,6 @@
     "oracle_text_sha256": "08e584f64b6c548075fe79141e00b3d1c6d329086dedea90d3fe106e0a2bc71e",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_blue_gold_combat.rs::raid_copy_and_sprinter_use_an_actual_declaration"
 }

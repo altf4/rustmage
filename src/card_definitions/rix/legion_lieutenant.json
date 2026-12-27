@@ -75,5 +75,6 @@
     "oracle_text_sha256": "e3dec81a97e905c797ba0c7fe96a7ed524d2ecdd344947689300ecde3bdcfebb",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_blue_gold_combat.rs::tribal_modifiers_use_live_controller_subtype_and_attacker_status"
 }

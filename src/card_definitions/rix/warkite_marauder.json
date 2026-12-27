@@ -95,5 +95,6 @@
     "oracle_text_sha256": "f93c5f7448caaba4b3eaba36b87dc076904fe76ab788df643df995be9554661e",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_blue_gold_combat.rs::attack_and_block_requirements_and_warkite_apply_to_exact_combat_objects"
 }
