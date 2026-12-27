@@ -110,5 +110,6 @@
     "oracle_text_sha256": "3ea7e6bacb825136652e4769b69a6f4a0982d38560f8ac2a81c819da15bb6bdc",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::hydroid_krasis_cast_trigger_rounds_down_and_survives_countering_the_creature_spell"
 }

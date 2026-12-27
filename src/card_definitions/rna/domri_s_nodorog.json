@@ -70,5 +70,6 @@
     "oracle_text_sha256": "7b7fd3e8a0e2e071f36967362778e11253e0306692d5782a66a385be17ac56f0",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::nodorog_can_find_city_smasher_without_shuffling_and_the_walker_has_three_distinct_effects"
 }

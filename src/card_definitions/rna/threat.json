@@ -85,5 +85,6 @@
     "index": 1,
     "sha256": "6c10198e917f19b8084cd90f4d3ec691cf9f8d24b5c80ffda3576768329719ac"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::thrash_uses_a_creature_as_damage_source_and_threat_creates_its_trampling_beast"
 }

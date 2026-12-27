@@ -100,5 +100,6 @@
     "index": 1,
     "sha256": "eda1d69de313e783a7dc3f1f55199c04369a8a12cbfc564694ed96b8189982f5"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::incubation_selects_privately_and_incongruity_gives_the_stolen_targets_controller_a_token"
 }

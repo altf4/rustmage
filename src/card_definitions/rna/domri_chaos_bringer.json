@@ -120,5 +120,6 @@
     "oracle_text_sha256": "b3eb4940799c8ffd4cf67bc9fce503b5d46cb21d1bd617a259cd5cbbd23de3fa",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::domri_chaos_bringer_spends_riot_mana_selects_two_creatures_and_creates_its_emblem"
 }

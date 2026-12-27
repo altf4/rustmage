@@ -85,5 +85,6 @@
     "index": 0,
     "sha256": "16927ce99fa443c9a7f744890c2a506fc8138223a90f5ffdc3edd1c3a9a73777"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::collision_and_colossus_select_distinct_faces_and_check_hybrid_payment"
 }

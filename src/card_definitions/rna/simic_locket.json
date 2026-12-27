@@ -80,5 +80,6 @@
     "oracle_text_sha256": "fe86f6982af1e787789e16f185ee0b85557f9cf4c438dfba8a5832f17f1747de",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::gruul_and_simic_lockets_produce_either_color_and_sacrifice_for_mixed_hybrid_costs"
 }

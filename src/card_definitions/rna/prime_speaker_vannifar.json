@@ -110,5 +110,6 @@
     "oracle_text_sha256": "3f7b9604cd9a3da16de359c32743281476951030807740aa5f74c1978cf46262",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::vannifar_sacrifices_another_creature_at_sorcery_speed_and_searches_exactly_one_higher"
 }

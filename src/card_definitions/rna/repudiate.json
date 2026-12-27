@@ -65,5 +65,6 @@
     "index": 0,
     "sha256": "9bd4e409d2d650e4780086034b4a93813b5039daa7864ab39e7deaee361140b7"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::repudiate_counters_an_exact_ability_and_replicate_copies_only_owned_side_characteristics"
 }

@@ -132,6 +132,22 @@ fn adapt_changes_the_exact_creature_and_trollbred_checks_live_recipient_counters
 #[test]
 fn scuttlegator_keeps_defender_and_can_attack_with_a_plus_one_counter() {
     let player = Player::P1;
+    for (blue, green) in [(0, 2), (1, 1), (2, 0)] {
+        let mut cast_game = scenario(player);
+        let card = put(&mut cast_game, player, "Scuttlegator", Zone::Hand);
+        cast_game.state.players[player.index()].mana = [0, blue, 0, 0, green, 4];
+        act(&mut cast_game, Action::AnnounceCast { card });
+        if matches!(cast_game.state.pending, Pending::SpellCost { .. }) {
+            choose(&mut cast_game, |action| {
+                matches!(action, Action::ChooseSpellCost { .. })
+            });
+        }
+        pay(&mut cast_game);
+        settle(&mut cast_game);
+        assert_eq!(stats(&cast_game, card), (6, 6));
+        assert_eq!(cast_game.state.players[player.index()].mana, [0; 6]);
+    }
+
     let mut game = scenario(player);
     let source = put(&mut game, player, "Scuttlegator", Zone::Battlefield);
     put(&mut game, player, "Bear Cub", Zone::Battlefield);
@@ -1156,4 +1172,453 @@ fn sphinx_is_all_colors_and_only_monocolored_opposing_sources_lose_the_target() 
     cast(&mut game, mortify, Some(Target::Card(sphinx)));
     settle(&mut game);
     assert_eq!(game.object_view(sphinx).zone, Zone::Graveyard);
+}
+
+fn announce_split(game: &mut Game, card: CardId, half: SplitHalf) {
+    act(
+        game,
+        Action::AnnounceSplit {
+            card,
+            half,
+            method: CastMethod::Normal,
+            flash_surcharge: false,
+        },
+    );
+    if matches!(game.state.pending, Pending::SpellCost { .. }) {
+        choose(game, |a| matches!(a, Action::ChooseSpellCost { .. }));
+    }
+}
+
+fn choose_split_targets(game: &mut Game, targets: &[Target]) {
+    for &target in targets {
+        act(game, Action::ChooseTarget { target });
+    }
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(game, Action::FinishTargets);
+    }
+    pay(game);
+}
+
+#[test]
+fn collision_and_colossus_select_distinct_faces_and_check_hybrid_payment() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let spell = put(&mut game, p, "Collision // Colossus", Zone::Hand);
+    let flyer = put(
+        &mut game,
+        p.other(),
+        "Warden of Evos Isle",
+        Zone::Battlefield,
+    );
+    let ally = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    assert_eq!(
+        Card::from_name("Collision // Colossus")
+            .unwrap()
+            .fixed_mana_value(),
+        4
+    );
+    let mut growth = game.clone();
+    growth.state.players[p.index()].mana = [0, 0, 0, 1, 1, 0];
+    announce_split(&mut growth, spell, SplitHalf::Right);
+    choose_split_targets(&mut growth, &[Target::Card(ally)]);
+    settle(&mut growth);
+    assert_eq!(stats(&growth, ally), (6, 4));
+    assert!(growth.keywords(ally).contains(Keywords::TRAMPLE));
+    game.state.players[p.index()].mana = [0, 0, 0, 0, 1, 1];
+    announce_split(&mut game, spell, SplitHalf::Left);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(ally),
+        },
+    );
+    choose_split_targets(&mut game, &[Target::Card(flyer)]);
+    settle(&mut game);
+    assert_eq!(game.object_view(flyer).zone, Zone::Graveyard);
+    assert_eq!(
+        game.object_view(spell).card,
+        Card::from_name("Collision // Colossus").unwrap()
+    );
+}
+
+#[test]
+fn incubation_selects_privately_and_incongruity_gives_the_stolen_targets_controller_a_token() {
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let spell = put(&mut game, p, "Incubation // Incongruity", Zone::Hand);
+    let target = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    game.change_controller(game.object_ref(target), p.other());
+    let unseen = put(&mut game, p, "Hill Giant", Zone::Library);
+    let card = put(&mut game, p, "Grizzly Bears", Zone::Library);
+    for _ in 0..4 {
+        put(&mut game, p, "Island", Zone::Library);
+    }
+    let mut exile = game.clone();
+    announce_split(&mut exile, spell, SplitHalf::Right);
+    choose_split_targets(&mut exile, &[Target::Card(target)]);
+    settle(&mut exile);
+    assert_eq!(exile.object_view(target).zone, Zone::Exile);
+    assert_eq!(exile.controlled_token_ids(p).count(), 0);
+    let token = exile.controlled_token_ids(p.other()).next().unwrap();
+    assert_eq!(stats(&exile, token), (3, 3));
+    assert!(exile.object_view(token).has_subtype("Frog"));
+    assert!(exile.object_view(token).has_subtype("Lizard"));
+
+    game.state.players[p.index()].mana = [0, 1, 0, 0, 0, 0];
+    announce_split(&mut game, spell, SplitHalf::Left);
+    choose_split_targets(&mut game, &[]);
+    pass_pair(&mut game);
+    reject(&mut game, Action::SelectLibrary { card: unseen });
+    act(&mut game, Action::SelectLibrary { card });
+    if game
+        .legal_actions()
+        .contains(&Action::FinishLibrarySelection)
+    {
+        act(&mut game, Action::FinishLibrarySelection);
+    }
+    assert_eq!(game.object_view(card).zone, Zone::Hand);
+}
+
+#[test]
+fn repudiate_counters_an_exact_ability_and_replicate_copies_only_owned_side_characteristics() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let split = put(&mut game, p, "Repudiate // Replicate", Zone::Hand);
+    let ally = put(&mut game, p, "Warden of Evos Isle", Zone::Battlefield);
+    let enemy = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    let wilds = put(&mut game, p, "Evolving Wilds", Zone::Battlefield);
+    game.add_counter(ally, CounterKind::PlusOne, 1);
+    let mut copied = game.clone();
+    announce_split(&mut copied, split, SplitHalf::Right);
+    reject(
+        &mut copied,
+        Action::ChooseTarget {
+            target: Target::Card(enemy),
+        },
+    );
+    choose_split_targets(&mut copied, &[Target::Card(ally)]);
+    settle(&mut copied);
+    let token = copied.controlled_token_ids(p).next().unwrap();
+    assert_eq!(stats(&copied, token), (2, 2));
+    assert_eq!(copied.counter_count(token, CounterKind::PlusOne), 0);
+    assert!(copied.keywords(token).contains(Keywords::FLYING));
+
+    activate(&mut game, wilds, 0, &[]);
+    let search = game.state.stack.last().unwrap().id;
+    game.state.players[p.index()].mana = [0, 1, 0, 0, 1, 0];
+    announce_split(&mut game, split, SplitHalf::Left);
+    choose_split_targets(&mut game, &[Target::Stack(search)]);
+    settle(&mut game);
+    assert_eq!(game.object_view(wilds).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[p.index()].library.len(), 8);
+}
+
+#[test]
+fn thrash_uses_a_creature_as_damage_source_and_threat_creates_its_trampling_beast() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let split = put(&mut game, p, "Thrash // Threat", Zone::Hand);
+    let source = put(&mut game, p, "Moss Viper", Zone::Battlefield);
+    let victim = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    let mut token = game.clone();
+    announce_split(&mut token, split, SplitHalf::Right);
+    choose_split_targets(&mut token, &[]);
+    settle(&mut token);
+    let beast = token.controlled_token_ids(p).next().unwrap();
+    assert_eq!(stats(&token, beast), (4, 4));
+    assert!(token.keywords(beast).contains(Keywords::TRAMPLE));
+
+    game.state.players[p.index()].mana = [0, 0, 0, 0, 2, 0];
+    announce_split(&mut game, split, SplitHalf::Left);
+    choose_split_targets(&mut game, &[Target::Card(source), Target::Card(victim)]);
+    settle(&mut game);
+    assert_eq!(game.object_view(source).damage, 0);
+    assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
+}
+
+#[test]
+fn domri_chaos_bringer_spends_riot_mana_selects_two_creatures_and_creates_its_emblem() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let domri = put(&mut game, p, "Domri, Chaos Bringer", Zone::Hand);
+    let elf = put(&mut game, p, "Llanowar Elves", Zone::Hand);
+    let first = put(&mut game, p, "Bear Cub", Zone::Library);
+    let second = put(&mut game, p, "Grizzly Bears", Zone::Library);
+    let noncreature = put(&mut game, p, "Forest", Zone::Library);
+    cast(&mut game, domri, None);
+    settle(&mut game);
+    assert_eq!(game.counter_count(domri, CounterKind::Loyalty), 5);
+    let mut find = game.clone();
+    activate(&mut find, domri, 1, &[]);
+    pass_pair(&mut find);
+    reject(&mut find, Action::SelectLibrary { card: noncreature });
+    for card in [first, second] {
+        act(&mut find, Action::SelectLibrary { card });
+    }
+    if find
+        .legal_actions()
+        .contains(&Action::FinishLibrarySelection)
+    {
+        act(&mut find, Action::FinishLibrarySelection);
+    }
+    assert_eq!(find.object_view(first).zone, Zone::Hand);
+    assert_eq!(find.object_view(second).zone, Zone::Hand);
+    assert_eq!(find.counter_count(domri, CounterKind::Loyalty), 2);
+
+    let mut ultimate = game.clone();
+    ultimate.add_counter(domri, CounterKind::Loyalty, 3);
+    activate(&mut ultimate, domri, 2, &[]);
+    settle(&mut ultimate);
+    assert_eq!(ultimate.object_view(domri).zone, Zone::Graveyard);
+    ultimate.state.active = p.other();
+    ultimate.begin_step(Step::End);
+    ultimate.give_priority();
+    ultimate.prepare_triggers();
+    settle(&mut ultimate);
+    let beast = ultimate.controlled_token_ids(p).next().unwrap();
+    assert_eq!(stats(&ultimate, beast), (4, 4));
+    assert!(ultimate.keywords(beast).contains(Keywords::TRAMPLE));
+
+    game.state.players[p.index()].mana = [0; 6];
+    activate(&mut game, domri, 0, &[]);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::ChooseMana {
+            production: [0, 0, 0, 0, 1, 0],
+        },
+    );
+    cast(&mut game, elf, None);
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseEntryRiot { counter: true });
+    assert_eq!(game.counter_count(elf, CounterKind::PlusOne), 1);
+}
+
+#[test]
+fn nodorog_can_find_city_smasher_without_shuffling_and_the_walker_has_three_distinct_effects() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let nodorog = put(&mut game, p, "Domri's Nodorog", Zone::Hand);
+    let domri = put(&mut game, p, "Domri, City Smasher", Zone::Graveyard);
+    let rival = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+    let original = game.state.players[p.index()].library.clone();
+    cast(&mut game, nodorog, None);
+    pass_pair(&mut game);
+    assert!(game.keywords(nodorog).contains(Keywords::TRAMPLE));
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::ChooseSearchZones {
+            library: false,
+            graveyard: true,
+        },
+    );
+    choose_search(&mut game, domri);
+    assert_eq!(game.state.players[p.index()].library, original);
+    cast(&mut game, domri, None);
+    settle(&mut game);
+    assert_eq!(game.counter_count(domri, CounterKind::Loyalty), 4);
+    let mut damage = game.clone();
+    activate(&mut damage, domri, 1, &[Target::Card(rival)]);
+    settle(&mut damage);
+    assert_eq!(damage.object_view(rival).zone, Zone::Graveyard);
+    let mut counters = game.clone();
+    let ally = put(&mut counters, p, "Bear Cub", Zone::Battlefield);
+    counters.add_counter(domri, CounterKind::Loyalty, 4);
+    activate(&mut counters, domri, 2, &[]);
+    settle(&mut counters);
+    assert_eq!(counters.counter_count(ally, CounterKind::PlusOne), 3);
+    assert!(counters.keywords(ally).contains(Keywords::TRAMPLE));
+    assert_eq!(counters.counter_count(rival, CounterKind::PlusOne), 0);
+    activate(&mut game, domri, 0, &[]);
+    settle(&mut game);
+    assert_eq!(stats(&game, nodorog), (6, 3));
+    assert!(game.keywords(nodorog).contains(Keywords::HASTE));
+}
+
+#[test]
+fn gruul_and_simic_lockets_produce_either_color_and_sacrifice_for_mixed_hybrid_costs() {
+    let p = Player::P1;
+    for (name, colors) in [
+        ("Gruul Locket", [ChoiceColor::Red, ChoiceColor::Green]),
+        ("Simic Locket", [ChoiceColor::Green, ChoiceColor::Blue]),
+    ] {
+        let mut game = scenario(p);
+        let locket = put(&mut game, p, name, Zone::Hand);
+        cast(&mut game, locket, None);
+        settle(&mut game);
+        for color in colors {
+            let mut branch = game.clone();
+            let mut production = [0; 6];
+            production[color.index()] = 1;
+            tap_for(&mut branch, locket, production);
+            assert!(branch.object_view(locket).tapped);
+        }
+        let mut mixed = [0; 6];
+        for color in colors {
+            mixed[color.index()] = 2;
+        }
+        game.state.players[p.index()].mana = mixed;
+        activate(&mut game, locket, 1, &[]);
+        assert_eq!(game.object_view(locket).zone, Zone::Graveyard);
+        settle(&mut game);
+        assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 2);
+        assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+    }
+}
+
+#[test]
+fn hydroid_krasis_cast_trigger_rounds_down_and_survives_countering_the_creature_spell() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let krasis = put(&mut game, p, "Hydroid Krasis", Zone::Hand);
+    let counter = put(&mut game, p.other(), "Counterspell", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: krasis });
+    act(&mut game, Action::ChooseX { value: 5 });
+    pay(&mut game);
+    assert_eq!(game.state.stack.len(), 2);
+    let mut stopped = game.clone();
+    act(&mut stopped, Action::Pass);
+    cast(&mut stopped, counter, Some(Target::Spell(krasis)));
+    settle(&mut stopped);
+    assert_eq!(stopped.object_view(krasis).zone, Zone::Graveyard);
+    assert_eq!(stopped.state.players[p.index()].life, 22);
+    assert_eq!(stopped.state.players[p.index()].cards_drawn_this_turn, 2);
+    settle(&mut game);
+    assert_eq!(game.counter_count(krasis, CounterKind::PlusOne), 5);
+    assert_eq!(stats(&game, krasis), (5, 5));
+    assert!(
+        game.keywords(krasis)
+            .contains(Keywords::FLYING.union(Keywords::TRAMPLE))
+    );
+}
+
+#[test]
+fn vannifar_sacrifices_another_creature_at_sorcery_speed_and_searches_exactly_one_higher() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let speaker = put(&mut game, p, "Prime Speaker Vannifar", Zone::Battlefield);
+    let donor = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let wrong = put(&mut game, p, "Hill Giant", Zone::Library);
+    let right = put(&mut game, p, "Warden of Evos Isle", Zone::Library);
+    let announcement = Action::AnnounceActivate {
+        card: speaker,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    let mut off_turn = game.clone();
+    off_turn.state.active = p.other();
+    reject(&mut off_turn, announcement.clone());
+    act(&mut game, announcement);
+    let self_reference = game.object_ref(speaker);
+    reject(
+        &mut game,
+        Action::ChooseAdditionalCost {
+            object: self_reference,
+        },
+    );
+    let payment = game.object_ref(donor);
+    act(&mut game, Action::ChooseAdditionalCost { object: payment });
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    assert!(game.object_view(speaker).tapped);
+    assert_eq!(game.object_view(donor).zone, Zone::Graveyard);
+    pass_pair(&mut game);
+    reject(&mut game, Action::ChooseSearch { card: wrong });
+    choose_search(&mut game, right);
+    assert_eq!(game.object_view(right).zone, Zone::Battlefield);
+}
+
+#[test]
+fn rna_guild_reprints_preserve_their_canonical_ids_and_gameplay() {
+    let p = Player::P0;
+    for (name, id) in [
+        ("Biogenic Upgrade", 416),
+        ("Breeding Pool", 543),
+        ("Forest", 4),
+        ("Gift of Strength", 10258),
+        ("Godless Shrine", 1815),
+        ("Gruul Guildgate", 1895),
+        ("Mammoth Spider", 10790),
+        ("Mortify", 2856),
+        ("Orzhov Guildgate", 3045),
+        ("Simic Guildgate", 3876),
+        ("Stomping Ground", 4161),
+    ] {
+        assert_eq!(
+            Card::from_name(name),
+            Some(Card::from_catalogue_id(id)),
+            "{name}"
+        );
+    }
+    for (name, colors) in [
+        ("Gruul Guildgate", [ChoiceColor::Red, ChoiceColor::Green]),
+        ("Orzhov Guildgate", [ChoiceColor::White, ChoiceColor::Black]),
+        ("Simic Guildgate", [ChoiceColor::Green, ChoiceColor::Blue]),
+    ] {
+        let mut game = scenario(p);
+        let gate = put(&mut game, p, name, Zone::Hand);
+        act(&mut game, Action::PlayLand { card: gate });
+        assert!(game.object_view(gate).tapped);
+        assert!(game.object_view(gate).has_subtype("Gate"));
+        game.state.objects[gate as usize].tapped = false;
+        for color in colors {
+            let mut branch = game.clone();
+            let mut production = [0; 6];
+            production[color.index()] = 1;
+            tap_for(&mut branch, gate, production);
+        }
+    }
+    for name in ["Breeding Pool", "Godless Shrine", "Stomping Ground"] {
+        let mut game = scenario(p);
+        let land = put(&mut game, p, name, Zone::Hand);
+        act(&mut game, Action::PlayLand { card: land });
+        let mut declined = game.clone();
+        act(&mut declined, Action::ChooseEntryLife { pay: false });
+        assert!(declined.object_view(land).tapped);
+        act(&mut game, Action::ChooseEntryLife { pay: true });
+        assert!(!game.object_view(land).tapped);
+        assert_eq!(game.state.players[p.index()].life, 18);
+    }
+    let mut game = scenario(p);
+    let forest = put(&mut game, p, "Forest", Zone::Hand);
+    act(&mut game, Action::PlayLand { card: forest });
+    assert!(!game.object_view(forest).tapped);
+    act(&mut game, Action::TapMana { card: forest });
+    let spider = put(&mut game, p, "Mammoth Spider", Zone::Hand);
+    let gift = put(&mut game, p, "Gift of Strength", Zone::Hand);
+    let upgrade = put(&mut game, p, "Biogenic Upgrade", Zone::Hand);
+    let mortify = put(&mut game, p, "Mortify", Zone::Hand);
+    let enchantment = put(&mut game, p.other(), "Glorious Anthem", Zone::Battlefield);
+    cast(&mut game, spider, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, spider), (3, 5));
+    assert!(game.keywords(spider).contains(Keywords::REACH));
+    game.add_counter(spider, CounterKind::PlusOne, 1);
+    act(&mut game, Action::AnnounceCast { card: upgrade });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(spider),
+        },
+    );
+    if game
+        .legal_actions()
+        .contains(&Action::AllocateTargetAmount { amount: 3 })
+    {
+        act(&mut game, Action::AllocateTargetAmount { amount: 3 });
+    }
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.counter_count(spider, CounterKind::PlusOne), 8);
+    cast(&mut game, gift, Some(Target::Card(spider)));
+    settle(&mut game);
+    assert_eq!(stats(&game, spider), (14, 16));
+    cast(&mut game, mortify, Some(Target::Card(enchantment)));
+    settle(&mut game);
+    assert_eq!(game.object_view(enchantment).zone, Zone::Graveyard);
 }
