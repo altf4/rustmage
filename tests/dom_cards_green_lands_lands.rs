@@ -145,6 +145,73 @@ fn cabal_stronghold_counts_basic_swamps_under_its_controllers_control() {
 }
 
 #[test]
+fn cabal_stronghold_menu_shares_one_basic_swamp_count_across_paid_sources() {
+    let cost = [0, 0, 0, 0, 0, 3];
+    let black = [0, 0, 3, 0, 0, 0];
+    for (providers, unrelated) in [(8, 96), (64, 256)] {
+        let mut game = scenario(P);
+        game.state.players[P.index()].mana = cost;
+        for _ in 0..unrelated {
+            put(&mut game, P, "Bear Cub", Zone::Battlefield);
+        }
+        let swamps = [
+            put(&mut game, P, "Swamp", Zone::Battlefield),
+            put(&mut game, P, "Swamp", Zone::Battlefield),
+            put(&mut game, P.other(), "Swamp", Zone::Battlefield),
+        ];
+        game.change_controller(game.object_ref(swamps[2]), P);
+        put(&mut game, P.other(), "Swamp", Zone::Battlefield);
+        put(&mut game, P, "Overgrown Tomb", Zone::Battlefield);
+        put(&mut game, P, "Forest", Zone::Battlefield);
+        let sources: Vec<_> = (0..providers)
+            .map(|_| put(&mut game, P, "Cabal Stronghold", Zone::Battlefield))
+            .collect();
+
+        Game::take_basic_land_count_rows();
+        let menu = game.legal_actions();
+        assert_eq!(
+            Game::take_basic_land_count_rows(),
+            game.state.objects.len(),
+            "{providers} paid sources should share one walk"
+        );
+        for &source in &sources {
+            assert!(menu.contains(&Action::ActivateMana {
+                card: source,
+                ability: 1,
+                counter_payment: Counters::default(),
+                payment: cost,
+                production: black,
+            }));
+        }
+
+        // Zero leaves the color/output selection open until the costs are paid.
+        let source = sources[0];
+        let deferred = Action::AnnounceMana {
+            card: source,
+            ability: 1,
+            counter_payment: Counters::default(),
+            production: [0; 6],
+        };
+        assert!(menu.contains(&deferred));
+        let mut funded = game.clone();
+        act(&mut funded, deferred.clone());
+        pay(&mut funded);
+        act(&mut funded, Action::ChooseMana { production: black });
+        assert_eq!(funded.state.players[P.index()].mana, black);
+        assert!(funded.object_view(source).tapped);
+
+        for swamp in swamps {
+            game.move_object(swamp, Zone::Graveyard);
+        }
+        act(&mut game, deferred);
+        pay(&mut game);
+        assert_eq!(game.state.pending, Pending::Priority);
+        assert_eq!(game.state.players[P.index()].mana, [0; 6]);
+        assert!(game.object_view(source).tapped);
+    }
+}
+
+#[test]
 fn memorial_to_folly_returns_only_the_targeted_owned_creature() {
     let mut game = scenario(P);
     let land = memorial(&mut game, "Memorial to Folly", 2);

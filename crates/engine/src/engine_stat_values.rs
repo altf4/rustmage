@@ -3,6 +3,23 @@ use super::*;
 use crate::cards::PLANESWALKER_KIND;
 use ability_world::CharacteristicWorld;
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static BASIC_LAND_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_basic_land_count_rows() -> usize {
+        BASIC_LAND_COUNT_ROWS.replace(0)
+    }
+}
+
+#[cfg(feature = "test-support")]
+fn shareable_basic_land_count(filter: CountFilter) -> bool {
+    filter.zone == CountZone::Battlefield && filter.basic && !filter.other
+}
+
 /// CR 700.5a. Read the layer-one definitions and controller, before changes to
 /// card types or abilities. Calling a layer-six query here would recurse through
 /// the type of the very God whose devotion is being calculated.
@@ -1252,6 +1269,11 @@ impl Game {
                 } else {
                     0
                 };
+                #[cfg(feature = "test-support")]
+                if shareable_basic_land_count(filter) {
+                    BASIC_LAND_COUNT_ROWS
+                        .set(BASIC_LAND_COUNT_ROWS.get() + self.state.objects.len());
+                }
                 let count = objects()
                     .filter(|&(id, object)| {
                         Self::count_object_matches(
