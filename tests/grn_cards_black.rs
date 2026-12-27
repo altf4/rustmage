@@ -709,7 +709,7 @@ fn severed_strands_uses_sacrificed_toughness_and_spinal_centipede_targets_an_all
         object: game.object_ref(paid),
     };
     if game.legal_actions().contains(&selected) {
-        act(&mut game, selected);
+        act(&mut game, selected.clone());
     }
     if game
         .legal_actions()
