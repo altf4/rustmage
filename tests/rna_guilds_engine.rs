@@ -555,7 +555,9 @@ fn creature_entry_counter_grants_stack_for_cast_and_token_entries_until_cleanup(
 
         let factory = Card::from_catalogue_id(5254);
         game.create_tokens(player, factory, 1, false);
+        game.advance_replacements(false);
         game.create_tokens(player.other(), factory, 1, false);
+        game.advance_replacements(false);
         let own_token = game.controlled_token_ids(player).next().unwrap();
         let enemy_token = game.controlled_token_ids(player.other()).next().unwrap();
         assert_eq!(game.counter_count(own_token, CounterKind::PlusOne), 2);
@@ -575,6 +577,7 @@ fn creature_entry_counter_grants_stack_for_cast_and_token_entries_until_cleanup(
             0
         );
         game.create_tokens(player, factory, 1, false);
+        game.advance_replacements(false);
         let late_token = game
             .controlled_token_ids(player)
             .find(|&object| object != own_token)
