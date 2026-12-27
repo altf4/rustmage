@@ -65,5 +65,5 @@
     "oracle_text_sha256": "ac0fea0f743a9c80a1f5ad22f0c01c67ce9a640821098d9a3d36481814476665",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::white_targeted_spells_recheck_toughness_and_limit_counter_choices"
 }

@@ -55,5 +55,5 @@
     "oracle_text_sha256": "a78ca6755a91b8b72c8e70782dfe70a0ede1750a357743bdea596ece5fb76c98",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::crush_contraband_resolves_the_remaining_chosen_mode"
 }

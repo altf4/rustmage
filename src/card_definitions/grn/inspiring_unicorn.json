@@ -60,5 +60,5 @@
     "oracle_text_sha256": "0bc665f95b447f913e902f18212986527e22aeca154b376fa29b7c7b1c5c180e",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::white_combat_triggers_keep_their_cohorts_and_subjects"
 }

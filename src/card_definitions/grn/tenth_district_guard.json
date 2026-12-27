@@ -70,5 +70,5 @@
     "oracle_text_sha256": "137e1f1e5f71718aecdd25c18d44ee920ed21a46c95d0f56c2a88566c476a365",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::white_entry_triggers_apply_exact_taps_and_stat_boosts"
 }

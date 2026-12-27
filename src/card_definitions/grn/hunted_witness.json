@@ -60,5 +60,5 @@
     "oracle_text_sha256": "d2b7064141efd35caa801d383743c76a78973f14787ff6613e93887bce0fa3f1",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::white_token_spells_and_death_replace_only_the_created_creatures"
 }

@@ -55,5 +55,5 @@
     "oracle_text_sha256": "0028132963f9524518aa6a9b8235d8e3aed4d741fce44d79a0eb8fd422761cf8",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::mentor_uses_the_actual_declared_attacker_and_live_power"
 }

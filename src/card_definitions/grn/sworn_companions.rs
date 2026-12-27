@@ -1,1 +1,12 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::CreateTokens {
+            token: Card(6078),
+            amount: 2,
+            tapped: false,
+        }],
+    ),
+
+    ..CardRules::EMPTY
+};

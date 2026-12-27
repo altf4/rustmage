@@ -80,5 +80,5 @@
     "oracle_text_sha256": "f4404363f20a69040d9ac6889fec5741091f870d11aa8fb8a0773a63a4cf165d",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::dawn_of_hope_links_actual_life_gain_and_its_paid_draw"
 }

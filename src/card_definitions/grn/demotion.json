@@ -65,5 +65,5 @@
     "oracle_text_sha256": "3ae4f192b8737442c32af70350b650e82f39abef6dff1c943003684bd3cfd0bf",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "rules_tests": "tests/grn_cards_boros.rs::white_auras_apply_their_separate_attached_rules"
 }
