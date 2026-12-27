@@ -1911,6 +1911,8 @@ impl Game {
                     | TriggerCondition::SacrificedByOpponent { .. }
                     | TriggerCondition::SacrificedByAny { .. }
                     | TriggerCondition::NontokenSacrificedOrPermanentDiscarded(_)
+                    | TriggerCondition::ExiledWithCounterAtOwnersUpkeep(_)
+                    | TriggerCondition::LifeGainedFromWhiteInstantSorcery
                     | TriggerCondition::LifeGained { .. }
                     | TriggerCondition::LifeLost { .. }
                     | TriggerCondition::LifeLostExactly { .. }
