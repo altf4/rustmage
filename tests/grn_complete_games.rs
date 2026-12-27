@@ -162,6 +162,8 @@ impl Mechanics for GrnMechanics {
         for spell in &after.stack {
             if let Some(cast) = spell.cast
                 && matches!(cast.face, CastFace::SplitLeft | CastFace::SplitRight)
+                && cast.physical_card.is_some()
+                && cast.payment != [0; 6]
                 && !spell.is_copy
                 && before.stack.iter().all(|previous| previous.id != spell.id)
             {
@@ -296,13 +298,17 @@ impl Mechanics for GrnMechanics {
             && let Some(Target::Card(id)) = packet.targets.first().map(|target| target.target)
             && before.attackers.contains(&id)
             && let Some(old) = object(before, id)
+            && old.controller == packet.controller
+            && let Some(mentor) = exact(before, source)
+            && mentor.zone == Zone::Battlefield
+            && mentor.power > old.power
             && let Some(new) = exact(after, old.reference)
             && new.counters.plus_one == old.counters.plus_one + 1
         {
             self.note(
                 coverage,
                 MENTOR,
-                json!({ "source": source, "attacker": new.reference }),
+                json!({ "source": source, "source_power": mentor.power, "attacker": new.reference, "attacker_power": old.power }),
             );
         }
         if definition.name() == "Kraul Foragers" {
