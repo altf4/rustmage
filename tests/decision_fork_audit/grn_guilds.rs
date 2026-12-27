@@ -99,6 +99,7 @@ fn graveyard_forms(audit: &mut Audit) {
     let put_top = choice.candidates[0];
     t.act(Action::ChooseEffectObject { object: put_top });
     assert_eq!(t.game().top_library_card(P0), Some(put_top.card));
+    drop(t);
 
     let mut t = Deal::new(&["Opt"])
         .rules("Opt", &MUST_EXILE)
