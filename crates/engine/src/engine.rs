@@ -7429,6 +7429,7 @@ impl Game {
                         | EffectChoiceKind::ExileDiscardBatchForCast
                         | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)
                         | EffectChoiceKind::CopyOtherControlledCastTarget
+                        | EffectChoiceKind::CopyCastSpellToOtherCreature
                         | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
                         | EffectChoiceKind::CopyRememberedExileCastFree { .. }
                         | EffectChoiceKind::ReturnRememberedExileToLibrary

@@ -2048,6 +2048,7 @@ impl Game {
             | EffectChoiceKind::NamedSearch { .. }
             | EffectChoiceKind::CopyExiledTriggerCreature
             | EffectChoiceKind::CopyOtherControlledCastTarget
+            | EffectChoiceKind::CopyCastSpellToOtherCreature
             | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
             | EffectChoiceKind::CopyRememberedExileCastFree { .. }
             | EffectChoiceKind::ReturnRememberedExileToLibrary

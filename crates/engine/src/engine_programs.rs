@@ -3727,6 +3727,15 @@ impl Game {
                         )
                     })
                     && wanted.is_none_or(|wanted| wanted == ordinal)
+                    && (!ability.program.contains(&Instruction::CopyCastSpellToOtherCreature)
+                        || stack.is_some_and(|position| {
+                            self.visit_cast_copy_creature_destinations(
+                                &self.state.stack[position],
+                                source.controller,
+                                source.reference,
+                                |_| true,
+                            )
+                        }))
                     && self.queue_trigger_from(&source, index, grant.map(Box::new))
                 {
                     if let Some(event) = cast_event.as_ref() {
@@ -7575,6 +7584,11 @@ impl Game {
                             player: item.controller,
                             skip_to: self.state.resolving.as_ref().ok_or("active resolution")?.pc,
                         };
+                        return Ok(());
+                    }
+                }
+                Instruction::CopyCastSpellToOtherCreature => {
+                    if self.start_cast_copy_creature_choice(&item) {
                         return Ok(());
                     }
                 }

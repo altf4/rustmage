@@ -547,6 +547,18 @@ impl Game {
                         == Some(self.stats(object.card).power))
                 && !picks.contains(object);
         }
+        if choice.kind == EffectChoiceKind::CopyCastSpellToOtherCreature {
+            let resolution = self.state.active_resolution();
+            return player == resolution.item.controller
+                && resolution
+                    .remembered_objects
+                    .as_ref()
+                    .is_some_and(|objects| {
+                        objects
+                            .binary_search_by_key(&object.card, |candidate| candidate.card)
+                            .is_ok_and(|index| objects[index] == object)
+                    });
+        }
         if choice.kind == EffectChoiceKind::CopyOtherControlledCastTarget {
             let item = &match self.state.resolving.as_ref() {
                 Some(value) => value,
@@ -1892,6 +1904,37 @@ impl Game {
                 amount,
                 None,
             )
+    }
+
+    pub(super) fn start_cast_copy_creature_choice(&mut self, item: &SpellView) -> bool {
+        let Some(source) = item.source else {
+            return false;
+        };
+        let Some(template) = self.captured_copy_template(item) else {
+            return false;
+        };
+        let mut candidates = Vec::new();
+        self.visit_cast_copy_creature_destinations(
+            template,
+            item.controller,
+            source.object,
+            |object| {
+                candidates.push(object);
+                false
+            },
+        );
+        if candidates.is_empty() {
+            return false;
+        }
+        self.state.active_resolution_mut().remembered_objects = Some(candidates.into());
+        self.start_effect_choice(
+            item,
+            EffectChoiceKind::CopyCastSpellToOtherCreature,
+            PlayerSet::Controller,
+            evidence::cost(0).filter,
+            1,
+            None,
+        )
     }
 
     pub(super) fn start_effect_choice(
@@ -4357,6 +4400,15 @@ impl Game {
         }
         if choice.kind.ordered_permanent_choice() {
             self.apply_ordered_permanent_choices(*choice);
+            return false;
+        }
+        if choice.kind == EffectChoiceKind::CopyCastSpellToOtherCreature {
+            let resolution = self.state.active_resolution_mut();
+            resolution.remembered_objects = None;
+            let item = resolution.item.clone();
+            if let Some(&recipient) = choice.selected[item.controller.index()].first() {
+                self.copy_cast_spell_to_creature(&item, recipient);
+            }
             return false;
         }
         if matches!(

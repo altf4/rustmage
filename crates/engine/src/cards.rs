@@ -2771,6 +2771,8 @@ pub enum EffectChoiceKind {
     CopyExiledTriggerCreature,
     /// Choose one still-present, other controlled permanent among the causing spell's targets.
     CopyOtherControlledCastTarget,
+    /// Choose an exact eligible creature for every target of the copied spell.
+    CopyCastSpellToOtherCreature,
     CopyControlledNonlegendaryPermanent {
         kinds: u16,
     },
@@ -5191,6 +5193,8 @@ pub enum Instruction {
     CreateCopyOfCastTarget(CopyExceptions),
     /// Copy one of the triggering spell's current or last targets without targeting it again.
     CopyOneOtherControlledCastTarget,
+    /// Copy the causing spell with every target fixed to one other controlled creature.
+    CopyCastSpellToOtherCreature,
     MayBlightCopyAttacking,
     CopyPreparedCastSpell,
     /// Exile legal graveyard targets together, then copy the exiled cards and offer free casts.
