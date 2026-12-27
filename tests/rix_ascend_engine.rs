@@ -97,21 +97,6 @@ const GUARDED_LAND: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const BLESSING_MANA: CardRules = CardRules {
-    effect: Effect::Land,
-    activated: &[ActivatedAbility {
-        guard: BLESSED_ACTIVATION,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        program: &[Instruction::AddMana(ManaProduction::Fixed([
-            0, 0, 0, 0, 1, 0,
-        ]))],
-        ..ABILITY
-    }],
-    ..CardRules::EMPTY
-};
 const SACRIFICE_MANA: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
@@ -132,9 +117,10 @@ const SACRIFICE_MANA: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::AddMana(ManaProduction::Fixed([
-            0, 0, 0, 0, 0, 1,
-        ]))],
+        program: &[Instruction::AddMana(ManaProduction::ChoiceStat {
+            colors: 1 << 4,
+            amount: &StatValue::HasCitysBlessing,
+        })],
         ..ABILITY
     }],
     ..CardRules::EMPTY
@@ -288,10 +274,9 @@ fn a_control_wave_uses_current_controller_and_either_seat_can_keep_the_blessing(
 }
 
 #[test]
-fn a_projected_mana_payment_can_unblank_ascend_and_enable_the_next_source() {
+fn a_projected_mana_payment_can_unblank_ascend_and_read_the_new_blessing() {
     let _rules = fixture_rules::activate(&[
         (Card::LlanowarElves, &ASCENDING_CREATURE),
-        (card("Reliquary Tower"), &BLESSING_MANA),
         (card("Short Bow"), &SACRIFICE_MANA),
     ]);
     let player = Player::P0;
@@ -300,13 +285,17 @@ fn a_projected_mana_payment_can_unblank_ascend_and_enable_the_next_source() {
     let suppression = put(&mut game, player, "Sludge Monster", Zone::Battlefield);
     game.add_counter(source, CounterKind::Slime, 1);
     let donor = put(&mut game, player, "Short Bow", Zone::Battlefield);
-    let blessed = put(&mut game, player, "Reliquary Tower", Zone::Battlefield);
+    let required = put(&mut game, player, "Bear Cub", Zone::Battlefield);
     for _ in 0..7 {
         put(&mut game, player, "Bear Cub", Zone::Battlefield);
     }
     let spell = put(&mut game, player, "Grizzly Bears", Zone::Hand);
-    game.state.players[player.index()].mana = [0; 6];
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 0, 1];
     let announcement = Action::AnnounceCast { card: spell };
+    let mut below_threshold = game.clone();
+    below_threshold.move_object(required, Zone::Hand);
+    reject(&mut below_threshold, announcement.clone());
+
     let before = game.snapshot();
     assert!(game.legal_actions().contains(&announcement));
     assert!(!controlled_blessing(&game, player));
@@ -324,10 +313,13 @@ fn a_projected_mana_payment_can_unblank_ascend_and_enable_the_next_source() {
     }
     assert_eq!(game.object_view(suppression).zone, Zone::Graveyard);
     assert!(controlled_blessing(&game, player));
-    choose(
-        &mut game,
-        |action| matches!(action, Action::ActivateMana { card, .. } | Action::TapMana { card } if *card == blessed),
-    );
+    let green = Action::ChooseMana {
+        production: [0, 0, 0, 0, 1, 0],
+    };
+    if game.legal_actions().contains(&green) {
+        act(&mut game, green);
+    }
+    assert_eq!(game.state.players[player.index()].mana, [0, 0, 0, 0, 1, 1]);
     pay(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(spell).zone, Zone::Battlefield);
