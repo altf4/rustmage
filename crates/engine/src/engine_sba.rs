@@ -172,6 +172,10 @@ impl Game {
         self.state.battle_combat_types = (!retained.is_empty()).then(|| retained.into());
     }
     fn collect_sba_batch(&self) -> SbaBatch {
+        ability_evaluation::during_visit(self, || self.collect_sba_batch_in_visit())
+    }
+
+    fn collect_sba_batch_in_visit(&self) -> SbaBatch {
         let mut batch = SbaBatch {
             resume: self.state.pending.clone(),
             deaths: Default::default(),

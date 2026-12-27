@@ -3449,6 +3449,9 @@ struct SourceTappedWorld<'a, W: CharacteristicWorld + ?Sized> {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<'_, W> {
+    fn animation_row_owner(&self) -> Option<ability_evaluation::LayerOwner> {
+        self.parent.animation_row_owner()
+    }
     fn library_top_hidden_by_payment(&self, owner: Player) -> bool {
         self.parent.library_top_hidden_by_payment(owner)
     }

@@ -6030,12 +6030,14 @@ impl Game {
                                     != (old.life_gained_this_turn > 0)
                         }))
             {
-                let query = self.characteristic_query().with_stat_provider_index();
-                for (id, object) in self.state.objects.iter().enumerate() {
-                    if object.zone == Zone::Battlefield {
-                        let _ = query.stats(id as CardId);
+                ability_evaluation::during_visit(self, || {
+                    let query = self.characteristic_query().with_stat_provider_index();
+                    for (id, object) in self.state.objects.iter().enumerate() {
+                        if object.zone == Zone::Battlefield {
+                            let _ = query.stats(id as CardId);
+                        }
                     }
-                }
+                });
             }
             if self.prove_mandatory_exile_loop() {
                 self.state.outcome = Some(Outcome::Draw);
