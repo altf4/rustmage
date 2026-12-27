@@ -385,6 +385,7 @@ impl Game {
                     Some(&resolution.milled)
                 }
                 K::RememberedEntrantCounter(_)
+                | K::CopyCastSpellToOtherCreature
                 | K::ReturnRememberedCreature
                 | K::ReturnDiscardedByManaValue { .. } => resolution
                     .remembered_objects
@@ -548,16 +549,8 @@ impl Game {
                 && !picks.contains(object);
         }
         if choice.kind == EffectChoiceKind::CopyCastSpellToOtherCreature {
-            let resolution = self.state.active_resolution();
-            return player == resolution.item.controller
-                && resolution
-                    .remembered_objects
-                    .as_ref()
-                    .is_some_and(|objects| {
-                        objects
-                            .binary_search_by_key(&object.card, |candidate| candidate.card)
-                            .is_ok_and(|index| objects[index] == object)
-                    });
+            return player == self.state.active_resolution().item.controller
+                && picks.member(object);
         }
         if choice.kind == EffectChoiceKind::ReturnGreatestManaValueNonlandToHand {
             return self.on_battlefield(object.card)
