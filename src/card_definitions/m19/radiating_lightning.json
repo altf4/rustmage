@@ -50,5 +50,6 @@
     "oracle_text_sha256": "92b068d798005cb22b61c7104e7ffb86130ea8ada5225b5832f1ad2001edd8d8",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_a.rs::radiating_lightning_damages_the_selected_player_and_their_current_creatures"
 }

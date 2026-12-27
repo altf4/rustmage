@@ -85,5 +85,6 @@
     "oracle_text_sha256": "7b0a62135591be6098c19806b374516bcceb8bdd96252ffbc0fa6f61028be4f5",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_a.rs::siegebreaker_giant_keeps_trample_and_removes_a_creatures_block_option"
 }

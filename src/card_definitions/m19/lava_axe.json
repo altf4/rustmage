@@ -45,5 +45,6 @@
     "oracle_text_sha256": "0b69df50d0e6de306e46a9c11106359a0f88de46a29876a93d686b7196bc25ca",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_a.rs::lava_axe_targets_a_player_or_planeswalker_and_deals_five"
 }

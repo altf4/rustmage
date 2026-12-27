@@ -55,5 +55,6 @@
     "oracle_text_sha256": "d2e5cc27711f9171f4cc29caf2b25cd10c479fb569288ff2a9fbd619ca38b5d7",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_a.rs::tattered_mummy_loses_opposing_life_on_actual_death"
 }

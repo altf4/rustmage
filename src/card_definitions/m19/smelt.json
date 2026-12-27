@@ -45,5 +45,6 @@
     "oracle_text_sha256": "0e70d1cb13e4dac4028d88de06de11273bfca593a52a7f1725299ba8c1516749",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_a.rs::smelt_destroys_an_opposing_artifact_only"
 }

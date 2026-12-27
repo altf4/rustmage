@@ -90,5 +90,6 @@
     "oracle_text_sha256": "5fc5b212e1f6deb3c0a951f783c86940bb308352519a7f7dd9af4d7c6d7c9441",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_a.rs::alpine_moon_names_a_nonbasic_and_changes_only_matching_opposing_lands"
 }

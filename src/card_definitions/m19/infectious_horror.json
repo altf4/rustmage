@@ -75,5 +75,6 @@
     "oracle_text_sha256": "b17e4574bb9556bb7bc71d52d841308ffb133623a40a62f5a11a14f77f4d1fc6",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_a.rs::infectious_horror_loses_opposing_life_before_any_combat_damage"
 }

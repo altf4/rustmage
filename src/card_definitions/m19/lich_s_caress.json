@@ -50,5 +50,6 @@
     "oracle_text_sha256": "60048b6acd1d9c9a27867f34b328e3a218364564974699140317dbf3c1fb05d4",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_a.rs::lichs_caress_gains_life_after_a_legal_indestructible_target"
 }

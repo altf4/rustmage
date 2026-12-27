@@ -55,5 +55,6 @@
     "oracle_text_sha256": "58442841bac98a5dde2148ab8957b09c15f841e47a02f59081533a04a2edf6c9",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_a.rs::stitchers_supplier_mills_three_on_entry_and_three_on_death"
 }

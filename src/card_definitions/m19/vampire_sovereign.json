@@ -75,5 +75,6 @@
     "oracle_text_sha256": "c943e1d8862f157256865054efbb9b7a386cad525c1f43e416b4cf61fe3c0333",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_a.rs::skymarch_bloodletter_and_vampire_sovereign_drain_only_an_opponent"
 }
