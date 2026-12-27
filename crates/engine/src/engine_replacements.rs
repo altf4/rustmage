@@ -2314,6 +2314,11 @@ impl Game {
                                 _ => false,
                             }
                     }
+                    ReplacementSpec::DoubleSelfCombatDamageToPlayer => {
+                        event.combat
+                            && event.source.reference == source
+                            && matches!(event.target, Target::Player(_))
+                    }
                     ReplacementSpec::DoubleCreatureDamage => {
                         event.source.facts.battlefield
                             && event.source.facts.is_creature()
@@ -2421,6 +2426,11 @@ impl Game {
                     | ReplacementSpec::HealPreviousDamageToSelf => {
                         matches!(event.target, Target::Card(target) if self.on_battlefield(target) && self.object_ref(target) == source)
                     }
+                    ReplacementSpec::PreventCombatDamageToSelf => {
+                        event.combat
+                            && event.target == Target::Card(source.card)
+                            && self.damage_prevention_allowed(event)
+                    }
                     ReplacementSpec::PreventAllDamageToSelf
                     | ReplacementSpec::PreventAllDamageToSelfDuringOwnTurn
                     | ReplacementSpec::PreventSelfDamageWithReflexive { .. } => {
@@ -2467,6 +2477,14 @@ impl Game {
                         }) && self.damage_prevention_allowed(event)
                             && self.damage_recipient_controller(event) == object.controller
                             && event.target != Target::Card(id)
+                    }
+                    ReplacementSpec::CapDamageToOtherControlledSubtype { subtype, maximum } => {
+                        event.amount > i128::from(maximum)
+                            && self.damage_prevention_allowed(event)
+                            && matches!(event.target, Target::Card(target)
+                                if target != id && self.on_battlefield(target)
+                                    && self.state.objects[target as usize].controller == object.controller
+                                    && self.has_subtype(target, subtype))
                     }
                     ReplacementSpec::PreventDamageToOtherAttackingSubtype(subtype) => {
                         self.damage_prevention_allowed(event)
@@ -2867,6 +2885,7 @@ impl Game {
             | ReplacementSpec::DoubleControlledOddManaValueDamage
             | ReplacementSpec::DoubleControlledSubtypeDamage(_)
             | ReplacementSpec::DoubleCreatureDamage
+            | ReplacementSpec::DoubleSelfCombatDamageToPlayer
             | ReplacementSpec::DoubleEnteredCreatureDamage
             | ReplacementSpec::DoubleOpponentDamage
             | ReplacementSpec::DoubleOpponentNoncombatDamage
@@ -3019,7 +3038,11 @@ impl Game {
             | ReplacementSpec::PreventDamageToEquippedCreature(amount) => {
                 event.amount = (event.amount - i128::from(amount)).max(0);
             }
-            ReplacementSpec::PreventOtherCreatureNoncombatDamage
+            ReplacementSpec::CapDamageToOtherControlledSubtype { maximum, .. } => {
+                event.amount = i128::from(maximum);
+            }
+            ReplacementSpec::PreventCombatDamageToSelf
+            | ReplacementSpec::PreventOtherCreatureNoncombatDamage
             | ReplacementSpec::PreventSpellDamageToYouOrOtherPermanent
             | ReplacementSpec::PreventNoncombatDamageToYouOrOtherPermanent
             | ReplacementSpec::PreventDamageToOtherAttackingSubtype(_)

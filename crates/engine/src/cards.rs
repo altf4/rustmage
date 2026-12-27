@@ -11529,6 +11529,8 @@ pub enum ReplacementSpec {
     /// Add to damage from a controlled noncreature source to a creature, Battle, or opponent.
     ControlledNoncreatureDamageToCreatureBattleOrOpponentPlus(u16),
     DoubleCreatureDamage,
+    /// Double this permanent’s combat damage to a player after assignment.
+    DoubleSelfCombatDamageToPlayer,
     DoubleEnteredCreatureDamage,
     DoubleOpponentDamage,
     /// Double noncombat damage from a controlled source to an opponent or their permanent.
@@ -11587,6 +11589,12 @@ pub enum ReplacementSpec {
         amount: u16,
     },
     PreventAllDamageToSelf,
+    PreventCombatDamageToSelf,
+    /// Prevent the part above this maximum from each event to another controlled permanent of the subtype.
+    CapDamageToOtherControlledSubtype {
+        subtype: &'static str,
+        maximum: u16,
+    },
     PreventAllDamageToSelfDuringOwnTurn,
     /// Prevent damage to this exact source and create the reflexive trigger if successful.
     PreventSelfDamageWithReflexive {
