@@ -1772,6 +1772,11 @@ fn captive_audience_enters_under_the_opponent_and_uses_each_mode_once() {
             reject(&mut game, Action::ChooseMode { mode: used });
         }
         act(&mut game, Action::ChooseMode { mode });
+        if mode == 1 {
+            pass_pair(&mut game);
+            assert_eq!(game.actor(), Some(Q));
+            act(&mut game, Action::Discard { card: discard });
+        }
         settle(&mut game);
     }
     assert_eq!(game.state.players[1].life, 4);
@@ -2011,4 +2016,155 @@ fn skarrgan_hellkite_needs_a_counter_and_divides_damage_between_its_targets() {
         assert_eq!(game.object_view(victim).damage, 1);
         assert_eq!(game.state.players[1].life, 19);
     }
+}
+
+#[test]
+fn rna_act_of_treason_and_rubblebelt_recluse_use_the_canonical_combat_rules() {
+    let mut game = scenario(P);
+    let act_of_treason = put(&mut game, P, "Act of Treason", Zone::Hand);
+    let recluse = put(&mut game, Q, "Rubblebelt Recluse", Zone::Battlefield);
+    assert_eq!(
+        game.object_view(act_of_treason).card,
+        Card::from_catalogue_id(10650)
+    );
+    assert_eq!(
+        game.object_view(recluse).card,
+        Card::from_catalogue_id(10838)
+    );
+    game.state.objects[recluse as usize].tapped = true;
+
+    cast(&mut game, act_of_treason, Some(Target::Card(recluse)));
+    settle(&mut game);
+    assert_eq!(game.object_view(recluse).controller, P);
+    assert!(!game.object_view(recluse).tapped);
+    assert!(game.keywords(recluse).contains(Keywords::HASTE));
+    assert_eq!(
+        game.stats(recluse),
+        Stats {
+            power: 6,
+            toughness: 5
+        }
+    );
+
+    let mut next = game.clone();
+    next.finish_cleanup();
+    assert_eq!(next.object_view(recluse).controller, Q);
+    assert!(!next.keywords(recluse).contains(Keywords::HASTE));
+
+    begin_attackers(&mut game);
+    reject(&mut game, Action::FinishAttackers);
+    act(&mut game, Action::Attack { card: recluse });
+    act(&mut game, Action::FinishAttackers);
+}
+
+#[test]
+fn rna_burn_bright_and_bladebrand_use_the_canonical_temporary_creature_effects() {
+    let mut game = scenario(P);
+    let own = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let other_own = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    let enemy = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let burn = put(&mut game, P, "Burn Bright", Zone::Hand);
+    let blade = put(&mut game, P, "Bladebrand", Zone::Hand);
+    assert_eq!(game.object_view(burn).card, Card::from_catalogue_id(9723));
+    assert_eq!(game.object_view(blade).card, Card::from_catalogue_id(8224));
+
+    cast(&mut game, burn, None);
+    settle(&mut game);
+    assert_eq!(
+        game.stats(own),
+        Stats {
+            power: 4,
+            toughness: 2
+        }
+    );
+    assert_eq!(
+        game.stats(other_own),
+        Stats {
+            power: 5,
+            toughness: 3
+        }
+    );
+    assert_eq!(game.stats(enemy).power, 2);
+
+    cast(&mut game, blade, Some(Target::Card(enemy)));
+    settle(&mut game);
+    assert!(game.keywords(enemy).contains(Keywords::DEATHTOUCH));
+    assert!(!game.keywords(own).contains(Keywords::DEATHTOUCH));
+    assert_eq!(game.state.players[0].cards_drawn_this_turn, 1);
+
+    game.finish_cleanup();
+    assert_eq!(game.stats(own).power, 2);
+    assert!(!game.keywords(enemy).contains(Keywords::DEATHTOUCH));
+}
+
+#[test]
+fn rna_rakdos_basics_guildgate_and_blood_crypt_use_canonical_entry_and_mana() {
+    const BLACK: Mana = [0, 0, 1, 0, 0, 0];
+    const RED: Mana = [0, 0, 0, 1, 0, 0];
+    for (name, catalogue, production) in [("Swamp", 2, BLACK), ("Mountain", 3, RED)] {
+        let mut game = scenario(P);
+        game.state.players[0].mana = [0; 6];
+        let basic = put(&mut game, P, name, Zone::Hand);
+        assert_eq!(
+            game.object_view(basic).card,
+            Card::from_catalogue_id(catalogue)
+        );
+        act(&mut game, Action::PlayLand { card: basic });
+        assert!(!game.object_view(basic).tapped);
+        act(&mut game, Action::TapMana { card: basic });
+        assert_eq!(game.state.players[0].mana, production);
+    }
+
+    let mut gate_game = scenario(P);
+    gate_game.state.players[0].mana = [0; 6];
+    let gate = put(&mut gate_game, P, "Rakdos Guildgate", Zone::Hand);
+    assert_eq!(
+        gate_game.object_view(gate).card,
+        Card::from_catalogue_id(3350)
+    );
+    act(&mut gate_game, Action::PlayLand { card: gate });
+    assert!(gate_game.has_subtype(gate, "Gate"));
+    assert!(gate_game.object_view(gate).tapped);
+    gate_game.state.objects[gate as usize].tapped = false;
+    for production in [BLACK, RED] {
+        let mut branch = gate_game.clone();
+        choose(
+            &mut branch,
+            |action| matches!(action, Action::ActivateMana { card, production: output, .. } if *card == gate && *output == production),
+        );
+        assert_eq!(branch.state.players[0].mana, production);
+    }
+
+    let mut crypt_game = scenario(P);
+    crypt_game.state.players[0].mana = [0; 6];
+    let crypt = put(&mut crypt_game, P, "Blood Crypt", Zone::Hand);
+    assert_eq!(
+        crypt_game.object_view(crypt).card,
+        Card::from_catalogue_id(452)
+    );
+    act(&mut crypt_game, Action::PlayLand { card: crypt });
+    let mut declined = crypt_game.clone();
+    act(&mut declined, Action::ChooseEntryLife { pay: false });
+    assert!(declined.object_view(crypt).tapped);
+    assert_eq!(declined.state.players[0].life, 20);
+
+    act(&mut crypt_game, Action::ChooseEntryLife { pay: true });
+    assert!(!crypt_game.object_view(crypt).tapped);
+    assert_eq!(crypt_game.state.players[0].life, 18);
+    for subtype in ["Swamp", "Mountain"] {
+        assert!(crypt_game.has_subtype(crypt, subtype));
+    }
+    let mut black = crypt_game.clone();
+    act(&mut black, Action::TapMana { card: crypt });
+    assert_eq!(black.state.players[0].mana, BLACK);
+    let grantor = crypt_game.object_ref(crypt);
+    act(
+        &mut crypt_game,
+        Action::TapGrantedMana {
+            card: crypt,
+            grantor,
+            production: RED,
+        },
+    );
+    assert_eq!(crypt_game.state.players[0].mana, RED);
 }
