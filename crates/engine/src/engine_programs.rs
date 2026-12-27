@@ -17287,6 +17287,9 @@ impl Game {
                 Instruction::RevealTopToHandLoseManaValue => {
                     self.reveal_top_to_hand_lose_mana_value(&item, PlayerSet::Controller)
                 }
+                Instruction::RevealTopToHandDrainManaValue => {
+                    self.reveal_top_to_hand_drain_mana_value(&item)
+                }
                 Instruction::RevealTopToHandLoseManaValueFor(players) => {
                     self.reveal_top_to_hand_lose_mana_value(&item, players);
                 }
@@ -18748,6 +18751,21 @@ impl Game {
                     resolution.item.event_player = controller;
                     if controller.is_none() {
                         resolution.pc += skip;
+                    }
+                }
+                Instruction::DamageAttachedPermanent(amount) => {
+                    if let Some(attached) = item.attachment_reference(&self.state.objects)
+                        && self.on_battlefield(attached.card)
+                        && self.object_ref(attached.card) == attached
+                    {
+                        let source = self.program_damage_source(&item);
+                        self.apply_damage_batch(&[DamageEvent {
+                            source,
+                            target: Target::Card(attached.card),
+                            amount: i128::from(amount),
+                            combat: false,
+                            preventable: true,
+                        }]);
                     }
                 }
                 Instruction::AttachedCreaturePowerDamage => {

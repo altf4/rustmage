@@ -803,6 +803,8 @@ pub enum TargetPredicate {
     OtherThanSource,
     /// Compare the effective rules name, including interchangeable names.
     WithoutName(&'static str),
+    /// Match a present object's effective rules name.
+    Name(&'static str),
     /// Exclude the source's physical card even after it changes zones.
     OtherThanPhysicalSource,
     OtherThanSourceAttachment,
@@ -4527,6 +4529,8 @@ pub enum Instruction {
         amount: u32,
     },
     RevealTopToHandLoseManaValue,
+    /// Sample the revealed card's mana value for both the opponent's loss and your gain.
+    RevealTopToHandDrainManaValue,
     RevealTopToHandLoseManaValueFor(PlayerSet),
     /// Both legal targets reveal their top cards, lose life from the other
     /// reveal, and take the exact revealed cards into their hands.
@@ -5925,6 +5929,8 @@ pub enum Instruction {
     /// its current characteristics or its last known battlefield state.
     EventObjectDamageTargets(i32),
     AttachedCreaturePowerDamage,
+    /// The resolving source damages the permanent it is or was attached to.
+    DamageAttachedPermanent(i32),
     AttachedCreaturePowerDamagePlayers(PlayerSet),
     CreateRolesMatching {
         token: Card,
@@ -13102,6 +13108,8 @@ pub enum StepGuard {
     Outlaw,
     Always,
     Attacked,
+    /// This player hasn't declared a creature as an attacker this turn.
+    DidNotAttackThisTurn,
     /// Historical declaration facts; one attacker may satisfy several subtypes.
     DeclaredAttackSubtypesAll(&'static [&'static str]),
     /// The exact source was declared an attacker during the current combat.

@@ -4607,6 +4607,9 @@ impl Game {
                                     .is_some_and(|value| world.mana_value(id) < value)
                         }),
                     TargetPredicate::OtherThanSource => self.object_ref(id) != source,
+                    TargetPredicate::Name(name) => {
+                        crate::card_names::same_name(world.name(id), name)
+                    }
                     TargetPredicate::WithoutName(excluded) => {
                         !crate::card_names::same_name(world.name(id), excluded)
                     }
