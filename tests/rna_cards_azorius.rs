@@ -30,6 +30,11 @@ fn activate(game: &mut Game, card: CardId, ability: u16, target: Option<Target>)
             counter_payment: Counters::default(),
         },
     );
+    if matches!(game.state.pending, Pending::ActivationCost { .. }) {
+        choose(game, |action| {
+            matches!(action, Action::ChooseActivationCost { .. })
+        });
+    }
     if let Some(target) = target {
         choose_target(game, target);
     }
@@ -1210,6 +1215,9 @@ fn depose_and_deploy_use_the_physical_split_card_and_separate_programs() {
     depose.state.step = Step::Upkeep;
     depose.state.players[player.index()].mana = [0, 1, 0, 0, 0, 1];
     act(&mut depose, split_action(split, SplitHalf::Left));
+    choose(&mut depose, |action| {
+        matches!(action, Action::ChooseSpellCost { .. })
+    });
     choose_target(&mut depose, Target::Card(creature));
     pay(&mut depose);
     let spell = &depose.spell_characteristics()[0];
@@ -1267,6 +1275,9 @@ fn warrant_requires_a_combatant_and_warden_creates_a_vigilant_flyer() {
     combat.state.players[player.index()].mana = [0, 2, 0, 0, 0, 0];
     reject(&mut combat, split_action(split, SplitHalf::Right));
     act(&mut combat, split_action(split, SplitHalf::Left));
+    choose(&mut combat, |action| {
+        matches!(action, Action::ChooseSpellCost { .. })
+    });
     reject(
         &mut combat,
         Action::ChooseTarget {
