@@ -1386,7 +1386,7 @@ impl Game {
             || (batch.moves.iter().any(|m| m.is_uncast_card_entry(self))
                 && ability_world::CharacteristicWorld::exiles_uncast_creature_entries(self))
             || batch.moves.iter().any(|m| {
-                entry_copies::needs_copy(m)
+                entry_copies::needs_copy(self, m)
                     || entry_exiles::needs_exile(m)
                     || entry_devour::needs_devour(m)
                     || entry_choices::needs_early_object_choice(m)

@@ -6998,7 +6998,7 @@ impl Game {
                     .or_rollback("entry batch")
                     .moves[index];
                 if proposed.is_none_or(|a| matches!(a, Action::ChooseEntryCopy { object: None }))
-                    && entry_copies::needs_copy(movement)
+                    && entry_copies::needs_copy(self, movement)
                     && movement
                         .before
                         .card

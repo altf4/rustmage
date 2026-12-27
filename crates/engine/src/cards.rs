@@ -4096,6 +4096,8 @@ pub struct EntryCopySpec {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EntryCopySource {
     Battlefield,
+    /// Optional copy of a battlefield blueprint if the entrant's controller attacked this turn.
+    BattlefieldAfterAttacking,
     /// Copy a battlefield blueprint and also freeze that donor's current
     /// counters as additional, noncopiable counters for the entrant.
     BattlefieldWithCounters,

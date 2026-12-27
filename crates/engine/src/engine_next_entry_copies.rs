@@ -114,7 +114,7 @@ pub(super) fn current_index<W: CharacteristicWorld + ?Sized>(
         }
     }
     let needs = |m: &EntryMove| {
-        if entry_copies::needs_copy(m) {
+        if entry_copies::needs_copy(world, m) {
             return true;
         }
         if offers.is_empty() {

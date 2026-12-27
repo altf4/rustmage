@@ -123,3 +123,74 @@ fn random_destruction_is_untargeted_and_uses_exact_declaration_history() {
     assert_eq!(game.object_view(bear).zone, Zone::Battlefield);
     assert_eq!(game.object_view(undeclared).zone, Zone::Battlefield);
 }
+
+const RAID_CLONE: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    extras: &rustmage_core::cards::authored::CardExtras {
+        entry_copy: Some(EntryCopySpec {
+            filters: &[BattlefieldFilter {
+                kinds: 1,
+                relation: 0,
+                nonland: false,
+                tapped: None,
+                without: Keywords::NONE,
+                subtype: None,
+                max_mana: u32::MAX,
+            }],
+            optional: true,
+        }),
+        entry_copy_options: Some(&EntryCopyOptions {
+            source: EntryCopySource::BattlefieldAfterAttacking,
+            ..EntryCopyOptions::DEFAULT
+        }),
+        ..rustmage_core::cards::authored::CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn raid_clone_uses_the_prospective_controller_and_needs_an_actual_attack() {
+    let clone = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(clone, &RAID_CLONE)]);
+    let player = Player::P0;
+    let other = player.other();
+    let mut game = scenario(player);
+    let attacker = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let donor = put(&mut game, other, "Serra Angel", Zone::Battlefield);
+    let entrant = spawn(&mut game, player, clone, Zone::Hand);
+
+    let mut unraided = game.clone();
+    cast(&mut unraided, entrant, None);
+    settle(&mut unraided);
+    assert_eq!(unraided.object_view(entrant).card, clone);
+
+    declare(&mut game, &[attacker]);
+    game.begin_step(Step::Main2);
+    game.give_priority();
+    let mut opponent_gets_entrant = game.clone();
+    let mut entry = opponent_gets_entrant.entry_move(entrant, Zone::Battlefield, false);
+    entry.controller = other;
+    opponent_gets_entrant.stage_entries(vec![entry], None);
+    assert!(!opponent_gets_entrant.advance_entries());
+    assert_eq!(opponent_gets_entrant.object_view(entrant).card, clone);
+
+    cast(&mut game, entrant, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert!(matches!(game.state.pending, Pending::EntryCopy { .. }));
+    let mut decline = game.clone();
+    act(&mut decline, Action::ChooseEntryCopy { object: None });
+    assert_eq!(decline.object_view(entrant).card, clone);
+    let donor = game.object_ref(donor);
+    act(
+        &mut game,
+        Action::ChooseEntryCopy {
+            object: Some(donor),
+        },
+    );
+    assert_eq!(
+        game.object_view(entrant).card,
+        game.object_view(donor.card).card
+    );
+    assert_eq!(game.object_view(entrant).controller, player);
+}

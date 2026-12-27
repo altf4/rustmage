@@ -66,7 +66,10 @@ pub struct EntryCopyChoiceView {
     pub external: Vec<u64>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn needs_copy(movement: &entries::EntryMove) -> bool {
+pub(super) fn needs_copy<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    movement: &entries::EntryMove,
+) -> bool {
     let Some(definition) = movement.intrinsic_entry_card() else {
         return false;
     };
@@ -75,6 +78,8 @@ pub(super) fn needs_copy(movement: &entries::EntryMove) -> bool {
         && !movement.skipped
         && movement.face_down.is_none()
         && definition.entry_copy().is_some()
+        && (definition.entry_copy_options().source != EntryCopySource::BattlefieldAfterAttacking
+            || world.game().state.players[movement.controller.index()].attacked_this_turn)
         && movement
             .copy_preparation
             .as_ref()
@@ -156,6 +161,7 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
     let source = definition.entry_copy_options().source;
     match source {
         EntryCopySource::Battlefield
+        | EntryCopySource::BattlefieldAfterAttacking
         | EntryCopySource::BattlefieldWithCounters
         | EntryCopySource::BattlefieldWithCreatureCopyBonus { .. }
         | EntryCopySource::BattlefieldWithTypeCounters(_)
@@ -194,6 +200,7 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
                     }
                     EntryCopySource::GraveyardLand { .. } => object.card.front_face().is_land(),
                     EntryCopySource::Battlefield
+                    | EntryCopySource::BattlefieldAfterAttacking
                     | EntryCopySource::BattlefieldWithCounters
                     | EntryCopySource::BattlefieldWithCreatureCopyBonus { .. }
                     | EntryCopySource::BattlefieldWithTypeCounters(_)
@@ -226,9 +233,9 @@ pub(super) fn chosen_blueprint<W: ability_world::CharacteristicWorld + ?Sized>(
 ) -> (CopyRecipe, Option<EntryCopyExile>, Option<Counters>) {
     let definition = movement.before.card;
     match definition.entry_copy_options().source {
-        EntryCopySource::Battlefield | EntryCopySource::BattlefieldAtMostManaSpent => {
-            (battlefield_recipe(), None, None)
-        }
+        EntryCopySource::Battlefield
+        | EntryCopySource::BattlefieldAfterAttacking
+        | EntryCopySource::BattlefieldAtMostManaSpent => (battlefield_recipe(), None, None),
         EntryCopySource::BattlefieldWithCreatureCopyBonus {
             keywords,
             plus_one_counters,
@@ -358,7 +365,7 @@ impl Game {
         let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
         let movement = &batch.moves[index];
         let mut entering = linear::IdSet::default();
-        let ids = if needs_copy(movement) {
+        let ids = if needs_copy(self, movement) {
             legality_work::relation_reads(batch.moves.len());
             for m in &batch.moves {
                 if m.before.zone != Zone::Battlefield {
@@ -389,7 +396,7 @@ impl Game {
                 .as_ref()
                 .or_rollback("entry batch")
                 .moves[index];
-            let native = needs_copy(movement);
+            let native = needs_copy(self, movement);
             let external =
                 next_entry_copies::applicable(self, movement, |m| self.ghost_entry_preview(m));
             if native && self.entry_copy_candidates(index, None).next().is_none() {
@@ -502,7 +509,7 @@ impl Game {
         ) {
             return None;
         }
-        let native = needs_copy(movement);
+        let native = needs_copy(self, movement);
         let preparation = movement.copy_preparation.as_deref();
         Some(EntryCopyChoiceView {
             entrant: movement.before.reference,
