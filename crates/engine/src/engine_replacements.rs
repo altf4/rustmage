@@ -129,6 +129,17 @@ pub struct NoncombatDamageIncreaseView {
     pub controller: Player,
     pub amount: u32,
 }
+/// A source-independent increase to damage from the controller's sources of one color.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct ColorDamageIncreaseView {
+    pub id: u64,
+    pub source: ObjectRef,
+    pub source_card: Card,
+    pub controller: Player,
+    pub color: ChoiceColor,
+    pub amount: u16,
+}
 /// Add to positive damage from any source to players or Battles through this turn.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -241,6 +252,8 @@ pub struct ReplacementChoiceView {
     pub creature_damage_redirections: Vec<CreatureDamageRedirectionView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub noncombat_damage_increases: Vec<NoncombatDamageIncreaseView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub color_damage_increases: Vec<ColorDamageIncreaseView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub player_or_battle_damage_increases: Vec<PlayerOrBattleDamageIncreaseView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -781,6 +794,7 @@ enum DamageReplacement {
     Resolved(DamageDoublerView),
     Redirect(CreatureDamageRedirectionView),
     Increase(NoncombatDamageIncreaseView),
+    IncreaseByColor(ColorDamageIncreaseView),
     IncreaseToPlayerOrBattle(PlayerOrBattleDamageIncreaseView),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -791,6 +805,7 @@ impl DamageReplacement {
             Self::Resolved(effect) => DamageReplacementId::Resolved(effect.id),
             Self::Redirect(effect) => DamageReplacementId::Resolved(effect.id),
             Self::Increase(effect) => DamageReplacementId::Resolved(effect.id),
+            Self::IncreaseByColor(effect) => DamageReplacementId::Resolved(effect.id),
             Self::IncreaseToPlayerOrBattle(effect) => DamageReplacementId::Resolved(effect.id),
         }
     }
@@ -2113,6 +2128,33 @@ impl Game {
                 amount,
             });
     }
+    pub(super) fn increase_controlled_color_damage_this_turn(
+        &mut self,
+        item: &SpellView,
+        color: ChoiceColor,
+        amount: u16,
+    ) {
+        if amount == 0 {
+            return;
+        }
+        let source = item
+            .source
+            .or_rollback("resolved damage replacement source");
+        let roles = self.state.roles.get_or_insert_default();
+        let id = roles.next_acquisition();
+        roles
+            .color_damage_increases
+            .get_or_insert_default()
+            .push(ColorDamageIncreaseView {
+                id,
+                source: source.object,
+                source_card: source.card,
+                controller: item.controller,
+                color,
+                amount,
+            });
+    }
+
     pub(super) fn increase_controlled_noncombat_damage_this_turn(&mut self, item: &SpellView) {
         let source = item
             .source
@@ -2514,6 +2556,19 @@ impl Game {
                         .filter_map(|effect| {
                             (!applied(DamageReplacementId::Resolved(effect.id)))
                                 .then_some(DamageReplacement::IncreaseToPlayerOrBattle(effect))
+                        }),
+                );
+            }
+            if let Some(increases) = &roles.color_damage_increases {
+                out.extend(
+                    legality_work::rows(increases)
+                        .iter()
+                        .copied()
+                        .filter_map(|effect| {
+                            (effect.controller == event.source.controller
+                                && event.source.facts.has_color(effect.color)
+                                && !applied(DamageReplacementId::Resolved(effect.id)))
+                            .then_some(DamageReplacement::IncreaseByColor(effect))
                         }),
                 );
             }
@@ -3089,6 +3144,9 @@ impl Game {
                 batch.events[batch.next].target = Target::Card(effect.recipient.card);
             }
             DamageReplacement::Increase(effect) => {
+                Self::add_damage(&mut batch.events[batch.next], u64::from(effect.amount));
+            }
+            DamageReplacement::IncreaseByColor(effect) => {
                 Self::add_damage(&mut batch.events[batch.next], u64::from(effect.amount));
             }
             DamageReplacement::IncreaseToPlayerOrBattle(effect) => {
@@ -6418,6 +6476,7 @@ impl Game {
                 resolved_damage_effects: Vec::new(),
                 creature_damage_redirections: Vec::new(),
                 noncombat_damage_increases: Vec::new(),
+                color_damage_increases: Vec::new(),
                 player_or_battle_damage_increases: Vec::new(),
                 kind: "Proliferate",
                 object: None,
@@ -6447,6 +6506,7 @@ impl Game {
                 let mut resolved_damage_effects = Vec::new();
                 let mut creature_damage_redirections = Vec::new();
                 let mut noncombat_damage_increases = Vec::new();
+                let mut color_damage_increases = Vec::new();
                 let mut player_or_battle_damage_increases = Vec::new();
                 if choosing_replacement {
                     for choice in self.damage_replacements(
@@ -6464,6 +6524,9 @@ impl Game {
                             }
                             DamageReplacement::Increase(effect) => {
                                 noncombat_damage_increases.push(effect)
+                            }
+                            DamageReplacement::IncreaseByColor(effect) => {
+                                color_damage_increases.push(effect)
                             }
                             DamageReplacement::IncreaseToPlayerOrBattle(effect) => {
                                 player_or_battle_damage_increases.push(effect)
@@ -6492,6 +6555,7 @@ impl Game {
                     resolved_damage_effects,
                     creature_damage_redirections,
                     noncombat_damage_increases,
+                    color_damage_increases,
                     player_or_battle_damage_increases,
                     damage: choosing_replacement.then_some(batch.events[batch.next]),
                     damage_preventions: if choosing_replacement {
@@ -6540,6 +6604,7 @@ impl Game {
                     resolved_damage_effects: Vec::new(),
                     creature_damage_redirections: Vec::new(),
                     noncombat_damage_increases: Vec::new(),
+                    color_damage_increases: Vec::new(),
                     player_or_battle_damage_increases: Vec::new(),
                     resolved_counter_effects: Vec::new(),
                     resolved_token_effects: Vec::new(),
@@ -6608,6 +6673,7 @@ impl Game {
                     resolved_damage_effects: Vec::new(),
                     creature_damage_redirections: Vec::new(),
                     noncombat_damage_increases: Vec::new(),
+                    color_damage_increases: Vec::new(),
                     player_or_battle_damage_increases: Vec::new(),
                     damage: None,
                     damage_preventions: Vec::new(),
@@ -6646,6 +6712,7 @@ impl Game {
                     resolved_damage_effects: Vec::new(),
                     creature_damage_redirections: Vec::new(),
                     noncombat_damage_increases: Vec::new(),
+                    color_damage_increases: Vec::new(),
                     player_or_battle_damage_increases: Vec::new(),
                     damage: None,
                     damage_preventions: Vec::new(),

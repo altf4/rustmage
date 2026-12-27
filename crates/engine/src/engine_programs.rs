@@ -10069,6 +10069,9 @@ impl Game {
                 Instruction::IncreaseDamageToPlayersOrBattlesThisTurn(amount) => {
                     self.increase_damage_to_players_or_battles_this_turn(&item, amount)
                 }
+                Instruction::IncreaseControlledColorDamageThisTurn { color, amount } => {
+                    self.increase_controlled_color_damage_this_turn(&item, color, amount);
+                }
                 Instruction::IncreaseControlledNoncombatDamageThisTurn => {
                     self.increase_controlled_noncombat_damage_this_turn(&item)
                 }

@@ -423,13 +423,13 @@ pub mod sagas;
 #[path = "engine_shield_harness.rs"]
 pub mod shield_harness;
 pub use replacements::{
-    CopiedSagaLoreView, CreatedTokenChoiceView, CreatureCounterIncreaseView,
-    CreatureDamageRedirectionView, CreatureDamageShieldScope, CreatureDamageShieldView,
-    DamageDoublerView, DamageEventOrderView, DamagePreventionKind, DamagePreventionView,
-    DamageSourceCounterView, NoncombatDamageIncreaseView, PermanentCounterIncreaseView,
-    PlayerCounterPlacementView, PlayerOrBattleDamageIncreaseView, ProliferateReplacementView,
-    ReplacementChoiceView, ReplacementEffectView, SelfPlayerCounterReplacement, TokenDoublerView,
-    TokenGroupView,
+    ColorDamageIncreaseView, CopiedSagaLoreView, CreatedTokenChoiceView,
+    CreatureCounterIncreaseView, CreatureDamageRedirectionView, CreatureDamageShieldScope,
+    CreatureDamageShieldView, DamageDoublerView, DamageEventOrderView, DamagePreventionKind,
+    DamagePreventionView, DamageSourceCounterView, NoncombatDamageIncreaseView,
+    PermanentCounterIncreaseView, PlayerCounterPlacementView, PlayerOrBattleDamageIncreaseView,
+    ProliferateReplacementView, ReplacementChoiceView, ReplacementEffectView,
+    SelfPlayerCounterReplacement, TokenDoublerView, TokenGroupView,
 };
 
 use crate::shared_vec::SharedVec;
@@ -4894,6 +4894,8 @@ pub struct Observation {
     pub token_doublers: Vec<TokenDoublerView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub noncombat_damage_increases: Vec<NoncombatDamageIncreaseView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub color_damage_increases: Vec<ColorDamageIncreaseView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub player_or_battle_damage_increases: Vec<PlayerOrBattleDamageIncreaseView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -15644,6 +15646,7 @@ impl Game {
             roles.damage_life_floors.clear();
             roles.token_doublers.clear();
             roles.noncombat_damage_increases.clear();
+            roles.color_damage_increases = None;
             roles.player_or_battle_damage_increases.clear();
             roles.creature_counter_increases.clear();
             roles.permanent_counter_increases.clear();
@@ -17981,6 +17984,11 @@ impl Game {
                 .roles
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.noncombat_damage_increases.to_vec()),
+            color_damage_increases: s
+                .roles
+                .as_ref()
+                .and_then(|roles| roles.color_damage_increases.as_ref())
+                .map_or_else(Vec::new, |rows| rows.to_vec()),
             player_or_battle_damage_increases: s.roles.as_ref().map_or_else(Vec::new, |roles| {
                 roles.player_or_battle_damage_increases.to_vec()
             }),

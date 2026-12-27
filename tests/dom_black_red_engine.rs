@@ -1330,3 +1330,144 @@ fn command_emblem_graveyard_redirection_follows_only_the_selected_grant() {
         );
     }
 }
+
+const RED_DAMAGE_INCREASE: &[Instruction] = &[Instruction::IncreaseControlledColorDamageThisTurn {
+    color: ChoiceColor::Red,
+    amount: 2,
+}];
+
+const RED_DAMAGE_EFFECT: CardRules = CardRules {
+    effect: Effect::Spell(TargetPlan::NONE, RED_DAMAGE_INCREASE),
+    ..CardRules::EMPTY
+};
+
+fn increase_red_damage(game: &mut Game, player: Player, definition: Card) -> u64 {
+    let spell = spawn(game, player, definition, Zone::Hand);
+    cast(game, spell, None);
+    settle(game);
+    let grant = game.observe(player).color_damage_increases[0];
+    assert_eq!(grant.source.card, spell);
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+    grant.id
+}
+
+#[test]
+fn resolved_color_damage_increase_orders_with_other_replacements_under_the_recipient() {
+    let definition = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &RED_DAMAGE_EFFECT)]);
+    let caster = Player::P0;
+    let opponent = caster.other();
+    let mut game = scenario(caster);
+    put(
+        &mut game,
+        caster,
+        "Solphim, Mayhem Dominus",
+        Zone::Battlefield,
+    );
+    let effect = increase_red_damage(&mut game, caster, definition);
+    let spell = spawn(&mut game, caster, Card::Shock, Zone::Hand);
+    cast(&mut game, spell, Some(Target::Player(opponent)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.actor(), Some(opponent));
+
+    let view = game.observe(opponent).replacement_choice.unwrap();
+    assert_eq!(view.color_damage_increases[0].id, effect);
+    assert_eq!(view.damage.unwrap().amount, 2);
+    let printed = game
+        .legal_actions()
+        .into_iter()
+        .find(|action| matches!(action, Action::ChooseReplacement { .. }))
+        .unwrap();
+    for (choice, expected_life) in [
+        (Action::ChooseResolvedDamageReplacement { effect }, 12),
+        (printed, 14),
+    ] {
+        let mut branch = game.clone();
+        act(&mut branch, choice);
+        settle(&mut branch);
+        assert_eq!(branch.state.players[opponent.index()].life, expected_life);
+    }
+}
+
+#[test]
+fn resolved_color_damage_increase_applies_to_red_combat_and_each_recipient_until_cleanup() {
+    const GROUP: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::DamageBattlefieldAndTargets {
+                filters: &[BattlefieldFilter {
+                    kinds: 1,
+                    relation: 1,
+                    nonland: false,
+                    tapped: None,
+                    without: Keywords::NONE,
+                    subtype: None,
+                    max_mana: u32::MAX,
+                }],
+                players: Some(PlayerSet::Opponent),
+                amount: 1,
+                target_amount: 0,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let definition = Card::from_name("Opt").unwrap();
+    let blue = Card::from_name("Consider").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (definition, &RED_DAMAGE_EFFECT),
+        (Card::Shock, &GROUP),
+        (blue, &GROUP),
+    ]);
+    let caster = Player::P1;
+    let opponent = caster.other();
+    let mut game = scenario(caster);
+    increase_red_damage(&mut game, caster, definition);
+    let attacker = spawn(&mut game, caster, Card::HillGiant, Zone::Battlefield);
+    let mut combat = game.clone();
+    combat.state.step = Step::Attackers;
+    combat.state.pending = Pending::Attackers;
+    act(&mut combat, Action::Attack { card: attacker });
+    act(&mut combat, Action::FinishAttackers);
+    for _ in 0..12 {
+        if combat.state.players[opponent.index()].life < 20 {
+            break;
+        }
+        let action = combat
+            .legal_actions()
+            .into_iter()
+            .find(|action| matches!(action, Action::Pass | Action::FinishBlockers))
+            .unwrap();
+        act(&mut combat, action);
+    }
+    assert_eq!(combat.state.players[opponent.index()].life, 15);
+
+    let mut foreign = game.clone();
+    act(&mut foreign, Action::Pass);
+    let spell = spawn(&mut foreign, opponent, Card::Shock, Zone::Hand);
+    cast(&mut foreign, spell, None);
+    settle(&mut foreign);
+    assert_eq!(foreign.state.players[caster.index()].life, 19);
+
+    let a = put(&mut game, opponent, "Colossal Dreadmaw", Zone::Battlefield);
+    let b = put(
+        &mut game,
+        opponent,
+        "Terror of the Peaks",
+        Zone::Battlefield,
+    );
+    for (definition, amount) in [(blue, 1), (Card::Shock, 3)] {
+        let mut branch = game.clone();
+        let spell = spawn(&mut branch, caster, definition, Zone::Hand);
+        cast(&mut branch, spell, None);
+        settle(&mut branch);
+        assert_eq!(branch.state.players[opponent.index()].life, 20 - amount);
+        assert_eq!(branch.object_view(a).damage, amount);
+        assert_eq!(branch.object_view(b).damage, amount);
+    }
+    game.begin_step(Step::End);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert!(game.observe(caster).color_damage_increases.is_empty());
+    assert_eq!(game.state.active, opponent);
+}

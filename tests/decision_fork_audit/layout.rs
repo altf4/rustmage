@@ -333,6 +333,7 @@ check_record!(
         merge_activations, meld_departure_orders, harnessed, source_prevention, damage_life_floors,
         player_damage_shields, creature_damage_shields, damage_doublers,
         creature_damage_redirections, token_doublers, noncombat_damage_increases,
+        color_damage_increases,
         player_or_battle_damage_increases, creature_counter_increases, permanent_counter_increases,
         chosen_creature_links
     ]

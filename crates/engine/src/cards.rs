@@ -5088,6 +5088,11 @@ pub enum Instruction {
     DoubleControlledTokenCreationThisTurn,
     /// Until cleanup, increase the controller's noncombat damage by the paid X.
     IncreaseControlledNoncombatDamageThisTurn,
+    /// Increase damage from the controller's matching sources through cleanup.
+    IncreaseControlledColorDamageThisTurn {
+        color: ChoiceColor,
+        amount: u16,
+    },
     IncreaseDamageToPlayersOrBattlesThisTurn(u16),
     /// Add to each positive placement of this kind by the controller on their own creatures.
     IncreaseOwnCreatureCountersThisTurn {

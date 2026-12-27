@@ -156,6 +156,7 @@ fn choose_opposing_permanents_for_counters(audit: &mut Audit) {
 }
 
 pub(super) fn exercise_replacements(audit: &mut Audit) {
+    choose_color_damage_increase(audit);
     const CREATE: CardRules = spell(&[Instruction::CreateSizedTokenThenDamageController {
         token: Card::DrakeToken,
         size: AmountValue::Fixed(3),
@@ -212,4 +213,25 @@ pub(super) fn exercise_cast(audit: &mut Audit) {
     t.finish_payment();
     t.pass();
     assert_eq!(t.game().object_view(card).zone, Zone::Exile);
+}
+
+fn choose_color_damage_increase(audit: &mut Audit) {
+    const INCREASE: CardRules = spell(&[Instruction::IncreaseControlledColorDamageThisTurn {
+        color: ChoiceColor::Red,
+        amount: 2,
+    }]);
+    let mut t = Deal::new(&["Opt", "Shock", "Solphim, Mayhem Dominus"])
+        .rules("Opt", &INCREASE)
+        .start(audit);
+    t.resolve("Solphim, Mayhem Dominus");
+    t.resolve("Opt");
+    t.cast("Shock", Some(Target::Player(P1)));
+    t.pass();
+    assert_eq!(t.kind(), K::Replacement);
+    assert_eq!(t.game().actor(), Some(P1));
+    let view = t.game().observe(P1).replacement_choice.unwrap();
+    let effect = view.color_damage_increases[0].id;
+    t.act(Action::ChooseResolvedDamageReplacement { effect });
+    assert_eq!(t.kind(), K::Priority);
+    assert_eq!(t.game().state.players[P1.index()].life, 12);
 }
