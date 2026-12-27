@@ -241,6 +241,7 @@ impl EntryProjection {
                         f,
                         F::RemoveAttachedAbilities
                             | F::RemoveLiveAbilities(_)
+                            | F::BlankOpposingNamedLands
                             | F::LoyaltyPlaneswalkerCreature
                     )
                 })
@@ -258,6 +259,7 @@ impl EntryProjection {
                             | F::ControlledArtifactFood(_)
                             | F::OtherCreaturesFood(_)
                             | F::ControlledLandsAllBasicTypes
+                            | F::BlankOpposingNamedLands
                             | F::ControlledNontokenArtifactsAreLands
                             | F::ControlledNontokenCreaturesGainLandType(_)
                             | F::ControlledNonlandPermanentsAreArtifacts

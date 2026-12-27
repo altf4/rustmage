@@ -1106,6 +1106,18 @@ pub(super) trait CharacteristicWorld {
         }
         chosen.matches(current)
     }
+    fn chosen_opposing_land_name_matches(&self, source: ObjectRef, id: CardId) -> bool {
+        let provider = self.object(source.card);
+        let recipient = self.object(id);
+        provider.zone == Zone::Battlefield
+            && self.reference(source.card) == source
+            && recipient.zone == Zone::Battlefield
+            && provider.controller != recipient.controller
+            && matches!(
+                self.entry_value(source),
+                Some(EntryChoiceValue::CardName(name)) if self.rules_name_matches(id, name)
+            )
+    }
     fn colors(&self, id: CardId) -> u8 {
         characteristic_layers::colors(self, id)
     }
@@ -2023,6 +2035,9 @@ pub(super) trait CharacteristicWorld {
                 .any(|&source| self.attachment_link(source, recipient) ||
                     self.definition(source.card).static_ability_groups().iter().flat_map(|group|group.fragments).any(|fragment|
                         matches!(fragment, StaticAbilityFragment::RemoveLiveAbilities(effect) if self.live_applies(source,effect,id))
+                            || matches!(fragment, StaticAbilityFragment::BlankOpposingNamedLands)
+                                && self.chosen_opposing_land_name_matches(source, id)
+                                && self.kinds(id) & 2 != 0
                     ))
         }) || ability_evaluation::evaluate_abilities(self).result.objects[id as usize].printed
     }
@@ -2237,6 +2252,9 @@ pub(super) trait CharacteristicWorld {
                     LandManaRecipients::YouControl => own,
                     LandManaRecipients::SourceChosenName => {
                         matches!(self.entry_value(source), Some(EntryChoiceValue::CardName(name)) if name.matches(self.name(id)))
+                    }
+                    LandManaRecipients::OpposingSourceChosenName => {
+                        self.chosen_opposing_land_name_matches(source, id)
                     }
                 };
                 qualifies && self.kinds(id) & 2 != 0

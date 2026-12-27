@@ -1562,6 +1562,30 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
             .map(|row| ((row.timestamp, row.timestamp), Event::Clear)),
     );
     if land_since.is_some() {
+        events.extend(
+            world
+                .roles()
+                .into_iter()
+                .flat_map(|state| &state.characteristic_sources)
+                .copied()
+                .filter(|&source| {
+                    world.chosen_opposing_land_name_matches(source, id)
+                        && world
+                            .definition(source.card)
+                            .static_ability_groups()
+                            .iter()
+                            .any(|group| {
+                                group.fragments.iter().any(|fragment| {
+                                    matches!(
+                                        fragment,
+                                        StaticAbilityFragment::BlankOpposingNamedLands
+                                    )
+                                }) && entry_modes::group_enabled(world, source, group)
+                            })
+                })
+                .filter_map(|source| ability_evaluation::provider_time(world, source))
+                .map(|time| (land_effect_order(time), Event::Clear)),
+        );
         let clears_land_subtypes = |fragment: &StaticAbilityFragment| {
             matches!(fragment, StaticAbilityFragment::ClearAttachedLandSubtypes)
         };

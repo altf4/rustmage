@@ -4,6 +4,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     optional_creatures_from_both_graveyards(audit);
     subtype_milled_after_permission(audit);
     one_existing_artifact_gets_an_entry_counter(audit);
+    only_nonbasic_land_names_are_offered(audit);
 }
 
 fn optional_creatures_from_both_graveyards(audit: &mut Audit) {
@@ -99,4 +100,37 @@ fn one_existing_artifact_gets_an_entry_counter(audit: &mut Audit) {
     });
     assert_eq!(t.game().counter_count(artifact, CounterKind::Phylactery), 1);
     assert_eq!(t.game().object_view(entrant).zone, Zone::Battlefield);
+}
+
+fn only_nonbasic_land_names_are_offered(audit: &mut Audit) {
+    const NAMER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        extras: &CardExtras {
+            entry_choice: Some(EntryChoiceKind::NonbasicLandCardName),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Impact Tremors"])
+        .rules("Impact Tremors", &NAMER)
+        .start(audit);
+    t.resolve("Impact Tremors");
+    assert_eq!(t.kind(), K::EntryValue);
+    let choice = |name| Action::ChooseEntryValue {
+        value: EntryChoiceValue::CardName(rustmage::CardName::from_name(name).unwrap()),
+    };
+    let view = t.game().observe(P0);
+    assert_eq!(
+        view.entry_value.unwrap().kind,
+        EntryChoiceKind::NonbasicLandCardName
+    );
+    t.reject(choice("Forest"));
+    t.reject(choice("Shock"));
+    let select = choice("Gateway Plaza");
+    let Action::ChooseEntryValue { value } = select else {
+        unreachable!();
+    };
+    t.act(select);
+    let id = t.id("Impact Tremors");
+    assert_eq!(t.game().object_view(id).entry_choice, Some(value));
 }

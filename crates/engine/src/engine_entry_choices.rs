@@ -287,6 +287,9 @@ impl Game {
             EntryChoiceKind::LandCardName => {
                 crate::CardName::lands().any(|name| emit(EntryChoiceValue::CardName(name)))
             }
+            EntryChoiceKind::NonbasicLandCardName => crate::CardName::lands()
+                .filter(|name| !name.is_basic_land())
+                .any(|name| emit(EntryChoiceValue::CardName(name))),
             kind @ (EntryChoiceKind::NonlandCardName | EntryChoiceKind::NonbasicCardName) => {
                 crate::CardName::all()
                     .map(EntryChoiceValue::CardName)

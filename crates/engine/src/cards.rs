@@ -1415,6 +1415,7 @@ pub enum EntryChoiceKind {
     CardName,
     NonlandCardName,
     NonbasicCardName,
+    NonbasicLandCardName,
     CardNameAfterOpponentHand,
     NoncreatureCardTypeAfterOpponentHand,
     NonlandNoncreatureCardType,
@@ -1485,6 +1486,9 @@ impl EntryChoiceKind {
         }
         if self == Self::NonbasicCardName {
             return matches!(value, EntryChoiceValue::CardName(name) if !name.is_basic_land());
+        }
+        if self == Self::NonbasicLandCardName {
+            return matches!(value, EntryChoiceValue::CardName(name) if name.is_land() && !name.is_basic_land());
         }
         if self == Self::LandCardName {
             return matches!(value, EntryChoiceValue::CardName(name) if name.is_land());

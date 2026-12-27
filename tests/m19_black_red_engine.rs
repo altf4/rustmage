@@ -959,3 +959,89 @@ fn a_simultaneous_artifact_entrant_cannot_receive_the_existing_permanent_counter
     assert_eq!(game.object_view(artifact).zone, Zone::Battlefield);
     assert_eq!(game.counter_count(artifact, CounterKind::Phylactery), 0);
 }
+
+const CHOSEN_LAND_BLANKER_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 0,
+    first_layer: AbilityLayer::Type,
+    fragments: &[
+        StaticAbilityFragment::BlankOpposingNamedLands,
+        StaticAbilityFragment::LandMana {
+            recipients: LandManaRecipients::OpposingSourceChosenName,
+            production: ManaProduction::any_color(1),
+        },
+    ],
+}];
+
+const CHOSEN_LAND_BLANKER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: CHOSEN_LAND_BLANKER_GROUP,
+    extras: &CardExtras {
+        entry_choice: Some(EntryChoiceKind::NonbasicLandCardName),
+        static_ability_groups: CHOSEN_LAND_BLANKER_GROUP,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn chosen_opposing_lands_lose_subtypes_and_abilities_even_during_entry() {
+    let definition = Card::from_name("Impact Tremors").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &CHOSEN_LAND_BLANKER)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let source = spawn(&mut game, player, definition, Zone::Hand);
+        let own_gate = put(&mut game, player, "Gateway Plaza", Zone::Battlefield);
+        let existing = put(&mut game, opponent, "Gateway Plaza", Zone::Battlefield);
+        let entrant = put(&mut game, opponent, "Gateway Plaza", Zone::Hand);
+        let other = put(&mut game, opponent, "Rakdos Guildgate", Zone::Battlefield);
+        let choose_name = |name| Action::ChooseEntryValue {
+            value: EntryChoiceValue::CardName(rustmage_core::CardName::from_name(name).unwrap()),
+        };
+        cast(&mut game, source, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.state.pending, Pending::EntryValue { player });
+        reject(&mut game, choose_name("Forest"));
+        reject(&mut game, choose_name("Shock"));
+        act(&mut game, choose_name("Gateway Plaza"));
+        settle(&mut game);
+
+        assert!(game.object_view(own_gate).has_subtype("Gate"));
+        assert!(game.object_view(other).has_subtype("Gate"));
+        assert!(!game.object_view(existing).has_subtype("Gate"));
+        assert_eq!(game.object_view(existing).kinds & 2, 2);
+        let movement = game.entry_move(entrant, Zone::Battlefield, false);
+        game.stage_entries(vec![movement], None);
+        assert!(!game.advance_entries());
+        game.prepare_triggers();
+        assert!(game.state.stack.is_empty());
+        assert_eq!(game.object_view(entrant).zone, Zone::Battlefield);
+        assert!(!game.object_view(entrant).tapped);
+        assert!(!game.object_view(entrant).has_subtype("Gate"));
+
+        act(&mut game, Action::Pass);
+        assert_eq!(game.actor(), Some(opponent));
+        let source_ref = game.object_ref(source);
+        assert_eq!(
+            game.legal_actions()
+                .iter()
+                .filter(|action| matches!(action, Action::TapGrantedMana {
+                    card, grantor, ..
+                } if *card == entrant && *grantor == source_ref))
+                .count(),
+            5
+        );
+        assert!(!game.legal_actions().iter().any(|action| {
+            matches!(action, Action::ActivateMana { card, .. } | Action::TapMana { card } if *card == entrant)
+        }));
+        let existing_ref = game.object_ref(existing);
+        game.change_controller(existing_ref, player);
+        assert!(game.object_view(existing).has_subtype("Gate"));
+        game.move_object(source, Zone::Graveyard);
+        assert!(game.object_view(entrant).has_subtype("Gate"));
+        assert!(!game.legal_actions().iter().any(|action| {
+            matches!(action, Action::TapGrantedMana { grantor, .. } if *grantor == source_ref)
+        }));
+    }
+}

@@ -999,6 +999,9 @@ pub enum StaticAbilityFragment {
     RemoveAttachedAbilities,
     /// Remove all land subtypes from the exact attached permanent in layer four.
     ClearAttachedLandSubtypes,
+    /// Clear land subtypes in layer four and abilities in layer six from
+    /// opposing lands whose current name matches this source's entry choice.
+    BlankOpposingNamedLands,
     /// Layer six of a continuous effect whose layer-seven recipients use the same live clause.
     RemoveLiveAbilities(LiveStaticEffect),
     RemoveAttachedKeywords(Keywords),
@@ -1657,6 +1660,7 @@ pub struct AttachedCharacteristics {
 pub enum LandManaRecipients {
     YouControl,
     SourceChosenName,
+    OpposingSourceChosenName,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

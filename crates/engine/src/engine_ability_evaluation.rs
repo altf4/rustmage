@@ -2387,7 +2387,14 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 StaticAbilityFragment::RemoveLiveAbilities(effect) => Some(effect),
                 _ => None,
             });
-            let removes = removes_attachment || removes_loyalty_creature || live_removal.is_some();
+            let removes_named_lands = origin
+                .fragments
+                .iter()
+                .any(|fragment| matches!(fragment, StaticAbilityFragment::BlankOpposingNamedLands));
+            let removes = removes_attachment
+                || removes_loyalty_creature
+                || live_removal.is_some()
+                || removes_named_lands;
             let removed_keywords =
                 origin
                     .fragments
@@ -2586,6 +2593,14 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     (0..game.state.objects.len())
                         .map(|id| id as CardId)
                         .filter(|&id| world.live_applies(source, effect, id))
+                        .collect()
+                } else if removes_named_lands {
+                    (0..game.state.objects.len())
+                        .map(|id| id as CardId)
+                        .filter(|&id| {
+                            world.chosen_opposing_land_name_matches(source, id)
+                                && world.kinds(id) & 2 != 0
+                        })
                         .collect()
                 } else if removes_attachment || removes_keywords {
                     object
