@@ -1074,3 +1074,299 @@ fn temporary_attack_taxes_protect_the_resolving_seat_and_its_walkers_until_its_t
         assert!(game.observe(attacker).attack_payment.is_none());
     }
 }
+
+const TWO_BLOCKS: CardRules = CardRules {
+    effect: Effect::Creature(3, 8),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CanBlockTwoAttackers],
+    }],
+    ..CardRules::EMPTY
+};
+
+const MUST_BE_BLOCKED: CardRules = CardRules {
+    effect: Effect::Creature(2, 3),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::MustBeBlocked],
+    }],
+    ..CardRules::EMPTY
+};
+
+const MANDATORY_MENACE_WITH_TAX: CardRules = CardRules {
+    keywords: Keywords::MENACE,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[
+            StaticAbilityFragment::MustBeBlocked,
+            StaticAbilityFragment::BlockTaxWhileAttacking(1),
+        ],
+    }],
+    ..MUST_BE_BLOCKED
+};
+
+fn attack_all(game: &mut Game, attackers: &[CardId]) {
+    start_attack_declaration(game);
+    for &card in attackers {
+        act(game, Action::Attack { card });
+    }
+    act(game, Action::FinishAttackers);
+    pass_pair(game);
+    assert_eq!(game.state.pending, Pending::Blockers);
+}
+
+#[test]
+fn a_two_capacity_blocker_has_distinct_pairs_and_one_defending_damage_allocation() {
+    let knight = named("Grizzly Bears");
+    let _rules = fixture_rules::activate(&[(knight, &TWO_BLOCKS)]);
+    for attacker in [Player::P0, Player::P1] {
+        let defender = attacker.other();
+        let mut game = scenario(attacker);
+        let first = put(&mut game, attacker, "Goblin Piker", Zone::Battlefield);
+        let second = put(&mut game, attacker, "Bear Cub", Zone::Battlefield);
+        let third = put(&mut game, attacker, "Hill Giant", Zone::Battlefield);
+        let blocker = spawn(&mut game, defender, knight, Zone::Battlefield);
+        let ordinary = put(&mut game, defender, "Bear Cub", Zone::Battlefield);
+        attack_all(&mut game, &[first, second, third]);
+        let by_knight = |attacker| Action::Block { blocker, attacker };
+
+        let mut ordinary_branch = game.clone();
+        act(
+            &mut ordinary_branch,
+            Action::Block {
+                blocker: ordinary,
+                attacker: first,
+            },
+        );
+        reject(
+            &mut ordinary_branch,
+            Action::Block {
+                blocker: ordinary,
+                attacker: second,
+            },
+        );
+
+        for attacker in [first, second] {
+            act(&mut ordinary_branch, by_knight(attacker));
+        }
+        act(&mut ordinary_branch, Action::FinishBlockers);
+        pass_pair(&mut ordinary_branch);
+        assert_eq!(ordinary_branch.actor(), Some(attacker));
+        let attacking_assignment = ordinary_branch.damage_assignment_range().unwrap();
+        assert_eq!(
+            attacking_assignment.source,
+            ordinary_branch.object_ref(first)
+        );
+        act(
+            &mut ordinary_branch,
+            Action::AssignDamage {
+                target: attacking_assignment.target,
+                amount: 0,
+            },
+        );
+        assert_eq!(ordinary_branch.actor(), Some(defender));
+        assert_eq!(
+            ordinary_branch.damage_assignment_range().unwrap().source,
+            ordinary_branch.object_ref(blocker),
+        );
+
+        act(&mut game, by_knight(first));
+        reject(&mut game, by_knight(first));
+        act(&mut game, by_knight(second));
+        reject(&mut game, by_knight(third));
+        assert_eq!(game.observe(defender).blocking, [blocker]);
+        assert_eq!(
+            game.observe(defender).blocks,
+            [(blocker, first), (blocker, second)]
+        );
+        assert!(game.observe(attacker).blocks.is_empty());
+        act(&mut game, Action::FinishBlockers);
+        assert_eq!(game.state.blocking.as_slice(), [blocker]);
+        pass_pair(&mut game);
+
+        assert_eq!(game.actor(), Some(defender));
+        let range = game.damage_assignment_range().unwrap();
+        assert_eq!(range.source, game.object_ref(blocker));
+        assert_eq!(range.target, Target::Card(first));
+        assert_eq!((range.minimum, range.maximum), (0, 3));
+        assert!(game.observe(attacker).damage_assignment.is_none());
+        assert_eq!(game.observe(defender).damage_assignment, Some(range));
+        reject(
+            &mut game,
+            Action::AssignDamage {
+                target: Target::Card(first),
+                amount: 4,
+            },
+        );
+        reject(
+            &mut game,
+            Action::AssignDamage {
+                target: Target::Card(second),
+                amount: 1,
+            },
+        );
+
+        let assign = Action::AssignDamage {
+            target: Target::Card(first),
+            amount: 1,
+        };
+        let saved = game.snapshot();
+        let position = game
+            .legal_actions()
+            .iter()
+            .position(|a| *a == assign)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed
+            .apply_index(defender, game.revision(), position)
+            .unwrap();
+        act(&mut game, assign.clone());
+        assert!(game.snapshot() == indexed.snapshot());
+        indexed.restore(&saved).unwrap();
+        act(&mut indexed, assign);
+        assert!(game.snapshot() == indexed.snapshot());
+        assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(second).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(blocker).damage, 4);
+        assert_eq!(game.state.players[defender.index()].life, 17);
+    }
+}
+
+#[test]
+fn two_capacity_blockers_satisfy_requirements_without_filling_menace_twice_themselves() {
+    let knight = named("Grizzly Bears");
+    let mandatory = named("Hill Giant");
+    let menace = named("Goblin Piker");
+    let _rules = fixture_rules::activate(&[
+        (knight, &TWO_BLOCKS),
+        (mandatory, &MUST_BE_BLOCKED),
+        (menace, &MANDATORY_MENACE_WITH_TAX),
+    ]);
+    let attacker = Player::P0;
+    let defender = attacker.other();
+    let mut untaxed = scenario(attacker);
+    let first = spawn(&mut untaxed, attacker, mandatory, Zone::Battlefield);
+    let second = spawn(&mut untaxed, attacker, mandatory, Zone::Battlefield);
+    let blocker = spawn(&mut untaxed, defender, knight, Zone::Battlefield);
+    attack_all(&mut untaxed, &[first, second]);
+    reject(&mut untaxed, Action::FinishBlockers);
+    act(
+        &mut untaxed,
+        Action::Block {
+            blocker,
+            attacker: first,
+        },
+    );
+    reject(&mut untaxed, Action::FinishBlockers);
+    act(
+        &mut untaxed,
+        Action::Block {
+            blocker,
+            attacker: second,
+        },
+    );
+    act(&mut untaxed, Action::FinishBlockers);
+
+    let mut taxed = scenario(attacker);
+    let left = spawn(&mut taxed, attacker, menace, Zone::Battlefield);
+    let right = spawn(&mut taxed, attacker, menace, Zone::Battlefield);
+    let knight_a = spawn(&mut taxed, defender, knight, Zone::Battlefield);
+    let mut solitary = taxed.clone();
+    attack_all(&mut solitary, &[left]);
+    reject(
+        &mut solitary,
+        Action::Block {
+            blocker: knight_a,
+            attacker: left,
+        },
+    );
+
+    let knight_b = spawn(&mut taxed, defender, knight, Zone::Battlefield);
+    attack_all(&mut taxed, &[left, right]);
+    taxed.state.players[defender.index()].mana = [0, 0, 0, 0, 4, 0];
+    for attacker in [left, right] {
+        act(
+            &mut taxed,
+            Action::Block {
+                blocker: knight_a,
+                attacker,
+            },
+        );
+    }
+    reject(&mut taxed, Action::FinishBlockers);
+    for attacker in [right, left] {
+        act(
+            &mut taxed,
+            Action::Block {
+                blocker: knight_b,
+                attacker,
+            },
+        );
+    }
+    act(&mut taxed, Action::FinishBlockers);
+    assert_eq!(taxed.observe(defender).block_payment.unwrap().generic, 4);
+    act(
+        &mut taxed,
+        Action::PayBlockCost {
+            payment: [0, 0, 0, 0, 4, 0],
+        },
+    );
+    assert_eq!(taxed.observe(attacker).blocking, [knight_a, knight_b]);
+    assert_eq!(taxed.observe(attacker).blocks.len(), 4);
+}
+
+#[test]
+fn a_two_capacity_blocker_assigns_in_first_strike_and_rechecks_survivors_for_double_strike() {
+    const FIRST: CardRules = CardRules {
+        keywords: Keywords::FIRST_STRIKE,
+        ..TWO_BLOCKS
+    };
+    const DOUBLE: CardRules = CardRules {
+        keywords: Keywords::DOUBLE_STRIKE,
+        ..TWO_BLOCKS
+    };
+    let knight = named("Grizzly Bears");
+    let attacker = Player::P0;
+    let defender = attacker.other();
+    for (rules, double) in [(&FIRST, false), (&DOUBLE, true)] {
+        let _rules = fixture_rules::activate(&[(knight, rules)]);
+        let mut game = scenario(attacker);
+        let first = put(&mut game, attacker, "Goblin Piker", Zone::Battlefield);
+        let second = put(&mut game, attacker, "Hill Giant", Zone::Battlefield);
+        let blocker = spawn(&mut game, defender, knight, Zone::Battlefield);
+        attack_all(&mut game, &[first, second]);
+        for attacker in [first, second] {
+            act(&mut game, Action::Block { blocker, attacker });
+        }
+        act(&mut game, Action::FinishBlockers);
+        pass_pair(&mut game);
+        assert_eq!(game.state.step, Step::FirstStrikeDamage);
+        assert_eq!(game.actor(), Some(defender));
+        act(
+            &mut game,
+            Action::AssignDamage {
+                target: Target::Card(first),
+                amount: 1,
+            },
+        );
+        assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(second).damage, 2);
+        assert_eq!(game.object_view(blocker).damage, 0);
+
+        pass_pair(&mut game);
+        assert_eq!(game.state.step, Step::CombatDamage);
+        assert!(game.damage_assignment_range().is_none());
+        assert_eq!(
+            game.object_view(second).zone,
+            if double {
+                Zone::Graveyard
+            } else {
+                Zone::Battlefield
+            }
+        );
+        assert_eq!(game.object_view(blocker).damage, 3);
+    }
+}

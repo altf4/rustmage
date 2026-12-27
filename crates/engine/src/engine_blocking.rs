@@ -7,38 +7,136 @@ use crate::cards::StaticAbilityFragment;
 pub(super) const OPEN_SLOTS: usize = 6;
 const PAIR_PROBES: usize = 192;
 
-/// Hall's condition on a fixed slot alphabet. Each candidate contributes
-/// exactly once, even if it could cover every open slot.
-fn cover_block_slots(game: &Game, slots: &[CardId], available: &[CardId]) -> bool {
-    if slots.len() > OPEN_SLOTS || slots.len() > available.len() {
-        return false;
+/// Index the picked pairs once per menu or declaration proof. The owned
+/// declaration remains the original ordered pair list.
+#[derive(Default)]
+pub(super) struct BlockSelections {
+    targets: linear::IdMap<[Option<CardId>; 2]>,
+}
+impl BlockSelections {
+    pub(super) fn from_pairs(pairs: &[(CardId, CardId)]) -> Self {
+        let mut selection = Self::default();
+        for &(blocker, attacker) in pairs {
+            let targets = selection.targets.entry(u128::from(blocker));
+            let free = targets
+                .iter_mut()
+                .find(|target| target.is_none())
+                .or_rollback("blocker capacity");
+            *free = Some(attacker);
+        }
+        selection
+    }
+
+    pub(super) fn distinct_count(&self) -> usize {
+        self.targets.values().len()
+    }
+
+    pub(super) fn used(&self, blocker: CardId) -> usize {
+        self.targets
+            .get(u128::from(blocker))
+            .map_or(0, |targets| 1 + usize::from(targets[1].is_some()))
+    }
+
+    pub(super) fn contains(&self, blocker: CardId, attacker: CardId) -> bool {
+        self.targets
+            .get(u128::from(blocker))
+            .is_some_and(|targets| targets.contains(&Some(attacker)))
+    }
+}
+
+#[derive(Clone, Copy)]
+struct BlockCandidate {
+    id: CardId,
+    capacity: usize,
+    cost: usize,
+}
+
+/// Match the open menace slots using a fixed table. A creature may fill
+/// at most one slot for any single attacker. Its extra slot can cover a
+/// different attacker, without charging twice for that creature.
+fn cover_block_slots(
+    slots: &[CardId],
+    available: &[BlockCandidate],
+    can_block: impl Fn(CardId, CardId) -> bool,
+) -> Option<usize> {
+    if slots.len() > OPEN_SLOTS || slots.len() > available.iter().map(|b| b.capacity).sum::<usize>()
+    {
+        return None;
     }
     if slots.is_empty() {
-        return true;
+        return Some(0);
     }
-    let mut count = [0usize; 1 << OPEN_SLOTS];
     let n = available.len().min(PAIR_PROBES / slots.len());
-    for &blocker in &available[..n] {
-        let mut mask = 0;
-        for (j, &attacker) in slots.iter().enumerate() {
-            if game.can_block_pair(blocker, attacker) {
-                mask |= 1 << j;
+    if available.iter().all(|b| b.capacity == 1 && b.cost == 1) {
+        // Hall's condition is cheaper when each candidate fits one slot.
+        let mut count = [0usize; 1 << OPEN_SLOTS];
+        for candidate in &available[..n] {
+            let mut mask = 0;
+            for (slot, &attacker) in slots.iter().enumerate() {
+                if can_block(candidate.id, attacker) {
+                    mask |= 1 << slot;
+                }
+            }
+            count[mask] += 1;
+        }
+        let size = 1 << slots.len();
+        for bit in 0..slots.len() {
+            for mask in 0..size {
+                if mask & (1 << bit) != 0 {
+                    count[mask] += count[mask ^ (1 << bit)];
+                }
             }
         }
-        count[mask] += 1;
+        return (n < available.len()
+            || (1..size).all(|mask| n - count[size - 1 - mask] >= mask.count_ones() as usize))
+        .then_some(slots.len());
     }
-    let size = 1 << slots.len();
-    for bit in 0..slots.len() {
-        for mask in 0..size {
-            if mask & (1 << bit) != 0 {
-                count[mask] += count[mask ^ (1 << bit)];
+
+    let size = 1usize << slots.len();
+    let mut best = [usize::MAX; 1 << OPEN_SLOTS];
+    best[0] = 0;
+    for candidate in &available[..n] {
+        let eligible: Vec<_> = slots
+            .iter()
+            .enumerate()
+            .filter_map(|(slot, &attacker)| can_block(candidate.id, attacker).then_some(slot))
+            .collect();
+        if eligible.is_empty() {
+            continue;
+        }
+        legality_work::charge(size * eligible.len());
+        for occupied in (0..size).rev() {
+            if best[occupied] == usize::MAX {
+                continue;
+            }
+            let cost = best[occupied] + candidate.cost;
+            for (i, &first) in eligible.iter().enumerate() {
+                let first_mask = 1 << first;
+                if occupied & first_mask != 0 {
+                    continue;
+                }
+                let one = occupied | first_mask;
+                best[one] = best[one].min(cost);
+                if candidate.capacity != 2 {
+                    continue;
+                }
+                for &second in &eligible[i + 1..] {
+                    let second_mask = 1 << second;
+                    if slots[first] != slots[second] && occupied & second_mask == 0 {
+                        let two = one | second_mask;
+                        best[two] = best[two].min(cost);
+                    }
+                }
             }
         }
     }
-    // With unexamined candidates, leave the remaining pairs to the
-    // player. FinishBlockers always checks that every slot was filled.
-    n < available.len()
-        || (1..size).all(|mask| n - count[size - 1 - mask] >= mask.count_ones() as usize)
+    // The rest of a large cohort is only considered at actual declaration.
+    // Zero is a conservative cost lower bound for those unseen completions.
+    if n < available.len() {
+        Some(0)
+    } else {
+        (best[size - 1] != usize::MAX).then_some(best[size - 1])
+    }
 }
 
 #[cfg(feature = "test-support")]
@@ -151,6 +249,12 @@ impl Game {
         })
         .next()
         .is_some()
+    }
+
+    pub(super) fn blocker_capacity(&self, blocker: CardId) -> usize {
+        1 + usize::from(self.active_rule_fragment(blocker, |fragment| {
+            matches!(fragment, StaticAbilityFragment::CanBlockTwoAttackers)
+        }))
     }
 
     pub(super) fn can_be_blocker(&self, id: CardId) -> bool {
@@ -414,27 +518,53 @@ impl Game {
         }
     }
 
+    pub(super) fn selected_blockers(&self) -> Vec<CardId> {
+        let mut seen = linear::IdSet::default();
+        self.state
+            .selected_blocks
+            .iter()
+            .filter_map(|&(blocker, _)| seen.insert(blocker).then_some(blocker))
+            .collect()
+    }
+
+    fn sole_blocker_needs_company(&self) -> bool {
+        self.state
+            .selected_blocks
+            .first()
+            .is_some_and(|&(first, _)| {
+                self.state
+                    .selected_blocks
+                    .iter()
+                    .all(|&(blocker, _)| blocker == first)
+                    && self.combat_requires_company(first)
+            })
+    }
+
     pub(super) fn blocks_complete(&self, taxed: bool) -> bool {
         self.open_slots().next().is_none()
-            && !matches!(self.state.selected_blocks.as_slice(),[(sole,_)] if self.combat_requires_company(*sole))
-            && (taxed || self.block_requirements_complete())
+            && !self.sole_blocker_needs_company()
+            && self.block_requirements_after_fees_complete(taxed)
     }
 
     pub(super) fn can_restart_blocks(&self, taxed: bool) -> bool {
         !self.state.selected_blocks.is_empty()
             && (taxed
                 || self.open_slots().next().is_some()
-                || matches!(self.state.selected_blocks.as_slice(),[(sole,_)] if self.combat_requires_company(*sole))
-                || !self.block_requirements_complete())
+                || self.sole_blocker_needs_company()
+                || !self.block_requirements_after_fees_complete(taxed))
     }
+}
 
+impl Game {
     fn minimum_blocking_company(
         &self,
         blocker: CardId,
         attacker: CardId,
-        available: &[CardId],
+        available: &[BlockCandidate],
+        selected: &BlockSelections,
     ) -> Option<usize> {
-        if available.is_empty() {
+        let other = available.iter().filter(|candidate| candidate.id != blocker);
+        if other.clone().next().is_none() {
             return None;
         }
         let mut best = None;
@@ -446,7 +576,13 @@ impl Game {
                 return best.or(Some(1));
             }
             let one = self.attacker_at_most_one_blocker(attack.card);
-            let needed = if attack.card == attacker {
+            let needed = if attack.card == attacker
+                || self
+                    .state
+                    .selected_blocks
+                    .iter()
+                    .any(|&(_, current)| current == attack.card)
+            {
                 if one {
                     continue;
                 }
@@ -458,12 +594,14 @@ impl Game {
                 continue;
             }
             let mut found = 0;
-            for &id in available {
+            for candidate in other.clone() {
                 if queries == PAIR_PROBES {
                     return best.or(Some(1));
                 }
                 queries += 1;
-                if id != blocker && self.can_block_pair(id, attack.card) {
+                if !selected.contains(candidate.id, attack.card)
+                    && self.can_block_pair(candidate.id, attack.card)
+                {
                     found += 1;
                     if found == needed {
                         best = Some(best.map_or(needed, |old: usize| old.min(needed)));
@@ -482,55 +620,62 @@ impl Game {
         &self,
         blocker: CardId,
         attacker: CardId,
+        selected: &BlockSelections,
         taxed: bool,
     ) -> Option<usize> {
-        let selected = self.state.selected_blocks.len() + 1;
+        let selected_count = selected.distinct_count() + usize::from(selected.used(blocker) == 0);
         let needs: Vec<_> = self
             .block_slots_with(attacker)?
             .into_iter()
             .flatten()
             .collect();
-        let company = selected == 1 && needs.is_empty() && self.combat_requires_company(blocker);
+        let company =
+            selected_count == 1 && needs.is_empty() && self.combat_requires_company(blocker);
         if needs.is_empty() && !company {
             return (taxed || self.block_requirements_preserved(blocker, attacker))
-                .then_some(selected);
+                .then_some(selected_count);
         }
-        let mut taken = legality_work::table(false, self.state.objects.len());
-        taken[blocker as usize] = true;
-        for &(id, _) in &self.state.selected_blocks {
-            taken[id as usize] = true;
-        }
+        legality_work::charge(self.state.objects.len());
         let available: Vec<_> = self
             .state
             .objects
             .iter()
             .enumerate()
-            .filter_map(|(id, o)| {
-                (!taken[id]
-                    && o.zone == Zone::Battlefield
-                    && o.controller != self.state.active
-                    && !o.tapped)
-                    .then_some(id as CardId)
+            .filter_map(|(index, object)| {
+                if object.zone != Zone::Battlefield
+                    || object.controller == self.state.active
+                    || object.tapped
+                {
+                    return None;
+                }
+                let id = index as CardId;
+                let used = selected.used(id) + usize::from(id == blocker);
+                let capacity = self.blocker_capacity(id).checked_sub(used)?;
+                (capacity != 0).then_some(BlockCandidate {
+                    id,
+                    capacity,
+                    cost: usize::from(used == 0),
+                })
             })
             .collect();
         let extra = if company {
-            self.minimum_blocking_company(blocker, attacker, &available)?
+            self.minimum_blocking_company(blocker, attacker, &available, selected)?
         } else {
-            if !cover_block_slots(self, &needs, &available) {
-                return None;
-            }
-            needs.len()
+            cover_block_slots(&needs, &available, |id, target| {
+                (id != blocker || target != attacker)
+                    && !selected.contains(id, target)
+                    && self.can_block_pair(id, target)
+            })?
         };
-        (taxed || self.block_requirements_preserved(blocker, attacker)).then_some(selected + extra)
+        (taxed || self.block_requirements_preserved(blocker, attacker))
+            .then_some(selected_count + extra)
     }
+}
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl Game {
     pub(super) fn finish_block_declaration(&mut self, actor: Player) {
-        let declared: Vec<_> = self
-            .state
-            .selected_blocks
-            .iter()
-            .map(|&(blocker, _)| blocker)
-            .collect();
+        let declared = self.selected_blockers();
         self.record_declared_blockers(&declared);
         self.state.blocking.extend(declared.iter().copied());
         let first_new_block = self.state.blocks.len();

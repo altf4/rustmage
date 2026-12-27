@@ -2681,7 +2681,7 @@ type Attacker = AttackDeclaration;
 struct DamageChoice {
     source: DamageSource,
     defender: Option<CombatDefender>,
-    blockers: legality_work::Rows<CardId>,
+    recipients: legality_work::Rows<CardId>,
     remaining: i128,
     trample: bool,
     prior_blockers_lethal: bool,
@@ -5756,10 +5756,14 @@ impl Game {
             | Pending::OutsideSourcePlay { player }
             | Pending::LegendarySplitSearch { player }
             | Pending::OutsideEntryReplacement { player } => Some(player),
-            Pending::UntapStepChoice(_)
-            | Pending::Attackers
-            | Pending::Damage
-            | Pending::Discard => Some(self.state.active),
+            Pending::UntapStepChoice(_) | Pending::Attackers | Pending::Discard => {
+                Some(self.state.active)
+            }
+            Pending::Damage => self
+                .state
+                .damage_choices
+                .last()
+                .map(|choice| choice.source.controller),
             Pending::Blockers => Some(self.state.active.other()),
             Pending::Terminal => None,
         }
@@ -5812,11 +5816,11 @@ impl Game {
             return None;
         }
         let choice = self.state.damage_choices.last()?;
-        let &first = choice.blockers.first()?;
+        let &first = choice.recipients.first()?;
         if choice.as_unblocked_available {
             return None;
         }
-        let minimum = if choice.blockers.len() == 1 && choice.trample {
+        let minimum = if choice.recipients.len() == 1 && choice.trample {
             if choice.prior_blockers_lethal {
                 self.lethal_assignment(choice.source, first)
                     .min(choice.remaining)
@@ -8962,7 +8966,7 @@ impl Game {
                     result
                 };
                 if self.blocks_complete(tax != 0)
-                    && fundable(s.selected_blocks.len())
+                    && (tax == 0 || fundable(self.selected_blockers().len()))
                     && emit(Action::FinishBlockers)
                 {
                     return true;
@@ -9001,7 +9005,7 @@ impl Game {
                     }
                 } else {
                     let lethal = self
-                        .lethal_assignment(choice.source, choice.blockers[0])
+                        .lethal_assignment(choice.source, choice.recipients[0])
                         .clamp(range.minimum, range.maximum);
                     let mut prior = None;
                     for amount in [range.minimum, lethal, range.maximum] {
@@ -11970,10 +11974,12 @@ impl Game {
             Action::Block { blocker, attacker } => self.record_block(blocker, attacker),
             Action::CancelBlockDeclaration => self.clear_block_declaration(),
             Action::FinishBlockers => {
-                let generic = self.block_declaration_tax(
-                    self.block_tax_per_creature(),
-                    self.state.selected_blocks.len(),
-                );
+                let tax = self.block_tax_per_creature();
+                let generic = if tax == 0 {
+                    0
+                } else {
+                    self.block_declaration_tax(tax, self.selected_blockers().len())
+                };
                 if generic == 0 {
                     self.finish_block_declaration(actor);
                 } else {
@@ -12026,9 +12032,9 @@ impl Game {
                     .last_mut()
                     .ok_or(Error::InvalidState("damage choices"))?;
                 choice.remaining -= amount;
-                choice.blockers.remove(0);
+                choice.recipients.remove(0);
                 choice.prior_blockers_lethal &= lethal;
-                if choice.blockers.is_empty() {
+                if choice.recipients.is_empty() {
                     let choice = self
                         .state
                         .damage_choices
@@ -16124,20 +16130,61 @@ impl Game {
     fn prepare_damage(&mut self) {
         self.state.hits.clear();
         self.state.damage_choices.clear();
-        // Clone only the declaration list so construction may append events.
-        for attacker in self.state.attackers.clone() {
+        let attackers = self.state.attackers.clone();
+        let mut blockers_by_attacker = linear::IdMap::<Vec<CardId>>::default();
+        for &(blocker, attacker) in &self.state.blocks {
+            if self.on_battlefield(blocker) && self.on_battlefield(attacker) {
+                blockers_by_attacker
+                    .entry(u128::from(attacker))
+                    .push(blocker);
+            }
+        }
+        let mut attackers_by_blocker = linear::IdMap::<Vec<CardId>>::default();
+        for attacker in &attackers {
+            if let Some(blockers) = blockers_by_attacker.get(u128::from(attacker.card)) {
+                for &blocker in blockers {
+                    attackers_by_blocker
+                        .entry(u128::from(blocker))
+                        .push(attacker.card);
+                }
+            }
+        }
+        // Choices are consumed from the end. The turn player must finish
+        // assigning before the other player makes any allocations (CR 510.1).
+        for &blocker in self.state.blocking.iter().rev() {
+            let Some(opponents) = attackers_by_blocker.get(u128::from(blocker)) else {
+                continue;
+            };
+            if opponents.len() < 2 || !self.assigns_this_step(blocker) {
+                continue;
+            }
+            let source = self.damage_source(blocker);
+            let amount = self.combat_assignment_amount(blocker, source.keywords);
+            if amount > 0 {
+                self.state.damage_choices.push(DamageChoice {
+                    source,
+                    defender: None,
+                    recipients: opponents.clone().into(),
+                    remaining: amount,
+                    trample: false,
+                    prior_blockers_lethal: true,
+                    as_unblocked_available: false,
+                });
+            }
+        }
+        for attacker in attackers {
             if !self.on_battlefield(attacker.card) {
                 continue;
             }
-            let blockers: Vec<_> = self
-                .state
-                .blocks
-                .iter()
-                .filter(|&&(b, a)| a == attacker.card && self.on_battlefield(b))
-                .map(|&(b, _)| b)
-                .collect();
-            for &blocker in &blockers {
-                if self.assigns_this_step(blocker) {
+            let blockers = blockers_by_attacker
+                .get(u128::from(attacker.card))
+                .map_or(&[][..], Vec::as_slice);
+            for &blocker in blockers {
+                if attackers_by_blocker
+                    .get(u128::from(blocker))
+                    .is_some_and(|opponents| opponents.len() == 1)
+                    && self.assigns_this_step(blocker)
+                {
                     let source = self.damage_source(blocker);
                     let amount = self.combat_assignment_amount(blocker, source.keywords);
                     self.queue_hit(source, Target::Card(attacker.card), amount, true);
@@ -16161,7 +16208,7 @@ impl Game {
                     self.state.damage_choices.push(DamageChoice {
                         source,
                         defender: attacker.defender,
-                        blockers: blockers.into(),
+                        recipients: blockers.to_vec().into(),
                         remaining: power,
                         trample,
                         prior_blockers_lethal: true,
@@ -16181,16 +16228,16 @@ impl Game {
             }
             // A still-blocked attacker with no remaining blockers and no
             // alternative assignment deals no damage (CR510.1c).
-            if choice.blockers.is_empty() {
+            if choice.recipients.is_empty() {
                 self.state.damage_choices.pop();
                 continue;
             }
             let forced = choice.remaining == 0
-                || (choice.blockers.len() == 1
+                || (choice.recipients.len() == 1
                     && (!choice.trample
                         || !choice.prior_blockers_lethal
                         || choice.remaining
-                            <= self.lethal_assignment(choice.source, choice.blockers[0])));
+                            <= self.lethal_assignment(choice.source, choice.recipients[0])));
             if !forced {
                 self.state.pending = Pending::Damage;
                 return;
@@ -16202,7 +16249,7 @@ impl Game {
                 .or_rollback("damage choices");
             self.queue_hit(
                 choice.source,
-                Target::Card(choice.blockers[0]),
+                Target::Card(choice.recipients[0]),
                 choice.remaining,
                 true,
             );
@@ -18047,7 +18094,7 @@ impl Game {
                 s.attackers.to_vec()
             },
             blocking: if (owns_choice && s.pending == Pending::Blockers) || block_payment {
-                s.selected_blocks.iter().map(|&(b, _)| b).collect()
+                self.selected_blockers()
             } else {
                 s.blocking.to_vec()
             },
@@ -18627,7 +18674,7 @@ impl Game {
             + s.damage_choices.len() * std::mem::size_of::<DamageChoice>()
             + s.damage_choices
                 .iter()
-                .map(|d| d.blockers.len() * std::mem::size_of::<CardId>())
+                .map(|d| d.recipients.len() * std::mem::size_of::<CardId>())
                 .sum::<usize>()
     }
 }

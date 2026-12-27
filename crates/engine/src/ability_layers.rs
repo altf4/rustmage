@@ -488,6 +488,8 @@ pub enum StaticAbilityFragment {
     },
     /// Generic cost per declared blocker while this permanent is attacking.
     BlockTaxWhileAttacking(u32),
+    /// This creature may be declared blocking two distinct attackers.
+    CanBlockTwoAttackers,
     AdditionalTriggers {
         scope: AdditionalTriggerScope,
         condition: StatValue,

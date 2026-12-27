@@ -28,6 +28,7 @@ const ORDINARY: CardRules = opener(2, 2);
 
 pub(super) fn exercise(audit: &mut Audit) {
     sacrifice_exact_declared_combatants(audit);
+    defend_against_two_attackers(audit);
     let mut t = Deal::new(&["Grizzly Bears", "Bear Cub"])
         .other(&[STARTER, "Hill Giant", "Goblin Piker"])
         .rules("Grizzly Bears", &ENLIST)
@@ -152,4 +153,44 @@ fn sacrifice_exact_declared_combatants(audit: &mut Audit) {
         t.game().object_view(t.id("Grizzly Bears")).zone,
         Zone::Battlefield
     );
+}
+
+fn defend_against_two_attackers(audit: &mut Audit) {
+    const TWO: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::CanBlockTwoAttackers],
+        }],
+        ..opener(80, 8)
+    };
+    let mut t = Deal::new(&["Grizzly Bears", "Bear Cub"])
+        .other(&[STARTER, "Hill Giant"])
+        .rules("Grizzly Bears", &ORDINARY)
+        .rules("Bear Cub", &ORDINARY)
+        .rules("Hill Giant", &TWO)
+        .begin(audit);
+    t.open();
+    t.until(K::Attackers);
+    let attackers = [t.id("Grizzly Bears"), t.id("Bear Cub")];
+    for card in attackers {
+        t.act(Action::Attack { card });
+    }
+    t.act(Action::FinishAttackers);
+    t.until(K::Blockers);
+    let blocker = t.id("Hill Giant");
+    for attacker in attackers {
+        t.act(Action::Block { blocker, attacker });
+    }
+    t.act(Action::FinishBlockers);
+    t.until(K::Damage);
+    assert_eq!(t.game().actor(), Some(P1));
+    let range = t.game().damage_assignment_range().unwrap();
+    assert_eq!(range.source, t.game().object_ref(blocker));
+    let assign = |amount| Action::AssignDamage {
+        target: range.target,
+        amount,
+    };
+    t.raw(assign(37), assign(range.maximum + 1));
+    t.first(K::Damage);
 }
