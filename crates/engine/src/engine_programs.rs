@@ -6471,6 +6471,15 @@ impl Game {
                 None,
             ],
             PlayerSet::EventObjectController => [self.event_object_controller(item), None],
+            PlayerSet::DepartureOwner => [
+                item.event_object
+                    .as_ref()
+                    .and_then(|event| match &event.facts {
+                        EventObjectFacts::DepartureQuantities(facts) => Some(facts.owner),
+                        _ => None,
+                    }),
+                None,
+            ],
             PlayerSet::RelatedStackController => [
                 self.current_or_last_stack_link(item)
                     .map(|link| link.controller),
@@ -11483,6 +11492,15 @@ impl Game {
                         ExilePlayExpiry::WhileExiled,
                     );
                 }
+                Instruction::GrantExiledResultAnyTypeCastWhileExiled => {
+                    self.grant_remembered_exile_permission(
+                        item.controller,
+                        ExilePlayExpiry::WhileExiled,
+                        true,
+                        true,
+                        None,
+                    );
+                }
                 Instruction::RememberSourceLinkedExiles => {
                     let linked = self.linked_exile_for_item(&item);
                     self.state
@@ -11542,10 +11560,19 @@ impl Game {
                 Instruction::GrantLinkedExileFreeCreatureAllowance => {
                     self.grant_linked_exile_free_creature_allowance(&item);
                 }
-                Instruction::GrantRememberedExileCastThenExile => {
+                Instruction::GrantRememberedExileCastThenExile
+                | Instruction::GrantRememberedExileAnyTypeCastThenExile => {
+                    let use_kind = if matches!(
+                        instruction,
+                        Instruction::GrantRememberedExileAnyTypeCastThenExile
+                    ) {
+                        exile_allowances::AllowedUse::AnyTypeCastThenExile
+                    } else {
+                        exile_allowances::AllowedUse::CastThenExile
+                    };
                     self.grant_remembered_exile_allowance(
                         &item,
-                        exile_allowances::AllowedUse::CastThenExile,
+                        use_kind,
                         ExilePlayExpiry::Turn(self.state.turn),
                         1,
                         false,

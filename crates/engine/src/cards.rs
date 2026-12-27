@@ -1127,6 +1127,8 @@ pub enum PlayerSet {
     EventPlayer,
     /// Current or last-known controller of the exact untargeted event object.
     EventObjectController,
+    /// Immutable owner captured in the exact permanent departure event.
+    DepartureOwner,
     /// Current or last controller of the spell or ability that caused this trigger.
     RelatedStackController,
     DrawingPlayer,
@@ -4731,6 +4733,8 @@ pub enum Instruction {
     /// The controller may cast the remembered cards for as long as they stay
     /// exiled, spending mana as though it were mana of any color.
     GrantExiledResultAnyColorCastWhileExiled,
+    /// Cast the remembered exact exiles while exiled, using mana of any type.
+    GrantExiledResultAnyTypeCastWhileExiled,
     /// Use this ability's exact, still-exiled source cohort as the next exile result.
     RememberSourceLinkedExiles,
     /// Land faces of the remembered cards may be played while those exact cards remain exiled.
@@ -4750,6 +4754,8 @@ pub enum Instruction {
     GrantLinkedExileFreeCreatureAllowance,
     /// Cast one of the remembered cards this turn with a graveyard replacement on that chosen route.
     GrantRememberedExileCastThenExile,
+    /// One exact remembered cast this turn, with any type of mana and graveyard redirection.
+    GrantRememberedExileAnyTypeCastThenExile,
     /// Allow one ordinary play from the remembered exile batch until your next end step.
     GrantRememberedExilePlayAllowanceUntilNextEndStep,
     /// Share a finite number of plays among the exact exiles of this resolution.

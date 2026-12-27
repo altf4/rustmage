@@ -625,7 +625,17 @@ impl Game {
         event: &ZoneChange,
         program: &[Instruction],
     ) {
-        if program.contains(&Instruction::PutDeathEventOnLibraryBottom) {
+        if program.contains(&Instruction::PutDeathEventOnLibraryBottom)
+            || program.iter().any(|instruction| {
+                matches!(
+                    instruction,
+                    Instruction::ExileTopLibraryRemember {
+                        players: PlayerSet::DepartureOwner,
+                        ..
+                    }
+                )
+            })
+        {
             self.capture_departure_quantities(event);
             return;
         }
@@ -758,6 +768,7 @@ impl Game {
         let facts =
             EventObjectFacts::DepartureQuantities(Box::new(event_objects::DepartureQuantities {
                 creature: CreatureComparisonFacts::from_view(&event.before),
+                owner: event.before.owner,
                 counters: event.before.counters.clone(),
                 mana_value: event.granted_departure_mana_value,
                 sacrificed: event.sacrificed_by.is_some(),
