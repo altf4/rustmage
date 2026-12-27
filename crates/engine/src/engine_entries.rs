@@ -349,6 +349,7 @@ enum EntryCompletion {
     ExiledTypeReplacements,
     CounterExiledCards(CounterKind),
     RememberRevealedLibrarySingleton(Box<[ObjectRef]>),
+    RestoreKnownHandUnlessFaceDownEntry(Box<[ObjectRef]>),
 }
 
 /// These choices are determined while resolving the actual entry event.
@@ -831,9 +832,10 @@ impl EntryBatch {
                 Some(EntryCompletion::LinkedExileReturns(rows)) => {
                     delayed_target_events::owned_bytes(rows)
                 }
-                Some(EntryCompletion::RememberRevealedLibrarySingleton(revealed)) => {
-                    std::mem::size_of_val(revealed.as_ref())
-                }
+                Some(
+                    EntryCompletion::RememberRevealedLibrarySingleton(revealed)
+                    | EntryCompletion::RestoreKnownHandUnlessFaceDownEntry(revealed),
+                ) => std::mem::size_of_val(revealed.as_ref()),
                 _ => 0,
             }
             + self.discard_context.as_ref().map_or(0, |c| c.owned_bytes())
@@ -1125,6 +1127,19 @@ impl Game {
     pub(super) fn stage_entries(&mut self, moves: Vec<EntryMove>, shuffle_after: Option<Player>) {
         self.stage_entries_inner(moves, shuffle_after, None, None, None, None);
     }
+    pub(super) fn stage_private_hand_entries(&mut self, player: Player, moves: Vec<EntryMove>) {
+        let completion = if moves.is_empty() {
+            None
+        } else {
+            let known = self.state.known_hand.clone();
+            self.obscure_private_hand_selection(player);
+            (known != self.state.known_hand).then(|| {
+                EntryCompletion::RestoreKnownHandUnlessFaceDownEntry(known.into_iter().collect())
+            })
+        };
+        self.stage_entries_inner(moves, None, None, None, None, completion);
+    }
+
     pub(super) fn stage_revealed_library_entry(
         &mut self,
         movement: EntryMove,
@@ -2763,6 +2778,31 @@ impl Game {
                 None
             }
             Some(EntryCompletion::RememberRevealedLibrarySingleton(revealed)) => Some(revealed),
+            Some(EntryCompletion::RestoreKnownHandUnlessFaceDownEntry(prior)) => {
+                if !events
+                    .iter()
+                    .any(|e| e.moved && e.destination == Zone::Battlefield)
+                {
+                    let known = linear::IdSet::objects(&prior);
+                    let objects = &self.state.objects;
+                    self.state.known_hand =
+                        prior
+                            .iter()
+                            .copied()
+                            .chain(
+                                self.state.known_hand.iter().copied().filter(|&object| {
+                                    !known.contains(linear::identity(Some(object)))
+                                }),
+                            )
+                            .filter(|object| {
+                                objects.get(object.card as usize).is_some_and(|row| {
+                                    row.zone == Zone::Hand && row.generation == object.generation
+                                })
+                            })
+                            .collect();
+                }
+                None
+            }
             _ => None,
         };
         for (equipment, recipient) in equipment_on_entry {

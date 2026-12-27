@@ -376,7 +376,11 @@ impl Game {
                 }
             }
         }
-        self.stage_entries(moves, None);
+        if mode == HandDeploymentMode::ControllerFaceDownArtifacts {
+            self.stage_private_hand_entries(players[0], moves);
+        } else {
+            self.stage_entries(moves, None);
+        }
         self.run_program();
     }
     pub(super) fn exile_damaged_library_until_nonland(&mut self, item: &SpellView) {

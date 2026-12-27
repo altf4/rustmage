@@ -725,3 +725,108 @@ fn attachment_copy_freezes_untargeted_creature_values_and_follows_the_aura() {
     assert_eq!(stats(&game, second), (2, 2));
     assert!(!game.keywords(second).contains(Keywords::HEXPROOF));
 }
+
+#[test]
+fn private_artifact_entry_obscures_every_known_candidate_only_if_one_enters() {
+    let _rules = fixture_rules::activate(&[
+        (Card::Shock, &DEPLOY_FACE_DOWN),
+        (Card::GrizzlyBears, &TIMED_UNCAST_EXILE),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let deployment = spawn(&mut game, player, Card::Shock, Zone::Hand);
+        let instant = put(&mut game, player, "Cancel", Zone::Hand);
+        let land = put(&mut game, player, "Island", Zone::Hand);
+        let other = put(&mut game, opponent, "Bear Cub", Zone::Hand);
+        let candidates = [game.object_ref(instant), game.object_ref(land)];
+        let other = game.object_ref(other);
+        game.state
+            .known_hand
+            .extend([candidates[0], other, candidates[1]]);
+        let mut redirected = game.clone();
+        let caller = spawn(
+            &mut redirected,
+            player,
+            Card::GrizzlyBears,
+            Zone::Battlefield,
+        );
+        choose(
+            &mut redirected,
+            |action| matches!(action, Action::Activate { card, ability: 0, .. } if *card == caller),
+        );
+        settle(&mut redirected);
+        cast(&mut redirected, deployment, None);
+        pass_pair(&mut redirected);
+        act(
+            &mut redirected,
+            Action::ChooseHandCard {
+                object: Some(candidates[0]),
+            },
+        );
+        act(&mut redirected, Action::ChooseHandCard { object: None });
+        let public = redirected.observe(opponent);
+        assert_eq!(public.known_hand, [other, candidates[1]]);
+        assert!(public.face_down_permanents.is_empty());
+        assert!(
+            public
+                .objects
+                .iter()
+                .any(|row| row.zone == Zone::Exile && row.name == "Cancel")
+        );
+
+        cast(&mut game, deployment, None);
+        pass_pair(&mut game);
+        let original = game.snapshot();
+
+        let finish = Action::ChooseHandCard { object: None };
+        let mut zero = game.clone();
+        act(&mut zero, finish.clone());
+        assert_eq!(
+            zero.observe(opponent).known_hand,
+            [candidates[0], other, candidates[1]]
+        );
+        assert!(zero.observe(opponent).face_down_permanents.is_empty());
+
+        let mut results = Vec::new();
+        for selected in candidates {
+            game.restore(&original).unwrap();
+            act(
+                &mut game,
+                Action::ChooseHandCard {
+                    object: Some(selected),
+                },
+            );
+            assert_eq!(
+                game.observe(opponent).known_hand,
+                [candidates[0], other, candidates[1]]
+            );
+            act(&mut game, finish.clone());
+            let mut public = game.observe(opponent);
+            assert_eq!(public.known_hand, [other]);
+            assert!(
+                !public
+                    .objects
+                    .iter()
+                    .any(|row| candidates.contains(&row.reference))
+            );
+            let [artifact] = public.face_down_permanents.as_slice() else {
+                panic!("one exact face-down artifact should be public");
+            };
+            assert_eq!(artifact.cause, FaceDownCause::ArtifactCreature);
+            assert!(artifact.underlying.is_none());
+            let own = game.observe(player);
+            assert_eq!(
+                own.face_down_permanents[0].underlying,
+                Some(if selected == candidates[0] {
+                    Card::from_name("Cancel").unwrap()
+                } else {
+                    Card::Island
+                })
+            );
+            public.revision = 0;
+            results.push(serde_json::to_value(public).unwrap());
+        }
+        assert_eq!(results[0], results[1]);
+    }
+}
