@@ -1,0 +1,64 @@
+{
+  "name": "Mind Ravel",
+  "catalogue_id": 16722,
+  "oracle_id": "8cd0fcac-800a-431c-aca9-804998704606",
+  "facts_sha256": "44ba02ffe474f469c26bd6e2c3d72069d4d714db07bcda0bbc4c89c4f1e67dde",
+  "physical_metadata_sha256": "9764671d0e5cbd710ed20c5a370850cdc060d3208440886fd5d450dee5097578",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MindRavel.java",
+  "java_sha256": "2589f9fde408c0341b0550bd0c36c505b22da5b99bb940f5bb204c6866e79dd9",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/delayed/AtTheBeginOfNextUpkeepDelayedTriggeredAbility.java",
+      "sha256": "d30177de7183176e8108b784f1f5f5f3df1fccb04b8c37d6da509688abbad92e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateDelayedTriggeredAbilityEffect.java",
+      "sha256": "537fdb546ad334c8e75d07346e68cf02ee4fa38bf830cbbd041ef491234f0661"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardTargetEffect.java",
+      "sha256": "1011f870b5768153b7d9d7d194431db724bfc61844195b66efc06e759dae57a3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "1a9a0296-3690-45c7-98af-d546296ad9fe",
+    "set": "5ed",
+    "collector_number": "176",
+    "uri": "https://scryfall.com/card/5ed/176/mind-ravel?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1a9a0296-3690-45c7-98af-d546296ad9fe",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "77d00c2c14c9b410b01729a8bf85a612bed775f5ce6ab67c6b828d4f9db2a630",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/prevention.rs::slow_cantrips_wait_for_the_next_turns_upkeep"
+}

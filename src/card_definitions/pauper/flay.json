@@ -1,0 +1,64 @@
+{
+  "name": "Flay",
+  "catalogue_id": 16680,
+  "oracle_id": "987b74f4-02cb-4d47-94e5-d58a3c8e92e4",
+  "facts_sha256": "8098a07253f91f960c4d39d2c7775744853aee81079e0c550016527c2467b275",
+  "physical_metadata_sha256": "6e7c3347a94a23331fc2992d0c71b86c5c4f143f9b6432d3fd05bde9375e829c",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/Flay.java",
+  "java_sha256": "c2076725c191f58402dbb0d108a73ee13c256bd7e4e390a0099a224912dd7efd",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DoUnlessTargetPlayerOrTargetsControllerPaysEffect.java",
+      "sha256": "54d4e8b4cee54e37e0c08b3f6eef3254b5913fafec8e044f0642748cd25a4b5c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardTargetEffect.java",
+      "sha256": "1011f870b5768153b7d9d7d194431db724bfc61844195b66efc06e759dae57a3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "a6fe155f-bfb2-49d8-83f0-ab1047a961d1",
+    "set": "pcy",
+    "collector_number": "65",
+    "uri": "https://scryfall.com/card/pcy/65/flay?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a6fe155f-bfb2-49d8-83f0-ab1047a961d1",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "e784e8233ad0645a9bbb35cad7a46d40f66051586f4eea3f4c88ed849c8bb425",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_spells.rs::flay_offers_the_target_payment_only_after_the_first_random_discard"
+}

@@ -1,0 +1,79 @@
+{
+  "name": "Falling Timber",
+  "catalogue_id": 16627,
+  "oracle_id": "4ea19457-97ef-4ac8-b67c-41be1109ca73",
+  "facts_sha256": "635df8c71f81a21a3a5a527d66a931bb6009e9767899a50fbf1e5c1517a3da32",
+  "physical_metadata_sha256": "1ada7c28e3c94dde3793d98bf953cac9afb9e83488546590db67615544ae0ad7",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FallingTimber.java",
+  "java_sha256": "ceb397916048e4653194a1f416c367ed18b6f51c14a3b3fd7ad9ef0c7bd0d864",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/SacrificeTargetCost.java",
+      "sha256": "4fd1acbd8ec238f778f4d2863fd170e9bba51cf22364caff12efdcd2a7bc0f04"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventDamageByTargetEffect.java",
+      "sha256": "4fd4e2ad8091b0d36b2ff4e5fbbe3b0e02f759791473786e02c1f26c9c80696e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/KickerAbility.java",
+      "sha256": "1549635d7c4154ea9afa7a2f85ff138d1146c714ac60f7b54a791a89212a36b6"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/targetadjustment/ConditionalTargetAdjuster.java",
+      "sha256": "b8f9e6bcef1b7d3cce20a792fd36ed8d9f0f24bb438810ae94ca62f47c75e56e"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "6e54c84d-ccc9-4c52-b02c-e0392e8fe447",
+    "set": "pls",
+    "collector_number": "79",
+    "uri": "https://scryfall.com/card/pls/79/falling-timber?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6e54c84d-ccc9-4c52-b02c-e0392e8fe447",
+    "type_line": "Instant",
+    "oracle_text_sha256": "c1a717c22b04aa51197892fea6b0bccf3bd607615fc023ec79b55217d5c748ed",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/permanents6.rs::prevent_outgoing_combat_damage_for_only_the_chosen_attackers"
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Arc Lightning",
+  "catalogue_id": 16798,
+  "oracle_id": "5acc8b39-3c3e-4012-8cfd-ac3c2c4ca982",
+  "facts_sha256": "1616527bc02312975594ef82a68f2f0cc2a1605c48a44baf34d5fdd16dedf376",
+  "physical_metadata_sha256": "0ff693790f985b9bc019d07d12147674ad280a713bc1d98684f6ff58125f3cf6",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/ArcLightning.java",
+  "java_sha256": "d4153c6e0a891abdfeb9f71f576dbd0c7d11a76226982bb711efd23756e79300",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageMultiEffect.java",
+      "sha256": "8abe9d89813203699d21532058cc5a3ffb2fc4cd247dc3cd960a076863a96818"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTargetAmount.java",
+      "sha256": "94951c7cb0e4950835abd2ac318730a5a91117712814c670fce37ab9d6e9302f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "35c7c392-6782-40c8-bb24-6aad24f14660",
+    "set": "ktk",
+    "collector_number": "97",
+    "uri": "https://scryfall.com/card/ktk/97/arc-lightning?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/35c7c392-6782-40c8-bb24-6aad24f14660",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "592b2b5fe3e671cca60dc801f9cc89d642a8b4eea86b24ef015b16e9737810f8",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counts.rs::divided_damage_locks_shares_for_legal_and_departed_targets"
+}

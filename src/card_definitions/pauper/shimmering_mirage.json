@@ -1,0 +1,59 @@
+{
+  "name": "Shimmering Mirage",
+  "catalogue_id": 16729,
+  "oracle_id": "d1720ddc-d6ad-4d78-8dd7-29539bbb73da",
+  "facts_sha256": "7453c86675f6cfd749b938ea6ac691aa501798a2df7ec3b5939eb631fdf1c853",
+  "physical_metadata_sha256": "31a350dd94ed2d542bdc78375620dca9ce0b289387a5ddf8226f63ef34c4585d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/ShimmeringMirage.java",
+  "java_sha256": "f029def5800dca8e15d019c92183bf7ff90b2b8a6d600328e4dc60cc7fc52da4",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BecomesBasicLandTargetEffect.java",
+      "sha256": "b0f97d14e3d2b9161e64d645a4abf88b625aa3f6353faf4a43186570fff8aca7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetLandPermanent.java",
+      "sha256": "c0beb7517ef08eb7d86e58f64cc0fa9faee438dc46405c3a48c61b2bb580f43b"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "7263e20e-5473-42e9-90c3-3bcd848644ca",
+    "set": "apc",
+    "collector_number": "30",
+    "uri": "https://scryfall.com/card/apc/30/shimmering-mirage?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7263e20e-5473-42e9-90c3-3bcd848644ca",
+    "type_line": "Instant",
+    "oracle_text_sha256": "2a91da1fdd6eb7b0443c2834540403ce9d89ae8db2fc9eee892e8d47b935ca61",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/prevention.rs::changing_land_types_changes_domain_at_resolution"
+}

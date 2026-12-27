@@ -1,0 +1,59 @@
+{
+  "name": "Improvised Club",
+  "catalogue_id": 16749,
+  "oracle_id": "20c705e3-4141-41f8-ad73-bf953f0e1ddd",
+  "facts_sha256": "f0d2d6f4cbdc67f3714d974cba34eb9007a441b8d0605c0756df6f940fb9cfa0",
+  "physical_metadata_sha256": "248ddc2224135f8b8126b961cb1f137c6c973249e1cb8228af1c438112516abb",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/i/ImprovisedClub.java",
+  "java_sha256": "e19ccc92751904d74b4f6e4a64cc0c2674dcd912c079b3e2197ac199720865b2",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/SacrificeTargetCost.java",
+      "sha256": "4fd1acbd8ec238f778f4d2863fd170e9bba51cf22364caff12efdcd2a7bc0f04"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "7937d8c7-76c6-4343-9f5e-994cb9e6f42a",
+    "set": "hoc",
+    "collector_number": "197",
+    "uri": "https://scryfall.com/card/hoc/197/improvised-club?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7937d8c7-76c6-4343-9f5e-994cb9e6f42a",
+    "type_line": "Instant",
+    "oracle_text_sha256": "6adf7d124651b01b665b54f5f2909197b54f0cea0ae3bf921cb66bea0d9351f6",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/payment_spells.rs::sacrificing_artifacts_or_creatures_pays_for_burn_and_recast_draw"
+}

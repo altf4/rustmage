@@ -1,0 +1,59 @@
+{
+  "name": "Waste Away",
+  "catalogue_id": 16761,
+  "oracle_id": "d7f25f7f-3fa2-47ba-be33-ba0b08f26c94",
+  "facts_sha256": "eb2c1ce016b263338bd454eb39507c5776f2c89f3673b31d49c1cee317d11979",
+  "physical_metadata_sha256": "bd86716ba7224a7186cd5ca672da71262b5312706013bb1f41d765fa6d3d6efe",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WasteAway.java",
+  "java_sha256": "6e20ca6bac26d75a7639a377a908186fcdefbd60955641d48f4b6b9b03f6333e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/DiscardCardCost.java",
+      "sha256": "085ef2bd42c1943cba6d91100388647826c8d236f4bacfc79140b806a340d189"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "78e859c2-3457-4c4c-9b1c-0db647dcf259",
+    "set": "tor",
+    "collector_number": "88",
+    "uri": "https://scryfall.com/card/tor/88/waste-away?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/78e859c2-3457-4c4c-9b1c-0db647dcf259",
+    "type_line": "Instant",
+    "oracle_text_sha256": "94df5ca08e52752bbced5fff732f8af37e0ed2fc777868eb463fe3570a39cefc",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/payment_spells.rs::discard_payments_produce_soldiers_or_reduce_toughness"
+}

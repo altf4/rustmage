@@ -1,0 +1,59 @@
+{
+  "name": "Splitting Headache",
+  "catalogue_id": 16691,
+  "oracle_id": "3a5937de-5957-47a9-9bd4-0dc7f8b833ef",
+  "facts_sha256": "cf8762b90b5d5ddf7126363b0d900b958a9c75a068f4255eef0c2a18a17e3560",
+  "physical_metadata_sha256": "74ccca8e8de4b6fe0d129cca7a2f7d04100ff208318a759b193183b8eddec27b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SplittingHeadache.java",
+  "java_sha256": "a01bf0f4ca79a8b67071e0d51b425aee2cc6dfcea2e19037347690e217db3cd2",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/Mode.java",
+      "sha256": "cc76afebfd09b423d561e7d4b02efc38e7cd2f90ee24aee1d450075b961853cc"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardCardYouChooseTargetEffect.java",
+      "sha256": "ee3872ce6e44f3605b5b71fa77669461c11e8312bd1fbb0a486c5730c463de3d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardTargetEffect.java",
+      "sha256": "1011f870b5768153b7d9d7d194431db724bfc61844195b66efc06e759dae57a3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "168d790f-9163-498c-b96d-fdeb2070bda0",
+    "set": "shm",
+    "collector_number": "79",
+    "uri": "https://scryfall.com/card/shm/79/splitting-headache?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/168d790f-9163-498c-b96d-fdeb2070bda0",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "e1e567087f0a7a9aeb6d733668c5fc8fdaf44d4c801b1fd6ce4a9e1373afe234",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_spells.rs::reveal_the_whole_hand_then_discard_only_an_eligible_card"
+}

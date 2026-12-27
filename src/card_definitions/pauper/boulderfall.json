@@ -1,0 +1,49 @@
+{
+  "name": "Boulderfall",
+  "catalogue_id": 16803,
+  "oracle_id": "2160aed4-5a7a-4eca-96b5-707204fa73bb",
+  "facts_sha256": "c5b97d40aff2cb8f56e3be0c3503e4fc78286c65c93871739047e707a6ae8f6d",
+  "physical_metadata_sha256": "ee1c7e547268e306e02028d1ec7be069429e320e4835a7ef4847ce1a87d3821f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/Boulderfall.java",
+  "java_sha256": "21ca51b16d862cc0edb51b5e655b8c1db886b331d68e17ac32ee3301dbe9884d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageMultiEffect.java",
+      "sha256": "8abe9d89813203699d21532058cc5a3ffb2fc4cd247dc3cd960a076863a96818"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTargetAmount.java",
+      "sha256": "94951c7cb0e4950835abd2ac318730a5a91117712814c670fce37ab9d6e9302f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "66470bac-cce0-4e79-82f9-9fb77aa950eb",
+    "set": "ths",
+    "collector_number": "115",
+    "uri": "https://scryfall.com/card/ths/115/boulderfall?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/66470bac-cce0-4e79-82f9-9fb77aa950eb",
+    "type_line": "Instant",
+    "oracle_text_sha256": "bc2f352cdc3afa3015aaa8b6ffc4f3fa6de6f313df8695ac5f2659bbd0bf08f4",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counts.rs::divided_damage_locks_shares_for_legal_and_departed_targets"
+}

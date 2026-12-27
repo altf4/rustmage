@@ -1,0 +1,59 @@
+{
+  "name": "Remember the Fallen",
+  "catalogue_id": 16689,
+  "oracle_id": "7ed3918d-509a-4fe6-a32d-5899df8f9046",
+  "facts_sha256": "983fa63ae7704806c3ab91a3ae1d7cef599915cb0ac267a2b983b8cd70c299fb",
+  "physical_metadata_sha256": "235850c0d269b881c8f5d560ac1be35bd67d2c067d2c3f49572efc0195f3a3c9",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/RememberTheFallen.java",
+  "java_sha256": "87a8a7535653b53986a992be8668a9019cd658517f5f2366ab2ee8a2f2001d7b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/Mode.java",
+      "sha256": "cc76afebfd09b423d561e7d4b02efc38e7cd2f90ee24aee1d450075b961853cc"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardToHandTargetEffect.java",
+      "sha256": "cf61cc4b2968d71da7451ff35e5f796d948ffa287bd8ef70dd35b00ff0858e63"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "287ca034-9cea-4b84-98ba-76c24f038edb",
+    "set": "2xm",
+    "collector_number": "27",
+    "uri": "https://scryfall.com/card/2xm/27/remember-the-fallen?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/287ca034-9cea-4b84-98ba-76c24f038edb",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "540bfa8d5641cfff61681f376117a23b896abe176c2dfe0f3188c652cbba3073",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_spells.rs::recovery_modes_can_return_one_or_both_cards"
+}

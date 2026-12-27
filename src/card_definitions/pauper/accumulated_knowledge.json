@@ -1,0 +1,64 @@
+{
+  "name": "Accumulated Knowledge",
+  "catalogue_id": 16795,
+  "oracle_id": "1ca25379-d194-4670-a7bf-525ad11cf436",
+  "facts_sha256": "6a43c15ee1df6db4ad43f1e3f3aafeacfea5f5d40091d9b08583cb461f194053",
+  "physical_metadata_sha256": "93238f1da24d4bfb7518c99ad42f809c6fb9228e1ec5515766365272b4ab1600",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/AccumulatedKnowledge.java",
+  "java_sha256": "c006380e2a7e1489e8ae69720eecee2fac372e941f2545de62795829b3d3807a",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/CardsInAllGraveyardsCount.java",
+      "sha256": "e66953ca966104e841a2f9d902ccb1a2cade57169a0fa7303b53efa17874d51c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/NamePredicate.java",
+      "sha256": "dd549c35b34f063ea5ec3f405a726fbee961e09b9a10f1cacf821f9125db9858"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "ad88e5ee-0eee-47af-a7b4-9bac044e1c8c",
+    "set": "a25",
+    "collector_number": "40",
+    "uri": "https://scryfall.com/card/a25/40/accumulated-knowledge?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ad88e5ee-0eee-47af-a7b4-9bac044e1c8c",
+    "type_line": "Instant",
+    "oracle_text_sha256": "70315ded80944e97e9e1ad563b245d16bc32ec3344ae5fd8aeb7ffe91bf092b9",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counts.rs::named_cards_count_both_graveyards_and_exclude_the_spell_on_the_stack"
+}

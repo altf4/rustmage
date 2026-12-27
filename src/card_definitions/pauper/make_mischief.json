@@ -1,0 +1,59 @@
+{
+  "name": "Make Mischief",
+  "catalogue_id": 16821,
+  "oracle_id": "5de50aa5-3b30-4d7d-9203-bc8fc0f8fb34",
+  "facts_sha256": "fa94bdc319f84485130a5c6901dd8e6eb2c2a2326e33529a388b3c1fcc0131dd",
+  "physical_metadata_sha256": "da8f9a7b69bd4ee4a97b6b10d71a6e414f6fa1e1c121987b5a26b793926c4e70",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MakeMischief.java",
+  "java_sha256": "3f13546acdd7b29d81e10e86694c71cc2813a90915ea5d5c73a20dc567ea61cf",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/DevilToken.java",
+      "sha256": "48c14158b06b57eb8ccadd170c4e119ae7136fd6718ddbe8f23f4e3d7acaa66f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "a2049072-5901-4edd-8305-ce55f256bca5",
+    "set": "emn",
+    "collector_number": "135",
+    "uri": "https://scryfall.com/card/emn/135/make-mischief?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a2049072-5901-4edd-8305-ce55f256bca5",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "7ba85dddd581146d230985c2eed476e5d232134907255e589fc5d16242671da8",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counts.rs::token_spells_assign_the_correct_controller_and_characteristics"
+}

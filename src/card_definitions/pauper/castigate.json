@@ -1,0 +1,54 @@
+{
+  "name": "Castigate",
+  "catalogue_id": 16677,
+  "oracle_id": "28a972a6-cf67-4ee3-aa91-f7b2549f6c48",
+  "facts_sha256": "f3967583fb938644d886a8e3e8a7af80a5deaf52caa836b65b47097a8cfb53da",
+  "physical_metadata_sha256": "c355a25c69bd3093ae6396089014a7ce4973c9813fca232a518ac62ea16566fa",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/Castigate.java",
+  "java_sha256": "f77093a9cbb3cf399252fab8771fbf51250a51308db2cfb35ec70cdfd772ca3a",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileCardYouChooseTargetOpponentEffect.java",
+      "sha256": "d23c3dfee698bf398d0aa9d6585c731a80871af5911b417f77e48b768ddcfc0f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetOpponent.java",
+      "sha256": "7adc313a31365110b54db2054eba79059f3af8a5145f34591bb0272d9f1e304a"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "112c47e4-5ff8-4ea0-ac14-956e4b94119a",
+    "set": "gpt",
+    "collector_number": "106",
+    "uri": "https://scryfall.com/card/gpt/106/castigate?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/112c47e4-5ff8-4ea0-ac14-956e4b94119a",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "b35b5bfde3e4835b32d3401fbdfe1e6b0139bf46cab09bdbc4a3484efe488aad",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_spells.rs::revealed_hand_choices_distinguish_creature_discard_and_nonland_exile"
+}

@@ -1,0 +1,44 @@
+{
+  "name": "Blood Tithe",
+  "catalogue_id": 16802,
+  "oracle_id": "c82665b7-d011-4bdc-b4a2-eca5861b16d2",
+  "facts_sha256": "ab7bc00bbe10a71cdb7a42039f7611c71e402b81d59a93ec29450a2fc3ba70b8",
+  "physical_metadata_sha256": "95d625985797d5c69cb2cb539f45e32fc081f83b8a5c351bd53473911dc58bf3",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BloodTithe.java",
+  "java_sha256": "e6da12371e85f8d322f0affedf074c6b1754d2a9d9a269f50b141e56651424c4",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeOpponentsYouGainLifeLostEffect.java",
+      "sha256": "0bc4e167abed12a009bde329338859618b81ee78330d68ab6a3f73bc2aced224"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "cf166294-3359-4da4-84d0-006c75c183fd",
+    "set": "m11",
+    "collector_number": "84",
+    "uri": "https://scryfall.com/card/m11/84/blood-tithe?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cf166294-3359-4da4-84d0-006c75c183fd",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "4a4032b49c73aeec7b27498973f6cce2075d51c3d17b8ca50beec9f6bab61a39",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counts.rs::damage_and_life_sample_the_printed_permanents_and_graveyards"
+}

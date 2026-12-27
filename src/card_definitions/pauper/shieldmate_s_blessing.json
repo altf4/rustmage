@@ -1,0 +1,54 @@
+{
+  "name": "Shieldmate's Blessing",
+  "catalogue_id": 16728,
+  "oracle_id": "4ed55e9c-84ea-42a3-a32f-469da56b3eb5",
+  "facts_sha256": "22fa72fab9b33ca35d7eb6d67ca33f7f3b91dd52f39ba034ca4f09e168c6bc22",
+  "physical_metadata_sha256": "ab109018df75dc4ea9ff37aee335531341dc7ac73db7daf07541a3239ec73110",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/ShieldmatesBlessing.java",
+  "java_sha256": "93114341524fcf4c74bf94236d8328dadc13e0e50646054407eb8f506a4a4f37",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventDamageToTargetEffect.java",
+      "sha256": "26543ea6d43812062dc3980d021300f29a1eec9f847b130a8a0d3ae000f95847"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f58a26f8-a2c9-48e5-8662-7cbd43c00411",
+    "set": "zen",
+    "collector_number": "35",
+    "uri": "https://scryfall.com/card/zen/35/shieldmates-blessing?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f58a26f8-a2c9-48e5-8662-7cbd43c00411",
+    "type_line": "Instant",
+    "oracle_text_sha256": "23d59c65bf1db8b6e9392f2c9181d7526ce35f679d995e0b63698457dc700501",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/prevention.rs::limited_shields_work_for_both_players_and_permanents"
+}

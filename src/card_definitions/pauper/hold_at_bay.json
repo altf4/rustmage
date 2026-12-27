@@ -1,0 +1,54 @@
+{
+  "name": "Hold at Bay",
+  "catalogue_id": 16712,
+  "oracle_id": "a57b84e4-951c-4475-bb34-b68815858f87",
+  "facts_sha256": "93ab580c675f73c67969291dd391a823933f80d989659595fd25c929e553db24",
+  "physical_metadata_sha256": "3be8aa51a19d7f5a2e73e43b270bbbd0a04d5f3cc9bc987ada56bbb670c95d51",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HoldAtBay.java",
+  "java_sha256": "8023366b39017492e984420ca7960495a89c0180c2f5e2a9bfeb4b3629c5f67a",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventDamageToTargetEffect.java",
+      "sha256": "26543ea6d43812062dc3980d021300f29a1eec9f847b130a8a0d3ae000f95847"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "ffeb407d-6a42-488a-9869-83da3047e45d",
+    "set": "bng",
+    "collector_number": "18",
+    "uri": "https://scryfall.com/card/bng/18/hold-at-bay?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ffeb407d-6a42-488a-9869-83da3047e45d",
+    "type_line": "Instant",
+    "oracle_text_sha256": "bebd062480b9a2d90af48d4839ab0318ecf3bac44e1b661c9f573964e1922929",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/prevention.rs::limited_shields_work_for_both_players_and_permanents"
+}

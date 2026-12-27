@@ -1,0 +1,59 @@
+{
+  "name": "Scrapyard Salvo",
+  "catalogue_id": 16834,
+  "oracle_id": "f63894a8-318f-4cfb-9a17-359fb9153e74",
+  "facts_sha256": "c4dd6d39ce275ee19ac25288937710572481d24bf43e931cab5b2c54b2622dbe",
+  "physical_metadata_sha256": "1266d1cc5d3be9151d2e1df097a3dbecb3de1be0d58415161ea4798c6bcc186d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/ScrapyardSalvo.java",
+  "java_sha256": "0948dc861d7feee344841dec7fb2c36f1034127f4e77bca6d9e2aecc1e545e75",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/CardsInControllerGraveyardCount.java",
+      "sha256": "1681b71d7aeed7c96c0e4b1963a4ebec63874299ad681fd1bf7b9f1b539ba297"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterArtifactCard.java",
+      "sha256": "b83bf74eb3350828f9e0d61a716272f06439b9752ece9b10b041b03ee0dc32d4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetPlayerOrPlaneswalker.java",
+      "sha256": "e05224f8b5bbf03407c6c708400df618075841bc7c2123b25b941540abb820d8"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3a4874eb-635b-47f0-bbee-6bd8b26e2f10",
+    "set": "nph",
+    "collector_number": "94",
+    "uri": "https://scryfall.com/card/nph/94/scrapyard-salvo?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3a4874eb-635b-47f0-bbee-6bd8b26e2f10",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "85ad31fe9e783ed4f3ab18f7796fbcd171069c81c153a22b46413ef36bda6e7c",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counts.rs::damage_and_life_sample_the_printed_permanents_and_graveyards"
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Hunters' Feast",
+  "catalogue_id": 16818,
+  "oracle_id": "df206fb3-2d98-439e-9f1a-161bdbdc47b2",
+  "facts_sha256": "0bfec0111bca6d90ccfb4e427579dc49445216b36091e94283a06dffbb1f98d5",
+  "physical_metadata_sha256": "e0ce1591c3dbf69bf757314e96e4e43281a5765bf548f5c67496500453552eff",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HuntersFeast.java",
+  "java_sha256": "17f6b98fd5e64dcf8dd8a32b7ef0c41d6145f44e0e7e5b6ef18255e29896cc05",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeTargetEffect.java",
+      "sha256": "9f89eae0cab67d969113091a50272e8b91503ec438466324e3790bbe8ac54b65"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "2fc0c0d2-bae4-4bec-b85c-498db713fd4a",
+    "set": "m11",
+    "collector_number": "182",
+    "uri": "https://scryfall.com/card/m11/182/hunters-feast?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2fc0c0d2-bae4-4bec-b85c-498db713fd4a",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "53beb7b118b7fb684d9c824b14fa00902eba8999f9e6cde62b921c791fd2a674",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counts.rs::variable_player_sets_include_both_graveyards"
+}

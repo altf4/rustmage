@@ -1,0 +1,59 @@
+{
+  "name": "Essence Harvest",
+  "catalogue_id": 16809,
+  "oracle_id": "ae9a398e-f3a7-4878-a14d-0f6c2dac3d83",
+  "facts_sha256": "c9490059427a7f784164e42d87359934e229440dca62e4be76ef6687ebf78e9e",
+  "physical_metadata_sha256": "b3c89ec8dd41a4508bc89eb591945b6d0efe290c3eb2bd0df9ca3126a4b7dcad",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/e/EssenceHarvest.java",
+  "java_sha256": "46af87527e82aef76c1df7a05cf862834ba729b2defc75a8f213ce54c59a887e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/GreatestAmongPermanentsValue.java",
+      "sha256": "1fb2bb2baf97bbbf6aa1cf4669139b3d10d3fc3beb40a6f2c76fc403393fb299"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeTargetEffect.java",
+      "sha256": "cb540577a835c69b5b4bd5182c58715215e03ee165d349a7d19d388c03224e37"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "7c3fac03-a019-4faa-bc1c-09e3a394fff7",
+    "set": "avr",
+    "collector_number": "100",
+    "uri": "https://scryfall.com/card/avr/100/essence-harvest?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7c3fac03-a019-4faa-bc1c-09e3a394fff7",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "b080f2210a5208d1c7a2e7907c907e5d5d220a6fc6c5453b7b476caa3ce92e04",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counts.rs::damage_and_life_sample_the_printed_permanents_and_graveyards"
+}

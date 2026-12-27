@@ -1,0 +1,54 @@
+{
+  "name": "Chandra's Fury",
+  "catalogue_id": 16805,
+  "oracle_id": "eb16f188-fe12-4a13-9947-d43cd6ce270c",
+  "facts_sha256": "a102fbe243b719b0823624db26e83a9d576472124b496161557144346303b635",
+  "physical_metadata_sha256": "d70d30e1c51f493d3df3bb294c7f6e3d13fc3bffb5efb68cc620b3f86441c165",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/ChandrasFury.java",
+  "java_sha256": "73113a45d59eab773adadbe8d7b53514e70d1ef970601e1a1978bee725dc76f6",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetAndAllControlledEffect.java",
+      "sha256": "814a72900caab92bf655e30727be6f132a670f043595d43bfe0fa4720bd91e6d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetPlayerOrPlaneswalker.java",
+      "sha256": "e05224f8b5bbf03407c6c708400df618075841bc7c2123b25b941540abb820d8"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d2b85237-98a8-4b52-9cc6-6fd14849b069",
+    "set": "ori",
+    "collector_number": "136",
+    "uri": "https://scryfall.com/card/ori/136/chandras-fury?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d2b85237-98a8-4b52-9cc6-6fd14849b069",
+    "type_line": "Instant",
+    "oracle_text_sha256": "fda74da2f5c9011c5373b029d6acaa47c7a348e73936b17c47201a0f01b0e9b9",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counts.rs::damage_and_life_sample_the_printed_permanents_and_graveyards"
+}

@@ -1,0 +1,69 @@
+{
+  "name": "Dream Fighter",
+  "catalogue_id": 16657,
+  "oracle_id": "ea8d1c55-e045-4a3f-92f0-4ecd86362b97",
+  "facts_sha256": "a41cfc081dcaa3aa40141d00669e7e7ec1edfb895a5f1d6a20c4c929fec92c34",
+  "physical_metadata_sha256": "43b5fa6e5092d18f2342f02deb601b1209b27bdbdd92d601a90afec83555c06e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DreamFighter.java",
+  "java_sha256": "971d96b365d6ff7321ffaf2502218156a8507bf2e57ee522df0a2906dfa24acf",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "ea225063769f9f83c61c4240f4efc564449bf0db88a019cebfd3245a56de5e15"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/BlocksOrBlockedByCreatureSourceTriggeredAbility.java",
+      "sha256": "9164334a682f1c4db627c8aed8a861fbb0c5d48fdc2ef698cff3584982f78414"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PhaseOutSourceEffect.java",
+      "sha256": "ec41a8d706589119393be62ccfa4889e7378226341a8867bb2578e2e74842b11"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PhaseOutTargetEffect.java",
+      "sha256": "ffce85b1fad57fb6cb6769fcffabdd81512d13a126389ab279e3337e1d7684a3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "aec06bc9-553c-4e01-8b43-a4eeaa511b4d",
+    "set": "mir",
+    "collector_number": "63",
+    "uri": "https://scryfall.com/card/mir/63/dream-fighter?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/aec06bc9-553c-4e01-8b43-a4eeaa511b4d",
+    "type_line": "Creature — Human Soldier",
+    "oracle_text_sha256": "2884273227c4da1bbc06169ea3f3f4378e6809c5de8983a3cbb581efbbae496b",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered11.rs::block_pairs_keep_the_exact_combat_counterpart"
+}

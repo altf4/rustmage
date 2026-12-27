@@ -1,0 +1,54 @@
+{
+  "name": "Redeem",
+  "catalogue_id": 16724,
+  "oracle_id": "c2032f88-a000-4ed2-a7e5-61d29723d45e",
+  "facts_sha256": "df59626fae31cabc4d9baa149ef22103bc30b3d4c80a026a363a7ed927945649",
+  "physical_metadata_sha256": "1e8be979cfd4425c873a16d69f765bf7a0ee13810867c24fcd2ea0eadee03db7",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/Redeem.java",
+  "java_sha256": "e7343149f09ccd419b2121fce49e916ab9df722e572921bd3f5621a88b7a3218",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventDamageToTargetEffect.java",
+      "sha256": "26543ea6d43812062dc3980d021300f29a1eec9f847b130a8a0d3ae000f95847"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b9ba3fde-f5ff-4e59-88a0-3c38fc5e75e0",
+    "set": "8ed",
+    "collector_number": "37",
+    "uri": "https://scryfall.com/card/8ed/37/redeem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b9ba3fde-f5ff-4e59-88a0-3c38fc5e75e0",
+    "type_line": "Instant",
+    "oracle_text_sha256": "1abcd1b6a7aaee60bba9360e8929cf7c8c12d84fdc9738abdbff9f62e449c55b",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/prevention.rs::damage_filters_distinguish_creatures_from_players_and_sources"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Distress",
+  "catalogue_id": 16679,
+  "oracle_id": "7bb1b48b-aa6b-4064-9355-c43b0f509388",
+  "facts_sha256": "b4cf39873ac551c83374c41ca875280e9699a60e796ae5a462bfe38b0cdbdb3f",
+  "physical_metadata_sha256": "db3001a8254a20fb26835bcdf2df97c3b2be3fd89535406a00b7695a7fd50def",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/Distress.java",
+  "java_sha256": "ff9bc1443700e7afda24d187b727071c7de3458f9333bfc63a956ee359fa173f",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardCardYouChooseTargetEffect.java",
+      "sha256": "ee3872ce6e44f3605b5b71fa77669461c11e8312bd1fbb0a486c5730c463de3d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "630d4080-8183-41fb-8091-740719083765",
+    "set": "m12",
+    "collector_number": "94",
+    "uri": "https://scryfall.com/card/m12/94/distress?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/630d4080-8183-41fb-8091-740719083765",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "74aac589008393539be5f00dadd75da92c8b70a953029cf90e1c09e8400ac845",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_spells.rs::reveal_the_whole_hand_then_discard_only_an_eligible_card"
+}
