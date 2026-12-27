@@ -157,9 +157,9 @@ impl Game {
                 }
                 return replacement.life_gain;
             }
-            zone_replacements::ZoneMoveCompletion::ExileWithCounter(kind) => {
+            zone_replacements::ZoneMoveCompletion::ExileWithCounter(kind, amount) => {
                 if was_card {
-                    self.add_counter(object.card, kind, 1);
+                    self.add_counter(object.card, kind, u64::from(amount));
                 }
             }
         }

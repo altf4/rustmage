@@ -5123,6 +5123,8 @@ pub enum Instruction {
     },
     /// Move the exact surviving delayed graveyard objects into their owners’ hands.
     ReturnDelayedGraveyardObjectsToHand,
+    /// Remove one counter from the exact exiled source. Return it under its owner if that was the last.
+    RemoveExileSourceCounterThenReturn(CounterKind),
     ReturnDelayedExiledObjectsToHand,
     /// Return the still-exiled cards from this delayed cohort to their owners’ graveyards.
     ReturnDelayedExiledCardsToGraveyards,
@@ -11845,11 +11847,12 @@ pub enum CounterKind {
     Corpse,
     Phylactery,
     Aim,
+    Egg,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 100] = [
+    pub const ALL: [Self; 101] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -11950,6 +11953,7 @@ impl CounterKind {
         Self::Corpse,
         Self::Phylactery,
         Self::Aim,
+        Self::Egg,
     ];
     #[doc(hidden)]
     pub const fn history_bit(self) -> u128 {
@@ -12055,6 +12059,7 @@ impl CounterKind {
                 | Self::Corpse
                 | Self::Phylactery
                 | Self::Aim
+                | Self::Egg
         )
     }
 }
@@ -13198,6 +13203,8 @@ pub enum TriggerCondition {
     DelayedStepIfAnyExiledCards,
     /// The controller completed a positive scry or surveil instruction.
     ScryOrSurveil,
+    /// This exact face-up exiled card has this counter at the start of its owner's upkeep.
+    ExiledWithCounterAtOwnersUpkeep(CounterKind),
     /// The controller completed one positive surveil.
     Surveilled,
     /// The controller completed their first positive surveil of this turn.
@@ -14921,6 +14928,11 @@ pub enum ZoneReplacementRule {
     RevealShuffleSelf,
     /// Exile this exact permanent if it would die with its ability active.
     ExileSelfCreatureDeath,
+    /// Replace this permanent's death with exile bearing these counters.
+    ExileSelfDeathWithCounters {
+        kind: CounterKind,
+        amount: u16,
+    },
     /// This object replaces its own movement to a graveyard from any zone.
     ExileSelfInsteadOfGraveyard,
     ExileInstantSorceryCards,

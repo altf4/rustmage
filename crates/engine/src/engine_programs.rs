@@ -10186,6 +10186,9 @@ impl Game {
                 Instruction::ReturnDelayedGraveyardObjectsToHand => {
                     self.move_delayed_objects(&item, Zone::Graveyard, Zone::Hand);
                 }
+                Instruction::RemoveExileSourceCounterThenReturn(counter) => {
+                    self.remove_exile_source_counter_then_return(&item, counter);
+                }
                 Instruction::ReturnDelayedBattlefieldObjectsToHand => {
                     self.move_delayed_objects(&item, Zone::Battlefield, Zone::Hand);
                 }

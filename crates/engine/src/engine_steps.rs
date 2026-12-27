@@ -150,6 +150,7 @@ impl Game {
         self.queue_delayed_steps(step);
         if step == Step::Upkeep {
             self.queue_suspend_upkeep();
+            self.queue_countered_exile_upkeep();
             self.queue_delayed_token_cleanup(Step::Upkeep);
         }
         if matches!(step, Step::Main1 | Step::Main2) {

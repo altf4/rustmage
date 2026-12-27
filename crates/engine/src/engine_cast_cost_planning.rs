@@ -1277,7 +1277,11 @@ impl FundingState<'_> {
                 let exile_self = own_available
                     && (own == Some(ZoneReplacementRule::ExileSelfInsteadOfGraveyard)
                         || o.zone == Zone::Battlefield
-                            && own == Some(ZoneReplacementRule::ExileSelfCreatureDeath));
+                            && matches!(
+                                own,
+                                Some(ZoneReplacementRule::ExileSelfCreatureDeath
+                                    | ZoneReplacementRule::ExileSelfDeathWithCounters { .. })
+                            ));
                 let exile = self.static_sources().iter().any(|&id| {
                     let p = self.object(id);
                     p.zone == Zone::Battlefield
