@@ -37,6 +37,11 @@ struct BattlefieldCount {
     value: usize,
 }
 
+struct MoxColorFacts {
+    tap_animated_sources: linear::IdSet,
+    colors: [Option<u8>; 2],
+}
+
 struct Layers {
     owner: LayerOwner,
     needed: Option<bool>,
@@ -51,6 +56,7 @@ struct Layers {
     legendary_cast_enablers: [Option<bool>; 2],
     controlled_planeswalker_loyalty_twice: [Option<bool>; 2],
     legendary_grants: Option<linear::IdSet>,
+    mox_color_facts: Option<MoxColorFacts>,
     return_linked_exile_counts: Option<linear::IdMap<u64>>,
     attackers: Option<Vec<usize>>,
     blockers: Option<Vec<usize>>,
@@ -134,6 +140,7 @@ pub(super) fn during_visit<T>(
             legendary_cast_enablers: [None; 2],
             controlled_planeswalker_loyalty_twice: [None; 2],
             legendary_grants: None,
+            mox_color_facts: None,
             return_linked_exile_counts: None,
             attackers: None,
             blockers: None,
@@ -390,6 +397,72 @@ pub(super) fn legendary_grant<W: CharacteristicWorld + ?Sized>(
     let found = set.contains(key);
     current(world, |scope| scope.legendary_grants = Some(set));
     Some(found)
+}
+
+/// A direct mana menu can share the live color inventory when the source tap
+/// cannot change a characteristic used by this production rule.
+pub(super) fn stable_mox_amber_colors<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    source: ObjectRef,
+    controller: Player,
+    compute: impl FnOnce() -> u8,
+) -> Option<u8> {
+    if !matches!(world.layer_owner(), Some(LayerOwner::Board(_))) {
+        return None;
+    }
+    if current(world, |scope| scope.mox_color_facts.is_none())? {
+        let mut tap_animated_sources = linear::IdSet::default();
+        if let Some(roles) = world.roles() {
+            legality_work::charge(roles.animations.len());
+            for animation in &roles.animations {
+                if let Some(anchor) = animation.while_source_tapped {
+                    tap_animated_sources.insert(linear::identity(Some(anchor)));
+                }
+            }
+        }
+        current(world, |scope| {
+            scope.mox_color_facts = Some(MoxColorFacts {
+                tap_animated_sources,
+                colors: [None; 2],
+            });
+        });
+    }
+    let (cached, animates_on_tap) = current(world, |scope| {
+        let facts = scope
+            .mox_color_facts
+            .as_ref()
+            .or_rollback("Mox color facts");
+        (
+            facts.colors[controller.index()],
+            facts
+                .tap_animated_sources
+                .contains(linear::identity(Some(source))),
+        )
+    })?;
+    let object = world.object(source.card);
+    if !object.tapped
+        && (animates_on_tap
+            || object.card.static_ability_groups().iter().any(|group| {
+                group.fragments.iter().any(|fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::SourceTappedCreatureTypes(_)
+                    )
+                })
+            }))
+    {
+        return None;
+    }
+    if let Some(colors) = cached {
+        return Some(colors);
+    }
+    let colors = compute();
+    current(world, |scope| {
+        if let Some(facts) = &mut scope.mox_color_facts {
+            facts.colors[controller.index()] = Some(colors);
+        }
+    });
+    Some(colors)
 }
 
 pub(super) fn return_linked_exile_count<W: CharacteristicWorld + ?Sized>(

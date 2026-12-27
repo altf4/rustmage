@@ -3272,37 +3272,36 @@ impl ManaInWorld for ManaProduction {
             }
             Self::TapLegendaryPermanentColor | Self::TapLegendaryCreatureOrPlaneswalkerColor => {
                 let limits_kinds = matches!(self, Self::TapLegendaryCreatureOrPlaneswalkerColor);
-                let mut object = world.object(source).clone();
-                object.tapped = true;
-                let tapped = SourceTappedWorld {
-                    parent: world,
-                    source,
-                    object,
-                };
-                let grants = std::cell::LazyCell::new(|| {
-                    characteristic_layers::legendary_grant_recipients(&tapped)
+                let cached = limits_kinds
+                    .then(|| {
+                        ability_evaluation::stable_mox_amber_colors(
+                            world,
+                            world.reference(source),
+                            controller,
+                            || {
+                                legendary_mana_colors(world, controller, true, |id| {
+                                    world.legendary(id)
+                                })
+                            },
+                        )
+                    })
+                    .flatten();
+                let mask = cached.unwrap_or_else(|| {
+                    let mut object = world.object(source).clone();
+                    object.tapped = true;
+                    let tapped = SourceTappedWorld {
+                        parent: world,
+                        source,
+                        object,
+                    };
+                    let grants = std::cell::LazyCell::new(|| {
+                        characteristic_layers::legendary_grant_recipients(&tapped)
+                    });
+                    legendary_mana_colors(&tapped, controller, limits_kinds, |id| {
+                        tapped.copiable_legendary(id)
+                            || grants.contains(linear::identity(Some(tapped.reference(id))))
+                    })
                 });
-                let mut mask = 0;
-                for id in 0..tapped.game().state.objects.len() {
-                    #[cfg(feature = "test-support")]
-                    if limits_kinds {
-                        MOX_AMBER_COLOR_ROWS.set(MOX_AMBER_COLOR_ROWS.get().saturating_add(1));
-                    }
-                    let id = id as CardId;
-                    let permanent = tapped.object(id);
-                    if permanent.zone == Zone::Battlefield
-                        && permanent.controller == controller
-                        && (tapped.copiable_legendary(id)
-                            || grants.contains(linear::identity(Some(tapped.reference(id)))))
-                        && (!limits_kinds
-                            || tapped.kinds(id) & (1 | crate::cards::PLANESWALKER_KIND) != 0)
-                    {
-                        mask |= tapped.colors(id) & 31;
-                        if mask == 31 {
-                            break;
-                        }
-                    }
-                }
                 if mask == 0 {
                     Self::Fixed([0; 6])
                 } else {
@@ -3404,6 +3403,35 @@ impl ManaInWorld for ManaProduction {
             value => value,
         }
     }
+}
+
+fn legendary_mana_colors<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    controller: Player,
+    limits_kinds: bool,
+    legendary: impl Fn(CardId) -> bool,
+) -> u8 {
+    let mut mask = 0;
+    for id in 0..world.game().state.objects.len() {
+        if limits_kinds {
+            legality_work::charge(1);
+            #[cfg(feature = "test-support")]
+            MOX_AMBER_COLOR_ROWS.set(MOX_AMBER_COLOR_ROWS.get().saturating_add(1));
+        }
+        let id = id as CardId;
+        let permanent = world.object(id);
+        if permanent.zone == Zone::Battlefield
+            && permanent.controller == controller
+            && legendary(id)
+            && (!limits_kinds || world.kinds(id) & (1 | crate::cards::PLANESWALKER_KIND) != 0)
+        {
+            mask |= world.colors(id) & 31;
+            if mask == 31 {
+                break;
+            }
+        }
+    }
+    mask
 }
 
 /// Only the source tap changes in this borrowed production world. Every other
