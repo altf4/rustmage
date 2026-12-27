@@ -26,8 +26,10 @@ pub(super) fn production_with_amount<W: CharacteristicWorld + ?Sized>(
     gates_only: bool,
     amount: u32,
 ) -> ManaProduction {
-    let types = ability_evaluation::controlled_land_mana_types(world, controller, || {
-        collect_types(world, controller)
+    let types = ability_evaluation::during_visit(world, || {
+        ability_evaluation::controlled_land_mana_types(world, controller, || {
+            collect_types(world, controller)
+        })
     });
     let mask = types[usize::from(gates_only)];
     if mask == 0 || amount == 0 {
@@ -341,8 +343,11 @@ fn collect_types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player)
     let mut gate_types = 0;
     let mut gate_can_reflect_all_lands = false;
     let active_mana = resolved_mana_grants(world);
-    let layers = ability_evaluation::evaluate_abilities(world);
-    let has_inheritance = inherited_activations::has_provider(world);
+    let layers = if inherited_activations::has_provider(world) {
+        ability_evaluation::evaluate_inherited(world)
+    } else {
+        ability_evaluation::evaluate_abilities(world)
+    };
     let objects = world.game().state.objects.len();
     legality_work::charge(objects);
     for id in 0..objects {
@@ -412,11 +417,9 @@ fn collect_types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player)
                 }
             }
         }
-        if has_inheritance {
-            for ability in legality_work::rows(&inherited_activations::abilities(world, id)) {
-                if let Some(recipe) = ability.mana_production() {
-                    include(recipe);
-                }
+        for ability in legality_work::rows(&layers.result.objects[id as usize].inherited) {
+            if let Some(recipe) = ability.mana_production() {
+                include(recipe);
             }
         }
         all_types |= land_types;
