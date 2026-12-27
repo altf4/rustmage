@@ -79,6 +79,7 @@ fn blood_sun_draws_and_suppresses_only_land_nonmana_abilities() {
     let forest = put(&mut game, P, "Forest", Zone::Battlefield);
     let gate = put(&mut game, P, "Gateway Plaza", Zone::Hand);
     let field = put(&mut game, P, "Field of Ruin", Zone::Battlefield);
+    put(&mut game, Q, "Field of Ruin", Zone::Battlefield);
     let sun = cast_named(&mut game, "Blood Sun", None);
     settle(&mut game);
     assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 1);
@@ -190,14 +191,22 @@ fn dead_mans_chest_exiles_from_the_creatures_owner_and_keeps_the_link() {
     assert_eq!(game.object_view(library_land).zone, Zone::Exile);
     assert_eq!(game.object_view(library_spell).zone, Zone::Exile);
     assert_eq!(game.object_view(caster_top).zone, Zone::Library);
-    assert!(game.observe(P).paid_exile_allowances.iter().any(|offer| {
-        offer.spend_any_mana
-            && !offer.cast_then_exile
-            && offer.objects.contains(&game.object_ref(library_spell))
+    assert!(game.observe(P).exile_permissions.iter().any(|permission| {
+        permission.player == P
+            && permission.object == game.object_ref(library_spell)
+            && permission.expiry == ExilePlayExpiry::WhileExiled
+            && permission.cast_only
+            && permission.spend_any_mana
     }));
     reject(&mut game, Action::PlayLand { card: library_land });
     game.state.players[P.index()].mana = [0, 0, 0, 3, 0, 0];
-    choose_exile_offer(&mut game, library_spell);
+    act(
+        &mut game,
+        Action::AnnounceExile {
+            card: library_spell,
+        },
+    );
+    pay(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(library_spell).zone, Zone::Graveyard);
     assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 2);
@@ -330,7 +339,7 @@ fn masterminds_acquisition_can_choose_a_private_card_or_a_reserve_card() {
     let mut game = scenario(P);
     let chosen = put(&mut game, P, "Bear Cub", Zone::Library);
     let spell = put(&mut game, P, "Mastermind's Acquisition", Zone::Hand);
-    let wish = Card::from_name("Hill Giant").unwrap();
+    let wish = Card::Island;
     let reserve = Game::new_with_outside(
         Config {
             decks: [vec![Card::Forest; 7], vec![Card::Forest; 7]],
