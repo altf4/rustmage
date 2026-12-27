@@ -977,18 +977,16 @@ fn a_wide_legendary_cast_menu_checks_the_board_once_per_immutable_traversal() {
             let spell = spawn(&mut game, player, legendary_spell, Zone::Hand);
             set_legendary(&mut game, spell, true);
         }
-        Game::take_relation_reads();
+        Game::take_legendary_cast_scan_rows();
         let menu = game.legal_actions();
         assert!(
             !menu
                 .iter()
                 .any(|action| matches!(action, Action::Cast { .. } | Action::AnnounceCast { .. }))
         );
-        let inspected = Game::take_relation_reads();
-        assert!(inspected >= 2 * scale);
-        assert!(
-            inspected < 6 * scale + 64,
-            "{inspected} relation rows for {scale} casts"
+        assert_eq!(
+            Game::take_legendary_cast_scan_rows(),
+            game.state.objects.len()
         );
 
         let last_legend = put(
@@ -1140,6 +1138,109 @@ fn white_spell_sacrifice_replacement_can_cause_opponent_life_gain_during_casting
         assert_eq!(
             game.state.players[observer.index()].cards_drawn_this_turn,
             1
+        );
+    }
+}
+
+const LEGENDARY_AURA: CardRules = CardRules {
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Type,
+        fragments: &[StaticAbilityFragment::AttachedLegendary],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn legendary_queries_scan_attachment_and_animation_sources_once_per_world() {
+    use ability_world::{CharacteristicWorld, ManaInWorld};
+    use characteristic_layers::{AnimationTypeMode, animation_view};
+
+    let player = Player::P0;
+    let legend_aura = card("Combat Research");
+    let _rules = fixture_rules::activate(&[(legend_aura, &LEGENDARY_AURA)]);
+    for scale in [12, 84] {
+        let mut game = scenario(player);
+        let mana = put(&mut game, player, "Candy Trail", Zone::Battlefield);
+        let animation = AnimationSpec {
+            artifact: false,
+            creature_types: AnimationCreatureTypes::Unchanged,
+            base: None,
+            keywords: Keywords::NONE,
+            duration: AnimationDuration::EndOfTurn,
+        };
+        let mut ordinary = Vec::new();
+        for _ in 0..scale {
+            let creature = spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+            let aura = put(&mut game, player.other(), "Pacifism", Zone::Battlefield);
+            game.state.objects[aura as usize].attached_to = Some(game.object_ref(creature));
+            let reference = game.object_ref(creature);
+            let timestamp = game.next_role_timestamp();
+            let form = animation_view(
+                reference,
+                timestamp,
+                animation,
+                AnimationTypeMode::PreserveCardTypes,
+                None,
+                game.state.turn,
+            );
+            game.state.roles.as_mut().unwrap().animations.push(form);
+            ordinary.push(creature);
+        }
+        let blue = put(&mut game, player, "Cloudkin Seer", Zone::Battlefield);
+        let aura = spawn(&mut game, player.other(), legend_aura, Zone::Battlefield);
+        game.state.objects[aura as usize].attached_to = Some(game.object_ref(blue));
+        let red = spawn(&mut game, player, Card::HillGiant, Zone::Battlefield);
+        let red_reference = game.object_ref(red);
+        let timestamp = game.next_role_timestamp();
+        let mut form = animation_view(
+            red_reference,
+            timestamp,
+            animation,
+            AnimationTypeMode::AddLegendary,
+            None,
+            game.state.turn,
+        );
+        form.while_source_tapped = Some(game.object_ref(mana));
+        game.state.roles.as_mut().unwrap().animations.push(form);
+
+        let rows = game.state.attachment_sources.len()
+            + game.state.roles.as_ref().unwrap().animations.len();
+        Game::take_legendary_grant_rows();
+        ability_evaluation::during_visit(&game, || {
+            for _ in 0..2 {
+                assert!(ordinary.iter().all(|&id| !game.legendary(id)));
+                assert!(game.legendary(blue));
+                assert!(!game.legendary(red));
+            }
+        });
+        assert_eq!(Game::take_legendary_grant_rows(), rows);
+
+        let production = |game: &Game| {
+            ManaProduction::TapLegendaryCreatureOrPlaneswalkerColor
+                .in_world_for_controller(game, mana, player)
+        };
+        assert_eq!(
+            production(&game),
+            ManaProduction::Choice {
+                mask: (1 << ChoiceColor::Blue.index()) | (1 << ChoiceColor::Red.index()),
+                amount: 1,
+            }
+        );
+        assert_eq!(Game::take_legendary_grant_rows(), rows);
+
+        game.move_object(aura, Zone::Exile);
+        ability_evaluation::during_visit(&game, || {
+            assert!(!game.legendary(blue));
+            assert!(!game.legendary(red));
+        });
+        assert_eq!(
+            production(&game),
+            ManaProduction::Choice {
+                mask: 1 << ChoiceColor::Red.index(),
+                amount: 1,
+            }
         );
     }
 }

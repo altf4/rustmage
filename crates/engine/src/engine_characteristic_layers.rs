@@ -11,6 +11,7 @@ use crate::cards::{
 #[cfg(feature = "test-support")]
 thread_local! {
     static TYPE_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static LEGENDARY_GRANT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 #[inline]
 pub(super) fn type_reads(_n: usize) {
@@ -21,6 +22,10 @@ pub(super) fn type_reads(_n: usize) {
 impl Game {
     pub fn take_type_reads() -> usize {
         TYPE_READS.replace(0)
+    }
+
+    pub fn take_legendary_grant_rows() -> usize {
+        LEGENDARY_GRANT_ROWS.replace(0)
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -177,23 +182,27 @@ fn animations<W: CharacteristicWorld + ?Sized>(
         .roles()
         .into_iter()
         .flat_map(|r| &r.animations)
-        .filter(move |row| {
-            Some(row.object) == recipient
-                && (!row.reconfigured
-                    || world
-                        .object(id)
-                        .attached_to
-                        .is_some_and(|host| world.attachment_link(row.object, host)))
-                && row.while_source_on_battlefield.is_none_or(|source| {
-                    world.reference(source.card) == source
-                        && world.object(source.card).zone == Zone::Battlefield
-                })
-                && row.while_source_tapped.is_none_or(|source| {
-                    let object = world.object(source.card);
-                    world.reference(source.card) == source
-                        && object.zone == Zone::Battlefield
-                        && object.tapped
-                })
+        .filter(move |row| Some(row.object) == recipient && animation_conditions_hold(world, row))
+}
+
+fn animation_conditions_hold<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    row: &AnimationView,
+) -> bool {
+    (!row.reconfigured
+        || world
+            .object(row.object.card)
+            .attached_to
+            .is_some_and(|host| world.attachment_link(row.object, host)))
+        && row.while_source_on_battlefield.is_none_or(|source| {
+            world.reference(source.card) == source
+                && world.object(source.card).zone == Zone::Battlefield
+        })
+        && row.while_source_tapped.is_none_or(|source| {
+            let object = world.object(source.card);
+            world.reference(source.card) == source
+                && object.zone == Zone::Battlefield
+                && object.tapped
         })
 }
 
@@ -203,8 +212,63 @@ pub(super) fn has_equipment_form<W: CharacteristicWorld + ?Sized>(world: &W, id:
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn grants_legendary<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> bool {
-    world.roles().is_some_and(|r| !r.animations.is_empty())
-        && animations(world, id).any(|row| row.legendary)
+    if world.object(id).zone != Zone::Battlefield
+        || (world.attachment_sources().is_empty()
+            && world.roles().is_none_or(|r| r.animations.is_empty()))
+    {
+        return false;
+    }
+    let subject = world.reference(id);
+    ability_evaluation::legendary_grant(world, subject)
+        .unwrap_or_else(|| legendary_recipients(world).any(|recipient| recipient == subject))
+}
+
+pub(super) fn legendary_grant_recipients<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> linear::IdSet {
+    let mut set = linear::IdSet::default();
+    for recipient in legendary_recipients(world) {
+        set.insert(linear::identity(Some(recipient)));
+    }
+    set
+}
+
+/// Use exact recipient and duration facts for both resolved changes and layer-four Auras.
+fn legendary_recipients<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> impl Iterator<Item = ObjectRef> + '_ {
+    let read = || {
+        legality_work::charge(1);
+        #[cfg(feature = "test-support")]
+        LEGENDARY_GRANT_ROWS.set(LEGENDARY_GRANT_ROWS.get().saturating_add(1));
+    };
+    let animated = world
+        .roles()
+        .into_iter()
+        .flat_map(|roles| &roles.animations)
+        .filter_map(move |row| {
+            read();
+            (row.legendary
+                && world.object(row.object.card).zone == Zone::Battlefield
+                && world.reference(row.object.card) == row.object
+                && animation_conditions_hold(world, row))
+            .then_some(row.object)
+        });
+    let enchanted = world.attachment_sources().iter().filter_map(move |&id| {
+        read();
+        let aura = world.object(id);
+        let target = aura.attached_to?;
+        (aura.zone == Zone::Battlefield
+            && aura.card.static_ability_groups().iter().any(|group| {
+                group.first_layer == crate::cards::AbilityLayer::Type
+                    && group.fragments.iter().any(|fragment| {
+                        matches!(fragment, StaticAbilityFragment::AttachedLegendary)
+                    })
+            })
+            && world.kinds(id) & 1 == 0)
+            .then_some(target)
+    });
+    animated.chain(enchanted)
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

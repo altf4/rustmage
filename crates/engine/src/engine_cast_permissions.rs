@@ -2,6 +2,18 @@
 use super::*;
 use crate::cards::{CastFilter, StaticAbilityFragment};
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static LEGENDARY_CAST_SCAN_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_legendary_cast_scan_rows() -> usize {
+        LEGENDARY_CAST_SCAN_ROWS.replace(0)
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Default)]
 pub(super) struct OriginAlternative {
@@ -354,12 +366,14 @@ impl Game {
                 .iter()
                 .enumerate()
                 .any(|(index, object)| {
+                    #[cfg(feature = "test-support")]
+                    LEGENDARY_CAST_SCAN_ROWS.set(LEGENDARY_CAST_SCAN_ROWS.get().saturating_add(1));
                     legality_work::relation_reads(1);
                     let id = index as CardId;
                     object.zone == Zone::Battlefield
                         && object.controller == actor
-                        && self.current_kinds(id) & (1 | crate::cards::PLANESWALKER_KIND) != 0
                         && ability_world::CharacteristicWorld::legendary(self, id)
+                        && self.current_kinds(id) & (1 | crate::cards::PLANESWALKER_KIND) != 0
                 })
         })
     }

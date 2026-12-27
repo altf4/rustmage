@@ -268,8 +268,8 @@ impl TypeFacts {
                 .get_or_init(|| {
                     controlled_permanents(world, controller)
                         .filter(|&id| {
-                            world.kinds(id) & (1 | crate::cards::PLANESWALKER_KIND) != 0
-                                && world.legendary(id)
+                            world.legendary(id)
+                                && world.kinds(id) & (1 | crate::cards::PLANESWALKER_KIND) != 0
                         })
                         .fold(0, |mask, id| mask | world.colors(id))
                 }),

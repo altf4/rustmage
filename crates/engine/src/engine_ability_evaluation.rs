@@ -49,6 +49,7 @@ struct Layers {
     controlled_land_mana_types: [Option<[u8; 2]>; 2],
     noncreature_cast_limits: [Option<cast_permissions::NoncreatureCastLimit>; 2],
     legendary_cast_enablers: [Option<bool>; 2],
+    legendary_grants: Option<linear::IdSet>,
     return_linked_exile_counts: Option<linear::IdMap<u64>>,
     attackers: Option<Vec<usize>>,
     blockers: Option<Vec<usize>>,
@@ -130,6 +131,7 @@ pub(super) fn during_visit<T>(
             controlled_land_mana_types: [None; 2],
             noncreature_cast_limits: [None; 2],
             legendary_cast_enablers: [None; 2],
+            legendary_grants: None,
             return_linked_exile_counts: None,
             attackers: None,
             blockers: None,
@@ -346,6 +348,23 @@ pub(super) fn legendary_cast_enabler(
         scope.legendary_cast_enablers[actor.index()] = Some(present)
     });
     present
+}
+
+/// The grant set belongs only to this borrowed characteristic world.
+pub(super) fn legendary_grant<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    object: ObjectRef,
+) -> Option<bool> {
+    let key = linear::identity(Some(object));
+    if let Some(found) = current(world, |scope| {
+        scope.legendary_grants.as_ref().map(|set| set.contains(key))
+    })? {
+        return Some(found);
+    }
+    let set = characteristic_layers::legendary_grant_recipients(world);
+    let found = set.contains(key);
+    current(world, |scope| scope.legendary_grants = Some(set));
+    Some(found)
 }
 
 pub(super) fn return_linked_exile_count<W: CharacteristicWorld + ?Sized>(

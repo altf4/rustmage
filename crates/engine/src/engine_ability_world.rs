@@ -938,30 +938,16 @@ pub(super) trait CharacteristicWorld {
             keywords
         }
     }
-    fn legendary(&self, id: CardId) -> bool {
-        let intrinsic = self
-            .recipe(id)
+    fn copiable_legendary(&self, id: CardId) -> bool {
+        let recipe = self.recipe(id);
+        recipe
             .overrides
             .and_then(|value| value.legendary)
-            .unwrap_or_else(|| self.recipe(id).top().is_legendary());
-        intrinsic
-            || characteristic_layers::grants_legendary(self, id)
-            || self.object(id).zone == Zone::Battlefield
-                && self.attachment_sources().iter().any(|&source| {
-                    let aura = self.object(source);
-                    aura.zone == Zone::Battlefield
-                        && self.kinds(source) & 1 == 0
-                        && aura.attached_to == Some(self.reference(id))
-                        && aura.card.static_ability_groups().iter().any(|group| {
-                            group.first_layer == crate::cards::AbilityLayer::Type
-                                && group.fragments.iter().any(|fragment| {
-                                    matches!(
-                                        fragment,
-                                        crate::cards::StaticAbilityFragment::AttachedLegendary
-                                    )
-                                })
-                        })
-                })
+            .unwrap_or_else(|| recipe.top().is_legendary())
+    }
+
+    fn legendary(&self, id: CardId) -> bool {
+        self.copiable_legendary(id) || characteristic_layers::grants_legendary(self, id)
     }
     fn historic(&self, id: CardId) -> bool {
         crate::cards::historic(
@@ -3264,15 +3250,19 @@ impl ManaInWorld for ManaProduction {
                     source,
                     object,
                 };
+                let grants = std::cell::LazyCell::new(|| {
+                    characteristic_layers::legendary_grant_recipients(&tapped)
+                });
                 let mut mask = 0;
                 for id in 0..tapped.game().state.objects.len() {
                     let id = id as CardId;
                     let permanent = tapped.object(id);
                     if permanent.zone == Zone::Battlefield
                         && permanent.controller == controller
+                        && (tapped.copiable_legendary(id)
+                            || grants.contains(linear::identity(Some(tapped.reference(id)))))
                         && (!limits_kinds
                             || tapped.kinds(id) & (1 | crate::cards::PLANESWALKER_KIND) != 0)
-                        && tapped.legendary(id)
                     {
                         mask |= tapped.colors(id) & 31;
                         if mask == 31 {
