@@ -207,6 +207,13 @@ impl Game {
         item: &SpellView,
         controller: Player,
     ) -> bool {
+        let spell_kinds = || {
+            if item.kind != StackKind::Spell {
+                return None;
+            }
+            let source = item.source?;
+            Some(self.spell_face_kinds_for(item.controller, source.object, source.card))
+        };
         match rule {
             TargetRule::YourAbilityFromSourceKinds { kinds } => {
                 item.kind != StackKind::Spell
@@ -236,16 +243,8 @@ impl Game {
                 item.kind == StackKind::Spell && item.controller == controller && item.is_copy
             }
             TargetRule::YourSpellKinds { kinds } => {
-                item.kind == StackKind::Spell
-                    && item.controller == controller
-                    && self.current_kinds(
-                        match item.source {
-                            Some(value) => value,
-                            None => return false,
-                        }
-                        .id,
-                    ) & u16::from(kinds)
-                        != 0
+                item.controller == controller
+                    && spell_kinds().is_some_and(|current| current & u16::from(kinds) != 0)
             }
             TargetRule::SpellTargetsControlledArtifactOrCreature
             | TargetRule::SpellTargetsControlledPermanent => {
@@ -289,34 +288,18 @@ impl Game {
                         .card
                         .is_legendary())
             }
-            TargetRule::SpellKinds { kinds, excluded } => {
-                if item.kind != StackKind::Spell {
-                    return false;
-                }
-                let current = self.current_kinds(
-                    match item.source {
-                        Some(value) => value,
-                        None => return false,
-                    }
-                    .id,
-                );
+            TargetRule::SpellKinds { kinds, excluded } => spell_kinds().is_some_and(|current| {
                 (kinds == 0 || current & kinds != 0) && current & excluded == 0
-            }
+            }),
             TargetRule::SpellKindsControlled {
                 kinds,
                 excluded,
                 relation,
             } => {
-                if item.kind != StackKind::Spell
-                    || (relation >= 0 && (item.controller == controller) != (relation == 0))
-                {
-                    return false;
-                }
-                let Some(source) = item.source else {
-                    return false;
-                };
-                let current = self.current_kinds(source.id);
-                (kinds == 0 || current & kinds != 0) && current & excluded == 0
+                (relation < 0 || (item.controller == controller) == (relation == 0))
+                    && spell_kinds().is_some_and(|current| {
+                        (kinds == 0 || current & kinds != 0) && current & excluded == 0
+                    })
             }
             TargetRule::SpellCharacteristics {
                 colors,
