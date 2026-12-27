@@ -16582,6 +16582,10 @@ impl Card {
     pub fn offspring_copy(self) -> Option<Card> {
         generated::offspring_copy(self)
     }
+    #[doc(hidden)]
+    pub fn printed_jump_start(self) -> bool {
+        authored::extras(self).jump_start
+    }
     /// The fixed alternative mana cost for casting this complete card from its graveyard.
     pub fn flashback_cost(self) -> Option<ManaCost> {
         generated::flashback_cost(self)

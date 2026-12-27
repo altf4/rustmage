@@ -1,4 +1,4 @@
-//! Jump-start is a graveyard permission with an additional discard cost.
+//! Printed and granted jump-start use the same graveyard discard route.
 use super::*;
 use crate::cards::StaticAbilityFragment;
 
@@ -45,7 +45,8 @@ impl Game {
         // continuous ability that grants permission to those characteristics.
         face.definition(object.card).filter(|definition| {
             definition.kind_mask() & (4 | 8) != 0
-                && counts & (1 << definition.colors().count_ones()) != 0
+                && (definition.printed_jump_start()
+                    || counts & (1 << definition.colors().count_ones()) != 0)
                 && !matches!(definition.effect(), Effect::Unsupported)
         })
     }
@@ -69,9 +70,6 @@ impl Game {
         cast_alternatives: &[PaidCastAlternative],
         mut emit: &mut dyn FnMut(Action) -> bool,
     ) -> bool {
-        if counts == 0 {
-            return false;
-        }
         let object = self.object_ref(card);
         for face in CastFace::choices(self.state.objects[card as usize].card) {
             let Some(definition) = self.jump_start_definition(actor, card, face, counts) else {
