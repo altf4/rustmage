@@ -911,7 +911,7 @@ impl Game {
                 if let Some(selection) = &evidence {
                     self.commit_evidence(selection, source, None);
                 } else if let Some(selection) = &forage {
-                    self.commit_forage(event.actor, selection);
+                    self.commit_forage(event.actor, selection, false);
                 } else if sacrifice && let Some((_, selection)) = additional {
                     self.sacrifice_payment_batch(&[(event.actor, selection.objects()[0].card)]);
                 }

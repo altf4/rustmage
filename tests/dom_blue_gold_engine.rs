@@ -1082,3 +1082,62 @@ fn each_player_returns_as_many_lands_as_required_apnap_in_one_entry_batch() {
         assert_eq!(game.state.objects[third as usize].zone, Zone::Graveyard);
     }
 }
+
+const WHITE_SACRIFICE_COST: CardRules = CardRules {
+    effect: Effect::Spell(TargetPlan::NONE, &[]),
+    extras: &CardExtras {
+        additional_cost: Some(AdditionalCost {
+            kind: EffectChoiceKind::Sacrifice,
+            filter: SacrificeFilter {
+                kinds: 1,
+                ..HISTORIC_HAND_FILTER
+            },
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn white_spell_sacrifice_replacement_can_cause_opponent_life_gain_during_casting() {
+    let white = card("Defiant Strike");
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &FIRESPELL_OBSERVER),
+        (white, &WHITE_SACRIFICE_COST),
+    ]);
+    for caster in [Player::P0, Player::P1] {
+        let observer = caster.other();
+        let mut game = scenario(caster);
+        spawn(&mut game, observer, Card::GrizzlyBears, Zone::Battlefield);
+        put(
+            &mut game,
+            observer,
+            "The Darkness Crystal",
+            Zone::Battlefield,
+        );
+        let victim = put(&mut game, caster, "Hill Giant", Zone::Battlefield);
+        let spell = spawn(&mut game, caster, white, Zone::Hand);
+        act(&mut game, Action::AnnounceCast { card: spell });
+        for _ in 0..16 {
+            if game.state.announcing.is_none() {
+                break;
+            }
+            choose(&mut game, |action| match action {
+                Action::ChooseAdditionalCost { object } => object.card == victim,
+                Action::BeginOrderedCosts
+                | Action::ChooseCastCost { .. }
+                | Action::FinishAdditionalCostGroup
+                | Action::PayCosts { .. } => true,
+                _ => false,
+            });
+        }
+        assert_eq!(game.state.objects[victim as usize].zone, Zone::Exile);
+        assert_eq!(game.state.players[observer.index()].life, 22);
+        assert_eq!(game.state.objects[spell as usize].zone, Zone::Stack);
+        settle(&mut game);
+        assert_eq!(
+            game.state.players[observer.index()].cards_drawn_this_turn,
+            1
+        );
+    }
+}

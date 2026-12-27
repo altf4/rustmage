@@ -1523,6 +1523,21 @@ impl Game {
         death_sources: &[ObjectView],
         craft_payer: Option<Player>,
     ) {
+        self.finish_zone_events_caused_by(
+            events,
+            death_sources,
+            craft_payer,
+            self.resolving_white_spell_causes_life_gain(),
+        );
+    }
+
+    pub(super) fn finish_zone_events_caused_by(
+        &mut self,
+        events: &[ZoneChange],
+        death_sources: &[ObjectView],
+        craft_payer: Option<Player>,
+        from_white_spell: bool,
+    ) {
         self.refresh_enduring_stories();
         self.advance_source_prevention_permanents(events);
         for event in events {
@@ -1556,7 +1571,8 @@ impl Game {
         // Every member has moved before a gain consults live replacement providers.
         // Keep one gain event per actual linked exile, even for the same controller.
         for (player, amount) in events.iter().filter_map(|event| event.linked_exile_life) {
-            self.gain_life(player, i128::from(amount));
+            let gain = self.plan_life_gain(player, i128::from(amount));
+            self.commit_life_gain_caused_by(player, gain, from_white_spell);
         }
         self.queue_earthbend_returns(events);
         self.record_entry_turn_facts(events);

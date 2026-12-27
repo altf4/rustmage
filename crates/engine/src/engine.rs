@@ -13011,7 +13011,15 @@ impl Game {
     }
 
     fn sacrifice_payment_batch(&mut self, sacrifices: &[(Player, CardId)]) {
-        self.sacrifice_batch_caused(sacrifices, None);
+        self.sacrifice_payment_batch_caused_by(sacrifices, false);
+    }
+
+    fn sacrifice_payment_batch_caused_by(
+        &mut self,
+        sacrifices: &[(Player, CardId)],
+        from_white_spell: bool,
+    ) {
+        self.sacrifice_batch_caused(sacrifices, None, from_white_spell);
     }
 
     fn sacrifice_effect_batch_outcome(
@@ -13023,13 +13031,18 @@ impl Game {
             .resolving
             .as_ref()
             .map(|resolution| resolution.item.controller);
-        self.sacrifice_batch_caused(sacrifices, cause)
+        self.sacrifice_batch_caused(
+            sacrifices,
+            cause,
+            self.resolving_white_spell_causes_life_gain(),
+        )
     }
 
     fn sacrifice_batch_caused(
         &mut self,
         sacrifices: &[(Player, CardId)],
         cause: Option<Player>,
+        from_white_spell: bool,
     ) -> Vec<ZoneChange> {
         // Effects do as much as possible; prohibited permanents remain put.
         // All permitted sacrifices still share one frozen replacement boundary.
@@ -13051,7 +13064,7 @@ impl Game {
         if permitted.is_empty() {
             return Vec::new();
         }
-        self.sacrifice_cost_batch_events(&permitted)
+        self.sacrifice_cost_batch_events_caused_by(&permitted, from_white_spell)
             .or_rollback("legal sacrifice batch")
     }
 
@@ -13228,14 +13241,20 @@ impl Game {
         &mut self,
         sacrifices: &[(Player, CardId)],
     ) -> Option<PaidAdditionalCostView> {
-        self.sacrifice_cost_outcome_and_power(sacrifices, None, false)
+        self.sacrifice_cost_outcome_and_power_caused_by(
+            sacrifices,
+            None,
+            false,
+            self.resolving_white_spell_causes_life_gain(),
+        )
     }
 
-    fn sacrifice_cost_outcome_and_power(
+    fn sacrifice_cost_outcome_and_power_caused_by(
         &mut self,
         sacrifices: &[(Player, CardId)],
         total_power: Option<&mut i128>,
         creature_types: bool,
+        from_white_spell: bool,
     ) -> Option<PaidAdditionalCostView> {
         let suspected: Vec<_> = if self.state.suspected.is_some() {
             sacrifices
@@ -13248,7 +13267,7 @@ impl Game {
         } else {
             Vec::new()
         };
-        let events = self.sacrifice_cost_batch_events(sacrifices)?;
+        let events = self.sacrifice_cost_batch_events_caused_by(sacrifices, from_white_spell)?;
         if let Some(total) = total_power {
             *total = events
                 .iter()
@@ -13312,6 +13331,17 @@ impl Game {
         &mut self,
         sacrifices: &[(Player, CardId)],
     ) -> Option<Vec<ZoneChange>> {
+        self.sacrifice_cost_batch_events_caused_by(
+            sacrifices,
+            self.resolving_white_spell_causes_life_gain(),
+        )
+    }
+
+    fn sacrifice_cost_batch_events_caused_by(
+        &mut self,
+        sacrifices: &[(Player, CardId)],
+        from_white_spell: bool,
+    ) -> Option<Vec<ZoneChange>> {
         self.refresh_enduring_stories();
         if sacrifices.iter().enumerate().any(|(i, &(actor, id))| {
             let object = &self.state.objects[id as usize];
@@ -13366,7 +13396,7 @@ impl Game {
         self.food_sacrifice_triggers(&events, &sources);
         self.refresh_controllers_after(Some(control_watch));
         self.record_own_sacrifices(&events);
-        self.finish_zone_events(&events, &sources);
+        self.finish_zone_events_caused_by(&events, &sources, None, from_white_spell);
         Some(events)
     }
 

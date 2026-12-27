@@ -1760,22 +1760,25 @@ impl Game {
                 )
             }));
             let sacrifices: Vec<_> = group.iter().map(|r| (a.item.controller, r.card)).collect();
+            let from_white_spell = self.white_instant_or_sorcery(&a.item);
             if records_sacrifice_outcome(a) {
                 let paid = self
-                    .sacrifice_cost_outcome_and_power(
+                    .sacrifice_cost_outcome_and_power_caused_by(
                         &sacrifices,
                         None,
                         records_sacrificed_creature_types(&a.item),
+                        from_white_spell,
                     )
                     .or_rollback("legal sacrifice group");
                 a.item.paid_additional_cost = Some(Box::new(paid));
             } else if matches!(spec.kind, EffectChoiceKind::SacrificePermanents(_)) {
                 assert!(
-                    self.sacrifice_cost_batch_atomic(&sacrifices),
+                    self.sacrifice_cost_batch_events_caused_by(&sacrifices, from_white_spell)
+                        .is_some(),
                     "legal group sacrifice cost"
                 );
             } else {
-                self.sacrifice_payment_batch(&sacrifices);
+                self.sacrifice_payment_batch_caused_by(&sacrifices, from_white_spell);
             }
             a.additional_paid = true;
             return;
@@ -1913,7 +1916,11 @@ impl Game {
         if forage::is_forage_cost(spec) {
             let selection = a.forage.as_ref().or_rollback("forage cost selected");
             if selection.route != Some(ForageRoute::Black) {
-                self.commit_forage(a.item.controller, selection);
+                self.commit_forage(
+                    a.item.controller,
+                    selection,
+                    self.white_instant_or_sorcery(&a.item),
+                );
             }
             a.additional_paid = true;
             return;
@@ -2344,17 +2351,22 @@ impl Game {
                 }) {
                     a.item.sacrificed_power = Some(Box::new(self.stats(object.card).power));
                 }
+                let from_white_spell = self.white_instant_or_sorcery(&a.item);
                 if records_sacrifice_outcome(a) {
                     let paid = self
-                        .sacrifice_cost_outcome_and_power(
+                        .sacrifice_cost_outcome_and_power_caused_by(
                             &[(a.item.controller, object.card)],
                             None,
                             records_sacrificed_creature_types(&a.item),
+                            from_white_spell,
                         )
                         .or_rollback("legal sacrifice cost");
                     a.item.paid_additional_cost = Some(Box::new(paid));
                 } else {
-                    self.sacrifice_payment_batch(&[(a.item.controller, object.card)]);
+                    self.sacrifice_payment_batch_caused_by(
+                        &[(a.item.controller, object.card)],
+                        from_white_spell,
+                    );
                 }
             }
         }

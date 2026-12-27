@@ -259,8 +259,8 @@ impl Game {
             && self.state.objects[source.id as usize].zone == Zone::Stack
         {
             (
-                self.current_kinds(source.id),
-                CharacteristicWorld::colors(self, source.id),
+                self.spell_face_kinds(source.object, source.card),
+                characteristic_layers::stack_colors(self, source.id, source.card),
             )
         } else {
             (source.facts.kinds, source.facts.colors)
