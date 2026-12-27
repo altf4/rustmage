@@ -6264,6 +6264,11 @@ pub enum Instruction {
     /// Lose half of each selected player's nonnegative life total, rounded up.
     LoseHalfLifeRoundedUp(PlayerSet),
     SetControllerLifeToHalfStarting,
+    /// Set the selected players' life totals to half starting life with the specified rounding.
+    SetPlayersLifeToHalfStarting {
+        players: PlayerSet,
+        round_up: bool,
+    },
     SetControllerLifeToStarting,
     /// Set the controller's life by gaining or losing the difference from a signed total.
     SetControllerLife(ResolvedStatValue),
@@ -7115,6 +7120,13 @@ pub enum Instruction {
         group: u16,
         player_amount: i32,
         creature_amount: i32,
+    },
+    /// In one damage event, affect the target and their current permanents of these types.
+    DamageTargetPlayerAndTheirPermanents {
+        group: u16,
+        player_amount: i32,
+        permanent_amount: i32,
+        kinds: u16,
     },
     /// Damage the specified players and the Battles they currently protect in one event.
     DamagePlayersAndProtectedBattles {

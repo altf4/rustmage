@@ -6145,6 +6145,10 @@ impl Game {
                     | Instruction::GainLifeScaled(PlayerSet::TargetController, _)
                     | Instruction::LoseLife(PlayerSet::TargetController, _)
                     | Instruction::LoseLifeScaled(PlayerSet::TargetController, _)
+                    | Instruction::SetPlayersLifeToHalfStarting {
+                        players: PlayerSet::TargetController,
+                        ..
+                    }
                     | Instruction::DamagePlayers(PlayerSet::TargetController, _)
                     | Instruction::DamagePlayersScaled(PlayerSet::TargetController, _)
                     | Instruction::Draw(PlayerSet::TargetController, _)
@@ -6994,6 +6998,7 @@ impl Game {
                     | Instruction::DamageAllTargetsScaled(_)
                     | Instruction::DamageTargetAndTargetPlayersCreatures { .. }
                     | Instruction::DamageTargetPlayerAndTheirCreatures { .. }
+                    | Instruction::DamageTargetPlayerAndTheirPermanents { .. }
                     | Instruction::GrantKeywordsToUnchosenTargets { .. }
                     | Instruction::LoyaltyDamage { .. }
                     | Instruction::PowerDamage { .. }
@@ -11253,25 +11258,38 @@ impl Game {
                     target_amount,
                     creature_amount,
                     excluded_kinds,
-                } => self.damage_target_and_target_players_creatures(
+                } => self.damage_target_and_target_players_permanents(
                     &item,
                     0,
                     1,
                     target_amount,
                     creature_amount,
-                    excluded_kinds,
+                    (1, excluded_kinds),
                 ),
                 Instruction::DamageTargetPlayerAndTheirCreatures {
                     group,
                     player_amount,
                     creature_amount,
-                } => self.damage_target_and_target_players_creatures(
+                } => self.damage_target_and_target_players_permanents(
                     &item,
                     group,
                     group,
                     player_amount,
                     creature_amount,
-                    0,
+                    (1, 0),
+                ),
+                Instruction::DamageTargetPlayerAndTheirPermanents {
+                    group,
+                    player_amount,
+                    permanent_amount,
+                    kinds,
+                } => self.damage_target_and_target_players_permanents(
+                    &item,
+                    group,
+                    group,
+                    player_amount,
+                    permanent_amount,
+                    (kinds, 0),
                 ),
                 Instruction::DamagePlayersAndProtectedBattles { players, amount } => {
                     self.damage_players_and_protected_battles(&item, players, amount);
@@ -19632,8 +19650,18 @@ impl Game {
                 Instruction::ExchangeLifeWithSourcePower => {
                     self.exchange_life_with_source_power(&item);
                 }
-                Instruction::SetControllerLifeToHalfStarting => {
-                    self.set_player_life(item.controller, STARTING_LIFE / 2 + STARTING_LIFE % 2);
+                Instruction::SetControllerLifeToHalfStarting
+                | Instruction::SetPlayersLifeToHalfStarting { .. } => {
+                    let (players, round_up) = match instruction {
+                        Instruction::SetPlayersLifeToHalfStarting { players, round_up } => {
+                            (players, round_up)
+                        }
+                        _ => (PlayerSet::Controller, true),
+                    };
+                    let total = STARTING_LIFE / 2 + i128::from(round_up) * (STARTING_LIFE % 2);
+                    for player in self.program_players(players, &item) {
+                        self.set_player_life(player, total);
+                    }
                 }
                 Instruction::SetControllerLifeToStarting => {
                     self.set_player_life(item.controller, STARTING_LIFE);

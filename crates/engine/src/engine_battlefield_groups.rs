@@ -907,20 +907,22 @@ impl Game {
         });
     }
 
-    pub(super) fn damage_target_and_target_players_creatures(
+    pub(super) fn damage_target_and_target_players_permanents(
         &mut self,
         item: &SpellView,
         target_group: u16,
         player_group: u16,
         target_amount: i32,
-        creature_amount: i32,
-        excluded_kinds: u16,
+        permanent_amount: i32,
+        kinds_filter: (u16, u16),
     ) {
+        let (required_kinds, excluded_kinds) = kinds_filter;
         let controller = item.targets.iter().find_map(|bound| match bound.target {
             Target::Player(player) if bound.group == player_group => Some(player),
             _ => None,
         });
-        let creatures = self
+        let query = self.characteristic_query();
+        let permanents = self
             .state
             .objects
             .iter()
@@ -930,8 +932,9 @@ impl Game {
                 if object.zone != Zone::Battlefield || Some(object.controller) != controller {
                     return None;
                 }
-                let kinds = self.current_kinds(id);
-                (kinds & 1 != 0 && kinds & excluded_kinds == 0).then_some(Target::Card(id))
+                let kinds = query.kinds(id);
+                (kinds & required_kinds != 0 && kinds & excluded_kinds == 0)
+                    .then_some(Target::Card(id))
             });
         let target = item
             .targets
@@ -940,8 +943,8 @@ impl Game {
             .map(|bound| bound.target);
         let events = Self::group_damage_events(
             self.program_damage_source(item),
-            creatures,
-            i128::from(creature_amount),
+            permanents,
+            i128::from(permanent_amount),
             target,
             target_amount,
         );

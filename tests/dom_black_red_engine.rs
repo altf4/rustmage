@@ -496,3 +496,290 @@ fn random_counter_destruction_rechecks_the_threshold_and_draws_from_destructible
         assert_eq!(branch.state.rng, expected_rng);
     }
 }
+
+const MOUNTAIN_SACRIFICE: Instruction = Instruction::ChooseObjects {
+    kind: EffectChoiceKind::SacrificeAndCount,
+    players: PlayerSet::Controller,
+    filter: SacrificeFilter {
+        keywords: Keywords::NONE,
+        source_only: false,
+        kinds: 0,
+        nonland: false,
+        other: false,
+        tokens: None,
+        artifact_enchantment_or_token: false,
+        subtype: Some("Mountain"),
+    },
+    amount: 1,
+    optional_skip: None,
+};
+
+const SACRIFICE_SUCCEEDED: Instruction = Instruction::IfAmountAtLeast {
+    value: AmountValue::MovedCount,
+    minimum: 1,
+    skip: 1,
+};
+
+#[test]
+fn mandatory_filtered_sacrifice_reports_actual_success_even_with_a_replaced_destination() {
+    const SWEEP: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                MOUNTAIN_SACRIFICE,
+                SACRIFICE_SUCCEEDED,
+                Instruction::DamageBattlefieldAndTargets {
+                    filters: &[BattlefieldFilter {
+                        kinds: 1,
+                        relation: -1,
+                        nonland: false,
+                        tapped: None,
+                        without: Keywords::NONE,
+                        subtype: None,
+                        max_mana: u32::MAX,
+                    }],
+                    players: None,
+                    amount: 3,
+                    target_amount: 0,
+                },
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::Shock, &SWEEP)]);
+    let player = Player::P1;
+    for replacement in [false, true] {
+        let mut game = scenario(player);
+        let forest = put(&mut game, player, "Forest", Zone::Battlefield);
+        let mountain = put(&mut game, player, "Mountain", Zone::Battlefield);
+        let enemy = put(&mut game, player.other(), "Mountain", Zone::Battlefield);
+        let witness = put(
+            &mut game,
+            player.other(),
+            "Colossal Dreadmaw",
+            Zone::Battlefield,
+        );
+        if replacement {
+            put(
+                &mut game,
+                player.other(),
+                "Rest in Peace",
+                Zone::Battlefield,
+            );
+        }
+        let spell = spawn(&mut game, player, Card::Shock, Zone::Hand);
+        let mut unable = game.clone();
+        unable.move_object(mountain, Zone::Exile);
+        cast(&mut unable, spell, None);
+        settle(&mut unable);
+        assert_eq!(unable.object_view(witness).damage, 0);
+
+        cast(&mut game, spell, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.actor(), Some(player));
+        reject(&mut game, Action::DeclineEffectPayment);
+        for card in [forest, enemy] {
+            let object = game.object_ref(card);
+            reject(&mut game, Action::Sacrifice { object });
+        }
+        let object = game.object_ref(mountain);
+        act(&mut game, Action::Sacrifice { object });
+        settle(&mut game);
+        assert_eq!(game.object_view(witness).damage, 3);
+        assert_eq!(
+            game.object_view(mountain).zone,
+            if replacement {
+                Zone::Exile
+            } else {
+                Zone::Graveyard
+            },
+        );
+    }
+}
+
+#[test]
+fn mandatory_other_creature_sacrifice_uses_the_unable_branch_only_when_it_fails() {
+    const DEMON: CardRules = CardRules {
+        effect: Effect::Creature(6, 6),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::AtStep {
+                step: TriggerStep::Upkeep,
+                relation: CastRelation::You,
+                guard: StepGuard::Always,
+            },
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::ChooseObjects {
+                    kind: EffectChoiceKind::SacrificeAndCount,
+                    players: PlayerSet::Controller,
+                    filter: SacrificeFilter {
+                        keywords: Keywords::NONE,
+                        source_only: false,
+                        kinds: 1,
+                        nonland: false,
+                        other: true,
+                        tokens: None,
+                        artifact_enchantment_or_token: false,
+                        subtype: None,
+                    },
+                    amount: 1,
+                    optional_skip: None,
+                },
+                SACRIFICE_SUCCEEDED,
+                Instruction::Skip(1),
+                Instruction::DamagePlayers(PlayerSet::Controller, 6),
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &DEMON)]);
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let demon = spawn(&mut game, player, Card::HillGiant, Zone::Battlefield);
+    let opponent_creature = put(
+        &mut game,
+        player.other(),
+        "Grizzly Bears",
+        Zone::Battlefield,
+    );
+    let ally = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    game.begin_step(Step::Upkeep);
+    game.prepare_triggers();
+
+    let mut unable = game.clone();
+    unable.move_object(ally, Zone::Exile);
+    settle(&mut unable);
+    assert_eq!(unable.state.players[player.index()].life, 14);
+    assert_eq!(unable.object_view(demon).zone, Zone::Battlefield);
+    assert_eq!(
+        unable.object_view(opponent_creature).zone,
+        Zone::Battlefield
+    );
+
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let demon_ref = game.object_ref(demon);
+    reject(&mut game, Action::Sacrifice { object: demon_ref });
+    let ally_ref = game.object_ref(ally);
+    act(&mut game, Action::Sacrifice { object: ally_ref });
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 20);
+    assert_eq!(game.object_view(ally).zone, Zone::Graveyard);
+}
+
+#[test]
+fn half_starting_life_changes_only_the_selected_player_through_ordinary_life_events() {
+    const HALF: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec {
+                min: 0,
+                ..TargetSpec::one(TargetRule::Player {
+                    opponent_only: false,
+                })
+            }),
+            &[Instruction::SetPlayersLifeToHalfStarting {
+                players: PlayerSet::Targeted,
+                round_up: false,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::Shock, &HALF)]);
+    let caster = Player::P0;
+    for (target, life) in [(Some(caster), 3), (Some(caster.other()), 18), (None, 20)] {
+        let mut game = scenario(caster);
+        if let Some(player) = target {
+            game.state.players[player.index()].life = life;
+        }
+        let spell = spawn(&mut game, caster, Card::Shock, Zone::Hand);
+        cast(&mut game, spell, target.map(Target::Player));
+        settle(&mut game);
+        for player in [Player::P0, Player::P1] {
+            let chosen = Some(player) == target;
+            let state = &game.state.players[player.index()];
+            assert_eq!(state.life, if chosen { 10 } else { 20 });
+            assert_eq!(
+                state.life_gained_this_turn,
+                if chosen { (10i128 - life).max(0) } else { 0 }
+            );
+            assert_eq!(
+                state.life_lost_this_turn,
+                if chosen { (life - 10i128).max(0) } else { 0 }
+            );
+        }
+    }
+}
+
+#[test]
+fn one_player_target_takes_damage_with_only_their_creatures_and_planeswalkers() {
+    const DAMAGE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+                opponent_only: false,
+            })),
+            &[Instruction::DamageTargetPlayerAndTheirPermanents {
+                group: 0,
+                player_amount: 5,
+                permanent_amount: 3,
+                kinds: 1 | PLANESWALKER_KIND,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::Shock, &DAMAGE)]);
+    let caster = Player::P0;
+    for recipient in [caster, caster.other()] {
+        let mut game = scenario(caster);
+        let opposing = recipient.other();
+        let protected = put(&mut game, recipient, "Bear Cub", Zone::Battlefield);
+        game.add_counter(protected, CounterKind::Shield, 1);
+        let exchanged = put(&mut game, opposing, "Colossal Dreadmaw", Zone::Battlefield);
+        let untouched = put(&mut game, opposing, "Llanowar Elves", Zone::Battlefield);
+        let walker = put(
+            &mut game,
+            recipient,
+            "Chandra, Awakened Inferno",
+            Zone::Battlefield,
+        );
+        let second = put(&mut game, opposing, "Vivien Reid", Zone::Battlefield);
+        for id in [walker, second] {
+            game.add_counter(id, CounterKind::Loyalty, 10);
+        }
+        let starting = [walker, second].map(|id| game.counter_count(id, CounterKind::Loyalty));
+        let spell = spawn(&mut game, caster, Card::Shock, Zone::Hand);
+        cast(&mut game, spell, Some(Target::Player(recipient)));
+        game.change_controller(game.object_ref(exchanged), recipient);
+        if recipient != caster {
+            let mut stale = game.clone();
+            put(
+                &mut stale,
+                recipient,
+                "Leyline of Sanctity",
+                Zone::Battlefield,
+            );
+            settle(&mut stale);
+            assert_eq!(stale.state.players[recipient.index()].life, 20);
+            assert_eq!(
+                stale.counter_count(walker, CounterKind::Loyalty),
+                starting[0]
+            );
+        }
+
+        settle(&mut game);
+        assert_eq!(game.state.players[recipient.index()].life, 15);
+        assert_eq!(game.state.players[opposing.index()].life, 20);
+        assert_eq!(game.counter_count(protected, CounterKind::Shield), 0);
+        assert_eq!(game.object_view(protected).damage, 0);
+        assert_eq!(game.object_view(exchanged).damage, 3);
+        assert_eq!(game.object_view(untouched).damage, 0);
+        assert_eq!(
+            game.counter_count(walker, CounterKind::Loyalty),
+            starting[0] - 3
+        );
+        assert_eq!(
+            game.counter_count(second, CounterKind::Loyalty),
+            starting[1]
+        );
+    }
+}
