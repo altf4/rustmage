@@ -267,11 +267,20 @@ impl Game {
         object: ObjectRef,
         destination: LibraryDestination,
     ) -> Option<ZoneChange> {
+        let event = self.request_object_library_move(object, destination);
+        (event.moved && event.destination == Zone::Library).then_some(event)
+    }
+
+    /// Return the exact movement even when a replacement changes its actual destination.
+    pub(super) fn request_object_library_move(
+        &mut self,
+        object: ObjectRef,
+        destination: LibraryDestination,
+    ) -> ZoneChange {
         let owner = self.state.objects[object.card as usize].owner;
         let index = self.library_insertion_index(owner, destination);
         let event = self.move_object_to_library_at(object.card, index);
-        let placed = event.moved && event.destination == Zone::Library;
-        if placed && event.was_card {
+        if event.moved && event.destination == Zone::Library && event.was_card {
             if let Some(first) = event
                 .objects_after()
                 .next()
@@ -284,7 +293,7 @@ impl Game {
                 self.remember_library_top(owner, event.after);
             }
         }
-        placed.then_some(event)
+        event
     }
 
     fn library_insertion_index(

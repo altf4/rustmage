@@ -1734,8 +1734,8 @@ impl Game {
             item.source_attached_player = source.attached_to_player;
         }
         if definition.puts_source_on_library_bottom() {
-            self.move_object_to_library_position(source.object, LibraryDestination::Bottom)
-                .or_rollback("legal library-bottom source cost must move its exact card");
+            // A replacement can modify a legal cost action without undoing its payment (CR 118.11).
+            self.request_object_library_move(source.object, LibraryDestination::Bottom);
         } else if cost.exile_self {
             let event = self.move_object_as_exile_cost(source.id, item.controller);
             if definition.program.iter().any(|instruction| {
