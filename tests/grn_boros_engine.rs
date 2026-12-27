@@ -174,6 +174,7 @@ fn hand_play_restriction_follows_live_controller_and_preserves_top_library_route
     let graveyard_card = put(&mut game, P.other(), "Forest", Zone::Graveyard);
     let top_spell = put(&mut game, P, "Opt", Zone::Library);
     let top_land = put(&mut game, P, "Forest", Zone::Library);
+    let opposing_top = put(&mut game, P.other(), "Opt", Zone::Library);
     let actions = [
         Action::PlayLand { card: land },
         Action::AnnounceCast { card: shock },
@@ -197,10 +198,22 @@ fn hand_play_restriction_follows_live_controller_and_preserves_top_library_route
     assert!(game.observe(P).known_library_top[P.index()].is_some());
     assert!(game.observe(P.other()).known_library_top[P.index()].is_none());
     act(&mut game, Action::PlayLand { card: top_land });
-    assert!(game.legal_actions().iter().any(|action| matches!(
-        action,
-        Action::AnnounceLibraryTop { object, .. } if object.card == top_spell
-    )));
+    reject(&mut game, Action::AnnounceCast { card: opposing_top });
+    for owner in [P, P.other()] {
+        let mut branch = game.clone();
+        let card = if owner == P {
+            top_spell
+        } else {
+            branch.state.players[P.index()].opposing_library_top_play = true;
+            opposing_top
+        };
+        announce(&mut branch, card, &[]);
+        let cast = branch.state.stack.last().unwrap();
+        assert_eq!(cast.controller, P);
+        assert_eq!(cast.cast.unwrap().origin, Zone::Library);
+        assert_eq!(cast.source().unwrap().id, card);
+        assert_eq!(branch.object_view(card).owner, owner);
+    }
 
     game.record_control(game.object_ref(provider), P.other(), None);
     let legal = game.legal_actions();
