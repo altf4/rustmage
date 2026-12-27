@@ -45,5 +45,6 @@
     "oracle_text_sha256": "7ddb32f5f464b8d41724af6415c0676ad3302c76caa5bee911164dca65486dec",
     "response_sha256": "a51c195cc6cdc62d5b6f7089517183852fd671a9c87e600529a26c74d353a7a1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_artifacts_orzhov.rs::the_benthid_illusion_prevents_its_exact_attacker_from_untapping_once"
 }

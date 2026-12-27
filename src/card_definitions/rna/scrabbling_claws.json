@@ -120,5 +120,6 @@
     "oracle_text_sha256": "f515ee4e6a3b79e493674f3e0af6e73da282d8c0549a4c230eda1a7f3a39a769",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_artifacts_orzhov.rs::junktroller_and_claws_keep_graveyard_choices_exact_and_draw_independently"
 }

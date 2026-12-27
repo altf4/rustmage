@@ -80,5 +80,6 @@
     "oracle_text_sha256": "3d1e2ce97231811610379a7e73ab283875952d6e08e4c53295e92cd3f85802a4",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_artifacts_orzhov.rs::junktroller_and_claws_keep_graveyard_choices_exact_and_draw_independently"
 }

@@ -40,5 +40,6 @@
     "oracle_text_sha256": "06d375c77047aa371fc0cbdea553e466d534b93acefbe31155df800f7d54381f",
     "response_sha256": "a51c195cc6cdc62d5b6f7089517183852fd671a9c87e600529a26c74d353a7a1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_artifacts_orzhov.rs::rna_factories_preserve_characteristics_and_domri_emblem_creates_a_beast_on_either_end_step"
 }

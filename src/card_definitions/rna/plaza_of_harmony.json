@@ -80,5 +80,6 @@
     "oracle_text_sha256": "4417fc8b2f676647c117280fd03f0bc32130c9dc8a4dffba4600787739d3f86d",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_artifacts_orzhov.rs::plaza_rechecks_two_current_gates_and_reflects_their_actual_mana_types"
 }

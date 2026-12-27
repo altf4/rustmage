@@ -95,5 +95,6 @@
     "oracle_text_sha256": "c6a37d45920f4a9d4717ec37b95fb0830f4130ce5d3aa1cef6cce299f942ffc1",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_artifacts_orzhov.rs::screaming_shield_grants_the_bear_the_tap_cost_and_tome_observes_cast_colors"
 }
