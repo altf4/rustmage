@@ -3029,6 +3029,12 @@ pub(super) trait ManaInWorld {
         source: CardId,
         controller: Player,
     ) -> Self;
+    fn nonreflecting_mana_in_world<W: CharacteristicWorld + ?Sized>(
+        self,
+        world: &W,
+        source: CardId,
+        controller: Player,
+    ) -> Self;
 }
 
 impl ManaInWorld for ManaProduction {
@@ -3049,6 +3055,27 @@ impl ManaInWorld for ManaProduction {
         self.in_world_for_controller(world, source, world.object(source).controller)
     }
     fn in_world_for_controller<W: CharacteristicWorld + ?Sized>(
+        self,
+        world: &W,
+        source: CardId,
+        controller: Player,
+    ) -> Self {
+        if let Self::ControlledLandManaTypes {
+            gates_only,
+            with_plus_one,
+        } = self.base()
+        {
+            return reflected_mana::production(
+                world,
+                controller,
+                source,
+                gates_only,
+                with_plus_one,
+            );
+        }
+        self.nonreflecting_mana_in_world(world, source, controller)
+    }
+    fn nonreflecting_mana_in_world<W: CharacteristicWorld + ?Sized>(
         self,
         world: &W,
         source: CardId,
@@ -3155,10 +3182,9 @@ impl ManaInWorld for ManaProduction {
                     Self::Choice { mask, amount: 1 }
                 }
             }
-            Self::ControlledLandManaTypes {
-                gates_only,
-                with_plus_one,
-            } => reflected_mana::production(world, controller, source, gates_only, with_plus_one),
+            Self::ControlledLandManaTypes { .. } => {
+                unreachable!("reflected mana uses the land type inventory")
+            }
             Self::ColorsAmongControlledPermanents => {
                 let mask = self::controlled_colors(world, controller);
                 Self::Fixed(std::array::from_fn(|i| {

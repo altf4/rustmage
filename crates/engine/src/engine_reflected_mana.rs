@@ -80,7 +80,7 @@ fn collect_types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player)
                 gate_can_reflect_all_lands |=
                     gate && !gates_only && reflected_amount(world, id, with_plus_one) > 0;
             } else {
-                land_types |= mana_mask(base.in_world_for_controller(world, id, controller));
+                land_types |= mana_mask(base.nonreflecting_mana_in_world(world, id, controller));
             }
         };
         if query.printed_abilities_available(id) {
