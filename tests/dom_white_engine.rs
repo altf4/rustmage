@@ -554,3 +554,177 @@ fn sacrificed_source_grants_keywords_to_the_exact_entry_chosen_object() {
             .contains(Keywords::INDESTRUCTIBLE)
     );
 }
+
+const EXILE_COUNTERED_REMAINDER: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::OpponentChoosesRevealedTopTwo(
+            CounterKind::Silver,
+        )],
+    ),
+    ..CardRules::EMPTY
+};
+const RETURN_COUNTERED_CARD: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ReturnOwnedCounteredExileToHand(
+            CounterKind::Silver,
+        )],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn opponent_chooses_between_two_public_cards_and_the_other_gets_a_silver_counter() {
+    let plus = Card::from_name("Opt").unwrap();
+    let minus = Card::from_name("Consider").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (plus, &EXILE_COUNTERED_REMAINDER),
+        (minus, &RETURN_COUNTERED_CARD),
+    ]);
+    let mut game = scenario(P);
+    let reveal_spell = spawn(&mut game, P, plus, Zone::Hand);
+    let return_spell = spawn(&mut game, P, minus, Zone::Hand);
+    let first = put(&mut game, P, "Grizzly Bears", Zone::Library);
+    let second = put(&mut game, P, "Hill Giant", Zone::Library);
+    let other_owner = put(&mut game, P.other(), "Mountain", Zone::Exile);
+    let outsider = put(&mut game, P, "Swamp", Zone::Exile);
+    game.add_counter(other_owner, CounterKind::Silver, 1);
+    let mut singleton = game.clone();
+    let former_library = singleton.state.players[P.index()].library.clone();
+    for card in former_library.into_iter().filter(|&id| id != first) {
+        singleton.move_object(card, Zone::Graveyard);
+    }
+    cast(&mut singleton, reveal_spell, None);
+    settle(&mut singleton);
+    assert_eq!(singleton.object_view(first).zone, Zone::Hand);
+
+    cast(&mut game, reveal_spell, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.actor(), Some(P.other()));
+    for viewer in [P, P.other()] {
+        let view = game.observe(viewer).library_selection.unwrap();
+        assert!(view.public && view.reveal);
+        assert_eq!(
+            view.remaining
+                .iter()
+                .map(|card| card.id)
+                .collect::<Vec<_>>(),
+            vec![second, first]
+        );
+    }
+    reject(&mut game, Action::FinishLibrarySelection);
+    act(&mut game, Action::SelectLibrary { card: second });
+    if game
+        .legal_actions()
+        .contains(&Action::FinishLibrarySelection)
+    {
+        act(&mut game, Action::FinishLibrarySelection);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(second).zone, Zone::Hand);
+    assert!(game.state.known_hand.contains(&game.object_ref(second)));
+    assert_eq!(game.object_view(first).zone, Zone::Exile);
+    assert_eq!(game.counter_count(first, CounterKind::Silver), 1);
+    assert_eq!(game.counter_count(second, CounterKind::Silver), 0);
+
+    game.add_counter(outsider, CounterKind::Silver, 1);
+    cast(&mut game, return_spell, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let ineligible = game.object_ref(other_owner);
+    let selected = game.object_ref(outsider);
+    let choice = game.observe(P).effect_choice.unwrap();
+    assert!(choice.candidates.contains(&selected));
+    assert!(choice.candidates.contains(&game.object_ref(first)));
+    assert!(!choice.candidates.contains(&ineligible));
+    reject(&mut game, Action::FinishEffectChoice);
+    reject(&mut game, Action::ChooseEffectObject { object: ineligible });
+    act(&mut game, Action::ChooseEffectObject { object: selected });
+    settle(&mut game);
+    assert_eq!(game.object_view(outsider).zone, Zone::Hand);
+    assert_eq!(game.counter_count(outsider, CounterKind::Silver), 0);
+    assert_eq!(game.counter_count(first, CounterKind::Silver), 1);
+}
+
+const EQUIPPED_COPY: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::BeginCombat,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::CreateNonlegendaryEquippedCopyWithKeywords(
+            Keywords::HASTE,
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn equipment_copy_uses_live_or_departed_bearer_and_grants_noncopiable_haste() {
+    let helm = Card::from_name("Short Sword").unwrap();
+    let _rules = fixture_rules::activate(&[(helm, &EQUIPPED_COPY)]);
+    let mut game = scenario(P);
+    let equipment = spawn(&mut game, P, helm, Zone::Battlefield);
+    let bearer = put(
+        &mut game,
+        P,
+        "Krenko, Tin Street Kingpin",
+        Zone::Battlefield,
+    );
+    let other = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let equipment_ref = game.object_ref(equipment);
+    let bearer_ref = game.object_ref(bearer);
+    let other_ref = game.object_ref(other);
+    assert!(game.attach_equipment(equipment_ref, bearer_ref));
+    game.add_counter(bearer, CounterKind::PlusOne, 3);
+    game.begin_step(Step::BeginCombat);
+    game.prepare_triggers();
+    assert_eq!(game.state.stack.len(), 1);
+
+    let token = |game: &Game| {
+        (0..game.state.objects.len() as CardId)
+            .map(|id| game.object_view(id))
+            .find(|object| object.zone == Zone::Battlefield && object.is_token())
+    };
+    let mut only_creature_leaves = game.clone();
+    only_creature_leaves.move_object(bearer, Zone::Graveyard);
+    settle(&mut only_creature_leaves);
+    assert!(token(&only_creature_leaves).is_none());
+
+    let mut reassigned = game.clone();
+    assert!(reassigned.attach_equipment(equipment_ref, other_ref));
+    settle(&mut reassigned);
+    let copy = token(&reassigned).unwrap();
+    assert_eq!(copy.card, reassigned.object_view(other).card);
+
+    let mut both_depart = game.clone();
+    both_depart.move_object(bearer, Zone::Graveyard);
+    both_depart.move_object(equipment, Zone::Graveyard);
+    settle(&mut both_depart);
+    let copy = token(&both_depart).unwrap();
+    assert_eq!(copy.card, both_depart.object_view(bearer).card);
+    assert!(!copy.is_legendary());
+    assert_eq!(both_depart.counter_count(copy.id, CounterKind::PlusOne), 0);
+    assert!(copy.keywords.contains(Keywords::HASTE));
+    let recipe = both_depart.copiable_recipe(copy.reference);
+    assert!(!recipe.overrides.unwrap().keywords.contains(Keywords::HASTE));
+    assert_eq!(recipe.overrides.unwrap().legendary, Some(false));
+    both_depart.begin_step(Step::Cleanup);
+    both_depart.finish_cleanup();
+    assert!(
+        both_depart
+            .object_view(copy.id)
+            .keywords
+            .contains(Keywords::HASTE)
+    );
+
+    game.move_object(equipment, Zone::Graveyard);
+    game.move_object(bearer, Zone::Graveyard);
+    settle(&mut game);
+    assert!(token(&game).is_some());
+}

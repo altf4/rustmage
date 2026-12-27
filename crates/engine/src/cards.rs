@@ -1944,6 +1944,8 @@ pub enum LibraryRemainder {
     OneToGraveyardThenLastToBottom,
     /// Divide up to three looked cards among hand, bottom and face-up playable exile.
     OneToBottomThenExileLastToPlay,
+    /// Exile the remaining looked cards face up, each with a counter.
+    ExileWithCounter(CounterKind),
     OptionalGraveyard,
     OptionalBottom,
     /// Leave every unselected looked card in its existing position.
@@ -4448,6 +4450,8 @@ pub enum Instruction {
     CopyControlledNontokenCreaturesNonlegendary,
     /// Simultaneously copy each other controlled nonland permanent.
     CopyOtherControlledNonlands,
+    /// A nonlegendary copy of the equipped creature gains independent permanent keywords.
+    CreateNonlegendaryEquippedCopyWithKeywords(Keywords),
     CopyTargetPlayersCreaturesWithConditionalSacrifice,
     /// Freeze all creatures controlled by the one targeted player, then create
     /// a simultaneous token copy of each with the same copiable exceptions.
@@ -4775,6 +4779,9 @@ pub enum Instruction {
     },
     /// Optionally move one owned card in exile with this counter to hand.
     MayReturnOwnedCounteredExileToHand(CounterKind),
+    ReturnOwnedCounteredExileToHand(CounterKind),
+    /// Reveal the top two, then an opponent chooses which enters the hand.
+    OpponentChoosesRevealedTopTwo(CounterKind),
     /// Append the actual top-card exiles to the earlier exact exiles of this resolution.
     AppendTopLibraryToRememberedExile {
         players: PlayerSet,
@@ -11869,11 +11876,12 @@ pub enum CounterKind {
     Phylactery,
     Aim,
     Egg,
+    Silver,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 101] = [
+    pub const ALL: [Self; 102] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -11975,6 +11983,7 @@ impl CounterKind {
         Self::Phylactery,
         Self::Aim,
         Self::Egg,
+        Self::Silver,
     ];
     #[doc(hidden)]
     pub const fn history_bit(self) -> u128 {
@@ -12081,6 +12090,7 @@ impl CounterKind {
                 | Self::Phylactery
                 | Self::Aim
                 | Self::Egg
+                | Self::Silver
         )
     }
 }

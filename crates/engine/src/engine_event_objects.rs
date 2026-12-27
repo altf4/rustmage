@@ -507,6 +507,40 @@ impl SpellView {
         }
     }
 
+    pub(super) fn copies_last_equipped_creature(&self) -> bool {
+        let StackKind::TriggeredAbility { ability } = self.kind else {
+            return false;
+        };
+        self.trigger_definition()
+            .triggers()
+            .get(usize::from(ability))
+            .is_some_and(|trigger| {
+                trigger.program.iter().any(|instruction| {
+                    matches!(
+                        instruction,
+                        Instruction::CreateNonlegendaryEquippedCopyWithKeywords(_)
+                    )
+                })
+            })
+    }
+
+    fn record_copiable_equipped_creature(&mut self, object: ObjectRef, recipe: CopyRecipe) {
+        if let Some(event) = &mut self.event_object
+            && event.object == object
+            && let EventObjectFacts::Copiable(saved) = &mut event.facts
+        {
+            *saved = recipe;
+            return;
+        }
+        self.set_event_object(EventObjectView {
+            object,
+            facts: EventObjectFacts::Copiable(recipe),
+            semantic_objects: None,
+            conniver_creature: None,
+            subtype_lki: None,
+        });
+    }
+
     pub(super) fn set_event_object(&mut self, event: EventObjectView) {
         if let Some(previous) = self.event_object.take() {
             let primary = previous.object;
@@ -615,6 +649,35 @@ impl Game {
         }
     }
 
+    pub(super) fn remember_equipped_copy_before_detachment(
+        &mut self,
+        source: ObjectRef,
+        target: ObjectRef,
+    ) {
+        if !self.on_battlefield(target.card)
+            || self.object_ref(target.card) != target
+            || !self
+                .event_fact_packets()
+                .flat_map(SpellView::with_captured_copies)
+                .any(|packet| {
+                    packet.source.is_some_and(|origin| origin.object == source)
+                        && packet.copies_last_equipped_creature()
+                })
+        {
+            return;
+        }
+        let recipe = self.copiable_recipe(target);
+        for item in self.event_fact_packets_mut() {
+            item.visit_with_captured_copies_mut(|packet| {
+                if packet.source.is_some_and(|origin| origin.object == source)
+                    && packet.copies_last_equipped_creature()
+                {
+                    packet.record_copiable_equipped_creature(target, recipe);
+                }
+            });
+        }
+    }
+
     /// All callers pass intact pre-move views before committing any moves.
     pub(super) fn capture_event_object_facts<'a>(
         &mut self,
@@ -648,6 +711,7 @@ impl Game {
                 packet.event_object.is_some()
                     || packet.entering_explorer.is_some()
                     || copies_attachment(packet)
+                    || packet.copies_last_equipped_creature()
             }) || p
                 .source_quantity_lki
                 .as_ref()
@@ -672,6 +736,38 @@ impl Game {
             }
             if !ordinary && !cold {
                 return;
+            }
+        }
+        // An equipped copy also needs the recipient's blueprint if it leaves
+        // before the equipment, even if the remaining equipment becomes unattached.
+        let equipment_copies: Vec<_> = self
+            .event_fact_packets()
+            .flat_map(SpellView::with_captured_copies)
+            .filter(|packet| packet.copies_last_equipped_creature())
+            .filter_map(|packet| {
+                let source = packet.source?.object;
+                let actual = self.state.objects.get(source.card as usize)?;
+                if !self.on_battlefield(source.card) || self.object_ref(source.card) != source {
+                    return None;
+                }
+                let target = actual.attached_to?;
+                (before.iter().any(|view| {
+                    view.zone == Zone::Battlefield
+                        && (view.reference == source || view.reference == target)
+                }) && self.on_battlefield(target.card)
+                    && self.object_ref(target.card) == target)
+                    .then(|| (packet.id, target, self.copiable_recipe(target)))
+            })
+            .collect();
+        if !equipment_copies.is_empty() {
+            for item in self.event_fact_packets_mut() {
+                item.visit_with_captured_copies_mut(|packet| {
+                    if let Some(&(_, object, recipe)) =
+                        equipment_copies.iter().find(|row| row.0 == packet.id)
+                    {
+                        packet.record_copiable_equipped_creature(object, recipe);
+                    }
+                });
             }
         }
         // A departing Aura uses its last attachment. Bind the exact recipient

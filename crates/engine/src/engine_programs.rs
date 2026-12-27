@@ -13877,6 +13877,30 @@ impl Game {
                         self.stage_copy_creation(item.controller, recipe, u128::from(amount));
                     }
                 }
+                Instruction::CreateNonlegendaryEquippedCopyWithKeywords(keywords) => {
+                    if let Some(mut recipe) = self.recipe_for_last_equipped_creature(&item) {
+                        recipe.overrides = Some(CopyOverrides {
+                            legendary: Some(false),
+                            ..recipe.overrides.unwrap_or(CopyOverrides::NONE)
+                        });
+                        self.stage_copy_creation_inner(
+                            item.controller,
+                            recipe,
+                            1,
+                            replacements::TokenCompletion::TemporaryTokens(Box::new(
+                                temporary_tokens::TokenInstructions {
+                                    item: item.clone(),
+                                    keywords,
+                                    permanent_keywords: true,
+                                    death_trigger: None,
+                                    post_entry_counters_from_source: None,
+                                    attack: temporary_tokens::TokenAttack::None,
+                                    cleanup: temporary_tokens::TokenCleanup::None,
+                                },
+                            )),
+                        );
+                    }
+                }
                 Instruction::CopyTargetPlayersCreaturesWithConditionalSacrifice => {
                     self.copy_target_players_creatures_with_conditional_sacrifice(&item);
                 }
@@ -17299,14 +17323,24 @@ impl Game {
                 Instruction::PutCountersOnRememberedExiles { kind, amount } => {
                     self.put_counters_on_remembered_exiles(kind, amount);
                 }
-                Instruction::MayReturnOwnedCounteredExileToHand(counter) => {
+                Instruction::OpponentChoosesRevealedTopTwo(counter) => {
+                    if self.start_opponent_revealed_hand_pick(&item, counter) {
+                        return Ok(());
+                    }
+                }
+                Instruction::MayReturnOwnedCounteredExileToHand(counter)
+                | Instruction::ReturnOwnedCounteredExileToHand(counter) => {
+                    let optional = matches!(
+                        instruction,
+                        Instruction::MayReturnOwnedCounteredExileToHand(_)
+                    );
                     if self.start_effect_choice(
                         &item,
                         EffectChoiceKind::ReturnOwnedCounteredExileToHand(counter),
                         PlayerSet::Controller,
                         evidence::cost(0).filter,
                         1,
-                        Some(0),
+                        optional.then_some(0),
                     ) {
                         return Ok(());
                     }

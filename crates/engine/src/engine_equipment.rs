@@ -206,10 +206,14 @@ impl Game {
         if !self.on_battlefield(object.card) || self.object_ref(object.card) != object {
             return false;
         }
-        let attachment = &mut self.state.objects[object.card as usize];
+        let attachment = &self.state.objects[object.card as usize];
         if !attachment.is_attached() {
             return false;
         }
+        if let Some(target) = attachment.attached_to {
+            self.remember_equipped_copy_before_detachment(object, target);
+        }
+        let attachment = &mut self.state.objects[object.card as usize];
         attachment.attached_to = None;
         attachment.attached_to_player = None;
         self.forget_reconfigure_form(object);

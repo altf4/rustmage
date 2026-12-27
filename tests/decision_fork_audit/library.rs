@@ -2,6 +2,7 @@ use super::*;
 use Instruction::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
+    opponent_selects_revealed_hand_card(audit);
     super::grn_guilds::exercise(audit);
     replace_draw(audit);
     replace_empty_draw(audit);
@@ -336,4 +337,46 @@ fn private_exile_before_bottom_order(audit: &mut Audit) {
     }
     t.act(Action::AnnounceExile { card });
     t.pay();
+}
+
+fn opponent_selects_revealed_hand_card(audit: &mut Audit) {
+    const REVEAL: CardRules = spell(&[Instruction::OpponentChoosesRevealedTopTwo(
+        CounterKind::Silver,
+    )]);
+    let mut t = Deal::new(&["Opt"])
+        .rules("Opt", &REVEAL)
+        .top(&["Grizzly Bears", "Hill Giant"])
+        .start(audit);
+    t.resolve("Opt");
+    assert_eq!(t.kind(), K::EffectLibrarySelection);
+    assert_eq!(t.game().actor(), Some(P1));
+    let left = t.game().observe(P0).library_selection.unwrap();
+    let right = t.game().observe(P1).library_selection.unwrap();
+    assert!(left.public && right.public);
+    let chosen = right
+        .remaining
+        .iter()
+        .find(|card| card.card == named("Grizzly Bears"))
+        .unwrap()
+        .id;
+    let exiled = right
+        .remaining
+        .iter()
+        .find(|card| card.card == named("Hill Giant"))
+        .unwrap()
+        .id;
+    t.reject(Action::FinishLibrarySelection);
+    t.act(Action::SelectLibrary { card: chosen });
+    if t.kind() == K::EffectLibrarySelection {
+        t.act(Action::FinishLibrarySelection);
+    }
+    assert_eq!(t.game().object_view(chosen).zone, Zone::Hand);
+    assert!(
+        t.game()
+            .state
+            .known_hand
+            .contains(&t.game().object_ref(chosen))
+    );
+    assert_eq!(t.game().object_view(exiled).zone, Zone::Exile);
+    assert_eq!(t.game().counter_count(exiled, CounterKind::Silver), 1);
 }
