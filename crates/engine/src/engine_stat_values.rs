@@ -639,6 +639,12 @@ impl Game {
                     .count() as i128
             }
             StatValue::SourceEquipmentCount | StatValue::SourceAuraOrEquipmentCount => {
+                let objects = || {
+                    legality_work::rows(&world.game().state.objects)
+                        .iter()
+                        .enumerate()
+                        .map(|(id, _)| (id as CardId, world.object(id as CardId)))
+                };
                 if !objects().any(|(id, object)| {
                     id == source.card
                         && object.generation == source.generation

@@ -1471,3 +1471,44 @@ fn resolved_color_damage_increase_applies_to_red_combat_and_each_recipient_until
     assert!(game.observe(caster).color_damage_increases.is_empty());
     assert_eq!(game.state.active, opponent);
 }
+
+#[test]
+fn attachment_quantity_visit_scales_with_exact_relations_and_unrelated_objects() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let bearers = 24;
+    let unrelated = 96;
+    let mut sources = Vec::new();
+    for _ in 0..bearers {
+        let bearer = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let exact = game.object_ref(bearer);
+        sources.push(exact);
+        let equipment = put(&mut game, player, "Swiftfoot Boots", Zone::Battlefield);
+        let aura = put(&mut game, player.other(), "Pacifism", Zone::Battlefield);
+        for id in [equipment, aura] {
+            game.state.objects[id as usize].attached_to = Some(exact);
+        }
+    }
+    for _ in 0..unrelated {
+        put(&mut game, player, "Mountain", Zone::Battlefield);
+    }
+    Game::take_relation_reads();
+    ability_evaluation::during_visit(&game, || {
+        for exact in sources {
+            assert_eq!(
+                game.stat_value(StatValue::SourceEquipmentCount, exact, player),
+                1
+            );
+            assert_eq!(
+                game.stat_value(StatValue::SourceAuraOrEquipmentCount, exact, player),
+                2
+            );
+        }
+    });
+    let reads = Game::take_relation_reads();
+    let bound = bearers * 16 + unrelated * 4;
+    assert!(
+        reads < bound,
+        "{reads} relation rows for {bearers} attachment recipients and {unrelated} unrelated objects exceeds {bound}",
+    );
+}
