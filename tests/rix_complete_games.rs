@@ -377,7 +377,7 @@ impl Mechanics for RivalsMechanics {
     fn preferred_action(&self, before: &Observation, actions: &[Action]) -> Option<usize> {
         let missing = |event| !self.events.contains(event);
         let own = || controlled(before, before.viewer);
-        actions.iter().position(|action| match action {
+        let preferred = actions.iter().position(|action| match action {
             Action::AnnounceCast { card } | Action::Cast { card, .. } => object(before, *card)
                 .is_some_and(|row| match row.name {
                     "Skymarcher Aspirant" | "Radiant Destiny" | "Tendershoot Dryad" => {
@@ -449,7 +449,62 @@ impl Mechanics for RivalsMechanics {
                 object(before, *card).is_some_and(|row| self.treasures.contains_key(&row.reference))
             }
             _ => false,
-        })
+        });
+        if preferred.is_some() || before.decision != "priority" {
+            return preferred;
+        }
+
+        let reaver_can_wait = missing(RAID)
+            && before.active == before.viewer
+            && before.step == Step::Main1
+            && own().any(|row| {
+                row.kinds & 1 != 0
+                    && !row.tapped
+                    && !row.phased_out
+                    && !row.keywords.contains(Keywords::DEFENDER)
+                    && (!row.summoning_sick || row.keywords.contains(Keywords::HASTE))
+            });
+        let preserve_firebrand = missing(PATH) && own().any(|row| row.name == METTLE);
+        if !reaver_can_wait && !preserve_firebrand {
+            return None;
+        }
+        let default = policy::smoke_index_from_observation(before, actions);
+        let action = actions.get(default)?;
+
+        // Attack first so the same Reaver can be paid for at its Raid rate.
+        if reaver_can_wait
+            && matches!(action, Action::AnnounceCast { card } | Action::Cast { card, .. }
+                if object(before, *card).is_some_and(|row| row.name == REAVER))
+        {
+            return actions.iter().position(|action| *action == Action::Pass);
+        }
+
+        // Firebrand's haste supplies a qualifying attacker the turn it enters.
+        // Keep it available while this Path is front face up.
+        let spends_firebrand = |action: &Action| {
+            if matches!(action, Action::Activate { target: Some(Target::Player(player)), .. }
+                if *player == before.viewer.other() && before.players[player.index()].life == 1)
+            {
+                return false;
+            }
+            matches!(action,
+                Action::Activate { card, .. }
+                | Action::BeginActivate { card, .. }
+                | Action::AnnounceActivate { card, .. }
+                if object(before, *card).is_some_and(|row| row.name == "Fanatical Firebrand"))
+        };
+        if preserve_firebrand && spends_firebrand(action) {
+            let (indices, eligible): (Vec<_>, Vec<_>) = actions
+                .iter()
+                .enumerate()
+                .filter(|(_, action)| !spends_firebrand(action))
+                .map(|(index, action)| (index, action.clone()))
+                .unzip();
+            return indices
+                .get(policy::smoke_index_from_observation(before, &eligible))
+                .copied();
+        }
+        None
     }
 
     fn record(
