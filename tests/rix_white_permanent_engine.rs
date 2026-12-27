@@ -230,3 +230,68 @@ fn reequipping_and_departure_destroy_only_the_former_exact_permanent() {
         Some(game.object_ref(second))
     );
 }
+
+const LIBRARY_EXTRA_TURN: CardRules = CardRules {
+    effect: Effect::Creature(1, 1),
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            colored: [0, 2, 0, 0, 0, 0],
+            generic: 2,
+            mana_component: true,
+            tap: true,
+            bottom_library: true,
+            ..ActivationCost::ZERO
+        },
+        program: &[Instruction::ExtraTurn {
+            power_up_prohibited: false,
+        }],
+        ..ACTIVATION
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn battlefield_library_cost_moves_the_borrowed_source_before_the_extra_turn_ability_resolves() {
+    let navigator = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(navigator, &LIBRARY_EXTRA_TURN)]);
+    let player = Player::P0;
+    let owner = player.other();
+    let mut game = scenario(player);
+    let source = spawn(&mut game, owner, navigator, Zone::Battlefield);
+    let old = game.object_ref(source);
+    let old_top = game.state.players[owner.index()].library.last().copied();
+    game.record_control(old, player, None);
+    game.refresh_controllers_after(None);
+    let announce = activate(source, 0);
+    assert_eq!(game.object_view(source).controller, player);
+    assert!(!game.legal_actions().contains(&announce));
+    game.state.objects[source as usize].summoning_sick = false;
+    act(&mut game, announce);
+    assert_eq!(game.object_ref(source), old);
+    let action = game
+        .legal_actions()
+        .into_iter()
+        .find(|action| matches!(action, Action::PayCosts { .. }))
+        .expect("library-bottom activation can be paid");
+    let index = game
+        .legal_action_space()
+        .choices
+        .iter()
+        .position(|candidate| candidate == &action)
+        .expect("indexed activation payment");
+    let mut indexed = game.clone();
+    let revision = indexed.revision;
+    indexed.apply_index(player, revision, index).unwrap();
+    act(&mut game, action);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.object_view(source).zone, Zone::Library);
+    assert_ne!(game.object_ref(source), old);
+    let library = &game.state.players[owner.index()].library;
+    assert_eq!(library.first(), Some(&source));
+    assert_eq!(library.last().copied(), old_top);
+    assert!(game.state.turn_schedule.is_none());
+    settle(&mut game);
+    let schedule = game.state.turn_schedule.as_ref().expect("extra turn");
+    assert_eq!(schedule.pending.len(), 1);
+    assert_eq!(schedule.pending[0].player, player);
+}

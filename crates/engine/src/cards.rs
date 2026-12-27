@@ -14590,6 +14590,7 @@ pub struct ActivationCost {
     pub tap: bool,
     pub sacrifice: bool,
     pub exile_self: bool,
+    pub bottom_library: bool,
     pub discard: bool,
     pub life: u16,
     pub remove: Option<(Option<CounterKind>, u32)>,
@@ -14606,6 +14607,7 @@ impl ActivationCost {
         tap: false,
         sacrifice: false,
         exile_self: false,
+        bottom_library: false,
         discard: false,
         life: 0,
         remove: None,
@@ -14862,6 +14864,11 @@ impl ManaFollowup {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ActivatedAbility {
+    #[doc(hidden)]
+    pub const fn puts_source_on_library_bottom(&self) -> bool {
+        self.cost.bottom_library || matches!(self.origin, ActivationOrigin::GraveyardBottomLibrary)
+    }
+
     /// CR702.151a. The two sorcery-speed activations share a price, not targets
     /// or activation restrictions.
     pub const fn reconfigure(mana: ManaCost) -> [Self; 2] {
@@ -15112,7 +15119,7 @@ impl ActivatedAbility {
     #[doc(hidden)]
     pub fn mana_production(&self) -> Option<ManaProduction> {
         // Moving a card into a library as a cost makes this a stack ability (CR 605.1a).
-        if self.cost.loyalty.is_some() || self.origin == ActivationOrigin::GraveyardBottomLibrary {
+        if self.cost.loyalty.is_some() || self.puts_source_on_library_bottom() {
             return None;
         }
         match self.mana_program() {

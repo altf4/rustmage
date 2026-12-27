@@ -176,7 +176,7 @@ fn requires_source(ability: &ActivatedAbility) -> bool {
         || ability.cost.sacrifice
         || ability.cost.discard
         || ability.cost.exile_self
-        || ability.origin == ActivationOrigin::GraveyardBottomLibrary
+        || ability.puts_source_on_library_bottom()
         || ability.cost.remove.is_some()
         || ability.source_counter_cost().is_some()
         || ability.all_source_counter_cost().is_some()
@@ -859,10 +859,9 @@ fn source_exile_payable<W: ability_world::CharacteristicWorld + ?Sized>(
     goal.source
         .as_ref()
         .is_none_or(|(source, index, _, definition, ..)| {
-            (!definition.activation(*index).cost.exile_self
-                || !world.graveyard_exile_prohibited(source.card))
-                && (definition.activation(*index).origin
-                    != ActivationOrigin::GraveyardBottomLibrary
+            let ability = definition.activation(*index);
+            (!ability.cost.exile_self || !world.graveyard_exile_prohibited(source.card))
+                && (!ability.puts_source_on_library_bottom()
                     || !world.zone_move_prevented(*source, Zone::Library))
         })
 }

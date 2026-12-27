@@ -349,8 +349,9 @@ impl FundingState<'_> {
             .as_ref()
             .is_some_and(|(object, index, _, card, ..)| {
                 *object == source && {
-                    let cost = card.activation(*index).cost;
-                    cost.sacrifice || cost.exile_self
+                    let ability = card.activation(*index);
+                    let cost = ability.cost;
+                    cost.sacrifice || cost.exile_self || ability.puts_source_on_library_bottom()
                 }
             })
         {

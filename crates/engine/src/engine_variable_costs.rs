@@ -41,8 +41,12 @@ impl Game {
         goal.source
             .as_ref()
             .is_some_and(|(source, ability, _, definition, ..)| {
-                let cost = definition.activation(*ability).cost;
-                *source == object && (cost.sacrifice || cost.exile_self)
+                let definition = definition.activation(*ability);
+                let cost = definition.cost;
+                *source == object
+                    && (cost.sacrifice
+                        || cost.exile_self
+                        || definition.puts_source_on_library_bottom())
             })
     }
     pub(super) fn variable_cost_group_fundable(
