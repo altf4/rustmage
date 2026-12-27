@@ -2682,6 +2682,8 @@ pub enum EffectChoiceKind {
     },
     EmpowerJace(u64),
     ExileGreatestManaValue,
+    /// Return a nonland tied for the greatest mana value among all of the chooser's permanents.
+    ReturnGreatestManaValueNonlandToHand,
     /// Sacrifice one controlled permanent sharing any of these live card types.
     SacrificeMatchingCardTypes(u16),
     /// Choose as many distinct permanents as possible, assigning a different
@@ -3387,6 +3389,7 @@ impl EffectChoiceKind {
             Self::ReturnTappedCreature
             | Self::ReturnTappedPermanentToHand
             | Self::ReturnTargetPlayersCreatures
+            | Self::ReturnGreatestManaValueNonlandToHand
             | Self::ReturnUpToPermanentsToHand { .. } => Self::ReturnToHand,
             Self::ReturnGraveyardToHandOrSubtype { kinds, .. }
             | Self::ReturnGraveyardToHandExcept { kinds, .. }

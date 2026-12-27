@@ -559,6 +559,15 @@ impl Game {
                             .is_ok_and(|index| objects[index] == object)
                     });
         }
+        if choice.kind == EffectChoiceKind::ReturnGreatestManaValueNonlandToHand {
+            return self.on_battlefield(object.card)
+                && self.object_ref(object.card) == object
+                && self.state.objects[object.card as usize].controller == player
+                && self.current_kinds(object.card) & 2 == 0
+                && choice.greatest_value[player.index()]
+                    == Some(i128::from(self.object_mana_value(object.card)))
+                && !picks.contains(object);
+        }
         if choice.kind == EffectChoiceKind::CopyOtherControlledCastTarget {
             let item = &match self.state.resolving.as_ref() {
                 Some(value) => value,
@@ -3287,6 +3296,19 @@ impl Game {
             {
                 prohibited = true;
                 continue;
+            }
+            if kind == EffectChoiceKind::ReturnGreatestManaValueNonlandToHand {
+                choice.greatest_value[player.index()] = self
+                    .state
+                    .objects
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(id, object)| {
+                        let id = id as CardId;
+                        (object.controller == player && self.on_battlefield(id))
+                            .then(|| i128::from(self.object_mana_value(id)))
+                    })
+                    .max();
             }
             if greatest
                 || matches!(

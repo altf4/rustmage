@@ -2118,6 +2118,7 @@ impl Game {
             | EffectChoiceKind::ReturnToHandCounting
             | EffectChoiceKind::ReturnUpToPermanentsToHand { .. }
             | EffectChoiceKind::ReturnTargetPlayersCreatures
+            | EffectChoiceKind::ReturnGreatestManaValueNonlandToHand
             | EffectChoiceKind::ExileTargetPlayersGreatestPowerCreature
             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
             | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }

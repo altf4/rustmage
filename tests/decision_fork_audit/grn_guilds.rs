@@ -1,6 +1,7 @@
 use super::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
+    greatest_mana_value_return(audit);
     opposite_side_activation(audit);
     graveyard_forms(audit);
     const LOOK: CardRules = CardRules {
@@ -151,4 +152,46 @@ fn opposite_side_activation(audit: &mut Audit) {
             .contains(Keywords::HEXPROOF)
     );
     t.pass();
+}
+
+fn greatest_mana_value_return(audit: &mut Audit) {
+    const DISCARD_AFTER_RETURN: CardRules = spell(&[
+        Instruction::ChooseObjects {
+            kind: EffectChoiceKind::ReturnGreatestManaValueNonlandToHand,
+            players: PlayerSet::Opponent,
+            filter: SacrificeFilter {
+                kinds: 0,
+                keywords: Keywords::NONE,
+                other: false,
+                source_only: false,
+                nonland: false,
+                tokens: None,
+                artifact_enchantment_or_token: false,
+                subtype: None,
+            },
+            amount: 1,
+            optional_skip: None,
+        },
+        Instruction::Discard(PlayerSet::Opponent, 1),
+    ]);
+    let mut t = Deal::new(&["Opt"])
+        .other(&["Grizzly Bears", "Bear Cub", "Shock"])
+        .rules("Opt", &DISCARD_AFTER_RETURN)
+        .rules("Grizzly Bears", &opener(2, 2))
+        .rules("Bear Cub", &opener(2, 2))
+        .start(audit);
+    t.resolve("Opt");
+    assert_eq!(t.kind(), K::EffectChoice);
+    assert_eq!(t.game().actor(), Some(P1));
+    let bear = t.id("Bear Cub");
+    let object = t.game().object_ref(bear);
+    assert_eq!(
+        t.game().observe(P0).effect_choice.unwrap().candidates.len(),
+        2
+    );
+    t.act(Action::ChooseEffectObject { object });
+    assert_eq!(t.game().object_view(bear).zone, Zone::Hand);
+    assert_eq!(t.kind(), K::EffectDiscard);
+    t.act(Action::Discard { card: bear });
+    assert_eq!(t.game().object_view(bear).zone, Zone::Graveyard);
 }

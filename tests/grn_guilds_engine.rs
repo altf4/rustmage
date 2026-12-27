@@ -739,3 +739,170 @@ fn either_seat_can_pay_to_remove_an_exact_sources_abilities_at_instant_speed() {
         );
     }
 }
+
+const RETURN_MAXIMUM_FILTER: SacrificeFilter = SacrificeFilter {
+    kinds: 0,
+    keywords: Keywords::NONE,
+    other: false,
+    source_only: false,
+    nonland: false,
+    tokens: None,
+    artifact_enchantment_or_token: false,
+    subtype: None,
+};
+
+const fn return_maximum_then_discard(players: PlayerSet) -> CardRules {
+    let program = match players {
+        PlayerSet::Each => &[
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::ReturnGreatestManaValueNonlandToHand,
+                players: PlayerSet::Each,
+                filter: RETURN_MAXIMUM_FILTER,
+                amount: 1,
+                optional_skip: None,
+            },
+            Instruction::Discard(PlayerSet::Each, 1),
+        ],
+        _ => &[
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::ReturnGreatestManaValueNonlandToHand,
+                players: PlayerSet::Opponent,
+                filter: RETURN_MAXIMUM_FILTER,
+                amount: 1,
+                optional_skip: None,
+            },
+            Instruction::Discard(PlayerSet::Opponent, 1),
+        ],
+    };
+    CardRules {
+        effect: Effect::Spell(TargetPlan::NONE, program),
+        ..CardRules::EMPTY
+    }
+}
+
+const RETURN_MAXIMUM_OPPONENT: CardRules = return_maximum_then_discard(PlayerSet::Opponent);
+const RETURN_MAXIMUM_EACH: CardRules = return_maximum_then_discard(PlayerSet::Each);
+
+#[test]
+fn greatest_mana_value_return_offers_tied_hexproof_permanents_then_discards() {
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(opt, &RETURN_MAXIMUM_OPPONENT)]);
+    let p = Player::P0;
+    let opponent = p.other();
+    let mut game = scenario(p);
+    let chosen = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+    game.state.objects[chosen as usize].gained_keywords = Keywords::HEXPROOF;
+    let tied = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    game.record_control(game.object_ref(tied), opponent, None);
+    let low = put(&mut game, opponent, "Springleaf Drum", Zone::Battlefield);
+    let own_large = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    let discardable = put(&mut game, opponent, "Mountain", Zone::Hand);
+    let effect = spawn(&mut game, p, opt, Zone::Hand);
+    cast(&mut game, effect, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+
+    assert_eq!(game.actor(), Some(opponent));
+    let expected = [chosen, tied].map(|card| game.object_ref(card));
+    for viewer in [p, opponent] {
+        let choice = game.observe(viewer).effect_choice.unwrap();
+        assert_eq!(choice.candidates, expected);
+        assert!(!choice.optional);
+    }
+    let select = |game: &Game, card| Action::ChooseEffectObject {
+        object: game.object_ref(card),
+    };
+    for invalid in [low, own_large] {
+        assert!(!game.legal_actions().contains(&select(&game, invalid)));
+    }
+    let saved = game.snapshot();
+    let choose = select(&game, chosen);
+    act(&mut game, choose);
+    assert_eq!(game.object_view(chosen).zone, Zone::Hand);
+    assert_eq!(game.object_view(tied).zone, Zone::Battlefield);
+    act(&mut game, Action::Discard { card: chosen });
+    assert_eq!(game.object_view(chosen).zone, Zone::Graveyard);
+
+    game.restore(&saved).unwrap();
+    let choose = select(&game, tied);
+    act(&mut game, choose);
+    assert_eq!(game.object_view(tied).zone, Zone::Hand);
+    assert_eq!(game.object_view(tied).owner, p);
+    assert!(
+        !game
+            .legal_actions()
+            .contains(&Action::Discard { card: tied })
+    );
+    act(&mut game, Action::Discard { card: discardable });
+    assert_eq!(game.object_view(tied).zone, Zone::Hand);
+}
+
+#[test]
+fn greater_mana_value_land_excludes_lower_nonlands_and_discard_still_happens() {
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(opt, &RETURN_MAXIMUM_OPPONENT)]);
+    let p = Player::P0;
+    let opponent = p.other();
+    let mut game = scenario(p);
+    let low = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let greater = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    let moon = put(&mut game, p, "Imprisoned in the Moon", Zone::Hand);
+    cast(&mut game, moon, Some(Target::Card(greater)));
+    settle(&mut game);
+    assert!(game.current_kinds(greater) & 2 != 0);
+    assert!(game.object_mana_value(greater) > game.object_mana_value(low));
+
+    for with_permanents in [true, false] {
+        let saved = game.snapshot();
+        if !with_permanents {
+            game.move_object(low, Zone::Exile);
+            game.move_object(greater, Zone::Exile);
+        }
+        let discardable = put(&mut game, opponent, "Mountain", Zone::Hand);
+        let effect = spawn(&mut game, p, opt, Zone::Hand);
+        cast(&mut game, effect, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.actor(), Some(opponent));
+        assert!(game.observe(opponent).effect_choice.is_none());
+        act(&mut game, Action::Discard { card: discardable });
+        assert_eq!(game.object_view(discardable).zone, Zone::Graveyard);
+        if with_permanents {
+            assert_eq!(game.object_view(low).zone, Zone::Battlefield);
+            assert_eq!(game.object_view(greater).zone, Zone::Battlefield);
+        }
+        game.restore(&saved).unwrap();
+    }
+}
+
+#[test]
+fn each_affected_player_chooses_in_apnap_order_before_the_batch_returns() {
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(opt, &RETURN_MAXIMUM_EACH)]);
+    let active = Player::P1;
+    let caster = active.other();
+    let mut game = scenario(active);
+    let first = put(&mut game, active, "Grizzly Bears", Zone::Battlefield);
+    let second = put(&mut game, caster, "Hill Giant", Zone::Battlefield);
+    let effect = spawn(&mut game, caster, opt, Zone::Hand);
+    game.state.priority = caster;
+    cast(&mut game, effect, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    for (actor, card) in [(active, first), (caster, second)] {
+        assert_eq!(game.actor(), Some(actor));
+        assert_eq!(game.object_view(first).zone, Zone::Battlefield);
+        let object = game.object_ref(card);
+        act(&mut game, Action::ChooseEffectObject { object });
+    }
+    for card in [first, second] {
+        assert_eq!(game.object_view(card).zone, Zone::Hand);
+    }
+    for (actor, card) in [(active, first), (caster, second)] {
+        assert_eq!(game.actor(), Some(actor));
+        act(&mut game, Action::Discard { card });
+    }
+    for card in [first, second] {
+        assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+    }
+}
