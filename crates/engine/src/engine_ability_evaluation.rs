@@ -49,6 +49,7 @@ struct Layers {
     controlled_land_mana_types: [Option<[u8; 2]>; 2],
     noncreature_cast_limits: [Option<cast_permissions::NoncreatureCastLimit>; 2],
     legendary_cast_enablers: [Option<bool>; 2],
+    controlled_planeswalker_loyalty_twice: [Option<bool>; 2],
     legendary_grants: Option<linear::IdSet>,
     return_linked_exile_counts: Option<linear::IdMap<u64>>,
     attackers: Option<Vec<usize>>,
@@ -131,6 +132,7 @@ pub(super) fn during_visit<T>(
             controlled_land_mana_types: [None; 2],
             noncreature_cast_limits: [None; 2],
             legendary_cast_enablers: [None; 2],
+            controlled_planeswalker_loyalty_twice: [None; 2],
             legendary_grants: None,
             return_linked_exile_counts: None,
             attackers: None,
@@ -346,6 +348,27 @@ pub(super) fn legendary_cast_enabler(
     let present = compute();
     current(game, |scope| {
         scope.legendary_cast_enablers[actor.index()] = Some(present)
+    });
+    present
+}
+
+/// Static loyalty permission depends on the controller and this exact world.
+pub(super) fn controlled_planeswalker_loyalty_twice<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    controller: Player,
+    compute: impl FnOnce() -> bool,
+) -> bool {
+    let seat = controller.index();
+    if let Some(present) = current(world, |layers| {
+        layers.controlled_planeswalker_loyalty_twice[seat]
+    })
+    .flatten()
+    {
+        return present;
+    }
+    let present = compute();
+    current(world, |layers| {
+        layers.controlled_planeswalker_loyalty_twice[seat] = Some(present);
     });
     present
 }

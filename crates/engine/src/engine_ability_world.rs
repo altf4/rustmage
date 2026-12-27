@@ -1193,7 +1193,11 @@ pub(super) trait CharacteristicWorld {
                     .game()
                     .player_cast_grants_view(object.controller.index())
                     .is_some_and(|grants| grants.controlled_planeswalker_loyalty_twice)
-                    || has_loyalty_activation_grant(self, object.controller))
+                    || ability_evaluation::controlled_planeswalker_loyalty_twice(
+                        self,
+                        object.controller,
+                        || has_loyalty_activation_grant(self, object.controller),
+                    ))
             {
                 usage.enable_two(object.controller);
             }
