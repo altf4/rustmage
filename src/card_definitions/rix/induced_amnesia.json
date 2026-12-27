@@ -110,5 +110,6 @@
     "oracle_text_sha256": "0a978f8a2a0a2d7602c9ed5fa32fda74e19197d9d48a4295a477478db0d2f0d0",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_blue_gold_linked.rs::cutpurse_and_amnesia_own_their_replacement_and_private_receipts"
 }

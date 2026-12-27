@@ -90,5 +90,6 @@
     "oracle_text_sha256": "630d265bdfd7b7f1d90cabd640648297ab7101d285622dd68d150dc06f977880",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_blue_gold_linked.rs::nezahal_and_navigator_execute_exact_departure_costs_and_returns"
 }

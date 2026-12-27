@@ -135,5 +135,6 @@
     "oracle_text_sha256": "5d2dcc96b0111199d8d9a30e603fb1fa74b7f347503afe8ad005ca2ec06072a0",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_blue_gold_linked.rs::azor_locks_only_the_opponents_next_turn_and_pays_colored_x"
 }

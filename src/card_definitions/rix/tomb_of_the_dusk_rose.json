@@ -130,5 +130,6 @@
     "index": 1,
     "sha256": "3a260548eac7ef12fd4b202facf6aae70b4bc4282258207eb350fb445e3da3b0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_blue_gold_linked.rs::journey_and_profane_keep_their_exact_return_links"
 }

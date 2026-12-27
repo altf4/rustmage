@@ -110,5 +110,6 @@
     "index": 1,
     "sha256": "284dc867485ec58ae5fa5e865087467942f41ca5cb253cbb660786ccdd538cad"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_blue_gold_linked.rs::path_and_vault_flip_in_place_from_actual_combat_and_artifacts"
 }

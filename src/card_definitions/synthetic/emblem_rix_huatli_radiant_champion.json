@@ -50,5 +50,6 @@
     "oracle_text_sha256": "34b2a761b315ed371be0c66c5167ddde314a5ffc012093aaeff9633547fd890a",
     "response_sha256": "af22f904a82492657afe64b1163af0922cdc2bc98c44dd54cfaa8c0d9d321295"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_blue_gold_linked.rs::huatli_and_zacama_resolve_current_counts_and_paid_abilities"
 }
