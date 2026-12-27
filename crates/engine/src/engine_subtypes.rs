@@ -1980,9 +1980,10 @@ impl Game {
         );
     }
 
-    pub(super) fn set_target_basic_land_type_until_cleanup(
+    pub(super) fn choose_target_basic_land_type_until_cleanup(
         &mut self,
         kind: crate::cards::BasicLandType,
+        replace: bool,
     ) {
         let item = &self.state.active_resolution().item;
         let Some(source) = item.source else {
@@ -1994,7 +1995,7 @@ impl Game {
             .filter(|&id| self.on_battlefield(id) && self.current_kinds(id) & 2 != 0)
             .map(|id| self.object_ref(id))
             .collect();
-        self.record_basic_land_types(source.object, &recipients, &[kind], None, true, true);
+        self.record_basic_land_types(source.object, &recipients, &[kind], None, true, replace);
         self.refresh_copy_grant_availability();
     }
 

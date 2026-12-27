@@ -3291,6 +3291,7 @@ enum Pending {
     },
     ResolutionBasicLandType {
         player: Player,
+        replace: bool,
     },
     ResolutionPermanentType {
         player: Player,
@@ -5797,7 +5798,7 @@ impl Game {
             | Pending::ResolutionCardType { player }
             | Pending::ResolutionColor { player }
             | Pending::ResolutionColors { player }
-            | Pending::ResolutionBasicLandType { player }
+            | Pending::ResolutionBasicLandType { player, .. }
             | Pending::ResolutionPermanentType { player }
             | Pending::PowerThreshold { player, .. }
             | Pending::SacrificeNumber { player, .. }
@@ -12191,7 +12192,10 @@ impl Game {
                 self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseBasicLandType { land_type } => {
-                self.set_target_basic_land_type_until_cleanup(land_type);
+                let Pending::ResolutionBasicLandType { replace, .. } = self.state.pending else {
+                    return Err(Error::InvalidState("basic land type choice"));
+                };
+                self.choose_target_basic_land_type_until_cleanup(land_type, replace);
                 self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseResolutionCardType { card_type } => {

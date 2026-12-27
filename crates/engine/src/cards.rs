@@ -9049,6 +9049,8 @@ pub enum Instruction {
     /// Choose a basic land type as this resolves and replace the target land's
     /// land types and rules-text abilities through cleanup (CR 305.7).
     SetTargetBasicLandTypeUntilCleanup,
+    /// Choose a basic land type and add it without replacing the target land’s types.
+    AddTargetBasicLandTypeUntilCleanup,
     AddBasicLandType {
         subject: Subject,
         kind: BasicLandType,

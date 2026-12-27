@@ -5,6 +5,7 @@ use rustmage_core::PermanentType;
 pub(super) fn exercise(audit: &mut Audit) {
     costs(audit);
     types(audit);
+    additive_land_type(audit);
     color_set(audit);
     connive(audit);
     controlled_players_own_discard(audit);
@@ -40,6 +41,38 @@ fn costs(audit: &mut Audit) {
     t.act(Action::ChooseX { value: 3 });
     t.pick(|a| matches!(a, Action::PayResolutionMana { .. }));
     t.act(Action::PayResolutionLife);
+}
+
+fn additive_land_type(audit: &mut Audit) {
+    const LAND: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+                zone: TargetZone::Battlefield,
+                kinds: 2,
+                relation: 0,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            })),
+            &[AddTargetBasicLandTypeUntilCleanup],
+        ),
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Forest", "Shock"])
+        .rules("Shock", &LAND)
+        .start(audit);
+    t.land("Forest");
+    t.cast("Shock", Some(t.target("Forest")));
+    t.pass();
+    assert_eq!(t.kind(), K::ResolutionBasicLandType);
+    t.act(Action::ChooseBasicLandType {
+        land_type: BasicLandType::Swamp,
+    });
+    let land = t.id("Forest");
+    assert!(t.game().has_subtype(land, "Forest"));
+    assert!(t.game().has_subtype(land, "Swamp"));
 }
 
 fn types(audit: &mut Audit) {

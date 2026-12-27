@@ -20922,9 +20922,11 @@ impl Game {
                 Instruction::GrantAllCreatureTypes(subject) => {
                     self.grant_all_creature_types(&item, subject)
                 }
-                Instruction::SetTargetBasicLandTypeUntilCleanup => {
+                Instruction::SetTargetBasicLandTypeUntilCleanup
+                | Instruction::AddTargetBasicLandTypeUntilCleanup => {
                     self.state.pending = Pending::ResolutionBasicLandType {
                         player: item.controller,
+                        replace: instruction == Instruction::SetTargetBasicLandTypeUntilCleanup,
                     };
                     return Ok(());
                 }

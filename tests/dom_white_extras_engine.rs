@@ -375,3 +375,58 @@ fn named_artifact_mana_counts_live_copies_and_uses_the_post_cost_payment_world()
     assert_eq!(game.object_view(affordable).zone, Zone::Battlefield);
     assert_eq!(game.state.players[player.index()].mana, [0; 6]);
 }
+
+#[test]
+fn a_resolving_land_type_choice_adds_mana_without_replacing_printed_types_or_abilities() {
+    let spell = Card::Shock;
+    const RULES: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+                zone: TargetZone::Battlefield,
+                kinds: 2,
+                relation: 0,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            })),
+            &[Instruction::AddTargetBasicLandTypeUntilCleanup],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(spell, &RULES)]);
+    let player = Player::P0;
+    for name in ["Temple Garden", "Lair of the Hydra"] {
+        let mut game = scenario(player);
+        let land = put(&mut game, player, name, Zone::Battlefield);
+        let spell = spawn(&mut game, player, spell, Zone::Hand);
+        cast(&mut game, spell, Some(Target::Card(land)));
+        pass_pair(&mut game);
+        assert!(
+            matches!(game.state.pending, Pending::ResolutionBasicLandType { player: actor, replace: false } if actor == player)
+        );
+        act(
+            &mut game,
+            Action::ChooseBasicLandType {
+                land_type: BasicLandType::Swamp,
+            },
+        );
+        assert!(game.has_subtype(land, "Swamp"));
+        if name == "Temple Garden" {
+            assert!(game.has_subtype(land, "Forest"));
+            assert!(game.has_subtype(land, "Plains"));
+        } else {
+            assert!(game.legal_actions().iter().any(|action| {
+                matches!(action, Action::AnnounceActivate { card, .. } if *card == land)
+            }));
+        }
+        assert!(game.legal_actions().iter().any(|action| {
+            matches!(action, Action::ActivateMana { card, production, .. }
+                if *card == land && *production == [0, 0, 1, 0, 0, 0])
+        }));
+        game.begin_step(Step::Cleanup);
+        game.finish_cleanup();
+        assert!(!game.has_subtype(land, "Swamp"));
+    }
+}
