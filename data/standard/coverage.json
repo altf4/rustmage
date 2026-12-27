@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "13daa9ac7e485fd744fc8ccd180c938dce8dace38de51ae92a6f948807e95934",
+  "catalogue_version": "3bbaa9e792a3e30f7ba434c78a8593dc92e7b771970aa1f9776fdb0ad15a2980",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 10319,
+  "implemented_total": 10335,
   "token_definitions": 388,
   "emblem_definitions": 42,
   "adventure_definitions": 105,
@@ -82522,8 +82522,8 @@
     {
       "name": "Applied Biomancy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/applied_biomancy.rs",
       "set": "rna"
     },
@@ -82546,8 +82546,8 @@
     {
       "name": "Biogenic Ooze",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/biogenic_ooze.rs",
       "set": "rna"
     },
@@ -82562,32 +82562,32 @@
     {
       "name": "Bolrac-Clan Crusher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/bolrac_clan_crusher.rs",
       "set": "rna"
     },
     {
       "name": "Charging War Boar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/charging_war_boar.rs",
       "set": "rna"
     },
     {
       "name": "Cindervines",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/cindervines.rs",
       "set": "rna"
     },
     {
       "name": "Clan Guildmage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/clan_guildmage.rs",
       "set": "rna"
     },
@@ -82682,8 +82682,8 @@
     {
       "name": "Frilled Mystic",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/frilled_mystic.rs",
       "set": "rna"
     },
@@ -82698,8 +82698,8 @@
     {
       "name": "Gatebreaker Ram",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/gatebreaker_ram.rs",
       "set": "rna"
     },
@@ -82738,8 +82738,8 @@
     {
       "name": "Gruul Beastmaster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/gruul_beastmaster.rs",
       "set": "rna"
     },
@@ -82890,8 +82890,8 @@
     {
       "name": "Ravager Wurm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/ravager_wurm.rs",
       "set": "rna"
     },
@@ -82962,8 +82962,8 @@
     {
       "name": "Saruli Caretaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/saruli_caretaker.rs",
       "set": "rna"
     },
@@ -82978,8 +82978,8 @@
     {
       "name": "Savage Smash",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/savage_smash.rs",
       "set": "rna"
     },
@@ -83010,8 +83010,8 @@
     {
       "name": "Silhana Wayfinder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/silhana_wayfinder.rs",
       "set": "rna"
     },
@@ -83034,8 +83034,8 @@
     {
       "name": "Sphinx of the Guildpact",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/sphinx_of_the_guildpact.rs",
       "set": "rna"
     },
@@ -83058,8 +83058,8 @@
     {
       "name": "Sunder Shaman",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/sunder_shaman.rs",
       "set": "rna"
     },
@@ -83106,8 +83106,8 @@
     {
       "name": "Titanic Brawl",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/titanic_brawl.rs",
       "set": "rna"
     },
