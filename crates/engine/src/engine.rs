@@ -10497,7 +10497,12 @@ impl Game {
                 let quality = self.mana_quality(grant.production, card);
                 let bonus = self.mana_tap_bonuses(actor, card, grant.sacrifice);
                 let activated_object = self.object_ref(card);
-                let was_artifact = self.current_kinds(card) & 16 != 0;
+                let kinds = self.current_kinds(card);
+                let was_artifact = kinds & 16 != 0;
+                let departing_planeswalker = (grant.sacrifice
+                    && kinds & crate::cards::PLANESWALKER_KIND != 0
+                    && self.state.activation_observers.is_some())
+                .then(|| self.damage_facts(card));
                 self.tap_objects_as(actor, &[card]);
                 let creature = self.is_creature(card);
                 if grant.sacrifice {
@@ -10507,6 +10512,12 @@ impl Game {
                 self.add_mana_tap_event(actor, activated_object, bonus, production, quality);
                 self.record_artifact_activation(actor, activated_object, was_artifact);
                 self.creature_ability_activated(actor, creature, activated_object, None);
+                self.planeswalker_ability_activated(
+                    actor,
+                    activated_object,
+                    departing_planeswalker,
+                    None,
+                );
                 self.state.passes = 0;
             }
             Action::TapMana { card } => {
@@ -10523,12 +10534,8 @@ impl Game {
                 self.add_mana_tap_event(actor, source, bonus, production, quality);
                 self.record_artifact_activation(actor, source, was_artifact);
                 if self.state.activation_observers.is_some() {
-                    self.creature_ability_activated(
-                        actor,
-                        self.is_creature(card),
-                        self.object_ref(card),
-                        None,
-                    );
+                    self.creature_ability_activated(actor, self.is_creature(card), source, None);
+                    self.planeswalker_ability_activated(actor, source, None, None);
                 }
                 self.state.passes = 0;
             }

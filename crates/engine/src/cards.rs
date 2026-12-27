@@ -13152,6 +13152,8 @@ pub enum TriggerCondition {
     LoyaltyAbilityActivated,
     /// The controller completed a loyalty activation of a planeswalker of this subtype.
     LoyaltyAbilityActivatedOfPlaneswalkerSubtype(&'static str),
+    /// The controller completed any activation of a planeswalker of this subtype.
+    AbilityActivatedOfPlaneswalkerSubtype(&'static str),
     /// Committed loyalty activation paid at least this many loyalty counters.
     LoyaltyAbilityActivatedRemoving(u64),
     /// An opponent committed a loyalty activation.

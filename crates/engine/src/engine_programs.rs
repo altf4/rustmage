@@ -1730,6 +1730,7 @@ impl Game {
                     | TriggerCondition::SelfBecomesAttachedToCreature
                     | TriggerCondition::LoyaltyAbilityActivated
                     | TriggerCondition::LoyaltyAbilityActivatedOfPlaneswalkerSubtype(_)
+                    | TriggerCondition::AbilityActivatedOfPlaneswalkerSubtype(_)
                     | TriggerCondition::LoyaltyAbilityActivatedRemoving(_)
                     | TriggerCondition::OpponentLoyaltyAbilityActivated
                     | TriggerCondition::CardsLeaveGraveyard

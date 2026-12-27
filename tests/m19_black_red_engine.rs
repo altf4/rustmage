@@ -766,3 +766,110 @@ fn live_graveyard_subtype_casts_include_later_cards_and_kindred_spells_with_norm
         );
     }
 }
+
+#[test]
+fn subtype_planeswalker_activation_observes_loyalty_mana_and_departing_nonloyalty_sources() {
+    const OBSERVER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::AbilityActivatedOfPlaneswalkerSubtype("Sarkhan"),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+            program: &[Instruction::Damage(1)],
+        }],
+        ..CardRules::EMPTY
+    };
+    const TEMPLATE: ActivatedAbility = ActivatedAbility {
+        cost: ActivationCost::ZERO,
+        origin: ActivationOrigin::Battlefield,
+        guard: ActivationGuard::Always,
+        targets: TargetPlan::NONE,
+        program: &[],
+        sorcery: false,
+        once_per_turn: false,
+        exhaust: false,
+        cycling: false,
+    };
+    const WALKER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[
+            ActivatedAbility {
+                cost: ActivationCost {
+                    loyalty: Some(1),
+                    ..ActivationCost::ZERO
+                },
+                program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+                ..TEMPLATE
+            },
+            ActivatedAbility {
+                program: &[Instruction::AddMana(ManaProduction::Fixed([
+                    0, 0, 0, 1, 0, 0,
+                ]))],
+                ..TEMPLATE
+            },
+            ActivatedAbility {
+                cost: ActivationCost {
+                    sacrifice: true,
+                    ..ActivationCost::ZERO
+                },
+                program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+                ..TEMPLATE
+            },
+        ],
+        ..CardRules::EMPTY
+    };
+    let watcher = Card::from_name("Bear Cub").unwrap();
+    let walker = Card::from_name("Sarkhan the Masterless").unwrap();
+    let other_walker = Card::from_name("Karn, the Great Creator").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (watcher, &OBSERVER),
+        (walker, &WALKER),
+        (other_walker, &WALKER),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let own = spawn(&mut game, player, walker, Zone::Battlefield);
+    let non_sarkhan = spawn(&mut game, player, other_walker, Zone::Battlefield);
+    spawn(&mut game, player, watcher, Zone::Battlefield);
+    spawn(&mut game, player.other(), watcher, Zone::Battlefield);
+    game.add_counter(own, CounterKind::Loyalty, 4);
+    game.add_counter(non_sarkhan, CounterKind::Loyalty, 4);
+    let activate = |card, ability| Action::AnnounceActivate {
+        card,
+        ability,
+        counter_payment: Counters::default(),
+    };
+
+    act(&mut game, activate(non_sarkhan, 0));
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    settle(&mut game);
+    assert_eq!(game.state.players[player.other().index()].life, 20);
+
+    for ability in [0, 1, 2] {
+        if ability == 1 {
+            choose(
+                &mut game,
+                |action| matches!(action, Action::ActivateMana { card, ability: 1, .. } if *card == own),
+            );
+        } else {
+            act(&mut game, activate(own, ability));
+            if matches!(game.state.pending, Pending::PayCosts { .. }) {
+                pay(&mut game);
+            }
+        }
+        assert_eq!(game.actor(), Some(player));
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Player(player.other()),
+            },
+        );
+        settle(&mut game);
+        assert_eq!(
+            game.state.players[player.other().index()].life,
+            19 - i128::from(ability)
+        );
+    }
+    assert_eq!(game.object_view(own).zone, Zone::Graveyard);
+}
