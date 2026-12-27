@@ -65,10 +65,25 @@ fn merfolk_counts_tap_exact_bodies_and_token_hexproof_is_live() {
     assert_eq!(tokens.len(), 2);
     activate(&mut game, incursion, 0, Some(Target::Card(foreign)));
     settle(&mut game);
-    assert!(
-        game.object_view(foreign)
-            .keywords
-            .contains(Keywords::CANT_BE_BLOCKED)
+    let mut blocked = game.clone();
+    let decoy = put(&mut blocked, O, "Grizzly Bears", Zone::Battlefield);
+    blocked.state.active = O;
+    blocked.state.priority = O;
+    declare(&mut blocked, &[foreign, decoy]);
+    reach(&mut blocked, |game| game.state.pending == Pending::Blockers);
+    reject(
+        &mut blocked,
+        Action::Block {
+            blocker: own,
+            attacker: foreign,
+        },
+    );
+    act(
+        &mut blocked,
+        Action::Block {
+            blocker: own,
+            attacker: decoy,
+        },
     );
 
     let mut five = game.clone();
@@ -90,12 +105,24 @@ fn merfolk_counts_tap_exact_bodies_and_token_hexproof_is_live() {
     );
     tap_cost(&mut one, &[own]);
     settle(&mut one);
-    assert!(
-        one.object_view(kumena)
-            .keywords
-            .contains(Keywords::CANT_BE_BLOCKED)
-    );
     assert!(!one.object_view(kumena).tapped);
+    let decoy = put(&mut one, P, "Grizzly Bears", Zone::Battlefield);
+    declare(&mut one, &[kumena, decoy]);
+    reach(&mut one, |game| game.state.pending == Pending::Blockers);
+    reject(
+        &mut one,
+        Action::Block {
+            blocker: foreign,
+            attacker: kumena,
+        },
+    );
+    act(
+        &mut one,
+        Action::Block {
+            blocker: foreign,
+            attacker: decoy,
+        },
+    );
 
     choose(
         &mut game,
