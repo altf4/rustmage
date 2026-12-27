@@ -1659,7 +1659,7 @@ fn matching_nonland_exile_uses_the_live_target_name_controller_and_exact_source(
         game.change_controller(game.object_ref(borrowed), opponent);
         game.state.objects[borrowed as usize].gained_keywords = Keywords::HEXPROOF;
         let unrelated = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
-        let recipe = game.copiable_recipe(target);
+        let recipe = game.copiable_recipe(game.object_ref(target));
         let token = game.state.objects.len() as CardId;
         game.stage_copy_recipes(opponent, vec![recipe], 1, false);
         game.advance_entries();
