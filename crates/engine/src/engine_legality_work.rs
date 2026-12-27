@@ -234,6 +234,8 @@ thread_local! {
     static RELATION_READS: Cell<usize> = const { Cell::new(0) };
     // Separate menu construction, display and a single raw proposal.
     static CHOICE_CHECKS: Cell<usize> = const { Cell::new(0) };
+    static CONTROL_ATTACHMENT_VISITS: Cell<usize> = const { Cell::new(0) };
+    static LIBRARY_BOTTOM_SLOT_MOVES: Cell<usize> = const { Cell::new(0) };
 }
 #[inline]
 pub(super) fn relation_reads(_rows: usize) {
@@ -245,7 +247,25 @@ pub(super) fn choice_check() {
     CHOICE_CHECKS.set(CHOICE_CHECKS.get() + 1);
 }
 #[cfg(feature = "test-support")]
+pub(super) fn control_attachment_visits(rows: usize) {
+    CONTROL_ATTACHMENT_VISITS.set(CONTROL_ATTACHMENT_VISITS.get().saturating_add(rows));
+}
+
+#[cfg(feature = "test-support")]
+pub(super) fn library_bottom_slot_moves(slots: usize) {
+    LIBRARY_BOTTOM_SLOT_MOVES.set(LIBRARY_BOTTOM_SLOT_MOVES.get().saturating_add(slots));
+}
+
+#[cfg(feature = "test-support")]
 impl Game {
+    pub fn take_control_attachment_visits() -> usize {
+        CONTROL_ATTACHMENT_VISITS.replace(0)
+    }
+
+    pub fn take_library_bottom_slot_moves() -> usize {
+        LIBRARY_BOTTOM_SLOT_MOVES.replace(0)
+    }
+
     pub fn take_relation_reads() -> usize {
         RELATION_READS.replace(0)
     }

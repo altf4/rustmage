@@ -127,6 +127,123 @@ fn opponent_exile_prefix_can_cast_the_exact_hit_or_return_it_with_the_rest() {
 }
 
 #[test]
+fn opponent_exile_prefix_bounds_attachment_scans_and_library_bottom_slot_moves() {
+    const LENGTH: usize = 96;
+    const ATTACHMENTS: usize = 48;
+
+    let artifact = Card::from_name("Arcane Signet").unwrap();
+    let _rules = fixture_rules::activate(&[(artifact, &EXILE_PREFIX)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let wand = spawn(&mut game, player, artifact, Zone::Battlefield);
+    let bearer = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    for _ in 0..ATTACHMENTS {
+        let equipment = put(&mut game, opponent, "Short Sword", Zone::Battlefield);
+        assert!(game.attach_equipment(game.object_ref(equipment), game.object_ref(bearer)));
+    }
+    for _ in 0..LENGTH {
+        put(&mut game, opponent, "Forest", Zone::Library);
+    }
+    let hidden_spell = put(&mut game, opponent, "Shock", Zone::Library);
+    let untouched = game.state.players[opponent.index()].library.to_vec();
+    let hit = put(&mut game, opponent, "Opt", Zone::Library);
+    let exiles: Vec<_> = (0..LENGTH)
+        .map(|_| put(&mut game, opponent, "Island", Zone::Library))
+        .collect();
+
+    activate_exile_prefix(&mut game, player, wand);
+    Game::take_control_attachment_visits();
+    resolve_top(&mut game);
+    let attachment_visits = Game::take_control_attachment_visits();
+    assert!(
+        game.legal_actions()
+            .contains(&Action::CastExiledDuringResolution {
+                object: game.object_ref(hit),
+                face: CastFace::Normal,
+            })
+    );
+    for viewer in [player, opponent] {
+        let view = game.observe(viewer);
+        for id in exiles.iter().copied().chain([hit]) {
+            assert!(
+                view.objects
+                    .iter()
+                    .any(|object| object.id == id && object.zone == Zone::Exile)
+            );
+        }
+        assert!(view.objects.iter().all(|object| object.id != hidden_spell));
+    }
+
+    let mut expected_bottom: Vec<_> = exiles.into_iter().rev().chain([hit]).collect();
+    let mut rng = game.state.rng;
+    rng.shuffle(&mut expected_bottom);
+    Game::take_library_bottom_slot_moves();
+    act(&mut game, Action::FinishResolutionCasts);
+    let slot_moves = Game::take_library_bottom_slot_moves();
+    let library = &game.state.players[opponent.index()].library;
+    assert_eq!(
+        &library[..expected_bottom.len()],
+        expected_bottom.as_slice()
+    );
+    assert_eq!(&library[expected_bottom.len()..], untouched.as_slice());
+    assert_eq!(game.state.rng.0, rng.0);
+    eprintln!(
+        "Chaos Wand, {LENGTH} prefix cards and {ATTACHMENTS} attachments: {attachment_visits} attachment visits, {slot_moves} library slot moves"
+    );
+    assert!(
+        attachment_visits <= ATTACHMENTS * 4,
+        "attachment visits: {attachment_visits}"
+    );
+    assert!(
+        slot_moves <= untouched.len() + expected_bottom.len(),
+        "library slot moves: {slot_moves}"
+    );
+}
+
+#[test]
+fn opponent_exile_prefix_stops_at_a_prevented_hit_without_revealing_the_suffix() {
+    struct ClearPrevention;
+    impl Drop for ClearPrevention {
+        fn drop(&mut self) {
+            zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|rule| rule.set(None));
+        }
+    }
+
+    let artifact = Card::from_name("Arcane Signet").unwrap();
+    let _rules = fixture_rules::activate(&[(artifact, &EXILE_PREFIX)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let wand = spawn(&mut game, player, artifact, Zone::Battlefield);
+    let hidden_spell = put(&mut game, opponent, "Shock", Zone::Library);
+    let prevented = put(&mut game, opponent, "Opt", Zone::Library);
+    let prefix = put(&mut game, opponent, "Island", Zone::Library);
+    let exact = game.object_ref(prevented);
+    let original_prefix = game.object_ref(prefix);
+    let _clear = ClearPrevention;
+    zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|rule| rule.set(Some(exact)));
+
+    activate_exile_prefix(&mut game, player, wand);
+    resolve_top(&mut game);
+
+    assert_eq!(game.state.pending, Pending::Priority);
+    assert_eq!(game.top_library_card(opponent), Some(prevented));
+    assert_eq!(game.object_ref(prevented), exact);
+    assert_eq!(game.state.players[opponent.index()].library[0], prefix);
+    assert_eq!(
+        game.object_ref(prefix).generation,
+        original_prefix.generation + 2
+    );
+    assert!(
+        game.observe(player)
+            .objects
+            .iter()
+            .all(|object| object.id != hidden_spell)
+    );
+}
+
+#[test]
 fn opponent_exile_prefix_without_an_instant_or_sorcery_returns_the_entire_library() {
     let artifact = Card::from_name("Arcane Signet").unwrap();
     let _rules = fixture_rules::activate(&[(artifact, &EXILE_PREFIX)]);

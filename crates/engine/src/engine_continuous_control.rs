@@ -140,6 +140,8 @@ pub(super) fn controllers<W: super::ability_world::CharacteristicWorld + ?Sized>
             }
         }
     }
+    #[cfg(feature = "test-support")]
+    legality_work::control_attachment_visits(world.attachment_sources().len());
     for &id in world.attachment_sources() {
         let aura = object(id);
         let source = ObjectRef {
@@ -409,6 +411,8 @@ impl Game {
     pub(super) fn refresh_controllers_after(&mut self, watch: Option<ControlWatch>) {
         // Capture bases before projecting new attachment effects. The previous
         // cache still represents the world before this attachment changed.
+        #[cfg(feature = "test-support")]
+        legality_work::control_attachment_visits(self.state.attachment_sources.len());
         let targets: Vec<_> = self
             .state
             .attachment_sources

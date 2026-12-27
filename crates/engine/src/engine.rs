@@ -14728,6 +14728,8 @@ impl Game {
         let library_insertion = if destination == Zone::Library && !obj.is_token() {
             let library = &mut self.state.players[obj.owner.index()].library;
             if let Some(index) = library_index.filter(|_| was_card) {
+                #[cfg(feature = "test-support")]
+                legality_work::library_bottom_slot_moves(library.len().saturating_sub(index));
                 library.insert(index, id);
                 Some(index)
             } else {
