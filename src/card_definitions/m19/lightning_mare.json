@@ -100,5 +100,6 @@
     "oracle_text_sha256": "2bb95182fc4bef9e1a9252cc335157941c588091d126c02faa0c9c8f902a527e",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_c.rs::lightning_mare_cannot_be_countered_or_blocked_by_blue_and_can_pump"
 }

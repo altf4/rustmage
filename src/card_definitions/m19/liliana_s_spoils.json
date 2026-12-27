@@ -70,5 +70,6 @@
     "oracle_text_sha256": "310882045a9453c73f859165c7d65f89fc7a79ffa5f952bf66e8f7ca4f2f6610",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_c.rs::lilianas_spoils_discards_from_its_target_then_privately_selects_a_black_card"
 }

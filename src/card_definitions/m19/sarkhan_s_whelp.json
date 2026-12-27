@@ -90,5 +90,6 @@
     "oracle_text_sha256": "2d2b495b95568f9611bf72155d9cd65de45f5fceaff59b7763a76c4211cbe242",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_c.rs::sarkhans_whelp_uses_its_own_sarkhan_activation_and_independent_target"
 }

@@ -95,5 +95,6 @@
     "oracle_text_sha256": "87230b45216c7b33800aae1fc64930a8f981b2e985301a03aa730fc2a408d023",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_c.rs::sarkhan_fireblood_rummages_produces_dragon_only_mana_and_creates_four_dragons"
 }

@@ -65,5 +65,6 @@
     "oracle_text_sha256": "7a27216ae45e024b8cb49bd970f54a348b55b29f9d62936a74af9aa656c26ac7",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_c.rs::rise_from_the_grave_retains_original_color_and_type_under_its_new_controller"
 }

@@ -95,5 +95,6 @@
     "oracle_text_sha256": "bb601fe905908d0fe74a2e81176b001dfb4048fa0b8befed5207930af5741e58",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_c.rs::lilianas_contract_draws_four_loses_four_and_wins_only_with_distinct_demons"
 }

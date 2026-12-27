@@ -75,5 +75,6 @@
     "oracle_text_sha256": "49ce7ddc16da9009b24befed35fda51d130887ddae0fc30ab16a35f80ff5a18b",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_c.rs::nightmares_thirst_samples_gross_life_gain_after_its_own_gain"
 }

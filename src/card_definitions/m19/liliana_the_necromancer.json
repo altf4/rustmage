@@ -95,5 +95,6 @@
     "oracle_text_sha256": "df55a8555d253dc9f75a2264feab7819caeb5c18e5658fa4a1d774514d132ed6",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_c.rs::liliana_the_necromancer_loses_life_returns_a_card_and_recovers_destroyed_creatures"
 }

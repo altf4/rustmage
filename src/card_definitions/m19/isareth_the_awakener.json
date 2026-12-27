@@ -125,5 +125,6 @@
     "oracle_text_sha256": "a44a13ecd61b1b10eee178f39255781feb63e310305940b1fbf1cbf4985d6083",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_c.rs::isareth_pays_x_then_targets_the_matching_own_card_and_leaves_an_exact_replacement"
 }

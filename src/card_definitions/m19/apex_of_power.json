@@ -105,5 +105,6 @@
     "oracle_text_sha256": "df5c8c0e1951fcabd9696e63c7db0149646301b4fcebf3c4bf20af8d47fdc097",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_c.rs::apex_of_power_from_hand_grants_seven_exact_exiles_and_one_color_of_ten_mana"
 }

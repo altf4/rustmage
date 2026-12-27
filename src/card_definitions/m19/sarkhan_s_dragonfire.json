@@ -70,5 +70,6 @@
     "oracle_text_sha256": "955728eae01a72f5e0c4f182f781c491120353644a01a6368d9c47a1dbfa3909",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_c.rs::sarkhans_dragonfire_damages_then_reveals_only_the_selected_red_card"
 }

@@ -90,5 +90,6 @@
     "oracle_text_sha256": "81759517a196acfc17d0a709ea1993ca03889856c74a30a7ca60b872eeec54b9",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_c.rs::plague_mare_shrinks_only_opposing_creatures_and_prohibits_white_blockers"
 }

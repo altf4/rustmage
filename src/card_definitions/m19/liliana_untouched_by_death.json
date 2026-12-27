@@ -100,5 +100,6 @@
     "oracle_text_sha256": "1ad72014a8d5fa5af8d7ac092661b0d07321e8b97ec0e3f22845808991e2bf48",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_c.rs::liliana_untouched_by_death_mills_drains_counts_owned_zombies_and_grants_graveyard_casts"
 }

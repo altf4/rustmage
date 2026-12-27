@@ -100,5 +100,6 @@
     "oracle_text_sha256": "b3f3d117699c7be53649a89c737e50661b2a319a553d82823f5d120d4f1e15f3",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_c.rs::sarkhans_unsealing_dispatches_one_targeted_and_one_large_creature_spell_trigger"
 }

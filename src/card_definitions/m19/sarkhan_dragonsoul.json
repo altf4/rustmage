@@ -100,5 +100,6 @@
     "oracle_text_sha256": "b42f04f31b618f560911adf4de367b9985272e75133997d2d8c600ebedf31056",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_c.rs::sarkhan_dragonsoul_hits_opponents_and_creatures_targets_walkers_and_searches_for_dragons"
 }
