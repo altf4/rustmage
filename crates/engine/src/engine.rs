@@ -10399,11 +10399,14 @@ impl Game {
                 if !tapped && !explicit_exile_permission {
                     self.commit_linked_exile_land(actor, card);
                 }
-                if let Some(free) = self.state.resolution_free_casts.as_mut() {
-                    free.remaining.retain(|reference| reference.card != card);
-                    self.reveal_hideaway_object(self.object_ref(card));
-                    self.finish_committed_library_top_play();
-                }
+                let resume_after_land =
+                    if let Some(free) = self.state.resolution_free_casts.as_mut() {
+                        free.remaining.retain(|reference| reference.card != card);
+                        self.reveal_hideaway_object(self.object_ref(card));
+                        self.finish_committed_library_top_play()
+                    } else {
+                        false
+                    };
                 if self.state.objects[card as usize].zone == Zone::Library {
                     self.remember_library_top(
                         self.state.objects[card as usize].owner,
@@ -10453,6 +10456,9 @@ impl Game {
                     self.state.land_played = true;
                 }
                 self.state.passes = 0;
+                if resume_after_land && self.state.entry_batch.is_none() {
+                    self.run_program();
+                }
             }
             Action::AnnounceGrantedManaTemplate {
                 source,

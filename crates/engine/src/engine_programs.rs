@@ -6933,6 +6933,7 @@ impl Game {
                     | Instruction::PowerDamageWithTrample { .. }
                     | Instruction::CreaturePowerDamageAny { .. }
                     | Instruction::CreaturePowerDamageBatch { .. }
+                    | Instruction::SacrificeTargetsThenRevealTopPermanent
                     | Instruction::SacrificeTarget { .. }
                     | Instruction::ScaledPowerDamage { .. }
                     | Instruction::CreateCopyTokenForPlayer { .. }

@@ -63,7 +63,8 @@ fn exact_source_observes_combat_and_noncombat_damage_only_to_its_opponent() {
         }
 
         let mut prevented = base.clone();
-        put(&mut prevented, opponent, "The Wanderer", Zone::Battlefield);
+        let wanderer = put(&mut prevented, opponent, "The Wanderer", Zone::Battlefield);
+        prevented.add_counter(wanderer, CounterKind::Loyalty, 5);
         cast(&mut prevented, spell, Some(Target::Player(opponent)));
         pass_pair(&mut prevented);
         assert!(prevented.state.stack.is_empty());
@@ -489,9 +490,11 @@ fn only_players_who_actually_sacrifice_reveal_and_deploy_their_top_card() {
         assert_eq!(game.object_view(foe).zone, Zone::Library);
         assert_eq!(
             game.observe(player)
-                .objects
+                .zone_reveals
                 .iter()
-                .any(|row| row.id == foe && row.card.name() == "Cancel"),
+                .any(|row| row.owner == opponent
+                    && row.from == Zone::Library
+                    && row.card.name() == "Cancel"),
             sacrificed
         );
     }

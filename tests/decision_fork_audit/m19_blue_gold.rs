@@ -57,6 +57,7 @@ fn resolved_entry_replacement_source(audit: &mut Audit) {
         .rules("Opt", &RETURN)
         .top(&["Famished Worldsire"])
         .start(audit);
+    t.land("Forest");
     t.resolve("Bear Cub");
     let source = t.game().object_ref(t.id("Grizzly Bears"));
     t.activate("Grizzly Bears", 0);
@@ -72,6 +73,7 @@ fn resolved_entry_replacement_source(audit: &mut Audit) {
             object: t.game().object_ref(devour),
         });
     }
+    assert_eq!(t.kind(), K::EntryReplacement);
     t.pick(|action| {
         matches!(action, Action::ChooseEntryReplacement { source: provider, intrinsic: false }
             if *provider == source)
@@ -129,7 +131,10 @@ fn creature_blueprint_chosen_as_aura_enters(audit: &mut Audit) {
         .rules("Hill Giant", &DONOR)
         .start(audit);
     t.resolve("Bear Cub");
-    t.resolve("Hill Giant");
+    assert_eq!(
+        t.game().object_view(t.id("Hill Giant")).zone,
+        Zone::Battlefield
+    );
     let host = t.id("Bear Cub");
     let donor = t.game().object_ref(t.id("Hill Giant"));
     let aura = t.id("Combat Research");
