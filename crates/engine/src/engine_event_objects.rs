@@ -1100,6 +1100,7 @@ impl Game {
                 power: None,
                 toughness: None,
                 equipment_count: None,
+                aura_or_equipment_count: None,
                 attached_equipment: None,
                 creature_comparison: None,
                 explorer: None,

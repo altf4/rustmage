@@ -56,6 +56,7 @@ struct Layers {
     entries: Option<Vec<usize>>,
     recipes: Option<Vec<usize>>,
     named_counters: Option<Vec<usize>>,
+    attachments: Option<Rc<linear::IdMap<Vec<CardId>>>>,
     face_down: Option<linear::IdIndex>,
     provider_times: Option<linear::IdIndex>,
     temporary_copies: Option<linear::IdIndex>,
@@ -135,6 +136,7 @@ pub(super) fn during_visit<T>(
             entries: None,
             recipes: None,
             named_counters: None,
+            attachments: None,
             face_down: None,
             provider_times: None,
             temporary_copies: None,
@@ -173,6 +175,42 @@ fn current<W: CharacteristicWorld + ?Sized, T>(
             .as_mut()
             .filter(|view| view.owner == owner)
             .map(use_layers)
+    })
+}
+
+/// Index only the physical links during this immutable world visit. Callers
+/// still evaluate each attachment's current types in their own layer.
+pub(super) fn attached_objects<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    recipient: ObjectRef,
+) -> impl Iterator<Item = CardId> + '_ {
+    let index = current(world, |layers| layers.attachments.clone())
+        .flatten()
+        .unwrap_or_else(|| {
+            let mut index = linear::IdMap::<Vec<CardId>>::default();
+            for (i, _) in legality_work::rows(&world.game().state.objects)
+                .iter()
+                .enumerate()
+            {
+                let id = i as CardId;
+                let attachment = world.object(id);
+                if attachment.zone == Zone::Battlefield
+                    && let Some(target) = attachment.attached_to
+                {
+                    index.entry(linear::identity(Some(target))).push(id);
+                }
+            }
+            let index = Rc::new(index);
+            current(world, |layers| layers.attachments = Some(Rc::clone(&index)));
+            index
+        });
+    let key = linear::identity(Some(recipient));
+    let mut next = 0;
+    std::iter::from_fn(move || {
+        let id = *index.get(key)?.get(next)?;
+        next += 1;
+        legality_work::charge(1);
+        Some(id)
     })
 }
 

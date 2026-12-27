@@ -19,6 +19,8 @@ pub struct SourceQuantityView {
     pub chosen_creature_type: Option<crate::cards::CreatureType>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub equipment_count: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub aura_or_equipment_count: Option<u64>,
     /// Exact Equipment incarnations attached to the source before departure.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub attached_equipment: Option<Box<[ObjectRef]>>,
@@ -48,6 +50,7 @@ struct SelectedQuantities {
     colors: bool,
     toughness: bool,
     equipment: bool,
+    aura_or_equipment: bool,
     attached_equipment: bool,
     explorer: bool,
     source_control: bool,
@@ -66,6 +69,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
                 }
                 AmountValue::SourceToughness => result.toughness = true,
                 AmountValue::SourceEquipmentCount => result.equipment = true,
+                AmountValue::SourceAuraOrEquipmentCount => result.aura_or_equipment = true,
                 _ => (),
             }
         }
@@ -229,6 +233,10 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::CreateTokensAttackingScaled { amount: value, .. }
             | Instruction::CreateTokensWithSourceDeparture { amount: value, .. }
             | Instruction::EndureScaled { amount: value, .. }
+            | Instruction::CreateTemporaryTokens { amount: value, .. }
+            | Instruction::CreateTemporaryTokensThenCleanup { amount: value, .. }
+            | Instruction::CreateTokensWithPermanentKeywordsThenCleanup { amount: value, .. }
+            | Instruction::CreateSizedTokenThenDamageController { size: value, .. }
             | Instruction::CreateSizedToken { size: value, .. }
             | Instruction::CreateSizedTokenForTargetPlayer { size: value, .. }
             | Instruction::CreateTokensWithCounters {
@@ -358,29 +366,30 @@ impl Game {
         total
     }
     pub(super) fn source_equipment_count(&self, source: ObjectRef) -> Option<u64> {
+        self.count_source_attachments(source, StatValue::SourceEquipmentCount)
+    }
+
+    fn count_source_attachments(&self, source: ObjectRef, value: StatValue) -> Option<u64> {
         (self.on_battlefield(source.card) && self.object_ref(source.card) == source).then(|| {
-            self.source_equipment_refs(source)
-                .count()
-                .try_into()
-                .capacity("equipment quantity exhausted")
+            self.stat_value(
+                value,
+                source,
+                self.state.objects[source.card as usize].controller,
+            )
+            .try_into()
+            .capacity("source attachment count exhausted")
         })
     }
+
     pub(super) fn source_equipment_refs(
         &self,
         source: ObjectRef,
     ) -> impl Iterator<Item = ObjectRef> + '_ {
-        self.state
-            .objects
-            .iter()
-            .enumerate()
-            .filter_map(move |(id, object)| {
-                let id = id as CardId;
-                (object.zone == Zone::Battlefield
-                    && object.attached_to == Some(source)
-                    && self.has_subtype(id, "Equipment"))
-                .then(|| self.object_ref(id))
-            })
+        ability_evaluation::attached_objects(self, source)
+            .filter(|&id| self.has_subtype(id, "Equipment"))
+            .map(|id| self.object_ref(id))
     }
+
     pub(super) fn source_life_note(&self, object: ObjectRef) -> Option<i128> {
         self.state
             .noted_life
@@ -455,6 +464,13 @@ impl Game {
                 equipment_count: quantities
                     .equipment
                     .then(|| self.source_equipment_count(source.reference).unwrap_or(0)),
+                aura_or_equipment_count: quantities.aura_or_equipment.then(|| {
+                    self.count_source_attachments(
+                        source.reference,
+                        StatValue::SourceAuraOrEquipmentCount,
+                    )
+                    .unwrap_or(0)
+                }),
                 attached_equipment: quantities
                     .attached_equipment
                     .then(|| self.source_equipment_refs(source.reference).collect()),
@@ -572,6 +588,12 @@ impl Game {
         if saved.equipment_count.is_some() {
             saved.equipment_count = Some(self.source_equipment_count(source).unwrap_or(0));
         }
+        if saved.aura_or_equipment_count.is_some() {
+            saved.aura_or_equipment_count = Some(
+                self.count_source_attachments(source, StatValue::SourceAuraOrEquipmentCount)
+                    .unwrap_or(0),
+            );
+        }
         if saved.attached_equipment.is_some() {
             saved.attached_equipment = Some(self.source_equipment_refs(source).collect());
         }
@@ -585,77 +607,82 @@ impl Game {
         &mut self,
         before: impl IntoIterator<Item = &'a ObjectView>,
     ) {
-        if !self
-            .source_quantity_packets()
-            .any(|item| item.source_quantity_lki.is_some())
-        {
+        let mut requested = linear::IdMap::<SelectedQuantities>::default();
+        for item in self.source_quantity_packets() {
+            if let (Some(source), Some(facts)) = (item.source, item.source_quantity_lki.as_ref()) {
+                let selected = requested.entry(linear::identity(Some(source.object)));
+                selected.power |= facts.power.is_some();
+                selected.mutations |= facts.mutations.is_some();
+                selected.colors |= facts.colors.is_some();
+                selected.toughness |= facts.toughness.is_some();
+                selected.equipment |= facts.equipment_count.is_some();
+                selected.aura_or_equipment |= facts.aura_or_equipment_count.is_some();
+                selected.attached_equipment |= facts.attached_equipment.is_some();
+                selected.explorer |= facts.explorer.is_some();
+            }
+        }
+        if requested.values().is_empty() {
             return;
         }
-        let facts: Vec<_> = before
-            .into_iter()
-            .filter_map(|source| {
+        let facts = ability_evaluation::during_visit(self, || {
+            let mut facts = linear::IdMap::<Option<SourceQuantityView>>::default();
+            for source in before {
                 if source.zone != Zone::Battlefield {
-                    return None;
+                    continue;
                 }
-                let mut selected = SelectedQuantities::default();
-                for item in self.source_quantity_packets().filter(|item| {
-                    item.source
-                        .is_some_and(|identity| identity.object == source.reference)
-                }) {
-                    if let Some(facts) = &item.source_quantity_lki {
-                        selected.power |= facts.power.is_some();
-                        selected.mutations |= facts.mutations.is_some();
-                        selected.colors |= facts.colors.is_some();
-                        selected.toughness |= facts.toughness.is_some();
-                        selected.equipment |= facts.equipment_count.is_some();
-                        selected.attached_equipment |= facts.attached_equipment.is_some();
-                        selected.explorer |= facts.explorer.is_some();
-                    }
+                let key = linear::identity(Some(source.reference));
+                let Some(selected) = requested.get(key) else {
+                    continue;
+                };
+                if *selected == SelectedQuantities::default() {
+                    continue;
                 }
-                (selected != SelectedQuantities::default()).then(|| {
-                    (
-                        source.reference,
-                        SourceQuantityView {
-                            mutations: selected
-                                .mutations
-                                .then(|| self.mutation_count(source.reference)),
-                            noted_life: None,
-                            colors: selected.colors.then_some(source.colors),
-                            power: selected.power.then_some(if source.is_creature() {
-                                source.power
-                            } else {
-                                0
-                            }),
-                            creature_comparison: None,
-                            source_control_lost: None,
-                            source_presence_lost: None,
-                            source_tap_duration_ended: None,
-                            explorer: selected.explorer.then(|| ExplorerView::from_view(source)),
-                            chosen_creature_type: None,
-                            toughness: selected.toughness.then_some(if source.is_creature() {
-                                source.toughness
-                            } else {
-                                0
-                            }),
-                            equipment_count: selected.equipment.then(|| {
-                                self.source_equipment_count(source.reference).unwrap_or(0)
-                            }),
-                            attached_equipment: selected
-                                .attached_equipment
-                                .then(|| self.source_equipment_refs(source.reference).collect()),
-                        },
-                    )
-                })
-            })
-            .collect();
-        if facts.is_empty() {
+                *facts.entry(key) = Some(SourceQuantityView {
+                    mutations: selected
+                        .mutations
+                        .then(|| self.mutation_count(source.reference)),
+                    noted_life: None,
+                    colors: selected.colors.then_some(source.colors),
+                    power: selected.power.then_some(if source.is_creature() {
+                        source.power
+                    } else {
+                        0
+                    }),
+                    creature_comparison: None,
+                    source_control_lost: None,
+                    source_presence_lost: None,
+                    source_tap_duration_ended: None,
+                    explorer: selected.explorer.then(|| ExplorerView::from_view(source)),
+                    chosen_creature_type: None,
+                    toughness: selected.toughness.then_some(if source.is_creature() {
+                        source.toughness
+                    } else {
+                        0
+                    }),
+                    equipment_count: selected
+                        .equipment
+                        .then(|| self.source_equipment_count(source.reference).unwrap_or(0)),
+                    aura_or_equipment_count: selected.aura_or_equipment.then(|| {
+                        self.count_source_attachments(
+                            source.reference,
+                            StatValue::SourceAuraOrEquipmentCount,
+                        )
+                        .unwrap_or(0)
+                    }),
+                    attached_equipment: selected
+                        .attached_equipment
+                        .then(|| self.source_equipment_refs(source.reference).collect()),
+                });
+            }
+            facts
+        });
+        if facts.values().is_empty() {
             return;
         }
         self.visit_source_quantity_packets_mut(|item| {
-            if let Some(saved) = &mut item.source_quantity_lki
-                && let Some((_, frozen)) = facts
-                    .iter()
-                    .find(|(object, _)| item.source.is_some_and(|source| *object == source.object))
+            if let Some(source) = item.source
+                && let Some(saved) = &mut item.source_quantity_lki
+                && let Some(Some(frozen)) = facts.get(linear::identity(Some(source.object)))
             {
                 if saved.colors.is_some() {
                     saved.colors = frozen.colors;
@@ -671,6 +698,9 @@ impl Game {
                 }
                 if saved.equipment_count.is_some() {
                     saved.equipment_count = frozen.equipment_count;
+                }
+                if saved.aura_or_equipment_count.is_some() {
+                    saved.aura_or_equipment_count = frozen.aura_or_equipment_count;
                 }
                 if saved.attached_equipment.is_some() {
                     saved.attached_equipment = frozen.attached_equipment.clone();
@@ -728,6 +758,21 @@ impl Game {
                 }),
         )
     }
+    pub(super) fn source_aura_or_equipment_quantity(&self, item: &SpellView) -> u128 {
+        let Some(source) = item.source else {
+            return 0;
+        };
+        u128::from(
+            self.count_source_attachments(source.object, StatValue::SourceAuraOrEquipmentCount)
+                .unwrap_or_else(|| {
+                    item.source_quantity_lki
+                        .as_ref()
+                        .and_then(|facts| facts.aura_or_equipment_count)
+                        .unwrap_or(0)
+                }),
+        )
+    }
+
     pub(super) fn source_quantity_guard(&self, item: &SpellView) -> bool {
         let StackKind::TriggeredAbility { ability } = item.kind else {
             return true;

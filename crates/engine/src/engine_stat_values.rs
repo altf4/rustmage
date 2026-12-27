@@ -639,28 +639,18 @@ impl Game {
                     .count() as i128
             }
             StatValue::SourceEquipmentCount | StatValue::SourceAuraOrEquipmentCount => {
-                let objects = || {
-                    legality_work::relation_reads(world.game().state.objects.len());
-                    legality_work::rows(&world.game().state.objects)
-                        .iter()
-                        .enumerate()
-                        .map(|(id, _)| (id as CardId, world.object(id as CardId)))
-                };
-                if !objects().any(|(id, object)| {
-                    id == source.card
-                        && object.generation == source.generation
-                        && object.zone == Zone::Battlefield
-                }) {
+                if source.card as usize >= world.game().state.objects.len()
+                    || !case::is_live(world, source)
+                {
                     return 0;
                 }
-                objects()
-                    .filter(|(id, object)| {
-                        object.zone == Zone::Battlefield && object.attached_to == Some(source) && {
-                            let types = subtypes(*id);
-                            types.has(object.card, "Equipment")
-                                || value == StatValue::SourceAuraOrEquipmentCount
-                                    && types.has(object.card, "Aura")
-                        }
+                ability_evaluation::attached_objects(world, source)
+                    .filter(|&id| {
+                        let card = world.object(id).card;
+                        let types = subtypes(id);
+                        types.has(card, "Equipment")
+                            || value == StatValue::SourceAuraOrEquipmentCount
+                                && types.has(card, "Aura")
                     })
                     .count() as i128
             }
@@ -1683,6 +1673,7 @@ impl Game {
             | AmountValue::SourcePower
             | AmountValue::SourceToughness
             | AmountValue::SourceEquipmentCount
+            | AmountValue::SourceAuraOrEquipmentCount
             | AmountValue::DeclaredAttackerCount
             | AmountValue::EventObjectTotalCounters
             | AmountValue::OtherZombieEntriesThisTurn

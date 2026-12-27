@@ -1512,3 +1512,95 @@ fn attachment_quantity_visit_scales_with_exact_relations_and_unrelated_objects()
         "{reads} relation rows for {bearers} attachment recipients and {unrelated} unrelated objects exceeds {bound}",
     );
 }
+
+#[test]
+fn attached_token_quantity_uses_live_or_departure_facts_and_exiles_only_created_tokens() {
+    const VALDUK: CardRules = CardRules {
+        effect: Effect::Creature(3, 2),
+        triggers: &[
+            TriggeredAbility {
+                condition: TriggerCondition::AtStep {
+                    step: TriggerStep::BeginCombat,
+                    relation: CastRelation::You,
+                    guard: StepGuard::Always,
+                },
+                targets: TargetPlan::NONE,
+                program: &[Instruction::CreateTemporaryTokensThenCleanup {
+                    token: Card::DrakeToken,
+                    amount: AmountValue::SourceAuraOrEquipmentCount,
+                    keywords: Keywords::NONE,
+                    cleanup: temporary_tokens::TokenCleanup::NextEndStepExile { ability: 1 },
+                }],
+            },
+            TriggeredAbility {
+                condition: TriggerCondition::Reflexive,
+                targets: TargetPlan::NONE,
+                program: &[Instruction::ExileDelayedBattlefieldObjects],
+            },
+        ],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &VALDUK)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, Card::HillGiant, Zone::Battlefield);
+    let exact = game.object_ref(source);
+    let aura = put(&mut game, opponent, "Pacifism", Zone::Battlefield);
+    game.state.objects[aura as usize].attached_to = Some(exact);
+    let equipment = put(&mut game, opponent, "Swiftfoot Boots", Zone::Battlefield);
+    let unrelated = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    game.create_tokens(player, Card::DrakeToken, 1, false);
+    let unrelated_token = game.controlled_token_ids(player).next().unwrap();
+
+    game.begin_step(Step::BeginCombat);
+    game.prepare_triggers();
+    assert_eq!(
+        game.state
+            .stack
+            .last()
+            .unwrap()
+            .source_quantity_lki
+            .as_ref()
+            .unwrap()
+            .aura_or_equipment_count,
+        Some(1),
+    );
+    game.state.objects[equipment as usize].attached_to = Some(exact);
+    let mut departed = game.clone();
+    let mut detached_first = game.clone();
+    detached_first.move_object(aura, Zone::Exile);
+    for (branch, count) in [(&mut departed, 2), (&mut detached_first, 1)] {
+        branch.move_object(source, Zone::Exile);
+        branch.move_object(source, Zone::Battlefield);
+        branch.state.objects[equipment as usize].attached_to = Some(branch.object_ref(unrelated));
+        assert_ne!(branch.object_ref(source), exact);
+        assert_eq!(
+            branch
+                .state
+                .stack
+                .last()
+                .unwrap()
+                .source_quantity_lki
+                .as_ref()
+                .unwrap()
+                .aura_or_equipment_count,
+            Some(count),
+        );
+    }
+    for (branch, count) in [(&mut game, 2), (&mut departed, 2), (&mut detached_first, 1)] {
+        settle(branch);
+        let created: Vec<_> = branch
+            .controlled_token_ids(player)
+            .filter(|&id| id != unrelated_token)
+            .collect();
+        assert_eq!(created.len(), count);
+        branch.begin_step(Step::End);
+        branch.prepare_triggers();
+        settle(branch);
+        assert_eq!(branch.object_view(unrelated_token).zone, Zone::Battlefield);
+        for id in created {
+            assert_ne!(branch.object_view(id).zone, Zone::Battlefield);
+        }
+    }
+}

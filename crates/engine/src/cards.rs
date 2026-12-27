@@ -10508,6 +10508,8 @@ pub enum AmountValue {
     /// Count the controller’s permanents with this creature subtype at their actual entry.
     SubtypeEntriesThisTurn(&'static str),
     SourceEquipmentCount,
+    /// Effective Auras and Equipment attached to the exact source, or departure LKI.
+    SourceAuraOrEquipmentCount,
     #[allow(
         dead_code,
         reason = "Core quantity is scenario-tested while its consumer cards remain gated"

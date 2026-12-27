@@ -397,7 +397,7 @@ check_record!(
     SourceQuantityView,
     switch [],
     replay [mutations, noted_life, power, colors, toughness, chosen_creature_type,
-        equipment_count, attached_equipment, creature_comparison, explorer,
+        equipment_count, aura_or_equipment_count, attached_equipment, creature_comparison, explorer,
         source_control_lost, source_presence_lost, source_tap_duration_ended]
 );
 
