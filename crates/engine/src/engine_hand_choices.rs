@@ -252,7 +252,7 @@ impl Game {
         });
         true
     }
-    fn exact_hand(&self, victim: Player) -> Vec<ObjectRef> {
+    pub(super) fn exact_hand(&self, victim: Player) -> Vec<ObjectRef> {
         self.state
             .objects
             .iter()

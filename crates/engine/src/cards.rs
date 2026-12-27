@@ -4909,6 +4909,9 @@ pub enum Instruction {
     ExileAllTargetsLinkedToSource,
     ExileAllTargets,
     ExileTargetLibraryLinked(u16),
+    /// Exile the targeted player's hand with this source; nobody may look.
+    /// Remember the number of physical cards that actually arrived in exile.
+    ExileTargetHandFaceDownLinked,
     ExileControllerLibraryTopLinked(u16),
     ExileLibraryBottomForScryLinked,
     /// The same exact linked cohort, with no player granted look or play access.

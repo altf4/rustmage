@@ -7321,6 +7321,9 @@ impl Game {
                 Instruction::ExileTargetLibraryLinked(amount) => {
                     self.exile_target_library_linked(&item, amount)
                 }
+                Instruction::ExileTargetHandFaceDownLinked => {
+                    self.exile_target_hand_face_down_linked(&item);
+                }
                 Instruction::ExileTargetsLinkedToSource
                 | Instruction::ExileAllTargetsLinkedToSource => {
                     self.exile_targets_linked(&item, false);

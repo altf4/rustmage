@@ -261,6 +261,33 @@ impl Game {
         ids: &[CardId],
         face_down_viewers: Option<u8>,
     ) {
+        let events = self.move_objects_linked_to_exile(item, ids, face_down_viewers);
+        self.finish_zone_events(&events, &[]);
+    }
+
+    pub(super) fn exile_target_hand_face_down_linked(&mut self, item: &SpellView) {
+        let ids: Vec<_> = self
+            .program_players(PlayerSet::Targeted, item)
+            .flat_map(|player| self.exact_hand(player))
+            .map(|object| object.card)
+            .collect();
+        let events = self.move_objects_linked_to_exile(item, &ids, Some(0));
+        let count = events
+            .iter()
+            .filter(|event| event.was_card && event.moved && event.destination == Zone::Exile)
+            .flat_map(ZoneChange::objects_after)
+            .count();
+        self.state.active_resolution_mut().moved_count =
+            Some(u64::try_from(count).capacity("exiled card count exhausted"));
+        self.finish_zone_events(&events, &[]);
+    }
+
+    fn move_objects_linked_to_exile(
+        &mut self,
+        item: &SpellView,
+        ids: &[CardId],
+        face_down_viewers: Option<u8>,
+    ) -> Vec<ZoneChange> {
         let events = self.move_objects_raw(ids, Zone::Exile);
         if let Some(viewers) = face_down_viewers {
             for event in &events {
@@ -276,7 +303,7 @@ impl Game {
             }
         }
         self.remember_linked_exile_events(item, &events);
-        self.finish_zone_events(&events, &[]);
+        events
     }
 
     pub(super) fn exile_grave_targets_linked(
