@@ -231,6 +231,8 @@ fn world_shaper_mills_on_attack_and_returns_only_its_graveyard_lands_tapped() {
     if game.actor() != Some(PLAYER) {
         act(&mut game, Action::Pass);
     }
+    assert_eq!(game.actor(), Some(PLAYER));
+    game.state.players[PLAYER.index()].mana = [0, 0, 2, 0, 0, 1];
     cast(&mut game, destroy, Some(Target::Card(shaper)));
     settle(&mut game);
     assert_eq!(game.object_view(shaper).zone, Zone::Graveyard);
