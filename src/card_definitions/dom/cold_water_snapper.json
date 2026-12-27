@@ -1,0 +1,54 @@
+{
+  "name": "Cold-Water Snapper",
+  "catalogue_id": 11964,
+  "oracle_id": "457e4a49-c8fe-4e1d-a4b4-7a880a47f58d",
+  "facts_sha256": "bac47a96da19f2b82ec231444b7b658e105512b1ac18a2feb41dad47790952e9",
+  "physical_metadata_sha256": "ad1e62ff8297edba5b2d0a71381e18f255e4c327752437360f8fea4bfc2ce96e",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ColdWaterSnapper.java",
+  "java_sha256": "d69cb9a9f92f288d9307f4268d0195a45eee8d0cd61b8f5dcb957f6417aa2437",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HexproofAbility.java",
+      "sha256": "dd6ceb5e1dac42ece34947ba678be1057bf0f4ecc5e5eb24fc1995763954259a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "cf339549-4325-40c6-adde-0cd31bb738e0",
+    "set": "dom",
+    "collector_number": "48",
+    "uri": "https://scryfall.com/card/dom/48/cold-water-snapper?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cf339549-4325-40c6-adde-0cd31bb738e0",
+    "type_line": "Creature — Turtle",
+    "oracle_text_sha256": "c4368931a6bfb4eda8ba006e6420a1466c621ccb96cbf075422e91c3d23c0f05",
+    "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
+  },
+  "complete": false
+}

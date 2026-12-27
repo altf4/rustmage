@@ -1,0 +1,94 @@
+{
+  "name": "Chandra, Bold Pyromancer",
+  "catalogue_id": 12014,
+  "oracle_id": "1cdba3c1-19e1-43c3-a0d8-5fb2b88060d8",
+  "facts_sha256": "e3385cbb891f0cce3d92062836f8adb67b3b838fe97ff696e3906e2f78d7e8f9",
+  "physical_metadata_sha256": "c098b5f0c6b5973ca4d140c77201bac77ace7541d4ed11004b72db1676940a27",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ChandraBoldPyromancer.java",
+  "java_sha256": "e3b6ecdc3b55be5a26c2381fc9063cc55c7babbbab7b02a2781a1b28e642f802",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/Mana.java",
+      "sha256": "9f730490ab8fc4ff699235287db1ad8ffee0329950f283d6df7fa0224b00d8ef"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/LoyaltyAbility.java",
+      "sha256": "9e648c878fd77eaa324aa746254377711cf4929573ed960055ee57f342b9ce79"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageAllControlledTargetEffect.java",
+      "sha256": "30af88e8eae5f479b12e505d8abf3739404228f4a8779df43044b08ffaeb6534"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/mana/BasicManaEffect.java",
+      "sha256": "2056afcf1bd1b06dc7417604d0eb3f8b7b6fc31f4c467f6bd00b7bc706353f62"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SuperType.java",
+      "sha256": "4ec4cf97e8c73dee7d1d0e4be9f4b90eb980dcdcd26698fcb610aed30da9e6cc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreatureOrPlaneswalkerPermanent.java",
+      "sha256": "4787afd92dc502caec536204ece84bbdc7ba99acf3d243222c152bf3fa17bce2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreatureOrPlaneswalker.java",
+      "sha256": "74a515df49ac9de9bab546fb06aa877375286ce8bb4ea19113e77d811177d85f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "ba9d2384-5c3f-4eb1-86b4-26ee13f1c767",
+    "set": "dom",
+    "collector_number": "275",
+    "uri": "https://scryfall.com/card/dom/275/chandra-bold-pyromancer?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ba9d2384-5c3f-4eb1-86b4-26ee13f1c767",
+    "type_line": "Legendary Planeswalker — Chandra",
+    "oracle_text_sha256": "71962d9db33531c3ec12c11a691ae19d0f8a1f8f1702b4cfd702ce390f9de3e3",
+    "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
+  },
+  "complete": false
+}

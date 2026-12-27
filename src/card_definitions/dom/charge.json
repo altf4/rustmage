@@ -1,0 +1,49 @@
+{
+  "name": "Charge",
+  "catalogue_id": 11908,
+  "oracle_id": "36b5022d-fa62-46ea-97ab-23c0f60f62a5",
+  "facts_sha256": "0a1079e885caa095df28c6bbac62ce1901390a9be466ae47de6ce18e884e3c2e",
+  "physical_metadata_sha256": "ed33aa27d7ba623bf5eab1d717688d0e9a858ef0ef567b81bcb74a929e83c780",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/Charge.java",
+  "java_sha256": "ee4e4d814dbe6acc319e6be01d1d02dfc59531d9a592105ff5a8a424784c9544",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "000eded9-854c-408a-aadf-c26209e27432",
+    "set": "dom",
+    "collector_number": "10",
+    "uri": "https://scryfall.com/card/dom/10/charge?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/000eded9-854c-408a-aadf-c26209e27432",
+    "type_line": "Instant",
+    "oracle_text_sha256": "98c14d97f0fd80e76bb1d0691b92bd4c7e5ace3cb04694f6d46dd39fd70817f0",
+    "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
+  },
+  "complete": false
+}

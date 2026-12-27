@@ -1,0 +1,50 @@
+{
+  "name": "Cabal Evangel",
+  "catalogue_id": 12007,
+  "oracle_id": "a4fed66f-ef3c-4547-8612-46e65d63ef1f",
+  "facts_sha256": "81b9b3f9fad534c458883e9b5a917fab5cb894e6d93867db8b7a30245a2a3f3f",
+  "physical_metadata_sha256": "ebd685341c8e70aa43a3200958552f40303f726afe9d9672fb9580f8b5e67eac",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CabalEvangel.java",
+  "java_sha256": "70a2d14e40e010e6d22e4a04ff99b48786529bef3be5e6fc4f8db50afc5a42b6",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "d218d2a2-bb5d-4ea8-a131-341c574410b2",
+    "set": "dom",
+    "collector_number": "78",
+    "uri": "https://scryfall.com/card/dom/78/cabal-evangel?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d218d2a2-bb5d-4ea8-a131-341c574410b2",
+    "type_line": "Creature — Human Cleric",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
+  },
+  "has_rules_abilities": false,
+  "complete": false
+}

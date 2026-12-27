@@ -1,0 +1,54 @@
+{
+  "name": "Pierce the Sky",
+  "catalogue_id": 12101,
+  "oracle_id": "7e4504c1-4349-408d-8fdf-0c44efdd3f56",
+  "facts_sha256": "c847a3ec33ae63af9e334a0ecaca9f588a0ccd2b17a0c2a35709e28d47ca9673",
+  "physical_metadata_sha256": "f0192d1588dd4a6f893054341a67b7ebc4d2097c3b65f2008362f6cebcd43848",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PierceTheSky.java",
+  "java_sha256": "32059407ccc3dc9d7cb47c98153824b4cc6e19c0930340a3543032fbe6f57471",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "df491512-ba8a-4ba5-ad42-338190201170",
+    "set": "dom",
+    "collector_number": "176",
+    "uri": "https://scryfall.com/card/dom/176/pierce-the-sky?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/df491512-ba8a-4ba5-ad42-338190201170",
+    "type_line": "Instant",
+    "oracle_text_sha256": "caaa4fd1351d17a6a3207c0b431c70f3472cdc0eb83defdbdc2677e5e9730ac0",
+    "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
+  },
+  "complete": false
+}

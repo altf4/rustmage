@@ -1,0 +1,54 @@
+{
+  "name": "Divest",
+  "catalogue_id": 12017,
+  "oracle_id": "9e0d7408-3827-4a65-9905-9fef3ae23c7e",
+  "facts_sha256": "968a2845efe0c584fab450e9befa05651414aeb65ed313e6456a81f7da7fbfb2",
+  "physical_metadata_sha256": "b7c0be0e857c19937fef61b1b2a09622099030e51844d192f7f9b22df8e7b3cf",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/Divest.java",
+  "java_sha256": "846666f86ec997963fb0be1a49dc0439fb46b3c4056173d9d7626755ce3fcd98",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardCardYouChooseTargetEffect.java",
+      "sha256": "ee3872ce6e44f3605b5b71fa77669461c11e8312bd1fbb0a486c5730c463de3d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "c6619810-7933-4844-8556-2a575ed7f18a",
+    "set": "dom",
+    "collector_number": "87",
+    "uri": "https://scryfall.com/card/dom/87/divest?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c6619810-7933-4844-8556-2a575ed7f18a",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "c49991313daee0a857cc65eaa78d5775f21ea7ce6fcc7f7f49eb468d7b094a58",
+    "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
+  },
+  "complete": false
+}

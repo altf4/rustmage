@@ -1,0 +1,59 @@
+{
+  "name": "Unwind",
+  "catalogue_id": 12001,
+  "oracle_id": "e38b8ecb-e7ae-474d-b6a4-29cc1aa8ccd9",
+  "facts_sha256": "ee5c81104a528034c90df740a7d4d2ae8ae29aaa1ef74d5c47031538cb8b3372",
+  "physical_metadata_sha256": "a8fdeba8a290f8f95d8c36622e5883bc420e6bf335ed8a0af0be9862c97a9a7f",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/Unwind.java",
+  "java_sha256": "362e3686610e35df63a3d687bc77fe2e0dfb1d31a421410aee0326d408e02b7a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetEffect.java",
+      "sha256": "49282767e8f8d631bb38ae1d35bc91a29ab2ae8173030e3a89d3da495c1cf233"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/UntapLandsEffect.java",
+      "sha256": "d8e52f4e3f45e496eaad3057fd4b7279b7b6c77aaa9e87cf8e9685bbb8d0fbf0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "97da6607-9131-4f8b-8af3-63439a59b78b",
+    "set": "dom",
+    "collector_number": "72",
+    "uri": "https://scryfall.com/card/dom/72/unwind?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/97da6607-9131-4f8b-8af3-63439a59b78b",
+    "type_line": "Instant",
+    "oracle_text_sha256": "b98ea9ef9918fdbb1e160058b1631e4de07c7c645537e741253008140ec91ccd",
+    "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
+  },
+  "complete": false
+}

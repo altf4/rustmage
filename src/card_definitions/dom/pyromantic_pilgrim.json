@@ -1,0 +1,54 @@
+{
+  "name": "Pyromantic Pilgrim",
+  "catalogue_id": 12045,
+  "oracle_id": "24d52cf1-d4f1-4b4c-a50b-87d3ba0aeebb",
+  "facts_sha256": "c573a3ce17d0e317bbafefbccc80c927348f17c71f55526f58176f3e8cc1a87d",
+  "physical_metadata_sha256": "99d6c1960c571bfda46432226eb3782ace4d95edd3dac04c2460f6baec24dc1b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PyromanticPilgrim.java",
+  "java_sha256": "e7372ed7ed452c73a5a1e9cea17084a50e880e17cbf116b94f0bf1329cbce6fa",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
+      "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "f670d02b-9bfc-4671-97ed-59bfbe633d82",
+    "set": "dom",
+    "collector_number": "278",
+    "uri": "https://scryfall.com/card/dom/278/pyromantic-pilgrim?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f670d02b-9bfc-4671-97ed-59bfbe633d82",
+    "type_line": "Creature — Human Wizard",
+    "oracle_text_sha256": "a2349ad3837831e995bb1ad53273fe8fbf51ff7fd9fee2175ba90cefecd6c4e9",
+    "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
+  },
+  "complete": false
+}

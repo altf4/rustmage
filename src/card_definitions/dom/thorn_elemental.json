@@ -1,0 +1,54 @@
+{
+  "name": "Thorn Elemental",
+  "catalogue_id": 12111,
+  "oracle_id": "9cdf840d-314e-46ef-9c04-74f145d9e65b",
+  "facts_sha256": "4748dff677e73ef47d6be331ead0e982768e17effdef99e938a9b39fb0c1d0a3",
+  "physical_metadata_sha256": "06261b21b632205c91eb9bcdee3ce10a4f863fde4ab6a4049f6c22ebff96f585",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/ThornElemental.java",
+  "java_sha256": "b8b9b1f8572f914df63770b5a142de306d789798066c05cb5d6e2581fa7f6866",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DamageAsThoughNotBlockedAbility.java",
+      "sha256": "12811e9cda3510d8d2df74fcecce8adc6a68a6a3d6c6da64be9f3de629b4e8e0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "da901037-20e6-4445-8e7e-1ccd2e8b13ae",
+    "set": "dom",
+    "collector_number": "185",
+    "uri": "https://scryfall.com/card/dom/185/thorn-elemental?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/da901037-20e6-4445-8e7e-1ccd2e8b13ae",
+    "type_line": "Creature — Elemental",
+    "oracle_text_sha256": "a8b85d1eabd97b1215d65f7feb7aabc1f9ae59214b2befb5879f6e1a267a9bd9",
+    "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
+  },
+  "complete": false
+}

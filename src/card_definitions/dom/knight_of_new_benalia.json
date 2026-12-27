@@ -1,0 +1,50 @@
+{
+  "name": "Knight of New Benalia",
+  "catalogue_id": 11928,
+  "oracle_id": "75f28e54-17ce-49f9-85b2-9f9a04e1d86f",
+  "facts_sha256": "513d8d1ca2b242acdd919b0f93a74e2a40f4488899e777299fb3206b82439867",
+  "physical_metadata_sha256": "859aaadabe51b79ffc2dad4a90ec99d8ecf05f48e4663ed2c5d4b8a38a5671ed",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/k/KnightOfNewBenalia.java",
+  "java_sha256": "e921fae0f8f9ac319cf6f3f38a16623db61a7090dbf54d95698f9a033bc1ac1c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "88c50c4b-a2c8-4cdc-a171-aa3ff9ef107f",
+    "set": "dom",
+    "collector_number": "24",
+    "uri": "https://scryfall.com/card/dom/24/knight-of-new-benalia?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/88c50c4b-a2c8-4cdc-a171-aa3ff9ef107f",
+    "type_line": "Creature — Human Knight",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
+  },
+  "has_rules_abilities": false,
+  "complete": false
+}

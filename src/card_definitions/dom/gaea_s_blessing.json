@@ -1,0 +1,69 @@
+{
+  "name": "Gaea's Blessing",
+  "catalogue_id": 12083,
+  "oracle_id": "bd5478df-3854-404b-8634-9debcef69b99",
+  "facts_sha256": "480b4cff9451ab5cf73c4ad38d811b849bde1b8bd1c922f94bfc114d6cab07de",
+  "physical_metadata_sha256": "92d3eef27872695a50c2cb2f54e06cd9195bb9457fa7726eddc813496d73d513",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GaeasBlessing.java",
+  "java_sha256": "88e09be1628f2d3998819f889d361e38e925ff0bead1ccc9eba00cca8b52278e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/PutIntoGraveFromLibrarySourceTriggeredAbility.java",
+      "sha256": "a4b8bbbdede015a530d40728d87dd0c9916d16e35a67399de5bd9a867af4f153"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ShuffleYourGraveyardIntoLibraryEffect.java",
+      "sha256": "69aaac1cf765295dd23550453ebdbcb6a180227d66d0dcb04d2bd3dfefead5ad"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TargetPlayerShufflesTargetCardsEffect.java",
+      "sha256": "d10484210b65af0c396d0907271775eb9e7b31d3613782cfe357fc5df70cbbe8"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInTargetPlayersGraveyard.java",
+      "sha256": "ed938506ad826a62a30f8cb89a55ab25388fc774f304a882244f4a727ed85366"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "23cf81ed-b86c-42b8-b796-2032b0a3654a",
+    "set": "dom",
+    "collector_number": "161",
+    "uri": "https://scryfall.com/card/dom/161/gaeas-blessing?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/23cf81ed-b86c-42b8-b796-2032b0a3654a",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "bf59f439e3551ec04bf1829a215d492900bc042aac624abe28d558b8f3f8c619",
+    "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
+  },
+  "complete": false
+}

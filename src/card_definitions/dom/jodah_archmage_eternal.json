@@ -1,0 +1,54 @@
+{
+  "name": "Jodah, Archmage Eternal",
+  "catalogue_id": 11976,
+  "oracle_id": "8be4745e-36d8-430f-945e-c8a7fde9b4f6",
+  "facts_sha256": "db1b399b4a0ca2e81dd096d9045af912d4bbb7414009e1a8523e8072adf75c90",
+  "physical_metadata_sha256": "8a652c2c5da1dfc7841393233326d868710e27032a993a2832c88f6f0531b380",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/j/JodahArchmageEternal.java",
+  "java_sha256": "47cd0227e600e2687e8c91970d8151b520147b37b692378ede9261224352f79d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/WUBRGInsteadEffect.java",
+      "sha256": "bdf8621ae7adab0d1c62a83e8f88da5177f0a82f919d8fe3d62a55128097534e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "1ee86efa-248e-4251-b734-f8ad3e8a0344",
+    "set": "dom",
+    "collector_number": "198",
+    "uri": "https://scryfall.com/card/dom/198/jodah-archmage-eternal?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1ee86efa-248e-4251-b734-f8ad3e8a0344",
+    "type_line": "Legendary Creature — Human Wizard",
+    "oracle_text_sha256": "b5e878cc1480cc1a4b48ac8677ec46a2114b843655a0697f55b5623b6fa1b317",
+    "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
+  },
+  "complete": false
+}

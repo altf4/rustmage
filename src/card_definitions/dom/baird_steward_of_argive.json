@@ -1,0 +1,59 @@
+{
+  "name": "Baird, Steward of Argive",
+  "catalogue_id": 11900,
+  "oracle_id": "69aa6809-5468-413a-94c9-562e6de93957",
+  "facts_sha256": "de25c7acdb2a38023eda2328dc2f387a00e40c905fe724c970cc83f8b7caf48a",
+  "physical_metadata_sha256": "5d381657764a228ddb2475ac5fe8bbcef64885224cfe42da700e8b49aeedeaaf",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BairdStewardOfArgive.java",
+  "java_sha256": "124c89d580329459befeb8a7451f0973715b8f5f61355a95e7e7d1366e798288",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CantAttackYouUnlessPayAllEffect.java",
+      "sha256": "da1a28f8954b1cc4be2b846b8cc1f3ec963242f8b4c25b3624c31df21a8d03cc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "d1a9594e-edc9-42b2-ba8a-8298da9441fb",
+    "set": "dom",
+    "collector_number": "4",
+    "uri": "https://scryfall.com/card/dom/4/baird-steward-of-argive?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d1a9594e-edc9-42b2-ba8a-8298da9441fb",
+    "type_line": "Legendary Creature — Human Soldier",
+    "oracle_text_sha256": "a7ada532b3a34477a1cb98952e6630626efd742329b9e22bcc48182f7489da15",
+    "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
+  },
+  "complete": false
+}

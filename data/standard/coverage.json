@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "catalogue_version": "7535d5567d8c5d72e4434cef677ff6f27c9df65b58e468faabf28d60d86bbdd0",
+  "catalogue_version": "fc85a3332cabf7b629db4b6eb56cc966108eceb45cfc744aeb0346aa1af59193",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
   "implemented_total": 10819,
-  "token_definitions": 394,
-  "emblem_definitions": 46,
+  "token_definitions": 400,
+  "emblem_definitions": 48,
   "adventure_definitions": 105,
   "omen_definitions": 13,
   "definition_ownership": {
@@ -86734,6 +86734,1774 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/woodland_stream.rs",
       "set": "m19"
+    },
+    {
+      "name": "Aesthir Glider",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/aesthir_glider.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Amaranthine Wall",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/amaranthine_wall.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Aven Sentry",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/aven_sentry.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Baird, Steward of Argive",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/baird_steward_of_argive.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Benalish Honor Guard",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/benalish_honor_guard.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Benalish Marshal",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/benalish_marshal.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Blackblade Reforged",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/blackblade_reforged.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Blessed Light",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/blessed_light.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Bloodtallow Candle",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/bloodtallow_candle.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Board the Weatherlight",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/board_the_weatherlight.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Call the Cavalry",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/call_the_cavalry.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Charge",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/charge.rs",
+      "set": "dom"
+    },
+    {
+      "name": "D'Avenant Trapper",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/d_avenant_trapper.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Damping Sphere",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/damping_sphere.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Danitha Capashen, Paragon",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/danitha_capashen_paragon.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Daring Archaeologist",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/daring_archaeologist.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Dauntless Bodyguard",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/dauntless_bodyguard.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Evra, Halcyon Witness",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/evra_halcyon_witness.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Excavation Elephant",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/excavation_elephant.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Fall of the Thran",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/fall_of_the_thran.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Forebear's Blade",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/forebear_s_blade.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Gideon's Reproach",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/gideon_s_reproach.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Guardians of Koilos",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/guardians_of_koilos.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Healing Grace",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/healing_grace.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Helm of the Host",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/helm_of_the_host.rs",
+      "set": "dom"
+    },
+    {
+      "name": "History of Benalia",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/history_of_benalia.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Howling Golem",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/howling_golem.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Icy Manipulator",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/icy_manipulator.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Jhoira's Familiar",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/jhoira_s_familiar.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Jousting Lance",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/jousting_lance.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Karn, Scion of Urza",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/karn_scion_of_urza.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Knight of New Benalia",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/knight_of_new_benalia.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Kwende, Pride of Femeref",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/kwende_pride_of_femeref.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Mesa Unicorn",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/mesa_unicorn.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Mishra's Self-Replicator",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/mishra_s_self_replicator.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Mox Amber",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/mox_amber.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Navigator's Compass",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/navigator_s_compass.rs",
+      "set": "dom"
+    },
+    {
+      "name": "On Serra's Wings",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/on_serra_s_wings.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Pardic Wanderer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/pardic_wanderer.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Powerstone Shard",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/powerstone_shard.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Sanctum Spirit",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/sanctum_spirit.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Seal Away",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/seal_away.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Sergeant-at-Arms",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/sergeant_at_arms.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Serra Disciple",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/serra_disciple.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Shalai, Voice of Plenty",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/shalai_voice_of_plenty.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Shield of the Realm",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/shield_of_the_realm.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Sorcerer's Wand",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/sorcerer_s_wand.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Sparring Construct",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/sparring_construct.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Teferi's Sentinel",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/teferi_s_sentinel.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Teshar, Ancestor's Apostle",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/teshar_ancestor_s_apostle.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Thran Temporal Gateway",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/thran_temporal_gateway.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Tragic Poet",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/tragic_poet.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Traxos, Scourge of Kroog",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/traxos_scourge_of_kroog.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Triumph of Gerrard",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/triumph_of_gerrard.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Urza's Ruinous Blast",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/urza_s_ruinous_blast.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Urza's Tome",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/urza_s_tome.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Voltaic Servant",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/voltaic_servant.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Weatherlight",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/weatherlight.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Academy Drake",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/academy_drake.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Academy Journeymage",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/academy_journeymage.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Adeliz, the Cinder Wind",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/adeliz_the_cinder_wind.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Arcane Flight",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/arcane_flight.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Artificer's Assistant",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/artificer_s_assistant.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Arvad the Cursed",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/arvad_the_cursed.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Aryel, Knight of Windgrace",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/aryel_knight_of_windgrace.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Blink of an Eye",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/blink_of_an_eye.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Cloudreader Sphinx",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/cloudreader_sphinx.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Cold-Water Snapper",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/cold_water_snapper.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Curator's Ward",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/curator_s_ward.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Darigaaz Reincarnated",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/darigaaz_reincarnated.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Deep Freeze",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/deep_freeze.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Diligent Excavator",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/diligent_excavator.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Firesong and Sunspeaker",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/firesong_and_sunspeaker.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Garna, the Bloodflame",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/garna_the_bloodflame.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Grand Warlord Radha",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/grand_warlord_radha.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Hallar, the Firefletcher",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/hallar_the_firefletcher.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Homarid Explorer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/homarid_explorer.rs",
+      "set": "dom"
+    },
+    {
+      "name": "In Bolas's Clutches",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/in_bolas_s_clutches.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Jhoira, Weatherlight Captain",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/jhoira_weatherlight_captain.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Jodah, Archmage Eternal",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/jodah_archmage_eternal.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Karn's Temporal Sundering",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/karn_s_temporal_sundering.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Merfolk Trickster",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/merfolk_trickster.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Naban, Dean of Iteration",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/naban_dean_of_iteration.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Naru Meha, Master Wizard",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/naru_meha_master_wizard.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Niambi, Faithful Healer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/niambi_faithful_healer.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Oath of Teferi",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/oath_of_teferi.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Precognition Field",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/precognition_field.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Primevals' Glorious Rebirth",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/primevals_glorious_rebirth.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Raff Capashen, Ship's Mage",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/raff_capashen_ship_s_mage.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Relic Runner",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/relic_runner.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Rescue",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/rescue.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Rona, Disciple of Gix",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/rona_disciple_of_gix.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Sage of Lat-Nam",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/sage_of_lat_nam.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Sentinel of the Pearl Trident",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/sentinel_of_the_pearl_trident.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Shanna, Sisay's Legacy",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/shanna_sisay_s_legacy.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Slimefoot, the Stowaway",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/slimefoot_the_stowaway.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Slinn Voda, the Rising Deep",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/slinn_voda_the_rising_deep.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Teferi, Hero of Dominaria",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/teferi_hero_of_dominaria.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Teferi, Timebender",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/teferi_timebender.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Temporal Machinations",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/temporal_machinations.rs",
+      "set": "dom"
+    },
+    {
+      "name": "The Antiquities War",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/the_antiquities_war.rs",
+      "set": "dom"
+    },
+    {
+      "name": "The Mirari Conjecture",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/the_mirari_conjecture.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Tiana, Ship's Caretaker",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/tiana_ship_s_caretaker.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Time of Ice",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/time_of_ice.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Unwind",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/unwind.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Weight of Memory",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/weight_of_memory.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Wizard's Retort",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/wizard_s_retort.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Zahid, Djinn of the Lamp",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/zahid_djinn_of_the_lamp.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Blessing of Belzenlok",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/blessing_of_belzenlok.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Bloodstone Goblin",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/bloodstone_goblin.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Cabal Evangel",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/cabal_evangel.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Cabal Paladin",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/cabal_paladin.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Caligo Skin-Witch",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/caligo_skin_witch.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Cast Down",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/cast_down.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Chainer's Torment",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/chainer_s_torment.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Champion of the Flame",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/champion_of_the_flame.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Chandra's Outburst",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/chandra_s_outburst.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Chandra, Bold Pyromancer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/chandra_bold_pyromancer.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Demonic Vigor",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/demonic_vigor.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Demonlord Belzenlok",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/demonlord_belzenlok.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Divest",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/divest.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Dread Shade",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/dread_shade.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Drudge Sentinel",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/drudge_sentinel.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Eviscerate",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/eviscerate.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Fervent Strike",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/fervent_strike.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Fiery Intervention",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/fiery_intervention.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Fight with Fire",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/fight_with_fire.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Final Parting",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/final_parting.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Firefist Adept",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/firefist_adept.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Frenzied Rage",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/frenzied_rage.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Fungal Infection",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/fungal_infection.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Ghitu Chronicler",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/ghitu_chronicler.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Ghitu Journeymage",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/ghitu_journeymage.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Goblin Barrage",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/goblin_barrage.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Goblin Chainwhirler",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/goblin_chainwhirler.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Goblin Warchief",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/goblin_warchief.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Haphazard Bombardment",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/haphazard_bombardment.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Jaya Ballard",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/jaya_ballard.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Jaya's Immolating Inferno",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/jaya_s_immolating_inferno.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Josu Vess, Lich Knight",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/josu_vess_lich_knight.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Karplusan Hound",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/karplusan_hound.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Kazarov, Sengir Pureblood",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/kazarov_sengir_pureblood.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Keldon Overseer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/keldon_overseer.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Keldon Warcaller",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/keldon_warcaller.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Lich's Mastery",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/lich_s_mastery.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Lingering Phantom",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/lingering_phantom.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Orcish Vandal",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/orcish_vandal.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Phyrexian Scriptures",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/phyrexian_scriptures.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Pyromantic Pilgrim",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/pyromantic_pilgrim.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Rampaging Cyclops",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/rampaging_cyclops.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Rat Colony",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/rat_colony.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Rite of Belzenlok",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/rite_of_belzenlok.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Seismic Shift",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/seismic_shift.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Settle the Score",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/settle_the_score.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Shivan Fire",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/shivan_fire.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Siege-Gang Commander",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/siege_gang_commander.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Skirk Prospector",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/skirk_prospector.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Skizzik",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/skizzik.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Squee, the Immortal",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/squee_the_immortal.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Stronghold Confessor",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/stronghold_confessor.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Thallid Omnivore",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/thallid_omnivore.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Thallid Soothsayer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/thallid_soothsayer.rs",
+      "set": "dom"
+    },
+    {
+      "name": "The Eldest Reborn",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/the_eldest_reborn.rs",
+      "set": "dom"
+    },
+    {
+      "name": "The First Eruption",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/the_first_eruption.rs",
+      "set": "dom"
+    },
+    {
+      "name": "The Flame of Keld",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/the_flame_of_keld.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Torgaar, Famine Incarnate",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/torgaar_famine_incarnate.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Two-Headed Giant",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/two_headed_giant.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Urgoros, the Empty One",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/urgoros_the_empty_one.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Valduk, Keeper of the Flame",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/valduk_keeper_of_the_flame.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Verix Bladewing",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/verix_bladewing.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Vicious Offering",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/vicious_offering.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Warcry Phoenix",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/warcry_phoenix.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Warlord's Fury",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/warlord_s_fury.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Whisper, Blood Liturgist",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/whisper_blood_liturgist.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Windgrace Acolyte",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/windgrace_acolyte.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Wizard's Lightning",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/wizard_s_lightning.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Yawgmoth's Vile Offering",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/yawgmoth_s_vile_offering.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Ancient Animus",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/ancient_animus.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Arbor Armament",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/arbor_armament.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Baloth Gorger",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/baloth_gorger.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Broken Bond",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/broken_bond.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Cabal Stronghold",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/cabal_stronghold.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Clifftop Retreat",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/clifftop_retreat.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Corrosive Ooze",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/corrosive_ooze.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Elfhame Druid",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/elfhame_druid.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Fungal Plots",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/fungal_plots.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Gaea's Blessing",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/gaea_s_blessing.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Gaea's Protector",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/gaea_s_protector.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Gift of Growth",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/gift_of_growth.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Grunn, the Lonely King",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/grunn_the_lonely_king.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Hinterland Harbor",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/hinterland_harbor.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Isolated Chapel",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/isolated_chapel.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Kamahl's Druidic Vow",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/kamahl_s_druidic_vow.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Krosan Druid",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/krosan_druid.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Llanowar Envoy",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/llanowar_envoy.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Llanowar Scout",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/llanowar_scout.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Marwyn, the Nurturer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/marwyn_the_nurturer.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Memorial to Folly",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/memorial_to_folly.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Memorial to Genius",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/memorial_to_genius.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Memorial to Glory",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/memorial_to_glory.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Memorial to Unity",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/memorial_to_unity.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Memorial to War",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/memorial_to_war.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Multani, Yavimaya's Avatar",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/multani_yavimaya_s_avatar.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Nature's Spiral",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/nature_s_spiral.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Pierce the Sky",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/pierce_the_sky.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Saproling Migration",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/saproling_migration.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Song of Freyalise",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/song_of_freyalise.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Spore Swarm",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/spore_swarm.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Sporecrown Thallid",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/sporecrown_thallid.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Steel Leaf Champion",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/steel_leaf_champion.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Sulfur Falls",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/sulfur_falls.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Sylvan Awakening",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/sylvan_awakening.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Territorial Allosaurus",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/territorial_allosaurus.rs",
+      "set": "dom"
+    },
+    {
+      "name": "The Mending of Dominaria",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/the_mending_of_dominaria.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Thorn Elemental",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/thorn_elemental.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Untamed Kavu",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/untamed_kavu.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Verdant Force",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/verdant_force.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Wild Onslaught",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/wild_onslaught.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Woodland Cemetery",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/woodland_cemetery.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Yavimaya Sapherd",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/yavimaya_sapherd.rs",
+      "set": "dom"
+    },
+    {
+      "name": "Zhalfirin Void",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/dom/zhalfirin_void.rs",
+      "set": "dom"
     }
   ]
 }

@@ -1,0 +1,49 @@
+{
+  "name": "Rescue",
+  "catalogue_id": 11987,
+  "oracle_id": "f0ae687a-7222-4521-a514-ba10373fed7e",
+  "facts_sha256": "767d2f7184a204f02dc8a58cbd445cde26254c751dc018e4ad5ee4dc43898b5f",
+  "physical_metadata_sha256": "d626e33bf079aea6cd2f526564bdb1b1a5e81e833d808eea1c59806aed987e33",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/Rescue.java",
+  "java_sha256": "bd562122a1aefeba3cf44e65c3e7b45909178e9343ed0a38630eb9412a78f7ba",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetControlledPermanent.java",
+      "sha256": "a3c23d23924140312c07b798cd975b7c1bd3b5fad30eed623d5b75f375b923e9"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "08050607-b558-4f99-b716-bbbab54e9b68",
+    "set": "dom",
+    "collector_number": "63",
+    "uri": "https://scryfall.com/card/dom/63/rescue?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/08050607-b558-4f99-b716-bbbab54e9b68",
+    "type_line": "Instant",
+    "oracle_text_sha256": "95a5c64bdead74fd60fe5da5c43a9e20b31e87d95b0878c084a8f4acd062ec6f",
+    "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
+  },
+  "complete": false
+}
