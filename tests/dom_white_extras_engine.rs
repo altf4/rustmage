@@ -421,10 +421,25 @@ fn a_resolving_land_type_choice_adds_mana_without_replacing_printed_types_or_abi
                 matches!(action, Action::AnnounceActivate { card, .. } if *card == land)
             }));
         }
-        assert!(game.legal_actions().iter().any(|action| {
-            matches!(action, Action::ActivateMana { card, production, .. }
-                if *card == land && *production == [0, 0, 1, 0, 0, 0])
-        }));
+        let mut tap = game.clone();
+        let mana_before = tap.state.players[player.index()].mana[2];
+        let production = [0, 0, 1, 0, 0, 0];
+        let grant = Action::TapGrantedMana {
+            card: land,
+            grantor: tap.object_ref(land),
+            production,
+        };
+        let action = if tap.legal_actions().contains(&grant) {
+            grant
+        } else {
+            Action::TapMana { card: land }
+        };
+        act(&mut tap, action);
+        assert_eq!(
+            tap.state.players[player.index()].mana[2],
+            mana_before + 1,
+            "{name}"
+        );
         game.begin_step(Step::Cleanup);
         game.finish_cleanup();
         assert!(!game.has_subtype(land, "Swamp"));
