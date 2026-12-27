@@ -337,6 +337,13 @@ check_record!(
     ]
 );
 
+// The source and recipient indexes describe the same played counter prohibition.
+check_record!(
+    source_linked_effects::CounterProhibitions,
+    switch [],
+    replay [permanents, players, recipients]
+);
+
 // Replaying departure captures the owner before an object's slot can be reused.
 check_record!(SourceTargetLki, switch [], replay [owner, controller, kinds, colors]);
 

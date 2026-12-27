@@ -1,7 +1,7 @@
 //! Resolution-created continuous effects with exact, irreversible source durations.
 use super::ability_world::CharacteristicWorld;
 use super::*;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
@@ -169,53 +169,112 @@ pub struct SourceLinkedEffectView {
     pub kind: SourceLinkedEffectKind,
     pub timestamp: u64,
 }
+/// Resolved prohibitions with the same source, recipient, and duration are identical.
+type CounterProhibitionRows = BTreeMap<ObjectRef, SourceLinkedEffectView>;
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum CounterProhibitionRecipient {
+    Permanent(ObjectRef),
+    Player(Player),
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct CounterProhibitions {
-    permanents: BTreeMap<ObjectRef, legality_work::Rows<SourceLinkedEffectView>>,
-    players: [legality_work::Rows<SourceLinkedEffectView>; 2],
+    permanents: BTreeMap<ObjectRef, CounterProhibitionRows>,
+    players: [CounterProhibitionRows; 2],
+    recipients: BTreeMap<ObjectRef, BTreeSet<CounterProhibitionRecipient>>,
 }
 
 impl CounterProhibitions {
     fn insert(&mut self, row: SourceLinkedEffectView) {
-        match row.kind {
-            SourceLinkedEffectKind::PreventPermanentCounters => {
-                self.permanents.entry(row.recipient).or_default().push(row);
-            }
-            SourceLinkedEffectKind::PreventPlayerCounters(player) => {
-                self.players[player.index()].push(row);
-            }
+        let (recipient, rows) = match row.kind {
+            SourceLinkedEffectKind::PreventPermanentCounters => (
+                CounterProhibitionRecipient::Permanent(row.recipient),
+                self.permanents.entry(row.recipient).or_default(),
+            ),
+            SourceLinkedEffectKind::PreventPlayerCounters(player) => (
+                CounterProhibitionRecipient::Player(player),
+                &mut self.players[player.index()],
+            ),
             _ => unreachable!("counter prohibition kind"),
-        }
+        };
+        rows.entry(row.source).or_insert(row);
+        self.recipients
+            .entry(row.source)
+            .or_default()
+            .insert(recipient);
     }
 
     fn forget_sources(&mut self, sources: &[ObjectRef]) {
-        for rows in &mut self.players {
-            rows.retain(|row| !sources.contains(&row.source));
+        for source in sources {
+            let Some(recipients) = self.recipients.remove(source) else {
+                continue;
+            };
+            for recipient in recipients {
+                legality_work::charge(1);
+                match recipient {
+                    CounterProhibitionRecipient::Permanent(object) => {
+                        if let Some(rows) = self.permanents.get_mut(&object) {
+                            rows.remove(source);
+                            if rows.is_empty() {
+                                self.permanents.remove(&object);
+                            }
+                        }
+                    }
+                    CounterProhibitionRecipient::Player(player) => {
+                        self.players[player.index()].remove(source);
+                    }
+                }
+            }
         }
-        self.permanents.retain(|_, rows| {
-            rows.retain(|row| !sources.contains(&row.source));
-            !rows.is_empty()
-        });
+    }
+
+    fn forget_permanent(&mut self, object: ObjectRef) {
+        if let Some(rows) = self.permanents.remove(&object) {
+            for source in rows.keys() {
+                legality_work::charge(1);
+                if let Some(recipients) = self.recipients.get_mut(source) {
+                    recipients.remove(&CounterProhibitionRecipient::Permanent(object));
+                    if recipients.is_empty() {
+                        self.recipients.remove(source);
+                    }
+                }
+            }
+        }
     }
 
     fn is_empty(&self) -> bool {
-        self.permanents.is_empty() && self.players.iter().all(|rows| rows.is_empty())
+        self.recipients.is_empty()
     }
 
     fn rows(&self) -> impl Iterator<Item = &SourceLinkedEffectView> {
         self.permanents
             .values()
             .chain(&self.players)
-            .flat_map(|rows| rows.iter())
+            .flat_map(BTreeMap::values)
     }
 
     pub(super) fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
-            + self.permanents.len()
-                * std::mem::size_of::<(ObjectRef, legality_work::Rows<SourceLinkedEffectView>)>()
-            + self.rows().count() * std::mem::size_of::<SourceLinkedEffectView>()
+            + self.permanents.len() * std::mem::size_of::<(ObjectRef, CounterProhibitionRows)>()
+            + self.recipients.len()
+                * std::mem::size_of::<(ObjectRef, BTreeSet<CounterProhibitionRecipient>)>()
+            + self.rows().count()
+                * (std::mem::size_of::<(ObjectRef, SourceLinkedEffectView)>()
+                    + std::mem::size_of::<CounterProhibitionRecipient>())
     }
+}
+
+fn any_counter_prohibition<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    rows: &CounterProhibitionRows,
+) -> bool {
+    rows.values().any(|row| {
+        legality_work::charge(1);
+        active(world, row)
+    })
 }
 
 pub(super) fn permanent_counters_prohibited<W: CharacteristicWorld + ?Sized>(
@@ -226,11 +285,7 @@ pub(super) fn permanent_counters_prohibited<W: CharacteristicWorld + ?Sized>(
         .roles()
         .and_then(|roles| roles.counter_prohibitions.as_ref())
         .and_then(|prohibitions| prohibitions.permanents.get(&recipient))
-        .is_some_and(|rows| {
-            legality_work::rows(rows)
-                .iter()
-                .any(|row| active(world, row))
-        })
+        .is_some_and(|rows| any_counter_prohibition(world, rows))
 }
 
 pub(super) fn player_counters_prohibited<W: CharacteristicWorld + ?Sized>(
@@ -241,9 +296,7 @@ pub(super) fn player_counters_prohibited<W: CharacteristicWorld + ?Sized>(
         .roles()
         .and_then(|roles| roles.counter_prohibitions.as_ref())
         .is_some_and(|prohibitions| {
-            legality_work::rows(&prohibitions.players[player.index()])
-                .iter()
-                .any(|row| active(world, row))
+            any_counter_prohibition(world, &prohibitions.players[player.index()])
         })
 }
 
@@ -767,7 +820,7 @@ impl Game {
     pub(super) fn forget_source_linked_effects(&mut self, reference: ObjectRef) {
         if let Some(state) = &mut self.state.roles {
             if let Some(prohibitions) = &mut state.counter_prohibitions {
-                prohibitions.permanents.remove(&reference);
+                prohibitions.forget_permanent(reference);
                 prohibitions.forget_sources(&[reference]);
                 if prohibitions.is_empty() {
                     state.counter_prohibitions = None;
