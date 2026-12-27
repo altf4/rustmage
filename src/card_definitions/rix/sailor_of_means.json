@@ -60,5 +60,6 @@
     "oracle_text_sha256": "8b1edeba2273cdc64fa012ad72831622661a29ead2a5bf806849a4553ba0cba1",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_blue_gold.rs::hornswoggle_produces_treasure_even_on_an_uncounterable_creature"
 }

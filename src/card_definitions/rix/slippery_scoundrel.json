@@ -120,5 +120,6 @@
     "oracle_text_sha256": "2e410b08484d045a4c450246cbb9aee49ee1d71cb4f5822b6a54a3778d2d1774",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_blue_gold.rs::ascend_permanents_update_immediately_and_blessing_survives_departure"
 }

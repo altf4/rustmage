@@ -70,5 +70,6 @@
     "oracle_text_sha256": "9bc88084566facce2ca623c591c66c3ec2555c1a673e811700b1d3f260cb4565",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_blue_gold.rs::raid_spells_use_the_declared_attack_and_real_payments"
 }
