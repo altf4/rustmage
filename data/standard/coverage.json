@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "151a046706f332a8d6449c08b5ccc8ec39f8665f1449865eb634aaf4fa99c62c",
+  "catalogue_version": "3634b9ffafb6a5c095d6ce8c6ce6a09712d8689447d27bbdb7fdb86db07f875a",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 11187,
+  "implemented_total": 11195,
   "token_definitions": 403,
   "emblem_definitions": 49,
   "adventure_definitions": 105,
@@ -89178,8 +89178,8 @@
     {
       "name": "Angrath's Ambusher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/angrath_s_ambusher.rs",
       "set": "rix"
     },
@@ -89474,8 +89474,8 @@
     {
       "name": "Rekindling Phoenix",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/rekindling_phoenix.rs",
       "set": "rix"
     },
@@ -89554,8 +89554,8 @@
     {
       "name": "Tetzimoc, Primal Death",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/tetzimoc_primal_death.rs",
       "set": "rix"
     },
@@ -89570,8 +89570,8 @@
     {
       "name": "Tilonalli's Summoner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/tilonalli_s_summoner.rs",
       "set": "rix"
     },
@@ -89586,8 +89586,8 @@
     {
       "name": "Twilight Prophet",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/twilight_prophet.rs",
       "set": "rix"
     },
@@ -89626,24 +89626,24 @@
     {
       "name": "Vraska's Conquistador",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/vraska_s_conquistador.rs",
       "set": "rix"
     },
     {
       "name": "Vraska's Scorn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/vraska_s_scorn.rs",
       "set": "rix"
     },
     {
       "name": "Vraska, Scheming Gorgon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/vraska_scheming_gorgon.rs",
       "set": "rix"
     },

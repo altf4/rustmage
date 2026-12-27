@@ -16,6 +16,7 @@ mod rix_blue_engine_transforms;
 mod rix_cards_black_red_advanced;
 mod rix_cards_black_red_basics;
 mod rix_cards_black_red_combat;
+mod rix_cards_black_red_legendary;
 mod rix_cards_blue_gold;
 mod rix_cards_blue_gold_combat;
 mod rix_cards_green_lands;
