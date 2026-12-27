@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "f708f6cd4aeb14bfb7856b77deb0add4e6b9fa8b52d8653e9332eb2b5969cc16",
+  "catalogue_version": "13daa9ac7e485fd744fc8ccd180c938dce8dace38de51ae92a6f948807e95934",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 10266,
+  "implemented_total": 10319,
   "token_definitions": 388,
   "emblem_definitions": 42,
   "adventure_definitions": 105,
@@ -81362,8 +81362,8 @@
     {
       "name": "Angelic Exaltation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/angelic_exaltation.rs",
       "set": "rna"
     },
@@ -81386,8 +81386,8 @@
     {
       "name": "Azorius Knight-Arbiter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/azorius_knight_arbiter.rs",
       "set": "rna"
     },
@@ -81402,16 +81402,16 @@
     {
       "name": "Azorius Skyguard",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/azorius_skyguard.rs",
       "set": "rna"
     },
     {
       "name": "Benthic Biomancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/benthic_biomancer.rs",
       "set": "rna"
     },
@@ -81514,8 +81514,8 @@
     {
       "name": "Elite Arrester",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/elite_arrester.rs",
       "set": "rna"
     },
@@ -81570,8 +81570,8 @@
     {
       "name": "High Alert",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/high_alert.rs",
       "set": "rna"
     },
@@ -81602,8 +81602,8 @@
     {
       "name": "Lavinia, Azorius Renegade",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/lavinia_azorius_renegade.rs",
       "set": "rna"
     },
@@ -81626,8 +81626,8 @@
     {
       "name": "Mass Manipulation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/mass_manipulation.rs",
       "set": "rna"
     },
@@ -81666,16 +81666,16 @@
     {
       "name": "Prying Eyes",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/prying_eyes.rs",
       "set": "rna"
     },
     {
       "name": "Pteramander",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/pteramander.rs",
       "set": "rna"
     },
@@ -81730,8 +81730,8 @@
     {
       "name": "Senate Guildmage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/senate_guildmage.rs",
       "set": "rna"
     },
@@ -81746,24 +81746,24 @@
     {
       "name": "Shimmer of Possibility",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/shimmer_of_possibility.rs",
       "set": "rna"
     },
     {
       "name": "Skatewing Spy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/skatewing_spy.rs",
       "set": "rna"
     },
     {
       "name": "Skitter Eel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/skitter_eel.rs",
       "set": "rna"
     },
@@ -81802,8 +81802,8 @@
     {
       "name": "Sphinx of New Prahv",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/sphinx_of_new_prahv.rs",
       "set": "rna"
     },
@@ -81818,8 +81818,8 @@
     {
       "name": "Spirit of the Spires",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/spirit_of_the_spires.rs",
       "set": "rna"
     },
@@ -81850,8 +81850,8 @@
     {
       "name": "Tenth District Veteran",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/tenth_district_veteran.rs",
       "set": "rna"
     },
@@ -81882,8 +81882,8 @@
     {
       "name": "Verity Circle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/verity_circle.rs",
       "set": "rna"
     },
@@ -81914,8 +81914,8 @@
     {
       "name": "Windstorm Drake",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/windstorm_drake.rs",
       "set": "rna"
     },
@@ -82002,8 +82002,8 @@
     {
       "name": "Carrion Imp",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/carrion_imp.rs",
       "set": "rna"
     },
@@ -82082,16 +82082,16 @@
     {
       "name": "Debtors' Transport",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/debtors_transport.rs",
       "set": "rna"
     },
     {
       "name": "Deface",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/deface.rs",
       "set": "rna"
     },
@@ -82146,24 +82146,24 @@
     {
       "name": "Footlight Fiend",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/footlight_fiend.rs",
       "set": "rna"
     },
     {
       "name": "Gates Ablaze",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/gates_ablaze.rs",
       "set": "rna"
     },
     {
       "name": "Get the Point",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/get_the_point.rs",
       "set": "rna"
     },
@@ -82178,16 +82178,16 @@
     {
       "name": "Goblin Gathering",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/goblin_gathering.rs",
       "set": "rna"
     },
     {
       "name": "Grotesque Demise",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/grotesque_demise.rs",
       "set": "rna"
     },
@@ -82210,8 +82210,8 @@
     {
       "name": "Ill-Gotten Inheritance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/ill_gotten_inheritance.rs",
       "set": "rna"
     },
@@ -82226,8 +82226,8 @@
     {
       "name": "Judith, the Scourge Diva",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/judith_the_scourge_diva.rs",
       "set": "rna"
     },
@@ -82266,16 +82266,16 @@
     {
       "name": "Orzhov Enforcer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/orzhov_enforcer.rs",
       "set": "rna"
     },
     {
       "name": "Orzhov Racketeers",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/orzhov_racketeers.rs",
       "set": "rna"
     },
@@ -82322,16 +82322,16 @@
     {
       "name": "Rakdos Firewheeler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/rakdos_firewheeler.rs",
       "set": "rna"
     },
     {
       "name": "Rakdos Locket",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/rakdos_locket.rs",
       "set": "rna"
     },
@@ -82346,8 +82346,8 @@
     {
       "name": "Rakdos Trumpeter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/rakdos_trumpeter.rs",
       "set": "rna"
     },
@@ -82386,8 +82386,8 @@
     {
       "name": "Scorchmark",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/scorchmark.rs",
       "set": "rna"
     },
@@ -82458,8 +82458,8 @@
     {
       "name": "The Haunt of Hightower",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/the_haunt_of_hightower.rs",
       "set": "rna"
     },
@@ -82506,8 +82506,8 @@
     {
       "name": "Vindictive Vampire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/vindictive_vampire.rs",
       "set": "rna"
     },
@@ -82538,8 +82538,8 @@
     {
       "name": "Basilica Bell-Haunt",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/basilica_bell_haunt.rs",
       "set": "rna"
     },
@@ -82610,8 +82610,8 @@
     {
       "name": "Consecrate // Consume",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/consecrate_consume.rs",
       "set": "rna"
     },
@@ -82658,16 +82658,16 @@
     {
       "name": "Ethereal Absolution",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/ethereal_absolution.rs",
       "set": "rna"
     },
     {
       "name": "Final Payment",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/final_payment.rs",
       "set": "rna"
     },
@@ -82706,8 +82706,8 @@
     {
       "name": "Grasping Thrull",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/grasping_thrull.rs",
       "set": "rna"
     },
@@ -82786,8 +82786,8 @@
     {
       "name": "Imperious Oligarch",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/imperious_oligarch.rs",
       "set": "rna"
     },
@@ -82810,24 +82810,24 @@
     {
       "name": "Kaya's Wrath",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/kaya_s_wrath.rs",
       "set": "rna"
     },
     {
       "name": "Kaya, Orzhov Usurper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/kaya_orzhov_usurper.rs",
       "set": "rna"
     },
     {
       "name": "Knight of the Last Breath",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/knight_of_the_last_breath.rs",
       "set": "rna"
     },
@@ -82850,16 +82850,16 @@
     {
       "name": "Orzhov Locket",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/orzhov_locket.rs",
       "set": "rna"
     },
     {
       "name": "Pitiless Pontiff",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/pitiless_pontiff.rs",
       "set": "rna"
     },
@@ -82914,8 +82914,8 @@
     {
       "name": "Revival // Revenge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/revival_revenge.rs",
       "set": "rna"
     },
@@ -82994,8 +82994,8 @@
     {
       "name": "Seraph of the Scales",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/seraph_of_the_scales.rs",
       "set": "rna"
     },
@@ -83074,8 +83074,8 @@
     {
       "name": "Syndicate Guildmage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/syndicate_guildmage.rs",
       "set": "rna"
     },
@@ -83090,8 +83090,8 @@
     {
       "name": "Teysa Karlov",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/teysa_karlov.rs",
       "set": "rna"
     },
@@ -83138,8 +83138,8 @@
     {
       "name": "Vizkopa Vampire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/vizkopa_vampire.rs",
       "set": "rna"
     },
