@@ -346,6 +346,7 @@ pub(super) struct ManaTapReceipt {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 struct TapBonusSource {
     quality: mana_lots::Quality,
     fixed: Mana,

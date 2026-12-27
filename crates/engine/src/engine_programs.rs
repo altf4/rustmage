@@ -5245,7 +5245,7 @@ impl Game {
                         && keyword.is_none_or(|keyword| self.keywords(id).contains(keyword))
                         && subtype.is_none_or(|subtype| self.has_subtype(id, subtype))
                     {
-                        self.queue_block_subject(&source, index, id, ability.program, None);
+                        self.queue_block_subject(&source, index, id, ability.program, None, false);
                     }
                 }
             }
