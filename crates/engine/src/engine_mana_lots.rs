@@ -600,10 +600,8 @@ impl Quality {
             && matches!(purpose, Purpose::Spell(facts)
                 if facts.kinds & CREATURE_KIND != 0 && facts.has_subtype("Dragon"))
     }
-    fn grants_multicolored_entry_counter(self, purpose: Purpose) -> bool {
+    fn grants_multicolored_entry_counter(self) -> bool {
         self.spell_bonus == ManaSpellBonusView::MulticoloredCreaturePlusOneCounter
-            && matches!(purpose, Purpose::Spell(facts)
-                if facts.kinds & CREATURE_KIND != 0 && facts.colors.count_ones() > 1)
     }
     fn grants_riot(self, purpose: Purpose) -> bool {
         self.spell_bonus == ManaSpellBonusView::CreatureSpellRiot
@@ -625,6 +623,21 @@ impl Purpose {
     #[cfg(feature = "test-support")]
     pub(super) fn opposing_ice_exile(self) -> bool {
         matches!(self, Self::Spell(source) if source.opposing_ice_exile)
+    }
+
+    fn qualifying_for_paid_entry_counter(self, game: &Game) -> bool {
+        let Self::Spell(spell) = self else {
+            return false;
+        };
+        spell.kinds & CREATURE_KIND != 0
+            && spell
+                .source_object
+                .map_or_else(
+                    || spell.card.colors(),
+                    |object| characteristic_layers::stack_colors(game, object.card, spell.card),
+                )
+                .count_ones()
+                > 1
     }
 
     pub(super) fn treasure_only(self) -> bool {
@@ -668,7 +681,6 @@ pub(super) struct Source {
     pub card: Card,
     pub mana_value: u64,
     pub kinds: u16,
-    pub colors: u8,
     /// The actual selected face and copiable legendary supertype for a spell.
     pub legendary: bool,
     pub kicked: bool,
@@ -688,8 +700,8 @@ pub(super) struct Source {
     pub treasure_mana_only: bool,
     pub color_payment_source: Option<CastColorPaymentSource>,
     pub linked_mana_source: Option<(ObjectRef, Option<u64>)>,
-    /// The live rules object for an activation's spending permissions.
-    pub activation_object: Option<ObjectRef>,
+    /// The live rules object for source-specific spending terms and bonuses.
+    pub source_object: Option<ObjectRef>,
     /// The exact acquired instance determines its scoped spending permission.
     pub activation_slot: Option<u64>,
     pub on_battlefield: bool,
@@ -716,7 +728,6 @@ impl Source {
             card: world.object(id).card,
             mana_value: world.mana_value(id),
             kinds: world.kinds(id),
-            colors: world.colors(id),
             legendary: false,
             kicked: false,
             subtypes: world.subtypes(id),
@@ -732,7 +743,7 @@ impl Source {
             treasure_mana_only: false,
             color_payment_source: None,
             linked_mana_source: None,
-            activation_object: Some(world.reference(id)),
+            source_object: Some(world.reference(id)),
             activation_slot: None,
             on_battlefield: world.object(id).zone == Zone::Battlefield,
             equip: false,
@@ -747,7 +758,6 @@ impl Source {
             card,
             mana_value: card.fixed_mana_value(),
             kinds: card.kind_mask(),
-            colors: card.colors(),
             legendary: card.is_legendary(),
             kicked: false,
             subtypes: GrantedSubtypes::default(),
@@ -763,7 +773,7 @@ impl Source {
             treasure_mana_only: false,
             color_payment_source: None,
             linked_mana_source: None,
-            activation_object: None,
+            source_object: None,
             activation_slot: None,
             on_battlefield: false,
             equip: false,
@@ -778,7 +788,6 @@ impl From<DamageFacts> for Source {
             card: facts.card,
             mana_value: facts.card.fixed_mana_value(),
             kinds: facts.kinds,
-            colors: facts.colors,
             legendary: false,
             kicked: false,
             subtypes: facts.granted_subtypes,
@@ -794,7 +803,7 @@ impl From<DamageFacts> for Source {
             treasure_mana_only: false,
             color_payment_source: None,
             linked_mana_source: None,
-            activation_object: None,
+            source_object: None,
             activation_slot: None,
             on_battlefield: facts.battlefield,
             equip: false,
@@ -1646,6 +1655,11 @@ impl Game {
             return Vec::new();
         };
         let request = &choice.request;
+        let qualifying_spell = request
+            .lots
+            .iter()
+            .any(|lot| lot.quality.grants_multicolored_entry_counter())
+            && request.purpose.qualifying_for_paid_entry_counter(self);
         let rank = |q: Quality| {
             let desired_producer = match treasure {
                 std::cmp::Ordering::Equal => false,
@@ -1654,7 +1668,7 @@ impl Game {
             };
             let bonus = q.grants_haste(request.purpose)
                 || q.grants_riot(request.purpose)
-                || q.grants_multicolored_entry_counter(request.purpose)
+                || (qualifying_spell && q.grants_multicolored_entry_counter())
                 || matches!(request.purpose, Purpose::Spell(_))
                     && q.spell_bonus == ManaSpellBonusView::Uncounterable
                 || matches!(request.purpose, Purpose::Spell(facts) if facts.kinds & (4 | 8) != 0 && facts.card.colors() & 8 != 0)
@@ -1950,7 +1964,7 @@ impl Game {
         if item.kind == StackKind::Spell && !item.is_copy {
             let mut source = Source::printed(identity.card);
             source.kinds = self.spell_face_kinds(identity.object, identity.card);
-            source.colors = characteristic_layers::stack_colors(self, identity.id, identity.card);
+            source.source_object = Some(identity.object);
             source.legendary = self.spell_face_legendary(identity.object, identity.card);
             source.mana_value = item.mana_value();
             source.kicked = item.cast.is_some_and(|cast| cast.kicker_count() != 0);
@@ -2003,7 +2017,7 @@ impl Game {
         let mut source = Source::printed(definition);
         let object = self.object_ref(card);
         source.kinds = self.spell_face_kinds(object, definition);
-        source.colors = characteristic_layers::stack_colors(self, card, definition);
+        source.source_object = Some(object);
         source.legendary = self.spell_face_legendary(object, definition);
         if let Some(a) = self.state.announcing.as_ref().filter(|a| {
             a.item.kind == StackKind::Spell
@@ -2107,6 +2121,10 @@ impl Game {
         let purpose = purpose.with_live_characteristics(self, actor);
         let lots =
             self.state.mana_lots.as_ref().or_rollback("mana lots").pools[actor.index()].clone();
+        let qualifying_spell = lots
+            .iter()
+            .any(|lot| lot.quality.grants_multicolored_entry_counter())
+            && purpose.qualifying_for_paid_entry_counter(self);
         let ordinary = payable_ordinary(pool, &lots, purpose);
         let available = available(pool, &lots, purpose);
         assert!(
@@ -2223,7 +2241,10 @@ impl Game {
             if allocation != [0; 6] && original.quality.grants_haste(purpose) {
                 outcome.haste = true
             }
-            if allocation != [0; 6] && original.quality.grants_multicolored_entry_counter(purpose) {
+            if allocation != [0; 6]
+                && qualifying_spell
+                && original.quality.grants_multicolored_entry_counter()
+            {
                 let count = allocation.into_iter().map(u64::from).sum::<u64>();
                 outcome.plus_one_entry_counters = outcome
                     .plus_one_entry_counters

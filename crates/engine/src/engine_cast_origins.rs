@@ -562,7 +562,7 @@ pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
                     _ => false,
                 })
         }
-        mana_lots::Purpose::Activation(source) => source.activation_object.map_or_else(
+        mana_lots::Purpose::Activation(source) => source.source_object.map_or_else(
             || spends_mana_as_any_color(world, player),
             |object| activation_spends_any_color(world, player, object, source.activation_slot),
         ),
