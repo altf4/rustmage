@@ -526,7 +526,7 @@ pub(super) enum TokenCompletion {
     None,
     /// Internal result of one owner's part of a simultaneous creation event.
     CollectSimultaneous,
-    AttackThisCombat,
+    AttackThisCombat(Option<(ObjectRef, Keywords)>),
     CounterOtherWizards,
     Suspect,
     RememberEntrants,
@@ -5506,7 +5506,7 @@ impl Game {
                                         | TokenCompletion::RememberEntrants
                                         | TokenCompletion::LinkExilesToCopiedTrigger { .. }
                                         | TokenCompletion::RecordCreatedAura
-                                        | TokenCompletion::AttackThisCombat
+                                        | TokenCompletion::AttackThisCombat(_)
                                         | TokenCompletion::AnimateNoncreatures(_)
                                         | TokenCompletion::JobAttach(_)
                                         | TokenCompletion::OptionalAttachSource(_)
@@ -5689,7 +5689,11 @@ impl Game {
         if let TokenCompletion::AnimateNoncreatures(spec) = completion {
             self.animate_created_noncreatures(&created, spec);
         }
-        if matches!(completion, TokenCompletion::AttackThisCombat) {
+        if let TokenCompletion::AttackThisCombat(grant) = completion {
+            if let Some((source, keywords)) = grant {
+                let recipients: Vec<_> = created.iter().map(|object| object.card).collect();
+                self.grant_keyword_effects(&recipients, source, keywords);
+            }
             self.require_created_attacks_this_combat(&created);
         }
         if matches!(completion, TokenCompletion::CounterOtherWizards) {

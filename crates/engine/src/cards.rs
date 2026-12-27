@@ -6665,6 +6665,12 @@ pub enum Instruction {
         subtype: &'static str,
         skip: usize,
     },
+    /// Evaluate the current colors of the exact battlefield subject.
+    IfSubjectColor {
+        subject: Subject,
+        color: ChoiceColor,
+        skip: usize,
+    },
     Skip(usize),
     MoveBattlefield {
         filters: &'static [BattlefieldFilter],
@@ -9618,6 +9624,8 @@ pub enum Instruction {
     },
     /// Creatures without flying cannot block until cleanup.
     ProhibitNonflyingBlocksThisTurn,
+    /// Creatures with any of these live abilities cannot block until cleanup.
+    ProhibitBlocksWithKeywordsThisTurn(Keywords),
     /// Create the replacement-aware group, then register one departure clause
     /// if the exact original source is still on the battlefield.
     CreateTokensWithSourceDeparture {
@@ -9632,6 +9640,12 @@ pub enum Instruction {
     CreateTokensAttackThisCombat {
         token: Card,
         amount: u16,
+    },
+    /// The actual entrants gain these abilities until cleanup and must attack this combat.
+    CreateTokensWithKeywordsAttackThisCombat {
+        token: Card,
+        amount: u16,
+        keywords: Keywords,
     },
     /// Create heterogeneous fixed token groups as a single replacement event.
     CreateTokenBatch(&'static [crate::engine::replacements::TokenGroupView]),

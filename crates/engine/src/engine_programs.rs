@@ -9009,6 +9009,20 @@ impl Game {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
+                Instruction::IfSubjectColor {
+                    subject,
+                    color,
+                    skip,
+                } => {
+                    let mask = 1 << color.index();
+                    if !self
+                        .keyword_subjects(&item, subject)
+                        .into_iter()
+                        .any(|id| self.on_battlefield(id) && self.colors(id) & mask != 0)
+                    {
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
+                    }
+                }
                 Instruction::If { guard, skip } => {
                     let source = item.source.ok_or("instruction requires an object source")?;
                     let holds = match guard {
@@ -14553,6 +14567,12 @@ impl Game {
                         .get_or_insert_with(Default::default)
                         .nonflying_cannot_block_this_turn = true;
                 }
+                Instruction::ProhibitBlocksWithKeywordsThisTurn(keywords) => {
+                    let rules = self.state.combat_rules.get_or_insert_with(Default::default);
+                    let prohibited = rules.blocker_keywords_prohibited_this_turn;
+                    rules.blocker_keywords_prohibited_this_turn =
+                        Some(prohibited.map_or(keywords, |previous| previous.union(keywords)));
+                }
                 Instruction::ProhibitBlockerPowerAtMost { subject, maximum } => {
                     self.prohibit_blocker_power_at_most(&item, subject, maximum)
                 }
@@ -17940,7 +17960,21 @@ impl Game {
                         token,
                         u128::from(amount),
                         false,
-                        replacements::TokenCompletion::AttackThisCombat,
+                        replacements::TokenCompletion::AttackThisCombat(None),
+                    );
+                }
+                Instruction::CreateTokensWithKeywordsAttackThisCombat {
+                    token,
+                    amount,
+                    keywords,
+                } => {
+                    let source = item.source.ok_or("token creation has a source")?.object;
+                    self.stage_token_creation(
+                        item.controller,
+                        token,
+                        u128::from(amount),
+                        false,
+                        replacements::TokenCompletion::AttackThisCombat(Some((source, keywords))),
                     );
                 }
                 Instruction::CreateTokenBatch(groups) => {

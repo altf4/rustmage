@@ -4594,6 +4594,8 @@ pub struct Observation {
     pub blocker_power_ceiling_by_controller_this_turn: Option<[Option<u128>; 2]>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub nonflying_cannot_block_this_turn: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub blocker_keywords_prohibited_this_turn: Option<Keywords>,
     pub combat_damaged_players: Vec<combat_allocations::CombatDamagePlayerView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub player_combat_damage_this_turn: Option<PlayerCombatDamageView>,
@@ -15381,6 +15383,7 @@ impl Game {
             rules.cannot_block_this_turn = [false; 2];
             rules.blocker_power_ceiling_by_controller_this_turn = [None; 2];
             rules.nonflying_cannot_block_this_turn = false;
+            rules.blocker_keywords_prohibited_this_turn = None;
         }
         self.state.casting_prohibited = false;
         self.state.noncreature_casting_prohibited = false;
@@ -16970,6 +16973,10 @@ impl Game {
                 .combat_rules
                 .as_ref()
                 .is_some_and(|rules| rules.nonflying_cannot_block_this_turn),
+            blocker_keywords_prohibited_this_turn: s
+                .combat_rules
+                .as_ref()
+                .and_then(|rules| rules.blocker_keywords_prohibited_this_turn),
             must_be_blocked: s
                 .combat_rules
                 .as_ref()

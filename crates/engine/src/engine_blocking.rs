@@ -279,6 +279,9 @@ impl Game {
                 && {
                     let keywords = self.keywords(id);
                     !keywords.intersects(Keywords::CANT_BLOCK.union(Keywords::DECAYED))
+                        && !rules
+                            .and_then(|rules| rules.blocker_keywords_prohibited_this_turn)
+                            .is_some_and(|prohibited| keywords.intersects(prohibited))
                         && (!rules.is_some_and(|rules| rules.nonflying_cannot_block_this_turn)
                             || keywords.contains(Keywords::FLYING))
                 }

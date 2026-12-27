@@ -100,6 +100,7 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         | Instruction::CreateCounteredCopyToken { subject, .. }
         | Instruction::IfSubject { subject, .. }
         | Instruction::IfSubjectSubtype { subject, .. }
+        | Instruction::IfSubjectColor { subject, .. }
         | Instruction::GainControl { subject, .. }
         | Instruction::Assimilate(subject)
         | Instruction::Connive { subject, .. }

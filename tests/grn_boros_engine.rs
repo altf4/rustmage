@@ -6,9 +6,9 @@ use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
 const P: Player = Player::P0;
-const ANGEL: Card = Card(5569);
-const FOOD: Card = Card(5246);
-const SPIRIT: Card = Card(5326);
+const ANGEL: Card = Card::from_catalogue_id(5569);
+const FOOD: Card = Card::from_catalogue_id(5246);
+const SPIRIT: Card = Card::from_catalogue_id(5326);
 
 const REPLACE_CREATURE: ReplacementSpec = ReplacementSpec::ReplaceCreatureTokens(ANGEL);
 const REPLACE_CREATURE_RULES: CardRules = CardRules {
@@ -257,8 +257,8 @@ fn extra_turn_callback_preserves_prevention_and_grants_to_the_resolved_creature_
     let late = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
     assert!(!game.keywords(late).contains(Keywords::INDESTRUCTIBLE));
     let exact = game.object_ref(returning);
-    game.move_zone(returning, Zone::Exile);
-    game.move_zone(returning, Zone::Battlefield);
+    game.move_object(returning, Zone::Exile);
+    game.move_object(returning, Zone::Battlefield);
     assert_ne!(game.object_ref(returning), exact);
     assert!(!game.keywords(returning).contains(Keywords::INDESTRUCTIBLE));
 
@@ -277,4 +277,172 @@ fn extra_turn_callback_preserves_prevention_and_grants_to_the_resolved_creature_
     act(&mut game, Action::Pass);
     settle(&mut game);
     assert_eq!(game.outcome(), Some(Outcome::Winner(P.other())));
+}
+
+const CREATURE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+    zone: TargetZone::Battlefield,
+    kinds: 1,
+    relation: -1,
+    other: false,
+    nonland: false,
+    tapped: false,
+    min_mana: 0,
+    max_mana: u32::MAX,
+}));
+
+const BLOCK_PROHIBITION: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ProhibitBlocksWithKeywordsThisTurn(
+            Keywords::DEFENDER,
+        )],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn blocking_prohibition_uses_current_abilities_until_cleanup() {
+    let opt = definition("Opt");
+    let _rules = fixture_rules::activate(&[(opt, &BLOCK_PROHIBITION)]);
+    let mut game = scenario(P);
+    let attacker = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    let first = put(&mut game, P.other(), "Grizzly Bears", Zone::Battlefield);
+    game.state.objects[first as usize].gained_keywords = Keywords::DEFENDER;
+    assert!(game.can_block_pair(first, attacker));
+    let spell = spawn(&mut game, P, opt, Zone::Hand);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+
+    let second = put(&mut game, P.other(), "Hill Giant", Zone::Battlefield);
+    assert!(!game.can_block_pair(first, attacker));
+    assert!(game.can_block_pair(second, attacker));
+    game.state.objects[first as usize].gained_keywords = Keywords::NONE;
+    game.state.objects[second as usize].gained_keywords = Keywords::DEFENDER;
+    assert!(game.can_block_pair(first, attacker));
+    assert!(!game.can_block_pair(second, attacker));
+    assert_eq!(
+        game.observe(P).blocker_keywords_prohibited_this_turn,
+        Some(Keywords::DEFENDER)
+    );
+
+    game.state.step = Step::End;
+    game.give_priority();
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.observe(P).blocker_keywords_prohibited_this_turn, None);
+}
+
+const GOBLIN: Card = Card::from_catalogue_id(5324);
+const BEGIN_COMBAT_TOKENS: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::BeginCombat,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::CreateTokensWithKeywordsAttackThisCombat {
+            token: GOBLIN,
+            amount: 1,
+            keywords: Keywords::HASTE,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn replaced_begin_combat_tokens_get_haste_and_must_attack_after_the_source_leaves() {
+    let piker = definition("Goblin Piker");
+    let bear = definition("Grizzly Bears");
+    let _rules = fixture_rules::activate(&[
+        (piker, &BEGIN_COMBAT_TOKENS),
+        (bear, &REPLACE_CREATURE_RULES),
+    ]);
+    let mut game = scenario(P);
+    let source = spawn(&mut game, P, piker, Zone::Battlefield);
+    spawn(&mut game, P, bear, Zone::Battlefield);
+    game.create_tokens(P, FOOD, 1, false);
+
+    game.begin_step(Step::BeginCombat);
+    game.give_priority();
+    act(&mut game, Action::Pass);
+    game.move_object(source, Zone::Graveyard);
+    settle(&mut game);
+
+    let created = tokens(&game, P);
+    let angel = created.iter().find(|token| token.card == ANGEL).unwrap();
+    let food = created.iter().find(|token| token.card == FOOD).unwrap();
+    assert!(angel.summoning_sick);
+    assert!(angel.keywords.contains(Keywords::HASTE));
+    assert!(!food.keywords.contains(Keywords::HASTE));
+    assert_eq!(game.observe(P).must_attack_this_combat, [angel.reference]);
+
+    while game.state.pending != Pending::Attackers {
+        act(&mut game, Action::Pass);
+    }
+    reject(&mut game, Action::FinishAttackers);
+    act(&mut game, Action::Attack { card: angel.id });
+    act(&mut game, Action::FinishAttackers);
+}
+
+const COLOR_CHECK: CardRules = CardRules {
+    effect: Effect::Spell(
+        CREATURE_TARGET,
+        &[
+            Instruction::IfSubjectColor {
+                subject: Subject::Targets,
+                color: ChoiceColor::Red,
+                skip: 1,
+            },
+            Instruction::GrantKeywords {
+                subject: Subject::Targets,
+                keywords: Keywords::TRAMPLE,
+            },
+            Instruction::IfSubjectColor {
+                subject: Subject::Targets,
+                color: ChoiceColor::White,
+                skip: 1,
+            },
+            Instruction::GrantKeywords {
+                subject: Subject::Targets,
+                keywords: Keywords::VIGILANCE,
+            },
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+const CHANGE_COLOR: CardRules = CardRules {
+    effect: Effect::Spell(
+        CREATURE_TARGET,
+        &[Instruction::SetColors {
+            subject: Subject::Targets,
+            colors: ColorValue::Fixed(
+                (1 << ChoiceColor::Red.index()) | (1 << ChoiceColor::White.index()),
+            ),
+            duration: AnimationDuration::EndOfTurn,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn conditional_grants_use_both_colors_at_resolution() {
+    let opt = definition("Opt");
+    let shock = definition("Shock");
+    let _rules = fixture_rules::activate(&[(opt, &COLOR_CHECK), (shock, &CHANGE_COLOR)]);
+    let mut game = scenario(P);
+    let target = put(&mut game, P.other(), "Grizzly Bears", Zone::Battlefield);
+    let spell = spawn(&mut game, P, opt, Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(target)));
+
+    let granted = Keywords::TRAMPLE.union(Keywords::VIGILANCE);
+    let mut unchanged = game.clone();
+    settle(&mut unchanged);
+    assert!(!unchanged.keywords(target).intersects(granted));
+
+    let spell = spawn(&mut game, P, shock, Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(target)));
+    settle(&mut game);
+    assert!(game.keywords(target).contains(granted));
 }
