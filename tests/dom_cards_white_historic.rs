@@ -164,7 +164,7 @@ fn karn_pays_each_loyalty_cost_and_the_opponent_selects_the_public_card() {
     assert_eq!(game.object_view(second).zone, Zone::Hand);
     assert_eq!(game.object_view(first).zone, Zone::Exile);
     assert_eq!(game.counter_count(first, CounterKind::Silver), 1);
-    game.state.objects[karn as usize].loyalty_usage = Default::default();
+    game.state.objects[karn as usize].loyalty_usage = LoyaltyUsage::UNUSED;
     pay_activation(&mut game, karn, 1, None);
     pass_pair(&mut game);
     let object = game.object_ref(first);
@@ -173,7 +173,7 @@ fn karn_pays_each_loyalty_cost_and_the_opponent_selects_the_public_card() {
     assert_eq!(game.object_view(first).zone, Zone::Hand);
     assert_eq!(game.counter_count(first, CounterKind::Silver), 0);
     assert_eq!(game.counter_count(karn, CounterKind::Loyalty), 5);
-    game.state.objects[karn as usize].loyalty_usage = Default::default();
+    game.state.objects[karn as usize].loyalty_usage = LoyaltyUsage::UNUSED;
     pay_activation(&mut game, karn, 2, None);
     settle(&mut game);
     let token = game

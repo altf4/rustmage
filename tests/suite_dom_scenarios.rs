@@ -16,6 +16,7 @@ mod dom_cards_green_lands_lands;
 mod dom_cards_green_lands_library;
 mod dom_cards_white_basics;
 mod dom_cards_white_historic;
+mod dom_cards_white_interactions;
 mod dom_green_engine;
 mod dom_skirk_guided_engine;
 mod dom_wand_subtype_engine;
