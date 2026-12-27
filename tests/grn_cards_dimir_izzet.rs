@@ -22,12 +22,22 @@ fn target(game: &mut Game, target: Target) {
 }
 
 fn activate(game: &mut Game, card: CardId, ability: u16, selected: Option<Target>) {
+    activate_with_counters(game, card, ability, selected, Counters::default());
+}
+
+fn activate_with_counters(
+    game: &mut Game,
+    card: CardId,
+    ability: u16,
+    selected: Option<Target>,
+    counter_payment: Counters,
+) {
     act(
         game,
         Action::AnnounceActivate {
             card,
             ability,
-            counter_payment: Counters::default(),
+            counter_payment,
         },
     );
     if let Some(selected) = selected {
@@ -703,11 +713,23 @@ fn fireminds_research_and_electromancer_apply_to_real_casts() {
     assert_eq!(game.counter_count(research, CounterKind::Charge), 1);
     game.add_counter(research, CounterKind::Charge, 6);
     game.state.players[P.index()].mana = [0, 2, 0, 2, 0, 2];
-    activate(&mut game, research, 0, None);
+    activate_with_counters(
+        &mut game,
+        research,
+        0,
+        None,
+        Counters::of(CounterKind::Charge, 2),
+    );
     settle(&mut game);
     assert_eq!(game.counter_count(research, CounterKind::Charge), 5);
     assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 3);
-    activate(&mut game, research, 1, Some(Target::Player(O)));
+    activate_with_counters(
+        &mut game,
+        research,
+        1,
+        Some(Target::Player(O)),
+        Counters::of(CounterKind::Charge, 5),
+    );
     settle(&mut game);
     assert_eq!(game.counter_count(research, CounterKind::Charge), 0);
     assert_eq!(game.state.players[O.index()].life, 15);
