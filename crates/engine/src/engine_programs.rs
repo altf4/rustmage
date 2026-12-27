@@ -19500,6 +19500,9 @@ impl Game {
                         self.exchange_life_totals(item.controller, target, draw_controller_loss);
                     }
                 }
+                Instruction::ExchangeLifeWithSourcePower => {
+                    self.exchange_life_with_source_power(&item);
+                }
                 Instruction::SetControllerLifeToHalfStarting => {
                     self.set_player_life(item.controller, STARTING_LIFE / 2 + STARTING_LIFE % 2);
                 }

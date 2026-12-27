@@ -4,6 +4,7 @@ use Instruction::*;
 use rustmage_core::cards::authored::one;
 
 pub(super) fn exercise(audit: &mut Audit) {
+    dom_black_red::exercise(audit);
     exact_combat_graveyard_arrivals(audit);
     distinct_graveyard_returns(audit);
     private_discards(audit);

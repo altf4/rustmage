@@ -1980,6 +1980,7 @@ impl Game {
             | EffectChoiceKind::TransformAnyControlledWithSubtypes(_)
             | EffectChoiceKind::ExileControlledPermanentsRemember
             | EffectChoiceKind::ExileOwnedControlledPermanentsRemember
+            | EffectChoiceKind::ExileFromHandGraveyardOrControlledPermanent
             | EffectChoiceKind::ReturnDifferentNamedPermanents
             | EffectChoiceKind::CopyDifferentNamedPermanents
             | EffectChoiceKind::ExileControlledUntilSourceLeaves { .. }

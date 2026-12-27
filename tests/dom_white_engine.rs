@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const P: Player = Player::P0;
@@ -148,4 +148,140 @@ fn legendary_mana_samples_colored_creatures_and_planeswalkers_and_can_yield_zero
     assert_eq!(outputs(&game), vec![[1, 0, 0, 0, 0, 0]]);
     game.move_object(planeswalker, Zone::Graveyard);
     assert_eq!(outputs(&game), vec![[0; 6]]);
+}
+
+const SHIELD_PREVENTION: ReplacementSpec = ReplacementSpec::PreventDamageToEquippedCreature(2);
+const EQUIPPED_DAMAGE_PREVENTION: CardRules = CardRules {
+    effect: Effect::Permanent,
+    extras: &CardExtras {
+        replacement_effects: &[SHIELD_PREVENTION],
+        ..CardExtras::EMPTY
+    },
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(0, SHIELD_PREVENTION)],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn equipment_prevents_each_damage_event_and_the_recipient_orders_replacements() {
+    let equipment = Card::from_name("Rogue's Gloves").unwrap();
+    let _rules = fixture_rules::activate(&[(equipment, &EQUIPPED_DAMAGE_PREVENTION)]);
+    let mut game = scenario(P.other());
+    let bearer = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    let shield = spawn(&mut game, P.other(), equipment, Zone::Battlefield);
+    assert!(game.attach_equipment(game.object_ref(shield), game.object_ref(bearer)));
+
+    let first = put(&mut game, P.other(), "Shock", Zone::Hand);
+    cast(&mut game, first, Some(Target::Card(bearer)));
+    settle(&mut game);
+    assert_eq!(game.object_view(bearer).damage, 0);
+
+    let tyrant = put(&mut game, P.other(), "Twinflame Tyrant", Zone::Battlefield);
+    let next = put(&mut game, P.other(), "Shock", Zone::Hand);
+    cast(&mut game, next, Some(Target::Card(bearer)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.actor(), Some(P));
+    let mut smaller = game.clone();
+    for (state, chosen, damage) in [(&mut game, tyrant, 2), (&mut smaller, shield, 0)] {
+        choose(state, |action| match action {
+            Action::ChooseReplacement { source, .. } => source.card == chosen,
+            _ => false,
+        });
+        settle(state);
+        assert_eq!(state.object_view(bearer).damage, damage);
+    }
+    assert!(!game.object_view(shield).tapped);
+}
+
+const LIFE_AND_POWER_EXCHANGE: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            generic: 4,
+            mana_component: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ExchangeLifeWithSourcePower],
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cycling: false,
+        exhaust: false,
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+fn activate_life_exchange(game: &mut Game, card: CardId) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    pay(game);
+}
+
+#[test]
+fn life_power_exchange_preserves_modifiers_and_uses_the_ability_controllers_life() {
+    let definition = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &LIFE_AND_POWER_EXCHANGE)]);
+    let mut game = scenario(P);
+    let source = spawn(&mut game, P, definition, Zone::Battlefield);
+    game.state.players[P.index()].life = 6;
+    let leap = put(&mut game, P, "Mighty Leap", Zone::Hand);
+    cast(&mut game, leap, Some(Target::Card(source)));
+    settle(&mut game);
+    assert_eq!(stats(&game, source), (6, 6));
+
+    activate_life_exchange(&mut game, source);
+    let mut departed = game.clone();
+    let murder = put(&mut departed, P.other(), "Murder", Zone::Hand);
+    act(&mut departed, Action::Pass);
+    cast(&mut departed, murder, Some(Target::Card(source)));
+    settle(&mut departed);
+    assert_eq!(departed.object_view(source).zone, Zone::Graveyard);
+    assert_eq!(departed.state.players[P.index()].life, 6);
+
+    game.change_controller(game.object_ref(source), P.other());
+    settle(&mut game);
+    assert_eq!(stats(&game, source), (8, 6));
+    assert_eq!(game.state.players[P.index()].life, 6);
+    assert_eq!(game.state.players[P.other().index()].life, 20);
+    game.begin_step(Step::Cleanup);
+    game.finish_cleanup();
+    assert_eq!(stats(&game, source), (6, 4));
+}
+
+#[test]
+fn life_power_exchange_obeys_replacement_and_life_gain_prohibition() {
+    let definition = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &LIFE_AND_POWER_EXCHANGE)]);
+    let mut game = scenario(P);
+    let source = spawn(&mut game, P, definition, Zone::Battlefield);
+    put(&mut game, P, "Cleric Class", Zone::Battlefield);
+    game.state.players[P.index()].life = 2;
+    let mut prohibited = game.clone();
+    put(
+        &mut prohibited,
+        P.other(),
+        "Tibalt, Rakish Instigator",
+        Zone::Battlefield,
+    );
+    activate_life_exchange(&mut prohibited, source);
+    settle(&mut prohibited);
+    assert_eq!(prohibited.state.players[P.index()].life, 2);
+    assert_eq!(stats(&prohibited, source), (4, 4));
+
+    activate_life_exchange(&mut game, source);
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 5);
+    assert_eq!(stats(&game, source), (2, 4));
 }

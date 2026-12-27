@@ -6234,6 +6234,8 @@ pub enum Instruction {
     ExchangeLifeTotalsWithTarget {
         draw_controller_loss: bool,
     },
+    /// Exchange the resolving controller's life with the exact source creature's live power.
+    ExchangeLifeWithSourcePower,
     CopyTargetSpell {
         group: u16,
         retarget: bool,
@@ -11388,6 +11390,8 @@ pub enum ReplacementSpec {
     PreventNoncombatDamageToYouOrOtherPermanent,
     /// Prevent this much damage from each opposing source to the controller or their permanents.
     PreventOpposingDamageToControllerOrPermanent(u32),
+    /// Prevent this much of each damage event to the exact equipped creature.
+    PreventDamageToEquippedCreature(u32),
     ConditionalNoncombatDamageToOpponentPlus {
         condition: StatValue,
         amount: u16,

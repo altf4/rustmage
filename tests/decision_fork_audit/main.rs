@@ -19,6 +19,7 @@ mod combat;
 mod components;
 mod counters;
 mod departures;
+mod dom_black_red;
 mod effect_forms;
 mod entrants;
 mod entry_forms;

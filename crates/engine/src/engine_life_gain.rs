@@ -213,6 +213,44 @@ impl Game {
         }
     }
 
+    pub(super) fn exchange_life_with_source_power(&mut self, item: &SpellView) {
+        let Some(source) = item.source.filter(|source| {
+            self.on_battlefield(source.id)
+                && self.object_ref(source.id) == source.object
+                && self.is_creature(source.id)
+        }) else {
+            return;
+        };
+        let player = item.controller;
+        let life = self.state.players[player.index()].life;
+        let power = self.stats(source.id).power;
+        let gain = if power > life {
+            if !self.can_pay_by_gaining_life(player) {
+                return;
+            }
+            self.plan_life_gain(
+                player,
+                power
+                    .checked_sub(life)
+                    .capacity("life exchange gain exhausted"),
+            )
+        } else {
+            0
+        };
+        let loss = (life > power).then(|| {
+            let amount = life
+                .checked_sub(power)
+                .capacity("life exchange loss exhausted");
+            self.plan_life_loss(player, amount, 0)
+        });
+
+        self.set_permanent_base_stats(item, Subject::Source, Some(life), None);
+        self.commit_life_gain(player, gain);
+        if let Some(loss) = loss {
+            self.apply_single_loss_plan(player, loss);
+        }
+    }
+
     pub(super) fn gain_life(&mut self, player: Player, base: i128) {
         let amount = self.plan_life_gain(player, base);
         self.commit_life_gain(player, amount);

@@ -2380,6 +2380,15 @@ impl Game {
                         event.source.facts.spell
                             && self.damage_recipient_controller(event) != object.controller
                     }
+                    ReplacementSpec::PreventDamageToEquippedCreature(amount) => {
+                        amount != 0
+                            && self.damage_prevention_allowed(event)
+                            && self.has_subtype(id, "Equipment")
+                            && matches!(event.target, Target::Card(target)
+                                if self.on_battlefield(target)
+                                    && self.is_creature(target)
+                                    && object.attached_to == Some(self.object_ref(target)))
+                    }
                     ReplacementSpec::PreventOpposingDamageToControllerOrPermanent(amount) => {
                         amount != 0
                             && event.source.controller != object.controller
@@ -2930,7 +2939,8 @@ impl Game {
                     &mut batch.prevention_triggers,
                 );
             }
-            ReplacementSpec::PreventOpposingDamageToControllerOrPermanent(amount) => {
+            ReplacementSpec::PreventOpposingDamageToControllerOrPermanent(amount)
+            | ReplacementSpec::PreventDamageToEquippedCreature(amount) => {
                 event.amount = (event.amount - i128::from(amount)).max(0);
             }
             ReplacementSpec::PreventOtherCreatureNoncombatDamage
