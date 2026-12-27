@@ -85,5 +85,6 @@
     "oracle_text_sha256": "c3b831477d0fde63c3c04a6e755c9f091b7111f1ba5b4c2c45919a8750d6d194",
     "response_sha256": "c9e5e9628afa4028d94a6a01408fb20e8a14dcf4b63dbba13575ac703f83a200"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_white_advanced.rs::a_relic_earns_blessing_before_its_sacrifice_and_pride_counts_permanents_at_resolution"
 }

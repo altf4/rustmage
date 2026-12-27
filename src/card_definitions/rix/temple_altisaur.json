@@ -85,5 +85,6 @@
     "oracle_text_sha256": "66917c5511bbfeeb600f6c88ba0ec2120e3c53eb820f53cbaa82c43a1750d60a",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_white_advanced.rs::temple_altisaur_caps_only_other_controlled_dinosaurs"
 }

@@ -85,5 +85,6 @@
     "oracle_text_sha256": "d40382ad1da99e9ddc0446f9b72f9b6e2d325038cb8c628600ab2a7721ed9915",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_white_advanced.rs::paladin_of_atonement_remembers_gross_life_loss_and_departure_toughness"
 }

@@ -85,5 +85,6 @@
     "oracle_text_sha256": "9306d56169735e2e19379d069ab80294ab0e8a26ce40566f54a88616b1b78c48",
     "response_sha256": "c9e5e9628afa4028d94a6a01408fb20e8a14dcf4b63dbba13575ac703f83a200"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_white_advanced.rs::hook_keeps_the_new_bearer_and_destroys_the_old_one_while_harness_grants_haste"
 }

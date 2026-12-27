@@ -65,5 +65,6 @@
     "oracle_text_sha256": "88d1b351375384db6401612578168ac6e2227f8e8327b67f39714f14b958fa77",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_white_advanced.rs::cleansing_ray_modes_and_squires_devotion_keep_their_targets_separate"
 }

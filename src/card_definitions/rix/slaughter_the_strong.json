@@ -105,5 +105,6 @@
     "oracle_text_sha256": "40a1274287ab9dad3f9669fbad6a98464a61b7aa43da0113ae89d15e18043d39",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_white_advanced.rs::slaughter_uses_signed_power_and_waits_for_the_other_seats_choice"
 }

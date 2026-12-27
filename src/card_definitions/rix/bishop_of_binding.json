@@ -135,5 +135,6 @@
     "oracle_text_sha256": "6034560c94385ce054bef683fd611541f3c4105d7bc7c183331ce18fba2ccc81",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_white_advanced.rs::bishops_attack_uses_current_exiled_power_and_any_vampire_target"
 }
