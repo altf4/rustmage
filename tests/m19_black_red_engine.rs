@@ -666,7 +666,8 @@ fn up_to_two_untargeted_creature_returns_can_choose_both_from_the_same_graveyard
     let select = |game: &Game, card| Action::SelectGraveyardReturn {
         object: game.object_ref(card),
     };
-    reject(&mut game, select(&game, land));
+    let denied_land = select(&game, land);
+    reject(&mut game, denied_land);
 
     let mut none = game.clone();
     act(&mut none, Action::FinishGraveyardReturn);
@@ -729,11 +730,13 @@ fn live_graveyard_subtype_casts_include_later_cards_and_kindred_spells_with_norm
         };
         assert_eq!(permission.spell_subtype, Some("Zombie"));
         for denied in [foreign, other, changeling] {
-            reject(&mut game, proposal(&game, denied));
+            let denied_cast = proposal(&game, denied);
+            reject(&mut game, denied_cast);
         }
         let mut empty_pool = game.clone();
         empty_pool.state.players[player.index()].mana = [0; 6];
-        reject(&mut empty_pool, proposal(&empty_pool, first));
+        let unfunded_cast = proposal(&empty_pool, first);
+        reject(&mut empty_pool, unfunded_cast);
 
         let action = proposal(&game, first);
         act(&mut game, action);
