@@ -174,6 +174,19 @@ fn reflected_druid_produces_three_of_one_type_for_spell_funding() {
         vec![[0, 3, 0, 0, 0, 0], [3, 0, 0, 0, 0, 0]]
     );
     act(&mut game, announce);
+    let blue = [0, 3, 0, 0, 0, 0];
+    choose(&mut game, |action| {
+        matches!(action,
+            Action::ActivateMana { card, production, .. }
+            | Action::AnnounceMana { card, production, .. } if *card == source && *production == blue
+        )
+    });
+    if matches!(game.state.pending, Pending::EffectMana { .. }) {
+        choose(
+            &mut game,
+            |action| matches!(action, Action::ChooseMana { production } if *production == blue),
+        );
+    }
     pay(&mut game);
     assert!(game.object_view(source).tapped);
     assert_eq!(game.state.players[player.index()].mana, [0; 6]);
@@ -194,24 +207,49 @@ fn reflected_land_outputs_share_the_scoped_land_inventory() {
     for _ in 0..140 {
         spawn(&mut game, player, restricted_gate, Zone::Battlefield);
     }
-    let n = game.state.objects.len();
-    Game::limit_next_legality_check(12 * n);
-    assert_eq!(
-        game.check_work(|| ability_evaluation::during_visit(&game, || {
-            sources.iter().all(|&source| {
-                matches!(
-                    ability_world::ManaInWorld::in_world(
-                        PLAZA.activated[0].mana_production().unwrap(),
-                        &game,
-                        source
-                    ),
-                    ManaProduction::Choice {
-                        mask: 0b10_0001,
-                        amount: 1
-                    }
-                )
+    let objects = game.state.objects.len();
+    let required_work = |source_count| {
+        let check = |allowance| {
+            Game::limit_next_legality_check(allowance);
+            game.check_work(|| {
+                ability_evaluation::during_visit(&game, || {
+                    sources.iter().take(source_count).all(|&source| {
+                        matches!(
+                            ability_world::ManaInWorld::in_world(
+                                PLAZA.activated[0].mana_production().unwrap(),
+                                &game,
+                                source,
+                            ),
+                            ManaProduction::Choice {
+                                mask: 0b10_0001,
+                                amount: 1
+                            }
+                        )
+                    })
+                })
             })
-        })),
-        Some(true)
+        };
+        let mut lower = 0;
+        let mut upper = 96 * objects;
+        assert_eq!(
+            check(upper),
+            Some(true),
+            "{source_count} actions should use one linear inventory"
+        );
+        while lower < upper {
+            let candidate = lower + (upper - lower) / 2;
+            match check(candidate) {
+                Some(true) => upper = candidate,
+                Some(false) => panic!("missing legal reflected mana types"),
+                None => lower = candidate + 1,
+            }
+        }
+        upper
+    };
+    let first = required_work(1);
+    let all = required_work(sources.len());
+    assert!(
+        all <= first + 2 * sources.len(),
+        "{all} work for all sources after {first} for one"
     );
 }
