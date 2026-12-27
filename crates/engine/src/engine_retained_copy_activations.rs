@@ -118,7 +118,7 @@ impl Game {
             return false;
         }
         let readiness = self.activation_readiness(actor, rules);
-        if activations::pure_loyalty_placement_prohibited(self, source, &readiness)
+        if activations::pure_loyalty_placement_prohibited(self, actor, source, &readiness)
             || !Self::object_activation_available_with_kinds(
                 self,
                 id,

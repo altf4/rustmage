@@ -684,11 +684,12 @@ pub(super) trait CharacteristicWorld {
     }
 
     fn named_activation_generic_increase(&self, id: CardId) -> u32 {
-        self.activation_generic_increase_for(id, true, false)
+        self.activation_generic_increase_for(self.object(id).controller, id, true, false)
     }
 
     fn activation_generic_increase_for(
         &self,
+        actor: Player,
         id: CardId,
         mana_ability: bool,
         loyalty: bool,
@@ -696,6 +697,7 @@ pub(super) trait CharacteristicWorld {
         let walker =
             loyalty && self.object(id).zone == Zone::Battlefield && self.kinds(id) & 64 != 0;
         let query = std::cell::OnceCell::new();
+        let active = self.game().state.active;
         self.static_sources()
             .iter()
             .copied()
@@ -720,6 +722,13 @@ pub(super) trait CharacteristicWorld {
                         use crate::cards::StaticAbilityFragment::*;
                         let amount = match *fragment {
                             OpponentPlaneswalkerLoyaltyActivationTax(amount) if opposing_walker => {
+                                amount
+                            }
+                            OpponentNonmanaActivationTaxDuringOwnTurn(amount)
+                                if !mana_ability
+                                    && provider.controller == active
+                                    && actor != active =>
+                            {
                                 amount
                             }
                             NamedActivationGenericIncrease(amount) if named() => amount,

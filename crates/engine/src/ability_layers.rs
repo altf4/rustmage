@@ -203,6 +203,8 @@ pub enum StaticAbilityFragment {
     SourceManaActivationAdditionalLife(u16),
     /// Generic increase for nonmana activations of sources with the chosen name.
     NamedNonmanaActivationGenericIncrease(u32),
+    /// During this permanent's controller's turn, opposing nonmana activations cost more.
+    OpponentNonmanaActivationTaxDuringOwnTurn(u32),
     /// During own turn, ignore spent exhaust use before the first exhaust activation.
     ReuseExhaustBeforeFirstActivationOwnTurn,
     /// Generic reduction for exhaust abilities of other controlled permanents.

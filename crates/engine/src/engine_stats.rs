@@ -642,6 +642,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpponentPlaneswalkerLoyaltyActivationTax(_)
                             | crate::cards::StaticAbilityFragment::SourceManaActivationAdditionalLife(_)
                             | crate::cards::StaticAbilityFragment::NamedNonmanaActivationGenericIncrease(_)
+                            | crate::cards::StaticAbilityFragment::OpponentNonmanaActivationTaxDuringOwnTurn(_)
                             | crate::cards::StaticAbilityFragment::ActivatedPermanentKindsProhibited(_)
                             | crate::cards::StaticAbilityFragment::OpponentActivatedPermanentKindsProhibited(_)
                             | crate::cards::StaticAbilityFragment::AttachedActivationsProhibited

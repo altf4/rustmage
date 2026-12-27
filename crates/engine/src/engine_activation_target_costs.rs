@@ -136,6 +136,7 @@ impl Game {
         let source = item.source.or_rollback("activation source");
         ability_world::CharacteristicWorld::activation_generic_increase_for(
             self,
+            item.controller,
             source.id,
             mana,
             source.card.activation(ability).cost.loyalty.is_some(),

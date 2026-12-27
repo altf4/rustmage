@@ -1191,7 +1191,12 @@ impl Game {
                 }
             }
             let readiness = self.activation_readiness(actor, ability);
-            if activations::pure_loyalty_placement_prohibited(self, descriptor.source, &readiness) {
+            if activations::pure_loyalty_placement_prohibited(
+                self,
+                actor,
+                descriptor.source,
+                &readiness,
+            ) {
                 continue;
             }
             if !self.power_up_available(

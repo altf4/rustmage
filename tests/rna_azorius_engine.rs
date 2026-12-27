@@ -791,3 +791,131 @@ fn controller_cast_ban_preserves_land_plays_activations_and_direct_stack_copies(
             .contains(&Action::AnnounceCast { card: own })
     );
 }
+
+const OPPOSING_COST_INCREASES: CardRules = CardRules {
+    effect: Effect::Creature(2, 1),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[
+            StaticAbilityFragment::OpponentSpellTaxDuringOwnTurn(1),
+            StaticAbilityFragment::OpponentNonmanaActivationTaxDuringOwnTurn(1),
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+const ACTIVATIONS_WITHOUT_MANA: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    activated: &[
+        test_activation(
+            TargetPlan::NONE,
+            &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        ),
+        ActivatedAbility {
+            origin: ActivationOrigin::Hand,
+            cost: ActivationCost {
+                discard: true,
+                ..ActivationCost::ZERO
+            },
+            ..test_activation(
+                TargetPlan::NONE,
+                &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            )
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn opposing_nonmana_activations_pay_each_own_turn_tax_and_mana_abilities_are_exempt() {
+    let taxer = named("Hill Giant");
+    let activist = named("Grizzly Bears");
+    let _rules = fixture_rules::activate(&[
+        (taxer, &OPPOSING_COST_INCREASES),
+        (activist, &ACTIVATIONS_WITHOUT_MANA),
+    ]);
+    for active in [Player::P0, Player::P1] {
+        let actor = active.other();
+        let mut game = scenario(active);
+        let first = spawn(&mut game, active, taxer, Zone::Battlefield);
+        let second = spawn(&mut game, active, taxer, Zone::Battlefield);
+        spawn(&mut game, actor, taxer, Zone::Battlefield);
+        let permanent = spawn(&mut game, actor, activist, Zone::Battlefield);
+        let hand = spawn(&mut game, actor, activist, Zone::Hand);
+        let forest = put(&mut game, actor, "Forest", Zone::Battlefield);
+        let backup = put(&mut game, actor, "Forest", Zone::Battlefield);
+        let spell = put(&mut game, actor, "Opt", Zone::Hand);
+        game.state.players[actor.index()].mana = [0; 6];
+        act(&mut game, Action::Pass);
+        let activate = Action::AnnounceActivate {
+            card: permanent,
+            ability: 0,
+            counter_payment: Counters::default(),
+        };
+        let from_hand = Action::AnnounceActivate {
+            card: hand,
+            ability: 1,
+            counter_payment: Counters::default(),
+        };
+        let mut one_land = game.clone();
+        one_land.state.objects[backup as usize].tapped = true;
+        reject(&mut one_land, activate.clone());
+        reject(&mut one_land, from_hand.clone());
+        one_land.state.players[actor.index()].mana[1] = 1;
+        reject(&mut one_land, Action::AnnounceCast { card: spell });
+        assert!(
+            one_land
+                .legal_actions()
+                .contains(&Action::TapMana { card: forest })
+        );
+
+        let mut hand_branch = game.clone();
+        act(&mut hand_branch, from_hand);
+        assert_eq!(
+            hand_branch
+                .state
+                .announcing
+                .as_ref()
+                .unwrap()
+                .total_cost
+                .unwrap()
+                .generic,
+            2
+        );
+        for card in [forest, backup] {
+            act(&mut hand_branch, Action::TapMana { card });
+        }
+        pay(&mut hand_branch);
+        assert_eq!(hand_branch.object_view(hand).zone, Zone::Graveyard);
+
+        act(&mut game, activate.clone());
+        assert_eq!(
+            game.state
+                .announcing
+                .as_ref()
+                .unwrap()
+                .total_cost
+                .unwrap()
+                .generic,
+            2
+        );
+        game.move_object(first, Zone::Graveyard);
+        game.change_controller(game.object_ref(second), actor);
+        for card in [forest, backup] {
+            act(&mut game, Action::TapMana { card });
+        }
+        reject(
+            &mut game,
+            Action::PayCosts {
+                payment: [0, 0, 0, 0, 1, 0],
+            },
+        );
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.life(actor), 21);
+        assert_eq!(game.state.players[actor.index()].mana, [0; 6]);
+        act(&mut game, Action::Pass);
+        assert!(game.legal_actions().contains(&activate));
+    }
+}
