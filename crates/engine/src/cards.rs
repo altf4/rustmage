@@ -6434,6 +6434,8 @@ pub enum Instruction {
         skip: usize,
     },
     SacrificeGreatestPower,
+    /// Chosen players sacrifice a greatest-power creature and remember the actual power.
+    SacrificeGreatestPowerFor(PlayerSet),
     Reflexive {
         ability: u16,
     },

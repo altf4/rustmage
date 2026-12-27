@@ -1141,3 +1141,116 @@ fn sacrifice_or_life_additional_cost_offers_only_exact_payable_routes() {
         assert_eq!(game.object_view(opposing).zone, Zone::Graveyard);
     }
 }
+
+const TARGET_GREATEST_POWER: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Player {
+            opponent_only: false,
+        }),
+        &[
+            Instruction::SacrificeGreatestPowerFor(PlayerSet::Targeted),
+            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::SacrificedPower),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn greatest_power_sacrifice_uses_the_target_players_choice_and_departure_receipt() {
+    let spell = Card::from_name("Shock").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &TARGET_GREATEST_POWER)]);
+    for caster in [Player::P0, Player::P1] {
+        for target in [caster, caster.other()] {
+            let mut game = scenario(caster);
+            let first = put(&mut game, target, "Hill Giant", Zone::Battlefield);
+            let second = put(&mut game, target, "Hill Giant", Zone::Battlefield);
+            let lesser = put(&mut game, target, "Bear Cub", Zone::Battlefield);
+            let other = put(&mut game, target.other(), "Hill Giant", Zone::Battlefield);
+            put(
+                &mut game,
+                target.other(),
+                "Rest in Peace",
+                Zone::Battlefield,
+            );
+            let spell = spawn(&mut game, caster, spell, Zone::Hand);
+            cast(&mut game, spell, Some(Target::Player(target)));
+            resolve_next(&mut game);
+            assert_eq!(game.actor(), Some(target));
+            let options = [first, second].map(|card| Action::Sacrifice {
+                object: game.object_ref(card),
+            });
+            let actions = game.legal_actions();
+            assert_eq!(actions.len(), 2);
+            assert!(actions.contains(&options[0]) && actions.contains(&options[1]));
+            let checkpoint = game.snapshot();
+            let index = actions
+                .iter()
+                .position(|action| *action == options[1])
+                .unwrap();
+            let mut raw = game.clone();
+            act(&mut raw, options[1].clone());
+            game.apply_index(target, game.revision(), index).unwrap();
+            assert!(game.snapshot() == raw.snapshot());
+            assert_eq!(game.object_view(second).zone, Zone::Exile);
+            assert_eq!(game.state.players[caster.index()].life, 23);
+            assert_eq!(game.state.players[caster.other().index()].life, 20);
+            for survivor in [first, lesser, other] {
+                assert_eq!(game.object_view(survivor).zone, Zone::Battlefield);
+            }
+            game.restore(&checkpoint).unwrap();
+            act(&mut game, options[0].clone());
+            assert_eq!(game.object_view(first).zone, Zone::Exile);
+            assert_eq!(game.object_view(second).zone, Zone::Battlefield);
+        }
+    }
+}
+
+#[test]
+fn greatest_power_sacrifice_compares_signed_power_and_gains_zero_when_impossible() {
+    const HIGHER: CardRules = CardRules {
+        effect: Effect::Creature(-1, 3),
+        ..CardRules::EMPTY
+    };
+    const LOWER: CardRules = CardRules {
+        effect: Effect::Creature(-3, 3),
+        ..CardRules::EMPTY
+    };
+    let spell = Card::from_name("Shock").unwrap();
+    let higher = Card::from_name("Grizzly Bears").unwrap();
+    let lower = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (spell, &TARGET_GREATEST_POWER),
+        (higher, &HIGHER),
+        (lower, &LOWER),
+    ]);
+    let caster = Player::P0;
+    let target = caster.other();
+    let mut game = scenario(caster);
+    let first = spawn(&mut game, target, higher, Zone::Battlefield);
+    let lesser = spawn(&mut game, target, lower, Zone::Battlefield);
+    let spell = spawn(&mut game, caster, spell, Zone::Hand);
+    let mut protected = game.clone();
+    put(
+        &mut protected,
+        target,
+        "Tamiyo, Collector of Tales",
+        Zone::Battlefield,
+    );
+    cast(&mut protected, spell, Some(Target::Player(target)));
+    resolve_next(&mut protected);
+    assert_eq!(protected.object_view(spell).zone, Zone::Graveyard);
+    assert_eq!(protected.object_view(first).zone, Zone::Battlefield);
+    assert_eq!(protected.object_view(lesser).zone, Zone::Battlefield);
+    assert_eq!(protected.state.players[caster.index()].life, 20);
+
+    cast(&mut game, spell, Some(Target::Player(target)));
+    resolve_next(&mut game);
+    let expected = Action::Sacrifice {
+        object: game.object_ref(first),
+    };
+    assert_eq!(game.legal_actions(), vec![expected.clone()]);
+    act(&mut game, expected);
+    assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(lesser).zone, Zone::Battlefield);
+    assert_eq!(game.state.players[caster.index()].life, 20);
+}

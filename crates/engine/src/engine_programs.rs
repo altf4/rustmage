@@ -8720,7 +8720,12 @@ impl Game {
                     }
                 }
                 Instruction::SacrificeGreatestPower => {
-                    if self.start_greatest_power_choice(&item) {
+                    if self.start_greatest_power_choice(&item, PlayerSet::Opponent) {
+                        return Ok(());
+                    }
+                }
+                Instruction::SacrificeGreatestPowerFor(players) => {
+                    if self.start_greatest_power_choice(&item, players) {
                         return Ok(());
                     }
                 }
