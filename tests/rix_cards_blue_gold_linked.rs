@@ -493,8 +493,10 @@ fn canonical_negate_and_waterknot_keep_exact_existing_routes() {
     assert!(game.object_view(bear).tapped);
     game.state.active = O;
     step(&mut game, Step::Untap);
+    assert!(!game.untap_active_player());
     assert!(game.object_view(bear).tapped);
     game.move_object(waterknot, Zone::Graveyard);
     step(&mut game, Step::Untap);
+    assert!(!game.untap_active_player());
     assert!(!game.object_view(bear).tapped);
 }
