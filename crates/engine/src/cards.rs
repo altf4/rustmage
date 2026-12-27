@@ -2992,6 +2992,9 @@ pub enum EffectChoiceKind {
     GraveyardPermanentFromEachPlayer {
         kinds: u16,
     },
+    /// Each chooser selects up to the declared quota as far as able from their
+    /// own graveyard. All selected lands enter under their owners together.
+    ReturnOwnGraveyardLands,
     /// Choose a creature card from the exact graveyard receipts of this program's destruction.
     ReturnRememberedCreature,
     /// Optionally choose one still-exiled creature card used to craft this source.

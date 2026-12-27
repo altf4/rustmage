@@ -1993,6 +1993,7 @@ impl Game {
             | EffectChoiceKind::DeployFromHandOrGraveyardAtMost { .. }
             | EffectChoiceKind::DeployAttachmentToSource
             | EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. }
+            | EffectChoiceKind::ReturnOwnGraveyardLands
             | EffectChoiceKind::ExileOnePerGraveyardLinked { .. }
             | EffectChoiceKind::ShuffleFromEachGraveyard
             | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)

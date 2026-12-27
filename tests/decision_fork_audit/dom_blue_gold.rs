@@ -5,6 +5,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     historic_graveyard_cost(audit);
     countered_exile_replacement(audit);
     retained_split_choice(audit);
+    shared_graveyard_lands_enter_after_both_seats_choose(audit);
 }
 
 fn historic_library_choice(audit: &mut Audit) {
@@ -143,4 +144,47 @@ fn retained_split_choice(audit: &mut Audit) {
             lot.retention == ManaRetention::Turn && lot.amounts == [0, 0, 0, 2, 3, 0]
         })
     );
+}
+
+fn shared_graveyard_lands_enter_after_both_seats_choose(audit: &mut Audit) {
+    const RETURN: CardRules = spell(&[
+        Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(3)),
+        Instruction::ChooseObjects {
+            kind: EffectChoiceKind::ReturnOwnGraveyardLands,
+            players: PlayerSet::Each,
+            filter: SacrificeFilter {
+                keywords: Keywords::NONE,
+                source_only: false,
+                kinds: 0,
+                nonland: false,
+                other: false,
+                tokens: None,
+                artifact_enchantment_or_token: false,
+                subtype: None,
+            },
+            amount: 2,
+            optional_skip: None,
+        },
+    ]);
+    let mut t = Deal::new(&["Opt"])
+        .rules("Opt", &RETURN)
+        .top(&["Plaza of Heroes", "Plains", "Mountain"])
+        .other_top(&["Island", "Shock", "Hill Giant"])
+        .start(audit);
+    t.resolve("Opt");
+    let first = t.game().observe(P0).effect_choice.unwrap();
+    assert_eq!(first.required, [2, 1]);
+    for object in first.candidates.into_iter().take(2) {
+        t.act(Action::ChooseEffectObject { object });
+        assert_eq!(t.game().object_view(object.card).zone, Zone::Graveyard);
+    }
+    assert_eq!(t.game().actor(), Some(P1));
+    let second = t.game().observe(P1).effect_choice.unwrap();
+    let [object] = second.candidates.as_slice() else {
+        panic!("the other chooser must return their only eligible land");
+    };
+    t.act(Action::ChooseEffectObject { object: *object });
+    for selected in second.selected.iter().flatten().chain([object]) {
+        assert_eq!(t.game().object_view(selected.card).zone, Zone::Battlefield);
+    }
 }

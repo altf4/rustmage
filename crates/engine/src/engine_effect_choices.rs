@@ -1053,6 +1053,11 @@ impl Game {
                 ))
                 && picks.owners[o.owner.index()] == 0;
         }
+        if choice.kind == EffectChoiceKind::ReturnOwnGraveyardLands {
+            return o.owner == player
+                && self.graveyard_return_kind_matches(object, 2)
+                && !picks.contains(object);
+        }
         if let EffectChoiceKind::GraveyardCreaturesOnePerManaValue { current, .. } = choice.kind {
             return o.owner == player
                 && self.graveyard_return_kind_matches(object, 1)
@@ -4021,6 +4026,36 @@ impl Game {
                 self.state.pending = Pending::EffectChoice { player };
                 return true;
             }
+        }
+        if choice.kind == EffectChoiceKind::ReturnOwnGraveyardLands {
+            let selected = self
+                .state
+                .active_resolution_mut()
+                .choice
+                .take()
+                .or_rollback("pending choice")
+                .selected;
+            let movements = [first, first.other()]
+                .into_iter()
+                .flat_map(|player| {
+                    selected[player.index()]
+                        .iter()
+                        .map(move |&card| (player, card))
+                })
+                .filter(|&(player, card)| {
+                    self.state.objects[card.card as usize].owner == player
+                        && self.graveyard_return_kind_matches(card, 2)
+                })
+                .map(|(player, card)| {
+                    let mut entry = self.entry_move(card.card, Zone::Battlefield, false);
+                    entry.controller = player;
+                    entry
+                })
+                .collect::<Vec<_>>();
+            if !movements.is_empty() {
+                self.stage_entries(movements, None);
+            }
+            return false;
         }
         if choice.kind == EffectChoiceKind::OrderOwnGraveyardTargetsOnTop {
             let resolution = self.state.active_resolution_mut();

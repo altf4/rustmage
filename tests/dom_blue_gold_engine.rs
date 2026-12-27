@@ -1009,3 +1009,76 @@ fn a_wide_legendary_cast_menu_checks_the_board_once_per_immutable_traversal() {
         );
     }
 }
+
+const EACH_GRAVEYARD_LANDS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ChooseObjects {
+            kind: EffectChoiceKind::ReturnOwnGraveyardLands,
+            players: PlayerSet::Each,
+            filter: HISTORIC_HAND_FILTER,
+            amount: 2,
+            optional_skip: None,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn each_player_returns_as_many_lands_as_required_apnap_in_one_entry_batch() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &EACH_GRAVEYARD_LANDS)]);
+    for active in [Player::P0, Player::P1] {
+        let other = active.other();
+        let mut game = scenario(active);
+        // The nonactive player controls the spell, but the active player picks first.
+        let spell = spawn(&mut game, other, Card::Shock, Zone::Hand);
+        let first = put(&mut game, active, "Temple Garden", Zone::Graveyard);
+        let second = put(&mut game, active, "Forest", Zone::Graveyard);
+        let third = put(&mut game, active, "Plains", Zone::Graveyard);
+        let foreign = put(&mut game, other, "Island", Zone::Graveyard);
+        let other_card = put(&mut game, other, "Hill Giant", Zone::Graveyard);
+        act(&mut game, Action::Pass);
+        cast(&mut game, spell, None);
+        pass_pair(&mut game);
+        let choose_grave = |game: &Game, id| Action::ChooseEffectObject {
+            object: game.object_ref(id),
+        };
+
+        assert_eq!(game.actor(), Some(active));
+        let quota = &game.observe(active).effect_choice.unwrap().required;
+        assert_eq!((quota[active.index()], quota[other.index()]), (2, 1));
+        reject(&mut game, Action::FinishEffectChoice);
+        let wrong_owner = choose_grave(&game, foreign);
+        reject(&mut game, wrong_owner);
+        let first_choice = choose_grave(&game, first);
+        act(&mut game, first_choice.clone());
+        reject(&mut game, first_choice);
+        let second_choice = choose_grave(&game, second);
+        act(&mut game, second_choice);
+        assert_eq!(game.actor(), Some(other));
+        let nonland = choose_grave(&game, other_card);
+        reject(&mut game, nonland);
+        for id in [first, second, third, foreign] {
+            assert_eq!(game.state.objects[id as usize].zone, Zone::Graveyard);
+        }
+        let only_other = choose_grave(&game, foreign);
+        act(&mut game, only_other);
+        let batch = game.state.entry_batch.as_ref().unwrap();
+        let origins = batch
+            .moves
+            .iter()
+            .map(|movement| (movement.before.id, movement.controller))
+            .collect::<std::collections::BTreeSet<_>>();
+        let expected =
+            std::collections::BTreeSet::from([(first, active), (second, active), (foreign, other)]);
+        assert_eq!(origins, expected);
+        choose(&mut game, |action| {
+            matches!(action, Action::ChooseEntryLife { .. })
+        });
+        for (id, owner) in [(first, active), (second, active), (foreign, other)] {
+            assert_eq!(game.state.objects[id as usize].zone, Zone::Battlefield);
+            assert_eq!(game.state.objects[id as usize].controller, owner);
+        }
+        assert_eq!(game.state.objects[third as usize].zone, Zone::Graveyard);
+    }
+}
