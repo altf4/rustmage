@@ -135,5 +135,6 @@
     "oracle_text_sha256": "3161dfa21c364d1893aa71ff14fe7efce51679db84fbfd0b4f2013a0c1b0210c",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::macabre_mockery_boosts_and_sacrifices_only_the_exact_opposing_graveyard_creature"
 }

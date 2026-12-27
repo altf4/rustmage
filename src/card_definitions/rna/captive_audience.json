@@ -90,5 +90,6 @@
     "oracle_text_sha256": "7507e26187a09027be336b55530d0c0245501728fe8a391a4d7005a3bacf269a",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::captive_audience_enters_under_the_opponent_and_uses_each_mode_once"
 }

@@ -120,5 +120,6 @@
     "oracle_text_sha256": "873d3cc44133b07f1fd9fcaf6f6aa67c89ab764e71758855097066209db7188b",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::priest_of_forgotten_gods_sacrifices_other_creatures_and_uses_the_stack_with_no_targets"
 }

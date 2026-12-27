@@ -110,5 +110,6 @@
     "oracle_text_sha256": "6e7899653e78ed5925d78880d972a9faab715a38b100e089146f4d115de07b3f",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::cry_of_the_carnarium_exiles_creature_deaths_on_both_sides_only_this_turn"
 }

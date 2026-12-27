@@ -105,5 +105,6 @@
     "oracle_text_sha256": "4d84bed33c9cb5d35e943aa0791c1dcd79edb07bb243889f610917cae1fe0674",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::flames_of_the_raze_boar_checks_current_power_and_spares_its_first_recipient"
 }

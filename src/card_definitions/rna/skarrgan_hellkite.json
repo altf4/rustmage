@@ -95,5 +95,6 @@
     "oracle_text_sha256": "99bff40491d4b12991750411fe4a538055385028857be2991aec0f0621cb31b1",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::skarrgan_hellkite_needs_a_counter_and_divides_damage_between_its_targets"
 }

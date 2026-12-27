@@ -95,5 +95,6 @@
     "oracle_text_sha256": "f9e98bcbbd6e8020dbbe8bc695f5f350298bd808df0b454defbeb69da30c5ae2",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::electrodominance_uses_paid_x_for_damage_and_the_private_free_cast_limit"
 }

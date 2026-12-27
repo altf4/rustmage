@@ -1718,3 +1718,297 @@ fn undercitys_embrace_checks_power_after_the_opponents_sacrifice() {
     assert_eq!(game.object_view(donor).zone, Zone::Graveyard);
     assert_eq!(game.state.players[0].life, 24);
 }
+
+fn zombie_count(game: &Game, player: Player) -> usize {
+    game.controlled_token_ids(player)
+        .filter(|&card| game.object_view(card).card == Card::from_catalogue_id(5258))
+        .count()
+}
+
+#[test]
+fn awaken_the_erstwhile_counts_replaced_discards_by_their_own_players() {
+    let mut game = scenario(P);
+    put(&mut game, P, "Rest in Peace", Zone::Battlefield);
+    let own_discard = put(&mut game, P, "Mountain", Zone::Hand);
+    let opposing_discards = [
+        put(&mut game, Q, "Swamp", Zone::Hand),
+        put(&mut game, Q, "Bear Cub", Zone::Hand),
+    ];
+    let spell = put(&mut game, P, "Awaken the Erstwhile", Zone::Hand);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    for card in [own_discard, opposing_discards[0], opposing_discards[1]] {
+        assert_eq!(game.object_view(card).zone, Zone::Exile);
+    }
+    assert_eq!((zombie_count(&game, P), zombie_count(&game, Q)), (1, 2));
+}
+
+#[test]
+fn captive_audience_enters_under_the_opponent_and_uses_each_mode_once() {
+    let mut game = scenario(P);
+    let audience = enter(&mut game, "Captive Audience");
+    let discard = put(&mut game, Q, "Swamp", Zone::Hand);
+    assert_eq!(game.object_view(audience).controller, Q);
+    assert_eq!(game.object_view(audience).owner, P);
+    upkeep(&mut game);
+    assert!(game.state.stack.is_empty());
+    assert!(
+        !game
+            .legal_actions()
+            .contains(&Action::ChooseMode { mode: 0 })
+    );
+
+    game.state.active = Q;
+    game.state.priority = Q;
+    for mode in 0..3 {
+        upkeep(&mut game);
+        if !game.legal_actions().contains(&Action::ChooseMode { mode }) {
+            choose(&mut game, |action| {
+                matches!(action, Action::PutTrigger { .. })
+            });
+        }
+        assert_eq!(game.actor(), Some(Q));
+        for used in 0..mode {
+            reject(&mut game, Action::ChooseMode { mode: used });
+        }
+        act(&mut game, Action::ChooseMode { mode });
+        settle(&mut game);
+    }
+    assert_eq!(game.state.players[1].life, 4);
+    assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
+    assert_eq!((zombie_count(&game, P), zombie_count(&game, Q)), (5, 0));
+    upkeep(&mut game);
+    assert!(game.state.stack.is_empty());
+    assert!(
+        !game
+            .legal_actions()
+            .iter()
+            .any(|action| matches!(action, Action::ChooseMode { .. }))
+    );
+}
+
+#[test]
+fn cry_of_the_carnarium_exiles_creature_deaths_on_both_sides_only_this_turn() {
+    let mut game = scenario(P);
+    let old = put(&mut game, P, "Bear Cub", Zone::Graveyard);
+    let previous_death = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    game.move_object(previous_death, Zone::Graveyard);
+    let current_death = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let survivor = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    let spell = put(&mut game, P, "Cry of the Carnarium", Zone::Hand);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(old).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(previous_death).zone, Zone::Exile);
+    assert_eq!(game.object_view(current_death).zone, Zone::Exile);
+    assert_eq!(game.stats(survivor).toughness, 1);
+    game.move_object(survivor, Zone::Graveyard);
+    assert_eq!(game.object_view(survivor).zone, Zone::Exile);
+
+    game.finish_cleanup();
+    let future = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    game.move_object(future, Zone::Graveyard);
+    assert_eq!(game.object_view(future).zone, Zone::Graveyard);
+}
+
+#[test]
+fn electrodominance_uses_paid_x_for_damage_and_the_private_free_cast_limit() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "Electrodominance", Zone::Hand);
+    let cheap = put(&mut game, P, "Bear Cub", Zone::Hand);
+    let expensive = put(&mut game, P, "Hill Giant", Zone::Hand);
+    game.state.players[0].mana = [0, 0, 0, 2, 0, 2];
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::ChooseX { value: 2 });
+    target(&mut game, Target::Player(Q));
+    pay_open(&mut game);
+    pass_pair(&mut game);
+    assert_eq!(game.state.players[1].life, 18);
+    assert!(game.observe(Q).resolution_free_casts.is_none());
+    let free = |card| Action::CastFreeDuringResolution {
+        object: game.object_ref(card),
+        face: CastFace::Normal,
+    };
+    let expensive_cast = free(expensive);
+    let cheap_cast = free(cheap);
+    reject(&mut game, expensive_cast);
+    act(&mut game, cheap_cast);
+    pay_open(&mut game);
+    if game
+        .legal_actions()
+        .contains(&Action::FinishResolutionCasts)
+    {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(cheap).zone, Zone::Battlefield);
+    assert_eq!(game.state.players[0].mana, [0; 6]);
+}
+
+#[test]
+fn flames_of_the_raze_boar_checks_current_power_and_spares_its_first_recipient() {
+    for enabled in [true, false] {
+        let mut game = scenario(P);
+        let own = put(&mut game, P, "Colossal Dreadmaw", Zone::Battlefield);
+        let victim = put(&mut game, Q, "Colossal Dreadmaw", Zone::Battlefield);
+        let nearby = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+        let spell = put(&mut game, P, "Flames of the Raze-Boar", Zone::Hand);
+        act(&mut game, Action::AnnounceCast { card: spell });
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(own),
+            },
+        );
+        target(&mut game, Target::Card(victim));
+        pay_open(&mut game);
+        if !enabled {
+            game.move_object(own, Zone::Exile);
+        }
+        settle(&mut game);
+        assert_eq!(game.object_view(victim).zone, Zone::Battlefield);
+        assert_eq!(game.object_view(victim).damage, 4);
+        assert_eq!(game.object_view(own).damage, 0);
+        assert_eq!(
+            game.object_view(nearby).zone,
+            if enabled {
+                Zone::Graveyard
+            } else {
+                Zone::Battlefield
+            }
+        );
+    }
+}
+
+#[test]
+fn macabre_mockery_boosts_and_sacrifices_only_the_exact_opposing_graveyard_creature() {
+    let mut game = scenario(P);
+    let own = put(&mut game, P, "Bear Cub", Zone::Graveyard);
+    let opposing = put(&mut game, Q, "Bear Cub", Zone::Graveyard);
+    let spell = put(&mut game, P, "Macabre Mockery", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(own),
+        },
+    );
+    target(&mut game, Target::Card(opposing));
+    pay_open(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(opposing).controller, P);
+    assert_eq!(game.object_view(opposing).owner, Q);
+    assert_eq!(game.stats(opposing).power, 4);
+    assert!(game.keywords(opposing).contains(Keywords::HASTE));
+
+    let mut reincarnated = game.clone();
+    reincarnated.move_object(opposing, Zone::Exile);
+    reincarnated.move_object(opposing, Zone::Battlefield);
+    for branch in [&mut game, &mut reincarnated] {
+        branch.begin_step(Step::End);
+        branch.prepare_triggers();
+        settle(branch);
+    }
+    assert_eq!(game.object_view(opposing).zone, Zone::Graveyard);
+    assert_eq!(reincarnated.object_view(opposing).zone, Zone::Battlefield);
+    assert_eq!(reincarnated.stats(opposing).power, 2);
+    assert!(!reincarnated.keywords(opposing).contains(Keywords::HASTE));
+}
+
+#[test]
+fn priest_of_forgotten_gods_sacrifices_other_creatures_and_uses_the_stack_with_no_targets() {
+    for target_opponent in [false, true] {
+        let mut game = scenario(P);
+        let priest = put(&mut game, P, "Priest of Forgotten Gods", Zone::Battlefield);
+        let first = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+        let second = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+        let enemy = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+        game.state.players[0].mana = [0; 6];
+        act(&mut game, activate(priest, 0));
+        if target_opponent {
+            target(&mut game, Target::Player(Q));
+        }
+        optional_target_done(&mut game);
+        let source = game.object_ref(priest);
+        let first_ref = game.object_ref(first);
+        let second_ref = game.object_ref(second);
+        reject(&mut game, Action::ChooseAdditionalCost { object: source });
+        act(
+            &mut game,
+            Action::ChooseAdditionalCost { object: first_ref },
+        );
+        reject(
+            &mut game,
+            Action::ChooseAdditionalCost { object: first_ref },
+        );
+        act(
+            &mut game,
+            Action::ChooseAdditionalCost { object: second_ref },
+        );
+        pay_open(&mut game);
+        assert!(game.object_view(priest).tapped);
+        for paid in [first, second] {
+            assert_eq!(game.object_view(paid).zone, Zone::Graveyard);
+        }
+        assert_eq!(game.state.players[0].mana, [0; 6]);
+        assert_eq!(game.state.stack.len(), 1);
+        pass_pair(&mut game);
+        let victim = game.object_ref(enemy);
+        if game
+            .legal_actions()
+            .contains(&Action::Sacrifice { object: victim })
+        {
+            act(&mut game, Action::Sacrifice { object: victim });
+        }
+        settle(&mut game);
+        assert_eq!(game.state.players[0].mana, [0, 0, 2, 0, 0, 0]);
+        assert_eq!(game.state.players[0].cards_drawn_this_turn, 1);
+        assert_eq!(
+            game.state.players[1].life,
+            if target_opponent { 18 } else { 20 }
+        );
+        assert_eq!(
+            game.object_view(enemy).zone,
+            if target_opponent {
+                Zone::Graveyard
+            } else {
+                Zone::Battlefield
+            }
+        );
+    }
+}
+
+#[test]
+fn skarrgan_hellkite_needs_a_counter_and_divides_damage_between_its_targets() {
+    for counter in [false, true] {
+        let mut game = scenario(P);
+        let hellkite = put(&mut game, P, "Skarrgan Hellkite", Zone::Hand);
+        let victim = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+        cast(&mut game, hellkite, None);
+        pass_pair(&mut game);
+        act(&mut game, Action::ChooseEntryRiot { counter });
+        assert!(game.keywords(hellkite).contains(Keywords::FLYING));
+        assert_eq!(game.keywords(hellkite).contains(Keywords::HASTE), !counter);
+        assert_eq!(
+            game.counter_count(hellkite, CounterKind::PlusOne),
+            u64::from(counter)
+        );
+        if !counter {
+            reject(&mut game, activate(hellkite, 0));
+            continue;
+        }
+        act(&mut game, activate(hellkite, 0));
+        target(&mut game, Target::Card(victim));
+        target(&mut game, Target::Player(Q));
+        while game
+            .legal_actions()
+            .contains(&Action::AllocateTargetAmount { amount: 1 })
+        {
+            act(&mut game, Action::AllocateTargetAmount { amount: 1 });
+        }
+        pay_open(&mut game);
+        settle(&mut game);
+        assert_eq!(game.object_view(victim).damage, 1);
+        assert_eq!(game.state.players[1].life, 19);
+    }
+}
