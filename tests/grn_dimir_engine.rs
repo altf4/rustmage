@@ -1342,3 +1342,73 @@ fn stack_mana_value_targets_read_the_exact_physical_face_and_virtual_copy() {
     assert_eq!(new_copy.x, Some(3));
     assert_eq!(new_copy.mana_value(), 5);
 }
+
+#[test]
+fn scalar_activation_keeps_every_funded_sparse_stack_mana_value() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &STACK_MANA_EXACT_X)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let mage = spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+    game.state.players[player.index()].mana = [0, 0, 0, 1, 0, 140];
+
+    // Assemble distinct live spell packets to isolate the declaration domain.
+    // The announcement, target and payment all use the normal action path.
+    let mut middle = None;
+    for value in (2..=140).step_by(2) {
+        let card = put(&mut game, player, "Silver Scrutiny", Zone::Hand);
+        let mut spell = game.cast_item(player, card, [0; 6]);
+        spell.x = Some(value - 2);
+        game.state.stack.push(spell);
+        if value == 70 {
+            middle = Some(card);
+        }
+    }
+    for (controller, value) in [(player.other(), 3), (player, 142)] {
+        let card = put(&mut game, controller, "Silver Scrutiny", Zone::Hand);
+        let mut spell = game.cast_item(controller, card, [0; 6]);
+        spell.x = Some(value - 2);
+        game.state.stack.push(spell);
+    }
+
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: mage,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    let middle_x = Action::ChooseX { value: 70 };
+    let mut raw = game.clone();
+    act(&mut raw, middle_x.clone());
+    let domain = game.x_choice().unwrap();
+    assert_eq!(domain.intervals.len(), 70);
+    for value in 0..=143 {
+        assert_eq!(
+            domain.contains(value),
+            (2..=140).contains(&value) && value % 2 == 0
+        );
+    }
+    reject(&mut game, Action::ChooseX { value: 3 });
+    reject(&mut game, Action::ChooseX { value: 142 });
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == middle_x)
+        .unwrap();
+    let revision = game.revision();
+    game.apply_index(player, revision, index).unwrap();
+    assert_eq!(game.snapshot(), raw.snapshot());
+
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Spell(middle.unwrap()),
+        },
+    );
+    pay(&mut game);
+    pass_pair(&mut game);
+    let copy = game.state.stack.last().unwrap();
+    assert!(copy.is_copy);
+    assert_eq!(copy.mana_value(), 70);
+}
