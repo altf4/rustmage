@@ -42,6 +42,17 @@ const OPPONENT_CREATURE: TargetRule = TargetRule::Object {
 
 const DEATH_EXILE: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(OPPONENT_CREATURE))),
+    aura: Some(AuraSpec {
+        kinds: 1,
+        relation: 1,
+        bonus: EquipmentSpec {
+            stats: Stats {
+                power: 0,
+                toughness: 0,
+            },
+            keywords: Keywords::NONE,
+        },
+    }),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedCreatureDies,
         targets: TargetPlan::NONE,
@@ -136,10 +147,18 @@ fn paid_borrowed_exile_preserves_opponent_card_and_cast_route_after_restore() {
     indexed.state.players[player.index()].mana = [0, 0, 0, 0, 3, 0];
     act(&mut indexed, action);
     pay(&mut indexed);
-    let spell = indexed.state.stack.last().unwrap().id;
     act(&mut indexed, Action::Pass);
     let counter = put(&mut indexed, player.other(), "Cancel", Zone::Hand);
-    cast(&mut indexed, counter, Some(Target::Stack(spell)));
+    act(&mut indexed, Action::AnnounceCast { card: counter });
+    choose(&mut indexed, |choice| {
+        matches!(
+            choice,
+            Action::ChooseTarget {
+                target: Target::Stack(_)
+            }
+        )
+    });
+    pay(&mut indexed);
     settle(&mut indexed);
     assert_eq!(indexed.object_view(opposing).zone, Zone::Exile);
     assert_eq!(indexed.object_view(own).zone, Zone::Graveyard);
@@ -161,6 +180,10 @@ fn attached_death_exiles_signed_lki_power_from_owner_after_simultaneous_departur
 
     cast(&mut game, chest, Some(Target::Card(body)));
     settle(&mut game);
+    assert_eq!(
+        game.object_view(chest).attached_to,
+        Some(game.object_ref(body))
+    );
     let destruction = put(&mut game, player, "Planar Cleansing", Zone::Hand);
     cast(&mut game, destruction, None);
     settle(&mut game);
