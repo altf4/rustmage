@@ -6744,7 +6744,7 @@ impl Game {
             self.refresh_combat_battle_types();
             // A transient threshold between instructions grants the designation
             // immediately, before a later instruction can remove a permanent.
-            self.refresh_enduring_stories();
+            self.refresh_continuous_designations();
             self.refresh_graveyard_borrowing();
             self.remember_opposing_face_down_creatures();
             self.queue_state_triggers();
@@ -8309,6 +8309,7 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::Ascend => self.ascend_spell(item.controller),
                 Instruction::AdditionalLandPlays(_) | Instruction::AdditionalLandPlaysScaled(_) => {
                     let amount = match instruction {
                         Instruction::AdditionalLandPlays(amount) => amount,

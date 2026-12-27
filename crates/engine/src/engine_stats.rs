@@ -580,6 +580,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpponentNoncreatureSpellManaValueLimitedByLands
                             | crate::cards::StaticAbilityFragment::ControllerCannotCastNoncreatureSpells
                             | crate::cards::StaticAbilityFragment::Storied
+                            | crate::cards::StaticAbilityFragment::Ascend
                             | crate::cards::StaticAbilityFragment::StartYourEngines
                             | crate::cards::StaticAbilityFragment::ReuseExhaustBeforeFirstActivationOwnTurn
                             | crate::cards::StaticAbilityFragment::NinjutsuActivationReduction(_) | crate::cards::StaticAbilityFragment::OtherControlledExhaustGenericReduction(_)

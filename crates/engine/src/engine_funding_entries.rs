@@ -1109,7 +1109,7 @@ impl FundingState<'_> {
         }
         next.refresh_control_projection();
         next.prune_source_linked_projection();
-        next.refresh_enduring_projection();
+        next.refresh_designation_projection();
         for m in &moves {
             if m.skipped || m.destination != Zone::Battlefield {
                 continue;
@@ -1153,7 +1153,7 @@ impl FundingState<'_> {
             p.hand_size.assign(source);
         }
         next.refresh_control_projection();
-        next.refresh_enduring_projection();
+        next.refresh_designation_projection();
         for m in &moves {
             if m.skipped || m.destination != Zone::Battlefield {
                 continue;
@@ -1452,7 +1452,7 @@ impl<'g> FundingState<'g> {
                     );
                 }
                 next.refresh_control_projection();
-                next.refresh_enduring_projection();
+                next.refresh_designation_projection();
                 emit(&next)
             },
         )
@@ -1629,7 +1629,7 @@ impl<'g> FundingState<'g> {
         // The staged source remains present until a replacement plan commits.
         next.refresh_control_projection();
         next.prune_source_linked_projection();
-        next.refresh_enduring_projection();
+        next.refresh_designation_projection();
         // A returned card or an object spent by another cost cannot substitute
         // for an exact selected incarnation.
         if external.is_some_and(|(cost, _)| {

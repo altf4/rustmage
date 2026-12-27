@@ -228,6 +228,7 @@ pub(super) struct FundingState<'g> {
     life_lost: [u128; 2],
     damage_history: Option<Rc<funding_damage::DamageHistory>>,
     enduring_story: [bool; 2],
+    citys_blessing: [bool; 2],
     exhaust_activated: [bool; 2],
     artifact_activated: [bool; 2],
     permanent_left_battlefield: [bool; 2],
@@ -364,6 +365,9 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
     }
     fn has_enduring_story(&self, player: Player) -> bool {
         self.enduring_story[player.index()]
+    }
+    fn has_citys_blessing(&self, player: Player) -> bool {
+        self.citys_blessing[player.index()]
     }
     fn ability_origin(&self, id: CardId) -> Option<u64> {
         if self.object(id).zone != Zone::Battlefield {
@@ -1437,6 +1441,7 @@ impl<'g> FundingState<'g> {
             unblocked: unblocked.into(),
             prospective_entrant: None,
             enduring_story: game.state.players.each_ref().map(|p| p.enduring_story),
+            citys_blessing: game.state.players.each_ref().map(|p| p.citys_blessing),
             artifact_activated: [Player::P0, Player::P1].map(|player| {
                 game.artifact_activated_this_turn(player)
                     || (goal.actor == player
@@ -2764,9 +2769,12 @@ impl<'g> FundingState<'g> {
         }
         total >= u128::from(threshold) && emit(&selected)
     }
-    fn refresh_enduring_projection(&mut self) {
-        let acquired = storied::acquisitions(self);
-        for (current, acquired) in self.enduring_story.iter_mut().zip(acquired) {
+    fn refresh_designation_projection(&mut self) {
+        let acquired = continuous_designations::acquisitions(self);
+        for (current, acquired) in self.enduring_story.iter_mut().zip(acquired.enduring_story) {
+            *current |= acquired;
+        }
+        for (current, acquired) in self.citys_blessing.iter_mut().zip(acquired.citys_blessing) {
             *current |= acquired;
         }
     }
@@ -3053,7 +3061,7 @@ impl<'g> FundingState<'g> {
         // Tap/counter costs are real prior states, even when the departure below
         // still needs replacement planning. Do not award from a tentative raw
         // destination in the preserve-departure path.
-        self.refresh_enduring_projection();
+        self.refresh_designation_projection();
         if let Some(destination) = departure {
             self.freeze_projected_entry_copy_model(id);
             if let Some(output) = &step.output
@@ -3122,7 +3130,7 @@ impl<'g> FundingState<'g> {
         if !preserve_departure_counters {
             self.refresh_control_projection();
             self.prune_source_linked_projection();
-            self.refresh_enduring_projection();
+            self.refresh_designation_projection();
         }
         (tap_bonus, tap_source)
     }

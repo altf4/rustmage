@@ -306,7 +306,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             }
             // Direct player fields and absent histories cost less than a cache probe.
             let direct = match term {
-                StatValue::ControllerSpeed | StatValue::HasEnduringStory => true,
+                StatValue::ControllerSpeed
+                | StatValue::HasEnduringStory
+                | StatValue::HasCitysBlessing => true,
                 StatValue::CreatureEntriesThisTurn { .. } => {
                     self.state.creature_entry_history.is_none()
                 }
@@ -2374,6 +2376,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     }
     fn has_enduring_story(&self, player: Player) -> bool {
         self.world.has_enduring_story(player)
+    }
+    fn has_citys_blessing(&self, player: Player) -> bool {
+        self.world.has_citys_blessing(player)
     }
     fn creatures_died(&self) -> u64 {
         self.world.creatures_died()

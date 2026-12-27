@@ -274,7 +274,7 @@ check_record!(
     PlayerState,
     switch [],
     replay [
-        commander, turns_started, has_begun_extra_turn_this_game, enduring_story,
+        commander, turns_started, has_begun_extra_turn_this_game, enduring_story, citys_blessing,
         cannot_gain_life_for_game, cannot_gain_life_until_cleanup, speed,
         speed_triggered_this_turn, turn_facts, hexproof_until_end_turn, hexproof_colors_until_end_turn, ignore_opposing_player_and_creature_hexproof,
         token_creation_attempted_this_turn, mountain_mana_bonus, jace_loyalty_anytime,

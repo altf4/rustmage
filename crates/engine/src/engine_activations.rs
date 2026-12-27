@@ -1697,7 +1697,7 @@ impl Game {
         self.refresh_local_source_quantities(item);
         // Costs and real mana activations may briefly reach the threshold before
         // the same payment sacrifices its source. Speculative planning never does.
-        self.refresh_enduring_stories();
+        self.refresh_continuous_designations();
         if cost.exile_self
             || definition.origin == ActivationOrigin::GraveyardBottomLibrary
             || cost.discard

@@ -9467,6 +9467,8 @@ pub enum Instruction {
     /// Simultaneously put the surviving targets on top in their owner's private order.
     PutOwnGraveyardTargetsOnTop,
     AdditionalLandPlays(u64),
+    /// Spell ascend checks the resolving controller's board at this instruction.
+    Ascend,
     AdditionalLandPlaysScaled(AmountValue),
     /// Controlled lands enter tapped for the rest of the current turn.
     ControlledLandsEnterTappedUntilCleanup,
@@ -10992,6 +10994,8 @@ pub enum StatValue {
     /// Exclude the exact source incarnation from the current controlled creatures.
     OtherLegendaryCreaturesYouControl,
     HasEnduringStory,
+    /// The controller has acquired the public, lasting city's blessing.
+    HasCitysBlessing,
     SourceCounters(CounterKind),
     /// Total across hot and named counter kinds on the exact source.
     SourceTotalCounters,

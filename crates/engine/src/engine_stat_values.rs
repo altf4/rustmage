@@ -625,6 +625,7 @@ impl Game {
             }
             StatValue::Fixed(n) => i128::from(n),
             StatValue::HasEnduringStory => i128::from(world.has_enduring_story(owner)),
+            StatValue::HasCitysBlessing => i128::from(world.has_citys_blessing(owner)),
             StatValue::SourceTotalCounters => objects()
                 .find(|(id, object)| *id == source.card && object.generation == source.generation)
                 .map_or(0, |_| {

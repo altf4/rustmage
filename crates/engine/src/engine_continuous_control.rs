@@ -429,14 +429,14 @@ impl Game {
         }
         if self.state.controls.is_none() {
             self.refresh_copy_grant_availability();
-            self.refresh_enduring_stories();
+            self.refresh_continuous_designations();
             return;
         }
         let mut changes = controllers(self);
         changes.retain(|row| {
             self.state.objects[row.object.card as usize].controller != row.controller
         });
-        if !changes.is_empty() {
+        let control_changes = if !changes.is_empty() {
             let watch = watch.unwrap_or_else(|| self.freeze_control_watch());
             let observed = !watch.sources.is_empty() || !watch.attached.is_empty();
             let mut losses = Vec::new();
@@ -449,8 +449,10 @@ impl Game {
                 }
                 self.change_controller(row.object, row.controller);
             }
-            self.control_change_triggers(&watch, &losses);
-        }
+            observed.then_some((watch, losses))
+        } else {
+            None
+        };
         let objects = &self.state.objects;
         let present = |reference: ObjectRef| {
             let object = &objects[reference.card as usize];
@@ -489,7 +491,10 @@ impl Game {
             self.state.controls = None;
         }
         self.refresh_copy_grant_availability();
-        self.refresh_enduring_stories();
+        self.refresh_continuous_designations();
+        if let Some((watch, losses)) = control_changes {
+            self.control_change_triggers(&watch, &losses);
+        }
     }
     fn control_change_triggers(&mut self, watch: &ControlWatch, losses: &[(ObjectRef, Player)]) {
         // CR603.10d. One batch can take both the observer and other permanents

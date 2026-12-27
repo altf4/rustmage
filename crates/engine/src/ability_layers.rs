@@ -361,6 +361,8 @@ pub enum StaticAbilityFragment {
 
     /// Grants its controller the permanent enduring-story designation at threshold.
     Storied,
+    /// Grants its current controller the city's blessing at ten permanents.
+    Ascend,
     /// This source continuously acquires activations from matching cards in its controller graveyard.
     BorrowGraveyardActivations(&'static str),
     BorrowAllGraveyardLandActivations,

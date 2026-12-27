@@ -581,11 +581,11 @@ pub mod harmonize;
 pub mod improvise;
 pub use delve::DelveChoiceView;
 #[doc(hidden)]
+#[path = "engine_continuous_designations.rs"]
+pub mod continuous_designations;
+#[doc(hidden)]
 #[path = "engine_proliferate.rs"]
 pub mod proliferate;
-#[doc(hidden)]
-#[path = "engine_storied.rs"]
-pub mod storied;
 #[doc(hidden)]
 #[path = "engine_trigger_multiplicity.rs"]
 pub mod trigger_multiplicity;
@@ -1192,6 +1192,8 @@ struct PlayerState {
     has_begun_extra_turn_this_game: bool,
     /// Persistent public designation; never reset by turn or zone changes.
     enduring_story: bool,
+    /// Public designation retained for the rest of the game.
+    citys_blessing: bool,
     cannot_gain_life_for_game: bool,
     cannot_gain_life_until_cleanup: bool,
     speed: u8,
@@ -3954,6 +3956,7 @@ pub struct PlayerView {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub commander: Option<Card>,
     pub enduring_story: bool,
+    pub citys_blessing: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub cannot_gain_life_for_game: bool,
     #[serde(skip_serializing_if = "is_false")]
@@ -5326,6 +5329,7 @@ impl Game {
             turns_started: 0,
             has_begun_extra_turn_this_game: false,
             enduring_story: false,
+            citys_blessing: false,
             cannot_gain_life_for_game: false,
             cannot_gain_life_until_cleanup: false,
             speed: 0,
@@ -12980,7 +12984,7 @@ impl Game {
     /// Move an object to a zone, placing cards on top by default in the library.
     /// The returned event is owned so later trigger processing can retain LKI.
     fn move_object(&mut self, id: CardId, destination: Zone) -> ZoneChange {
-        self.refresh_enduring_stories();
+        self.refresh_continuous_designations();
         let sources = if self.state.objects[id as usize].zone == Zone::Battlefield
             && destination == Zone::Graveyard
         {
@@ -12994,7 +12998,7 @@ impl Game {
     }
 
     fn move_object_to_library_at(&mut self, id: CardId, index: Option<usize>) -> ZoneChange {
-        self.refresh_enduring_stories();
+        self.refresh_continuous_designations();
         let before = self.object_view(id);
         let control_watch = self.freeze_control_watch();
         let event = self.transition_object_configured(
@@ -13012,7 +13016,7 @@ impl Game {
     }
 
     fn move_object_as_exile_cost(&mut self, id: CardId, payer: Player) -> ZoneChange {
-        self.refresh_enduring_stories();
+        self.refresh_continuous_designations();
         let before = self.object_view(id);
         let control_watch = self.freeze_control_watch();
         let event = self.transition_object_configured(
@@ -13367,7 +13371,7 @@ impl Game {
         sacrifices: &[(Player, CardId)],
         from_white_spell: bool,
     ) -> Option<Vec<ZoneChange>> {
-        self.refresh_enduring_stories();
+        self.refresh_continuous_designations();
         if sacrifices.iter().enumerate().any(|(i, &(actor, id))| {
             let object = &self.state.objects[id as usize];
             object.zone != Zone::Battlefield
@@ -13417,9 +13421,9 @@ impl Game {
                 event.granted_departure_mana_value = mana_value;
             }
         }
+        self.refresh_controllers_after(Some(control_watch));
         self.capture_reflexive_zone_action(&events, roles::ReflexiveAction::Sacrifice);
         self.food_sacrifice_triggers(&events, &sources);
-        self.refresh_controllers_after(Some(control_watch));
         self.record_own_sacrifices(&events);
         self.finish_zone_events_caused_by(&events, &sources, None, from_white_spell);
         Some(events)
@@ -13491,7 +13495,7 @@ impl Game {
         positions: Option<(Player, &[CardId], &[CardId])>,
         cause: BatchMoveCause,
     ) -> Vec<ZoneChange> {
-        self.refresh_enduring_stories();
+        self.refresh_continuous_designations();
         let returned_hand_observers =
             if destination == Zone::Hand && ids.iter().any(|&id| self.on_battlefield(id)) {
                 self.freeze_returned_hand_observers()
@@ -13718,7 +13722,7 @@ impl Game {
         if positions.is_none() {
             if plain_prefix_exile {
                 self.refresh_copy_grant_availability();
-                self.refresh_enduring_stories();
+                self.refresh_continuous_designations();
             } else {
                 self.refresh_controllers_after(control_watch);
             }
@@ -13920,7 +13924,7 @@ impl Game {
         destination: Zone,
         tapped: bool,
     ) -> ZoneChange {
-        self.refresh_enduring_stories();
+        self.refresh_continuous_designations();
         assert!(
             destination != Zone::Battlefield
                 || !matches!(
@@ -17588,6 +17592,7 @@ impl Game {
             },
             players: std::array::from_fn(|i| PlayerView {
                 enduring_story: s.players[i].enduring_story,
+                citys_blessing: s.players[i].citys_blessing,
                 cannot_gain_life_for_game: s.players[i].cannot_gain_life_for_game,
                 cannot_gain_life_until_cleanup: s.players[i].cannot_gain_life_until_cleanup,
                 speed: s.players[i].speed,

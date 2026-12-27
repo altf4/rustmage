@@ -1538,7 +1538,7 @@ impl Game {
         craft_payer: Option<Player>,
         from_white_spell: bool,
     ) {
-        self.refresh_enduring_stories();
+        self.refresh_continuous_designations();
         self.advance_source_prevention_permanents(events);
         for event in events {
             if event.moved

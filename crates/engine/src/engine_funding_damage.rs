@@ -113,6 +113,7 @@ impl FundingState<'_> {
             state.cards_left_graveyard_this_turn = self.graveyard_left[player.index()];
             state.food_sacrificed_this_turn = self.food_sacrificed[player.index()];
             state.enduring_story = self.enduring_story[player.index()];
+            state.citys_blessing = self.citys_blessing[player.index()];
             state.turn_facts.exhaust_activated_this_turn = self.exhaust_activated[player.index()];
             state.turn_facts.artifact_activated_this_turn = self.artifact_activated[player.index()];
             state.turn_facts.permanent_left_battlefield =

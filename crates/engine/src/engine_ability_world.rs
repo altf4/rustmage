@@ -185,6 +185,9 @@ pub(super) trait CharacteristicWorld {
     fn has_enduring_story(&self, player: Player) -> bool {
         self.game().state.players[player.index()].enduring_story
     }
+    fn has_citys_blessing(&self, player: Player) -> bool {
+        self.game().state.players[player.index()].citys_blessing
+    }
     fn static_sources(&self) -> &[CardId] {
         legality_work::rows(&self.game().state.static_sources)
     }
@@ -3504,6 +3507,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     }
     fn has_enduring_story(&self, player: Player) -> bool {
         self.parent.has_enduring_story(player)
+    }
+    fn has_citys_blessing(&self, player: Player) -> bool {
+        self.parent.has_citys_blessing(player)
     }
     fn life_gained_amount(&self, p: Player) -> u128 {
         self.parent.life_gained_amount(p)
