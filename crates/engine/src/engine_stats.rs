@@ -478,6 +478,7 @@ impl Game {
                     | TriggerCondition::SelfNontokenDies
                     | TriggerCondition::SelfCreatureDies
                     | TriggerCondition::SelfLeaves
+                    | TriggerCondition::SelfBecomesUnattachedFromPermanent
                     | TriggerCondition::PermanentLeaves(_)
                     | TriggerCondition::BattlefieldDeparture(_)
                     | TriggerCondition::BattlefieldDepartureBatch(_)

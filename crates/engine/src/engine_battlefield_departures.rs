@@ -305,6 +305,7 @@ impl Game {
                         matches!(
                             ability.condition.event(),
                             TriggerCondition::CreatureBlockingSourceDies
+                                | TriggerCondition::SelfBecomesUnattachedFromPermanent
                                 | TriggerCondition::PermanentLeaves(_)
                                 | TriggerCondition::BattlefieldDeparture(_)
                                 | TriggerCondition::BattlefieldDepartureBatch(_)
@@ -486,6 +487,18 @@ impl Game {
             .find_map(|(subject, equipment)| (*subject == before.reference).then_some(equipment));
         for observer in &sources.sources {
             let source = &observer.source;
+            if source.attached_to == Some(before.reference)
+                && self.on_battlefield(source.id)
+                && self.object_ref(source.id) == source.reference
+                && self.state.objects[source.id as usize].attached_to == source.attached_to
+                && source.trigger_templates().any(|(_, trigger)| {
+                    trigger.condition.event()
+                        == TriggerCondition::SelfBecomesUnattachedFromPermanent
+                })
+            {
+                self.queue_self_detachment_triggers(source, before.reference);
+                self.unattach_with_event(source.reference, false);
+            }
             if event.destination == Zone::Graveyard {
                 for (index, recipient, grant) in &observer.death_grants {
                     let ability = &grant.granting_card.triggers()[*index];

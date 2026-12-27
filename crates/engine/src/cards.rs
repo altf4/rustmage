@@ -13438,6 +13438,8 @@ pub enum TriggerCondition {
     ControlledAuraAttachesToControlledCreature,
     /// This permanent becomes attached to the exact event creature.
     SelfBecomesAttachedToCreature,
+    /// Use the permanent’s exact former attachment as the untargeted event object.
+    SelfBecomesUnattachedFromPermanent,
     /// The controller committed an activation of a loyalty ability.
     LoyaltyAbilityActivated,
     /// The controller completed a loyalty activation of a planeswalker of this subtype.

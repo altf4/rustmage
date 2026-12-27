@@ -1236,6 +1236,9 @@ impl Game {
             // A self-departure trigger needs only its frozen pre-event source.
             // This also covers exile/bounce paths which do not collect death observers.
             let source = &event.before;
+            if let Some(former) = source.attached_to {
+                self.queue_self_detachment_triggers(source, former);
+            }
             for (index, ability) in source.trigger_templates() {
                 if ability.condition.event() == TriggerCondition::SelfLeaves
                     && self.queue_zone_trigger(source, index, event)

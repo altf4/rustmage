@@ -203,6 +203,10 @@ impl Game {
         }
     }
     pub(super) fn unattach(&mut self, object: ObjectRef) -> bool {
+        self.unattach_with_event(object, true)
+    }
+
+    pub(super) fn unattach_with_event(&mut self, object: ObjectRef, emit_event: bool) -> bool {
         if !self.on_battlefield(object.card) || self.object_ref(object.card) != object {
             return false;
         }
@@ -211,6 +215,9 @@ impl Game {
             return false;
         }
         if let Some(target) = attachment.attached_to {
+            if emit_event {
+                self.record_detachment(object, target);
+            }
             self.remember_equipped_copy_before_detachment(object, target);
         }
         let attachment = &mut self.state.objects[object.card as usize];
@@ -287,7 +294,11 @@ impl Game {
         target: ObjectRef,
         emit_event: bool,
     ) {
-        if self.state.objects[source.card as usize].attached_to != Some(target) {
+        let previous = self.state.objects[source.card as usize].attached_to;
+        if previous != Some(target) {
+            if let Some(former) = previous {
+                self.record_detachment(source, former);
+            }
             let reconfigure = has_reconfigure(self, source.card) && self.is_creature(target.card);
             self.set_reconfigure_form(source, reconfigure);
             self.forget_control_attachment(source);
@@ -301,6 +312,37 @@ impl Game {
             self.prune_source_bound_copies();
             if emit_event {
                 self.self_attachment_triggers(source, target);
+            }
+        }
+    }
+
+    fn record_detachment(&mut self, attachment: ObjectRef, former: ObjectRef) {
+        if self.has_trigger(attachment.card, |ability| {
+            ability.condition.event() == TriggerCondition::SelfBecomesUnattachedFromPermanent
+        }) {
+            let before = self.object_view(attachment.card);
+            self.queue_self_detachment_triggers(&before, former);
+        }
+    }
+
+    pub(super) fn queue_self_detachment_triggers(
+        &mut self,
+        source: &ObjectView,
+        former: ObjectRef,
+    ) {
+        for (index, trigger) in source.trigger_templates() {
+            if trigger.condition.event() == TriggerCondition::SelfBecomesUnattachedFromPermanent
+                && self.queue_trigger(source, index)
+            {
+                self.state
+                    .pending_trigger_mut()
+                    .set_event_object(EventObjectView {
+                        object: former,
+                        facts: EventObjectFacts::Identity,
+                        semantic_objects: None,
+                        conniver_creature: None,
+                        subtype_lki: None,
+                    });
             }
         }
     }
