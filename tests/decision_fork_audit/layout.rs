@@ -581,3 +581,21 @@ check_record!(
     switch [],
     replay [fixed, amount, colorless, land_at_tap, basic_land_types, artifact_token_at_tap, creature_at_tap, multiplier]
 );
+
+check_record!(
+    DamageSourceChoiceView,
+    switch [],
+    replay [player, candidates, stack_objects, limit]
+);
+
+check_record!(
+    ChosenSourceShieldView,
+    switch [],
+    replay [id, source, controller, chosen, permanent, turn, combat_token, limit]
+);
+
+check_record!(
+    SourceDamageLimitView,
+    switch [],
+    replay [recipient, remaining]
+);

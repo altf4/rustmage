@@ -83,6 +83,7 @@ pub(super) enum ManaDamageStep {
     ConsumePrevention {
         id: u64,
         event: DamageEvent,
+        prevented: i128,
     },
     Heal {
         recipient: ObjectRef,
@@ -594,14 +595,15 @@ impl Game {
                 }
                 self.pay_counters(recipient.card, &Counters::of(*kind, *amount));
             }
-            ManaDamageStep::ConsumePrevention { id, event } => {
-                if !self
-                    .chosen_source_shields()
-                    .is_some_and(|rows| rows.iter().any(|row| row.id == *id))
-                {
+            ManaDamageStep::ConsumePrevention {
+                id,
+                event,
+                prevented,
+            } => {
+                if self.source_prevention_amount(*id, event) != Some(*prevented) {
                     return false;
                 }
-                self.consume_source_prevention(*id, event);
+                self.consume_source_prevention(*id, event, *prevented);
             }
             ManaDamageStep::Heal { recipient, removed } => {
                 if !self.retained_damage_recipient_exists(*recipient)

@@ -5681,6 +5681,11 @@ pub enum Instruction {
     PreventNextChosenSourceDamage {
         ability: u16,
     },
+    /// Prevent up to this much damage to one exact target from one chosen source this turn.
+    PreventChosenSourceDamageToTarget {
+        group: u16,
+        amount: u16,
+    },
     /// Replace an exact target's next combat damage to players this combat and create that many tokens.
     PreventNextTargetCombatDamageToPlayersForTokens(Card),
     /// Copy a chosen card from the trigger's exact exile batch onto its token target.
@@ -6113,6 +6118,8 @@ pub enum Instruction {
     SacrificeSourceIfNoPlaneswalker,
     /// Sacrifice the exact permanent chosen by the source's as-entry ability.
     SacrificeEntryChosenPermanent,
+    /// Grant a keyword this turn to the exact permanent selected as the source entered.
+    GrantEntryChosenPermanentKeywords(Keywords),
     /// Continue in this resolution only if sacrificing the exact source succeeds.
     SacrificeSourceOrSkip {
         skip: usize,

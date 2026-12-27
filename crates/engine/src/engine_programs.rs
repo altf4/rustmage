@@ -8339,6 +8339,11 @@ impl Game {
                     self.choose_source_prevention(ability);
                     return Ok(());
                 }
+                Instruction::PreventChosenSourceDamageToTarget { group, amount } => {
+                    if self.choose_capped_source_prevention(&item, group, amount) {
+                        return Ok(());
+                    }
+                }
                 Instruction::PreventNextTargetCombatDamageToPlayersForTokens(token) => {
                     self.shield_target_combat_damage_for_tokens(&item, token);
                 }
@@ -14590,6 +14595,19 @@ impl Game {
                         {
                             self.sacrifice_batch(&[(item.controller, object.card)]);
                         }
+                    }
+                }
+                Instruction::GrantEntryChosenPermanentKeywords(keywords) => {
+                    if let Some(event) = item.event_object.as_ref()
+                        && event.facts == EventObjectFacts::EntryChosenPermanent
+                        && self.on_battlefield(event.object.card)
+                        && self.object_ref(event.object.card) == event.object
+                    {
+                        self.grant_keyword_effects(
+                            &[event.object.card],
+                            item.source.ok_or("entry choice grant has a source")?.object,
+                            keywords,
+                        );
                     }
                 }
                 Instruction::SacrificeSourceByController => {

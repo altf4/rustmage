@@ -6146,13 +6146,18 @@ impl Game {
             if self.damage_prevention_allowed(event) {
                 match choice.kind {
                     DamagePreventionKind::ChosenSource(id) => {
+                        let prevented = self
+                            .source_prevention_amount(id, event)
+                            .or_rollback("applicable source prevention");
                         self.record_mana_damage_step(
                             cast_rollback_mana::ManaDamageStep::ConsumePrevention {
                                 id,
                                 event: *event,
+                                prevented,
                             },
                         );
-                        self.consume_source_prevention(id, event)
+                        self.consume_source_prevention(id, event, prevented);
+                        event.amount -= prevented;
                     }
                     DamagePreventionKind::CombatSourceForTokens(id) => {
                         let amount =
@@ -6169,10 +6174,10 @@ impl Game {
                         } else {
                             receipts.push((id, amount));
                         }
+                        event.amount = 0;
                     }
-                    _ => (),
+                    _ => event.amount = 0,
                 }
-                event.amount = 0;
             }
             batch.used_preventions.push(key);
         }

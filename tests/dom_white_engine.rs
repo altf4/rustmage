@@ -341,3 +341,202 @@ fn mana_replacement_order_is_per_source_and_only_changes_land_ability_output() {
     assert_eq!(game.state.pending, Pending::Priority);
     assert_eq!(game.state.players[P.index()].mana, [0, 0, 0, 9, 0, 0]);
 }
+
+const ANY_TARGET: TargetPlan = TargetPlan::Groups(&[TargetSpec::one(TargetRule::Any)]);
+const CAPPED_PREVENTION: CardRules = CardRules {
+    effect: Effect::Spell(
+        ANY_TARGET,
+        &[
+            Instruction::PreventChosenSourceDamageToTarget {
+                group: 0,
+                amount: 3,
+            },
+            Instruction::GainLife(PlayerSet::Controller, 3),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+const REPEATED_DAMAGE: CardRules = CardRules {
+    effect: Effect::Creature(3, 6),
+    activated: &[ActivatedAbility {
+        targets: ANY_TARGET,
+        program: &[Instruction::Damage(2)],
+        cost: ActivationCost::ZERO,
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cycling: false,
+        exhaust: false,
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+fn aim_dealer(game: &mut Game, source: CardId, target: Target) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(game, Action::ChooseTarget { target });
+    pay(game);
+    settle(game);
+}
+
+#[test]
+fn chosen_source_shield_shares_a_cap_across_matching_damage_and_keeps_life_separate() {
+    let healing = Card::from_name("Opt").unwrap();
+    let dealer = Card::from_name("Hill Giant").unwrap();
+    let _rules =
+        fixture_rules::activate(&[(healing, &CAPPED_PREVENTION), (dealer, &REPEATED_DAMAGE)]);
+    let mut game = scenario(P);
+    let spell = spawn(&mut game, P, healing, Zone::Hand);
+    let source = spawn(&mut game, P, dealer, Zone::Battlefield);
+    let other_source = spawn(&mut game, P, dealer, Zone::Battlefield);
+    let recipient = spawn(&mut game, P, dealer, Zone::Battlefield);
+    let source_ref = game.object_ref(source);
+    let recipient_ref = game.object_ref(recipient);
+    cast(&mut game, spell, Some(Target::Card(recipient)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+
+    let choice = game.observe(P).damage_source_choice.unwrap();
+    assert_eq!(choice.limit.unwrap().recipient.object, Some(recipient_ref));
+    assert!(choice.candidates.contains(&source_ref));
+    assert!(game.observe(P.other()).damage_source_choice.is_none());
+    let mut stale_branch = game.clone();
+    stale_branch.move_object(source, Zone::Hand);
+    stale_branch.move_object(source, Zone::Battlefield);
+    reject(
+        &mut game,
+        Action::ChooseDamageSource {
+            source: DamageSourceRef::Object(stale_branch.object_ref(source)),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseDamageSource {
+            source: DamageSourceRef::Object(source_ref),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 23);
+
+    aim_dealer(&mut game, other_source, Target::Card(recipient));
+    assert_eq!(game.object_view(recipient).damage, 2);
+    aim_dealer(&mut game, source, Target::Player(P.other()));
+    assert_eq!(game.state.players[P.other().index()].life, 18);
+    aim_dealer(&mut game, source, Target::Card(recipient));
+    assert_eq!(game.object_view(recipient).damage, 2);
+    assert_eq!(
+        game.observe(P).chosen_source_shields.unwrap()[0]
+            .limit
+            .unwrap()
+            .remaining,
+        1
+    );
+
+    let mut new_recipient = game.clone();
+    new_recipient.move_object(recipient, Zone::Hand);
+    new_recipient.move_object(recipient, Zone::Battlefield);
+    assert_ne!(new_recipient.object_ref(recipient), recipient_ref);
+    aim_dealer(&mut new_recipient, source, Target::Card(recipient));
+    assert_eq!(new_recipient.object_view(recipient).damage, 2);
+    assert!(new_recipient.observe(P).chosen_source_shields.is_some());
+
+    aim_dealer(&mut game, source, Target::Card(recipient));
+    assert_eq!(game.object_view(recipient).damage, 3);
+    assert!(game.observe(P).chosen_source_shields.is_none());
+    aim_dealer(&mut game, source, Target::Card(recipient));
+    assert_eq!(game.object_view(recipient).damage, 5);
+}
+
+const ENTRY_CHOSEN_DEFENDER: CardRules = CardRules {
+    effect: Effect::Creature(2, 1),
+    extras: &CardExtras {
+        entry_choice: Some(EntryChoiceKind::OtherControlledCreature),
+        ..CardExtras::EMPTY
+    },
+    activated: &[ActivatedAbility {
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GrantEntryChosenPermanentKeywords(
+            Keywords::INDESTRUCTIBLE,
+        )],
+        cost: ActivationCost {
+            sacrifice: true,
+            ..ActivationCost::ZERO
+        },
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cycling: false,
+        exhaust: false,
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn sacrificed_source_grants_keywords_to_the_exact_entry_chosen_object() {
+    let guard_type = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(guard_type, &ENTRY_CHOSEN_DEFENDER)]);
+    let mut game = scenario(P);
+    let guard = spawn(&mut game, P, guard_type, Zone::Hand);
+    let recipient = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let other = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    let recipient_ref = game.object_ref(recipient);
+
+    cast(&mut game, guard, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::ChooseEntryValue {
+            value: EntryChoiceValue::Object(recipient_ref),
+        },
+    );
+    settle(&mut game);
+
+    choose(
+        &mut game,
+        |action| matches!(action, Action::Activate { card, ability: 0, target: None, .. } if *card == guard),
+    );
+    assert_eq!(game.object_view(guard).zone, Zone::Graveyard);
+    let mut changed = game.clone();
+    changed.change_controller(recipient_ref, P.other());
+    settle(&mut changed);
+    assert!(
+        changed
+            .object_view(recipient)
+            .keywords
+            .contains(Keywords::INDESTRUCTIBLE)
+    );
+    assert!(
+        !changed
+            .object_view(other)
+            .keywords
+            .contains(Keywords::INDESTRUCTIBLE)
+    );
+    changed.begin_step(Step::Cleanup);
+    changed.finish_cleanup();
+    assert!(
+        !changed
+            .object_view(recipient)
+            .keywords
+            .contains(Keywords::INDESTRUCTIBLE)
+    );
+
+    game.move_object(recipient, Zone::Hand);
+    game.move_object(recipient, Zone::Battlefield);
+    assert_ne!(game.object_ref(recipient), recipient_ref);
+    settle(&mut game);
+    assert!(
+        !game
+            .object_view(recipient)
+            .keywords
+            .contains(Keywords::INDESTRUCTIBLE)
+    );
+}

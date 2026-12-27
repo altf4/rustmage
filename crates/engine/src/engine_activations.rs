@@ -1207,6 +1207,30 @@ impl Game {
         self.state.passes = 0;
         let mut item = self.activation_packet(actor, card, ability);
         item.id = self.next_stack_id();
+        let reference = self.object_ref(card);
+        if self.state.objects[card as usize]
+            .card
+            .activations()
+            .get(usize::from(ability))
+            .is_some_and(|ability| {
+                ability.program.iter().any(|instruction| {
+                    matches!(
+                        instruction,
+                        Instruction::GrantEntryChosenPermanentKeywords(_)
+                    )
+                })
+            })
+            && let Some(EntryChoiceValue::Object(object)) =
+                ability_world::CharacteristicWorld::entry_value(self, reference)
+        {
+            item.set_event_object(EventObjectView {
+                object,
+                facts: EventObjectFacts::EntryChosenPermanent,
+                semantic_objects: None,
+                conniver_creature: None,
+                subtype_lki: None,
+            });
+        }
         item
     }
     /// An uncommitted header for legality/funding only; it never enters an event queue.
