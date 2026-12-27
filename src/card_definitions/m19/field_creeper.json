@@ -1,0 +1,50 @@
+{
+  "name": "Field Creeper",
+  "catalogue_id": 11703,
+  "oracle_id": "e6584e39-099c-437f-9239-fa718cac85af",
+  "facts_sha256": "f81aed0f2a00d0bbdb02b3fe005cb7c3fd15ce3d21cf7401687d098f3cf40ff7",
+  "physical_metadata_sha256": "8864f64718a2237fb46317de13375e55b6dbe486f8becaf58eed9f7cdfd293a3",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FieldCreeper.java",
+  "java_sha256": "e423574e5744f03eb2ef8cde13faf712366c00a135bcbd6eaf45fe75d40f9eee",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "e148c1bf-84a2-48cd-882e-ad0fd74b8f0f",
+    "set": "m19",
+    "collector_number": "234",
+    "uri": "https://scryfall.com/card/m19/234/field-creeper?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e148c1bf-84a2-48cd-882e-ad0fd74b8f0f",
+    "type_line": "Artifact Creature — Scarecrow",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
+  },
+  "has_rules_abilities": false,
+  "complete": false
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Meandering River",
+  "catalogue_id": 11867,
+  "oracle_id": "2d9663be-c466-4191-85e2-a69ce0965432",
+  "facts_sha256": "c54db3d063853e7545fdb679dd05bc67bf8a7258cea3d6d12250f25599946e48",
+  "physical_metadata_sha256": "3fa908be94e01a79ca7fce9855a7df0ca76b0ae27fa3ea0925e43041cd7a1533",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MeanderingRiver.java",
+  "java_sha256": "219bed0b731efed4f80f1c3add067f34c43ecdf6957583adcb94d7d72aa81be8",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlueManaAbility.java",
+      "sha256": "8b0ffaec3d6002607e0a62e142031604a31556313e44830d9ad44026872cdf1f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/WhiteManaAbility.java",
+      "sha256": "36c9c240bb0e9509d304d9300d0a157085253b4ab5d9a52cbdf1d051a43221b6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "f47ee724-da0f-4eb1-b07b-b07e04e9f5b3",
+    "set": "m19",
+    "collector_number": "253",
+    "uri": "https://scryfall.com/card/m19/253/meandering-river?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f47ee724-da0f-4eb1-b07b-b07e04e9f5b3",
+    "type_line": "Land",
+    "oracle_text_sha256": "558c182b4c836f402d4be79152b3e9485cf6cbc66d25003a9ea947643b5db4b0",
+    "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
+  },
+  "complete": false
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Radiating Lightning",
+  "catalogue_id": 11828,
+  "oracle_id": "9794f397-dd86-4cfe-a431-5f8d8c6b68ea",
+  "facts_sha256": "7da7fd6973e22ca6e8356314fc3c208c506a81058085ac903464effbfe0b094f",
+  "physical_metadata_sha256": "982e644aa0b1caa76beed9c1810c5274fff8ec5033463e0df2bb8cba6dac8e3e",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RadiatingLightning.java",
+  "java_sha256": "4e53e1268af88c4d66430d6bfc8abc0dc411d0df53357815d876be9a657d68fb",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetAndAllControlledEffect.java",
+      "sha256": "814a72900caab92bf655e30727be6f132a670f043595d43bfe0fa4720bd91e6d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "9395fce4-11bf-4934-8323-5be4862c9779",
+    "set": "m19",
+    "collector_number": "313",
+    "uri": "https://scryfall.com/card/m19/313/radiating-lightning?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9395fce4-11bf-4934-8323-5be4862c9779",
+    "type_line": "Instant",
+    "oracle_text_sha256": "92b068d798005cb22b61c7104e7ffb86130ea8ada5225b5832f1ad2001edd8d8",
+    "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
+  },
+  "complete": false
+}

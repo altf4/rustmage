@@ -1,0 +1,54 @@
+{
+  "name": "Tranquil Expanse",
+  "catalogue_id": 11883,
+  "oracle_id": "a5478263-47c9-447f-9c7a-c77ce0752947",
+  "facts_sha256": "5362a192a928210015a8178f6f0223a2ad4b361a23699a80e029edee0171f66c",
+  "physical_metadata_sha256": "60dafe81114d775f413c394bf2c6a2fe718b1b3cb5798abf52eeb00e040c99f1",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TranquilExpanse.java",
+  "java_sha256": "feb441ee28032f2efd19d7e84aad526a4d17b4efe43862347e69f2025f52a59d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/GreenManaAbility.java",
+      "sha256": "77cae7fc213823ee0bdb2f8447f60c1323776dae061b5062edacc26fd304808c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/WhiteManaAbility.java",
+      "sha256": "36c9c240bb0e9509d304d9300d0a157085253b4ab5d9a52cbdf1d051a43221b6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "78b33867-5ccf-49a1-8e9b-9d2ddac78f17",
+    "set": "m19",
+    "collector_number": "259",
+    "uri": "https://scryfall.com/card/m19/259/tranquil-expanse?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/78b33867-5ccf-49a1-8e9b-9d2ddac78f17",
+    "type_line": "Land",
+    "oracle_text_sha256": "af5d8999bffd95a89d69a361597cb25bb074a6a74497f8505b1173cf20002321",
+    "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
+  },
+  "complete": false
+}

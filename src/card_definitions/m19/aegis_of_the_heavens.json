@@ -1,0 +1,54 @@
+{
+  "name": "Aegis of the Heavens",
+  "catalogue_id": 11684,
+  "oracle_id": "f8e1b38a-2a77-4cf1-8bef-31acb61ede10",
+  "facts_sha256": "4231da1e1944609e88d2596750414a2e844168da0b1da950e3dc4a5e37464775",
+  "physical_metadata_sha256": "0897231dfceffdaa1164548914da61fa50695a721eeee82d9a4672e8cafe7e8f",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AegisOfTheHeavens.java",
+  "java_sha256": "8a95420f20ad441408a012f6ced026f33140650390d035772e8fb843ae45e80f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "0503c55d-74bb-4165-9273-127c01bb2214",
+    "set": "m19",
+    "collector_number": "1",
+    "uri": "https://scryfall.com/card/m19/1/aegis-of-the-heavens?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0503c55d-74bb-4165-9273-127c01bb2214",
+    "type_line": "Instant",
+    "oracle_text_sha256": "cdc915f181b538904ab4d582cfa23203970c16a00293565b84faf7930a6c9c5e",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "complete": false
+}

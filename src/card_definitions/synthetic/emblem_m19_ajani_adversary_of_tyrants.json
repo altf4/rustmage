@@ -1,0 +1,54 @@
+{
+  "name": "@emblem/m19-ajani-adversary-of-tyrants",
+  "catalogue_id": 11895,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "c48601b80001ccd319b61c6542c8757c5fdb41ad8d7dc2a5b62382f833ecfaa0",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/command/emblems/AjaniAdversaryOfTyrantsEmblem.java",
+  "java_sha256": "522f9e883c1e67e234af60e62c4310c8c76c8833e8cec3dec1bc2446537abb13",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfEndStepTriggeredAbility.java",
+      "sha256": "797e7d1a3285c709d5a007fb079940216b0d4a574d1dfb26787bb95c08a225de"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/command/Emblem.java",
+      "sha256": "a3e808f23d208af21a3e3312599b2481555f49fe330a533878931e69dbc2189d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/Cat11LifelinkToken.java",
+      "sha256": "97f9c911b283b2f483825e687d788ece1742d3a129edff08d40b3167ce658576"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "1c97e5b2-a024-4aa7-a9b8-45f441aad138",
+    "set": "tm19",
+    "collector_number": "15",
+    "uri": "https://scryfall.com/card/tm19/15/ajani-adversary-of-tyrants-emblem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1c97e5b2-a024-4aa7-a9b8-45f441aad138",
+    "type_line": "Emblem — Ajani",
+    "oracle_text_sha256": "7603d950607380a9fbbd25adec0c2fc6e07a9dc67ca8a9017fec97e644c7d406",
+    "response_sha256": "82cc7b3588bd2cfc2bc7fedaf2cd1e3ffa414f7a52ab08ccc47ee5d7b4b8a651"
+  },
+  "complete": false
+}

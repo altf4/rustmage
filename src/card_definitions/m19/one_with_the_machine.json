@@ -1,0 +1,49 @@
+{
+  "name": "One with the Machine",
+  "catalogue_id": 11762,
+  "oracle_id": "757eadac-dd29-4a7f-8683-5bc823168326",
+  "facts_sha256": "833530b38041af813cf071976de78222abdf15a1825c4ecf0e4d59a08641391d",
+  "physical_metadata_sha256": "3cc4628a43365a450539adf4f276a2e85ef3fe7831a34ade4ed78e66094b7240",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/OneWithTheMachine.java",
+  "java_sha256": "482f6fab4f924168334029c57ab04426bce05714b57c144a2f59ccb7f1dffb47",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/GreatestAmongPermanentsValue.java",
+      "sha256": "1fb2bb2baf97bbbf6aa1cf4669139b3d10d3fc3beb40a6f2c76fc403393fb299"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "17f2aaf5-6c1f-4663-865f-6cdd5640485a",
+    "set": "m19",
+    "collector_number": "66",
+    "uri": "https://scryfall.com/card/m19/66/one-with-the-machine?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/17f2aaf5-6c1f-4663-865f-6cdd5640485a",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "3e4012c412e9b2fce492c456a98dc9e2d96d8fd197c41c16c8cdfc9219095133",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "complete": false
+}

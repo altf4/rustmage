@@ -1,0 +1,54 @@
+{
+  "name": "Mist-Cloaked Herald",
+  "catalogue_id": 11756,
+  "oracle_id": "74255add-2894-4c31-81c1-d38873fa325f",
+  "facts_sha256": "bc6fb391d3223fe62045941f18ea9ac38343e168b0d9846acbf2fe28874ee60d",
+  "physical_metadata_sha256": "984a0cbd905380368474c047f9e4593eef3713d818d757294a3a3752288fbde0",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MistCloakedHerald.java",
+  "java_sha256": "dc1c23b6eb0f4b6ee13d1b0887cce2a561c0d3b2ab04e15d9ed3fc4ed3c70b63",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CantBeBlockedSourceAbility.java",
+      "sha256": "db5a7fc24b93fadd2bb8e9fd2e03c5ac39dc413d3e35d1a532fcc53aa08fadcb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "574f73a7-9ff7-4ce3-9f56-002af968d35a",
+    "set": "m19",
+    "collector_number": "310",
+    "uri": "https://scryfall.com/card/m19/310/mist-cloaked-herald?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/574f73a7-9ff7-4ce3-9f56-002af968d35a",
+    "type_line": "Creature — Merfolk Warrior",
+    "oracle_text_sha256": "7540809bd7730a0a5bad46af0633452e5397286f07a579880cc8b31591e88883",
+    "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
+  },
+  "complete": false
+}

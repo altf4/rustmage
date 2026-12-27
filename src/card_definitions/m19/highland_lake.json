@@ -1,0 +1,54 @@
+{
+  "name": "Highland Lake",
+  "catalogue_id": 11865,
+  "oracle_id": "c643365a-4255-4d23-adb9-0f8b456f0838",
+  "facts_sha256": "a6d4af2bf5614be7489fd12f569fa3f6fccfb7693e4b1ad23e6ec26df1224d58",
+  "physical_metadata_sha256": "599a1658eb98d5913e1015acc22a335ceb55e0bc8c30fc62ee24c92d41926542",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HighlandLake.java",
+  "java_sha256": "946041b4fb4b9e5bff4b4d070a9515865cddce601efef3bf1592b5766de2bacf",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlueManaAbility.java",
+      "sha256": "8b0ffaec3d6002607e0a62e142031604a31556313e44830d9ad44026872cdf1f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/RedManaAbility.java",
+      "sha256": "1648a5c546271d42dd7cb1e3b988d6be224431812867755b96dd633593a5b8ee"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "b538a465-81c6-4282-9ac3-061167ac7dc3",
+    "set": "m19",
+    "collector_number": "252",
+    "uri": "https://scryfall.com/card/m19/252/highland-lake?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b538a465-81c6-4282-9ac3-061167ac7dc3",
+    "type_line": "Land",
+    "oracle_text_sha256": "6a7100ee9643d1f284ff8f7ed45e0c477082e74c0619fd256877cadea06cd6df",
+    "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
+  },
+  "complete": false
+}

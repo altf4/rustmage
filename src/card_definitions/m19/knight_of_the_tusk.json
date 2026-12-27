@@ -1,0 +1,54 @@
+{
+  "name": "Knight of the Tusk",
+  "catalogue_id": 11710,
+  "oracle_id": "524d81fb-33f5-4e77-ae41-477b91e67be4",
+  "facts_sha256": "21fb8dc85c73a26017dc7bbc77468c6a6d59f88c2610b2cc35b61e42a867c498",
+  "physical_metadata_sha256": "68efad8a8db39a063b5ea1f8937f8f2c0eb4f35ec44551e41dc56d3c93a7253a",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/k/KnightOfTheTusk.java",
+  "java_sha256": "5548d184d0a1458b4ba0461e56117b57c90f12087e11691ae3e160e2ded923e0",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "213b4584-420a-48c2-9709-7b07458e914b",
+    "set": "m19",
+    "collector_number": "18",
+    "uri": "https://scryfall.com/card/m19/18/knight-of-the-tusk?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/213b4584-420a-48c2-9709-7b07458e914b",
+    "type_line": "Creature — Human Knight",
+    "oracle_text_sha256": "713185635adb649f365b07ed8e8b0bd39a7dc84b34a41ece29fb179fdd2086ef",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "complete": false
+}

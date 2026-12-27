@@ -1,0 +1,54 @@
+{
+  "name": "Trumpet Blast",
+  "catalogue_id": 11846,
+  "oracle_id": "d3b408e7-4d39-47a3-b00c-846903f8ae77",
+  "facts_sha256": "96ecad0ebb022af179935e7d033ee86ec55de4c72592267657a93fdfec2eb792",
+  "physical_metadata_sha256": "b6127d9c27b56cf651821bb13b3f04f22c1d6160e87e6b038e01e8a42ea07f5c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TrumpetBlast.java",
+  "java_sha256": "ef325234d255487d19f9f0872ae2ed3307c4cfc28e64ef9a06cc549733e79449",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostAllEffect.java",
+      "sha256": "207759bf847022c212e713d520d0899243c37ef89c90c19473082c0ddd03099e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "c676a5b0-bd46-46b3-b71b-a50b86c9b0bd",
+    "set": "m19",
+    "collector_number": "165",
+    "uri": "https://scryfall.com/card/m19/165/trumpet-blast?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c676a5b0-bd46-46b3-b71b-a50b86c9b0bd",
+    "type_line": "Instant",
+    "oracle_text_sha256": "7598edce80ab5a4b741483366fb67d20a7ecc081e6dedaaad575be94ac147caf",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "complete": false
+}

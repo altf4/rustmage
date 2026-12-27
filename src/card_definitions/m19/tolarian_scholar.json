@@ -1,0 +1,50 @@
+{
+  "name": "Tolarian Scholar",
+  "catalogue_id": 11782,
+  "oracle_id": "8a268636-75d5-4631-8272-8b001f569db5",
+  "facts_sha256": "48d524baab19e571962221ef190f520ac014b26965e2db2356dd729e260eb0c4",
+  "physical_metadata_sha256": "53dcb4bde334f986234911e197cc0710ff463553e8b25b9979c94e356741de73",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TolarianScholar.java",
+  "java_sha256": "555d440a1142e290eafd9025818a2f4ef67add738419a10e842454ebad62bbf5",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "2eda67da-02b5-4ecb-9038-10e026d454ec",
+    "set": "m19",
+    "collector_number": "80",
+    "uri": "https://scryfall.com/card/m19/80/tolarian-scholar?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2eda67da-02b5-4ecb-9038-10e026d454ec",
+    "type_line": "Creature — Human Wizard",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "has_rules_abilities": false,
+  "complete": false
+}

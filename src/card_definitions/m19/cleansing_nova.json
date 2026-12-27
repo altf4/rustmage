@@ -1,0 +1,54 @@
+{
+  "name": "Cleansing Nova",
+  "catalogue_id": 11696,
+  "oracle_id": "aff34f28-f707-4458-8af3-1bd5b13a6b10",
+  "facts_sha256": "4d9574b70555f8b5f9e1dd182bdccb8f297252245a64074077e00fce6c35fda6",
+  "physical_metadata_sha256": "f9f1acf71ce3ad04a6d2d069b7aae6d22377d1f7a68bc1cce2cb43fa5a7521ab",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CleansingNova.java",
+  "java_sha256": "db2a545ca1c925bbc0440d7297e0dd2746da0d78f4b5dc9b32307cb0ffc7c62a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Mode.java",
+      "sha256": "cc76afebfd09b423d561e7d4b02efc38e7cd2f90ee24aee1d450075b961853cc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyAllEffect.java",
+      "sha256": "ff52578966339bd976dc24cb1505f5862e3ee9b7b1abf41d2d8fac78cb43b48d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "5be8eed7-c033-42cc-bd21-4512db7af66c",
+    "set": "m19",
+    "collector_number": "9",
+    "uri": "https://scryfall.com/card/m19/9/cleansing-nova?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5be8eed7-c033-42cc-bd21-4512db7af66c",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "c9b08492abcf168b99aaf6f16310b8e03a7a370bc88a4d92179f17392253bc02",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "complete": false
+}

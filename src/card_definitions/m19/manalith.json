@@ -1,0 +1,44 @@
+{
+  "name": "Manalith",
+  "catalogue_id": 11717,
+  "oracle_id": "bd9e416a-89b3-4912-be9b-49fce6a93dc9",
+  "facts_sha256": "428e548c3de0bbe81e51e9c256cd2d68d97e3f70e765f3ba0959fee0c2a2786c",
+  "physical_metadata_sha256": "f9a251d41b3b95d2c7cad2048d3890de689d2777b06e022966b6344bc0802403",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/Manalith.java",
+  "java_sha256": "74d24bb58a581a12769b58f4f801af50727471df9fdeba7177856d8cbbfb1c72",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/AnyColorManaAbility.java",
+      "sha256": "00c9d147d7ae5aea30cf0213451ea9b3e4e78819226fe14ed5569c25549a8a11"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "9dfba61f-9a6d-43e3-ad28-f74f737ef186",
+    "set": "m19",
+    "collector_number": "239",
+    "uri": "https://scryfall.com/card/m19/239/manalith?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9dfba61f-9a6d-43e3-ad28-f74f737ef186",
+    "type_line": "Artifact",
+    "oracle_text_sha256": "8f936f93056579215d4375dd86511c58e9c0a1a079579b6cea430d5f87bfcec0",
+    "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
+  },
+  "complete": false
+}

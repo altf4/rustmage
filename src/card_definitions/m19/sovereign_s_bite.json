@@ -1,0 +1,54 @@
+{
+  "name": "Sovereign's Bite",
+  "catalogue_id": 11839,
+  "oracle_id": "13718d93-fe46-4a18-a511-88649ef1c9de",
+  "facts_sha256": "e91f7d70fd385354f0f14d4556e0275ce881d823f36f0bc354a2e5237933004e",
+  "physical_metadata_sha256": "020bebb58ed572d3bef3c257a2e0e0cb56238980e3c2b71c7c3b506012a82d64",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SovereignsBite.java",
+  "java_sha256": "7118ebdc22c0f6d2161f00cd115a80f0a003c2f742131632ff813ccbcdaf28db",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeTargetEffect.java",
+      "sha256": "cb540577a835c69b5b4bd5182c58715215e03ee165d349a7d19d388c03224e37"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "5326d251-bb91-4653-b1fa-44f14c4e0b88",
+    "set": "m19",
+    "collector_number": "120",
+    "uri": "https://scryfall.com/card/m19/120/sovereigns-bite?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5326d251-bb91-4653-b1fa-44f14c4e0b88",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "9a3daca3ce4c4ec22fba75f7f243a357f3319901ac7548b04b1216565a9dd0a5",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "complete": false
+}
