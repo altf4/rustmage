@@ -79,6 +79,7 @@ fn is_adapt(card: Card) -> bool {
     matches!(
         card.name(),
         "Aeromunculus"
+            | "Benthic Biomancer"
             | "Growth-Chamber Guardian"
             | "Incubation Druid"
             | "Pteramander"
