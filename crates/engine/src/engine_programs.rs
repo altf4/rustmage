@@ -22570,6 +22570,12 @@ impl Game {
                 Instruction::PreventTargetUntapWhileSourceControlled => {
                     self.resolve_source_linked_effect(&item, SourceLinkedEffectKind::PreventUntap);
                 }
+                Instruction::PreventTargetControllerUntapWhileSourceControlled => {
+                    self.resolve_source_linked_effect(
+                        &item,
+                        SourceLinkedEffectKind::PreventControllerUntapWhileSourceControlled,
+                    );
+                }
                 Instruction::PreventNextControllerUntap(subject) => {
                     self.prevent_next_controller_untap(&item, subject);
                 }

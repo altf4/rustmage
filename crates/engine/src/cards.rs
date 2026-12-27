@@ -9629,6 +9629,8 @@ pub enum Instruction {
     DamageEachPlayerPerNonbasicLand,
     PreventTargetDamageUntilSourceLeaves,
     PreventTargetUntapWhileSourceControlled,
+    /// Prevent only the target controller’s untap step while control of the source is continuous.
+    PreventTargetControllerUntapWhileSourceControlled,
     /// These exact permanents skip the next actual untap of their controllers.
     PreventNextControllerUntap(Subject),
     /// During each chosen player's next actual untap, check the kinds they then control.

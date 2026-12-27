@@ -130,6 +130,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
                 result.source_presence = true;
             }
             Instruction::GainControlTargetsWhileSourceControlled
+            | Instruction::PreventTargetControllerUntapWhileSourceControlled
             | Instruction::GrantKeywordsWhileSourceControlled(_)
             | Instruction::PreventEntryResultAttackAndBlockWhileSourceControlled => {
                 result.source_control = true;
