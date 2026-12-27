@@ -57,10 +57,15 @@ fn crashing_tide_bounces_off_turn_and_flood_retrieves_an_exact_spell() {
     reject(&mut game, Action::AnnounceCast { card: tide });
     put(&mut game, P, "Mist-Cloaked Herald", Zone::Battlefield);
     let own = drawn(&game, P);
+    let library = game.observe(P).players[P.index()].library_count;
     cast(&mut game, tide, Some(Target::Card(host)));
     settle(&mut game);
     assert_eq!(game.object_view(host).zone, Zone::Hand);
-    assert_eq!(drawn(&game, P), own + 1);
+    assert_eq!(drawn(&game, P), own);
+    assert_eq!(
+        game.observe(P).players[P.index()].library_count + 1,
+        library
+    );
 
     let mut game = scenario(P);
     let opt = put(&mut game, P, "Opt", Zone::Graveyard);
@@ -193,7 +198,15 @@ fn raid_spells_use_the_declared_attack_and_real_payments() {
     let spell = next_spell(&game);
     act(&mut game, Action::Pass);
     game.state.players[P.index()].mana = [0, 1, 0, 0, 0, 0];
-    cast(&mut game, counter, Some(spell));
+    act(&mut game, Action::AnnounceCast { card: counter });
+    choose(&mut game, |action| {
+        matches!(action, Action::ChooseSpellCost { .. })
+    });
+    act(&mut game, Action::ChooseTarget { target: spell });
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
     assert_eq!(
         game.state.stack.last().unwrap().cast.unwrap().mana_spent(),
         1
@@ -248,14 +261,14 @@ fn augur_and_silvergill_make_real_private_choices() {
     let b = put(&mut game, P, "Cancel", Zone::Hand);
     let augur = put(&mut game, P, "Riverwise Augur", Zone::Hand);
     cast(&mut game, augur, None);
-    let first = Action::ChooseEffectObject {
+    let first = Action::Sacrifice {
         object: game.object_ref(a),
     };
     reach(&mut game, |game| game.legal_actions().contains(&first));
     assert!(game.observe(O).effect_choice.is_none());
     act(&mut game, first);
     let second = game.object_ref(b);
-    act(&mut game, Action::ChooseEffectObject { object: second });
+    act(&mut game, Action::Sacrifice { object: second });
     settle(&mut game);
     assert_eq!(game.state.players[P.index()].library.last(), Some(&b));
     assert_eq!(
