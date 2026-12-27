@@ -127,3 +127,103 @@ fn copied_chosen_x_spell_keeps_both_thresholds_after_the_original_returns_to_han
     settle(&mut game);
     assert_eq!(game.object_view(victim).damage, 5);
 }
+
+const TARGET_PLAYER_AND_BOARD_DAMAGE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+            opponent_only: false,
+        })),
+        &[Instruction::DamageTargetPlayerAndTheirCreatures {
+            group: 0,
+            player_amount: 3,
+            creature_amount: 1,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn one_player_target_takes_damage_together_with_only_their_live_creatures() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &TARGET_PLAYER_AND_BOARD_DAMAGE)]);
+    let caster = Player::P0;
+    for recipient in [caster, caster.other()] {
+        let mut game = scenario(caster);
+        let creature = put(&mut game, recipient, "Bear Cub", Zone::Battlefield);
+        let opposing = put(&mut game, recipient.other(), "Bear Cub", Zone::Battlefield);
+        let late = put(
+            &mut game,
+            recipient.other(),
+            "Hill Giant",
+            Zone::Battlefield,
+        );
+        let spell = put(&mut game, caster, "Shock", Zone::Hand);
+        act(&mut game, Action::AnnounceCast { card: spell });
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(creature),
+            },
+        );
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Player(recipient),
+            },
+        );
+        pay(&mut game);
+        let late_ref = game.object_ref(late);
+        game.change_controller(late_ref, recipient);
+        settle(&mut game);
+        assert_eq!(game.state.players[recipient.index()].life, 17);
+        assert_eq!(game.state.players[recipient.other().index()].life, 20);
+        assert_eq!(game.object_view(creature).damage, 1);
+        assert_eq!(game.object_view(late).damage, 1);
+        assert_eq!(game.object_view(opposing).damage, 0);
+    }
+}
+
+#[test]
+fn rounded_up_life_losses_commit_for_both_players_before_loss_observers() {
+    const HALF: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::LoseHalfLifeRoundedUp(PlayerSet::Each)],
+        ),
+        ..CardRules::EMPTY
+    };
+    const OBSERVER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::When {
+                event: &TriggerCondition::LifeLost {
+                    relation: CastRelation::Opponent,
+                },
+                guard: StepGuard::Threshold {
+                    value: StepValue::Life,
+                    minimum: None,
+                    maximum: Some(9),
+                },
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        }],
+        ..CardRules::EMPTY
+    };
+    let observe = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::Shock, &HALF), (observe, &OBSERVER)]);
+    for caster in [Player::P0, Player::P1] {
+        let mut game = scenario(caster);
+        game.state.players[caster.index()].life = 13;
+        game.state.players[caster.other().index()].life = 19;
+        spawn(&mut game, caster.other(), observe, Zone::Battlefield);
+        let spell = spawn(&mut game, caster, Card::Shock, Zone::Hand);
+        cast(&mut game, spell, None);
+        settle(&mut game);
+        assert_eq!(game.state.players[caster.index()].life, 6);
+        assert_eq!(game.state.players[caster.other().index()].life, 9);
+        assert_eq!(
+            game.state.players[caster.other().index()].cards_drawn_this_turn,
+            1
+        );
+    }
+}

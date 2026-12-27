@@ -6866,6 +6866,7 @@ impl Game {
                     | Instruction::DamageByGroup { .. }
                     | Instruction::DamageAllTargetsScaled(_)
                     | Instruction::DamageTargetAndTargetPlayersCreatures { .. }
+                    | Instruction::DamageTargetPlayerAndTheirCreatures { .. }
                     | Instruction::GrantKeywordsToUnchosenTargets { .. }
                     | Instruction::LoyaltyDamage { .. }
                     | Instruction::PowerDamage { .. }
@@ -11041,9 +11042,23 @@ impl Game {
                     excluded_kinds,
                 } => self.damage_target_and_target_players_creatures(
                     &item,
+                    0,
+                    1,
                     target_amount,
                     creature_amount,
                     excluded_kinds,
+                ),
+                Instruction::DamageTargetPlayerAndTheirCreatures {
+                    group,
+                    player_amount,
+                    creature_amount,
+                } => self.damage_target_and_target_players_creatures(
+                    &item,
+                    group,
+                    group,
+                    player_amount,
+                    creature_amount,
+                    0,
                 ),
                 Instruction::DamagePlayersAndProtectedBattles { players, amount } => {
                     self.damage_players_and_protected_battles(&item, players, amount);
@@ -14584,12 +14599,14 @@ impl Game {
                     }
                 }
                 Instruction::LoseHalfLifeRoundedUp(players) => {
+                    let mut amounts = [0; 2];
                     for player in self.program_players(players, &item) {
                         // CR107.1b: negative calculated loss is zero. Avoid
                         // overflowing at i128::MAX when rounding an odd half up.
                         let life = self.state.players[player.index()].life.max(0);
-                        self.lose_life(player, life / 2 + life % 2);
+                        amounts[player.index()] = life / 2 + life % 2;
                     }
+                    self.lose_life_simultaneously(amounts);
                 }
                 Instruction::ChooseHalf { .. }
                 | Instruction::ChooseHalfRoundedDown { .. }

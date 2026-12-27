@@ -895,17 +895,16 @@ impl Game {
     pub(super) fn damage_target_and_target_players_creatures(
         &mut self,
         item: &SpellView,
+        target_group: u16,
+        player_group: u16,
         target_amount: i32,
         creature_amount: i32,
         excluded_kinds: u16,
     ) {
-        let controller = item
-            .targets
-            .iter()
-            .find_map(|bound| match (bound.group, bound.target) {
-                (1, Target::Player(player)) => Some(player),
-                _ => None,
-            });
+        let controller = item.targets.iter().find_map(|bound| match bound.target {
+            Target::Player(player) if bound.group == player_group => Some(player),
+            _ => None,
+        });
         let creatures = self
             .state
             .objects
@@ -922,7 +921,7 @@ impl Game {
         let target = item
             .targets
             .iter()
-            .filter(|&&bound| bound.group == 0 && self.same_target_object(bound))
+            .filter(|&&bound| bound.group == target_group && self.same_target_object(bound))
             .map(|bound| bound.target);
         let events = Self::group_damage_events(
             self.program_damage_source(item),
