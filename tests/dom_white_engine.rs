@@ -269,12 +269,13 @@ fn life_power_exchange_obeys_replacement_and_life_gain_prohibition() {
     put(&mut game, P, "Cleric Class", Zone::Battlefield);
     game.state.players[P.index()].life = 2;
     let mut prohibited = game.clone();
-    put(
+    let tibalt = put(
         &mut prohibited,
         P.other(),
         "Tibalt, Rakish Instigator",
         Zone::Battlefield,
     );
+    prohibited.add_counter(tibalt, CounterKind::Loyalty, 5);
     activate_life_exchange(&mut prohibited, source);
     settle(&mut prohibited);
     assert_eq!(prohibited.state.players[P.index()].life, 2);
