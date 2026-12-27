@@ -550,10 +550,10 @@ impl Game {
             })
     }
 
-    pub(super) fn blocks_complete(&self, taxed: bool) -> bool {
+    pub(super) fn blocks_complete(&self) -> bool {
         self.open_slots().next().is_none()
             && !self.sole_blocker_needs_company()
-            && self.block_requirements_after_fees_complete(taxed)
+            && self.block_requirements_complete()
     }
 
     pub(super) fn can_restart_blocks(&self, taxed: bool) -> bool {
@@ -561,7 +561,7 @@ impl Game {
             && (taxed
                 || self.open_slots().next().is_some()
                 || self.sole_blocker_needs_company()
-                || !self.block_requirements_after_fees_complete(taxed))
+                || !self.block_requirements_complete())
     }
 }
 

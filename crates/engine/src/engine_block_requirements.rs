@@ -569,13 +569,12 @@ impl Game {
         score
     }
 
-    #[cfg(feature = "test-support")]
     pub(in crate::engine) fn block_requirements_complete(&self) -> bool {
-        self.block_requirements_after_fees_complete(false)
-    }
-
-    pub(in crate::engine) fn block_requirements_after_fees_complete(&self, taxed: bool) -> bool {
-        if taxed && self.state.selected_blocks.is_empty() || !self.any_block_requirement() {
+        if !self.any_block_requirement() {
+            return true;
+        }
+        let taxed = self.block_tax_per_creature() != 0;
+        if taxed && self.state.selected_blocks.is_empty() {
             return true;
         }
         let paid = taxed.then(|| BlockSelections::from_pairs(&self.state.selected_blocks));

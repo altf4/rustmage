@@ -8967,7 +8967,7 @@ impl Game {
                     funding.push((count, result));
                     result
                 };
-                if self.blocks_complete(tax != 0)
+                if self.blocks_complete()
                     && (tax == 0 || fundable(self.selected_blockers().len()))
                     && emit(Action::FinishBlockers)
                 {
