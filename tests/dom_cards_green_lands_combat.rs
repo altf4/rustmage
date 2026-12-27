@@ -317,6 +317,66 @@ fn sylvan_awakening_animates_exact_controlled_lands_until_the_next_turn() {
 }
 
 #[test]
+fn sylvan_awakening_wide_board_checks_only_exact_animation_rows() {
+    const WIDTH: usize = 96;
+    let mut game = scenario(P);
+    let lands: Vec<_> = (0..WIDTH)
+        .map(|_| put(&mut game, P, "Forest", Zone::Battlefield))
+        .collect();
+    let opposing_lands: Vec<_> = (0..WIDTH)
+        .map(|_| put(&mut game, P.other(), "Forest", Zone::Battlefield))
+        .collect();
+    let late = put(&mut game, P, "Forest", Zone::Hand);
+    let awakening = put(&mut game, P, "Sylvan Awakening", Zone::Hand);
+    let triumph = put(&mut game, P, "Triumph of Gerrard", Zone::Hand);
+    cast(&mut game, awakening, None);
+    settle(&mut game);
+    act(&mut game, Action::PlayLand { card: late });
+
+    cast(&mut game, triumph, None);
+    pass_pair(&mut game);
+    Game::take_animation_reads();
+    let offered = game.legal_actions();
+    let reads = Game::take_animation_reads();
+    let bound = WIDTH * 24;
+    assert!(
+        reads <= bound,
+        "{reads} animation rows for {WIDTH} animated lands exceeds {bound}"
+    );
+    let targets: Vec<_> = offered
+        .into_iter()
+        .filter(|action| matches!(action, Action::ChooseTarget { .. }))
+        .collect();
+    assert_eq!(
+        targets,
+        lands.iter().copied().map(target).collect::<Vec<_>>()
+    );
+
+    let last = *lands.last().unwrap();
+    reject(&mut game, target(late));
+    reject(&mut game, target(opposing_lands[0]));
+    act(&mut game, target(last));
+    finish_targets(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(last).kinds & 3, 3);
+    assert_eq!(stats(&game, last), (3, 3));
+    assert_eq!(game.counter_count(last, PLUS), 1);
+
+    let turn = game.state.turn;
+    advance(&mut game, |game| {
+        game.state.active == P.other() && game.state.turn > turn
+    });
+    assert_eq!(game.object_view(last).kinds & 3, 3);
+    advance(&mut game, |game| {
+        game.state.active == P && game.state.turn > turn
+    });
+    for land in lands.into_iter().chain(opposing_lands).chain([late]) {
+        assert_eq!(game.object_view(land).kinds & 3, 2);
+    }
+    assert_eq!(game.counter_count(last, PLUS), 1);
+}
+
+#[test]
 fn territorial_allosaurus_targets_another_creature_only_when_kicked() {
     let mut game = scenario(P);
     let dinosaur = put(&mut game, P, "Territorial Allosaurus", Zone::Hand);

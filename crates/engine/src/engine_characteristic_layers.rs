@@ -11,6 +11,7 @@ use crate::cards::{
 #[cfg(feature = "test-support")]
 thread_local! {
     static TYPE_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static ANIMATION_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static LEGENDARY_GRANT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 #[inline]
@@ -18,8 +19,17 @@ pub(super) fn type_reads(_n: usize) {
     #[cfg(feature = "test-support")]
     TYPE_READS.set(TYPE_READS.get().saturating_add(_n));
 }
+#[inline]
+pub(super) fn animation_reads(_n: usize) {
+    #[cfg(feature = "test-support")]
+    ANIMATION_READS.set(ANIMATION_READS.get().saturating_add(_n));
+}
 #[cfg(feature = "test-support")]
 impl Game {
+    pub fn take_animation_reads() -> usize {
+        ANIMATION_READS.replace(0)
+    }
+
     pub fn take_type_reads() -> usize {
         TYPE_READS.replace(0)
     }
@@ -181,7 +191,10 @@ fn animations<W: CharacteristicWorld + ?Sized>(
     world
         .roles()
         .into_iter()
-        .flat_map(|r| &r.animations)
+        .flat_map(|r| {
+            animation_reads(r.animations.len());
+            &r.animations
+        })
         .filter(move |row| Some(row.object) == recipient && animation_conditions_hold(world, row))
 }
 
