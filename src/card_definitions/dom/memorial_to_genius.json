@@ -80,5 +80,6 @@
     "oracle_text_sha256": "3f454ad48f713a113d35b93472955dcb367d19e07b0837c61ff19dd9b75b16e2",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands_lands.rs::memorials_to_genius_and_glory_draw_and_create_exact_results"
 }

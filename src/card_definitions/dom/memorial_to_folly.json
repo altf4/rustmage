@@ -85,5 +85,6 @@
     "oracle_text_sha256": "d659d7c405de6a22f951d2ceb59f062010f7043b24af754aad7b4b9044badc07",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands_lands.rs::memorial_to_folly_returns_only_the_targeted_owned_creature"
 }

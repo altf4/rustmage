@@ -85,5 +85,6 @@
     "oracle_text_sha256": "9f3ff7dcca51175809d37ad4a0352ced76a28dc8e06c2729c470cfd2a603b369",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands_lands.rs::memorial_to_unity_reveals_only_the_selected_creature"
 }

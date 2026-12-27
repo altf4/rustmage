@@ -70,5 +70,6 @@
     "oracle_text_sha256": "81d48e369f7c4d1b7d48729b615db74fb7aecfe9deab97d88c23d0e06e9fb2aa",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands_lands.rs::checklands_require_a_controlled_land_with_either_live_subtype"
 }

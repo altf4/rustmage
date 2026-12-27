@@ -50,5 +50,6 @@
     "oracle_text_sha256": "b1d1381c44888757dc6de2183bdb66172fdbf1e3972d0d9cdfc3faeb151bc964",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands_lands.rs::zhalfirin_void_scries_privately_then_taps_for_colorless"
 }
