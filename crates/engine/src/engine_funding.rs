@@ -171,6 +171,7 @@ impl FundingGoal {
 }
 fn requires_source(ability: &ActivatedAbility) -> bool {
     ability.exerts()
+        || ability.reveals_hand_source_as_cost()
         || ability.cost.tap
         || ability.cost.sacrifice
         || ability.cost.discard

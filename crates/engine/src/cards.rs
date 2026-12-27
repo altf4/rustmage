@@ -4458,6 +4458,8 @@ pub enum Instruction {
     /// Draw if the target was legendary and had any of the given kinds at resolution.
     DrawIfTargetLegendaryKind(u16),
     /// Real nonmana variable activation cost; amount is declared before payment.
+    /// The exact activating card must remain available to reveal from its owner's hand.
+    RevealHandSourceCost,
     SourceCounterCost {
         kind: CounterKind,
     },
@@ -5720,6 +5722,8 @@ pub enum Instruction {
     DestroyRandomOpposingPermanentWithCounter(CounterKind),
     /// Randomly choose among live creatures actually declared attacking this turn, then destroy one.
     DestroyRandomCreatureThatAttackedThisTurn,
+    /// Simultaneously destroy all opposing creatures bearing this exact kind.
+    DestroyOpposingCreaturesWithCounter(CounterKind),
     PutRememberedPermanentCounters {
         kind: CounterKind,
         amount: u16,
@@ -11997,11 +12001,12 @@ pub enum CounterKind {
     Aim,
     Egg,
     Silver,
+    Prey,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 102] = [
+    pub const ALL: [Self; 103] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -12104,6 +12109,7 @@ impl CounterKind {
         Self::Aim,
         Self::Egg,
         Self::Silver,
+        Self::Prey,
     ];
     #[doc(hidden)]
     pub const fn history_bit(self) -> u128 {
@@ -12211,6 +12217,7 @@ impl CounterKind {
                 | Self::Aim
                 | Self::Egg
                 | Self::Silver
+                | Self::Prey
         )
     }
 }
@@ -15061,6 +15068,11 @@ impl ActivatedAbility {
     pub fn mana_removes_time_counter(&self) -> bool {
         self.mana_followup() == Some(ManaFollowup::RemoveTime)
     }
+    #[doc(hidden)]
+    pub fn reveals_hand_source_as_cost(&self) -> bool {
+        self.program.contains(&Instruction::RevealHandSourceCost)
+    }
+
     #[doc(hidden)]
     pub fn mana_production(&self) -> Option<ManaProduction> {
         // Moving a card into a library as a cost makes this a stack ability (CR 605.1a).

@@ -14508,6 +14508,14 @@ impl Game {
                 Instruction::DestroyRandomCreatureThatAttackedThisTurn => {
                     self.destroy_random_creature_that_attacked_this_turn();
                 }
+                Instruction::DestroyOpposingCreaturesWithCounter(kind) => {
+                    let query = self.characteristic_query();
+                    let creatures: Vec<_> =
+                        live_counters::permanents_with_counter(self, item.controller.other(), kind)
+                            .filter(|object| query.kinds(object.card) & 1 != 0)
+                            .collect();
+                    self.destroy_objects_outcome(creatures);
+                }
                 Instruction::PutRememberedPermanentCounters { kind, amount } => {
                     self.put_remembered_counters(kind, u64::from(amount));
                 }
@@ -15361,6 +15369,7 @@ impl Game {
                 | Instruction::TargetsExactlyX
                 | Instruction::TargetGroupExactlyX(_)
                 | Instruction::SourceCounterCost { .. }
+                | Instruction::RevealHandSourceCost
                 | Instruction::AllSourceCounterCost { .. }
                 | Instruction::WaterbendCost(_)
                 | Instruction::PhyrexianActivationCost(_)

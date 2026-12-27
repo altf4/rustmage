@@ -1456,6 +1456,18 @@ impl Game {
             .source
             .or_rollback("activated ability has an object source");
         let cost: ActivationCost = definition.cost;
+        if definition.reveals_hand_source_as_cost() {
+            let card = &self.state.objects[source.id as usize];
+            assert!(
+                self.object_ref(source.id) == source.object
+                    && card.zone == Zone::Hand
+                    && card.owner == item.controller,
+                "the revealed activation source must still be in its owner's hand"
+            );
+            // The announcement already made the card public (CR 602.2a);
+            // the printed cost still requires this exact card in hand now.
+            self.reveal_hand_activation_source(item);
+        }
         debug_assert!(life_loss::activation_payment_allowed(
             self,
             definition,
