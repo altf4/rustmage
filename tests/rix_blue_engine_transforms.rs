@@ -142,3 +142,50 @@ fn transform_threshold_reads_the_counter_already_placed_on_the_exact_target() {
         );
     }
 }
+
+const BLINK_TAPPED: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    activated: &[ActivatedAbility {
+        exhaust: false,
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cycling: false,
+        cost: ActivationCost::ZERO,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::BlinkSourceTappedUntilEndStep],
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn delayed_source_return_enters_tapped_under_its_owner_and_does_not_follow_stale_exile() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &BLINK_TAPPED)]);
+    let player = Player::P0;
+    let owner = player.other();
+    let mut game = scenario(player);
+    let source = spawn(&mut game, owner, Card::GrizzlyBears, Zone::Battlefield);
+    game.state.objects[source as usize].controller = player;
+    choose(
+        &mut game,
+        |action| matches!(action, Action::Activate { card, ability: 0, .. } if *card == source),
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(source).zone, Zone::Exile);
+
+    let mut stale = game.clone();
+    stale.move_object(source, Zone::Graveyard);
+    stale.move_object(source, Zone::Exile);
+    for board in [&mut game, &mut stale] {
+        board.begin_step(Step::End);
+        board.give_priority();
+        board.prepare_triggers();
+        settle(board);
+    }
+    let returned = game.object_view(source);
+    assert_eq!(returned.zone, Zone::Battlefield);
+    assert!(returned.tapped);
+    assert_eq!(returned.controller, owner);
+    assert_eq!(stale.object_view(source).zone, Zone::Exile);
+}

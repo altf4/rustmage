@@ -5160,6 +5160,7 @@ pub enum Instruction {
     },
     /// Exile the exact source and return the card under its owner at the next end step.
     BlinkSourceUntilEndStep,
+    BlinkSourceTappedUntilEndStep,
     /// Exile the exact surviving creatures that crewed the source this turn and return them tapped.
     BlinkCrewContributorsUntilEndStep,
     /// Exile one targeted permanent and return it under its owner on that owner's next end step.

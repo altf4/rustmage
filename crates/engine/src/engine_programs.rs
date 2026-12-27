@@ -10146,7 +10146,12 @@ impl Game {
                 Instruction::BlinkUntilEndStep { under_owner } => {
                     self.blink_group_until_end_step(&item, under_owner, false, false, None)
                 }
-                Instruction::BlinkSourceUntilEndStep => self.blink_source_until_end_step(&item),
+                Instruction::BlinkSourceUntilEndStep | Instruction::BlinkSourceTappedUntilEndStep => {
+                    self.blink_source_until_end_step(
+                        &item,
+                        instruction == Instruction::BlinkSourceTappedUntilEndStep,
+                    );
+                }
                 Instruction::BlinkCrewContributorsUntilEndStep => {
                     self.blink_crew_contributors_until_end_step(&item);
                 }
