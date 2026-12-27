@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "3bbaa9e792a3e30f7ba434c78a8593dc92e7b771970aa1f9776fdb0ad15a2980",
+  "catalogue_version": "5eb64c32675d886b1c900ee0384a16fe15ad1f1040894b3f3d1549085d02aaf8",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 10335,
+  "implemented_total": 10349,
   "token_definitions": 388,
   "emblem_definitions": 42,
   "adventure_definitions": 105,
@@ -81938,16 +81938,16 @@
     {
       "name": "Bankrupt in Blood",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/bankrupt_in_blood.rs",
       "set": "rna"
     },
     {
       "name": "Bedeck // Bedazzle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/bedeck_bedazzle.rs",
       "set": "rna"
     },
@@ -81970,16 +81970,16 @@
     {
       "name": "Bloodmist Infiltrator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/bloodmist_infiltrator.rs",
       "set": "rna"
     },
     {
       "name": "Burning-Tree Vandal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/burning_tree_vandal.rs",
       "set": "rna"
     },
@@ -81994,8 +81994,8 @@
     {
       "name": "Carnival // Carnage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/carnival_carnage.rs",
       "set": "rna"
     },
@@ -82034,16 +82034,16 @@
     {
       "name": "Clear the Stage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/clear_the_stage.rs",
       "set": "rna"
     },
     {
       "name": "Consign to the Pit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/consign_to_the_pit.rs",
       "set": "rna"
     },
@@ -82058,8 +82058,8 @@
     {
       "name": "Cult Guildmage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/cult_guildmage.rs",
       "set": "rna"
     },
@@ -82122,8 +82122,8 @@
     {
       "name": "Fireblade Artist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/fireblade_artist.rs",
       "set": "rna"
     },
@@ -82282,8 +82282,8 @@
     {
       "name": "Pestilent Spirit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/pestilent_spirit.rs",
       "set": "rna"
     },
@@ -82410,8 +82410,8 @@
     {
       "name": "Smelt-Ward Ignus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/smelt_ward_ignus.rs",
       "set": "rna"
     },
@@ -82426,8 +82426,8 @@
     {
       "name": "Spear Spewer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/spear_spewer.rs",
       "set": "rna"
     },
@@ -82490,16 +82490,16 @@
     {
       "name": "Undercity Scavenger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/undercity_scavenger.rs",
       "set": "rna"
     },
     {
       "name": "Undercity's Embrace",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/undercity_s_embrace.rs",
       "set": "rna"
     },
