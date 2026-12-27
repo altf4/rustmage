@@ -57,7 +57,11 @@ pub(super) enum LibrarySelectionCompletion {
     GainLifeForLegendary(u16),
     RememberEnteredCount(u16),
     MayTransform,
-    ReflexiveEquipment(u16),
+    ReflexiveEntry {
+        ability: u16,
+        kinds: u16,
+        subtype: Option<&'static str>,
+    },
     RememberExile,
     OpponentRememberExile,
     SacrificeEnteredAtNextOwnEndStep,
@@ -711,7 +715,7 @@ impl Game {
                 self.state.active_resolution_mut().milled.clear();
             }
             LibrarySelectionCompletion::MayTransform
-            | LibrarySelectionCompletion::ReflexiveEquipment(_) => {
+            | LibrarySelectionCompletion::ReflexiveEntry { .. } => {
                 assert_eq!(effect.destination, LibraryPickDestination::Battlefield);
             }
             LibrarySelectionCompletion::SacrificeEnteredAtNextOwnEndStep => {
@@ -2316,7 +2320,7 @@ impl Game {
                         || matches!(
                             frame.completion,
                             LibrarySelectionCompletion::MayTransform
-                                | LibrarySelectionCompletion::ReflexiveEquipment(_)
+                                | LibrarySelectionCompletion::ReflexiveEntry { .. }
                                 | LibrarySelectionCompletion::SacrificeEnteredAtNextOwnEndStep
                                 | LibrarySelectionCompletion::RememberEnteredCount(_)
                         ))
@@ -2358,10 +2362,11 @@ impl Game {
                 LibrarySelectionCompletion::RememberEnteredCount(kinds) => {
                     kinds == 0 || self.current_kinds(object.card) & kinds != 0
                 }
-                _ => {
-                    self.current_kinds(object.card) & 16 != 0
-                        && self.has_subtype(object.card, "Equipment")
+                LibrarySelectionCompletion::ReflexiveEntry { kinds, subtype, .. } => {
+                    (kinds == 0 || self.current_kinds(object.card) & kinds != 0)
+                        && subtype.is_none_or(|subtype| self.has_subtype(object.card, subtype))
                 }
+                _ => false,
             })
             .collect();
         self.state
@@ -2477,7 +2482,7 @@ impl Game {
                 LibrarySelectionCompletion::RememberEnteredCount(_)
             ) {
                 self.state.active_resolution_mut().moved_count = Some(entered.len() as u64);
-            } else if let LibrarySelectionCompletion::ReflexiveEquipment(ability) = completion
+            } else if let LibrarySelectionCompletion::ReflexiveEntry { ability, .. } = completion
                 && !entered.is_empty()
             {
                 let item = self.state.active_resolution().item.clone();

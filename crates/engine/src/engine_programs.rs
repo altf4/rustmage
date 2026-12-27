@@ -17301,11 +17301,22 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::SelectLibraryThenReflexiveEquipment { effect, ability } => {
+                Instruction::SelectLibraryThenReflexiveEquipment { effect, ability }
+                | Instruction::SelectLibraryThenReflexiveEntry {
+                    effect, ability, ..
+                } => {
+                    let (kinds, subtype) = match instruction {
+                        Instruction::SelectLibraryThenReflexiveEntry { kinds, .. } => (kinds, None),
+                        _ => (16, Some("Equipment")),
+                    };
                     if self.start_library_selection_completion(
                         &item,
                         effect,
-                        library_selection::LibrarySelectionCompletion::ReflexiveEquipment(ability),
+                        library_selection::LibrarySelectionCompletion::ReflexiveEntry {
+                            ability,
+                            kinds,
+                            subtype,
+                        },
                     ) {
                         return Ok(());
                     }

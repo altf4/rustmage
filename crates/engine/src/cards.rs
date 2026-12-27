@@ -8452,6 +8452,12 @@ pub enum Instruction {
         effect: LibrarySelectionEffect,
         ability: u16,
     },
+    /// Finish selecting and moving the cards, then queue with the exact qualifying entrants.
+    SelectLibraryThenReflexiveEntry {
+        effect: LibrarySelectionEffect,
+        ability: u16,
+        kinds: u16,
+    },
     NoMaximumHandSize,
     /// A timestamped reduction with no duration limit (CR 613.11).
     ReduceMaximumHandSize(u16),

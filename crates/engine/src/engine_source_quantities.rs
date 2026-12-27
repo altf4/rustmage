@@ -145,7 +145,8 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::SelectLibraryToExileRemember(effect)
             | Instruction::SelectLibraryToRememberEntryCount { effect, .. }
             | Instruction::SelectLibraryThenMayTransform(effect)
-            | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. } => {
+            | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. }
+            | Instruction::SelectLibraryThenReflexiveEntry { effect, .. } => {
                 for value in effect.sampled_amounts() {
                     amount(value, &mut result);
                 }
@@ -763,7 +764,8 @@ fn reads_chosen_type(program: &[Instruction]) -> bool {
             | Instruction::SelectLibraryToExileRemember(effect)
             | Instruction::SelectLibraryToRememberEntryCount { effect, .. }
             | Instruction::SelectLibraryThenMayTransform(effect)
-            | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. } => {
+            | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. }
+            | Instruction::SelectLibraryThenReflexiveEntry { effect, .. } => {
                 filter(effect.spec.filter)
                     || match effect.look {
                         LibraryLook::UntilMatch(quality)

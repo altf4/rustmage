@@ -411,3 +411,107 @@ fn power_qualified_cohorts_use_resolution_power_and_signed_sacrifice_lki() {
             .contains(Keywords::INDESTRUCTIBLE)
     );
 }
+
+const REFLEXIVE_ENTRY: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::SelectLibraryThenReflexiveEntry {
+            effect: LibrarySelectionEffect {
+                spec: LibrarySelectionSpec {
+                    look: 7,
+                    count: LibrarySelectionCount::Fixed(1),
+                    filter: LibrarySelectionFilter::Kinds(1),
+                    optional: true,
+                    reveal: false,
+                    remainder: LibraryRemainder::BottomRandom,
+                },
+                look: LibraryLook::Fixed(7),
+                destination: LibraryPickDestination::Battlefield,
+                public: false,
+                maximum_mana_value: None,
+            },
+            ability: 0,
+            kinds: 1,
+        }],
+    ),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::Reflexive,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+            zone: TargetZone::Battlefield,
+            kinds: 1,
+            relation: 1,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        })),
+        program: &[Instruction::EventObjectPowerDamage],
+    }],
+    ..CardRules::EMPTY
+};
+
+const LIFELINK_ENTRANT: CardRules = CardRules {
+    effect: Effect::Creature(4, 2),
+    keywords: Keywords::LIFELINK,
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn private_reflexive_entry_finishes_the_selection_and_damages_with_exact_lki() {
+    let spell = Card::from_name("Opt").unwrap();
+    let library_creature = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (spell, &REFLEXIVE_ENTRY),
+        (library_creature, &LIFELINK_ENTRANT),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let spell = spawn(&mut game, player, spell, Zone::Hand);
+    let shock = put(&mut game, player, "Shock", Zone::Hand);
+    let target = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+    let ally = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let entrant = spawn(&mut game, player, library_creature, Zone::Library);
+    cast(&mut game, spell, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert!(game.observe(opponent).library_selection.is_none());
+    assert_eq!(
+        game.observe(player).library_selection.unwrap().candidates,
+        [game.object_ref(entrant)],
+    );
+    let mut declined = game.clone();
+    act(&mut declined, Action::FinishLibrarySelection);
+    settle(&mut declined);
+    assert_eq!(declined.object_view(entrant).zone, Zone::Library);
+    assert_eq!(declined.object_view(target).zone, Zone::Battlefield);
+
+    act(&mut game, Action::SelectLibrary { card: entrant });
+    if game
+        .legal_actions()
+        .contains(&Action::FinishLibrarySelection)
+    {
+        act(&mut game, Action::FinishLibrarySelection);
+    }
+    assert_eq!(game.object_view(entrant).zone, Zone::Battlefield);
+    assert!(game.observe(player).library_selection.is_none());
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(ally),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(target),
+        },
+    );
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+    cast(&mut game, shock, Some(Target::Card(entrant)));
+    settle(&mut game);
+    assert_eq!(game.object_view(entrant).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(target).zone, Zone::Graveyard);
+    assert_eq!(game.observe(player).players[player.index()].life, 24);
+}
