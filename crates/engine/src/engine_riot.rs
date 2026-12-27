@@ -19,28 +19,68 @@ pub(super) struct ChoiceOrder {
     pub next: usize,
 }
 
+/// Conservative entry scheduling. Exact recipients and live ability removal
+/// are decided by the prospective layer-six calculation.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn grants_riot<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
-    world.static_sources().iter().any(|&id| {
-        let source = world.object(id);
-        source.zone == Zone::Battlefield
-            && source.card.static_ability_groups().iter().any(|group| {
-                group.fragments.iter().any(|f| {
-                    matches!(
-                        f,
-                        StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
-                    )
-                })
-            })
-    })
+#[derive(Clone, Copy, Default)]
+pub(super) struct GrantRecipients {
+    nontokens: bool,
+    tokens: bool,
+}
+
+impl GrantRecipients {
+    fn include_definition(&mut self, definition: Card) {
+        for fragment in definition
+            .static_ability_groups()
+            .iter()
+            .flat_map(|group| group.fragments)
+        {
+            match fragment {
+                StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_) => {
+                    self.nontokens = true;
+                    self.tokens = true;
+                }
+                StaticAbilityFragment::KeywordGrant(_, grant)
+                | StaticAbilityFragment::StaticRuleGrant(_, grant)
+                    if grant.keywords.contains(Keywords::RIOT) =>
+                {
+                    self.nontokens |= grant.filter.tokens != Some(true);
+                    self.tokens |= grant.filter.tokens != Some(false);
+                }
+                _ => {}
+            }
+            if self.nontokens && self.tokens {
+                break;
+            }
+        }
+    }
+
+    fn includes(self, token: bool) -> bool {
+        if token { self.tokens } else { self.nontokens }
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn potential(m: &EntryMove, grant_possible: bool) -> bool {
+pub(super) fn grants_riot<W: CharacteristicWorld + ?Sized>(world: &W) -> GrantRecipients {
+    let mut recipients = GrantRecipients::default();
+    for &id in world.static_sources() {
+        if world.object(id).zone == Zone::Battlefield {
+            recipients.include_definition(world.definition(id));
+            if recipients.nontokens && recipients.tokens {
+                break;
+            }
+        }
+    }
+    recipients
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn potential(m: &EntryMove, grants: GrantRecipients) -> bool {
+    let token = m.token_creation || m.before.is_token();
     !m.skipped
         && m.before.zone != Zone::Battlefield
         && m.destination == Zone::Battlefield
-        && (grant_possible
+        && (grants.includes(token)
             || m.before.keywords.contains(Keywords::RIOT)
             || m.before.card.keywords().contains(Keywords::RIOT)
             || m.copy_preparation
@@ -103,8 +143,8 @@ pub struct EntryRiotChoiceView {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn may_enter_with_riot(&self, card: Card) -> bool {
-        card.keywords().contains(Keywords::RIOT) || grants_riot(self)
+    pub(super) fn may_enter_with_riot(&self, card: Card, token: bool) -> bool {
+        card.keywords().contains(Keywords::RIOT) || grants_riot(self).includes(token)
     }
 
     pub(super) fn advance_entry_riot(&mut self) -> bool {

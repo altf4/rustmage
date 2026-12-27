@@ -5610,7 +5610,7 @@ impl Game {
                                 self,
                             )
                             || self.has_entry_counter_replacements(source.card)
-                            || self.may_enter_with_riot(source.card)
+                            || self.may_enter_with_riot(source.card, false)
                             || source.card.kind_mask() & crate::cards::BATTLE_KIND != 0
                         {
                             let mut movement = self.entry_move(

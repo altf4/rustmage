@@ -10318,7 +10318,7 @@ impl Game {
                     || played_face.entry_copy().is_some()
                     || !next_entry_copies::rows(self).is_empty()
                     || self.has_entry_counter_replacements(played_face)
-                    || self.may_enter_with_riot(played_face)
+                    || self.may_enter_with_riot(played_face, false)
                 {
                     // A land play is public even while its pre-entry choice is pending.
                     let reference = self.object_ref(card);

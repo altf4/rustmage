@@ -27,6 +27,41 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.resolve("Mirrorhall Mimic");
         t.pick(|a| matches!(a, Action::ChooseEntryCopy { object: Some(_) }));
     }
+    {
+        const RIOT_PROVIDER: CardRules = CardRules {
+            effect: Effect::Permanent,
+            static_groups: &[StaticAbilityGroup {
+                line: 0,
+                first_layer: AbilityLayer::Ability,
+                fragments: &[StaticAbilityFragment::KeywordGrant(
+                    0,
+                    KeywordGrant {
+                        condition: None,
+                        requires_life_gain: false,
+                        filter: CreatureFilter {
+                            relation: 0,
+                            other: false,
+                            subtype: None,
+                            keyword: Keywords::NONE,
+                            attacking: false,
+                            tokens: Some(false),
+                            artifact: false,
+                        },
+                        source_only: false,
+                        own_turn: false,
+                        keywords: Keywords::RIOT,
+                    },
+                )],
+            }],
+            ..CardRules::EMPTY
+        };
+        let mut t = Deal::new(&["Glorious Anthem", "Bear Cub"])
+            .rules("Glorious Anthem", &RIOT_PROVIDER)
+            .start(audit);
+        t.resolve("Glorious Anthem");
+        t.resolve("Bear Cub");
+        t.first(K::EntryRiot);
+    }
     const MILL: CardRules = spell(&[Instruction::Mill(
         PlayerSet::Controller,
         MillAmount::Fixed(2),
