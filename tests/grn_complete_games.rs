@@ -243,16 +243,31 @@ impl Mechanics for GrnMechanics {
             && !look.public
             && look.destination == "hand"
             && look.remainder == "graveyard"
+            && look.remaining.len() == 3
             && let Some(selected) = object(after, *card).filter(|row| row.zone == Zone::Hand)
+            && let Some(lich) = before.objects.iter().find(|permanent| {
+                permanent.zone == Zone::Battlefield
+                    && permanent.controller == selected.owner
+                    && permanent.card.name() == "Underrealm Lich"
+            })
         {
             let owner = selected.owner.index();
-            if before.players[owner].cards_drawn_this_turn
-                == after.players[owner].cards_drawn_this_turn
+            let buried = look
+                .remaining
+                .iter()
+                .filter(|candidate| candidate.id != *card)
+                .filter_map(|candidate| object(after, candidate.id))
+                .filter(|candidate| candidate.zone == Zone::Graveyard)
+                .map(|candidate| candidate.reference)
+                .collect::<Vec<_>>();
+            if buried.len() == 2
+                && before.players[owner].cards_drawn_this_turn
+                    == after.players[owner].cards_drawn_this_turn
             {
                 self.note(
                     coverage,
                     DRAW_REPLACEMENT,
-                    json!({ "card": selected.reference, "player": selected.owner, "looked": look.remaining.len() }),
+                    json!({ "lich": lich.reference, "card": selected.reference, "player": selected.owner, "buried": buried }),
                 );
             }
         }
