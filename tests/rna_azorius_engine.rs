@@ -462,6 +462,9 @@ fn copied_untap_skip_effects_consume_one_per_turn_and_survive_branch_and_restore
     announce_tap_and_skip(&mut game, caster, walker);
     let ability = game.state.stack.last().unwrap().id;
     cast(&mut game, copied, Some(Target::Stack(ability)));
+    pass_pair(&mut game);
+    assert!(matches!(game.state.pending, Pending::Retarget { .. }));
+    act(&mut game, Action::FinishStackTargets);
     settle(&mut game);
     assert_eq!(
         game.observe(victim).players[victim.index()].untap_steps_to_skip,
