@@ -36,5 +36,8 @@
     "response_sha256": "af22f904a82492657afe64b1163af0922cdc2bc98c44dd54cfaa8c0d9d321295"
   },
   "has_rules_abilities": false,
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rix_cards_green_lands_transforms.rs::golden_guardian_fights_and_returns_as_a_golem_producing_land"
+  ]
 }
