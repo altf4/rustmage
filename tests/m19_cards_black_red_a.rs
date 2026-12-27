@@ -83,6 +83,15 @@ fn havoc_devils_assign_trample_to_the_defending_player() {
     act(&mut game, Action::Block { blocker, attacker });
     act(&mut game, Action::FinishBlockers);
     pass_pair(&mut game);
+    let range = game.damage_assignment_range().unwrap();
+    assert_eq!((range.target, range.minimum), (Target::Card(blocker), 2));
+    act(
+        &mut game,
+        Action::AssignDamage {
+            target: range.target,
+            amount: 2,
+        },
+    );
     assert_eq!(game.state.players[Q.index()].life, 18);
     assert_eq!(game.object_view(blocker).zone, Zone::Graveyard);
 }
