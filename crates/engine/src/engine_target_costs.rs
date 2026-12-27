@@ -789,13 +789,16 @@ impl Game {
             false
         });
         let mut mana = legality_work::table(0u64, life.len());
+        let mut saturated_mana_fee = false;
         let mut bundles = Vec::new();
         let rate = if completion.item.kind == StackKind::Spell {
             self.visit_target_mana_rates(
                 completion.item.controller,
                 |_| true,
                 |id, amount| {
-                    mana[id as usize] = mana[id as usize].saturating_add(amount);
+                    let fee = &mut mana[id as usize];
+                    *fee = fee.saturating_add(amount);
+                    saturated_mana_fee |= *fee == u64::MAX;
                 },
                 Some(&mut bundles),
             )
@@ -810,7 +813,7 @@ impl Game {
             && completion.item.source.is_some_and(|source| {
                 !source.card.has_target_cost_modifier() && source.card.additional_cost().is_none()
             })
-            && !legality_work::rows(&mana).contains(&u64::MAX)
+            && !saturated_mana_fee
         {
             let bundle = bundles.first().copied().unwrap_or_default();
             match completion.plan {
