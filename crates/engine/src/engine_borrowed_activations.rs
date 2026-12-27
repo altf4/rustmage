@@ -479,24 +479,51 @@ pub(super) fn has_shared_links<W: CharacteristicWorld + ?Sized>(world: &W) -> bo
     links.iter().any(|link| live_shared(game, link))
 }
 
-pub(super) fn has_shared_any_player_activation(game: &Game, controller: Player) -> bool {
-    game.state
-        .borrowed_links
-        .as_deref()
-        .into_iter()
-        .flatten()
-        .any(|link| {
-            live_shared(game, link)
-                && game.state.objects[link.exiled.card as usize]
-                    .card
-                    .activations()
-                    .iter()
-                    .any(|ability| ability.origin == ActivationOrigin::BattlefieldAnyPlayer)
-                && game.on_battlefield(link.source.card)
-                && game.object_ref(link.source.card) == link.source
-                && game.state.objects[link.source.card as usize].controller == controller
-                && game.copy_ability_origin(link.source.card) == link.origin
-        })
+pub(super) fn shared_any_player_activation_counters(
+    game: &Game,
+    controller: Player,
+) -> Vec<CounterKind> {
+    use crate::cards::StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter;
+
+    let mut kinds = Vec::new();
+    let mut providers = linear::IdSet::default();
+    let query = std::cell::LazyCell::new(|| game.characteristic_query());
+    for link in game.state.borrowed_links.as_deref().into_iter().flatten() {
+        if !live_shared(game, link) {
+            continue;
+        }
+        let donor = &game.state.objects[link.exiled.card as usize];
+        if !donor.is_card()
+            || !donor.card.is_creature()
+            || !donor
+                .card
+                .activations()
+                .iter()
+                .any(|ability| ability.origin == ActivationOrigin::BattlefieldAnyPlayer)
+            || !game.on_battlefield(link.source.card)
+            || game.object_ref(link.source.card) != link.source
+            || game.copy_ability_origin(link.source) != link.origin
+        {
+            continue;
+        }
+        let provider = &game.state.objects[link.source.card as usize];
+        if provider.controller != controller
+            || !providers.insert(linear::identity(Some(link.source)))
+        {
+            continue;
+        }
+        for (index, group) in provider.card.static_ability_groups().iter().enumerate() {
+            for fragment in group.fragments {
+                if let GrantLinkedExileCreatureActivationsWithCounter(kind) = *fragment
+                    && !kinds.contains(&kind)
+                    && query.continuous_group_available(link.source, index, group)
+                {
+                    kinds.push(kind);
+                }
+            }
+        }
+    }
+    kinds
 }
 
 fn source_ids<W: CharacteristicWorld + ?Sized>(world: &W, include_graveyard: bool) -> Vec<CardId> {

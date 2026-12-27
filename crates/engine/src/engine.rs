@@ -7919,8 +7919,8 @@ impl Game {
                 // the physical top once, before consulting any hidden face.
                 let own_top = std::cell::OnceCell::new();
                 let foreign_top = std::cell::OnceCell::new();
-                let foreign_shared_activations = std::cell::LazyCell::new(|| {
-                    borrowed_activations::has_shared_any_player_activation(self, actor.other())
+                let foreign_shared_activation_counters = std::cell::LazyCell::new(|| {
+                    borrowed_activations::shared_any_player_activation_counters(self, actor.other())
                 });
                 for (i, obj) in s.objects.iter().enumerate() {
                     let card = i as CardId;
@@ -8118,7 +8118,10 @@ impl Game {
                         if obj.zone == Zone::Battlefield
                             && (obj.card.borrows_activations()
                                 || inherited_activations::has_local_inheritance(self, card)
-                                || *foreign_shared_activations)
+                                || (foreign_shared_activation_counters
+                                    .iter()
+                                    .any(|&kind| self.counter_count(card, kind) != 0)
+                                    && self.is_creature(card)))
                             && self.visit_borrowed_activations(
                                 card, actor, sorcery, proposed, &mut emit,
                             )
