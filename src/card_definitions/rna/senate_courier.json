@@ -75,5 +75,6 @@
     "oracle_text_sha256": "a808ebf569322117efa8d96161d8dd1ba4e17fb2c987a03ac7b477cc084bdc45",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::printed_flying_hexproof_and_vanilla_bodies_enter_and_use_their_actual_effects"
 }

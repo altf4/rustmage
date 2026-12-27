@@ -2,6 +2,12 @@
 use crate::support::*;
 use rustmage_core::{cards::*, engine::*};
 
+fn pick(game: &mut Game, predicate: impl Fn(&Action) -> bool) -> Action {
+    let action = game.legal_actions().into_iter().find(predicate).unwrap();
+    act(game, action.clone());
+    action
+}
+
 fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
     act(game, Action::Pass);
@@ -202,7 +208,7 @@ fn absorb_collapse_and_quench_use_distinct_results_on_an_actual_spell() {
             });
             settle(&mut paid);
             assert_eq!(paid.object_view(creature).zone, Zone::Battlefield);
-            act(&mut game, Action::DeclineEffectPayment);
+            act(&mut game, Action::DeclineResolutionMana);
         }
         settle(&mut game);
         assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
@@ -364,4 +370,428 @@ fn angel_of_grace_flashes_in_to_set_a_damage_floor_and_resets_life_from_graveyar
     assert_eq!(game.object_view(angel).zone, Zone::Exile);
     settle(&mut game);
     assert_eq!(life(&game, player), 10);
+}
+
+#[test]
+fn opening_sphinx_reveals_publicly_then_scries_privately_and_recurs_on_the_battlefield() {
+    let player = Player::P0;
+    let sphinx_card = Card::from_name("Sphinx of Foresight").unwrap();
+    let mut opening = Game::new(Config {
+        decks: [vec![sphinx_card; 12], vec![Card::Forest; 12]],
+        seed: 61226,
+        starting_player: player,
+        deck_rules: DeckRules::Freeform,
+    })
+    .unwrap();
+    act(&mut opening, Action::Keep);
+    act(&mut opening, Action::Keep);
+    let reveal = pick(&mut opening, |action| {
+        matches!(action, Action::RevealOpeningHand { .. })
+    });
+    let Action::RevealOpeningHand { object } = reveal else {
+        unreachable!()
+    };
+    assert_eq!(opening.observe(player.other()).known_hand, [object]);
+    while opening.legal_actions().contains(&Action::FinishOpeningHand) {
+        act(&mut opening, Action::FinishOpeningHand);
+    }
+    pass_pair(&mut opening);
+    arrange_scry(&mut opening, player, 3);
+    assert_eq!(opening.object_view(object.card).zone, Zone::Hand);
+
+    let mut game = scenario(player);
+    let sphinx = put(&mut game, player, "Sphinx of Foresight", Zone::Hand);
+    cast(&mut game, sphinx, None);
+    settle(&mut game);
+    assert!(game.keywords(sphinx).contains(Keywords::FLYING));
+    game.begin_step(Step::Upkeep);
+    game.give_priority();
+    game.prepare_triggers();
+    pass_pair(&mut game);
+    arrange_scry(&mut game, player, 1);
+}
+
+#[test]
+fn emergency_powers_draws_for_both_players_then_exiles_and_uses_its_own_addendum() {
+    let player = Player::P0;
+    for main in [false, true] {
+        let mut game = scenario(player);
+        if !main {
+            game.state.step = Step::Upkeep;
+        }
+        let spell = put(&mut game, player, "Emergency Powers", Zone::Hand);
+        let own_grave = put(&mut game, player, "Island", Zone::Graveyard);
+        let opposing_grave = put(&mut game, player.other(), "Island", Zone::Graveyard);
+        cast(&mut game, spell, None);
+        pass_pair(&mut game);
+        assert_eq!(game.object_view(spell).zone, Zone::Exile);
+        assert_eq!(game.hand_count(player), 7);
+        assert_eq!(game.hand_count(player.other()), 7);
+        for object in [own_grave, opposing_grave] {
+            assert!(matches!(
+                game.object_view(object).zone,
+                Zone::Hand | Zone::Library
+            ));
+        }
+        if main {
+            assert!(game.observe(player.other()).effect_choice.is_none());
+            let chosen = pick(&mut game, |action| {
+                matches!(action, Action::PutHandPermanent { .. })
+            });
+            let Action::PutHandPermanent { object } = chosen else {
+                unreachable!()
+            };
+            assert_eq!(game.object_view(object.card).zone, Zone::Battlefield);
+            assert_eq!(game.hand_count(player), 6);
+        } else {
+            assert!(
+                !game
+                    .legal_actions()
+                    .iter()
+                    .any(|action| matches!(action, Action::PutHandPermanent { .. }))
+            );
+        }
+    }
+}
+
+fn object_choice(game: &Game, card: CardId) -> Action {
+    Action::ChooseEffectObject {
+        object: game.object_ref(card),
+    }
+}
+
+#[test]
+fn deputy_and_battlement_return_their_exact_linked_cohorts() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let deputy = put(&mut game, player, "Deputy of Detention", Zone::Hand);
+    let target = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let protected = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    game.state.objects[protected as usize].gained_keywords = Keywords::HEXPROOF;
+    let own = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    cast(&mut game, deputy, None);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(own),
+        },
+    );
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(protected),
+        },
+    );
+    choose_target(&mut game, Target::Card(target));
+    settle(&mut game);
+    assert_eq!(game.object_view(own).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(target).zone, Zone::Exile);
+    assert_eq!(game.object_view(protected).zone, Zone::Exile);
+    game.move_object(deputy, Zone::Graveyard);
+    game.advance_entries();
+    assert_eq!(game.object_view(target).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(protected).zone, Zone::Battlefield);
+
+    let mut game = scenario(player);
+    let battlement = put(&mut game, player, "Lumbering Battlement", Zone::Hand);
+    let ours = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let borrowed = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    game.change_controller(game.object_ref(borrowed), player);
+    cast(&mut game, battlement, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    let source_choice = object_choice(&game, battlement);
+    reject(&mut game, source_choice);
+    for creature in [ours, borrowed] {
+        let choice = object_choice(&game, creature);
+        act(&mut game, choice);
+    }
+    act(&mut game, Action::FinishEffectChoice);
+    settle(&mut game);
+    assert_eq!(stats(&game, battlement), (8, 9));
+    assert!(game.keywords(battlement).contains(Keywords::VIGILANCE));
+    game.move_object(ours, Zone::Graveyard);
+    game.move_object(ours, Zone::Exile);
+    assert_eq!(stats(&game, battlement), (6, 7));
+    game.move_object(battlement, Zone::Graveyard);
+    game.advance_entries();
+    assert_eq!(game.object_view(ours).zone, Zone::Exile);
+    assert_eq!(game.object_view(borrowed).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(borrowed).controller, opponent);
+}
+
+#[test]
+fn the_two_removal_spells_enforce_their_target_filters_and_expose_scries() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let trial = put(&mut game, player, "Bring to Trial", Zone::Hand);
+    let exposure = put(&mut game, player, "Expose to Daylight", Zone::Hand);
+    let big = put(&mut game, opponent, "Colossal Dreadmaw", Zone::Battlefield);
+    let small = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let artifact = put(&mut game, opponent, "Candy Trail", Zone::Battlefield);
+    act(&mut game, Action::AnnounceCast { card: trial });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(small),
+        },
+    );
+    choose_target(&mut game, Target::Card(big));
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(big).zone, Zone::Exile);
+    act(&mut game, Action::AnnounceCast { card: exposure });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(small),
+        },
+    );
+    choose_target(&mut game, Target::Card(artifact));
+    pay(&mut game);
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(artifact).zone, Zone::Graveyard);
+    arrange_scry(&mut game, player, 1);
+}
+
+#[test]
+fn three_creature_entries_lock_untap_shrink_power_and_mill_their_selected_player() {
+    let player = Player::P0;
+    let opponent = player.other();
+    for name in ["Chillbringer", "Faerie Duelist", "Wall of Lost Thoughts"] {
+        let mut game = scenario(player);
+        let enemy = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+        let own = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let source = put(&mut game, player, name, Zone::Hand);
+        if name == "Faerie Duelist" {
+            game.state.step = Step::Upkeep;
+        }
+        if name == "Chillbringer" {
+            game.state.objects[enemy as usize].tapped = true;
+        }
+        cast(&mut game, source, None);
+        pass_pair(&mut game);
+        if name == "Wall of Lost Thoughts" {
+            choose_target(&mut game, Target::Player(opponent));
+            settle(&mut game);
+            assert_eq!(game.state.players[opponent.index()].library.len(), 4);
+            assert!(game.keywords(source).contains(Keywords::DEFENDER));
+        } else {
+            reject(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Card(own),
+                },
+            );
+            choose_target(&mut game, Target::Card(enemy));
+            settle(&mut game);
+            assert!(game.keywords(source).contains(Keywords::FLYING));
+            if name == "Chillbringer" {
+                assert_eq!(
+                    game.observe(player).next_controller_untap_locks,
+                    [game.object_ref(enemy)]
+                );
+            } else {
+                assert_eq!(stats(&game, enemy), (0, 2));
+            }
+        }
+    }
+}
+
+#[test]
+fn civic_rally_and_formation_apply_only_their_own_current_creature_cohorts() {
+    let player = Player::P0;
+    for name in ["Civic Stalwart", "Rally to Battle", "Unbreakable Formation"] {
+        for main in [false, true] {
+            if !main && name != "Unbreakable Formation" {
+                continue;
+            }
+            let mut game = scenario(player);
+            if !main {
+                game.state.step = Step::Upkeep;
+            }
+            let ally = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+            let opponent = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+            for card in [ally, opponent] {
+                game.state.objects[card as usize].tapped = true;
+            }
+            let effect = put(&mut game, player, name, Zone::Hand);
+            cast(&mut game, effect, None);
+            settle(&mut game);
+            assert_eq!(stats(&game, opponent), (2, 2));
+            assert!(game.object_view(opponent).tapped);
+            match name {
+                "Civic Stalwart" => {
+                    assert_eq!(stats(&game, ally), (3, 3));
+                    assert_eq!(stats(&game, effect), (4, 4));
+                }
+                "Rally to Battle" => {
+                    assert_eq!(stats(&game, ally), (3, 5));
+                    assert!(!game.object_view(ally).tapped);
+                }
+                "Unbreakable Formation" => {
+                    assert!(game.keywords(ally).contains(Keywords::INDESTRUCTIBLE));
+                    assert_eq!(game.keywords(ally).contains(Keywords::VIGILANCE), main);
+                    assert_eq!(
+                        game.counter_count(ally, CounterKind::PlusOne),
+                        u64::from(main)
+                    );
+                    assert!(!game.keywords(opponent).contains(Keywords::INDESTRUCTIBLE));
+                }
+                _ => unreachable!(),
+            }
+        }
+    }
+}
+
+#[test]
+fn justiciars_portal_blinks_to_the_owner_and_watchdog_sacrifices_as_its_cost() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let portal = put(&mut game, player, "Justiciar's Portal", Zone::Hand);
+    let watchdog = put(&mut game, player, "Resolute Watchdog", Zone::Hand);
+    let creature = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let borrowed = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    game.change_controller(game.object_ref(borrowed), player);
+    let old = game.object_ref(borrowed);
+    cast(&mut game, portal, Some(Target::Card(borrowed)));
+    settle(&mut game);
+    assert_ne!(game.object_ref(borrowed), old);
+    assert_eq!(game.object_view(borrowed).controller, opponent);
+    assert!(game.keywords(borrowed).contains(Keywords::FIRST_STRIKE));
+
+    cast(&mut game, watchdog, None);
+    settle(&mut game);
+    assert!(game.keywords(watchdog).contains(Keywords::DEFENDER));
+    activate(&mut game, watchdog, 0, Some(Target::Card(creature)));
+    assert_eq!(game.object_view(watchdog).zone, Zone::Graveyard);
+    settle(&mut game);
+    assert!(game.keywords(creature).contains(Keywords::INDESTRUCTIBLE));
+}
+
+#[test]
+fn printed_flying_hexproof_and_vanilla_bodies_enter_and_use_their_actual_effects() {
+    let player = Player::P0;
+    for (name, size, keywords, scry) in [
+        ("Coral Commando", (3, 2), Keywords::NONE, 0),
+        ("Humongulus", (2, 5), Keywords::HEXPROOF, 0),
+        ("Sage's Row Savant", (2, 1), Keywords::NONE, 2),
+        ("Senate Griffin", (3, 2), Keywords::FLYING, 1),
+        ("Senate Courier", (1, 4), Keywords::FLYING, 0),
+    ] {
+        let mut game = scenario(player);
+        let creature = put(&mut game, player, name, Zone::Hand);
+        cast(&mut game, creature, None);
+        if scry != 0 {
+            pass_pair(&mut game);
+            pass_pair(&mut game);
+            arrange_scry(&mut game, player, scry);
+        }
+        settle(&mut game);
+        assert_eq!(stats(&game, creature), size);
+        assert_eq!(game.keywords(creature), keywords);
+        if name == "Senate Courier" {
+            activate(&mut game, creature, 0, None);
+            settle(&mut game);
+            assert!(game.keywords(creature).contains(Keywords::VIGILANCE));
+        }
+        if name == "Humongulus" {
+            let shock = put(&mut game, player.other(), "Shock", Zone::Hand);
+            act(&mut game, Action::Pass);
+            act(&mut game, Action::AnnounceCast { card: shock });
+            reject(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Card(creature),
+                },
+            );
+        }
+    }
+}
+
+#[test]
+fn printed_afterlife_counts_and_tithe_takers_own_turn_taxes_use_actual_payments() {
+    let player = Player::P0;
+    let opponent = player.other();
+    for (name, count) in [
+        ("Ministrant of Obligation", 2),
+        ("Syndicate Messenger", 1),
+        ("Tithe Taker", 1),
+    ] {
+        let mut game = scenario(player);
+        let card = put(&mut game, player, name, Zone::Hand);
+        let murder = put(&mut game, opponent, "Murder", Zone::Hand);
+        cast(&mut game, card, None);
+        settle(&mut game);
+        if name == "Syndicate Messenger" {
+            assert!(game.keywords(card).contains(Keywords::FLYING));
+        }
+        if name == "Tithe Taker" {
+            let mana_only = put(&mut game, opponent, "Forest", Zone::Battlefield);
+            let costly = put(&mut game, opponent, "Gingerbrute", Zone::Battlefield);
+            let mut tax = game.clone();
+            tax.state.players[opponent.index()].mana = [0, 0, 2, 0, 0, 0];
+            act(&mut tax, Action::Pass);
+            reject(&mut tax, Action::AnnounceCast { card: murder });
+            assert!(
+                tax.legal_actions()
+                    .contains(&Action::TapMana { card: mana_only })
+            );
+            activate(&mut tax, costly, 0, None);
+            settle(&mut tax);
+            assert_eq!(tax.state.players[opponent.index()].mana, [0; 6]);
+        }
+        act(&mut game, Action::Pass);
+        cast(&mut game, murder, Some(Target::Card(card)));
+        settle(&mut game);
+        let spirits: Vec<_> = game
+            .observe(player)
+            .objects
+            .into_iter()
+            .filter(|object| object.is_token() && object.zone == Zone::Battlefield)
+            .collect();
+        assert_eq!(spirits.len(), count);
+        for spirit in spirits {
+            assert_eq!(spirit.controller, player);
+            assert!(spirit.has_subtype("Spirit"));
+            assert!(game.keywords(spirit.id).contains(Keywords::FLYING));
+        }
+    }
+}
+
+#[test]
+fn watchful_giant_and_hero_of_precinct_one_make_humans_for_their_distinct_events() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let hero = put(&mut game, player, "Hero of Precinct One", Zone::Hand);
+    let giant = put(&mut game, player, "Watchful Giant", Zone::Hand);
+    let instant = put(&mut game, player, "Sphinx's Insight", Zone::Hand);
+    for card in [hero, giant, instant] {
+        cast(&mut game, card, None);
+        settle(&mut game);
+        let expected = if card == hero {
+            0
+        } else if card == giant {
+            1
+        } else {
+            2
+        };
+        let humans: Vec<_> = game
+            .observe(player)
+            .objects
+            .into_iter()
+            .filter(|object| object.is_token() && object.zone == Zone::Battlefield)
+            .collect();
+        assert_eq!(humans.len(), expected);
+        for token in humans {
+            assert_eq!(token.controller, player);
+            assert!(token.has_subtype("Human"));
+            assert_eq!(stats(&game, token.id), (1, 1));
+            assert_eq!(token.colors, 1);
+        }
+    }
 }

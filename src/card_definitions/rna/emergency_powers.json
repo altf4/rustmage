@@ -95,5 +95,6 @@
     "oracle_text_sha256": "857876a8b193e136c48ada58b474852738877c50ae78c0a3b65d839b334913e9",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::emergency_powers_draws_for_both_players_then_exiles_and_uses_its_own_addendum"
 }

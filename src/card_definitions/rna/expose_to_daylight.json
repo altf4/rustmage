@@ -55,5 +55,6 @@
     "oracle_text_sha256": "d4f24bcd99e1d9bcb642e4fa5a26bfa11d290f9bfe252b2d3fe5d65c56bc55ff",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::the_two_removal_spells_enforce_their_target_filters_and_expose_scries"
 }

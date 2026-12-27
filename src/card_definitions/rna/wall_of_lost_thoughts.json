@@ -70,5 +70,6 @@
     "oracle_text_sha256": "b8febccc61d7c4dc0af155f35178e65b3315a02604a273321b0611086588d381",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::three_creature_entries_lock_untap_shrink_power_and_mill_their_selected_player"
 }

@@ -60,5 +60,6 @@
     "oracle_text_sha256": "91fdc7914c9c18e8aafedf75356d6a1b8cd4ed43ef9358b093ff7e0548a2adc7",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::watchful_giant_and_hero_of_precinct_one_make_humans_for_their_distinct_events"
 }

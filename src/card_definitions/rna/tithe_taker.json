@@ -80,5 +80,6 @@
     "oracle_text_sha256": "d27774ff8bc786c56d34e86361b97aa154b0a7685d9cea46d2ea31a99fa9be0b",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::printed_afterlife_counts_and_tithe_takers_own_turn_taxes_use_actual_payments"
 }

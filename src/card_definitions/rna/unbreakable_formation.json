@@ -95,5 +95,6 @@
     "oracle_text_sha256": "79bb21d0b28ed3b900306f563341c06054a506f60de4921556ef28f84579b776",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::civic_rally_and_formation_apply_only_their_own_current_creature_cohorts"
 }

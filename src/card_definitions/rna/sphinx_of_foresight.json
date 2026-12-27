@@ -85,5 +85,6 @@
     "oracle_text_sha256": "eab8e2166aeac0200b47830c2b8cec880a432d2435b03d6a94f66d3a5e64551b",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::opening_sphinx_reveals_publicly_then_scries_privately_and_recurs_on_the_battlefield"
 }
