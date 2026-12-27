@@ -12,6 +12,7 @@ impl Game {
                     ..
                 } | Instruction::CopyEnteringPermanentThenAnimate(_)
                     | Instruction::CopyEnteringWithEquipDiscount(_)
+                    | Instruction::FlipUntilLossCopyEnteringCreature { .. }
                     | Instruction::CopyEnteringOnSourceUntilEndKeepingName
             )
         }) {
@@ -82,6 +83,33 @@ impl Game {
             replacements::TokenCompletion::AnimateNoncreatures(spec),
         );
     }
+    pub(super) fn flip_until_loss_copy_entering_creature(
+        &mut self,
+        item: &SpellView,
+        ability: u16,
+    ) {
+        let recipe = self.entering_copy_recipe(item);
+        let amount = self.count_consecutive_coin_wins(item.controller);
+        if amount != 0 {
+            self.stage_copy_creation_inner(
+                item.controller,
+                recipe,
+                amount,
+                replacements::TokenCompletion::TemporaryTokens(Box::new(
+                    temporary_tokens::TokenInstructions {
+                        item: item.clone(),
+                        keywords: Keywords::HASTE,
+                        permanent_keywords: true,
+                        death_trigger: None,
+                        post_entry_counters_from_source: None,
+                        attack: temporary_tokens::TokenAttack::None,
+                        cleanup: temporary_tokens::TokenCleanup::NextEndStepExile { ability },
+                    },
+                )),
+            );
+        }
+    }
+
     pub(super) fn copy_entering_with_equip_discount(&mut self, item: &SpellView, generic: u32) {
         let recipe = self
             .entering_copy_recipe(item)

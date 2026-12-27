@@ -1,27 +1,87 @@
 //! Deterministic coin flips and actual-turn boundaries (CR500.11/614.10).
 use super::*;
 use crate::cards::StaticAbilityFragment;
+use ability_world::CharacteristicWorld;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum CoinFace {
+    Heads,
+    Tails,
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn flip_coins(&mut self, player: Player, coins: u16) -> u64 {
-        if coins == 0 {
-            return 0;
-        }
-        let history = &mut self.state.players[player.index()].turn_facts;
-        let first = !std::mem::replace(&mut history.coin_flipped_this_turn, true);
-        if first
+    /// A simultaneous set shares the first-flip replacement. Sequential
+    /// win-or-repeat instructions start a new set for each actual flip.
+    fn flip_coin_faces(
+        &mut self,
+        player: Player,
+        count: usize,
+    ) -> impl Iterator<Item = CoinFace> + '_ {
+        let first = count > 0
+            && !std::mem::replace(
+                &mut self.state.players[player.index()]
+                    .turn_facts
+                    .coin_flipped_this_turn,
+                true,
+            );
+        let force_heads = first
             && self.state.static_sources.iter().any(|&id| {
                 self.state.objects[id as usize].controller == player
                     && self.active_rule_fragment(id, |fragment| {
                         matches!(fragment, StaticAbilityFragment::FirstCoinFlipsHeads)
                     })
-            })
-        {
-            return u64::from(coins);
+            });
+        (0..count).map(move |_| {
+            if force_heads || self.state.rng.below(2) == 1 {
+                CoinFace::Heads
+            } else {
+                CoinFace::Tails
+            }
+        })
+    }
+
+    pub(super) fn flip_coins(&mut self, player: Player, coins: u16) -> u64 {
+        self.flip_coin_faces(player, usize::from(coins))
+            .filter(|&face| face == CoinFace::Heads)
+            .count() as u64
+    }
+
+    pub(super) fn count_consecutive_coin_wins(&mut self, player: Player) -> u128 {
+        let mut wins = 0u128;
+        while self.flip_coins(player, 1) == 1 {
+            wins = wins.checked_add(1).capacity("consecutive coin wins");
         }
-        // Both supported uses ask for a binary result: heads or a won flip.
-        (0..coins).filter(|_| self.state.rng.below(2) == 1).count() as u64
+        wins
+    }
+
+    pub(super) fn flip_coins_destroy_creatures_except_subtypes(
+        &mut self,
+        player: Player,
+        exempt: &[&str],
+    ) {
+        let query = self.characteristic_query();
+        let creatures: Vec<_> = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(id, object)| {
+                let id = id as CardId;
+                (object.zone == Zone::Battlefield
+                    && query.kinds(id) & 1 != 0
+                    && !exempt
+                        .iter()
+                        .any(|subtype| query.subtypes(id).has(query.definition(id), subtype)))
+                .then(|| self.object_ref(id))
+            })
+            .collect();
+        let tails: Vec<_> = self
+            .flip_coin_faces(player, creatures.len())
+            .zip(creatures)
+            .filter_map(|(face, creature)| (face == CoinFace::Tails).then_some(creature))
+            .collect();
+        self.destroy_objects_outcome(tails);
     }
 
     pub(super) fn flip_coins_skip_turns(&mut self, item: &SpellView, coins: u16) {

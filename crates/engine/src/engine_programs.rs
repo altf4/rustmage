@@ -14249,6 +14249,12 @@ impl Game {
                 Instruction::FlipCoinsSkipTurns { coins } => {
                     self.flip_coins_skip_turns(&item, coins)
                 }
+                Instruction::FlipCoinsDestroyCreaturesExceptSubtypes(exempt) => {
+                    self.flip_coins_destroy_creatures_except_subtypes(item.controller, exempt);
+                }
+                Instruction::FlipUntilLossCopyEnteringCreature { ability } => {
+                    self.flip_until_loss_copy_entering_creature(&item, ability);
+                }
                 Instruction::LoseHalfLife(players) => {
                     for player in self.program_players(players, &item) {
                         // CR107.1b: a negative calculated loss is zero.

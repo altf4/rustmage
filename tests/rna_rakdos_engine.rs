@@ -1597,3 +1597,183 @@ fn copied_opponent_entry_replacement_transfers_the_following_entry_choice() {
         Some(EntryChoiceValue::Color(ChoiceColor::Blue))
     );
 }
+
+const COIN_DESTRUCTION: CardRules = CardRules {
+    effect: Effect::Creature(6, 6),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::FlipCoinsDestroyCreaturesExceptSubtypes(&[
+            "Demon", "Devil", "Imp",
+        ])],
+    }],
+    ..CardRules::EMPTY
+};
+const GRAVEYARD_BATCH: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::CreatureCardsEnterAnyGraveyard,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+    }],
+    ..CardRules::EMPTY
+};
+const COIN_COPIES: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::NontokenCreature),
+            targets: TargetPlan::NONE,
+            program: &[Instruction::FlipUntilLossCopyEnteringCreature { ability: 1 }],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::DelayedTargetEvent,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::ExileDelayedCreatedTokens],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+fn seed_coin_fixture(game: &mut Game, faces: &[bool]) {
+    for _ in 0..128 {
+        let mut stream = game.state.rng;
+        if faces.iter().all(|&heads| (stream.below(2) == 1) == heads) {
+            return;
+        }
+        game.state.rng.next();
+    }
+    panic!("expected fixture's short sequence of coin results");
+}
+
+#[test]
+fn labeled_coin_faces_destroy_all_tails_in_one_batch_and_share_the_first_flip_replacement() {
+    let name = "Archfiend of the Dross";
+    let observer = "Short Bow";
+    let _fixture = fixture_rules::activate(&[
+        (Card::from_name(name).unwrap(), &COIN_DESTRUCTION),
+        (Card::from_name(observer).unwrap(), &GRAVEYARD_BATCH),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let own = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let foreign = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    let protected = put(&mut game, opponent, "Serra Angel", Zone::Battlefield);
+    game.grant_keyword_effects(
+        &[protected],
+        game.object_ref(protected),
+        Keywords::INDESTRUCTIBLE,
+    );
+    let heads = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let devil = put(&mut game, opponent, "Mayhem Devil", Zone::Battlefield);
+    let changeling = put(&mut game, opponent, "Realmwalker", Zone::Battlefield);
+    put(&mut game, player, observer, Zone::Battlefield);
+    let source = put(&mut game, player, name, Zone::Hand);
+    game.move_object(source, Zone::Battlefield);
+    game.prepare_triggers();
+    seed_coin_fixture(&mut game, &[false, false, false, true]);
+    let mut forced = game.clone();
+    put(
+        &mut forced,
+        player,
+        "Edgar, King of Figaro",
+        Zone::Battlefield,
+    );
+    let forced_rng = forced.state.rng;
+    settle(&mut forced);
+    assert_eq!(forced.state.rng, forced_rng);
+    for creature in [own, foreign, protected, heads, devil, changeling, source] {
+        assert!(forced.on_battlefield(creature));
+    }
+
+    act(&mut game, Action::Pass);
+    let mut expected = game.state.rng;
+    for _ in 0..4 {
+        expected.below(2);
+    }
+    let checkpoint = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == Action::Pass)
+        .unwrap();
+    let mut indexed = game.clone();
+    act(&mut game, Action::Pass);
+    indexed
+        .apply_index(opponent, indexed.revision(), index)
+        .unwrap();
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&checkpoint).unwrap();
+    act(&mut indexed, Action::Pass);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.state.rng, expected);
+    assert_eq!(game.object_view(own).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(foreign).zone, Zone::Graveyard);
+    for creature in [protected, heads, devil, changeling, source] {
+        assert!(game.on_battlefield(creature));
+    }
+    assert_eq!(game.state.stack.len(), 1, "one graveyard batch");
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 24);
+}
+
+#[test]
+fn repeated_coin_wins_use_the_departing_entrant_blueprint_and_exile_exact_tokens() {
+    let name = "Deeproot Pilgrimage";
+    let _fixture = fixture_rules::activate(&[(Card::from_name(name).unwrap(), &COIN_COPIES)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let mirror = put(&mut game, player, name, Zone::Battlefield);
+    let entrant = put(&mut game, player, "Bear Cub", Zone::Hand);
+    game.move_object(entrant, Zone::Battlefield);
+    game.prepare_triggers();
+    let mut first_loss = game.clone();
+    seed_coin_fixture(&mut first_loss, &[false]);
+    let mut expected = first_loss.state.rng;
+    expected.below(2);
+    settle(&mut first_loss);
+    assert_eq!(first_loss.state.rng, expected);
+    assert_eq!(first_loss.controlled_token_ids(player).count(), 0);
+
+    let blueprint = Card::from_name("Hill Giant").unwrap();
+    let original = game.object_ref(entrant);
+    game.apply_temporary_copy(
+        original,
+        CopyRecipe::new(blueprint),
+        CopyDeadline::EndOfTurn,
+    );
+    game.move_object(entrant, Zone::Exile);
+    game.move_object(mirror, Zone::Exile);
+    game.move_object(entrant, Zone::Battlefield);
+    assert_ne!(game.object_ref(entrant), original);
+    seed_coin_fixture(&mut game, &[true, true, false]);
+    let mut expected = game.state.rng;
+    for _ in 0..3 {
+        expected.below(2);
+    }
+    settle(&mut game);
+    assert_eq!(game.state.rng, expected);
+    let tokens: Vec<_> = game
+        .controlled_token_ids(player)
+        .map(|id| game.object_ref(id))
+        .collect();
+    assert_eq!(tokens.len(), 2);
+    for token in &tokens {
+        assert_eq!(game.object_view(token.card).card, blueprint);
+        assert!(game.keywords(token.card).contains(Keywords::HASTE));
+    }
+    game.change_controller(tokens[0], opponent);
+    game.finish_cleanup();
+    for token in &tokens {
+        assert!(game.keywords(token.card).contains(Keywords::HASTE));
+    }
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    settle(&mut game);
+    for token in tokens {
+        assert!(!game.on_battlefield(token.card));
+    }
+    assert!(game.on_battlefield(entrant));
+}

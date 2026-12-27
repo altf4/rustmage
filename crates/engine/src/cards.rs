@@ -6157,6 +6157,12 @@ pub enum Instruction {
     FlipCoinsSkipTurns {
         coins: u16,
     },
+    /// Flip a group of individually labeled coins and destroy all tails together.
+    FlipCoinsDestroyCreaturesExceptSubtypes(&'static [&'static str]),
+    /// Make one copy of the entrant per consecutive win, with haste and a next-end-step exile.
+    FlipUntilLossCopyEnteringCreature {
+        ability: u16,
+    },
     ChooseHalf {
         kind: EffectChoiceKind,
     },
