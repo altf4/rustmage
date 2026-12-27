@@ -1699,7 +1699,7 @@ fn committed_blocker_count_lowers_power_until_the_second_exact_blocker_leaves() 
     );
 }
 
-const GOBLIN_MANA: CardRules = CardRules {
+pub(super) const GOBLIN_MANA: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     activated: &[ActivatedAbility {
         guard: ActivationGuard::Always,
