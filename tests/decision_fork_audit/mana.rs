@@ -3,6 +3,7 @@ use super::*;
 pub(super) fn exercise(audit: &mut Audit) {
     manual_filter(audit);
     waiting_trigger(audit);
+    super::dom_black_red::exercise_nested_sacrifice_mana(audit);
     variable_cost(audit);
     riot_payment(audit);
     land_tap_bonus(audit);

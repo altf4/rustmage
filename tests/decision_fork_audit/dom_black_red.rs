@@ -235,3 +235,67 @@ fn choose_color_damage_increase(audit: &mut Audit) {
     assert_eq!(t.kind(), K::Priority);
     assert_eq!(t.game().state.players[P1.index()].life, 12);
 }
+
+pub(super) fn exercise_nested_sacrifice_mana(audit: &mut Audit) {
+    const RED: Mana = [0, 0, 0, 1, 0, 0];
+    const PROVIDER: CardRules = CardRules {
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::Sacrifice,
+                    filter: SacrificeFilter {
+                        keywords: Keywords::NONE,
+                        source_only: false,
+                        kinds: 0,
+                        nonland: false,
+                        other: false,
+                        tokens: None,
+                        artifact_enchantment_or_token: false,
+                        subtype: Some("Goblin"),
+                    },
+                }),
+                ..ActivationCost::ZERO
+            },
+            ..ability(&[Instruction::AddMana(ManaProduction::Fixed(RED))])
+        }],
+        ..opener(1, 1)
+    };
+    const FODDER: CardRules = opener(1, 1);
+    let mut t = Deal::new(&["Goblin Motivator", "Goblin Instigator", "Mountain", "Shock"])
+        .rules("Goblin Motivator", &PROVIDER)
+        .rules("Goblin Instigator", &FODDER)
+        .begin(audit);
+    t.open();
+    let mountain = t.id("Mountain");
+    t.land("Mountain");
+    t.announce("Shock");
+    t.act(Action::ChooseTarget {
+        target: Target::Player(P1),
+    });
+    if t.game().legal_actions().contains(&Action::FinishTargets) {
+        t.act(Action::FinishTargets);
+    }
+    let source = t.id("Goblin Motivator");
+    let fodder = t.id("Goblin Instigator");
+    for selected in [fodder, source] {
+        assert_eq!(t.kind(), K::PayCosts);
+        t.act(Action::AnnounceMana {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+            production: RED,
+        });
+        assert_eq!(t.kind(), K::AdditionalCost);
+        let object = t.game().object_ref(selected);
+        t.act(Action::ChooseAdditionalCost { object });
+        t.act(Action::PayCosts { payment: [0; 6] });
+        assert_eq!(t.game().object_view(selected).zone, Zone::Graveyard);
+        assert!(!t.game().object_view(mountain).tapped);
+        assert_eq!(t.kind(), K::PayCosts);
+        assert!(t.game().state.stack.is_empty());
+    }
+    t.act(Action::PayCosts { payment: RED });
+    assert_eq!(t.game().state.stack.len(), 1);
+    t.pass();
+    assert_eq!(t.game().observe(P1).players[1].life, 18);
+}

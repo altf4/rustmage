@@ -1870,7 +1870,7 @@ fn nested_mana_sacrifice_keeps_raw_choices_available_beyond_the_bounded_menu_pre
     let chosen_action = Action::ChooseAdditionalCost {
         object: game.object_ref(chosen),
     };
-    assert!(!menu.actions.contains(&chosen_action));
+    assert!(!menu.choices.contains(&chosen_action));
     pay_goblin_mana(&mut game, chosen);
     assert_eq!(game.object_view(chosen).zone, Zone::Graveyard);
     assert_eq!(game.object_view(source).zone, Zone::Battlefield);
