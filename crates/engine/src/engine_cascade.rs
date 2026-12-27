@@ -33,6 +33,7 @@ enum ExileCastMode {
     LesserLegendary,
     DifferentName(&'static str),
     SharingCardType(u16),
+    InstantSorceryFrom(Player),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -246,6 +247,14 @@ impl Game {
         self.start_exile_cast_prefix(player, None, ExileCastMode::SharingCardType(kinds))
     }
 
+    pub(super) fn exile_opposing_library_until_instant_sorcery(
+        &mut self,
+        caster: Player,
+        library: Player,
+    ) -> bool {
+        self.start_exile_cast_prefix(caster, None, ExileCastMode::InstantSorceryFrom(library))
+    }
+
     fn start_exile_cast_prefix(
         &mut self,
         player: Player,
@@ -253,18 +262,24 @@ impl Game {
         mode: ExileCastMode,
     ) -> bool {
         let legendary = matches!(mode, ExileCastMode::LesserLegendary);
+        let library = match mode {
+            ExileCastMode::InstantSorceryFrom(library) => library,
+            _ => player,
+        };
         let mut exiled = Vec::new();
         let mut eligible = None;
         let mut hit_mana_value = None;
-        self.exile_library_prefix(player, |game, object, definition| {
+        self.exile_library_prefix(library, |game, object, definition| {
             exiled.push(object);
             if legendary
                 || matches!(
                     mode,
-                    ExileCastMode::DifferentName(_) | ExileCastMode::SharingCardType(_)
+                    ExileCastMode::DifferentName(_)
+                        | ExileCastMode::SharingCardType(_)
+                        | ExileCastMode::InstantSorceryFrom(_)
                 )
             {
-                game.record_zone_reveal(definition, player, Zone::Library);
+                game.record_zone_reveal(definition, library, Zone::Library);
             }
             let mana_value = definition.fixed_mana_value();
             // A land sharing a card type stops the cycling replacement too,
@@ -274,6 +289,9 @@ impl Game {
                 && (!legendary || definition.is_legendary())
                 && match mode {
                     ExileCastMode::SharingCardType(kinds) => definition.kind_mask() & kinds != 0,
+                    ExileCastMode::InstantSorceryFrom(_) => {
+                        CastFilter::InstantSorcery.matches(definition)
+                    }
                     ExileCastMode::DifferentName(name) => {
                         crate::cards::SearchFilter::NotNamed(name).matches(definition)
                     }
@@ -294,7 +312,8 @@ impl Game {
                 discovered: match mode {
                     ExileCastMode::Cascade
                     | ExileCastMode::DifferentName(_)
-                    | ExileCastMode::SharingCardType(_) => None,
+                    | ExileCastMode::SharingCardType(_)
+                    | ExileCastMode::InstantSorceryFrom(_) => None,
                     _ => eligible,
                 },
                 keep_exiled: false,
@@ -343,7 +362,12 @@ impl Game {
     ) {
         while let Some(card) = self.top_library_card(player) {
             let definition = self.state.objects[card as usize].card;
-            let events = self.move_objects_raw(&[card], Zone::Exile);
+            let events = self.move_objects_raw_configured(
+                &[card],
+                Zone::Exile,
+                None,
+                BatchMoveCause::ExileLibraryPrefix,
+            );
             let moved = events
                 .iter()
                 .find(|event| event.moved && event.destination == Zone::Exile)
@@ -616,7 +640,12 @@ impl Game {
             return;
         }
         self.state.rng.shuffle(&mut cards);
-        let events = self.move_objects_to_library_bottom(&cards, false);
+        let events = self.move_objects_raw_configured(
+            &cards,
+            Zone::Library,
+            None,
+            BatchMoveCause::BottomExiledCards,
+        );
         self.finish_zone_events(&events, &[]);
     }
 

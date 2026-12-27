@@ -1,0 +1,60 @@
+{
+  "name": "Highland Game",
+  "catalogue_id": 11864,
+  "oracle_id": "0e0d40a6-e0a4-4fb2-be72-314f7d66b7eb",
+  "facts_sha256": "67860c32577e8837763ada815ecb5a0507db18130f7acfd2dc7fdb1e86c90d68",
+  "physical_metadata_sha256": "5f195030d375d1bac421280971a5658d2b51a1661e8480ed99b3b388b0287787",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HighlandGame.java",
+  "java_sha256": "5e06d6be59805a80e9804a8a58b7bfce5cbd71e36349970c944e06dea798d007",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "4ec59964-42c1-4c29-8c60-37b7f376c347",
+    "set": "m19",
+    "collector_number": "188",
+    "uri": "https://scryfall.com/card/m19/188/highland-game?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4ec59964-42c1-4c29-8c60-37b7f376c347",
+    "type_line": "Creature — Elk",
+    "oracle_text_sha256": "5313362ebe2adc13b91be0d522cbb3b6aa66337e2aecc455f5adb601f7f78066",
+    "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands.rs::highland_game_and_rhox_oracle_produce_their_separate_zone_trigger_outcomes"
+}

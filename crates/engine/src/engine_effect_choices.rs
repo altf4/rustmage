@@ -2423,6 +2423,7 @@ impl Game {
                 resolution.program.get(resolution.pc.saturating_sub(1)),
                 Some(
                     Instruction::ChooseGraveyardReturnFromEither
+                        | Instruction::ChooseGraveyardReturnFromEitherUpTo(_)
                         | Instruction::ChooseGraveyardReturnFromEitherWithDeathTrigger { .. }
                 )
             )

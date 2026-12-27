@@ -241,6 +241,7 @@ impl EntryProjection {
                         f,
                         F::RemoveAttachedAbilities
                             | F::RemoveLiveAbilities(_)
+                            | F::BlankOpposingNamedLands
                             | F::LoyaltyPlaneswalkerCreature
                     )
                 })
@@ -847,7 +848,17 @@ impl FundingState<'_> {
                     .animations
                     .push(characteristic_layers::flying_robot_form(source, timestamp));
             }
-            if let Some((kind, origin)) = m.return_modification
+            if let Some(addition) = m.entry_characteristic_addition() {
+                let timestamp = p.roles.next_timestamp();
+                p.roles
+                    .animations
+                    .push(characteristic_layers::characteristic_addition_view(
+                        source,
+                        timestamp,
+                        addition,
+                        self.game.state.turn,
+                    ));
+            } else if let Some((kind, origin)) = m.return_modification
                 && let Some((types, keywords)) = return_links::modification(kind)
             {
                 let timestamp = p.roles.next_timestamp();

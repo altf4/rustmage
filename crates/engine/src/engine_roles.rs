@@ -53,6 +53,8 @@ pub(super) struct RoleState {
     pub toughness_combat_damage: [bool; 2],
     /// Exact sources of resolved replacement effects, indexed by affected controller.
     pub land_entry_tap_sources: Option<SharedVec<(Player, ObjectRef)>>,
+    /// One representative of identical resolved uncast-entry replacements this turn.
+    pub uncast_creature_entry_exile: Option<ObjectRef>,
     /// Additional +1/+1 counters on every qualifying member of the next entry batch.
     pub next_enchantment_creature_entry_counters: [u64; 2],
     pub next_entry_copies: Option<SharedVec<next_entry_copies::NextEntryCopyView>>,
@@ -70,6 +72,8 @@ pub(super) struct RoleState {
     pub attached: legality_work::Rows<RoleTimestampView>,
     /// Cold rows only for attachments that have dispatched a duration trigger.
     pub attachment_origins: legality_work::Rows<(ObjectRef, u64)>,
+    /// Frozen layer-one values, keyed by the incarnation of the selecting Aura.
+    pub attachment_copy_recipes: Option<SharedVec<temporary_copy::AttachmentCopyChoice>>,
     pub base_stats: legality_work::Rows<BaseStatsEffectView>,
     pub until_next_turn_stats: legality_work::Rows<UntilNextTurnStatsView>,
     /// Indexed by card slot. An occupied row records the exact incarnation with odd parity.
@@ -83,8 +87,12 @@ pub(super) struct RoleState {
     pub returned_auras: Option<SharedVec<returned_auras::Row>>,
     pub keyword_effects: legality_work::Rows<KeywordEffectView>,
     pub source_linked_effects: legality_work::Rows<SourceLinkedEffectView>,
+    /// Exact source durations indexed by the permanent or player that cannot receive counters.
+    pub counter_prohibitions: Option<std::sync::Arc<source_linked_effects::CounterProhibitions>>,
     pub phase_in_holds: Option<SharedVec<phasing::PhaseInHold>>,
     pub next_controller_untap_locks: legality_work::Rows<ObjectRef>,
+    /// Seat of the next actual untap step, then card slot of the exact locked permanent.
+    pub next_players_untap_locks: [legality_work::Rows<Option<ObjectRef>>; 2],
     pub next_untap_kind_locks: [u16; 2],
     /// Exact paid exile objects cast while their grant activation is still pending.
     pub exile_grant_cast_history: legality_work::Rows<ObjectRef>,
@@ -165,6 +173,9 @@ impl RoleState {
             })
             + self.attached.len() * std::mem::size_of::<RoleTimestampView>()
             + self.attachment_origins.len() * std::mem::size_of::<(ObjectRef, u64)>()
+            + self.attachment_copy_recipes.as_ref().map_or(0, |rows| {
+                rows.len() * std::mem::size_of::<temporary_copy::AttachmentCopyChoice>()
+            })
             + self.base_stats.len() * std::mem::size_of::<BaseStatsEffectView>()
             + self.until_next_turn_stats.len() * std::mem::size_of::<UntilNextTurnStatsView>()
             + self.live_static.len() * std::mem::size_of::<LiveStaticSourceView>()
@@ -184,10 +195,16 @@ impl RoleState {
             })
             + self.keyword_effects.len() * std::mem::size_of::<KeywordEffectView>()
             + self.source_linked_effects.len() * std::mem::size_of::<SourceLinkedEffectView>()
+            + self
+                .counter_prohibitions
+                .as_ref()
+                .map_or(0, |index| index.bytes())
             + self.phase_in_holds.as_ref().map_or(0, |rows| {
                 rows.iter().map(phasing::PhaseInHold::bytes).sum::<usize>()
             })
             + self.next_controller_untap_locks.len() * std::mem::size_of::<ObjectRef>()
+            + (self.next_players_untap_locks[0].len() + self.next_players_untap_locks[1].len())
+                * std::mem::size_of::<Option<ObjectRef>>()
             + self.damage_life_floors.len() * std::mem::size_of::<life_loss::DamageLifeFloorView>()
             + self.player_damage_shields.len()
                 * std::mem::size_of::<return_links::PlayerDamageShieldView>()

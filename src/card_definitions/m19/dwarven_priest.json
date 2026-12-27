@@ -1,0 +1,65 @@
+{
+  "name": "Dwarven Priest",
+  "catalogue_id": 11701,
+  "oracle_id": "6a077a9b-d725-4b14-957f-1586db2adf59",
+  "facts_sha256": "f128fcf694ab562e5874f65ae46c27162d797b6ba3779b5a877a15e0ebd247ee",
+  "physical_metadata_sha256": "ab23bdd5f6582d12a1811bc21c42bf71ca6a0f6653deba8ccf5a9cb4243b5356",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DwarvenPriest.java",
+  "java_sha256": "cd29798be5458265875756d269051a7316329e92c7b8fc1641f835d2beaf93e9",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/CreaturesYouControlCount.java",
+      "sha256": "17e5433bd06fd2d48cf22a5c5d105fb9081c3678b21ddad78dc78bac60281acd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "7e1e0f13-35a6-4a5e-8666-47bc5c275be7",
+    "set": "m19",
+    "collector_number": "11",
+    "uri": "https://scryfall.com/card/m19/11/dwarven-priest?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7e1e0f13-35a6-4a5e-8666-47bc5c275be7",
+    "type_line": "Creature — Dwarf Cleric",
+    "oracle_text_sha256": "70cb7f78cbabecedc2058a1e7a650304a95dc3c85efaa08b84dc93b6d0200794",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::white_creature_arrivals_count_and_strengthen_actual_recipients"
+}

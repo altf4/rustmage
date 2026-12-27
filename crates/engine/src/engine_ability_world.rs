@@ -1106,6 +1106,18 @@ pub(super) trait CharacteristicWorld {
         }
         chosen.matches(current)
     }
+    fn chosen_opposing_land_name_matches(&self, source: ObjectRef, id: CardId) -> bool {
+        let provider = self.object(source.card);
+        let recipient = self.object(id);
+        provider.zone == Zone::Battlefield
+            && self.reference(source.card) == source
+            && recipient.zone == Zone::Battlefield
+            && provider.controller != recipient.controller
+            && matches!(
+                self.entry_value(source),
+                Some(EntryChoiceValue::CardName(name)) if self.rules_name_matches(id, name)
+            )
+    }
     fn colors(&self, id: CardId) -> u8 {
         characteristic_layers::colors(self, id)
     }
@@ -1346,6 +1358,12 @@ pub(super) trait CharacteristicWorld {
         self.uncast_creature_entry_exile_source().is_some()
     }
     fn uncast_creature_entry_exile_source(&self) -> Option<ObjectRef> {
+        if let Some(source) = self
+            .roles()
+            .and_then(|rules| rules.uncast_creature_entry_exile)
+        {
+            return Some(source);
+        }
         let query = characteristic_query::CharacteristicQuery::in_world(self);
         let matches = |fragment: &StaticAbilityFragment| {
             matches!(fragment, StaticAbilityFragment::ExileUncastCreatureEntries)
@@ -1738,11 +1756,15 @@ pub(super) trait CharacteristicWorld {
     }
     fn death_baron_applies(&self, source: ObjectRef, id: CardId) -> bool {
         let target = self.object(id);
-        target.zone == Zone::Battlefield
-            && self.kinds(id) & 1 != 0
-            && target.controller == self.object(source.card).controller
-            && ((self.subtypes(id).has(target.card, "Skeleton"))
-                || (self.reference(id) != source && (self.subtypes(id).has(target.card, "Zombie"))))
+        if target.zone != Zone::Battlefield
+            || target.controller != self.object(source.card).controller
+        {
+            return false;
+        }
+        let subtypes = self.subtypes(id);
+        let definition = self.definition(id);
+        subtypes.has(definition, "Skeleton")
+            || self.reference(id) != source && subtypes.has(definition, "Zombie")
     }
     fn chosen_controlled_planeswalker(&self, source: ObjectRef, id: CardId) -> bool {
         let provider = self.object(source.card);
@@ -1800,10 +1822,8 @@ pub(super) trait CharacteristicWorld {
                         .basic_land_types
                         .iter()
                         .any(|row| row.replaces_printed(self))
-                    || state.ability_removal_sources.iter().any(|&source| {
-                        self.object(source.card).zone == Zone::Battlefield
-                            && self.reference(source.card) == source
-                    })
+                    || !state.ability_removal_sources.is_empty()
+                        && ability_evaluation::named_land_effects(self).any_removal()
             })
     }
     #[cfg(feature = "test-support")]
@@ -2005,16 +2025,34 @@ pub(super) trait CharacteristicWorld {
         }
         // Unrelated removal sources need no whole-world layer-six evaluation.
         // Keep the evaluator for attachments: a competing effect may blank them.
+        if self
+            .roles()
+            .is_none_or(|state| state.ability_removal_sources.is_empty())
+        {
+            return true;
+        }
         let recipient = self.reference(id);
-        !self.roles().is_some_and(|state| {
-            state
-                .ability_removal_sources
-                .iter()
-                .any(|&source| self.attachment_link(source, recipient) ||
-                    self.definition(source.card).static_ability_groups().iter().flat_map(|group|group.fragments).any(|fragment|
-                        matches!(fragment, StaticAbilityFragment::RemoveLiveAbilities(effect) if self.live_applies(source,effect,id))
-                    ))
-        }) || ability_evaluation::evaluate_abilities(self).result.objects[id as usize].printed
+        let named = ability_evaluation::named_land_effects(self);
+        let object = self.object(id);
+        let opposing_name = object.zone == Zone::Battlefield
+            && named.has_names(object.controller)
+            && named.matches(object.controller, self.name(id))
+            && self.kinds(id) & 2 != 0;
+        let removable = opposing_name
+            || named.other_removers().iter().any(|&source| {
+                self.attachment_link(source, recipient)
+                    || self
+                        .definition(source.card)
+                        .static_ability_groups()
+                        .iter()
+                        .flat_map(|group| group.fragments)
+                        .any(|fragment| {
+                            matches!(fragment, StaticAbilityFragment::RemoveLiveAbilities(effect)
+                            if self.live_applies(source, effect, id))
+                        })
+            });
+        !removable
+            || ability_evaluation::evaluate_abilities(self).result.objects[id as usize].printed
     }
 
     fn reference(&self, id: CardId) -> ObjectRef {
@@ -2227,6 +2265,9 @@ pub(super) trait CharacteristicWorld {
                     LandManaRecipients::YouControl => own,
                     LandManaRecipients::SourceChosenName => {
                         matches!(self.entry_value(source), Some(EntryChoiceValue::CardName(name)) if name.matches(self.name(id)))
+                    }
+                    LandManaRecipients::OpposingSourceChosenName => {
+                        self.chosen_opposing_land_name_matches(source, id)
                     }
                 };
                 qualifies && self.kinds(id) & 2 != 0
@@ -2647,6 +2688,7 @@ pub(super) trait CharacteristicWorld {
             LiveStatRecipients::ControlledCreatureTokens => {
                 target.controller == provider.controller && target.is_token()
             }
+            LiveStatRecipients::CreatureTokens => target.is_token(),
             LiveStatRecipients::CreaturesWithoutSubtype(subtype) => {
                 !self.subtypes(id).has(self.definition(id), subtype)
             }

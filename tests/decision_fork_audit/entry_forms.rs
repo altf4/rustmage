@@ -31,6 +31,9 @@ macro_rules! entry_cases {
                 $(E::$kind { $($field: _,)* } => stringify!($kind),)+
                 E::RandomNumberRange { minimum: _, maximum: _ } => panic!("automatic roll"),
                 E::ReturnControlledNonlandForCounter(_) => "ReturnControlledNonlandForCounter",
+                E::CopyCreatureForAttachment => "CopyCreatureForAttachment",
+                E::PutCounterOnControlledPermanent { .. } => "PutCounterOnControlledPermanent",
+                E::NonbasicLandCardName => "NonbasicLandCardName",
             }
         }
         pub(super) fn exercise(audit: &mut Audit) {

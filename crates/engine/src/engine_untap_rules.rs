@@ -68,11 +68,63 @@ impl Game {
         }
     }
 
-    pub(super) fn forget_next_controller_untap_lock(&mut self, recipient: ObjectRef) {
-        if let Some(roles) = &mut self.state.roles
-            && let Ok(index) = roles.next_controller_untap_locks.binary_search(&recipient)
-        {
+    pub(super) fn tap_permanents_and_prevent_players_next_untap(
+        &mut self,
+        item: &SpellView,
+        players: PlayerSet,
+        kinds: u16,
+    ) {
+        let seats = self
+            .program_players(players, item)
+            .fold([false; 2], |mut seats, player| {
+                seats[player.index()] = true;
+                seats
+            });
+        let query = self.characteristic_query();
+        let recipients: Vec<_> = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(id, object)| {
+                let seat = object.controller.index();
+                let id = id as CardId;
+                (object.zone == Zone::Battlefield && seats[seat] && query.kinds(id) & kinds != 0)
+                    .then(|| (seat, self.object_ref(id)))
+            })
+            .collect();
+        if recipients.is_empty() {
+            return;
+        }
+        let roles = self.state.roles.get_or_insert_with(Default::default);
+        for &(seat, recipient) in &recipients {
+            let slots = &mut roles.next_players_untap_locks[seat];
+            let index = recipient.card as usize;
+            if slots.len() <= index {
+                slots.resize(index + 1, None);
+            }
+            slots[index] = Some(recipient);
+        }
+        let ids: Vec<_> = recipients
+            .into_iter()
+            .map(|(_, object)| object.card)
+            .collect();
+        self.tap_objects_as(item.controller, &ids);
+    }
+
+    pub(super) fn forget_next_untap_locks(&mut self, recipient: ObjectRef) {
+        let Some(roles) = &mut self.state.roles else {
+            return;
+        };
+        if let Ok(index) = roles.next_controller_untap_locks.binary_search(&recipient) {
             roles.next_controller_untap_locks.remove(index);
+        }
+        for locks in &mut roles.next_players_untap_locks {
+            if let Some(slot) = locks.get_mut(recipient.card as usize)
+                && *slot == Some(recipient)
+            {
+                *slot = None;
+            }
         }
     }
 
@@ -91,6 +143,10 @@ impl Game {
         }
         if self.state.roles.as_ref().is_some_and(|state| {
             !state.next_controller_untap_locks.is_empty()
+                || state
+                    .next_players_untap_locks
+                    .iter()
+                    .any(|locks| !locks.is_empty())
                 || state.next_untap_kind_locks != [0; 2]
                 || state.source_linked_effects.iter().any(|row| {
                     matches!(
@@ -159,6 +215,9 @@ impl Game {
         if world.roles().is_some_and(|state| {
             (matches!(cause, UntapCause::ControllerStep(player) if player == world.object(id).controller)
                 && state.next_controller_untap_locks.binary_search(&recipient).is_ok())
+                || matches!(cause, UntapCause::ControllerStep(player)
+                    if state.next_players_untap_locks[player.index()].get(id as usize)
+                        == Some(&Some(recipient)))
                 || matches!(cause, UntapCause::ControllerStep(player)
                     if state.next_untap_kind_locks[player.index()] != 0
                         && world.object(id).controller == player
@@ -460,6 +519,7 @@ impl Game {
         self.expire_next_controller_untap_locks(active);
         if let Some(roles) = &mut self.state.roles {
             roles.next_untap_kind_locks[active.index()] = 0;
+            roles.next_players_untap_locks[active.index()] = Default::default();
         }
         self.queue_untap_step_triggers(active, count);
     }

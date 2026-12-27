@@ -386,6 +386,7 @@ pub enum StaticAbilityFragment {
     ControlledCombatDamageByGreaterToughness,
     /// Controlled creatures assign combat damage using toughness even if lower than power.
     ControlledCombatDamageByToughness,
+    ControlledCombatDamageByToughnessWithKeyword(Keywords),
     /// Controlled attackers may assign their combat damage as though unblocked.
     ControlledCombatDamageAsUnblocked {
         excluded_subtype: Option<&'static str>,
@@ -998,6 +999,9 @@ pub enum StaticAbilityFragment {
     RemoveAttachedAbilities,
     /// Remove all land subtypes from the exact attached permanent in layer four.
     ClearAttachedLandSubtypes,
+    /// Clear land subtypes in layer four and abilities in layer six from
+    /// opposing lands whose current name matches this source's entry choice.
+    BlankOpposingNamedLands,
     /// Layer six of a continuous effect whose layer-seven recipients use the same live clause.
     RemoveLiveAbilities(LiveStaticEffect),
     RemoveAttachedKeywords(Keywords),
@@ -1129,6 +1133,8 @@ pub enum StaticAbilityFragment {
     AttachmentEntryTurnKeywords(Keywords),
     AttachmentAttackingKeywords(Keywords),
     AttachedAttackerMustBeBlocked,
+    /// A restriction on blocking the bearer supplied by the attachment itself.
+    AttachedCreatureUnblockable,
     /// The attached creature cannot be blocked while it is the only attacker.
     AttachedCreatureUnblockableWhileAttackingAlone,
     /// No creature can block the equipped attacker while its current power is at most this amount.
@@ -1496,6 +1502,8 @@ pub enum StaticAbilityFragment {
     /// This attachment prevents all combat damage dealt by its bearer.
     PreventAttachedCombatDamage,
     CannotBeBlockedByCreaturesWithKeyword(Keywords),
+    CannotBeBlockedByCreaturesOfColor(u8),
+    OnlyBlockedByCreaturesOfSubtype(&'static str),
     /// This permanent can block only attacking creatures with flying.
     CanBlockOnlyFlying,
     /// Controlled creatures meeting either live stat bound cannot be blocked.
@@ -1652,6 +1660,7 @@ pub struct AttachedCharacteristics {
 pub enum LandManaRecipients {
     YouControl,
     SourceChosenName,
+    OpposingSourceChosenName,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

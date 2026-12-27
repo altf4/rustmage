@@ -1,0 +1,65 @@
+{
+  "name": "Satyr Enchanter",
+  "catalogue_id": 11771,
+  "oracle_id": "aa321138-b1a7-4b8e-a2ca-b9ce65704e92",
+  "facts_sha256": "80d7b588d931795b7d6f2b1d1745a8dca9084c6bf19b20a4b3dea420c213896a",
+  "physical_metadata_sha256": "b7ec1901bd6ad9f17c49322e9a0e1b14e23269031ba96278227642f23c8ed652",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SatyrEnchanter.java",
+  "java_sha256": "83c7eb990ab7c909a324fc4658817cb0cab447abe279d7afc9677a74a4a9f336",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SpellCastControllerTriggeredAbility.java",
+      "sha256": "ce0e43dcafae177c0b5ad79437bfd9ed8bd3f63c57557dda4bbe27ed77ac94a2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "e31c544f-a748-4180-8366-9bb1622bb99d",
+    "set": "m19",
+    "collector_number": "223",
+    "uri": "https://scryfall.com/card/m19/223/satyr-enchanter?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e31c544f-a748-4180-8366-9bb1622bb99d",
+    "type_line": "Creature — Satyr Druid",
+    "oracle_text_sha256": "17165e63134c2cb43e842be3e9941bc455c5baaaf067a912632e9dadd3c62b49",
+    "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold_more.rs::sai_and_satyr_check_cast_types_and_sai_pays_two_artifacts"
+}

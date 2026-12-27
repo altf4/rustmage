@@ -1,0 +1,55 @@
+{
+  "name": "Naturalize",
+  "catalogue_id": 11868,
+  "oracle_id": "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728",
+  "facts_sha256": "27290af6def559d98473a28fc5c957260e89e68840f84441d1a2b62dac4bb051",
+  "physical_metadata_sha256": "e0538254d8d8b01bb16bb19dc353a0dadf5fa3cd4697bb5ed876d997e83f95b6",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/Naturalize.java",
+  "java_sha256": "6bab080d9337286aa6612500a0fb489e040cf43829b63078010acf92bc2ec253",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "390c40ba-2464-44ae-8d67-93c72ab3c425",
+    "set": "m19",
+    "collector_number": "190",
+    "uri": "https://scryfall.com/card/m19/190/naturalize?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/390c40ba-2464-44ae-8d67-93c72ab3c425",
+    "type_line": "Instant",
+    "oracle_text_sha256": "1c50bfdd31a28155b4cab0e9b74980c1307c66df9ec65f7c88afa3f9f87a8317",
+    "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands.rs::naturalize_destroys_either_printed_type_and_recollect_recovers_only_own_cards"
+}

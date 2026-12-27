@@ -272,16 +272,7 @@ impl Game {
         attachment: &ObjectView,
         recipient: ObjectRef,
     ) {
-        let roles = self.state.roles.get_or_insert_default();
-        let origin = roles
-            .attachment_origin(attachment.reference)
-            .unwrap_or_else(|| {
-                let origin = roles.next_acquisition();
-                roles
-                    .attachment_origins
-                    .push((attachment.reference, origin));
-                origin
-            });
+        let origin = self.ensure_attachment_origin(attachment.reference);
         let event = AttachmentTriggerView {
             grantor: attachment.reference,
             granting_card: attachment.card,
@@ -298,11 +289,27 @@ impl Game {
         }
     }
 
+    pub(super) fn ensure_attachment_origin(&mut self, source: ObjectRef) -> u64 {
+        let roles = self.state.roles.get_or_insert_default();
+        roles.attachment_origin(source).unwrap_or_else(|| {
+            let origin = roles.next_acquisition();
+            roles.attachment_origins.push((source, origin));
+            origin
+        })
+    }
+
     pub(super) fn forget_attachment_origin(&mut self, source: ObjectRef) {
         if let Some(roles) = &mut self.state.roles {
             roles
                 .attachment_origins
                 .retain(|(object, _)| *object != source);
+            if let Some(choices) = &mut roles.attachment_copy_recipes
+                && let Ok(index) =
+                    choices.binary_search_by_key(&source.card, |choice| choice.source.card)
+                && choices[index].source == source
+            {
+                choices[index].suspended = None;
+            }
         }
     }
 
@@ -429,6 +436,7 @@ impl Game {
         }
         self.renew_copy_grant_origin(source, false);
         self.prune_source_bound_copies();
+        self.apply_chosen_attachment_copy(source);
         self.refresh_controllers_after(Some(watch));
         self.self_attachment_triggers(source, recipient);
         let aura = self.object_view(source.card);

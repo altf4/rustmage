@@ -1,0 +1,60 @@
+{
+  "name": "@emblem/m19-tezzeret-artifice-master",
+  "catalogue_id": 11896,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "7994bb570194e210bb4b5e1289442db4c2613e00dad8bcf18da3c3d2012e8c0e",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/command/emblems/TezzeretArtificeMasterEmblem.java",
+  "java_sha256": "860b992f9eadacb864c8931966164dff083de07366c765af138e0698def1c406",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutInPlayEffect.java",
+      "sha256": "0bb9a67ad4f01956cd50eb190b2086d6d070c993cccbecece569b37726129394"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfEndStepTriggeredAbility.java",
+      "sha256": "797e7d1a3285c709d5a007fb079940216b0d4a574d1dfb26787bb95c08a225de"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterPermanentCard.java",
+      "sha256": "2af04f95edb47547b39271ca3c5024712fa9ba1728c5e2c7249d63fa8c411033"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/command/Emblem.java",
+      "sha256": "a3e808f23d208af21a3e3312599b2481555f49fe330a533878931e69dbc2189d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "faa83538-e94d-4842-ba9c-812187ecfa0b",
+    "set": "tm19",
+    "collector_number": "16",
+    "uri": "https://scryfall.com/card/tm19/16/tezzeret-artifice-master-emblem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/faa83538-e94d-4842-ba9c-812187ecfa0b",
+    "type_line": "Emblem — Tezzeret",
+    "oracle_text_sha256": "66eb660642a03b9c983b3f5be9bf1be7ad5be2249989a59ed822a0024ed9648b",
+    "response_sha256": "82cc7b3588bd2cfc2bc7fedaf2cd1e3ffa414f7a52ab08ccc47ee5d7b4b8a651"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold_more.rs::artifice_master_loyalties_create_a_thopter_draw_and_install_an_emblem"
+}

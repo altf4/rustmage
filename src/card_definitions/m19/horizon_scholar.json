@@ -1,0 +1,65 @@
+{
+  "name": "Horizon Scholar",
+  "catalogue_id": 11753,
+  "oracle_id": "29933a32-3738-4ec5-aa6d-ce3684e2e5a3",
+  "facts_sha256": "4bcc29b0ba71d62a57eabcae72e534fb9ff96d38ad67d0d444f0fb3e4ae52fbd",
+  "physical_metadata_sha256": "989d8ba90ed1fae1a856f54dce44c7ab605cc76a9c1b90271042f3c33606f18a",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HorizonScholar.java",
+  "java_sha256": "dde0b3fc8307dcb1c0c0b6ebe39834657a9bd6738989d4d29c1ce631b6725986",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "7e925a7a-da5b-4d5d-b5ff-37645ac217f9",
+    "set": "m19",
+    "collector_number": "59",
+    "uri": "https://scryfall.com/card/m19/59/horizon-scholar?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7e925a7a-da5b-4d5d-b5ff-37645ac217f9",
+    "type_line": "Creature — Sphinx",
+    "oracle_text_sha256": "3014024ec11789a2cc181ff20a9e7131a6804d42e3759a75614e7225556755af",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold.rs::both_actual_scry_creatures_offer_private_two_card_order"
+}

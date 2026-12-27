@@ -6,6 +6,7 @@ use crate::cards::SearchFilter;
 pub(super) enum HandDeploymentMode {
     CreaturesEach,
     ControllerCreatures,
+    ControllerFaceDownArtifacts,
     ControllerPermanents {
         maximum: Option<u16>,
         filter: SearchFilter,
@@ -32,6 +33,7 @@ impl HandDeployment {
         match self.mode {
             HandDeploymentMode::CreaturesEach => 2,
             HandDeploymentMode::ControllerCreatures
+            | HandDeploymentMode::ControllerFaceDownArtifacts
             | HandDeploymentMode::ControllerPermanents { .. } => 1,
         }
     }
@@ -205,6 +207,9 @@ impl Game {
             HandDeploymentMode::ControllerPermanents { maximum, filter },
         );
     }
+    pub(super) fn start_hand_artifact_deployment(&mut self, player: Player) {
+        self.start_hand_deployment_mode(player, HandDeploymentMode::ControllerFaceDownArtifacts);
+    }
     fn start_hand_deployment_mode(&mut self, player: Player, mode: HandDeploymentMode) {
         self.state.linked_choices.get_or_insert_default().deployment =
             Some(Box::new(HandDeployment {
@@ -233,6 +238,7 @@ impl Game {
                 HandDeploymentMode::CreaturesEach | HandDeploymentMode::ControllerCreatures => {
                     o.card.is_creature()
                 }
+                HandDeploymentMode::ControllerFaceDownArtifacts => true,
                 HandDeploymentMode::ControllerPermanents { filter, .. } => {
                     self.card_search_filter_matches(filter, player, object.card)
                         && self.can_offer_permanent_entry(object.card, player)
@@ -256,12 +262,23 @@ impl Game {
         if !d.can_select(player) {
             return false;
         }
+        if let Some(Action::ChooseHandCard {
+            object: Some(wanted),
+        }) = proposed
+        {
+            return !d.selected[player.index()].contains(wanted)
+                && self.deployment_object_eligible(player, *wanted, d.mode)
+                && emit(Action::ChooseHandCard {
+                    object: Some(*wanted),
+                });
+        }
+        if proposed.is_some() {
+            return false;
+        }
         let selected = linear::IdSet::objects(&d.selected[player.index()]);
         self.state.objects.iter().enumerate().any(|(i, _)| {
             let object = self.object_ref(i as CardId);
-            proposed.is_none_or(
-                |a| matches!(a,Action::ChooseHandCard{object: Some(wanted)} if *wanted==object),
-            ) && !selected.contains(linear::identity(Some(object)))
+            !selected.contains(linear::identity(Some(object)))
                 && self.deployment_object_eligible(player, object, d.mode)
                 && emit(Action::ChooseHandCard {
                     object: Some(object),
@@ -291,6 +308,9 @@ impl Game {
                     HandChoiceKind::DeployCreatures
                 }
                 HandDeploymentMode::ControllerPermanents { .. } => HandChoiceKind::DeployPermanents,
+                HandDeploymentMode::ControllerFaceDownArtifacts => {
+                    HandChoiceKind::DeployFaceDownArtifacts
+                }
             },
             inspected_cards: None,
             actor,
@@ -337,23 +357,30 @@ impl Game {
         let player_count = d.player_count();
         let mode = d.mode;
         let selected = std::mem::take(&mut d.selected);
-        let moves = players
-            .into_iter()
-            .take(player_count)
-            .flat_map(|player| {
-                selected[player.index()]
-                    .iter()
-                    .copied()
-                    .map(move |r| (player, r))
-            })
-            .filter(|(player, r)| self.deployment_object_eligible(*player, *r, mode))
-            .map(|(player, r)| {
-                let mut m = self.entry_move(r.card, Zone::Battlefield, false);
-                m.controller = player;
-                m
-            })
-            .collect();
-        self.stage_entries(moves, None);
+        let mut moves = Vec::new();
+        for player in players.into_iter().take(player_count) {
+            for &object in &selected[player.index()] {
+                if !self.deployment_object_eligible(player, object, mode) {
+                    continue;
+                }
+                if mode == HandDeploymentMode::ControllerFaceDownArtifacts {
+                    if let Some(movement) =
+                        self.hidden_face_down_entry(object, player, FaceDownCause::ArtifactCreature)
+                    {
+                        moves.push(movement);
+                    }
+                } else {
+                    let mut movement = self.entry_move(object.card, Zone::Battlefield, false);
+                    movement.controller = player;
+                    moves.push(movement);
+                }
+            }
+        }
+        if mode == HandDeploymentMode::ControllerFaceDownArtifacts {
+            self.stage_private_hand_entries(players[0], moves);
+        } else {
+            self.stage_entries(moves, None);
+        }
         self.run_program();
     }
     pub(super) fn exile_damaged_library_until_nonland(&mut self, item: &SpellView) {

@@ -1,6 +1,8 @@
 //! Resolution-created continuous effects with exact, irreversible source durations.
 use super::ability_world::CharacteristicWorld;
 use super::*;
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
@@ -29,6 +31,9 @@ pub enum SourceLinkedEffectKind {
         colors: u8,
     },
     PreventDamageBy,
+    PreventPermanentCounters,
+    /// Uses the source as the permanent lifetime anchor for the player recipient.
+    PreventPlayerCounters(Player),
     PreventUntap,
     /// The recipient cannot phase in while the resolving controller controls the source.
     PreventPhaseIn,
@@ -127,6 +132,15 @@ impl SourceLinkedEffectKind {
         )
     }
 
+    fn tracks_source_presence(self) -> bool {
+        matches!(
+            self,
+            Self::ControlWithoutAbilitiesOrCombat
+                | Self::PreventPermanentCounters
+                | Self::PreventPlayerCounters(_)
+        )
+    }
+
     fn survives_source_departure(self) -> bool {
         matches!(
             self,
@@ -156,6 +170,137 @@ pub struct SourceLinkedEffectView {
     pub kind: SourceLinkedEffectKind,
     pub timestamp: u64,
 }
+/// Resolved prohibitions with the same source, recipient, and duration are identical.
+type CounterProhibitionRows = BTreeMap<ObjectRef, SourceLinkedEffectView>;
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum CounterProhibitionRecipient {
+    Permanent(ObjectRef),
+    Player(Player),
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(super) struct CounterProhibitions {
+    permanents: BTreeMap<ObjectRef, CounterProhibitionRows>,
+    players: [CounterProhibitionRows; 2],
+    recipients: BTreeMap<ObjectRef, BTreeSet<CounterProhibitionRecipient>>,
+}
+
+impl CounterProhibitions {
+    fn insert(&mut self, row: SourceLinkedEffectView) {
+        let (recipient, rows) = match row.kind {
+            SourceLinkedEffectKind::PreventPermanentCounters => (
+                CounterProhibitionRecipient::Permanent(row.recipient),
+                self.permanents.entry(row.recipient).or_default(),
+            ),
+            SourceLinkedEffectKind::PreventPlayerCounters(player) => (
+                CounterProhibitionRecipient::Player(player),
+                &mut self.players[player.index()],
+            ),
+            _ => unreachable!("counter prohibition kind"),
+        };
+        rows.entry(row.source).or_insert(row);
+        self.recipients
+            .entry(row.source)
+            .or_default()
+            .insert(recipient);
+    }
+
+    fn forget_sources(&mut self, sources: &[ObjectRef]) {
+        for source in sources {
+            let Some(recipients) = self.recipients.remove(source) else {
+                continue;
+            };
+            for recipient in recipients {
+                legality_work::charge(1);
+                match recipient {
+                    CounterProhibitionRecipient::Permanent(object) => {
+                        if let Some(rows) = self.permanents.get_mut(&object) {
+                            rows.remove(source);
+                            if rows.is_empty() {
+                                self.permanents.remove(&object);
+                            }
+                        }
+                    }
+                    CounterProhibitionRecipient::Player(player) => {
+                        self.players[player.index()].remove(source);
+                    }
+                }
+            }
+        }
+    }
+
+    fn forget_permanent(&mut self, object: ObjectRef) {
+        if let Some(rows) = self.permanents.remove(&object) {
+            for source in rows.keys() {
+                legality_work::charge(1);
+                if let Some(recipients) = self.recipients.get_mut(source) {
+                    recipients.remove(&CounterProhibitionRecipient::Permanent(object));
+                    if recipients.is_empty() {
+                        self.recipients.remove(source);
+                    }
+                }
+            }
+        }
+    }
+
+    fn is_empty(&self) -> bool {
+        self.recipients.is_empty()
+    }
+
+    fn rows(&self) -> impl Iterator<Item = &SourceLinkedEffectView> {
+        self.permanents
+            .values()
+            .chain(&self.players)
+            .flat_map(BTreeMap::values)
+    }
+
+    pub(super) fn bytes(&self) -> usize {
+        std::mem::size_of::<Self>()
+            + self.permanents.len() * std::mem::size_of::<(ObjectRef, CounterProhibitionRows)>()
+            + self.recipients.len()
+                * std::mem::size_of::<(ObjectRef, BTreeSet<CounterProhibitionRecipient>)>()
+            + self.rows().count()
+                * (std::mem::size_of::<(ObjectRef, SourceLinkedEffectView)>()
+                    + std::mem::size_of::<CounterProhibitionRecipient>())
+    }
+}
+
+fn any_counter_prohibition<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    rows: &CounterProhibitionRows,
+) -> bool {
+    rows.values().any(|row| {
+        legality_work::charge(1);
+        active(world, row)
+    })
+}
+
+pub(super) fn permanent_counters_prohibited<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    recipient: ObjectRef,
+) -> bool {
+    world
+        .roles()
+        .and_then(|roles| roles.counter_prohibitions.as_ref())
+        .and_then(|prohibitions| prohibitions.permanents.get(&recipient))
+        .is_some_and(|rows| any_counter_prohibition(world, rows))
+}
+
+pub(super) fn player_counters_prohibited<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+) -> bool {
+    world
+        .roles()
+        .and_then(|roles| roles.counter_prohibitions.as_ref())
+        .is_some_and(|prohibitions| {
+            any_counter_prohibition(world, &prohibitions.players[player.index()])
+        })
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl roles::RoleState {
     pub(super) fn grant_returned_treasure(
@@ -232,7 +377,7 @@ impl Game {
             return;
         };
         // CR 611.2b: an already-ended duration never starts.
-        if kind == SourceLinkedEffectKind::ControlWithoutAbilitiesOrCombat
+        if kind.tracks_source_presence()
             && item
                 .source_quantity_lki
                 .as_ref()
@@ -262,6 +407,16 @@ impl Game {
                         .is_some_and(|facts| facts.source_tap_duration_ended == Some(true))))
         {
             return;
+        }
+        if kind == SourceLinkedEffectKind::PreventPermanentCounters {
+            for player in self.program_players(PlayerSet::Targeted, item) {
+                self.install_source_linked_effects(
+                    source.object,
+                    item.controller,
+                    SourceLinkedEffectKind::PreventPlayerCounters(player),
+                    vec![source.object],
+                );
+            }
         }
         let recipients: Vec<_> = if kind == SourceLinkedEffectKind::CombatLockWhileSourceControlled
         {
@@ -322,20 +477,24 @@ impl Game {
             }
         }
         let timestamp = self.next_role_timestamp();
-        let rows = &mut self
-            .state
-            .roles
-            .as_mut()
-            .or_rollback("active roles")
-            .source_linked_effects;
+        let roles = self.state.roles.as_mut().or_rollback("active roles");
         for recipient in recipients {
-            rows.push(SourceLinkedEffectView {
+            let row = SourceLinkedEffectView {
                 source,
                 recipient,
                 controller,
                 kind,
                 timestamp,
-            });
+            };
+            if matches!(
+                kind,
+                SourceLinkedEffectKind::PreventPermanentCounters
+                    | SourceLinkedEffectKind::PreventPlayerCounters(_)
+            ) {
+                Arc::make_mut(roles.counter_prohibitions.get_or_insert_default()).insert(row);
+            } else {
+                roles.source_linked_effects.push(row);
+            }
         }
         if kind.changes_control() {
             self.refresh_controllers();
@@ -637,13 +796,24 @@ impl Game {
     }
     pub(super) fn forget_phased_source_effects(&mut self, phased: &[ObjectRef]) {
         if let Some(state) = &mut self.state.roles {
+            if let Some(index) = &mut state.counter_prohibitions
+                && phased
+                    .iter()
+                    .any(|source| index.recipients.contains_key(source))
+            {
+                let prohibitions = Arc::make_mut(index);
+                prohibitions.forget_sources(phased);
+                if prohibitions.is_empty() {
+                    state.counter_prohibitions = None;
+                }
+            }
             state.source_linked_effects.retain(|row| {
                 !(row.kind.while_source_tapped()
+                    || row.kind.tracks_source_presence()
                     || matches!(
                         row.kind,
                         SourceLinkedEffectKind::PreventPhaseIn
                             | SourceLinkedEffectKind::ControlWhileSourceControlled
-                            | SourceLinkedEffectKind::ControlWithoutAbilitiesOrCombat
                             | SourceLinkedEffectKind::CombatLockWhileSourceControlled
                     ))
                     || !phased.contains(&row.source)
@@ -652,6 +822,17 @@ impl Game {
     }
     pub(super) fn forget_source_linked_effects(&mut self, reference: ObjectRef) {
         if let Some(state) = &mut self.state.roles {
+            if let Some(index) = &mut state.counter_prohibitions
+                && (index.permanents.contains_key(&reference)
+                    || index.recipients.contains_key(&reference))
+            {
+                let prohibitions = Arc::make_mut(index);
+                prohibitions.forget_permanent(reference);
+                prohibitions.forget_sources(&[reference]);
+                if prohibitions.is_empty() {
+                    state.counter_prohibitions = None;
+                }
+            }
             state.source_linked_effects.retain(|row| {
                 (row.source != reference || row.kind.survives_source_departure())
                     && (row.recipient != reference
@@ -667,15 +848,17 @@ impl Game {
         }
     }
     pub(super) fn source_linked_effect_views(&self) -> Option<Vec<SourceLinkedEffectView>> {
-        let rows: Vec<_> = self
-            .state
-            .roles
-            .as_ref()?
+        let roles = self.state.roles.as_ref()?;
+        let mut rows: Vec<_> = roles
             .source_linked_effects
             .iter()
             .filter(|row| active(self, row))
             .copied()
             .collect();
+        if let Some(prohibitions) = &roles.counter_prohibitions {
+            rows.extend(prohibitions.rows().filter(|row| active(self, row)).copied());
+            linear::order(&mut rows, |row| u128::from(row.timestamp));
+        }
         (!rows.is_empty()).then_some(rows)
     }
 }

@@ -1,0 +1,51 @@
+{
+  "name": "Oreskos Swiftclaw",
+  "catalogue_id": 11722,
+  "oracle_id": "014d00fc-434a-4b06-84b2-afd930677d61",
+  "facts_sha256": "d52d013d4de05a1fd865d3a3a423f71c5ec8d346619a8e3325b4a2086800b1ff",
+  "physical_metadata_sha256": "bb80ca5212a217360a055bb72c69fab439785afad82ddc05b8e9e692f34ed94a",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/OreskosSwiftclaw.java",
+  "java_sha256": "6be4b9020dafc2b26ee8549970e75acfff99853724bf70d4c0dd5627a1ca760c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "0ea1dfb4-1983-41f7-956c-f2a1d1489b54",
+    "set": "m19",
+    "collector_number": "31",
+    "uri": "https://scryfall.com/card/m19/31/oreskos-swiftclaw?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0ea1dfb4-1983-41f7-956c-f2a1d1489b54",
+    "type_line": "Creature — Cat Warrior",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::printed_white_and_artifact_bodies_enter_with_their_printed_characteristics"
+}

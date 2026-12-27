@@ -1,0 +1,55 @@
+{
+  "name": "Daggerback Basilisk",
+  "catalogue_id": 11851,
+  "oracle_id": "ea4d30c7-7c39-46d5-9b71-a7ebc3e219a1",
+  "facts_sha256": "da20c3e5ecb096ae1456975b867dc83f840fa0af7afed73f5961abf238d57929",
+  "physical_metadata_sha256": "6792cb2c71c8318c46834059b839825ddd159e6de551aebce1a925b32f3ad812",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DaggerbackBasilisk.java",
+  "java_sha256": "399b27c9fd03167382876ca00be4d38de58b93a2cccbaf1203459f3d5df3ae8b",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DeathtouchAbility.java",
+      "sha256": "91bcdfd332027572587c22810e00d6b86f80e5a336abb17687586c3ffedbe902"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "7bc8325b-c7a8-49a5-8a54-a419800ffb93",
+    "set": "m19",
+    "collector_number": "174",
+    "uri": "https://scryfall.com/card/m19/174/daggerback-basilisk?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7bc8325b-c7a8-49a5-8a54-a419800ffb93",
+    "type_line": "Creature — Basilisk",
+    "oracle_text_sha256": "db709b249c4ccbfabb4653d27cbe88574bc4def2e61c68ae0d252845c23988ab",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_combat.rs::daggerback_basilisk_can_trade_with_a_larger_blocker"
+}

@@ -1416,35 +1416,18 @@ impl Game {
             return;
         }
         let timestamp = self.next_role_timestamp();
-        let spec = AnimationSpec {
-            artifact: false,
-            creature_types: if addition.creature_types.is_empty() {
-                AnimationCreatureTypes::Unchanged
-            } else {
-                AnimationCreatureTypes::Additional(addition.creature_types)
-            },
-            base: None,
-            keywords: Keywords::NONE,
-            duration: addition.duration,
-        };
         let turn = self.state.turn;
         self.state
             .roles
             .as_mut()
             .or_rollback("active roles")
             .animations
-            .extend(recipients.iter().copied().map(|object| AnimationView {
-                additional_card_types: addition.card_types,
-                additional_colors: addition.colors & 31,
-                ..animation_view(
-                    object,
-                    timestamp,
-                    spec,
-                    AnimationTypeMode::PreserveCardTypes,
-                    None,
-                    turn,
-                )
-            }));
+            .extend(
+                recipients
+                    .iter()
+                    .copied()
+                    .map(|object| characteristic_addition_view(object, timestamp, addition, turn)),
+            );
     }
     pub(super) fn animate_source_if_noncreature(
         &mut self,
@@ -2137,6 +2120,37 @@ impl Game {
                 .animations
                 .retain(|row| row.expires_at_next_turn_of != Some(player));
         }
+    }
+}
+
+pub(super) fn characteristic_addition_view(
+    object: ObjectRef,
+    timestamp: u64,
+    addition: CharacteristicAddition,
+    turn: u32,
+) -> AnimationView {
+    let spec = AnimationSpec {
+        artifact: false,
+        creature_types: if addition.creature_types.is_empty() {
+            AnimationCreatureTypes::Unchanged
+        } else {
+            AnimationCreatureTypes::Additional(addition.creature_types)
+        },
+        base: None,
+        keywords: Keywords::NONE,
+        duration: addition.duration,
+    };
+    AnimationView {
+        additional_card_types: addition.card_types,
+        additional_colors: addition.colors & 31,
+        ..animation_view(
+            object,
+            timestamp,
+            spec,
+            AnimationTypeMode::PreserveCardTypes,
+            None,
+            turn,
+        )
     }
 }
 

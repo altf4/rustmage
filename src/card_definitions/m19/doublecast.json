@@ -1,0 +1,50 @@
+{
+  "name": "Doublecast",
+  "catalogue_id": 11800,
+  "oracle_id": "946675f5-8998-4f1b-934b-85ffe6e2f002",
+  "facts_sha256": "a894bbf8264662933cb95b6c4c586b3218e89dc8b71d5de6ab8a50c328667f00",
+  "physical_metadata_sha256": "f862bbc780336b7dee43394058cc6942396e615e4398cc1717bfa3a642805704",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/Doublecast.java",
+  "java_sha256": "b37159a890d5222cc7753ad8731c05ec1bddb0c04415f3a78f725c0d40769fec",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/delayed/CopyNextSpellDelayedTriggeredAbility.java",
+      "sha256": "40d1a8d8178748adf58bc8bd5bfeea6ab90afbcfe49d639a730d7ae1ed9c5a01"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateDelayedTriggeredAbilityEffect.java",
+      "sha256": "537fdb546ad334c8e75d07346e68cf02ee4fa38bf830cbbd041ef491234f0661"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "be8875d8-fe8c-4721-aa8d-978bf72e9c26",
+    "set": "m19",
+    "collector_number": "137",
+    "uri": "https://scryfall.com/card/m19/137/doublecast?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/be8875d8-fe8c-4721-aa8d-978bf72e9c26",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "6e7e202fab7f6287f9a8df942e779175bfdce4bc1433d7cc6a794f8225b867e0",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_b.rs::doublecast_ignores_creature_casts_and_retargets_one_copy_of_the_first_instant"
+}

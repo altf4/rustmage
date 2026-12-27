@@ -1,0 +1,55 @@
+{
+  "name": "Timber Gorge",
+  "catalogue_id": 11882,
+  "oracle_id": "00b34fab-5a80-4a4d-b6cf-72479197677a",
+  "facts_sha256": "b5d43be059e1bf8ebfab0686571a6d85a46c40557a0d370ca35a836f8c1c8e5a",
+  "physical_metadata_sha256": "7f88743870aa8af78f107f3393b2d8acf18bfd45693301f1cc2ff645c29738b1",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TimberGorge.java",
+  "java_sha256": "cc7b1b90a7f6ee3ff2823edac49ab860f0c50828e2565ec1956dd84f27c1b66e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/GreenManaAbility.java",
+      "sha256": "77cae7fc213823ee0bdb2f8447f60c1323776dae061b5062edacc26fd304808c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/RedManaAbility.java",
+      "sha256": "1648a5c546271d42dd7cb1e3b988d6be224431812867755b96dd633593a5b8ee"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "07076412-18fe-4e15-bdb5-17111b4a66db",
+    "set": "m19",
+    "collector_number": "258",
+    "uri": "https://scryfall.com/card/m19/258/timber-gorge?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/07076412-18fe-4e15-bdb5-17111b4a66db",
+    "type_line": "Land",
+    "oracle_text_sha256": "0774e3d3dbe63e4f7151643ae4ec569adc4d3381a765cb62ca3bc9085615aae0",
+    "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_lands.rs::dual_lands_enter_tapped_and_produce_exactly_one_of_their_colors"
+}

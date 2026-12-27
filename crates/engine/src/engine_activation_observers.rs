@@ -20,6 +20,7 @@ impl Game {
                     | TriggerCondition::ExhaustAbilityActivated
                     | TriggerCondition::LoyaltyAbilityActivated
                     | TriggerCondition::LoyaltyAbilityActivatedOfPlaneswalkerSubtype(_)
+                    | TriggerCondition::AbilityActivatedOfPlaneswalkerSubtype(_)
                     | TriggerCondition::LoyaltyAbilityActivatedRemoving(_)
                     | TriggerCondition::OpponentLoyaltyAbilityActivated
             )
@@ -76,6 +77,63 @@ impl Game {
             }
         }
     }
+    pub(super) fn planeswalker_ability_activated(
+        &mut self,
+        actor: Player,
+        object: ObjectRef,
+        before_costs: Option<DamageFacts>,
+        stack: Option<DamageSourceRef>,
+    ) {
+        let Some(ids) = &self.state.activation_observers else {
+            return;
+        };
+        if self
+            .state
+            .cast_rollback
+            .as_ref()
+            .is_some_and(|r| r.replay.is_some())
+        {
+            return;
+        }
+        let (definition, subtypes) =
+            if self.on_battlefield(object.card) && self.object_ref(object.card) == object {
+                if self.current_kinds(object.card) & crate::cards::PLANESWALKER_KIND == 0 {
+                    return;
+                }
+                (
+                    self.definition(object.card),
+                    self.granted_subtypes(object.card),
+                )
+            } else if let Some(facts) = before_costs
+                && facts.battlefield
+                && facts.kinds & crate::cards::PLANESWALKER_KIND != 0
+            {
+                (facts.card, facts.granted_subtypes)
+            } else {
+                return;
+            };
+        let observers: Vec<_> = ids
+            .iter()
+            .filter(|&&id| {
+                self.on_battlefield(id) && self.state.objects[id as usize].controller == actor
+            })
+            .map(|&id| self.object_view(id))
+            .collect();
+        for source in observers {
+            for (index, ability) in source.trigger_templates() {
+                if let TriggerCondition::AbilityActivatedOfPlaneswalkerSubtype(subtype) =
+                    ability.condition.event()
+                    && subtypes.has(definition, subtype)
+                    && self.queue_trigger(&source, index)
+                {
+                    let packet = self.state.pending_trigger_mut();
+                    packet.refer_objects([object]);
+                    packet.refer_sources(stack);
+                }
+            }
+        }
+    }
+
     pub(super) fn mana_ability_resolved(&mut self, object: ObjectRef, amount: u64) {
         let Some(ids) = &self.state.activation_observers else {
             return;
@@ -228,6 +286,12 @@ impl Game {
         if item.is_copy {
             return;
         }
+        self.planeswalker_ability_activated(
+            item.controller,
+            identity.object,
+            Some(identity.facts),
+            item.semantic_stack_reference(),
+        );
         if !self
             .state
             .cast_rollback

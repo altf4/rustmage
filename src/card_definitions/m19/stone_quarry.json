@@ -1,0 +1,55 @@
+{
+  "name": "Stone Quarry",
+  "catalogue_id": 11877,
+  "oracle_id": "90bccf66-58ec-445d-ac96-c6013054a1b4",
+  "facts_sha256": "4133e09249ed8ee1ad6f7eb61f1f9fcf1199269485224c3aea31ba4a76ccf6bc",
+  "physical_metadata_sha256": "e252bc4f6c35b976555b9104dfd58006c718dccc16a9e3f9d7ca733f83a0581e",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/StoneQuarry.java",
+  "java_sha256": "04a368087b38817bf8d9178fc2c4d87a60274513e8dcb0ca661423d0476e5670",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/RedManaAbility.java",
+      "sha256": "1648a5c546271d42dd7cb1e3b988d6be224431812867755b96dd633593a5b8ee"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/WhiteManaAbility.java",
+      "sha256": "36c9c240bb0e9509d304d9300d0a157085253b4ab5d9a52cbdf1d051a43221b6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "bac2b853-f788-4b29-a76d-880da61ad91a",
+    "set": "m19",
+    "collector_number": "256",
+    "uri": "https://scryfall.com/card/m19/256/stone-quarry?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/bac2b853-f788-4b29-a76d-880da61ad91a",
+    "type_line": "Land",
+    "oracle_text_sha256": "d4aec84051741d694f319bd940388d83dbb54675c13f59c1faf0a6af7199b714",
+    "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_lands.rs::dual_lands_enter_tapped_and_produce_exactly_one_of_their_colors"
+}

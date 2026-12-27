@@ -106,6 +106,7 @@ impl CardLayers for Card {
                             | StaticAbilityFragment::LinkedExileKeywords(_)
                         | StaticAbilityFragment::AttachedLinkedExileKeywords(_)
                             | StaticAbilityFragment::RemoveAttachedAbilities | StaticAbilityFragment::RemoveLiveAbilities(_)
+                            | StaticAbilityFragment::BlankOpposingNamedLands
                             | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
                             | StaticAbilityFragment::RemoveAttachedKeywords(_)
                             | StaticAbilityFragment::RemoveAttachedKeywordsIf { .. }
@@ -273,6 +274,7 @@ impl Game {
                         fragment,
                         StaticAbilityFragment::RemoveAttachedAbilities
                             | StaticAbilityFragment::RemoveLiveAbilities(_)
+                            | StaticAbilityFragment::BlankOpposingNamedLands
                             | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
                     )
                 })

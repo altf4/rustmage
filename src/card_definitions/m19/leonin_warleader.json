@@ -1,0 +1,65 @@
+{
+  "name": "Leonin Warleader",
+  "catalogue_id": 11714,
+  "oracle_id": "8b1351e6-165e-4ca3-96d5-4774b3176362",
+  "facts_sha256": "02286a50451f48aeab4ee1ba6ad145c905a0ff9c09d8bd6753d77fcd8741587d",
+  "physical_metadata_sha256": "9da90e9dceaa7249cea47effba542f07fa32b9de267ae05c142ee7790b2a96b9",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LeoninWarleader.java",
+  "java_sha256": "9af15b2e0931c5e26a0a6a35b7ea1aef3ed6aa7072416fb5b3bc84cac5382dde",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksTriggeredAbility.java",
+      "sha256": "b1c0703d44571516618d87d74855690f965709f078391ae7cdb7709ce9871cc3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/Cat11LifelinkToken.java",
+      "sha256": "97f9c911b283b2f483825e687d788ece1742d3a129edff08d40b3167ce658576"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "b31b2e5e-6572-462a-9fa0-1b2e660099e3",
+    "set": "m19",
+    "collector_number": "23",
+    "uri": "https://scryfall.com/card/m19/23/leonin-warleader?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b31b2e5e-6572-462a-9fa0-1b2e660099e3",
+    "type_line": "Creature — Cat Soldier",
+    "oracle_text_sha256": "8a5567d8a8bdd45b1945861a6b7ab3bd6214f479a9be8578eb3a583e35dc0dbf",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::attacking_white_creatures_and_sword_bind_the_declared_attack_and_token_entry"
+}

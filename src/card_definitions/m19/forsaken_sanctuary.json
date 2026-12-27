@@ -1,0 +1,55 @@
+{
+  "name": "Forsaken Sanctuary",
+  "catalogue_id": 11858,
+  "oracle_id": "941b0dd1-0df2-48ee-8829-615e9c3177a7",
+  "facts_sha256": "804fca5b65c969ebddcc1715252e034ab43fd48ddf1e50840f9a48ef1c713f24",
+  "physical_metadata_sha256": "d60e1f0e47e3d72b90777abafc9a4d63950f816a5f83f565197b6d32068da92c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/ForsakenSanctuary.java",
+  "java_sha256": "08e0c24351c4f01425fd80f8b7821d5eedaf7416fccbe7ea24527b4ea657b13b",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlackManaAbility.java",
+      "sha256": "c7c69b99a3cc42aa1be3926c5f631440e6a34cb0156dd5065ab32204e954d28f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/WhiteManaAbility.java",
+      "sha256": "36c9c240bb0e9509d304d9300d0a157085253b4ab5d9a52cbdf1d051a43221b6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "b376c8c9-cd35-4c2b-8b5b-95ea9735b366",
+    "set": "m19",
+    "collector_number": "250",
+    "uri": "https://scryfall.com/card/m19/250/forsaken-sanctuary?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b376c8c9-cd35-4c2b-8b5b-95ea9735b366",
+    "type_line": "Land",
+    "oracle_text_sha256": "00166dddbaec02aa64c81ea19883df8d2801921cbc76c91a4949a983be5e6c09",
+    "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_lands.rs::dual_lands_enter_tapped_and_produce_exactly_one_of_their_colors"
+}

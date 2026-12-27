@@ -16,7 +16,7 @@ macro_rules! check_record {
 }
 
 // Resolving the earlier effect reconstructs combat_rules, including frozen power
-// ceilings and temporary blocker keyword prohibitions. CastInfo's chosen creature
+// ceilings, exact blocker restrictions and player-wide unblockability. CastInfo's chosen creature
 // type is reconstructed by the corresponding declaration, including on spell copies.
 check_record!(
     State,
@@ -158,6 +158,32 @@ check_record!(
     ]
 );
 
+// The copy blueprint and in-flight characteristics are reconstructed from
+// the chosen donor and current layer state before committing the entry batch.
+check_record!(
+    entries::EntryMove,
+    switch [],
+    replay [
+        token_creation, establishes_day, entry_emblem, exile_preparation, devour_preparation,
+        riot, copy_preparation, delayed_return_exile, exile_on_exit,
+        attach_to_controlled_creature, uses_next_enchantment_creature_counters, choice,
+        attachment_copy, gift, before, zone_plan, source_before, meld, craft_materials,
+        face_down, controller, opponent_controller_replaced, loses_printed_land_abilities,
+        battle_protector, destination, tapped, attachment, specified_attachment,
+        player_attachment, role_after, suspect_after, life_bonus, effect_counter,
+        effect_counter_kinds, type_entry_counters, effect_counters, post_entry_counters,
+        keywords_after, keywords_after_permanent, attack_trigger_after, equipment_after,
+        blank_with_haste_after, attach_equipment_to, return_modification, ghost_vacuum_after,
+        food_return, artifact_return, animation, enchantment_return, returned_aura, attacking,
+        sneak_paid, choose_attacking_defender, attacking_only_opponent_or_planeswalker,
+        attacking_entry_creature, skipped, reveal_hand, exile_free_until_end, public_origin,
+        played_land, life_paid, early_entry_choice, entry_replacement_selected, offspring_paid,
+        cast_payment, phyrexian_life, evoked, spectacle, cast_for_impending, linked_cast_exile,
+        cast_event, convokers, cast_added_creature_types, cast_origin, warp_controller,
+        blitz_paid, kicker_count, bargained, x, evidence_collected, counters
+    ]
+);
+
 check_record!(
     entries::AtomicCostCheckpoint,
     switch [before],
@@ -249,7 +275,7 @@ check_record!(
     replay [
         commander, turns_started, has_begun_extra_turn_this_game, enduring_story,
         cannot_gain_life_for_game, cannot_gain_life_until_cleanup, speed,
-        speed_triggered_this_turn, turn_facts, hexproof_until_end_turn, hexproof_colors_until_end_turn,
+        speed_triggered_this_turn, turn_facts, hexproof_until_end_turn, hexproof_colors_until_end_turn, ignore_opposing_player_and_creature_hexproof,
         token_creation_attempted_this_turn, mountain_mana_bonus, jace_loyalty_anytime,
         planeswalker_loyalty_prohibited, library_top_life_play, library_top_play,
         opposing_library_top_play, exile_opposing_creature_deaths, no_maximum_hand_size,
@@ -295,12 +321,12 @@ check_record!(
         clock, deferred_timestamps, toughness_combat_damage, land_entry_tap_sources,
         next_enchantment_creature_entry_counters, next_entry_copies,
         creature_flash_and_entry_counters, creature_entry_counters_this_turn,
-        prohibit_opponent_nonhand_casts, opposing_noncreature_tax_until_next_turn,
+        prohibit_opponent_nonhand_casts, uncast_creature_entry_exile, opposing_noncreature_tax_until_next_turn,
         prohibited_opponent_cast_values, prohibited_opponent_cast_names, attached,
         attachment_origins, base_stats, until_next_turn_stats, power_toughness_switches,
         live_static, stat_subjects, ability_timestamps, creature_types, basic_land_types,
-        animations, returned_auras, keyword_effects, source_linked_effects, phase_in_holds,
-        next_controller_untap_locks, next_untap_kind_locks, exile_grant_cast_history,
+        animations, returned_auras, attachment_copy_recipes, keyword_effects, source_linked_effects, counter_prohibitions, phase_in_holds,
+        next_controller_untap_locks, next_players_untap_locks, next_untap_kind_locks, exile_grant_cast_history,
         resolved_ability_modifications, ability_removal_sources, characteristic_sources,
         control_change_sources, melded_permanents, merge_departure_orders, merged,
         merge_activations, meld_departure_orders, harnessed, source_prevention, damage_life_floors,
@@ -309,6 +335,13 @@ check_record!(
         player_or_battle_damage_increases, creature_counter_increases, permanent_counter_increases,
         chosen_creature_links
     ]
+);
+
+// The source and recipient indexes describe the same played counter prohibition.
+check_record!(
+    source_linked_effects::CounterProhibitions,
+    switch [],
+    replay [permanents, players, recipients]
 );
 
 // Replaying departure captures the owner before an object's slot can be reused.
@@ -492,7 +525,7 @@ check_record!(
     switch [],
     replay [
         id, source, player, turn, entry_counter, additional_types, repeat_with_forage,
-        instant_sorcery_any_graveyard, exact_card, play_tapped, ordinary_play,
+        instant_sorcery_any_graveyard, spell_subtype, exact_card, play_tapped, ordinary_play,
         own_creature_target_surcharge
     ]
 );

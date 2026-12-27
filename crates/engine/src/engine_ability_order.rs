@@ -444,6 +444,29 @@ fn independent_grants(
     Some(order.into_iter())
 }
 
+/// Effects that already started in an earlier layer have no provider
+/// dependency here. With only unconditional rows, their changes still
+/// apply in timestamp order, including unconditional ability removal.
+fn earlier_unconditional_effects(effects: &[LayerSixEffect]) -> Option<std::vec::IntoIter<usize>> {
+    if !effects.iter().all(|effect| {
+        effect.started_earlier
+            && match &effect.action {
+                LayerSixAction::Remove | LayerSixAction::RemoveSubtypeMana => true,
+                LayerSixAction::GrantEach(rows)
+                | LayerSixAction::RemoveAndGrant(rows)
+                | LayerSixAction::RemovePrintedAndGrant(rows) => rows
+                    .iter()
+                    .all(|row| row.condition == GrantCondition::Always),
+                _ => false,
+            }
+    }) {
+        return None;
+    }
+    let mut order: Vec<_> = (0..effects.len()).collect();
+    linear::order(&mut order, |&i| u128::from(effects[i].timestamp));
+    Some(order.into_iter())
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
@@ -489,7 +512,8 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
         legality_work::charge(width);
         *work = (width, probes);
     }
-    let mut independent = independent_grants(effects, &objects);
+    let mut independent =
+        independent_grants(effects, &objects).or_else(|| earlier_unconditional_effects(effects));
     loop {
         let next =
             if let Some(order) = &mut independent {

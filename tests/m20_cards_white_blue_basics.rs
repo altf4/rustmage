@@ -318,7 +318,7 @@ fn self_only_activated_combat_bonuses_expire_this_turn() {
             (4, 6),
             (4, 6),
             Keywords::NONE,
-            Keywords::CANT_BE_BLOCKED,
+            Keywords::NONE,
         ),
         (
             "Metropolis Sprite",
@@ -337,16 +337,28 @@ fn self_only_activated_combat_bonuses_expire_this_turn() {
     ] {
         let mut game = scenario(player);
         let creature = put(&mut game, player, name, Zone::Battlefield);
+        let blocker = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+        if name == "Frilled Sea Serpent" {
+            assert!(game.can_block_pair(blocker, creature));
+        }
         game.state.step = Step::Upkeep;
         activate(&mut game, creature);
         pay_if_needed(&mut game);
         settle(&mut game);
         assert_eq!(stats(&game, creature), expected, "{name}");
         assert_eq!(game.keywords(creature), existing.union(gain), "{name}");
+        if name == "Frilled Sea Serpent" {
+            assert!(!game.can_block_pair(blocker, creature));
+        }
         game.state.step = Step::End;
         pass_pair(&mut game);
         assert_eq!(stats(&game, creature), baseline, "{name}");
         assert_eq!(game.keywords(creature), existing, "{name}");
+        if name == "Frilled Sea Serpent" {
+            game.begin_step(Step::Cleanup);
+            game.finish_cleanup();
+            assert!(game.can_block_pair(blocker, creature));
+        }
     }
 }
 

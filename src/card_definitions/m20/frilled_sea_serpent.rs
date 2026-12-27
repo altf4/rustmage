@@ -10,10 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrantKeywords {
-            subject: Subject::Source,
-            keywords: Keywords::CANT_BE_BLOCKED,
-        }],
+        program: &[Instruction::CannotBeBlockedThisTurn(Subject::Source)],
         sorcery: false,
         exhaust: false,
         cycling: false,

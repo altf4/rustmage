@@ -1,0 +1,50 @@
+{
+  "name": "Recollect",
+  "catalogue_id": 11870,
+  "oracle_id": "5b38fafb-3999-46dc-928b-1677625c1943",
+  "facts_sha256": "19c903c420c2f869cb50179a76a5e785f16aab5cc24fa87187d4f5f43bf37cdc",
+  "physical_metadata_sha256": "16e1081f932d3e3cf2f1764f7adb9ef33db07de74454ca5c56175d1efb229c96",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/Recollect.java",
+  "java_sha256": "3de25e3c04802bb1e34576e518505398da64b50a229a9290132fff96322205f2",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardToHandTargetEffect.java",
+      "sha256": "cf61cc4b2968d71da7451ff35e5f796d948ffa287bd8ef70dd35b00ff0858e63"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "f127214f-3e91-4988-b593-1568d0ae1718",
+    "set": "m19",
+    "collector_number": "197",
+    "uri": "https://scryfall.com/card/m19/197/recollect?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f127214f-3e91-4988-b593-1568d0ae1718",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "4c76bdf975e7b7cd45832b825bae31af4ef7750d6af1a8d3b6d73634b72c7580",
+    "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands.rs::naturalize_destroys_either_printed_type_and_recollect_recovers_only_own_cards"
+}

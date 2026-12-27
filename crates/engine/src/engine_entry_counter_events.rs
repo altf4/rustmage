@@ -47,6 +47,35 @@ impl Game {
         movement
     }
 
+    pub(super) fn return_graveyard_targets_with_characteristics(
+        &mut self,
+        item: &SpellView,
+        addition: crate::cards::CharacteristicAddition,
+    ) {
+        let source = item
+            .source
+            .or_rollback("characteristic effect source")
+            .object;
+        let mut moves = self.target_entry_moves(item, Zone::Graveyard, false);
+        for movement in &mut moves {
+            movement.return_modification = Some((ReturnKind::Characteristics(addition), source));
+        }
+        self.stage_entries(moves, None);
+    }
+
+    pub(super) fn return_graveyard_targets_with_counter_and_exile_on_exit(
+        &mut self,
+        item: &SpellView,
+        kind: CounterKind,
+    ) {
+        let mut moves = self.target_entry_moves(item, Zone::Graveyard, false);
+        for movement in &mut moves {
+            movement.effect_counter = Some((kind, 1));
+            movement.exile_on_exit = true;
+        }
+        self.stage_entries(moves, None);
+    }
+
     pub(super) fn return_graveyard_targets_animated(
         &mut self,
         item: &SpellView,

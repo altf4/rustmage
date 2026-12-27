@@ -1,0 +1,55 @@
+{
+  "name": "Cinder Barrens",
+  "catalogue_id": 11849,
+  "oracle_id": "f155a05f-9f5e-4875-a407-103b85ce30ee",
+  "facts_sha256": "19a7ebfbad82ce54bd0b8eb59bcb2361aabe5154ad0b3770e0373026bc088816",
+  "physical_metadata_sha256": "87ff5635a798f92545a927cee2a9e8bd36a1b4766eb8fd901b68f5eeb75e4122",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CinderBarrens.java",
+  "java_sha256": "0f70fe1c8a4603349db7e04aa7cac8b2cad1d03b327d07c81b094b09c638571f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlackManaAbility.java",
+      "sha256": "c7c69b99a3cc42aa1be3926c5f631440e6a34cb0156dd5065ab32204e954d28f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/RedManaAbility.java",
+      "sha256": "1648a5c546271d42dd7cb1e3b988d6be224431812867755b96dd633593a5b8ee"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "db41b554-2bb1-4f11-be29-233d36cc955a",
+    "set": "m19",
+    "collector_number": "248",
+    "uri": "https://scryfall.com/card/m19/248/cinder-barrens?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/db41b554-2bb1-4f11-be29-233d36cc955a",
+    "type_line": "Land",
+    "oracle_text_sha256": "18618bf03c8f47b7aacca9fc544575d6763422abbceb1b9ae8a9afa0dbcb64f6",
+    "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_lands.rs::dual_lands_enter_tapped_and_produce_exactly_one_of_their_colors"
+}

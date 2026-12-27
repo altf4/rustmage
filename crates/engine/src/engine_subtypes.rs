@@ -836,28 +836,45 @@ fn add_cross_zone_creature_subtypes<W: super::ability_world::CharacteristicWorld
     player: Player,
     mask: &mut GrantedSubtypes,
 ) {
-    // Layer-four providers have a timestamp even without an entry choice.
-    // Inspect only those sparse records when looking through a hidden zone.
-    if world.roles().is_some_and(|roles| {
-        roles.ability_timestamps.iter().any(|row| {
-            let source = row.source.card;
-            let permanent = world.object(source);
-            permanent.zone == Zone::Battlefield
-                && permanent.controller == player
-                && world.reference(source) == row.source
-                && permanent.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| {
-                        matches!(
-                            fragment,
-                            crate::cards::StaticAbilityFragment::AllCreatureSubtypesAcrossZones
-                        )
-                    }) && entry_modes::group_enabled(world, row.source, group)
-                })
-        })
-    }) {
+    let (all, added) = ability_evaluation::cross_zone_creature_subtypes(world, player, || {
+        collect_cross_zone_creature_subtypes(world, player)
+    });
+    if all {
         mask.set_flag(ALL_CREATURE_TYPES, true);
     }
-    for row in legality_work::rows(world.entry_values()) {
+    mask.additional_creature_types.union(added);
+}
+
+fn collect_cross_zone_creature_subtypes<W: super::ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+) -> (bool, CreatureTypeSet) {
+    // These layer-four grants depend only on the immutable projected world
+    // and the spell controller, so one visit can share them across all spells.
+    let all = world.roles().is_some_and(|roles| {
+        legality_work::relation_reads(roles.ability_timestamps.len());
+        legality_work::rows(&roles.ability_timestamps)
+            .iter()
+            .any(|row| {
+                let source = row.source.card;
+                let permanent = world.object(source);
+                permanent.zone == Zone::Battlefield
+                    && permanent.controller == player
+                    && world.reference(source) == row.source
+                    && permanent.card.static_ability_groups().iter().any(|group| {
+                        group.fragments.iter().any(|fragment| {
+                            matches!(
+                                fragment,
+                                crate::cards::StaticAbilityFragment::AllCreatureSubtypesAcrossZones
+                            )
+                        }) && entry_modes::group_enabled(world, row.source, group)
+                    })
+            })
+    });
+    let mut chosen = CreatureTypeSet::default();
+    let entries = world.entry_values();
+    legality_work::relation_reads(entries.len());
+    for row in legality_work::rows(entries) {
         let EntryChoiceValue::CreatureType(typ) = row.value else {
             continue;
         };
@@ -877,9 +894,10 @@ fn add_cross_zone_creature_subtypes<W: super::ability_world::CharacteristicWorld
             })
         {
             // Layer-six ability removal follows this type-changing effect.
-            mask.additional_creature_types.insert(typ);
+            chosen.insert(typ);
         }
     }
+    (all, chosen)
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -905,10 +923,14 @@ impl Game {
             face.kind_mask()
         };
         types.card_types = Some(kinds);
-        if kinds & 1 != 0 {
-            add_cross_zone_creature_subtypes(self, player, &mut types);
+        if types.has(face, subtype) {
+            return true;
         }
-        types.has(face, subtype)
+        if kinds & 1 == 0 || !crate::cards::is_creature_type(subtype) {
+            return false;
+        }
+        add_cross_zone_creature_subtypes(self, player, &mut types);
+        types.contains(subtype)
     }
 }
 
@@ -1461,6 +1483,140 @@ pub(super) fn nonbasic_land_type_setters<W: ability_world::CharacteristicWorld +
         .map(|(_, timestamp, kind)| (timestamp, kind))
 }
 
+/// Chosen names come from the fixed card-name catalogue. Lookup depth is
+/// bounded by that catalogue, independent of the number of objects in play.
+#[derive(Default)]
+pub(super) struct NamedLandEffects {
+    clear_times: [std::collections::BTreeMap<&'static str, Vec<u64>>; 2],
+    other_removers: Vec<ObjectRef>,
+}
+
+impl NamedLandEffects {
+    pub(super) fn collect<W: ability_world::CharacteristicWorld + ?Sized>(world: &W) -> Self {
+        let mut found = Self::default();
+        let Some(roles) = world.roles() else {
+            return found;
+        };
+        for &source in &roles.ability_removal_sources {
+            characteristic_layers::type_reads(1);
+            let object = world.object(source.card);
+            if object.zone != Zone::Battlefield || world.reference(source.card) != source {
+                continue;
+            }
+            let mut named = false;
+            let mut other = false;
+            for group in world.definition(source.card).static_ability_groups() {
+                for fragment in group.fragments {
+                    match fragment {
+                        StaticAbilityFragment::BlankOpposingNamedLands => {
+                            named |= entry_modes::group_enabled(world, source, group);
+                        }
+                        StaticAbilityFragment::RemoveAttachedAbilities
+                        | StaticAbilityFragment::RemoveLiveAbilities(_)
+                        | StaticAbilityFragment::LoyaltyPlaneswalkerCreature => other = true,
+                        _ => {}
+                    }
+                }
+            }
+            if other {
+                found.other_removers.push(source);
+            }
+            if named
+                && let Some(EntryChoiceValue::CardName(name)) = world.entry_value(source)
+                && let Some(time) = ability_evaluation::provider_time(world, source)
+            {
+                let names = &mut found.clear_times[object.controller.other().index()];
+                for key in linear::name_keys(name.as_str()) {
+                    names.entry(key).or_default().push(time);
+                }
+            }
+        }
+        found
+    }
+
+    pub(super) fn has_names(&self, controller: Player) -> bool {
+        !self.clear_times[controller.index()].is_empty()
+    }
+
+    pub(super) fn matches(&self, controller: Player, name: &'static str) -> bool {
+        linear::name_keys(name).any(|key| self.clear_times[controller.index()].contains_key(key))
+    }
+
+    pub(super) fn any_removal(&self) -> bool {
+        !self.other_removers.is_empty() || self.clear_times.iter().any(|names| !names.is_empty())
+    }
+
+    pub(super) fn other_removers(&self) -> &[ObjectRef] {
+        legality_work::rows(&self.other_removers)
+    }
+
+    fn clear_times(&self, controller: Player, name: &'static str) -> Vec<u64> {
+        let names = &self.clear_times[controller.index()];
+        let mut times: Vec<_> = linear::name_keys(name)
+            .filter_map(|key| names.get(key))
+            .flat_map(|times| legality_work::rows(times).iter().copied())
+            .collect();
+        // A combined current name can match two entries for the same source.
+        linear::order(&mut times, |&time| u128::from(time));
+        times.dedup();
+        times
+    }
+}
+
+#[derive(Default)]
+pub(super) struct NamedLandRecipients {
+    by_name: [std::collections::BTreeMap<&'static str, Vec<CardId>>; 2],
+}
+
+impl NamedLandRecipients {
+    pub(super) fn collect<W: ability_world::CharacteristicWorld + ?Sized>(world: &W) -> Self {
+        let mut found = Self::default();
+        let effects = ability_evaluation::named_land_effects(world);
+        if effects.clear_times.iter().all(|names| names.is_empty()) {
+            return found;
+        }
+        let count = world.game().state.objects.len();
+        legality_work::charge(count);
+        characteristic_layers::type_reads(count);
+        for id in (0..count).map(|index| index as CardId) {
+            let object = world.object(id);
+            if object.zone != Zone::Battlefield || !effects.has_names(object.controller) {
+                continue;
+            }
+            let names = &effects.clear_times[object.controller.index()];
+            let keys = linear::name_keys(world.name(id)).filter(|key| names.contains_key(key));
+            let mut matching = keys.peekable();
+            if matching.peek().is_some() && world.kinds(id) & 2 != 0 {
+                for key in matching {
+                    found.by_name[object.controller.index()]
+                        .entry(key)
+                        .or_default()
+                        .push(id);
+                }
+            }
+        }
+        found
+    }
+
+    pub(super) fn for_source<W: ability_world::CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        source: ObjectRef,
+    ) -> Vec<CardId> {
+        let Some(EntryChoiceValue::CardName(chosen)) = world.entry_value(source) else {
+            return Vec::new();
+        };
+        let names = &self.by_name[world.object(source.card).controller.other().index()];
+        let mut recipients = linear::name_keys(chosen.as_str())
+            .filter_map(|key| names.get(key))
+            .flat_map(|ids| legality_work::rows(ids).iter().copied())
+            .collect::<Vec<_>>();
+        linear::order(&mut recipients, |&id| u128::from(id));
+        recipients.dedup();
+        recipients
+    }
+}
+
 pub(super) fn is_nonbasic_land<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
@@ -1562,6 +1718,21 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
             .map(|row| ((row.timestamp, row.timestamp), Event::Clear)),
     );
     if land_since.is_some() {
+        if object.zone == Zone::Battlefield
+            && world
+                .roles()
+                .is_some_and(|roles| !roles.ability_removal_sources.is_empty())
+        {
+            let named = ability_evaluation::named_land_effects(world);
+            if named.has_names(object.controller) {
+                events.extend(
+                    named
+                        .clear_times(object.controller, world.name(id))
+                        .into_iter()
+                        .map(|time| (land_effect_order(time), Event::Clear)),
+                );
+            }
+        }
         let clears_land_subtypes = |fragment: &StaticAbilityFragment| {
             matches!(fragment, StaticAbilityFragment::ClearAttachedLandSubtypes)
         };
@@ -2014,8 +2185,8 @@ impl Game {
         if m.as_entry_skeleton_source().is_some() && m.before.kinds & CREATURE_OR_KINDRED != 0 {
             result.insert("Skeleton");
         }
-        if include_return_effect
-            && m.before.kinds & CREATURE_OR_KINDRED != 0
+        if (include_return_effect || m.entry_characteristic_addition().is_some())
+            && m.entry_kinds() & CREATURE_OR_KINDRED != 0
             && let Some((types, _)) = m
                 .return_modification
                 .and_then(|(kind, _)| return_links::modification(kind))

@@ -955,6 +955,10 @@ impl Game {
                 CastFilter::CreaturePowerAtLeast(minimum) => {
                     kinds & 1 != 0 && stats(id).power >= i128::from(minimum)
                 }
+                CastFilter::CreaturePowerRange { minimum, maximum } => {
+                    kinds & 1 != 0
+                        && (i128::from(minimum)..=i128::from(maximum)).contains(&stats(id).power)
+                }
                 CastFilter::CreatureToughnessGreaterThanPower => {
                     definition.is_creature() && {
                         let value = stats(id);

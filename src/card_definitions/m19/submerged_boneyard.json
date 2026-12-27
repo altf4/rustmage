@@ -1,0 +1,55 @@
+{
+  "name": "Submerged Boneyard",
+  "catalogue_id": 11878,
+  "oracle_id": "f27d52e6-aab9-4f95-ae46-33d1173bf4fe",
+  "facts_sha256": "460278324cc6ffcf016fd02552891edf196749e704d21261810772335e6cb9e5",
+  "physical_metadata_sha256": "aa8e7481cfae688d5362786de1399136511ea5ecd29b0cfbe7fdfe4025fbdc41",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SubmergedBoneyard.java",
+  "java_sha256": "054bba8f95d25a39fa37f2ad0c7c20bac599d2308ac7a2dfb6ae1d33c8eb2a13",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlackManaAbility.java",
+      "sha256": "c7c69b99a3cc42aa1be3926c5f631440e6a34cb0156dd5065ab32204e954d28f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlueManaAbility.java",
+      "sha256": "8b0ffaec3d6002607e0a62e142031604a31556313e44830d9ad44026872cdf1f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "df8c56fa-fae6-48ba-813d-0d971b640896",
+    "set": "m19",
+    "collector_number": "257",
+    "uri": "https://scryfall.com/card/m19/257/submerged-boneyard?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/df8c56fa-fae6-48ba-813d-0d971b640896",
+    "type_line": "Land",
+    "oracle_text_sha256": "adcef9247851409ed59f22cffa7ed8fb908f0f4465c137a0fe15ac9e7b7211b2",
+    "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_lands.rs::dual_lands_enter_tapped_and_produce_exactly_one_of_their_colors"
+}

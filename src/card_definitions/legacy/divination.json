@@ -1,12 +1,48 @@
 {
   "name": "Divination",
   "catalogue_id": 12,
-  "oracle_id": null,
-  "facts_sha256": null,
+  "oracle_id": "273b339c-964b-4a18-8eb5-ceb8abcdfd9e",
+  "facts_sha256": "d31ee960b7e06b5c1a2b2334990dc97197d26e50a7d434d19ef81b357ecc6d41",
+  "physical_metadata_sha256": "4a49fc68b20e85b8edd3063b7179ca7ffcf1c95519d33df6c0208fc64de7239e",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/Divination.java",
+  "java_sha256": "b6110df47ec64c6c5e69ac3a00c12dc883c816ebd3d2ccb5a13a46bf0e8661a5",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "cb3b35b8-f321-46d8-a441-6b9a6efa9021",
+    "set": "m19",
+    "collector_number": "51",
+    "uri": "https://scryfall.com/card/m19/51/divination?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cb3b35b8-f321-46d8-a441-6b9a6efa9021",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "6fad500ac8bcb7545b9c91657704f68beb07f6b12e264edff0d07f3de3be9f36",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
   "complete": true,
   "typed_lift": {
     "revision": "e287b66bab60272ac7c043510fc0051a87a6b68a",
     "definition_sha256": "ce005822c9eab4e2e930c6bdeaaf0ed6941f96ad1d734437cc0e5ac177d5d843"
-  },
-  "physical_metadata_sha256": "a27e25ac2ad3fd6da5fc91efc2872a6ecf6a43fd9a60180eadc3e3e1f47504d9"
+  }
 }

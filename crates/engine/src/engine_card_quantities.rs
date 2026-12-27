@@ -72,7 +72,8 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
             | Instruction::SelectLibraryToExileRemember(effect)
             | Instruction::SelectLibraryToRememberEntryCount { effect, .. }
             | Instruction::SelectLibraryThenMayTransform(effect)
-            | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. } => {
+            | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. }
+            | Instruction::SelectLibraryThenReflexiveEntry { effect, .. } => {
                 for value in effect.sampled_amounts() {
                     read_counter_amount(value, kinds);
                 }

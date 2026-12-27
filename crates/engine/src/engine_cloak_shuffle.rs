@@ -100,10 +100,20 @@ impl Game {
         object: ObjectRef,
         controller: Player,
     ) -> Option<entries::EntryMove> {
-        let (fresh, old) = self.fresh_hidden_card_slot(object)?;
+        self.hidden_face_down_entry(object, controller, FaceDownCause::Cloak)
+    }
+
+    pub(super) fn hidden_face_down_entry(
+        &mut self,
+        object: ObjectRef,
+        controller: Player,
+        cause: FaceDownCause,
+    ) -> Option<entries::EntryMove> {
+        let (fresh, old) =
+            self.fresh_hidden_card_slot(object, cause == FaceDownCause::ArtifactCreature)?;
         let mut movement = self
-            .face_down_entry(fresh, controller, FaceDownCause::Cloak, false)
-            .or_rollback("validated hidden cloak card");
+            .face_down_entry(fresh, controller, cause, false)
+            .or_rollback("validated hidden face-down card");
         movement
             .face_down
             .as_mut()
@@ -112,15 +122,16 @@ impl Game {
         Some(movement)
     }
 
-    pub(super) fn fresh_hidden_card_slot(
+    fn fresh_hidden_card_slot(
         &mut self,
         original: ObjectRef,
+        obscure_known_hand: bool,
     ) -> Option<(ObjectRef, NonZeroU32)> {
         let card = self.state.objects.get(original.card as usize)?;
         let origin = card.zone;
         let owner = card.owner;
         let hidden = match origin {
-            Zone::Hand => !self.state.known_hand.contains(&original),
+            Zone::Hand => obscure_known_hand || !self.state.known_hand.contains(&original),
             Zone::Library => true,
             Zone::Exile => self.exiled_face_down(original),
             _ => false,

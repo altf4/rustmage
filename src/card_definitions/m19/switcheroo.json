@@ -1,0 +1,55 @@
+{
+  "name": "Switcheroo",
+  "catalogue_id": 11779,
+  "oracle_id": "68227969-39cf-42cf-b3b8-cf8a04647d7e",
+  "facts_sha256": "113e60859dc40805e1627ac4b6d10be489750a7740fdeb25bb6b0eb5ac2a119e",
+  "physical_metadata_sha256": "f6ad2fcc2132cfae8ec7c5d0405d0e056fec9439fd33a074c08ffc93cb0ad6ad",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/Switcheroo.java",
+  "java_sha256": "c7c04a454a18dffb276a4b1dc6602121f43a311ca689ad4f3b5b54275054fbcc",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/ExchangeControlTargetEffect.java",
+      "sha256": "5f8ad7b5c00c2f908e9649cb00107a9595979e02d6b8d8242b41d7f6aab88d20"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "9d3d062c-5853-44f9-b951-a264e9e0d72d",
+    "set": "m19",
+    "collector_number": "78",
+    "uri": "https://scryfall.com/card/m19/78/switcheroo?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9d3d062c-5853-44f9-b951-a264e9e0d72d",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "fa7a63190a7c627309687fbf7a973bb28be9166cb5d7ddf7103aa488f7d2630d",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold.rs::switcheroo_exchanges_two_exact_creatures_only_if_both_survive"
+}

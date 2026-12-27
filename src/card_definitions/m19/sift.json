@@ -1,0 +1,45 @@
+{
+  "name": "Sift",
+  "catalogue_id": 11773,
+  "oracle_id": "6e060984-2015-4dc4-b53d-ab6bf2abdacc",
+  "facts_sha256": "67b310c56682175265e4fdb00c6638bba4d9c6a45db8568b0fa82a005c0b8097",
+  "physical_metadata_sha256": "76181d6a38ef0a46ba80b648ca2eacb69e23ddeb6786ee778a98946a6f4061d6",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/Sift.java",
+  "java_sha256": "ad9a19bf3cf63ffa0a5bb1340ee5d28f5ec3bd3b0eff73c89a57265180325694",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawDiscardControllerEffect.java",
+      "sha256": "c848e9073c0f087183812189947b72de49f9ec0431ca7246b5251e54a5e64782"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "46588683-74c7-4041-a43b-95d51ba51a94",
+    "set": "m19",
+    "collector_number": "72",
+    "uri": "https://scryfall.com/card/m19/72/sift?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/46588683-74c7-4041-a43b-95d51ba51a94",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "3e8601598ee8dd12b4d5aea9e195eb324fb6aa3a71ed36e86235a17557084f32",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold.rs::sift_draws_three_before_its_required_private_discard"
+}

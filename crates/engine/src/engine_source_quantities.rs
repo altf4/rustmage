@@ -79,7 +79,11 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             Instruction::SearchSharingSourceColor { .. } => result.colors = true,
             Instruction::IfEnteringPowerGreaterThanSource { .. }
             | Instruction::CreateTokenSizedFromSourcePower { .. }
-            | Instruction::CastLibraryTopUpToSourcePower { .. } => result.power = true,
+            | Instruction::CastLibraryTopUpToSourcePower { .. }
+            | Instruction::BoostControlledCreaturesByPower {
+                power: crate::cards::CreaturePowerQualification::LessThanSource,
+                ..
+            } => result.power = true,
             Instruction::CounterUnlessPayCosts { costs, .. }
             | Instruction::MayPayCosts { costs, .. } => {
                 for cost in costs {
@@ -117,7 +121,8 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::AnimateArtifactTargetsWhileSourceTapped { .. } => {
                 result.source_tapped = true
             }
-            Instruction::GainControlWithoutAbilitiesOrCombatUntilSourceLeaves => {
+            Instruction::GainControlWithoutAbilitiesOrCombatUntilSourceLeaves
+            | Instruction::PreventCountersOnTargetsWhileSourceRemains => {
                 result.source_presence = true;
             }
             Instruction::GainControlTargetsWhileSourceControlled
@@ -141,7 +146,8 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::SelectLibraryToExileRemember(effect)
             | Instruction::SelectLibraryToRememberEntryCount { effect, .. }
             | Instruction::SelectLibraryThenMayTransform(effect)
-            | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. } => {
+            | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. }
+            | Instruction::SelectLibraryThenReflexiveEntry { effect, .. } => {
                 for value in effect.sampled_amounts() {
                     amount(value, &mut result);
                 }
@@ -759,7 +765,8 @@ fn reads_chosen_type(program: &[Instruction]) -> bool {
             | Instruction::SelectLibraryToExileRemember(effect)
             | Instruction::SelectLibraryToRememberEntryCount { effect, .. }
             | Instruction::SelectLibraryThenMayTransform(effect)
-            | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. } => {
+            | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. }
+            | Instruction::SelectLibraryThenReflexiveEntry { effect, .. } => {
                 filter(effect.spec.filter)
                     || match effect.look {
                         LibraryLook::UntilMatch(quality)

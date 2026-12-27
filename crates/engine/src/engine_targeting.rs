@@ -3680,7 +3680,9 @@ impl Game {
                 && self
                     .target_source_qualities(world, controller, source, qualification)
                     .is_some_and(|(colors, _)| protected_colors & colors != 0);
-        has_hexproof && !world.ignores_opposing_hexproof(controller)
+        has_hexproof
+            && !self.state.players[controller.index()].ignore_opposing_player_and_creature_hexproof
+            && !world.ignores_opposing_hexproof(controller)
     }
 
     /// Only qualified recipients inspect source facts; ordinary targets keep their fast path.
@@ -4827,6 +4829,9 @@ impl Game {
                             keywords,
                         ))
                     && !world.opposing_creature_hexproof_and_ward_disabled(id, controller)
+                    && !(self.state.players[controller.index()]
+                        .ignore_opposing_player_and_creature_hexproof
+                        && world.kinds(id) & 1 != 0)
                     && !world.ignores_opposing_hexproof(controller)
                 {
                     return false;

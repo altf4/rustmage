@@ -1,0 +1,55 @@
+{
+  "name": "Uncomfortable Chill",
+  "catalogue_id": 11783,
+  "oracle_id": "d6596336-8177-4475-95b9-a21858563276",
+  "facts_sha256": "28e2c2cdfe357f1d6074dd2cc1e2181717df9a610701497f5dc73036b409047e",
+  "physical_metadata_sha256": "b023fc09fcbf04a654edf8e4a93593d9fc4146f798849b73b1a264b58674694c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/UncomfortableChill.java",
+  "java_sha256": "aa75e11e852afb378439974c72069b58f68a77eab7a12ab026637d1c6ecd7fd6",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostOpponentsEffect.java",
+      "sha256": "fed30082a1510f3ff32c1a43420dbd6da2c5bf7a7b1e3d3775c0087f85653d00"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "8f12d70b-fff7-4d0c-982e-2fea70018a78",
+    "set": "m19",
+    "collector_number": "82",
+    "uri": "https://scryfall.com/card/m19/82/uncomfortable-chill?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8f12d70b-fff7-4d0c-982e-2fea70018a78",
+    "type_line": "Instant",
+    "oracle_text_sha256": "3493d16ed3ad03dc46ac9e5bb2adae6da6d7aa632c012791324bfd13cf8999f7",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold.rs::uncomfortable_chill_only_shrinks_the_current_enemy_creatures"
+}

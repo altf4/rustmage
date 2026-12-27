@@ -1,0 +1,55 @@
+{
+  "name": "Ajani's Welcome",
+  "catalogue_id": 11688,
+  "oracle_id": "4a782bf9-4051-4613-8852-33b0d85a0edd",
+  "facts_sha256": "641db3b3ff4d5b734939475fee38a550af6b7955156ea6ca043bbb2471c2c525",
+  "physical_metadata_sha256": "f72c17873f12424225f469126291d1aa981c197c7bca224287c9cd7b8c3a7340",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AjanisWelcome.java",
+  "java_sha256": "4acf97bb9f192e13ebe2db5eacc308b306fabb9cebefaaa992fc6d3184196ad2",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldControlledTriggeredAbility.java",
+      "sha256": "febb133cfc64c8de3ed6f341e228fd6b1f73c96a43a8fac22d378d279dad6065"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "c9045fcb-b633-4c35-8058-6234311551ae",
+    "set": "m19",
+    "collector_number": "6",
+    "uri": "https://scryfall.com/card/m19/6/ajanis-welcome?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c9045fcb-b633-4c35-8058-6234311551ae",
+    "type_line": "Enchantment",
+    "oracle_text_sha256": "d81289598754e4397dea01dd2707efb46baea5e821bf805a574426ab7865f9f0",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::white_creature_arrivals_count_and_strengthen_actual_recipients"
+}

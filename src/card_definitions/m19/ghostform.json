@@ -1,0 +1,50 @@
+{
+  "name": "Ghostform",
+  "catalogue_id": 11752,
+  "oracle_id": "8d813b72-8ead-4a61-88ff-e93c8d843196",
+  "facts_sha256": "279155a29cd1b03a31434b6a62174568156db887938893fa6b016dc799e2acdf",
+  "physical_metadata_sha256": "f81efd972ac8abbafe61f4579de4f361f0eb277e906bfb0c580ce149050c7565",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/Ghostform.java",
+  "java_sha256": "79efb0a8fbcd6d420b78e051b57d4deacc336c3782536c1d47930e2d203e60b6",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CantBeBlockedTargetEffect.java",
+      "sha256": "da9a306340321c49e565ce8f33756a1a381653588f886780089b31ee236adcee"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "347760a1-03f5-4cc9-87ad-e08986b1ea21",
+    "set": "m19",
+    "collector_number": "58",
+    "uri": "https://scryfall.com/card/m19/58/ghostform?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/347760a1-03f5-4cc9-87ad-e08986b1ea21",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "3543c7744b80be962353e6f76d7a2926bac8f89c06ca76922e3d82415669e211",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold.rs::ghostform_allows_zero_or_two_distinct_exact_creatures"
+}

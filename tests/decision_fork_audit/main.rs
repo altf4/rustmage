@@ -33,6 +33,10 @@ mod interruptions;
 mod layout;
 mod library;
 mod links;
+mod m19_black_red;
+mod m19_blue_gold;
+mod m19_combat;
+mod m19_white_artifact;
 mod mana;
 mod piles;
 mod pregame;
@@ -265,4 +269,32 @@ families! {
         UntapStepChoice,
         Discard,
     ],
+}
+
+#[test]
+fn m19_blue_gold_forks() {
+    let mut audit = Audit::default();
+    m19_blue_gold::exercise(&mut audit);
+    audit.check(&[K::ResolutionCasts, K::EntryReplacement]);
+}
+
+#[test]
+fn m19_combat_forks() {
+    let mut audit = Audit::default();
+    m19_combat::exercise(&mut audit);
+    audit.check(&[K::EffectLibrarySelection, K::Targets]);
+}
+
+#[test]
+fn m19_black_red_forks() {
+    let mut audit = Audit::default();
+    m19_black_red::exercise(&mut audit);
+    audit.check(&[K::EffectChoice]);
+}
+
+#[test]
+fn m19_white_artifact_forks() {
+    let mut audit = Audit::default();
+    m19_white_artifact::exercise(&mut audit);
+    audit.check(&[K::Targets, K::ResolutionCasts]);
 }

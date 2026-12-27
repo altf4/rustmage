@@ -250,6 +250,7 @@ impl Game {
                     | TriggerCondition::CreatureCountersPutByYou
                     | TriggerCondition::StateCounterAtLeast { .. }
                     | TriggerCondition::StateControllerLacksLegendarySubtype(_)
+                    | TriggerCondition::StateControllerLacksPermanentWithCounter(_)
             )
         }) {
             register(&mut self.state.counter_sources);
@@ -321,6 +322,7 @@ impl Game {
                     | TriggerCondition::ControlledSubtypeAttacksAny(_)
                     | TriggerCondition::ControlledSubtypeAttackAtLeast { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithKeyword(_)
+                    | TriggerCondition::CreatureAttacksWithKeyword { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
                     | TriggerCondition::ControlledCreatureAttacksMatching { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(_)
@@ -423,6 +425,7 @@ impl Game {
                     | TriggerCondition::SourceDealtDamageAtLeast(_)
                     | TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
                     | TriggerCondition::SourceDealtDamageToPlaneswalker
+                    | TriggerCondition::SourceDealtDamageToOpponent
                     | TriggerCondition::SourceDealtCombatDamage
                     | TriggerCondition::SourceDealtCombatDamageToCreature
                     | TriggerCondition::AttachedDealtCombatDamage
@@ -613,6 +616,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AttachedAttackerMustBeBlocked
                             | crate::cards::StaticAbilityFragment::RequireAttacksAgainstAttachedController
                             | crate::cards::StaticAbilityFragment::AttachedCreatureAttacksEachCombat
+                            | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockable
                             | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockableWhileAttackingAlone
                             | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockableWithPowerAtMost(_)
                             | crate::cards::StaticAbilityFragment::AttackControllerTax { .. }
@@ -742,6 +746,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::FlyingCombatRestriction
                             | crate::cards::StaticAbilityFragment::AuraEnchantedCantAttackController
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedBySubtype(_)
+                            | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesOfColor(_)
+                            | crate::cards::StaticAbilityFragment::OnlyBlockedByCreaturesOfSubtype(_)
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeCannotBeBlockedByKeyword { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypesBlockedOnlyByGroup(_)
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeCannotBeBlockedBySubtype { .. }
@@ -968,6 +974,7 @@ impl Game {
                     | crate::cards::StaticAbilityFragment::ControlledModifiedAttackWithoutDefender
                     | crate::cards::StaticAbilityFragment::ControlledCombatDamageByGreaterToughness
                     | crate::cards::StaticAbilityFragment::ControlledCombatDamageByToughness
+                    | crate::cards::StaticAbilityFragment::ControlledCombatDamageByToughnessWithKeyword(_)
                     | crate::cards::StaticAbilityFragment::ControlledCombatDamageAsUnblocked { .. }
                     | crate::cards::StaticAbilityFragment::ControlledStationWithGreaterToughness
                     | crate::cards::StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_))))

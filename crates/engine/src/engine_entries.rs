@@ -43,6 +43,7 @@ pub(super) struct EntryMove {
     /// Only a successful entry consumes the controller’s one-shot entry bonus.
     pub uses_next_enchantment_creature_counters: bool,
     pub choice: Option<EntryChoiceValue>,
+    pub attachment_copy: Option<Box<CopyRecipe>>,
     pub gift: Option<Box<GiftContext>>,
     pub before: ObjectView,
     /// Previously chosen zone replacement for an atomic cost transaction.
@@ -348,6 +349,7 @@ enum EntryCompletion {
     ExiledTypeReplacements,
     CounterExiledCards(CounterKind),
     RememberRevealedLibrarySingleton(Box<[ObjectRef]>),
+    RestoreKnownHandUnlessFaceDownEntry(Box<[ObjectRef]>),
 }
 
 /// These choices are determined while resolving the actual entry event.
@@ -443,18 +445,37 @@ impl EntryMove {
     pub(super) fn refresh_printed_land_abilities<W: ability_world::CharacteristicWorld + ?Sized>(
         &mut self,
         world: &W,
+        named: &mut Option<std::rc::Rc<subtypes::NamedLandEffects>>,
         preview: impl FnOnce(&Self) -> Option<ObjectView>,
     ) {
-        self.loses_printed_land_abilities = self.destination == Zone::Battlefield
-            && self.face_down.is_none()
-            && !self.before.card.is_basic_land()
-            && subtypes::nonbasic_land_type_setters(world).next().is_some()
-            && (if self.requires_characteristic_preview(world) {
-                preview(self).map_or_else(|| self.entry_kinds(), |view| view.kinds)
-            } else {
-                self.entry_kinds()
-            }) & 2
-                != 0;
+        self.loses_printed_land_abilities = false;
+        if self.destination != Zone::Battlefield || self.face_down.is_some() {
+            return;
+        }
+        let Some(roles) = world.roles() else { return };
+        if roles.characteristic_sources.is_empty() && roles.ability_removal_sources.is_empty() {
+            return;
+        }
+        let preview_needed = self.requires_characteristic_preview(world);
+        if self.entry_kinds() & 2 == 0 && !preview_needed {
+            return;
+        }
+        let basic_type_setter = !self.before.card.is_basic_land()
+            && subtypes::nonbasic_land_type_setters(world).next().is_some();
+        if !basic_type_setter && roles.ability_removal_sources.is_empty() {
+            return;
+        }
+        let named = named.get_or_insert_with(|| ability_evaluation::named_land_effects(world));
+        if !basic_type_setter && !named.has_names(self.controller) {
+            return;
+        }
+        let preview = preview_needed.then(|| preview(self)).flatten();
+        let (kinds, name) = preview.as_ref().map_or_else(
+            || (self.entry_kinds(), self.before.name),
+            |entrant| (entrant.kinds, entrant.name),
+        );
+        self.loses_printed_land_abilities =
+            kinds & 2 != 0 && (basic_type_setter || named.matches(self.controller, name));
     }
 
     pub(super) fn apply_impending_cost(&mut self, cast: Option<CastInfo>) {
@@ -622,6 +643,7 @@ impl EntryMove {
         self.cast_for_impending
             || self.ghost_vacuum_after.is_some()
             || self.animation.is_some()
+            || self.entry_characteristic_addition().is_some()
             || self.as_entry_skeleton_source().is_some()
             || self.returns_as_blank_aura()
             || self.as_entry_treasure_source().is_some()
@@ -663,10 +685,22 @@ impl EntryMove {
 
     pub(super) fn replacement_preview(&self) -> Self {
         let mut movement = self.clone();
-        if self.as_entry_skeleton_source().is_none() && self.as_entry_treasure_source().is_none() {
+        if self.as_entry_skeleton_source().is_none()
+            && self.as_entry_treasure_source().is_none()
+            && self.entry_characteristic_addition().is_none()
+        {
             movement.return_modification = None;
         }
         movement
+    }
+
+    pub(super) fn entry_characteristic_addition(
+        &self,
+    ) -> Option<crate::cards::CharacteristicAddition> {
+        match self.return_modification {
+            Some((ReturnKind::Characteristics(addition), _)) => Some(addition),
+            _ => None,
+        }
     }
 
     pub(super) fn choose_projected_battle_protector(&mut self, kinds: u16, siege: bool) {
@@ -700,6 +734,9 @@ impl EntryMove {
             self.before.kinds | 1 | (16 * u16::from(animation.artifact))
         } else {
             self.before.kinds
+                | self
+                    .entry_characteristic_addition()
+                    .map_or(0, |addition| addition.card_types)
         }
     }
     pub(super) fn from_view(before: ObjectView, destination: Zone, tapped: bool) -> Self {
@@ -716,6 +753,7 @@ impl EntryMove {
             attach_to_controlled_creature: false,
             uses_next_enchantment_creature_counters: false,
             choice: None,
+            attachment_copy: None,
             gift: None,
             face_down: None,
             controller: before.controller,
@@ -813,9 +851,10 @@ impl EntryBatch {
                 Some(EntryCompletion::LinkedExileReturns(rows)) => {
                     delayed_target_events::owned_bytes(rows)
                 }
-                Some(EntryCompletion::RememberRevealedLibrarySingleton(revealed)) => {
-                    std::mem::size_of_val(revealed.as_ref())
-                }
+                Some(
+                    EntryCompletion::RememberRevealedLibrarySingleton(revealed)
+                    | EntryCompletion::RestoreKnownHandUnlessFaceDownEntry(revealed),
+                ) => std::mem::size_of_val(revealed.as_ref()),
                 _ => 0,
             }
             + self.discard_context.as_ref().map_or(0, |c| c.owned_bytes())
@@ -839,6 +878,9 @@ impl EntryBatch {
                         + m.exile_preparation.as_ref().map_or(0, |p| p.bytes())
                         + m.devour_preparation.as_ref().map_or(0, |p| p.bytes())
                         + m.copy_preparation.as_ref().map_or(0, |copy| copy.bytes())
+                        + m.attachment_copy
+                            .as_deref()
+                            .map_or(0, std::mem::size_of_val)
                         + m.type_entry_counters
                             .as_deref()
                             .map_or(0, std::mem::size_of_val)
@@ -1104,6 +1146,19 @@ impl Game {
     pub(super) fn stage_entries(&mut self, moves: Vec<EntryMove>, shuffle_after: Option<Player>) {
         self.stage_entries_inner(moves, shuffle_after, None, None, None, None);
     }
+    pub(super) fn stage_private_hand_entries(&mut self, player: Player, moves: Vec<EntryMove>) {
+        let completion = if moves.is_empty() {
+            None
+        } else {
+            let known = self.state.known_hand.clone();
+            self.obscure_private_hand_selection(player);
+            (known != self.state.known_hand).then(|| {
+                EntryCompletion::RestoreKnownHandUnlessFaceDownEntry(known.into_iter().collect())
+            })
+        };
+        self.stage_entries_inner(moves, None, None, None, None, completion);
+    }
+
     pub(super) fn stage_revealed_library_entry(
         &mut self,
         movement: EntryMove,
@@ -1272,9 +1327,10 @@ impl Game {
             self.state.entry_batch.is_none(),
             "one entry transaction at a time"
         );
+        let mut named_land_effects = None;
         for movement in &mut moves {
             movement.apply_entry_prohibitions(self);
-            movement.refresh_printed_land_abilities(self, |m| {
+            movement.refresh_printed_land_abilities(self, &mut named_land_effects, |m| {
                 self.ghost_entry_preview(&m.replacement_preview())
             });
             self.replace_entry_controller(movement);
@@ -1328,7 +1384,7 @@ impl Game {
                 entry_copies::needs_copy(m)
                     || entry_exiles::needs_exile(m)
                     || entry_devour::needs_devour(m)
-                    || entry_choices::needs_entry_return(m)
+                    || entry_choices::needs_early_object_choice(m)
             })
         {
             self.state.entry_batch = Some(Box::new(batch));
@@ -1388,6 +1444,7 @@ impl Game {
     fn initialize_entry_batch(&mut self, mut batch: EntryBatch) {
         let mut moves = std::mem::take(&mut batch.moves);
         // Freeze counter quantities before any entry payment or tap decision.
+        let mut named_land_effects = None;
         for movement in &mut moves {
             movement.apply_daybound_entry(
                 self.state.day_night,
@@ -1398,7 +1455,7 @@ impl Game {
                 },
             );
             if Self::can_replace_entry_controller(movement) {
-                movement.refresh_printed_land_abilities(self, |m| {
+                movement.refresh_printed_land_abilities(self, &mut named_land_effects, |m| {
                     self.ghost_entry_preview(&m.replacement_preview())
                 });
                 self.replace_entry_controller(movement);
@@ -1408,7 +1465,7 @@ impl Game {
             if movement.skipped {
                 continue;
             }
-            movement.refresh_printed_land_abilities(self, |m| {
+            movement.refresh_printed_land_abilities(self, &mut named_land_effects, |m| {
                 self.ghost_entry_preview(&m.replacement_preview())
             });
             movement.choose_battle_protector();
@@ -1424,6 +1481,7 @@ impl Game {
                         movement.controller,
                         per_kick * usize::from(movement.kicker_count),
                     );
+                    named_land_effects = None;
                 }
             }
             movement.qualify_effect_counter(self, |m| {
@@ -2415,6 +2473,9 @@ impl Game {
                     && let Some(target) = movement.attachment
                 {
                     attachments.push((event.after, target));
+                    if let Some(recipe) = movement.attachment_copy {
+                        self.record_chosen_attachment_copy(event.after, *recipe);
+                    }
                 }
                 if movement.reveal_hand && event.destination == Zone::Hand {
                     self.state.known_hand.push(event.after);
@@ -2477,6 +2538,7 @@ impl Game {
                     .find(|e| e.before.id == id && e.moved && e.destination == Zone::Battlefield)
                 {
                     self.assign_static_source_timestamp(event.after);
+                    self.apply_chosen_attachment_copy(event.after);
                 }
             }
         }
@@ -2738,6 +2800,31 @@ impl Game {
                 None
             }
             Some(EntryCompletion::RememberRevealedLibrarySingleton(revealed)) => Some(revealed),
+            Some(EntryCompletion::RestoreKnownHandUnlessFaceDownEntry(prior)) => {
+                if !events
+                    .iter()
+                    .any(|e| e.moved && e.destination == Zone::Battlefield)
+                {
+                    let known = linear::IdSet::objects(&prior);
+                    let objects = &self.state.objects;
+                    self.state.known_hand =
+                        prior
+                            .iter()
+                            .copied()
+                            .chain(
+                                self.state.known_hand.iter().copied().filter(|&object| {
+                                    !known.contains(linear::identity(Some(object)))
+                                }),
+                            )
+                            .filter(|object| {
+                                objects.get(object.card as usize).is_some_and(|row| {
+                                    row.zone == Zone::Hand && row.generation == object.generation
+                                })
+                            })
+                            .collect();
+                }
+                None
+            }
             _ => None,
         };
         for (equipment, recipient) in equipment_on_entry {
@@ -2987,6 +3074,8 @@ impl Game {
                 }
                 if let Some(kind) = movement.intrinsic_entry_choice()
                     && movement.choice.is_none()
+                    && movement.early_entry_choice
+                        != Some(entry_tap::EarlyEntryChoice::ValueFinished)
                     && match kind {
                         EntryChoiceKind::OtherControlledCreature => {
                             entry_choices::other_controlled_creatures(
@@ -2996,6 +3085,9 @@ impl Game {
                             )
                             .next()
                             .is_some()
+                        }
+                        EntryChoiceKind::CopyCreatureForAttachment => {
+                            self.attachment_copy_donors().next().is_some()
                         }
                         EntryChoiceKind::OptionalNonlandPermanent => {
                             entry_choices::nonland_permanents(self, movement.before.reference)
@@ -3527,6 +3619,7 @@ impl Game {
                 .copy_preparation
                 .as_ref()
                 .is_some_and(|copy| copy.recipe.is_some())
+                || m.attachment_copy.is_some()
                 || m.artifact_return
                 || m.enchantment_return
                 || m.animation.is_some()

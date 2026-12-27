@@ -91,6 +91,7 @@ impl Game {
                             | TriggerCondition::OpponentSpellTargetsControlledCreatureWithCounter(
                                 _
                             )
+                            | TriggerCondition::OpponentTargetsController
                             | TriggerCondition::OpponentTargetsControllerOrPermanents
                             | TriggerCondition::OpponentTargetsControlledPermanent
                             | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
@@ -359,7 +360,8 @@ impl Game {
                         || self.has_trigger(id, |ability| {
                             matches!(
                                 ability.condition.event(),
-                                TriggerCondition::OpponentTargetsControllerOrOtherPermanent
+                                TriggerCondition::OpponentTargetsController
+                                    | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
                                     | TriggerCondition::OpponentTargetsControllerOrPermanents
                             )
                         }))
@@ -387,6 +389,11 @@ impl Game {
                         opponent && creature
                     }
                     TriggerCondition::OpponentTargetsControlledPermanent => opponent && permanent,
+                    TriggerCondition::OpponentTargetsController => {
+                        opponent
+                            && !matches!(item.kind, StackKind::InherentRule { .. })
+                            && matches!(bound.target, Target::Player(_))
+                    }
                     TriggerCondition::OpponentTargetsControllerOrPermanents => {
                         opponent
                             && *grouped.get_or_init(|| {
@@ -411,7 +418,8 @@ impl Game {
                     }
                     if matches!(
                         event,
-                        TriggerCondition::OpponentTargetsControllerOrOtherPermanent
+                        TriggerCondition::OpponentTargetsController
+                            | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
                             | TriggerCondition::OpponentTargetsControllerOrPermanents
                     ) {
                         packet.related_stack = Some(StackLink {

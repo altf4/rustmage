@@ -1,0 +1,50 @@
+{
+  "name": "Lava Axe",
+  "catalogue_id": 11817,
+  "oracle_id": "387b6b07-a283-412d-94c3-f7f1dc76e858",
+  "facts_sha256": "b636abd2093bbc74d6357a75d1bf73b875c6ba75161761c9e5d0b4911f261ec5",
+  "physical_metadata_sha256": "3618b10dd02d048c74f02bd439bd3c96e94136e118618b0e402671632f41b1df",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LavaAxe.java",
+  "java_sha256": "214f732bea182bdff4fe27ce54d7d6f9b53d78b27b5d47e6b72690d7b5be4d38",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetPlayerOrPlaneswalker.java",
+      "sha256": "e05224f8b5bbf03407c6c708400df618075841bc7c2123b25b941540abb820d8"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "c3dab325-8f4f-4288-9f3f-960e52b4335b",
+    "set": "m19",
+    "collector_number": "150",
+    "uri": "https://scryfall.com/card/m19/150/lava-axe?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c3dab325-8f4f-4288-9f3f-960e52b4335b",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "0b69df50d0e6de306e46a9c11106359a0f88de46a29876a93d686b7196bc25ca",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_a.rs::lava_axe_targets_a_player_or_planeswalker_and_deals_five"
+}

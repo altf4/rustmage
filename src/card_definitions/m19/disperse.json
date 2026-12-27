@@ -1,0 +1,50 @@
+{
+  "name": "Disperse",
+  "catalogue_id": 11747,
+  "oracle_id": "9d8fe3f8-5027-4f9e-999e-e277caa96478",
+  "facts_sha256": "118bafe9e0c1fd0f1f1eceba1418e2a9ee4d6cb6bf4221c16fd2b81be29a827c",
+  "physical_metadata_sha256": "80d27e2a5c83a18cbf0c82b0da6a6377bfc427f8c6c6281b98420bdc4368f3ce",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/Disperse.java",
+  "java_sha256": "282d5285fb2d204d62aee0352a0c4c55714475ff1d6859a090eb6233bbcbd74d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetNonlandPermanent.java",
+      "sha256": "6e4720e1386bdaa8f84eaf97cc8d6646845307f0be8697190c25cd1285ba598a"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "2ff7c89c-41dc-4ac3-bbce-38ab86f435ea",
+    "set": "m19",
+    "collector_number": "50",
+    "uri": "https://scryfall.com/card/m19/50/disperse?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2ff7c89c-41dc-4ac3-bbce-38ab86f435ea",
+    "type_line": "Instant",
+    "oracle_text_sha256": "b04c6dc57919c570543209fe41e656414ec21294f396fe442bb85ecdabbd5929",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold.rs::disperse_uses_the_owners_hand_and_rejects_lands"
+}

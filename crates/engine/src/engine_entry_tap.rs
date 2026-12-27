@@ -119,6 +119,16 @@ impl ObservableEntryEffect {
                         .next()
                         .is_some()
                 }),
+            Self::Value(EntryChoiceKind::PutCounterOnControlledPermanent { kinds, .. }) => world
+                .game()
+                .state
+                .entry_batch
+                .as_ref()
+                .is_some_and(|batch| {
+                    entry_choices::counter_recipient_choices(world, movement, &batch.moves, kinds)
+                        .next()
+                        .is_some()
+                }),
             Self::Value(EntryChoiceKind::OtherControlledCreature) => {
                 entry_choices::other_controlled_creatures(
                     world,

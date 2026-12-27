@@ -182,6 +182,14 @@ impl Game {
                     StaticAbilityFragment::CannotBeBlockedByCreaturesWithKeyword(keyword) => {
                         active() && self.keywords(blocker).contains(keyword)
                     }
+                    StaticAbilityFragment::CannotBeBlockedByCreaturesOfColor(colors) => {
+                        active()
+                            && ability_world::CharacteristicWorld::colors(self, blocker) & colors
+                                != 0
+                    }
+                    StaticAbilityFragment::OnlyBlockedByCreaturesOfSubtype(subtype) => {
+                        active() && !self.has_subtype(blocker, subtype)
+                    }
                     _ => false,
                 }
             })
@@ -241,6 +249,7 @@ impl Game {
         let alone = matches!(self.state.attackers.as_slice(), [only] if only.card == attacker);
         let power = std::cell::OnceCell::new();
         self.live_attachments_with(self.object_ref(attacker), |fragment| match *fragment {
+            StaticAbilityFragment::AttachedCreatureUnblockable => true,
             StaticAbilityFragment::AttachedCreatureUnblockableWhileAttackingAlone => alone,
             StaticAbilityFragment::AttachedCreatureUnblockableWithPowerAtMost(maximum) => {
                 *power.get_or_init(|| self.stats(attacker).power) <= maximum
@@ -302,6 +311,7 @@ impl Game {
             || a.zone != Zone::Battlefield
             || a.controller != self.state.active
             || !self.is_creature(attacker)
+            || self.independent_block_restriction(attacker, blocker, a.controller)
         {
             return false;
         }
@@ -418,6 +428,29 @@ impl Game {
                 StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtLeast(minimum)
                     if self.stats(blocker).power >= *minimum
             )
+        })
+    }
+
+    fn independent_block_restriction(
+        &self,
+        attacker: CardId,
+        blocker: CardId,
+        controller: Player,
+    ) -> bool {
+        self.state.combat_rules.as_ref().is_some_and(|rules| {
+            rules.controlled_creatures_unblockable[controller.index()]
+                || rules
+                    .blocker_restrictions
+                    .get(attacker as usize)
+                    .and_then(Option::as_ref)
+                    .is_some_and(|row| {
+                        row.attacker == self.object_ref(attacker)
+                            && (row.unblockable
+                                || row
+                                    .required_subtypes
+                                    .iter()
+                                    .any(|subtype| !self.has_subtype(blocker, subtype)))
+                    })
         })
     }
 

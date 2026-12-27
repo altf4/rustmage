@@ -237,6 +237,7 @@ pub(super) fn modification(kind: ReturnKind) -> Option<(&'static [&'static str],
         ReturnKind::Angel => Some((&["Angel"], Keywords::FLYING)),
         ReturnKind::HeroFinality => Some((&["Hero"], Keywords::NONE)),
         ReturnKind::AdditionalCreatureTypes(types) => Some((types, Keywords::NONE)),
+        ReturnKind::Characteristics(addition) => Some((addition.creature_types, Keywords::NONE)),
         ReturnKind::Revival
         | ReturnKind::FlyingRobot
         | ReturnKind::Treasure
@@ -961,6 +962,7 @@ impl Game {
             ReturnKind::WithoutAbilities
             | ReturnKind::SkeletonWithoutAbilities
             | ReturnKind::AdditionalCreatureTypes(_)
+            | ReturnKind::Characteristics(_)
             | ReturnKind::Treasure => None,
             ReturnKind::Revival => {
                 let amount = link.counter.or_rollback("captured revival counters").1;
@@ -1147,6 +1149,10 @@ impl Game {
                 self.state.objects[recipient.card as usize].controller,
                 crate::cards::AnimationDuration::Permanent,
             );
+            return;
+        }
+        if let ReturnKind::Characteristics(addition) = kind {
+            self.add_characteristics_to(&[recipient], addition);
             return;
         }
         if kind == ReturnKind::FlyingRobot {

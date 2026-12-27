@@ -1,0 +1,55 @@
+{
+  "name": "Psychic Corrosion",
+  "catalogue_id": 11766,
+  "oracle_id": "328b42f1-d679-4f9c-80e3-38fe3b965d10",
+  "facts_sha256": "b29d90903d5122f6b53aebaada52539358210c0729a89b371b230aaf9c2c6601",
+  "physical_metadata_sha256": "b00f0d243e9e0a9d07757c476f24222062a3429050eff8fa89206485b8850aab",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PsychicCorrosion.java",
+  "java_sha256": "c4822d248e8a6f9d493323030e15318ebb81d8c56a38461d1d1dd16f1f49e8c1",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DrawCardControllerTriggeredAbility.java",
+      "sha256": "b15abae35df8359492ddbe19cb2ef11a428fa2071a2b5187348cf2dbcab8c90d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/MillCardsEachPlayerEffect.java",
+      "sha256": "7ec575d98b3fbe73cbd601b00756ee1c1abaf6520534f657d6fd617949f105aa"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "285d22fa-1623-463a-83c0-a9aa7c969ce2",
+    "set": "m19",
+    "collector_number": "68",
+    "uri": "https://scryfall.com/card/m19/68/psychic-corrosion?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/285d22fa-1623-463a-83c0-a9aa7c969ce2",
+    "type_line": "Enchantment",
+    "oracle_text_sha256": "d49cd8c28491c32d991ed38fec53b0dd7f157c34cacfaf0005f8f4634422a56a",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold.rs::psychic_corrosion_observes_each_actual_controller_draw"
+}

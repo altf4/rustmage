@@ -35,7 +35,8 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         | Instruction::SelectLibraryToExileRemember(effect)
         | Instruction::SelectLibraryToRememberEntryCount { effect, .. }
         | Instruction::SelectLibraryThenMayTransform(effect)
-        | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. } => effect
+        | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. }
+        | Instruction::SelectLibraryThenReflexiveEntry { effect, .. } => effect
             .sampled_amounts()
             .any(|value| amount(value, cave_only)),
         Instruction::AddCastEntryCounters { amount: value, .. } => {

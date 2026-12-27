@@ -1605,6 +1605,7 @@ impl Game {
             | AmountValue::TargetPlayersCreatureCount
             | AmountValue::DelayedExiledCardCount
             | AmountValue::MilledCreatures
+            | AmountValue::MilledGraveyardCardKinds(_)
             | AmountValue::MilledCardKinds { .. }
             | AmountValue::MilledSubtypeCount(_)
             | AmountValue::MilledCardsOfColor(_)

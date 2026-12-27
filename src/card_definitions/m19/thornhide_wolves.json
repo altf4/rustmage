@@ -1,0 +1,51 @@
+{
+  "name": "Thornhide Wolves",
+  "catalogue_id": 11881,
+  "oracle_id": "c5c221e6-dafe-4661-b920-3faed9551802",
+  "facts_sha256": "74ec7ba5a53c23ca46ab60e8363be3c786859fa127c6e2d465e54ded003464e9",
+  "physical_metadata_sha256": "9a237c11eb2ebf20a673f63b6504baa428c5b11fc368a567e487a114a2ce7b1e",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/ThornhideWolves.java",
+  "java_sha256": "db65dd0ca1cb4698d0da750bfb344833548086e260edc3b8f581f4ac3fad989a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "fc0f3812-bb6c-4d99-b505-9dfd84e3fd95",
+    "set": "m19",
+    "collector_number": "204",
+    "uri": "https://scryfall.com/card/m19/204/thornhide-wolves?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fc0f3812-bb6c-4d99-b505-9dfd84e3fd95",
+    "type_line": "Creature — Wolf",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_combat.rs::ordinary_green_creatures_enter_with_their_printed_rules"
+}

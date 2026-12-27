@@ -1,5 +1,6 @@
 //! Non-targeted battlefield sets, frozen before simultaneous movement or damage.
 use super::*;
+use crate::cards::CreaturePowerQualification;
 use crate::cards::{
     AnimationSpec, ControlledPermanentCounterClause, ControlledPermanentFilter,
     PermanentGroupCounters,
@@ -208,14 +209,28 @@ impl Game {
         &mut self,
         item: &SpellView,
         filter: ControlledPermanentFilter,
+        power: Option<CreaturePowerQualification>,
         stats: Stats,
         keywords: Keywords,
         trigger: Option<u16>,
     ) {
         let Some(source) = item.source else { return };
+        let threshold = power.map(|power| match power {
+            CreaturePowerQualification::AtLeast(minimum) => (i128::from(minimum), true),
+            CreaturePowerQualification::LessThanSource => (self.signed_source_power(item), false),
+        });
+        let query = threshold.map(|_| self.characteristic_query());
         let recipients: Vec<_> = (0..self.state.objects.len())
             .map(|id| id as CardId)
-            .filter(|&id| self.controlled_permanent_matches(id, item.controller, filter))
+            .filter(|&id| {
+                self.controlled_permanent_matches(id, item.controller, filter)
+                    && threshold
+                        .zip(query.as_ref())
+                        .is_none_or(|((power, at_least), query)| {
+                            let qualifies = query.stats(id).power >= power;
+                            qualifies == at_least
+                        })
+            })
             .collect();
         self.grant_keyword_effects(&recipients, source.object, keywords);
         if let Some(trigger) = trigger
@@ -895,17 +910,16 @@ impl Game {
     pub(super) fn damage_target_and_target_players_creatures(
         &mut self,
         item: &SpellView,
+        target_group: u16,
+        player_group: u16,
         target_amount: i32,
         creature_amount: i32,
         excluded_kinds: u16,
     ) {
-        let controller = item
-            .targets
-            .iter()
-            .find_map(|bound| match (bound.group, bound.target) {
-                (1, Target::Player(player)) => Some(player),
-                _ => None,
-            });
+        let controller = item.targets.iter().find_map(|bound| match bound.target {
+            Target::Player(player) if bound.group == player_group => Some(player),
+            _ => None,
+        });
         let creatures = self
             .state
             .objects
@@ -922,7 +936,7 @@ impl Game {
         let target = item
             .targets
             .iter()
-            .filter(|&&bound| bound.group == 0 && self.same_target_object(bound))
+            .filter(|&&bound| bound.group == target_group && self.same_target_object(bound))
             .map(|bound| bound.target);
         let events = Self::group_damage_events(
             self.program_damage_source(item),

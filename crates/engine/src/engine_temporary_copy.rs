@@ -113,6 +113,15 @@ pub(super) struct Layer {
     pub value: CopyLayerView,
     pub used_abilities: u64,
 }
+
+/// The exact selected blueprint and its layer suspended by phasing.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct AttachmentCopyChoice {
+    pub source: ObjectRef,
+    recipe: CopyRecipe,
+    pub suspended: Option<(ObjectRef, Layer)>,
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Row {
@@ -674,6 +683,180 @@ impl Game {
         }
     }
 
+    pub(super) fn record_chosen_attachment_copy(&mut self, source: ObjectRef, recipe: CopyRecipe) {
+        let rows = self
+            .state
+            .roles
+            .get_or_insert_default()
+            .attachment_copy_recipes
+            .get_or_insert_with(Default::default);
+        let position = rows.partition_point(|choice| choice.source.card < source.card);
+        rows.insert(
+            position,
+            AttachmentCopyChoice {
+                source,
+                recipe,
+                suspended: None,
+            },
+        );
+    }
+
+    pub(super) fn forget_chosen_attachment_copy(&mut self, source: ObjectRef) {
+        let Some(roles) = &mut self.state.roles else {
+            return;
+        };
+        let Some(rows) = &mut roles.attachment_copy_recipes else {
+            return;
+        };
+        if let Ok(index) = rows.binary_search_by_key(&source.card, |choice| choice.source.card)
+            && rows[index].source == source
+        {
+            rows.remove(index);
+            if rows.is_empty() {
+                roles.attachment_copy_recipes = None;
+            }
+        }
+    }
+
+    pub(super) fn apply_chosen_attachment_copy(&mut self, source: ObjectRef) {
+        let Some(rows) = self
+            .state
+            .roles
+            .as_ref()
+            .and_then(|roles| roles.attachment_copy_recipes.as_ref())
+        else {
+            return;
+        };
+        let Ok(index) = rows.binary_search_by_key(&source.card, |choice| choice.source.card) else {
+            return;
+        };
+        let choice = &rows[index];
+        let recipe = choice.recipe;
+        let provider = &self.state.objects[source.card as usize];
+        if choice.source != source
+            || provider.card.entry_choice() != Some(EntryChoiceKind::CopyCreatureForAttachment)
+        {
+            return;
+        }
+        if let Some(recipient) = provider.attached_to {
+            let origin = self.ensure_attachment_origin(source);
+            self.apply_temporary_copy_timestamped(
+                recipient,
+                recipe,
+                CopyDeadline::WhileAttached { source, origin },
+                None,
+                false,
+            );
+            if !self.is_face_down(recipient) {
+                self.renew_copy_grant_origin(recipient, true);
+            }
+            self.refresh_combat_battle_types();
+        }
+    }
+
+    pub(super) fn suspend_phased_attachment_copies(&mut self, affected: &[bool]) {
+        let Some(roles) = &self.state.roles else {
+            return;
+        };
+        let Some(choices) = &roles.attachment_copy_recipes else {
+            return;
+        };
+        let suspended: Vec<_> = choices
+            .iter()
+            .enumerate()
+            .filter_map(|(index, choice)| {
+                let source = choice.source;
+                if !affected[source.card as usize] {
+                    return None;
+                }
+                let recipient = self.state.objects[source.card as usize].attached_to?;
+                let origin = roles.attachment_origin(source)?;
+                let row = self.temporary_copy_row(recipient)?;
+                let deadline = CopyDeadline::WhileAttached { source, origin };
+                let mut layer = row
+                    .layers
+                    .iter()
+                    .find(|layer| layer.value.deadline == deadline)?
+                    .clone();
+                if row.active().value.origin == layer.value.origin {
+                    layer.used_abilities =
+                        self.state.objects[recipient.card as usize].used_abilities;
+                }
+                Some((index, recipient, layer))
+            })
+            .collect();
+        if !suspended.is_empty() {
+            let choices = self
+                .state
+                .roles
+                .as_mut()
+                .or_rollback("attachment copy roles")
+                .attachment_copy_recipes
+                .as_mut()
+                .or_rollback("attachment copy choices");
+            for (index, recipient, layer) in suspended {
+                choices[index].suspended = Some((recipient, layer));
+            }
+        }
+    }
+
+    pub(super) fn resume_phased_attachment_copies(&mut self) {
+        let Some(roles) = &self.state.roles else {
+            return;
+        };
+        let Some(choices) = &roles.attachment_copy_recipes else {
+            return;
+        };
+        let resumed: Vec<_> = choices
+            .iter()
+            .enumerate()
+            .filter_map(|(index, choice)| {
+                let (recipient, layer) = choice.suspended.as_ref()?;
+                (self.on_battlefield(recipient.card)
+                    && self.object_ref(recipient.card) == *recipient
+                    && layer.value.deadline.source_applies(
+                        *recipient,
+                        |id| &self.state.objects[id as usize],
+                        Some(roles),
+                    ))
+                .then_some(index)
+            })
+            .collect();
+        if resumed.is_empty() {
+            return;
+        }
+        let choices = self
+            .state
+            .roles
+            .as_mut()
+            .or_rollback("attachment copy roles")
+            .attachment_copy_recipes
+            .as_mut()
+            .or_rollback("attachment copy choices");
+        let mut layers: Vec<_> = resumed
+            .into_iter()
+            .filter_map(|index| choices[index].suspended.take())
+            .collect();
+        // Materialize once per recipient after restoring the newest applicable layer.
+        layers.sort_unstable_by_key(|(recipient, layer)| {
+            (recipient.card, std::cmp::Reverse(layer.value.origin))
+        });
+        let mut changed = Vec::new();
+        for (recipient, layer) in layers {
+            let row = self.temporary_copy_row_mut(recipient);
+            let position = row
+                .layers
+                .partition_point(|old| old.value.origin < layer.value.origin);
+            let active = position == row.layers.len();
+            row.layers.insert(position, layer);
+            if active {
+                changed.push(row.clone());
+            }
+        }
+        self.restore_copy_layers(&changed);
+        self.refresh_combat_battle_types();
+    }
+
     pub(super) fn apply_temporary_copy(
         &mut self,
         object: ObjectRef,
@@ -700,38 +883,7 @@ impl Game {
         }
         let control_watch = project_world.then(|| self.freeze_control_watch());
         let origin = self.next_role_timestamp();
-        let old_used = self.state.objects[object.card as usize].used_abilities;
-        let initial = if self.temporary_copy_row(object).is_none() {
-            let physical = &self.state.objects[object.card as usize];
-            Some(Row {
-                object,
-                physical_card: physical.card,
-                physical_kind: physical.copy_kind,
-                // A face-down merged permanent stores its layer-one recipe
-                // separately until it turns up. Preserve it across expiry.
-                original_recipe: self
-                    .merged_permanent(object)
-                    .and_then(|row| row.masked_recipe.as_deref().copied())
-                    .or_else(|| self.copy_recipe(object)),
-                original_used: old_used,
-                original_provider_time: self.copy_provider_time(object),
-                original_hand_time: self.copy_hand_time(object),
-                layers: Default::default(),
-            })
-        } else {
-            None
-        };
-        let rows = self.state.temporary_copies.get_or_insert_default();
-        if let Some(row) = initial {
-            rows.push(row);
-        }
-        let row = rows
-            .iter_mut()
-            .find(|row| row.object == object)
-            .or_rollback("apply temporary copy timestamped");
-        if let Some(active) = row.layers.last_mut() {
-            active.used_abilities = old_used;
-        }
+        let row = self.temporary_copy_row_mut(object);
         row.layers.push(Layer {
             value: CopyLayerView {
                 recipe,
@@ -770,6 +922,42 @@ impl Game {
             self.refresh_combat_battle_types();
         }
     }
+    fn temporary_copy_row_mut(&mut self, object: ObjectRef) -> &mut Row {
+        let old_used = self.state.objects[object.card as usize].used_abilities;
+        let initial = if self.temporary_copy_row(object).is_none() {
+            let physical = &self.state.objects[object.card as usize];
+            Some(Row {
+                object,
+                physical_card: physical.card,
+                physical_kind: physical.copy_kind,
+                // A face-down merged permanent stores its layer-one recipe
+                // separately until it turns up. Preserve it across expiry.
+                original_recipe: self
+                    .merged_permanent(object)
+                    .and_then(|row| row.masked_recipe.as_deref().copied())
+                    .or_else(|| self.copy_recipe(object)),
+                original_used: old_used,
+                original_provider_time: self.copy_provider_time(object),
+                original_hand_time: self.copy_hand_time(object),
+                layers: Default::default(),
+            })
+        } else {
+            None
+        };
+        let rows = self.state.temporary_copies.get_or_insert_default();
+        if let Some(row) = initial {
+            rows.push(row);
+        }
+        let row = rows
+            .iter_mut()
+            .find(|row| row.object == object)
+            .or_rollback("apply temporary copy timestamped");
+        if let Some(active) = row.layers.last_mut() {
+            active.used_abilities = old_used;
+        }
+        row
+    }
+
     pub(super) fn reveal_temporary_copy(&mut self, object: ObjectRef, physical: Card) -> bool {
         let Some(row) = self
             .state
@@ -956,6 +1144,23 @@ impl Game {
         }
     }
     pub(super) fn reset_copy_turn_uses(&mut self) {
+        if let Some(choices) = self
+            .state
+            .roles
+            .as_mut()
+            .and_then(|roles| roles.attachment_copy_recipes.as_mut())
+            && choices.iter().any(|choice| choice.suspended.is_some())
+        {
+            for choice in choices.iter_mut() {
+                if let Some((_, layer)) = &mut choice.suspended {
+                    layer.used_abilities = layer
+                        .value
+                        .recipe
+                        .definition
+                        .retain_lifetime_activation_uses(layer.used_abilities);
+                }
+            }
+        }
         if let Some(rows) = &mut self.state.temporary_copies {
             for row in rows.iter_mut() {
                 row.original_used = row

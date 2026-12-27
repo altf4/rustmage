@@ -1263,9 +1263,18 @@ pub(super) fn counters_prohibited<W: super::ability_world::CharacteristicWorld +
     if target.zone != Zone::Battlefield || world.reference(object.card) != object {
         return false;
     }
-    attached_counters_prohibited(world, object)
-        || global_counters_prohibited(world, world.kinds(object.card))
+    targeted_counters_prohibited(world, object)
+        || (!world.static_sources().is_empty()
+            && global_counters_prohibited(world, world.kinds(object.card)))
 }
+fn targeted_counters_prohibited<W: super::ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    object: ObjectRef,
+) -> bool {
+    source_linked_effects::permanent_counters_prohibited(world, object)
+        || attached_counters_prohibited(world, object)
+}
+
 fn attached_counters_prohibited<W: super::ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     object: ObjectRef,
@@ -1295,7 +1304,7 @@ pub(super) fn counter_kind_prohibited<W: super::ability_world::CharacteristicWor
     let target = world.object(object.card);
     target.zone == Zone::Battlefield
         && world.reference(object.card) == object
-        && (attached_counters_prohibited(world, object)
+        && (targeted_counters_prohibited(world, object)
             || entry_counter_kind_prohibited(
                 world,
                 world.kinds(object.card),
@@ -1314,7 +1323,7 @@ fn remove_prohibited_counters<W: super::ability_world::CharacteristicWorld + ?Si
     }
     if global_counters_prohibited(world, placement.kind)
         || (placement.entry_index.is_none()
-            && attached_counters_prohibited(world, placement.object))
+            && targeted_counters_prohibited(world, placement.object))
     {
         placement.amount = Counters::default();
         return;
@@ -1770,7 +1779,7 @@ impl Game {
         kind: crate::cards::PlayerCounterKind,
     ) -> bool {
         self.turn_poison_prohibition_applies(player, kind)
-            || self.player_counters_prohibited_by_static_ability(player, kind)
+            || self.player_counters_prohibited_by_continuous_effect(player, kind)
     }
 
     fn turn_poison_prohibition_applies(
@@ -1782,12 +1791,15 @@ impl Game {
             && self.state.players[player.index()].poison_counters_prohibited_until_cleanup
     }
 
-    fn player_counters_prohibited_by_static_ability(
+    fn player_counters_prohibited_by_continuous_effect(
         &self,
         player: Player,
         kind: crate::cards::PlayerCounterKind,
     ) -> bool {
         let world = self.characteristic_query();
+        if source_linked_effects::player_counters_prohibited(&world, player) {
+            return true;
+        }
         self.state.static_sources.iter().any(|&id| {
             let source = &self.state.objects[id as usize];
             source.zone == Zone::Battlefield && source.card.static_ability_groups().iter().any(|group|
@@ -3278,7 +3290,8 @@ impl Game {
         for player in [Player::P0, Player::P1] {
             for kind in crate::cards::PlayerCounterKind::ALL {
                 let amount = player_counters[player.index()][kind.index()];
-                if amount > 0 && !self.player_counters_prohibited_by_static_ability(player, kind) {
+                if amount > 0 && !self.player_counters_prohibited_by_continuous_effect(player, kind)
+                {
                     self.state.players[player.index()].add_player_counter(kind, amount);
                     player_placements[player.index()] += u128::from(amount);
                 }
@@ -3475,13 +3488,15 @@ impl Game {
         }
         for player in [Player::P0, Player::P1] {
             for kind in crate::cards::PlayerCounterKind::ALL {
-                if self.turn_poison_prohibition_applies(player, kind)
-                    || (self.player_counters_prohibited_by_static_ability(player, kind)
-                        && !self_effects
-                            .iter()
-                            .any(|effect| effect.player == player && effect.kind == kind))
+                let amount = &mut player_counters[player.index()][kind.index()];
+                if *amount > 0
+                    && (self.turn_poison_prohibition_applies(player, kind)
+                        || (self.player_counters_prohibited_by_continuous_effect(player, kind)
+                            && !self_effects
+                                .iter()
+                                .any(|effect| effect.player == player && effect.kind == kind)))
                 {
-                    player_counters[player.index()][kind.index()] = 0;
+                    *amount = 0;
                 }
             }
         }
@@ -3916,6 +3931,17 @@ impl Game {
             placements.extend(self.create_counter_placements(changes, Some(player)));
         }
         self.stage_counter_placements(placements, ResumeMode::Program);
+    }
+
+    pub(super) fn place_entry_replacement_counter(
+        &mut self,
+        recipient: ObjectRef,
+        counter: CounterKind,
+        player: Player,
+    ) {
+        let placements = self
+            .create_counter_placements(vec![(recipient, Counters::of(counter, 1))], Some(player));
+        self.stage_counter_placements(placements, ResumeMode::Entry);
     }
 
     pub(super) fn effect_counters(
@@ -5310,7 +5336,7 @@ impl Game {
                                 return true;
                             }
                         }
-                        if self.player_counters_prohibited_by_static_ability(player, kind) {
+                        if self.player_counters_prohibited_by_continuous_effect(player, kind) {
                             batch.player_events.event_mut(batch.next_player).amount = 0;
                             batch.next_player += 1;
                             batch.used.clear();

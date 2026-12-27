@@ -1,0 +1,50 @@
+{
+  "name": "Crucible of Worlds",
+  "catalogue_id": 11698,
+  "oracle_id": "33c722cf-b4bf-431f-aefd-ee96241a7fbf",
+  "facts_sha256": "b53d83c671631810d4b141bdcbc402536f385e4b4a262e457f414f08229a3c57",
+  "physical_metadata_sha256": "1c48d87c493d4508cc50ab39e87f88bdbd4a2507cfaf113436ac45e1a626fda7",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CrucibleOfWorlds.java",
+  "java_sha256": "6884e66bf673e69473c06f22e0e5b808e74859abcb18c9c02b1bb1604c3bd8a1",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ruleModifying/PlayFromGraveyardControllerEffect.java",
+      "sha256": "72cc948dd1f65f347eb25cc2f8b19dab87326c3aa0ae77945c2fd4b6e142c6a4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "eb28b35c-28a5-4042-b21d-6d43658a16eb",
+    "set": "m19",
+    "collector_number": "229",
+    "uri": "https://scryfall.com/card/m19/229/crucible-of-worlds?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/eb28b35c-28a5-4042-b21d-6d43658a16eb",
+    "type_line": "Artifact",
+    "oracle_text_sha256": "1b0f605613678baf4d5b39c840009061823b7db0cf8620695622eeda8c8c0e25",
+    "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::graveyard_artifacts_and_lands_use_actual_card_and_departure_groups"
+}

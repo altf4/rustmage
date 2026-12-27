@@ -10,6 +10,7 @@ pub(super) enum PaidGraveyardGrant {
         repeat_with_forage: bool,
     },
     InstantSorceryAnyGraveyard,
+    OwnGraveyardSpellSubtype(&'static str),
     ExactCard {
         object: ObjectRef,
         own_creature_target_surcharge: u32,
@@ -32,6 +33,9 @@ pub struct PaidGraveyardCastPermission {
     /// Covers both owners' graveyards. The selected route redirects the spell to exile.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub instant_sorcery_any_graveyard: bool,
+    /// A repeated ordinary cast of a qualifying spell from this player's graveyard.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub spell_subtype: Option<&'static str>,
     /// An exact targeted card the player owns.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub exact_card: Option<ObjectRef>,
@@ -141,6 +145,7 @@ impl Game {
                 additional_types: &[],
                 repeat_with_forage: false,
                 instant_sorcery_any_graveyard: false,
+                spell_subtype: None,
                 exact_card: Some(object),
                 play_tapped: false,
                 ordinary_play: true,
@@ -173,6 +178,21 @@ impl Game {
         grant: PaidGraveyardGrant,
     ) {
         let Some(source) = item.source else { return };
+        let spell_subtype = match grant {
+            PaidGraveyardGrant::OwnGraveyardSpellSubtype(subtype) => Some(subtype),
+            _ => None,
+        };
+        if spell_subtype.is_some()
+            && self.state.linked_choices.as_ref().is_some_and(|data| {
+                data.graveyard_paid_permissions.iter().any(|row| {
+                    row.player == item.controller
+                        && row.turn == self.state.turn
+                        && row.spell_subtype == spell_subtype
+                })
+            })
+        {
+            return;
+        }
         let (entry_counter, additional_types, repeat_with_forage) = match grant {
             PaidGraveyardGrant::Creature {
                 entry_counter,
@@ -180,6 +200,7 @@ impl Game {
                 repeat_with_forage,
             } => (entry_counter, additional_types, repeat_with_forage),
             PaidGraveyardGrant::InstantSorceryAnyGraveyard
+            | PaidGraveyardGrant::OwnGraveyardSpellSubtype(_)
             | PaidGraveyardGrant::ExactCard { .. } => (None, &[][..], false),
         };
         assert!(
@@ -200,6 +221,7 @@ impl Game {
                 grant,
                 PaidGraveyardGrant::InstantSorceryAnyGraveyard
             ),
+            spell_subtype,
             exact_card: match grant {
                 PaidGraveyardGrant::ExactCard { object, .. } => Some(object),
                 _ => None,
@@ -260,6 +282,10 @@ impl Game {
                             || !card.card.transforming_double_face())
                 } else if row.instant_sorcery_any_graveyard {
                     crate::cards::CastFilter::InstantSorcery.matches(definition)
+                } else if let Some(subtype) = row.spell_subtype {
+                    card.owner == actor
+                        && !definition.is_land()
+                        && self.proposed_spell_has_subtype(actor, object, definition, subtype)
                 } else {
                     card.owner == actor && definition.is_creature()
                 }
@@ -453,7 +479,10 @@ impl Game {
         item: &SpellView,
         permission: PaidGraveyardCastPermission,
     ) {
-        if !permission.repeat_with_forage && !permission.instant_sorcery_any_graveyard {
+        if !permission.repeat_with_forage
+            && !permission.instant_sorcery_any_graveyard
+            && permission.spell_subtype.is_none()
+        {
             self.remove_paid_graveyard_permission(permission);
         }
         if let Some(kind) = permission.entry_counter {

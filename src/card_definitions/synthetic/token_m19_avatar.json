@@ -1,0 +1,45 @@
+{
+  "name": "@token/m19-avatar",
+  "catalogue_id": 11892,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "e023a519f2a2230650ace17acd8a84db046c0b2d97b000709585ef699a6abfca",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/AvatarFlyingToken.java",
+  "java_sha256": "24666427e1523975139b8bb523403619b38c438a68a083d94fd5f389d66c1e71",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "5f3f8f97-0c27-49d6-ae9a-a0fe2a7ce38b",
+    "set": "tm19",
+    "collector_number": "2",
+    "uri": "https://scryfall.com/card/tm19/2/avatar?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5f3f8f97-0c27-49d6-ae9a-a0fe2a7ce38b",
+    "type_line": "Token Creature — Avatar",
+    "oracle_text_sha256": "75a4c2fe3b9e4d3cd2bd3d7787c7c138adf405fad5c27011227787947baf9b14",
+    "response_sha256": "82cc7b3588bd2cfc2bc7fedaf2cd1e3ffa414f7a52ab08ccc47ee5d7b4b8a651"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::last_stand_and_lena_use_a_real_sacrifice_and_current_exact_cohort"
+}

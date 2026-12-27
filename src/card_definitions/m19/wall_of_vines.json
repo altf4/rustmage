@@ -1,0 +1,60 @@
+{
+  "name": "Wall of Vines",
+  "catalogue_id": 11890,
+  "oracle_id": "51ce0158-c9a5-4fa5-9704-46ab02f01b86",
+  "facts_sha256": "b1369810cb6c0cfab6b21b2b1d9b8a4c26da50d6fad457e1c9b6e6ab8ecf0886",
+  "physical_metadata_sha256": "8a68ce0974b5ba1abe17f2e9dc184734a1ad47f95cdd71790931f7e401cc9c6d",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WallOfVines.java",
+  "java_sha256": "9a0eee2cf944ab7d5438c9e664e1413d834011eca4fb117d4efbe71a5315f7d3",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DefenderAbility.java",
+      "sha256": "ad5269c8613d7ef2e18e64fb3ea53099a4649870fae2cc0a54ad80a50ca0755e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReachAbility.java",
+      "sha256": "99cf1067899dff68c26a4d403159b7f70653df59b029831c5b4979f4e2afc559"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "7327e768-d90d-4677-b4dd-10837ffe8be2",
+    "set": "m19",
+    "collector_number": "210",
+    "uri": "https://scryfall.com/card/m19/210/wall-of-vines?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7327e768-d90d-4677-b4dd-10837ffe8be2",
+    "type_line": "Creature — Plant Wall",
+    "oracle_text_sha256": "c1febe3ee8db80d798974391ca2442571e657d2c05964dcc5dd5f070691625ba",
+    "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_combat.rs::ordinary_green_creatures_enter_with_their_printed_rules"
+}

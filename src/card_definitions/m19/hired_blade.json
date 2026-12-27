@@ -1,0 +1,55 @@
+{
+  "name": "Hired Blade",
+  "catalogue_id": 11812,
+  "oracle_id": "fed32c9c-7458-4143-b0b2-45ca23ba25ee",
+  "facts_sha256": "746818fb6a3a4da6efe806139de3817054151287c4830d80fdb899f6f7fc76e9",
+  "physical_metadata_sha256": "f57c099b6c074ef0b09ee4d1e7a99c2d0ad23704dc107482773ad0f63378e36e",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HiredBlade.java",
+  "java_sha256": "dce4c8d0eef29ba671d133f256d5c4794da50dcb82621c433c187e512d7f5a3c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlashAbility.java",
+      "sha256": "f5bbe5b3d23af9bc03709718cf2fc47ca00dd9413b5d19a68adbd0fe48a53549"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "7624c9aa-2f47-4fcc-a9fe-cc843e8de053",
+    "set": "m19",
+    "collector_number": "100",
+    "uri": "https://scryfall.com/card/m19/100/hired-blade?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7624c9aa-2f47-4fcc-a9fe-cc843e8de053",
+    "type_line": "Creature — Human Assassin",
+    "oracle_text_sha256": "84d4d83fa8df8fb1dcc80868f820c63713c5ebf1c5c4f36c5c0a1c350331ae91",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_a.rs::hired_blade_casts_in_response_on_the_opponents_turn"
+}

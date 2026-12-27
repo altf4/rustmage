@@ -1,0 +1,55 @@
+{
+  "name": "Strangling Spores",
+  "catalogue_id": 11843,
+  "oracle_id": "444493a6-0f90-4847-9619-4ea8fbf7cf6f",
+  "facts_sha256": "e30edaebac8f4542750e6292aa742c65fa0d4056643be460e6f89eff80f958da",
+  "physical_metadata_sha256": "275431f1e3806ce96e2a270279a942a2cf9b8efba4876aab83f51f9f9f85bc67",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/StranglingSpores.java",
+  "java_sha256": "86a69c0c0b5106ccc5e7f0b2aa7401cbd7f65d3dbe8c881ae83ec714576b83df",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2019-release-notes-2018-06-22",
+  "scryfall_reference": {
+    "scryfall_id": "300468ab-fbae-42ae-97bc-b08f795efa5c",
+    "set": "m19",
+    "collector_number": "122",
+    "uri": "https://scryfall.com/card/m19/122/strangling-spores?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/300468ab-fbae-42ae-97bc-b08f795efa5c",
+    "type_line": "Instant",
+    "oracle_text_sha256": "e8bc8350ab1500521fd7daf2f9f217f10080e2ffaa2b0ee523fe94b5b197fb94",
+    "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
+  },
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_a.rs::strangling_spores_reduces_both_stats_until_cleanup"
+}

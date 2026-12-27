@@ -515,7 +515,8 @@ pub use target_library::{TargetLibraryMovement, TargetLibraryView};
 pub mod combat_allocations;
 pub use combat_allocations::{
     BlockerColorProhibitionView, BlockerKeywordRequirementView, BlockerPowerLimitView,
-    BlockerSubtypeProhibitionView, CombatDamagePlayerView, PlayerCombatDamageView,
+    BlockerRestrictionView, BlockerSubtypeProhibitionView, CombatDamagePlayerView,
+    PlayerCombatDamageView,
 };
 #[doc(hidden)]
 #[path = "engine_combat_schedule.rs"]
@@ -1190,6 +1191,7 @@ struct PlayerState {
     turn_facts: TurnFactsView,
     hexproof_until_end_turn: bool,
     hexproof_colors_until_end_turn: u8,
+    ignore_opposing_player_and_creature_hexproof: bool,
     token_creation_attempted_this_turn: bool,
     mountain_mana_bonus: u32,
     jace_loyalty_anytime: bool,
@@ -3827,6 +3829,8 @@ struct LibraryTopWitnesses {
 #[derive(Clone, Copy)]
 enum BatchMoveCause {
     Ordinary,
+    ExileLibraryPrefix,
+    BottomExiledCards,
     PrivateLibraryHandPick,
     Discard(Option<Player>),
     PutOnLibrary {
@@ -3965,6 +3969,8 @@ pub struct PlayerView {
     /// Colors of opposing sources from which this player has temporary hexproof.
     #[serde(skip_serializing_if = "is_zero_u8")]
     pub hexproof_colors_until_end_turn: u8,
+    #[serde(skip_serializing_if = "is_false")]
+    pub ignore_opposing_player_and_creature_hexproof: bool,
     /// Names protected by this player's active battlefield sources.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub protection_from_card_names: Vec<crate::CardName>,
@@ -4552,6 +4558,9 @@ pub struct Observation {
     pub cast_entry_counters: Vec<CastEntryCounterView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub toughness_combat_damage: Option<[bool; 2]>,
+    /// Source of the public uncast creature entry replacement through cleanup.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub uncast_creature_entry_exile: Option<ObjectRef>,
     pub additional_combats: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub after_main_combats: Option<MainPhaseCombatView>,
@@ -4593,6 +4602,10 @@ pub struct Observation {
     pub blocker_subtype_prohibitions: Vec<BlockerSubtypeProhibitionView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub blocker_keyword_requirements: Vec<BlockerKeywordRequirementView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub blocker_restrictions: Vec<BlockerRestrictionView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub controlled_creatures_unblockable: Option<[bool; 2]>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub sneak_entries: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -4811,6 +4824,8 @@ pub struct Observation {
     /// Exact permanents that will skip their current controller's next untap.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub next_controller_untap_locks: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub next_players_untap_locks: Option<[Vec<ObjectRef>; 2]>,
     /// The live kinds each player's next untap step will leave tapped.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub next_untap_kind_locks: Option<[u16; 2]>,
@@ -5297,6 +5312,7 @@ impl Game {
             turn_facts: TurnFactsView::default(),
             hexproof_until_end_turn: false,
             hexproof_colors_until_end_turn: 0,
+            ignore_opposing_player_and_creature_hexproof: false,
             token_creation_attempted_this_turn: false,
             mountain_mana_bonus: 0,
             jace_loyalty_anytime: false,
@@ -6984,7 +7000,9 @@ impl Game {
             Pending::EntryValue { .. }
             | Pending::LandCardName { .. }
             | Pending::CardName { .. } => {
-                if self.visit_entry_values(|value| emit(Action::ChooseEntryValue { value })) {
+                if self
+                    .visit_entry_values(proposed, |value| emit(Action::ChooseEntryValue { value }))
+                {
                     return true;
                 }
             }
@@ -10383,11 +10401,14 @@ impl Game {
                 if !tapped && !explicit_exile_permission {
                     self.commit_linked_exile_land(actor, card);
                 }
-                if let Some(free) = self.state.resolution_free_casts.as_mut() {
-                    free.remaining.retain(|reference| reference.card != card);
-                    self.reveal_hideaway_object(self.object_ref(card));
-                    self.finish_committed_library_top_play();
-                }
+                let resume_after_land =
+                    if let Some(free) = self.state.resolution_free_casts.as_mut() {
+                        free.remaining.retain(|reference| reference.card != card);
+                        self.reveal_hideaway_object(self.object_ref(card));
+                        self.finish_committed_library_top_play()
+                    } else {
+                        false
+                    };
                 if self.state.objects[card as usize].zone == Zone::Library {
                     self.remember_library_top(
                         self.state.objects[card as usize].owner,
@@ -10437,6 +10458,9 @@ impl Game {
                     self.state.land_played = true;
                 }
                 self.state.passes = 0;
+                if resume_after_land && self.state.entry_batch.is_none() {
+                    self.run_program();
+                }
             }
             Action::AnnounceGrantedManaTemplate {
                 source,
@@ -10483,7 +10507,12 @@ impl Game {
                 let quality = self.mana_quality(grant.production, card);
                 let bonus = self.mana_tap_bonuses(actor, card, grant.sacrifice);
                 let activated_object = self.object_ref(card);
-                let was_artifact = self.current_kinds(card) & 16 != 0;
+                let kinds = self.current_kinds(card);
+                let was_artifact = kinds & 16 != 0;
+                let departing_planeswalker = (grant.sacrifice
+                    && kinds & crate::cards::PLANESWALKER_KIND != 0
+                    && self.state.activation_observers.is_some())
+                .then(|| self.damage_facts(card));
                 self.tap_objects_as(actor, &[card]);
                 let creature = self.is_creature(card);
                 if grant.sacrifice {
@@ -10493,6 +10522,12 @@ impl Game {
                 self.add_mana_tap_event(actor, activated_object, bonus, production, quality);
                 self.record_artifact_activation(actor, activated_object, was_artifact);
                 self.creature_ability_activated(actor, creature, activated_object, None);
+                self.planeswalker_ability_activated(
+                    actor,
+                    activated_object,
+                    departing_planeswalker,
+                    None,
+                );
                 self.state.passes = 0;
             }
             Action::TapMana { card } => {
@@ -10509,12 +10544,8 @@ impl Game {
                 self.add_mana_tap_event(actor, source, bonus, production, quality);
                 self.record_artifact_activation(actor, source, was_artifact);
                 if self.state.activation_observers.is_some() {
-                    self.creature_ability_activated(
-                        actor,
-                        self.is_creature(card),
-                        self.object_ref(card),
-                        None,
-                    );
+                    self.creature_ability_activated(actor, self.is_creature(card), source, None);
+                    self.planeswalker_ability_activated(actor, source, None, None);
                 }
                 self.state.passes = 0;
             }
@@ -13432,6 +13463,8 @@ impl Game {
                 let counters = self.pre_entry_counters(&view, destination);
                 let rules = match cause {
                     BatchMoveCause::Ordinary
+                    | BatchMoveCause::ExileLibraryPrefix
+                    | BatchMoveCause::BottomExiledCards
                     | BatchMoveCause::PrivateLibraryHandPick
                     | BatchMoveCause::PutOnLibrary { .. } => {
                         self.freeze_zone_rules(&view, destination, None)
@@ -13477,12 +13510,48 @@ impl Game {
                 )
             })
             .flatten();
-        let control_watch = self.freeze_control_watch();
+        // Layer two reads only battlefield control bases, attachments and
+        // exact source links. An ordinary move from library to exile changes
+        // none of those inputs. Preserve the full route for replacement plans.
+        let plain_prefix_exile = matches!(cause, BatchMoveCause::ExileLibraryPrefix)
+            && matches!(planned.as_slice(), [(before, plan, _)]
+                if before.zone == Zone::Library
+                    && *plan == zone_replacements::Plan::unreplaced(Zone::Exile));
+        let control_watch = (!plain_prefix_exile).then(|| self.freeze_control_watch());
+
+        // Commit ordered bottom arrivals into an empty segment and append the
+        // untouched library once. Only plain, same-owner physical arrivals
+        // qualify, so no replacement or linked completion can observe or
+        // shuffle the detached segment between individual receipts.
+        let bottom_suffix =
+            if matches!(cause, BatchMoveCause::BottomExiledCards) && planned.len() > 1 {
+                planned
+                    .first()
+                    .map(|(before, _, _)| before.owner)
+                    .filter(|owner| {
+                        planned.iter().all(|(before, plan, _)| {
+                            before.owner == *owner
+                                && before.zone == Zone::Exile
+                                && self.state.objects[before.id as usize].is_card()
+                                && *plan == zone_replacements::Plan::unreplaced(Zone::Library)
+                        })
+                    })
+                    .map(|owner| {
+                        let original_top = self.top_library_card(owner);
+                        let suffix = std::mem::take(&mut self.state.players[owner.index()].library);
+                        (owner, original_top, suffix)
+                    })
+            } else {
+                None
+            };
+        let arrangement =
+            arrangement.or_else(|| bottom_suffix.as_ref().map(|(owner, _, _)| *owner));
         let mut library_insertion = match cause {
             BatchMoveCause::PutOnLibrary {
                 insertion_from_bottom,
                 ..
             } => [Some(insertion_from_bottom); 2],
+            BatchMoveCause::BottomExiledCards => [Some(0); 2],
             _ => [None; 2],
         };
         let events = planned
@@ -13526,7 +13595,7 @@ impl Game {
                         BatchMoveCause::PutOnLibrary {
                             first_highest: false,
                             ..
-                        }
+                        } | BatchMoveCause::BottomExiledCards
                     ) && event.moved
                         && event.was_card
                         && event.destination == Zone::Library
@@ -13538,9 +13607,22 @@ impl Game {
                 },
             )
             .collect();
+        if let Some((owner, original_top, suffix)) = bottom_suffix {
+            #[cfg(feature = "test-support")]
+            legality_work::library_bottom_slot_moves(suffix.len());
+            self.state.players[owner.index()].library.extend(suffix);
+            if self.top_library_card(owner) != original_top {
+                self.forget_library_top(owner);
+            }
+        }
         // A surveil caller must first restore reserved library positions.
         if positions.is_none() {
-            self.refresh_controllers_after(Some(control_watch));
+            if plain_prefix_exile {
+                self.refresh_copy_grant_availability();
+                self.refresh_enduring_stories();
+            } else {
+                self.refresh_controllers_after(control_watch);
+            }
         }
         events
     }
@@ -14290,6 +14372,9 @@ impl Game {
         self.capture_source_counter_departure(&before);
         self.capture_target_types_departure(&before);
         self.clear_entry_value(before.reference);
+        if before.zone == Zone::Battlefield {
+            self.forget_chosen_attachment_copy(before.reference);
+        }
         if let Some(notes) = &mut self.state.noted_life {
             notes.retain(|(object, _)| *object != before.reference);
             if notes.is_empty() {
@@ -14351,7 +14436,7 @@ impl Game {
             self.capture_stat_subject_battlefield_power(&before);
             self.forget_vehicle_animation(before.reference);
             self.forget_exertions(before.reference);
-            self.forget_next_controller_untap_lock(before.reference);
+            self.forget_next_untap_locks(before.reference);
         }
         self.forget_adventure(before.reference);
         let generation = before
@@ -14696,6 +14781,8 @@ impl Game {
         let library_insertion = if destination == Zone::Library && !obj.is_token() {
             let library = &mut self.state.players[obj.owner.index()].library;
             if let Some(index) = library_index.filter(|_| was_card) {
+                #[cfg(feature = "test-support")]
+                legality_work::library_bottom_slot_moves(library.len().saturating_sub(index));
                 library.insert(index, id);
                 Some(index)
             } else {
@@ -15446,6 +15533,8 @@ impl Game {
             rules.blocker_color_prohibitions.clear();
             rules.blocker_subtype_prohibitions.clear();
             rules.blocker_keyword_requirements.clear();
+            rules.blocker_restrictions.clear();
+            rules.controlled_creatures_unblockable = [false; 2];
             rules.must_attack_this_combat.clear();
             rules.cannot_block_this_combat.clear();
             rules.clear_phase_schedule();
@@ -15487,6 +15576,7 @@ impl Game {
         for player in &mut self.state.players {
             player.hexproof_until_end_turn = false;
             player.hexproof_colors_until_end_turn = 0;
+            player.ignore_opposing_player_and_creature_hexproof = false;
             player.poison_counters_prohibited_until_cleanup = false;
             player.cannot_gain_life_until_cleanup = false;
             player.mountain_mana_bonus = 0;
@@ -15529,6 +15619,7 @@ impl Game {
         if let Some(roles) = &mut self.state.roles {
             roles.toughness_combat_damage = [false; 2];
             roles.land_entry_tap_sources = None;
+            roles.uncast_creature_entry_exile = None;
             roles.next_enchantment_creature_entry_counters = [0; 2];
             roles.creature_entry_counters_this_turn = [0; 2];
             roles.next_entry_copies = None;
@@ -16171,8 +16262,13 @@ impl Game {
             || self.state.static_sources.iter().copied().any(|source| {
                 let provider = &self.state.objects[source as usize];
                 if provider.controller == self.state.objects[id as usize].controller
-                    && self.active_rule_fragment(source, |fragment| matches!(fragment,
-                        crate::cards::StaticAbilityFragment::ControlledCombatDamageByToughness))
+                    && self.active_rule_fragment(source, |fragment| match *fragment {
+                        crate::cards::StaticAbilityFragment::ControlledCombatDamageByToughness => true,
+                        crate::cards::StaticAbilityFragment::ControlledCombatDamageByToughnessWithKeyword(required) => {
+                            keywords.contains(required)
+                        }
+                        _ => false,
+                    })
                     && self.is_creature(id)
                 {
                     return true;
@@ -16943,6 +17039,10 @@ impl Game {
                     .any(|x| *x)
                     .then_some(r.toughness_combat_damage)
             }),
+            uncast_creature_entry_exile: s
+                .roles
+                .as_ref()
+                .and_then(|r| r.uncast_creature_entry_exile),
             additional_combats: s.combat_rules.as_ref().map_or(0, |r| {
                 r.after_combat
                     .iter()
@@ -17098,6 +17198,22 @@ impl Game {
                             && self.object_ref(row.attacker.card) == row.attacker
                     })
                     .collect()
+            }),
+            blocker_restrictions: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
+                rules
+                    .blocker_restrictions
+                    .iter()
+                    .flatten()
+                    .filter(|row| {
+                        self.on_battlefield(row.attacker.card)
+                            && self.object_ref(row.attacker.card) == row.attacker
+                    })
+                    .cloned()
+                    .collect()
+            }),
+            controlled_creatures_unblockable: s.combat_rules.as_ref().and_then(|rules| {
+                (rules.controlled_creatures_unblockable != [false; 2])
+                    .then_some(rules.controlled_creatures_unblockable)
             }),
             blocker_keyword_requirements: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
                 rules
@@ -17379,6 +17495,8 @@ impl Game {
                 has_begun_extra_turn_this_game: s.players[i].has_begun_extra_turn_this_game,
                 hexproof_until_end_turn: s.players[i].hexproof_until_end_turn,
                 hexproof_colors_until_end_turn: s.players[i].hexproof_colors_until_end_turn,
+                ignore_opposing_player_and_creature_hexproof: s.players[i]
+                    .ignore_opposing_player_and_creature_hexproof,
                 protection_from_card_names: ability_world::player_protections(
                     self,
                     [Player::P0, Player::P1][i],
@@ -17652,6 +17770,16 @@ impl Game {
                 .roles
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.next_controller_untap_locks.to_vec()),
+            next_players_untap_locks: s.roles.as_ref().and_then(|roles| {
+                let view: [Vec<_>; 2] = std::array::from_fn(|seat| {
+                    roles.next_players_untap_locks[seat]
+                        .iter()
+                        .flatten()
+                        .copied()
+                        .collect()
+                });
+                view.iter().any(|rows| !rows.is_empty()).then_some(view)
+            }),
             next_untap_kind_locks: s.roles.as_ref().and_then(|roles| {
                 (roles.next_untap_kind_locks != [0; 2]).then_some(roles.next_untap_kind_locks)
             }),
