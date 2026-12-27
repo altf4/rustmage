@@ -80,5 +80,6 @@
     "oracle_text_sha256": "affa887b835fcb3d8acf0ae8674f7e386f236804810b4ee1ac707195a4b93454",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_interactions.rs::ghitu_chronicler_and_keldon_overseer_apply_only_after_kicked_entries"
 }

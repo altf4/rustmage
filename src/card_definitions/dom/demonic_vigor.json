@@ -100,5 +100,6 @@
     "oracle_text_sha256": "dee0e948ab189edc7e810a0c7448536eb60172848d41b76aeec0534ec36c6b85",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_interactions.rs::dominaria_creature_auras_have_distinct_attachment_and_departure_effects"
 }

@@ -65,5 +65,6 @@
     "oracle_text_sha256": "ff7ae7bc6204e3acbcb23231f7ae9317f0c2eedfe66c1c9aef002e64e46bfb00",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_interactions.rs::seismic_shift_destroys_the_land_and_applies_independent_block_restrictions"
 }

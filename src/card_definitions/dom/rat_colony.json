@@ -90,5 +90,6 @@
     "oracle_text_sha256": "a643ad3845277dc5239aca59efb9d21708825e6a67d438ab2ce9358a7488cea1",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_interactions.rs::rat_colony_counts_other_controlled_rats_and_has_no_copy_limit"
 }

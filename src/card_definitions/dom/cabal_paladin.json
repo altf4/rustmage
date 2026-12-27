@@ -75,5 +75,6 @@
     "oracle_text_sha256": "627059779bf8ee577f34f394ff70fab9f67cd067382a6ce69c70d42db4b87a68",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_interactions.rs::cabal_paladin_recognizes_artifact_legendary_and_saga_casts"
 }

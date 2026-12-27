@@ -85,5 +85,6 @@
     "oracle_text_sha256": "f2d09b170536e30902f75d086d39a372f59fb1987b53677c55e36e30f7c98b4b",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_interactions.rs::chainwhirler_damages_the_opponent_and_their_creatures_and_walkers"
 }

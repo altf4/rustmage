@@ -105,5 +105,6 @@
     "oracle_text_sha256": "e63c5b1dcbb47804f6bbcf0d3c6f811a8b49a7c45888f6d84c02de89524ddab7",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_interactions.rs::orcish_vandal_and_siege_gang_commit_their_different_sacrifices"
 }
