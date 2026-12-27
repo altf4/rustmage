@@ -162,7 +162,7 @@ fn active_player_chooses_first_and_the_unchosen_creatures_and_walkers_leave_toge
             1,
             "only one simultaneous death batch"
         );
-        assert_eq!(game.prohibited_spell_kinds(), KINDS);
+        assert_eq!(game.prohibited_spell_kinds(Player::P0), KINDS);
     }
 }
 
@@ -183,7 +183,7 @@ fn a_protected_player_still_chooses_and_sacrifices_no_permanents_to_the_opposing
     for card in [source, keeper, protected_walker] {
         assert!(game.on_battlefield(card));
     }
-    assert_eq!(game.prohibited_spell_kinds(), KINDS);
+    assert_eq!(game.prohibited_spell_kinds(Player::P0), KINDS);
 }
 
 fn observe_ban(game: &Game, caster: Player, before_next_turn: u16, this_turn: u16) {
@@ -237,7 +237,7 @@ fn spell_ban_uses_the_chosen_face_and_lasts_through_the_next_actual_turn_cleanup
     let shock = put(&mut game, active, "Shock", Zone::Hand);
     cast(&mut game, shock, Some(Target::Player(caster)));
     settle(&mut game);
-    assert_eq!(game.prohibited_spell_kinds(), KINDS);
+    assert_eq!(game.prohibited_spell_kinds(Player::P0), KINDS);
 
     let starting_turn = game.state.turn;
     game.state.turn_skips = Some(Box::new([0, 1]));
@@ -254,7 +254,7 @@ fn spell_ban_uses_the_chosen_face_and_lasts_through_the_next_actual_turn_cleanup
     assert_eq!(game.state.active, caster);
     observe_ban(&game, caster, 0, KINDS);
     game.state.players[caster.index()].mana = [8; 6];
-    assert_eq!(game.prohibited_spell_kinds(), KINDS);
+    assert_eq!(game.prohibited_spell_kinds(Player::P0), KINDS);
     for card in [opposing_creature, opposing_walker] {
         reject(&mut game, Action::AnnounceCast { card });
     }
@@ -262,7 +262,7 @@ fn spell_ban_uses_the_chosen_face_and_lasts_through_the_next_actual_turn_cleanup
     main_at(&mut game, starting_turn + 3);
     assert_eq!(game.state.active, active);
     game.state.players[active.index()].mana = [8; 6];
-    assert_eq!(game.prohibited_spell_kinds(), 0);
+    assert_eq!(game.prohibited_spell_kinds(Player::P0), 0);
     observe_ban(&game, caster, 0, 0);
     for card in [creature, planeswalker, adventure] {
         assert!(
