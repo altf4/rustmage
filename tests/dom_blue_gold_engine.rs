@@ -785,3 +785,181 @@ fn split_mana_keeps_only_the_chosen_mana_colors_through_the_turn() {
         assert_eq!(game.state.players[player.index()].mana, [0; 6]);
     }
 }
+
+const WHITE_ASSIGNED_DAMAGE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Groups(&[
+            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::Player {
+                opponent_only: false,
+            }),
+        ]),
+        &[Instruction::PowerDamage {
+            source: 0,
+            recipient: 1,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn opponents_white_spell_causes_gain_from_our_lifelink_creature() {
+    let strike = card("Defiant Strike");
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &FIRESPELL_OBSERVER),
+        (strike, &WHITE_ASSIGNED_DAMAGE),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(opponent);
+        spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+        let dealer = put(&mut game, player, "Healer's Hawk", Zone::Battlefield);
+        let white = spawn(&mut game, opponent, strike, Zone::Hand);
+        announce(
+            &mut game,
+            white,
+            &[Target::Card(dealer), Target::Player(opponent)],
+        );
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].life, 21);
+        assert_eq!(game.state.players[opponent.index()].life, 19);
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+    }
+}
+
+const ABILITY_PROTECTED: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CannotBeTargetedByOpposingAbilities],
+    }],
+    ..CardRules::EMPTY
+};
+
+const CREATURE_TARGETER: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    activated: &[ActivatedAbility {
+        cost: ActivationCost::ZERO,
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        program: &[Instruction::Tap],
+        cycling: false,
+        exhaust: false,
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn protection_from_opposing_abilities_allows_own_abilities_and_opposing_spells() {
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &ABILITY_PROTECTED),
+        (Card::HillGiant, &CREATURE_TARGETER),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let protected = spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+        let own_ability = spawn(&mut game, player, Card::HillGiant, Zone::Battlefield);
+        let opposing_ability = spawn(&mut game, opponent, Card::HillGiant, Zone::Battlefield);
+        let target = Target::Card(protected);
+        let direct = |action: &Action, source| {
+            matches!(action, Action::Activate { card, target: Some(found), .. }
+                if *card == source && *found == target)
+        };
+        let announce = |source| Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        };
+        let own = game
+            .legal_actions()
+            .iter()
+            .any(|action| direct(action, own_ability));
+        let mut own_choice = game.clone();
+        if own_choice.legal_actions().contains(&announce(own_ability)) {
+            act(&mut own_choice, announce(own_ability));
+            assert!(
+                own_choice
+                    .legal_actions()
+                    .contains(&Action::ChooseTarget { target })
+            );
+        } else {
+            assert!(own);
+        }
+        act(&mut game, Action::Pass);
+        assert!(
+            !game
+                .legal_actions()
+                .iter()
+                .any(|action| direct(action, opposing_ability))
+        );
+        let mut enemy_choice = game.clone();
+        if enemy_choice
+            .legal_actions()
+            .contains(&announce(opposing_ability))
+        {
+            act(&mut enemy_choice, announce(opposing_ability));
+            reject(&mut enemy_choice, Action::ChooseTarget { target });
+        }
+        let shock = spawn(&mut game, opponent, Card::Shock, Zone::Hand);
+        cast(&mut game, shock, Some(target));
+        settle(&mut game);
+        assert_eq!(game.state.objects[protected as usize].zone, Zone::Graveyard);
+    }
+}
+
+const SCOPED_CAST_COPY: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::ScheduleTurnTrigger {
+                event: TurnCallbackEvent::InstantSorceryCastThisTurn,
+                ability: 1,
+                once: false,
+            }],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::Reflexive,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::CopyCapturedSpell {
+                count: SpellCopyCount::One,
+                retarget: false,
+            }],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn turn_callback_copies_only_actual_instant_sorcery_casts_until_turn_end() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SCOPED_CAST_COPY)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let source = spawn(&mut game, player, Card::GrizzlyBears, Zone::Hand);
+        cast(&mut game, source, None);
+        settle(&mut game);
+        game.move_object(source, Zone::Graveyard);
+        let permanent = spawn(&mut game, player, Card::HillGiant, Zone::Hand);
+        cast(&mut game, permanent, None);
+        assert_eq!(game.state.stack.len(), 1);
+        settle(&mut game);
+        let shock = spawn(&mut game, player, Card::Shock, Zone::Hand);
+        cast(&mut game, shock, Some(Target::Player(player.other())));
+        assert_eq!(game.state.stack.len(), 2);
+        pass_pair(&mut game);
+        assert!(game.state.stack.last().unwrap().is_copy);
+        settle(&mut game);
+        assert_eq!(game.state.players[player.other().index()].life, 16);
+
+        game.expire_next_turn_callbacks();
+        let shock = spawn(&mut game, player, Card::Shock, Zone::Hand);
+        cast(&mut game, shock, Some(Target::Player(player.other())));
+        assert_eq!(game.state.stack.len(), 1);
+    }
+}
