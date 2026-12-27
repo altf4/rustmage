@@ -72,6 +72,8 @@ pub(super) struct RoleState {
     pub attachment_origins: legality_work::Rows<(ObjectRef, u64)>,
     pub base_stats: legality_work::Rows<BaseStatsEffectView>,
     pub until_next_turn_stats: legality_work::Rows<UntilNextTurnStatsView>,
+    /// Sorted exact creatures with an odd number of active cleanup-duration switches.
+    pub power_toughness_switches: Option<SharedVec<ObjectRef>>,
     pub live_static: legality_work::Rows<LiveStaticSourceView>,
     pub stat_subjects: legality_work::Rows<ResolvedStatSubjectView>,
     pub ability_timestamps: legality_work::Rows<AbilitySourceTimestampView>,
@@ -172,6 +174,10 @@ impl RoleState {
             + self.basic_land_types.len()
                 * std::mem::size_of::<subtypes::BasicLandTypesEffectView>()
             + self.animations.len() * std::mem::size_of::<AnimationView>()
+            + self
+                .power_toughness_switches
+                .as_ref()
+                .map_or(0, |rows| rows.len() * std::mem::size_of::<ObjectRef>())
             + self.returned_auras.as_ref().map_or(0, |rows| {
                 std::mem::size_of::<Vec<returned_auras::Row>>()
                     + rows.len() * std::mem::size_of::<returned_auras::Row>()

@@ -4259,6 +4259,8 @@ pub enum Instruction {
     },
     DestroyCreaturesWithPowerAtLeast(u16),
     DestroyCreaturesWithPowerAtMost(i32),
+    /// Apply an exact layer-seven switch through cleanup.
+    SwitchPowerToughnessUntilEndOfTurn(Subject),
     SetColors {
         subject: Subject,
         colors: ColorValue,

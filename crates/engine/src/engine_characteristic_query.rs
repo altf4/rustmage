@@ -878,6 +878,18 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 }
             }
         }
+        // CR 613.4e: switches apply after all stat setters, boosts and counters.
+        if self
+            .roles()
+            .and_then(|roles| roles.power_toughness_switches.as_ref())
+            .is_some_and(|switches| {
+                switches
+                    .search_ordered_key(&self.reference(id), |object| *object)
+                    .is_ok()
+            })
+        {
+            std::mem::swap(&mut stats.power, &mut stats.toughness);
+        }
         (base, stats)
     }
     pub(super) fn attachment_bonus(&self, id: CardId) -> (Stats, Keywords) {

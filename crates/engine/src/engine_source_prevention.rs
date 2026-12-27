@@ -108,6 +108,7 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         | Instruction::PutCountersScaled { subject, .. }
         | Instruction::AnimateSubject { subject, .. }
         | Instruction::AddCharacteristics { subject, .. }
+        | Instruction::SwitchPowerToughnessUntilEndOfTurn(subject)
         | Instruction::SetBaseStats { subject, .. }
         | Instruction::SetBaseStatsFromSource { subject }
         | Instruction::SetResolvedBaseStats { subject, .. }

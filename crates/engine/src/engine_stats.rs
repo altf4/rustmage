@@ -1,6 +1,5 @@
 //! Derived layer-7 statistics: characteristic definitions, timestamped base
-//! setters, then additive modifiers. Unsupported switching/dependency effects
-//! remain gated by complete-text admission, never approximated by deltas.
+//! setters, additive modifiers, and final power/toughness switches.
 use super::*;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -997,6 +996,27 @@ impl Game {
     ) -> bool {
         self.characteristic_query()
             .creature_matches(filter, controller, source, id)
+    }
+
+    pub(super) fn switch_power_toughness_this_turn(&mut self, targets: &[CardId]) {
+        for &id in targets {
+            if !self.on_battlefield(id) {
+                continue;
+            }
+            let object = self.object_ref(id);
+            let switches = &mut self
+                .state
+                .roles
+                .get_or_insert_default()
+                .power_toughness_switches;
+            let switches = switches.get_or_insert_default();
+            match switches.search_ordered_key(&object, |current| *current) {
+                Ok(index) => {
+                    switches.remove(index);
+                }
+                Err(index) => switches.insert(index, object),
+            }
+        }
     }
 
     pub(super) fn stats(&self, id: CardId) -> Stats {

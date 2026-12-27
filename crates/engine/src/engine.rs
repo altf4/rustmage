@@ -4621,6 +4621,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub player_combat_damage_this_turn: Option<PlayerCombatDamageView>,
     pub animations: Vec<AnimationView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub power_toughness_switches: Vec<ObjectRef>,
     pub temporary_controls: Vec<TemporaryControlView>,
     pub casting_prohibited: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -15459,6 +15461,7 @@ impl Game {
         self.expire_next_turn_callbacks();
         self.expire_phase_in_holds_at_cleanup();
         if let Some(roles) = &mut self.state.roles {
+            roles.power_toughness_switches = None;
             roles.damage_life_floors.clear();
             roles.token_doublers.clear();
             roles.noncombat_damage_increases.clear();
@@ -16888,6 +16891,14 @@ impl Game {
                 .roles
                 .as_ref()
                 .map_or_else(Vec::new, |r| r.animations.to_vec()),
+            power_toughness_switches: s
+                .roles
+                .as_ref()
+                .and_then(|roles| roles.power_toughness_switches.as_ref())
+                .into_iter()
+                .flat_map(|switches| switches.iter().copied())
+                .filter(|object| self.object_ref(object.card) == *object)
+                .collect(),
             cast_entry_counters: s
                 .cast_entry_counters
                 .as_ref()

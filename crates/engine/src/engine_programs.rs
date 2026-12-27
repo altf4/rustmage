@@ -15443,6 +15443,10 @@ impl Game {
                         .capacity("damage amount representation exhausted");
                     self.damage_to_event_object(&item, amount, None);
                 }
+                Instruction::SwitchPowerToughnessUntilEndOfTurn(subject) => {
+                    let targets = self.keyword_subjects(&item, subject);
+                    self.switch_power_toughness_this_turn(&targets);
+                }
                 Instruction::SetColors {
                     subject,
                     colors,

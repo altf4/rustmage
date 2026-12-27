@@ -285,3 +285,72 @@ fn cast_type_restricts_the_exact_x_targets_and_survives_spell_copying() {
     assert_eq!(game.object_view(giant).zone, Zone::Battlefield);
     settle(&mut game);
 }
+
+const SWITCH_RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec {
+            rule: TargetRule::Creature,
+            min: 0,
+            max: 2,
+        }),
+        &[Instruction::SwitchPowerToughnessUntilEndOfTurn(
+            Subject::Targets,
+        )],
+    ),
+    ..CardRules::EMPTY
+};
+const POWER_GROWTH: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        &[Instruction::Grow {
+            subject: Subject::Targets,
+            power: 2,
+            toughness: 0,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn power_toughness_switches_follow_the_current_stats_and_exact_incarnation() {
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(opt, &SWITCH_RULES), (Card::Shock, &POWER_GROWTH)]);
+    let mut game = scenario(P);
+    let wall = put(&mut game, P, "Goblin Piker", Zone::Battlefield);
+    let second = put(&mut game, P, "Goblin Piker", Zone::Battlefield);
+    let spell = spawn(&mut game, P, opt, Zone::Hand);
+    assert_eq!(stats(&game, wall), (2, 1));
+    announce(
+        &mut game,
+        spell,
+        &[Target::Card(wall), Target::Card(second)],
+    );
+    game.move_object(second, Zone::Exile);
+    game.move_object(second, Zone::Battlefield);
+    settle(&mut game);
+    assert_eq!(stats(&game, wall), (1, 2));
+    assert_eq!(stats(&game, second), (2, 1));
+
+    let growth = put(&mut game, P, "Shock", Zone::Hand);
+    cast(&mut game, growth, Some(Target::Card(wall)));
+    settle(&mut game);
+    game.add_counter(wall, CounterKind::PlusOne, 1);
+    assert_eq!(stats(&game, wall), (2, 5));
+    assert_eq!(
+        game.observe(P).power_toughness_switches,
+        [game.object_ref(wall)]
+    );
+
+    let second_switch = spawn(&mut game, P, opt, Zone::Hand);
+    let mut even = game.clone();
+    announce(&mut even, second_switch, &[Target::Card(wall)]);
+    settle(&mut even);
+    assert_eq!(stats(&even, wall), (5, 2));
+    assert!(even.observe(P).power_toughness_switches.is_empty());
+
+    game.state.step = Step::End;
+    game.give_priority();
+    pass_pair(&mut game);
+    assert_eq!(stats(&game, wall), (3, 2));
+    assert!(game.observe(P).power_toughness_switches.is_empty());
+}
