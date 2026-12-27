@@ -90,5 +90,6 @@
     "oracle_text_sha256": "c0bee70da07be9afe62efc3937b38ca0bf4f83361c157fc6dbc79026f4b5987e",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold.rs::waterknot_taps_and_skips_only_the_hosts_ordinary_untap"
 }

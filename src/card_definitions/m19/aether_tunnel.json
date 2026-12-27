@@ -100,5 +100,6 @@
     "oracle_text_sha256": "4ed8cae504c80ab4be8a10cba125d45e5608928fd7386c45c23d158c8d7a2a8d",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold.rs::aether_tunnel_and_dwindle_apply_separate_combat_rules"
 }

@@ -50,5 +50,6 @@
     "oracle_text_sha256": "3493d16ed3ad03dc46ac9e5bb2adae6da6d7aa632c012791324bfd13cf8999f7",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold.rs::uncomfortable_chill_only_shrinks_the_current_enemy_creatures"
 }

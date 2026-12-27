@@ -60,5 +60,6 @@
     "oracle_text_sha256": "e8eb51ed1678d3897db6f8125a30d77aacdb3c0e6581634d62775763b2d8408e",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold.rs::mirror_image_can_copy_a_controlled_token_or_decline"
 }

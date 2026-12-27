@@ -60,5 +60,6 @@
     "oracle_text_sha256": "3014024ec11789a2cc181ff20a9e7131a6804d42e3759a75614e7225556755af",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold.rs::both_actual_scry_creatures_offer_private_two_card_order"
 }

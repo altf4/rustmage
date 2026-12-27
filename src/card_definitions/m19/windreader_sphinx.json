@@ -90,5 +90,6 @@
     "oracle_text_sha256": "16328f1a7cfb620267563163419188b7c87cea33d21a1fb9da6c2d4b02a2005d",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold.rs::windreader_offers_a_draw_for_each_declared_flyer_from_either_seat"
 }

@@ -45,5 +45,6 @@
     "oracle_text_sha256": "b04c6dc57919c570543209fe41e656414ec21294f396fe442bb85ecdabbd5929",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold.rs::disperse_uses_the_owners_hand_and_rejects_lands"
 }

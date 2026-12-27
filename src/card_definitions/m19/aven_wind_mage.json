@@ -70,5 +70,6 @@
     "oracle_text_sha256": "1b4d9518f22ed18741c89d90c53cecb3bddfee811fbbc885f40bad1cf7099651",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold.rs::aven_wind_mage_checks_casts_and_cleans_up_its_bonus"
 }

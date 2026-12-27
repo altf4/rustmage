@@ -75,5 +75,6 @@
     "oracle_text_sha256": "20a74c70f7a653631afa4fa6dbc54e12807e582b28933a0908495464fd4ed45c",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold.rs::symbiont_draws_even_when_its_legal_opponent_has_no_card"
 }

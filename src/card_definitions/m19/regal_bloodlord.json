@@ -90,5 +90,6 @@
     "oracle_text_sha256": "0f67deef6bc819c9dbefb161150dfac7c6633ab0cdc5f3b74885f71a9d259b23",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold.rs::bloodlord_checks_its_controllers_gain_on_either_end_step"
 }

@@ -45,5 +45,6 @@
     "oracle_text_sha256": "3543c7744b80be962353e6f76d7a2926bac8f89c06ca76922e3d82415669e211",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold.rs::ghostform_allows_zero_or_two_distinct_exact_creatures"
 }

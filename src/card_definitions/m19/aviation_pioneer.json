@@ -60,5 +60,6 @@
     "oracle_text_sha256": "aa3cdce1bbe9d173c0129c48193486f3fc2d65a3bab3686f5e6a16f81c41b6dc",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold.rs::aviation_pioneer_creates_the_actual_thopter_on_entry"
 }
