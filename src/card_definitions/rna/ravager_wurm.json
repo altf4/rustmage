@@ -105,5 +105,8 @@
     "oracle_text_sha256": "bf6b51ccb5554dbdc9204bc8fb7ada047084e6093d3eda5d6bb2dd251ab968c5",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rna_cards_guilds.rs::ravager_wurm_accepts_only_lands_with_a_nonmana_activation_in_destroy_mode"
+  ]
 }

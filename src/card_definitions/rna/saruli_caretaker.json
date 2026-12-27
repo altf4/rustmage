@@ -80,5 +80,8 @@
     "oracle_text_sha256": "3f61ad65bb887132dbf804dde6f8c51f4139138e4652f367ab90370bf7662de0",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rna_cards_guilds.rs::bolrac_and_saruli_pay_additional_costs_with_other_exact_creatures"
+  ]
 }

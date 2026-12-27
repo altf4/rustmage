@@ -85,5 +85,8 @@
     "oracle_text_sha256": "3037c00095573f1a9bbdd99777e9108644658fa1ad78308e18749557867c168b",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rna_cards_guilds.rs::beastmaster_grows_another_attacker_and_sunder_hits_the_defending_players_artifact"
+  ]
 }

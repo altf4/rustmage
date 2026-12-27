@@ -110,5 +110,8 @@
     "oracle_text_sha256": "e47892add8c6ff963b8bb789aa031a4277d16350f2e007db06d1d4e6794c6e96",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rna_cards_guilds.rs::clan_guildmage_stops_exact_blockers_and_animates_a_land_with_its_original_type"
+  ]
 }

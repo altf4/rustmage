@@ -110,5 +110,8 @@
     "oracle_text_sha256": "19db89efafaa90328b1ca087d0cda4deeee25ffdb27cf48c24cffb976bfe631b",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rna_cards_guilds.rs::cindervines_triggers_for_the_rival_and_damages_the_destroyed_targets_controller"
+  ]
 }

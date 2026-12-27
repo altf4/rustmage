@@ -70,5 +70,8 @@
     "oracle_text_sha256": "475725dce09d71dab9e00879fa542681a3369734e4d0d7f38c7346e49d71f8da",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rna_cards_guilds.rs::frilled_mystic_flashes_and_its_trigger_can_counter_or_leave_a_spell"
+  ]
 }

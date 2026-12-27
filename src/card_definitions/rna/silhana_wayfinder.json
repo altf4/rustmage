@@ -65,5 +65,8 @@
     "oracle_text_sha256": "92fb5ff3fa976b5b14b936b2b5d8232d041b0805c48edb1ec22084b3ff75fdf9",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rna_cards_guilds.rs::silhana_wayfinder_selects_a_land_or_creature_from_its_top_four"
+  ]
 }

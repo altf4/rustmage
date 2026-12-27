@@ -85,5 +85,8 @@
     "oracle_text_sha256": "39b78c9f2efbaa01340239a68540d3d75a3d85a4a9fc72a700bbade4a5e470bf",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rna_cards_guilds.rs::savage_smash_boosts_its_fighter_before_damage_and_titanic_brawl_checks_counters"
+  ]
 }
