@@ -1698,7 +1698,7 @@ impl Game {
     ) -> impl Fn(Option<Target>, bool) -> bool + 'a {
         let route = std::cell::LazyCell::new(|| self.target_pricing(a));
         let stack_quote = std::cell::Cell::new(None);
-        let share_stack_quote = std::cell::LazyCell::new(|| {
+        let share_stack_quote = std::cell::LazyCell::new(move || {
             a.group == 0
                 && a.item.targets.is_empty()
                 && matches!(
