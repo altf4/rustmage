@@ -5,6 +5,7 @@ mod rix_ascend_engine;
 mod rix_black_engine_attacking_tokens;
 mod rix_black_engine_exile;
 mod rix_black_engine_prey;
+mod rix_black_engine_rules;
 mod rix_black_engine_sun;
 mod rix_blue_engine;
 mod rix_blue_engine_combat;

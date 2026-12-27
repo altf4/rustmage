@@ -280,7 +280,7 @@ fn battlefield_library_cost_moves_the_borrowed_source_before_the_extra_turn_abil
         .position(|candidate| candidate == &action)
         .expect("indexed activation payment");
     let mut indexed = game.clone();
-    let revision = indexed.revision;
+    let revision = indexed.revision();
     indexed.apply_index(player, revision, index).unwrap();
     act(&mut game, action);
     assert_eq!(game.snapshot(), indexed.snapshot());
