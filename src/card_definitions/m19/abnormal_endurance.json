@@ -70,5 +70,6 @@
     "oracle_text_sha256": "3a9f5d1d51ee31986ca60d6f66969e5b8c6651f77763aaa0c27e139b1934af1b",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_b.rs::abnormal_endurance_buffs_and_returns_a_dead_creature_tapped_to_its_owner"
 }

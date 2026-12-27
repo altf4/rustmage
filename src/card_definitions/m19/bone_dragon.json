@@ -95,5 +95,6 @@
     "oracle_text_sha256": "9ee65dcb831f005e4cceb0c341a923eb3cc4da1663c92706c1e5f7fbbe703ada",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_b.rs::bone_dragon_exiles_seven_other_own_graveyard_cards_before_returning_tapped"
 }

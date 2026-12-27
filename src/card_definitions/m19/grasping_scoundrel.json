@@ -75,5 +75,6 @@
     "oracle_text_sha256": "31093805daeb7c93e39c2304079feec663a19ed65ae4e0cf733068ddc765a38a",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_b.rs::grasping_scoundrel_has_one_extra_power_only_while_attacking"
 }

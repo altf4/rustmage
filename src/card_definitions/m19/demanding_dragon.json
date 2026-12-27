@@ -90,5 +90,6 @@
     "oracle_text_sha256": "f3941404998a6e495fd7fca2af70499470cea5c6c36f7e6897c4619e99ceddde",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_b.rs::demanding_dragon_offers_the_target_opponent_the_sacrifice_or_damage"
 }

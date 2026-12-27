@@ -95,5 +95,6 @@
     "oracle_text_sha256": "b90172454a94c9193a8ed73df6f6fb120361a8dad3fe6ebfecd7d21a5870aba6",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_b.rs::dismissive_pyromancer_pays_the_discard_or_the_exact_source_as_separate_costs"
 }

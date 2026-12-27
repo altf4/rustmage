@@ -80,5 +80,6 @@
     "oracle_text_sha256": "32d52ab48d470906f2bbeed70cf694e0b79c1003287f5505eac626e2cfd02f9c",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_b.rs::dark_dweller_oracle_can_pay_itself_and_play_the_exact_exiled_land"
 }

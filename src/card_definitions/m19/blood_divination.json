@@ -55,5 +55,6 @@
     "oracle_text_sha256": "392082c8e0389f8ad2003e2410d6eea15a7613a51d8e76214bf97cd7a18c372a",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_b.rs::blood_divination_and_demon_of_catastrophes_require_a_creature_cost"
 }

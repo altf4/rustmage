@@ -45,5 +45,6 @@
     "oracle_text_sha256": "6e7e202fab7f6287f9a8df942e779175bfdce4bc1433d7cc6a794f8225b867e0",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_b.rs::doublecast_ignores_creature_casts_and_retargets_one_copy_of_the_first_instant"
 }

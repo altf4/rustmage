@@ -85,5 +85,6 @@
     "oracle_text_sha256": "1dd56e4e0d77b53a0561de14e0ac8bb4c3c143983e8cc89cbfe0ff936b3d200e",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_b.rs::fell_specter_makes_the_opponent_discard_then_observes_each_further_discard"
 }

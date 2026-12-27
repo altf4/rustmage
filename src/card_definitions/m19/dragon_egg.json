@@ -65,5 +65,6 @@
     "oracle_text_sha256": "9a5cf36192d3448d05f833632a32e4e15fca912732c55d93472700c5b1b537dd",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_b.rs::dragon_egg_defends_and_its_exact_death_token_flies_and_pumps"
 }

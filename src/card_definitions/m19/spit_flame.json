@@ -80,5 +80,6 @@
     "oracle_text_sha256": "e6696da746094bbe6a6000da0590d3eb366f31ef35f06e106862bf08dadadd11",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_black_red_b.rs::spit_flame_deals_four_then_returns_for_red_when_a_dragon_enters"
 }
