@@ -5193,6 +5193,10 @@ pub enum Instruction {
     /// Return the delayed packet's exact, still-present battlefield group.
     ReturnDelayedBattlefieldObjectsToHand,
     /// Schedule a delayed ability referring to the physical cards produced by this death.
+    /// Schedule an untargeted next-end-step packet retaining the exact legal targets.
+    ScheduleNextEndStepWithTargets { ability: u16 },
+    /// Sacrifice exact delayed battlefield objects you still control, testing mana value now.
+    SacrificeDelayedBattlefieldObjectsAtMostManaValue(u64),
     ScheduleNextEndStepWithDeathCards {
         ability: u16,
     },
@@ -10209,6 +10213,8 @@ pub enum Instruction {
     DrainOpponents(u16),
     CombatDamageByGreaterToughnessThisTurn,
     LoseLifeScaled(PlayerSet, AmountValue),
+    /// Each selected player loses life equal to the number of cards in their own graveyard.
+    LoseLifeForOwnGraveyardSize(PlayerSet),
     /// Each opponent loses the frozen amount; the controller gains it once.
     DrainLifeScaled(AmountValue),
     /// Opponent loss and controller gain use the same frozen quantity.

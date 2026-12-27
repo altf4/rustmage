@@ -7063,6 +7063,7 @@ impl Game {
                     | Instruction::CreaturePowerDamageBatch { .. }
                     | Instruction::SacrificeTargetsThenRevealTopPermanent
                     | Instruction::SacrificeTarget { .. }
+                    | Instruction::ScheduleNextEndStepWithTargets { .. }
                     | Instruction::ScaledPowerDamage { .. }
                     | Instruction::CreateCopyTokenForPlayer { .. }
                     | Instruction::BecomeCopy(..)
@@ -10296,6 +10297,17 @@ impl Game {
                             .item
                             .set_event_object((**death).clone());
                     }
+                }
+                Instruction::ScheduleNextEndStepWithTargets { ability } => {
+                    let objects: Vec<_> = item.targets.iter().filter_map(|bound| bound.object).collect();
+                    if !objects.is_empty() {
+                        self.schedule_delayed_step(
+                            &item, TriggerStep::End, CastRelation::Any, ability, objects, None,
+                        );
+                    }
+                }
+                Instruction::SacrificeDelayedBattlefieldObjectsAtMostManaValue(maximum) => {
+                    self.sacrifice_delayed_battlefield_objects_at_most_mana_value(&item, maximum);
                 }
                 Instruction::ScheduleNextEndStepWithDeathCards { ability } => {
                     let objects = item
@@ -20054,6 +20066,17 @@ impl Game {
                         .sum::<i128>();
                     for player in self.program_players(set, &item) {
                         self.lose_life(player, amount);
+                    }
+                }
+                Instruction::LoseLifeForOwnGraveyardSize(set) => {
+                    let mut counts = [0i128; 2];
+                    for card in &self.state.objects {
+                        if card.zone == Zone::Graveyard && card.is_card() {
+                            counts[card.owner.index()] += 1;
+                        }
+                    }
+                    for player in self.program_players(set, &item) {
+                        self.lose_life(player, counts[player.index()]);
                     }
                 }
                 Instruction::LoseLifeScaled(set, value) => {

@@ -186,6 +186,22 @@ impl Game {
             .map(|object| object.card)
     }
 
+    pub(super) fn sacrifice_delayed_battlefield_objects_at_most_mana_value(
+        &mut self,
+        item: &SpellView,
+        maximum: u64,
+    ) {
+        let sacrifices: Vec<_> = self
+            .delayed_objects_in_zone(item, Zone::Battlefield)
+            .filter(|&id| {
+                self.state.objects[id as usize].controller == item.controller
+                    && self.object_mana_value(id) <= maximum
+            })
+            .map(|id| (item.controller, id))
+            .collect();
+        self.sacrifice_batch(&sacrifices);
+    }
+
     pub(super) fn count_delayed_exiled_cards(&self, item: &SpellView) -> usize {
         self.delayed_objects_in_zone(item, Zone::Exile)
             .filter(|&id| self.state.objects[id as usize].is_card())
