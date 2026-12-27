@@ -353,3 +353,82 @@ fn ascend_providers_share_a_capped_count_after_ability_suppression_ends() {
         assert!(controlled_blessing(&game, player));
     }
 }
+
+const CHOSEN: ChosenModifier = ChosenModifier {
+    kind: EntryChoiceKind::CreatureType,
+    other: false,
+    stats: Stats {
+        power: 1,
+        toughness: 1,
+    },
+    source_counter: None,
+};
+const CHOSEN_GROUPS: &[StaticAbilityGroup] = &[
+    ASCEND,
+    StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::ChosenModifier(CHOSEN),
+            StaticAbilityFragment::ChosenTypeKeywordsWithCitysBlessing(Keywords::VIGILANCE),
+        ],
+    },
+];
+const CHOSEN_BLESSING: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: CHOSEN_GROUPS,
+    extras: &CardExtras {
+        entry_choice: Some(EntryChoiceKind::CreatureType),
+        static_ability_groups: CHOSEN_GROUPS,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn chosen_type_vigilance_begins_with_the_blessing_and_follows_its_exact_source() {
+    let chronicle = card("Chronicle of Victory");
+    let _rules = fixture_rules::activate(&[(chronicle, &CHOSEN_BLESSING)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    forests(&mut game, player, 6);
+    let chosen = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+    let other_type = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let opposite = put(
+        &mut game,
+        player.other(),
+        "Llanowar Elves",
+        Zone::Battlefield,
+    );
+    let tenth = put(&mut game, player, "Forest", Zone::Hand);
+    let source = spawn(&mut game, player, chronicle, Zone::Hand);
+    let remove = put(&mut game, player, "Naturalize", Zone::Hand);
+
+    cast(&mut game, source, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::ChooseCreatureType {
+            creature_type: CreatureType::from_name("Elf").unwrap(),
+        },
+    );
+    settle(&mut game);
+    assert!(!controlled_blessing(&game, player));
+    assert_eq!(stats(&game, chosen), (2, 2));
+    assert!(!game.keywords(chosen).contains(Keywords::VIGILANCE));
+
+    act(&mut game, Action::PlayLand { card: tenth });
+    assert!(controlled_blessing(&game, player));
+    assert_eq!(stats(&game, chosen), (2, 2));
+    assert!(game.keywords(chosen).contains(Keywords::VIGILANCE));
+    assert!(!game.keywords(other_type).contains(Keywords::VIGILANCE));
+    assert!(!game.keywords(opposite).contains(Keywords::VIGILANCE));
+
+    cast(&mut game, remove, Some(Target::Card(source)));
+    settle(&mut game);
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+    assert!(controlled_blessing(&game, player));
+    assert_eq!(stats(&game, chosen), (1, 1));
+    assert!(!game.keywords(chosen).contains(Keywords::VIGILANCE));
+}

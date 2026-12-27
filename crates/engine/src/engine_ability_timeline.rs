@@ -138,6 +138,7 @@ impl CardLayers for Card {
                             | StaticAbilityFragment::PlusOnePlacedKeywords { .. }
                             | StaticAbilityFragment::ChosenCreatureType
                             | StaticAbilityFragment::ChosenTypeKeywords(..)
+                            | StaticAbilityFragment::ChosenTypeKeywordsWithCitysBlessing(..)
                             | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
                             | StaticAbilityFragment::ProtectionFromChosenManaValueParity
                             | StaticAbilityFragment::ProtectionExceptChosenManaValue

@@ -759,6 +759,8 @@ pub enum StaticAbilityFragment {
     ProtectionExceptChosenManaValue,
     /// Grant keywords to creatures of the source's chosen creature type.
     ChosenTypeKeywords(Keywords),
+    /// Grant keywords to the chosen creature type while the source controller is blessed.
+    ChosenTypeKeywordsWithCitysBlessing(Keywords),
     /// Sample an earlier-layer quantity for each controlled creature's modifier.
     ControlledCreatureScaling {
         subtype: Option<&'static str>,

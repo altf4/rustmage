@@ -2382,7 +2382,15 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             }
             grant.keywords
         }
-        StaticAbilityFragment::ChosenTypeKeywords(keywords) => {
+        StaticAbilityFragment::ChosenTypeKeywords(keywords)
+        | StaticAbilityFragment::ChosenTypeKeywordsWithCitysBlessing(keywords) => {
+            if matches!(
+                fragment,
+                StaticAbilityFragment::ChosenTypeKeywordsWithCitysBlessing(_)
+            ) && !world.has_citys_blessing(provider.controller)
+            {
+                return None;
+            }
             let Some(EntryChoiceValue::CreatureType(creature_type)) = world.entry_value(source)
             else {
                 return None;
@@ -2493,7 +2501,8 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
                 || source.zone == Zone::Command && source.card.is_emblem())
                 && source.card.static_ability_groups().iter().any(|group| {
                     group.fragments.iter().any(|fragment| {
-                        matches!(fragment, StaticAbilityFragment::ChosenTypeKeywords(_) | StaticAbilityFragment::EntryChosenPermanentKeywords(_) | StaticAbilityFragment::ProtectionFromChosenManaValueParity | StaticAbilityFragment::OtherControlledSubtypeToxic { .. } | StaticAbilityFragment::AttachmentToxic(_) | StaticAbilityFragment::AttachmentProtectionFromSubtype(_) | StaticAbilityFragment::OtherControlledSubtypeProtection { .. } | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. })
+                        (matches!(fragment, StaticAbilityFragment::ChosenTypeKeywordsWithCitysBlessing(_))
+                            && world.has_citys_blessing(source.controller)) || matches!(fragment, StaticAbilityFragment::ChosenTypeKeywords(_) | StaticAbilityFragment::EntryChosenPermanentKeywords(_) | StaticAbilityFragment::ProtectionFromChosenManaValueParity | StaticAbilityFragment::OtherControlledSubtypeToxic { .. } | StaticAbilityFragment::AttachmentToxic(_) | StaticAbilityFragment::AttachmentProtectionFromSubtype(_) | StaticAbilityFragment::OtherControlledSubtypeProtection { .. } | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. })
                     })
                 })
         })
@@ -2873,6 +2882,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::DeathBaronLord
                         | StaticAbilityFragment::KeywordGrant(..)
                         | StaticAbilityFragment::ChosenTypeKeywords(..)
+                        | StaticAbilityFragment::ChosenTypeKeywordsWithCitysBlessing(..)
                         | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
                         | StaticAbilityFragment::ProtectionFromChosenManaValueParity
                         | StaticAbilityFragment::ControlledPermanentKeywords { .. }
