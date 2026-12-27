@@ -544,12 +544,13 @@ fn each_players_actual_discard_count_creates_its_own_token_cohort() {
         let mut game = scenario(player);
         put(&mut game, player, "Rest in Peace", Zone::Battlefield);
         if protected {
-            put(
+            let tamiyo = put(
                 &mut game,
                 other,
                 "Tamiyo, Collector of Tales",
                 Zone::Battlefield,
             );
+            game.add_counter(tamiyo, CounterKind::Loyalty, 5);
         }
         let own = put(&mut game, player, "Forest", Zone::Hand);
         let theirs = [
