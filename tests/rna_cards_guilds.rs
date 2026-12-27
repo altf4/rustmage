@@ -765,13 +765,17 @@ fn biogenic_ooze_makes_tokens_and_grows_only_its_controllers_oozes() {
     settle(&mut game);
     let tokens: Vec<_> = game.controlled_token_ids(p).collect();
     assert_eq!(tokens.len(), 2);
+    for &card in &tokens {
+        assert_eq!(stats(&game, card), (2, 2));
+    }
     game.begin_step(Step::End);
     game.give_priority();
     game.prepare_triggers();
     settle(&mut game);
     for card in tokens {
         assert!(game.object_view(card).has_subtype("Ooze"));
-        assert_eq!(stats(&game, card), (2, 2));
+        assert_eq!(stats(&game, card), (3, 3));
+        assert_eq!(game.counter_count(card, CounterKind::PlusOne), 1);
     }
     assert_eq!(stats(&game, ooze), (3, 3));
     assert_eq!(stats(&game, other_ooze), (2, 2));
@@ -885,6 +889,7 @@ fn charging_war_boar_and_gatebreaker_ram_track_live_control() {
     game.change_controller(game.object_ref(domri), p);
     assert_eq!(stats(&game, boar), (5, 2));
     assert!(game.keywords(boar).contains(Keywords::TRAMPLE));
+    game.move_object(domri, Zone::Exile);
     game.change_controller(game.object_ref(second), p);
     assert_eq!(stats(&game, ram), (4, 4));
     assert!(
@@ -1041,7 +1046,9 @@ fn ravager_wurm_accepts_only_lands_with_a_nonmana_activation_in_destroy_mode() {
     cast(&mut game, wurm, None);
     pass_pair(&mut game);
     act(&mut game, Action::ChooseEntryRiot { counter: true });
-    pass_pair(&mut game);
+    advance_until(&mut game, |g| {
+        matches!(g.state.pending, Pending::Modes { .. })
+    });
     let mut fight = game.clone();
     act(&mut fight, Action::ChooseMode { mode: 1 });
     act(
