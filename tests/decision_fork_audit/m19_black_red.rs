@@ -3,6 +3,7 @@ use super::*;
 pub(super) fn exercise(audit: &mut Audit) {
     optional_creatures_from_both_graveyards(audit);
     subtype_milled_after_permission(audit);
+    one_existing_artifact_gets_an_entry_counter(audit);
 }
 
 fn optional_creatures_from_both_graveyards(audit: &mut Audit) {
@@ -68,4 +69,34 @@ fn subtype_milled_after_permission(audit: &mut Audit) {
         t.game().observe(P0).paid_graveyard_cast_permissions[0].id,
         permission.id
     );
+}
+
+fn one_existing_artifact_gets_an_entry_counter(audit: &mut Audit) {
+    const ENTRANT: CardRules = CardRules {
+        extras: &CardExtras {
+            entry_choice: Some(EntryChoiceKind::PutCounterOnControlledPermanent {
+                kinds: 16,
+                counter: CounterKind::Phylactery,
+            }),
+            ..CardExtras::EMPTY
+        },
+        ..opener(2, 2)
+    };
+    let mut t = Deal::new(&["Bear Cub", "Candy Trail"])
+        .rules("Bear Cub", &ENTRANT)
+        .start(audit);
+    t.resolve("Candy Trail");
+    t.resolve("Bear Cub");
+    assert_eq!(t.kind(), K::EntryValue);
+    let artifact = t.id("Candy Trail");
+    let entrant = t.id("Bear Cub");
+    assert_eq!(t.game().object_view(entrant).zone, Zone::Stack);
+    t.reject(Action::ChooseEntryValue {
+        value: EntryChoiceValue::Declined,
+    });
+    t.act(Action::ChooseEntryValue {
+        value: EntryChoiceValue::Object(t.game().object_ref(artifact)),
+    });
+    assert_eq!(t.game().counter_count(artifact, CounterKind::Phylactery), 1);
+    assert_eq!(t.game().object_view(entrant).zone, Zone::Battlefield);
 }

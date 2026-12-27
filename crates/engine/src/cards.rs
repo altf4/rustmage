@@ -1430,6 +1430,11 @@ pub enum EntryChoiceKind {
     OptionalNonlandPermanent,
     /// As the source enters, optionally return a controlled nonland permanent for one counter.
     ReturnControlledNonlandForCounter(CounterKind),
+    /// As this enters, choose one existing controlled permanent and put a counter on it.
+    PutCounterOnControlledPermanent {
+        kinds: u16,
+        counter: CounterKind,
+    },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl EntryChoiceKind {
@@ -1496,6 +1501,10 @@ impl EntryChoiceKind {
                 | (Self::BasicLandType, EntryChoiceValue::BasicLandType(_))
                 | (Self::CreatureType, EntryChoiceValue::CreatureType(_))
                 | (Self::OtherControlledCreature, EntryChoiceValue::Object(_))
+                | (
+                    Self::PutCounterOnControlledPermanent { .. },
+                    EntryChoiceValue::Object(_)
+                )
                 | (
                     Self::OptionalNonlandPermanent | Self::ReturnControlledNonlandForCounter(_),
                     EntryChoiceValue::Object(_) | EntryChoiceValue::Declined
@@ -13414,6 +13423,8 @@ pub enum TriggerCondition {
         threshold: u64,
     },
     StateControllerLacksLegendarySubtype(&'static str),
+    /// No permanent controlled by this ability's bearer has a counter of this kind.
+    StateControllerLacksPermanentWithCounter(CounterKind),
     StateCounterAtLeast {
         kind: CounterKind,
         minimum: u64,

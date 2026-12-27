@@ -876,3 +876,86 @@ fn subtype_planeswalker_activation_observes_loyalty_mana_and_departing_nonloyalt
     }
     assert_eq!(game.object_view(own).zone, Zone::Graveyard);
 }
+
+const COUNTER_BEARING_ENTRY: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::StateControllerLacksPermanentWithCounter(
+            CounterKind::Phylactery,
+        ),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::SacrificeAbilitySource],
+    }],
+    extras: &CardExtras {
+        entry_choice: Some(EntryChoiceKind::PutCounterOnControlledPermanent {
+            kinds: 16,
+            counter: CounterKind::Phylactery,
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn entry_counter_choice_is_nontargeted_and_the_latched_state_trigger_still_sacrifices() {
+    let definition = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &COUNTER_BEARING_ENTRY)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    put(&mut game, player, "Doubling Season", Zone::Battlefield);
+    let artifact = put(&mut game, player, "Candy Trail", Zone::Battlefield);
+    let wrong_owner = put(&mut game, player.other(), "Candy Trail", Zone::Battlefield);
+    let wrong_kind = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let source = spawn(&mut game, player, definition, Zone::Hand);
+    cast(&mut game, source, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.pending, Pending::EntryValue { player });
+    assert_eq!(game.object_view(source).zone, Zone::Stack);
+    let choose = |game: &Game, card| Action::ChooseEntryValue {
+        value: EntryChoiceValue::Object(game.object_ref(card)),
+    };
+    for invalid in [wrong_owner, wrong_kind] {
+        let action = choose(&game, invalid);
+        reject(&mut game, action);
+    }
+    reject(
+        &mut game,
+        Action::ChooseEntryValue {
+            value: EntryChoiceValue::Declined,
+        },
+    );
+    let action = choose(&game, artifact);
+    act(&mut game, action);
+    settle(&mut game);
+    assert_eq!(game.object_view(source).zone, Zone::Battlefield);
+    assert_eq!(game.counter_count(artifact, CounterKind::Phylactery), 2);
+    assert_eq!(game.counter_count(source, CounterKind::Phylactery), 0);
+
+    game.move_object(artifact, Zone::Exile);
+    game.prepare_triggers();
+    assert_eq!(game.state.stack.len(), 1);
+    game.prepare_triggers();
+    assert_eq!(game.state.stack.len(), 1);
+    game.add_counter(wrong_kind, CounterKind::Phylactery, 1);
+    settle(&mut game);
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+}
+
+#[test]
+fn a_simultaneous_artifact_entrant_cannot_receive_the_existing_permanent_counter() {
+    let definition = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &COUNTER_BEARING_ENTRY)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let artifact = put(&mut game, player, "Candy Trail", Zone::Hand);
+    let source = spawn(&mut game, player, definition, Zone::Hand);
+    let moves = [artifact, source].map(|card| game.entry_move(card, Zone::Battlefield, false));
+    game.stage_entries(moves.into(), None);
+    assert!(!game.advance_entries());
+    game.prepare_triggers();
+    settle(&mut game);
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(artifact).zone, Zone::Battlefield);
+    assert_eq!(game.counter_count(artifact, CounterKind::Phylactery), 0);
+}

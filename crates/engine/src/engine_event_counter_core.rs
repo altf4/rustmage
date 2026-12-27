@@ -768,7 +768,12 @@ impl Game {
         }
     }
 
-    fn state_condition_met(&self, id: CardId, condition: TriggerCondition) -> bool {
+    fn state_condition_met(
+        &self,
+        id: CardId,
+        condition: TriggerCondition,
+        counter_masks: &std::cell::OnceCell<[u128; 2]>,
+    ) -> bool {
         match condition {
             TriggerCondition::StateCounterAtLeast { kind, minimum } => {
                 self.counter_count(id, kind) >= minimum
@@ -788,8 +793,39 @@ impl Game {
                             && ability_world::CharacteristicWorld::legendary(self, candidate)
                     })
             }
+            TriggerCondition::StateControllerLacksPermanentWithCounter(kind) => {
+                let controller = self.state.objects[id as usize].controller;
+                counter_masks.get_or_init(|| self.controlled_permanent_counter_masks())
+                    [controller.index()]
+                    & kind.history_bit()
+                    == 0
+            }
             _ => false,
         }
+    }
+
+    fn controlled_permanent_counter_masks(&self) -> [u128; 2] {
+        let mut masks = [0; 2];
+        for (id, permanent) in self.state.objects.iter().enumerate() {
+            if permanent.zone != Zone::Battlefield {
+                continue;
+            }
+            let amounts = self.counter_amounts(id as CardId);
+            let mask = &mut masks[permanent.controller.index()];
+            *mask |= amounts.named_mask();
+            for kind in [
+                CounterKind::PlusOne,
+                CounterKind::MinusOne,
+                CounterKind::Stun,
+                CounterKind::Loyalty,
+                CounterKind::Lore,
+            ] {
+                if amounts.get(kind) != 0 {
+                    *mask |= kind.history_bit();
+                }
+            }
+        }
+        masks
     }
 
     fn state_ability_pending(&self, matches: impl Fn(&SpellView) -> bool) -> bool {
@@ -811,7 +847,7 @@ impl Game {
                 .is_some_and(|r| matches(&r.item))
     }
 
-    fn queue_granted_state_triggers(&mut self) {
+    fn queue_granted_state_triggers(&mut self, counter_masks: &std::cell::OnceCell<[u128; 2]>) {
         let Some(grants) = &self.state.temporary_abilities else {
             return;
         };
@@ -826,7 +862,7 @@ impl Game {
                 (grant.permanent || grant.expires_turn == self.state.turn)
                     && self.on_battlefield(holder.card)
                     && self.object_ref(holder.card) == holder
-                    && self.state_condition_met(holder.card, condition)
+                    && self.state_condition_met(holder.card, condition, counter_masks)
             })
             .collect();
         for grant in active {
@@ -854,7 +890,8 @@ impl Game {
     }
 
     pub(super) fn queue_state_triggers(&mut self) {
-        self.queue_granted_state_triggers();
+        let counter_masks = std::cell::OnceCell::new();
+        self.queue_granted_state_triggers(&counter_masks);
         // The sparse observer index covers printed and borrowed state conditions. Each is latched
         // while its exact ability is pending, announcing, stacked or resolving.
         let sources: Vec<_> = self
@@ -867,7 +904,11 @@ impl Game {
                 object.zone == Zone::Battlefield
                     && self.has_trigger(id, |ability| {
                         !ability.condition.is_granted()
-                            && self.state_condition_met(id, ability.condition.event())
+                            && self.state_condition_met(
+                                id,
+                                ability.condition.event(),
+                                &counter_masks,
+                            )
                     })
             })
             .map(|id| self.object_view(id))
@@ -879,7 +920,11 @@ impl Game {
                 .map(|copy| copy.active_origin);
             for (index, ability) in source.trigger_templates() {
                 if ability.condition.is_granted()
-                    || !self.state_condition_met(source.reference.card, ability.condition.event())
+                    || !self.state_condition_met(
+                        source.reference.card,
+                        ability.condition.event(),
+                        &counter_masks,
+                    )
                 {
                     continue;
                 }
@@ -916,7 +961,9 @@ impl SpellView {
             && matches!(self.kind, StackKind::TriggeredAbility { ability }
             if self.trigger_definition().triggers().get(usize::from(ability))
                 .is_some_and(|trigger| matches!(
-                    trigger.condition.event(), TriggerCondition::StateCounterAtLeast { .. } | TriggerCondition::StateControllerLacksLegendarySubtype(_)
+                    trigger.condition.event(), TriggerCondition::StateCounterAtLeast { .. }
+                        | TriggerCondition::StateControllerLacksLegendarySubtype(_)
+                        | TriggerCondition::StateControllerLacksPermanentWithCounter(_)
                 )))
     }
 }

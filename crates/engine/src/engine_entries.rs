@@ -1344,7 +1344,7 @@ impl Game {
                 entry_copies::needs_copy(m)
                     || entry_exiles::needs_exile(m)
                     || entry_devour::needs_devour(m)
-                    || entry_choices::needs_entry_return(m)
+                    || entry_choices::needs_early_object_choice(m)
             })
         {
             self.state.entry_batch = Some(Box::new(batch));
@@ -3003,6 +3003,8 @@ impl Game {
                 }
                 if let Some(kind) = movement.intrinsic_entry_choice()
                     && movement.choice.is_none()
+                    && movement.early_entry_choice
+                        != Some(entry_tap::EarlyEntryChoice::ValueFinished)
                     && match kind {
                         EntryChoiceKind::OtherControlledCreature => {
                             entry_choices::other_controlled_creatures(

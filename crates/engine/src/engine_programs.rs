@@ -1822,6 +1822,7 @@ impl Game {
                     | TriggerCondition::AttachedDealtCombatDamageToPlayerOrBattle
                     | TriggerCondition::DamagedCreatureDies
                     | TriggerCondition::StateControllerLacksLegendarySubtype(_)
+                    | TriggerCondition::StateControllerLacksPermanentWithCounter(_)
                     | TriggerCondition::StateCounterAtLeast { .. }
                     | TriggerCondition::OwnUntapStepUntaps
                     | TriggerCondition::CounterThresholdCrossed { .. }
@@ -2724,6 +2725,7 @@ impl Game {
                     condition.event(),
                     TriggerCondition::StateCounterAtLeast { .. }
                         | TriggerCondition::StateControllerLacksLegendarySubtype(_)
+                        | TriggerCondition::StateControllerLacksPermanentWithCounter(_)
                 ) {
                 0
             } else {

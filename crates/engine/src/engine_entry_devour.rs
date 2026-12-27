@@ -540,7 +540,7 @@ impl Game {
                 .filter(|(_, movement)| {
                     (!selected || movement.entry_replacement_selected)
                         && movement.early_entry_choice.is_none()
-                        && entry_choices::needs_entry_return(movement)
+                        && entry_choices::needs_early_object_choice(movement)
                 })
                 .min_by_key(|(index, movement)| (movement.controller != self.state.active, *index))
                 .map(|(index, _)| index);
@@ -574,6 +574,11 @@ impl Game {
                     .is_some_and(|view| view.printed_abilities_available());
             let choice = if available {
                 EarlyEntryChoice::Selected
+            } else if matches!(
+                movement.intrinsic_entry_choice(),
+                Some(crate::cards::EntryChoiceKind::PutCounterOnControlledPermanent { .. })
+            ) {
+                EarlyEntryChoice::ValueFinished
             } else {
                 EarlyEntryChoice::ReturnFinished(None)
             };

@@ -115,14 +115,36 @@ pub(super) fn nonland_permanents<W: CharacteristicWorld + ?Sized>(
         })
 }
 
-pub(super) fn needs_entry_return(movement: &entries::EntryMove) -> bool {
+pub(super) fn needs_early_object_choice(movement: &entries::EntryMove) -> bool {
     !movement.skipped
         && movement.destination == Zone::Battlefield
         && movement.before.zone != Zone::Battlefield
         && matches!(
             movement.intrinsic_entry_choice(),
-            Some(EntryChoiceKind::ReturnControlledNonlandForCounter(_))
+            Some(
+                EntryChoiceKind::ReturnControlledNonlandForCounter(_)
+                    | EntryChoiceKind::PutCounterOnControlledPermanent { .. }
+            )
         )
+}
+
+pub(super) fn counter_recipient_choices<'a, W: CharacteristicWorld + ?Sized>(
+    world: &'a W,
+    movement: &entries::EntryMove,
+    moves: &[entries::EntryMove],
+    kinds: u16,
+) -> impl Iterator<Item = ObjectRef> + 'a {
+    let reserved = entry_devour::reserved_objects(moves);
+    let controller = movement.controller;
+    (0..world.game().state.objects.len())
+        .map(move |id| world.reference(id as CardId))
+        .filter(move |&object| {
+            let permanent = world.object(object.card);
+            permanent.zone == Zone::Battlefield
+                && permanent.controller == controller
+                && !reserved.contains(linear::identity(Some(object)))
+                && world.kinds(object.card) & kinds != 0
+        })
 }
 
 pub(super) fn add_entry_return_counter(movement: &mut entries::EntryMove) {
@@ -274,6 +296,10 @@ impl Game {
                     || controlled_nonland_return_choices(self, movement, &batch.moves)
                         .any(|object| emit(EntryChoiceValue::Object(object)))
             }
+            EntryChoiceKind::PutCounterOnControlledPermanent { kinds, .. } => {
+                counter_recipient_choices(self, movement, &batch.moves, kinds)
+                    .any(|object| emit(EntryChoiceValue::Object(object)))
+            }
             EntryChoiceKind::OptionalNonlandPermanent => {
                 emit(EntryChoiceValue::Declined)
                     || nonland_permanents(self, movement.before.reference)
@@ -334,6 +360,24 @@ impl Game {
         assert!(kind.matches(value));
         if let EntryChoiceKind::ReturnControlledNonlandForCounter(counter) = kind {
             self.choose_entry_return(index, value, counter);
+            return;
+        }
+        if let EntryChoiceKind::PutCounterOnControlledPermanent { kinds, counter } = kind {
+            let EntryChoiceValue::Object(recipient) = value else {
+                unreachable!("entry counter recipient")
+            };
+            assert!(
+                counter_recipient_choices(self, movement, &batch.moves, kinds)
+                    .any(|candidate| candidate == recipient)
+            );
+            let player = movement.controller;
+            self.state
+                .entry_batch
+                .as_mut()
+                .or_rollback("entry batch")
+                .moves[index]
+                .early_entry_choice = Some(entry_tap::EarlyEntryChoice::ValueFinished);
+            self.place_entry_replacement_counter(recipient, counter, player);
             return;
         }
         if let EntryChoiceValue::Object(chosen) = value {

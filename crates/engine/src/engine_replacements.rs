@@ -3941,6 +3941,17 @@ impl Game {
         self.stage_counter_placements(placements, ResumeMode::Program);
     }
 
+    pub(super) fn place_entry_replacement_counter(
+        &mut self,
+        recipient: ObjectRef,
+        counter: CounterKind,
+        player: Player,
+    ) {
+        let placements = self
+            .create_counter_placements(vec![(recipient, Counters::of(counter, 1))], Some(player));
+        self.stage_counter_placements(placements, ResumeMode::Entry);
+    }
+
     pub(super) fn effect_counters(
         &mut self,
         changes: Vec<(ObjectRef, Counters)>,
