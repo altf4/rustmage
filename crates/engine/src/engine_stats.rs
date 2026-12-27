@@ -673,6 +673,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ChosenCardTypeSpellTax(_)
                             | crate::cards::StaticAbilityFragment::NamedActivationGenericIncrease(_)
                             | crate::cards::StaticAbilityFragment::OpponentPlaneswalkerLoyaltyActivationTax(_)
+                            | crate::cards::StaticAbilityFragment::PlaneswalkerLoyaltyActivationsProhibited
                             | crate::cards::StaticAbilityFragment::SourceManaActivationAdditionalLife(_)
                             | crate::cards::StaticAbilityFragment::NamedNonmanaActivationGenericIncrease(_)
                             | crate::cards::StaticAbilityFragment::OpponentNonmanaActivationTaxDuringOwnTurn(_)

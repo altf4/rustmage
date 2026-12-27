@@ -653,7 +653,8 @@ impl Game {
         if let Some(change) = ability.cost.loyalty
             && (!sorcery
                 || (kinds & 64 != 0
-                    && world.game().state.players[actor.index()].planeswalker_loyalty_prohibited)
+                    && (world.game().state.players[actor.index()].planeswalker_loyalty_prohibited
+                        || ability_evaluation::planeswalker_loyalty_blocked(world)))
                 || !world
                     .source_loyalty_usage(card, world.kinds(card))
                     .can_activate(actor)

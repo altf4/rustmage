@@ -9410,6 +9410,8 @@ pub enum Instruction {
     /// Copy the legal target onto the exact original attachment recipient until detachment.
     CopyTargetUntilAttachmentEnds,
     ExileGraveyard(PlayerSet),
+    /// Exile the exact source and the selected players’ graveyards in the same event.
+    ExileSourceAndGraveyards(PlayerSet),
     ExileGraveyardRememberCount(PlayerSet),
     /// Save the exact cards that actually reach exile for subsequent instructions.
     ExileGraveyardRememberCards(PlayerSet),

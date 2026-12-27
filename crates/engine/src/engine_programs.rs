@@ -19145,18 +19145,27 @@ impl Game {
                     }
                 }
                 Instruction::ExileGraveyard(set)
+                | Instruction::ExileSourceAndGraveyards(set)
                 | Instruction::ExileGraveyardRememberCount(set)
                 | Instruction::ExileGraveyardRememberCards(set) => {
                     let players: Vec<_> = self.program_players(set, &item).collect();
+                    let source = if matches!(instruction, Instruction::ExileSourceAndGraveyards(_))
+                    {
+                        item.source.map(|source| source.object)
+                    } else {
+                        None
+                    };
                     let ids: Vec<_> = self
                         .state
                         .objects
                         .iter()
                         .enumerate()
-                        .filter(|(_, object)| {
-                            object.zone == Zone::Graveyard
+                        .filter(|&(id, object)| {
+                            (object.zone == Zone::Graveyard
                                 && object.is_card()
-                                && players.contains(&object.owner)
+                                && players.contains(&object.owner))
+                                || (object.zone == Zone::Battlefield
+                                    && source == Some(self.object_ref(id as CardId)))
                         })
                         .map(|(id, _)| id as CardId)
                         .collect();

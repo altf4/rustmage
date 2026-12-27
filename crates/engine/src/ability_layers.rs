@@ -205,6 +205,8 @@ pub enum StaticAbilityFragment {
     NamedActivationGenericIncrease(u32),
     /// Increase loyalty activation costs on opposing planeswalkers.
     OpponentPlaneswalkerLoyaltyActivationTax(u32),
+    /// Prohibit loyalty abilities of permanents that are currently planeswalkers.
+    PlaneswalkerLoyaltyActivationsProhibited,
     /// Each mana ability of the source costs this much additional life.
     SourceManaActivationAdditionalLife(u16),
     /// Generic increase for nonmana activations of sources with the chosen name.

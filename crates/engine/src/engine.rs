@@ -17643,7 +17643,8 @@ impl Game {
                 mountain_mana_bonus: (s.players[i].mountain_mana_bonus > 0)
                     .then_some(s.players[i].mountain_mana_bonus),
                 jace_loyalty_anytime: s.players[i].jace_loyalty_anytime.then_some(true),
-                planeswalker_loyalty_prohibited: s.players[i].planeswalker_loyalty_prohibited,
+                planeswalker_loyalty_prohibited: s.players[i].planeswalker_loyalty_prohibited
+                    || ability_evaluation::planeswalker_loyalty_blocked(self),
                 extra_land_plays_remaining: s.players[i].extra_land_plays_remaining,
                 no_maximum_hand_size: self.no_maximum_hand_size(if i == 0 {
                     Player::P0

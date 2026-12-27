@@ -55,6 +55,7 @@ struct Layers {
     noncreature_cast_limits: [Option<cast_permissions::NoncreatureCastLimit>; 2],
     legendary_cast_enablers: [Option<bool>; 2],
     controlled_planeswalker_loyalty_twice: [Option<bool>; 2],
+    planeswalker_loyalty_blocked: Option<bool>,
     legendary_grants: Option<linear::IdSet>,
     mox_color_facts: Option<MoxColorFacts>,
     return_linked_exile_counts: Option<linear::IdMap<u64>>,
@@ -140,6 +141,7 @@ pub(super) fn during_visit<T>(
             noncreature_cast_limits: [None; 2],
             legendary_cast_enablers: [None; 2],
             controlled_planeswalker_loyalty_twice: [None; 2],
+            planeswalker_loyalty_blocked: None,
             legendary_grants: None,
             mox_color_facts: None,
             return_linked_exile_counts: None,
@@ -424,6 +426,33 @@ pub(super) fn controlled_planeswalker_loyalty_twice<W: CharacteristicWorld + ?Si
         layers.controlled_planeswalker_loyalty_twice[seat] = Some(present);
     });
     present
+}
+
+/// A global loyalty restriction is shared across both seats in this world.
+pub(super) fn planeswalker_loyalty_blocked<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
+    if let Some(blocked) = current(world, |layers| layers.planeswalker_loyalty_blocked).flatten() {
+        return blocked;
+    }
+    let restriction = |fragment: &StaticAbilityFragment| {
+        matches!(
+            fragment,
+            StaticAbilityFragment::PlaneswalkerLoyaltyActivationsProhibited
+        )
+    };
+    let query = characteristic_query::CharacteristicQuery::in_world(world);
+    let blocked = world.static_sources().iter().any(|&id| {
+        world.object(id).zone == Zone::Battlefield
+            && world
+                .definition(id)
+                .static_ability_groups()
+                .iter()
+                .any(|group| group.fragments.iter().any(restriction))
+            && query.continuous_fragment_available(id, restriction)
+    });
+    current(world, |layers| {
+        layers.planeswalker_loyalty_blocked = Some(blocked)
+    });
+    blocked
 }
 
 /// The grant set belongs only to this borrowed characteristic world.
