@@ -2189,6 +2189,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn object(&self, id: CardId) -> &Object {
         self.world.object(id)
     }
+    fn source_loyalty_usage(&self, id: CardId, kinds: u16) -> LoyaltyUsage {
+        self.world.source_loyalty_usage(id, kinds)
+    }
     fn prospective_entrant(&self) -> Option<CardId> {
         self.world.prospective_entrant()
     }

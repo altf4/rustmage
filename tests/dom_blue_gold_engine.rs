@@ -1434,7 +1434,7 @@ fn wide_loyalty_observation_scans_providers_once_per_player_and_world() {
             spawn(&mut game, player, self_granted, Zone::Battlefield);
         }
         assert!(game.state.static_sources.len() >= scale * 2);
-        let check = |game: &Game, granted_player, scans_per_view| {
+        let check = |game: &Game, granted_player, scans_by_viewer: [usize; 2]| {
             for viewer in [Player::P0, Player::P1] {
                 Game::take_loyalty_grant_scans();
                 let observation = game.observe(viewer);
@@ -1456,24 +1456,29 @@ fn wide_loyalty_observation_scans_providers_once_per_player_and_world() {
                     counts[row.controller.index()] += 1;
                 }
                 assert_eq!(counts, [scale + 1; 2]);
-                assert_eq!(Game::take_loyalty_grant_scans(), scans_per_view);
+                assert_eq!(
+                    Game::take_loyalty_grant_scans(),
+                    scans_by_viewer[viewer.index()],
+                );
             }
         };
-        check(&game, None, 2);
+        // Both viewers sample two controllers. The actor's menu has its own
+        // scoped visit for priority and samples that controller once more.
+        check(&game, None, [3, 2]);
         let oath = spawn(&mut game, Player::P0, Card::GrizzlyBears, Zone::Battlefield);
-        check(&game, Some(Player::P0), 2);
+        check(&game, Some(Player::P0), [3, 2]);
         game.state.objects[oath as usize].controller = Player::P1;
-        check(&game, Some(Player::P1), 2);
+        check(&game, Some(Player::P1), [3, 2]);
         game.remove_abilities_exact(
             &[game.object_ref(oath)],
             game.object_ref(oath),
             Player::P0,
             AnimationDuration::EndOfTurn,
         );
-        check(&game, None, 2);
+        check(&game, None, [3, 2]);
         game.move_object(oath, Zone::Graveyard);
-        check(&game, None, 2);
+        check(&game, None, [3, 2]);
         game.allow_controlled_planeswalker_loyalty_twice(Player::P0);
-        check(&game, Some(Player::P0), 1);
+        check(&game, Some(Player::P0), [1, 1]);
     }
 }
