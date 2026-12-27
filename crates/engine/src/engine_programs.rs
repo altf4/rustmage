@@ -8551,9 +8551,11 @@ impl Game {
                 }
                 Instruction::DoubleTargetPower
                 | Instruction::DoubleSourcePower
-                | Instruction::DoublePowerAndToughness(_) => {
+                | Instruction::DoublePowerAndToughness(_)
+                | Instruction::GrowByOwnPower(_) => {
                     let subject = match instruction {
-                        Instruction::DoublePowerAndToughness(subject) => subject,
+                        Instruction::DoublePowerAndToughness(subject)
+                        | Instruction::GrowByOwnPower(subject) => subject,
                         Instruction::DoubleSourcePower => Subject::Source,
                         _ => Subject::Targets,
                     };
@@ -8563,9 +8565,11 @@ impl Game {
                         .filter(|&id| self.is_creature(id))
                         .map(|id| {
                             let mut bonus = self.stats(id);
-                            if !matches!(instruction, Instruction::DoublePowerAndToughness(_)) {
-                                bonus.toughness = 0;
-                            }
+                            bonus.toughness = match instruction {
+                                Instruction::GrowByOwnPower(_) => bonus.power,
+                                Instruction::DoublePowerAndToughness(_) => bonus.toughness,
+                                _ => 0,
+                            };
                             (id, bonus)
                         })
                         .collect();
@@ -9452,15 +9456,16 @@ impl Game {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
-                Instruction::IfSubjectHasCounter {
-                    subject,
-                    kind,
-                    skip,
-                } => {
+                Instruction::IfSubjectHasCounter { subject, kind, skip }
+                | Instruction::IfSubjectCounterAtLeast { subject, kind, skip, .. } => {
+                    let minimum = match instruction {
+                        Instruction::IfSubjectCounterAtLeast { minimum, .. } => minimum,
+                        _ => 1,
+                    };
                     if !self
                         .keyword_subjects(&item, subject)
                         .into_iter()
-                        .any(|id| self.counter_count(id, kind) != 0)
+                        .any(|id| self.counter_count(id, kind) >= minimum)
                     {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
@@ -17214,6 +17219,9 @@ impl Game {
                 }
                 Instruction::ReturnDepartedSourceTransformed => {
                     self.return_departed_source_transformed(&item, false, &[])
+                }
+                Instruction::ReturnDepartedSourceTransformedUnderControl => {
+                    self.return_departed_source_transformed_under_control(&item);
                 }
                 Instruction::ReturnDepartedSourceTransformedTapped { counters } => {
                     self.return_departed_source_transformed(&item, true, counters)

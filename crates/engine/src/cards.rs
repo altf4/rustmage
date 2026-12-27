@@ -4542,6 +4542,8 @@ pub enum Instruction {
     ReturnGraveyardSourceTransformed,
     /// Return the exact death receipt transformed under its owner’s control.
     ReturnDepartedSourceTransformed,
+    /// Return the source from its exact public departure transformed under the resolving controller.
+    ReturnDepartedSourceTransformedUnderControl,
     /// Return the exact card that left the battlefield for a graveyard,
     /// tapped and back face up under its owner's control.
     ReturnDepartedSourceTransformedTapped {
@@ -6900,6 +6902,13 @@ pub enum Instruction {
     IfSubjectHasCounter {
         subject: Subject,
         kind: CounterKind,
+        skip: usize,
+    },
+    /// Compare the exact subject's live counter total after any earlier instructions.
+    IfSubjectCounterAtLeast {
+        subject: Subject,
+        kind: CounterKind,
+        minimum: u64,
         skip: usize,
     },
     /// Live subtype check on one exact permanent, including noncreatures.
@@ -9564,6 +9573,8 @@ pub enum Instruction {
     DoubleSourcePower,
     /// CR 701.10b. Sample both signed characteristics before applying the bonus.
     DoublePowerAndToughness(Subject),
+    /// Set each subject's turn-duration power and toughness bonus to its signed current power.
+    GrowByOwnPower(Subject),
     DrawAndProtectCounterCreatures,
     MultiplyTargetStats {
         factor: u8,
