@@ -13223,13 +13223,14 @@ impl Game {
         &mut self,
         sacrifices: &[(Player, CardId)],
     ) -> Option<PaidAdditionalCostView> {
-        self.sacrifice_cost_outcome_and_power(sacrifices, None)
+        self.sacrifice_cost_outcome_and_power(sacrifices, None, false)
     }
 
     fn sacrifice_cost_outcome_and_power(
         &mut self,
         sacrifices: &[(Player, CardId)],
         total_power: Option<&mut i128>,
+        creature_types: bool,
     ) -> Option<PaidAdditionalCostView> {
         let suspected: Vec<_> = if self.state.suspected.is_some() {
             sacrifices
@@ -13263,7 +13264,23 @@ impl Game {
             sacrificed_legendary: events
                 .iter()
                 .any(|event| event.sacrificed_by.is_some() && event.before.is_legendary()),
-            sacrificed_creature_types: None,
+            sacrificed_creature_types: if creature_types {
+                events
+                    .iter()
+                    .filter(|event| event.sacrificed_by.is_some() && event.before.is_creature())
+                    .map(|event| {
+                        event
+                            .before
+                            .granted_subtypes
+                            .creature_type_set(event.before.card)
+                    })
+                    .reduce(|mut types, extra| {
+                        types.union(extra);
+                        types
+                    })
+            } else {
+                None
+            },
             sacrificed_characteristics: match events.as_slice() {
                 [event] => Some((event.before.kinds, event.before.colors)),
                 _ => None,

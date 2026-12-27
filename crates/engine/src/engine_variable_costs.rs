@@ -205,6 +205,7 @@ impl Game {
                             .map(|r| (a.item.controller, r.card))
                             .collect::<Vec<_>>(),
                         captures_power.then_some(&mut total_power),
+                        additional_costs::records_sacrificed_creature_types(&a.item),
                     )
                     .or_rollback("legal ranged sacrifice cost");
                 if captures_power {

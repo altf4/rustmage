@@ -274,6 +274,18 @@ fn tap_cost_reserves_source(goal: &FundingGoal, object: ObjectRef) -> bool {
         })
 }
 
+pub(super) fn records_sacrificed_creature_types(item: &SpellView) -> bool {
+    item.program().is_some_and(|(_, program)| {
+        program.iter().any(|instruction| {
+            matches!(
+                instruction,
+                Instruction::SearchSacrificedCreatureTypeAndManaValue { .. }
+                    | Instruction::IfSacrificedCreatureSubtype { .. }
+            )
+        })
+    })
+}
+
 // Freeze the actual objects sacrificed before any cost replacement or later effect
 // can change their characteristics. A mana-instead branch never pays this cost.
 fn records_sacrifice_outcome(a: &Announcement) -> bool {
@@ -1750,7 +1762,11 @@ impl Game {
             let sacrifices: Vec<_> = group.iter().map(|r| (a.item.controller, r.card)).collect();
             if records_sacrifice_outcome(a) {
                 let paid = self
-                    .sacrifice_cost_batch_outcome(&sacrifices)
+                    .sacrifice_cost_outcome_and_power(
+                        &sacrifices,
+                        None,
+                        records_sacrificed_creature_types(&a.item),
+                    )
                     .or_rollback("legal sacrifice group");
                 a.item.paid_additional_cost = Some(Box::new(paid));
             } else if matches!(spec.kind, EffectChoiceKind::SacrificePermanents(_)) {
@@ -2328,26 +2344,13 @@ impl Game {
                     a.item.sacrificed_power = Some(Box::new(self.stats(object.card).power));
                 }
                 if records_sacrifice_outcome(a) {
-                    let creature_types = a
-                        .item
-                        .program()
-                        .is_some_and(|(_, program)| {
-                            program.iter().any(|instruction| {
-                                matches!(
-                                    instruction,
-                                    Instruction::SearchSacrificedCreatureTypeAndManaValue { .. }
-                                        | Instruction::IfSacrificedCreatureSubtype { .. }
-                                )
-                            })
-                        })
-                        .then(|| {
-                            let permanent = self.object_view(object.card);
-                            permanent.granted_subtypes.creature_type_set(permanent.card)
-                        });
-                    let mut paid = self
-                        .sacrifice_cost_batch_outcome(&[(a.item.controller, object.card)])
+                    let paid = self
+                        .sacrifice_cost_outcome_and_power(
+                            &[(a.item.controller, object.card)],
+                            None,
+                            records_sacrificed_creature_types(&a.item),
+                        )
                         .or_rollback("legal sacrifice cost");
-                    paid.sacrificed_creature_types = creature_types.filter(|_| paid.count == 1);
                     a.item.paid_additional_cost = Some(Box::new(paid));
                 } else {
                     self.sacrifice_payment_batch(&[(a.item.controller, object.card)]);

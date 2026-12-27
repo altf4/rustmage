@@ -8035,7 +8035,7 @@ pub enum Instruction {
     IfSacrificedKlingon {
         skip: usize,
     },
-    /// Continue only if the actual single creature sacrificed as a cost had this live subtype.
+    /// Continue only if a creature actually sacrificed to the additional cost had this live subtype.
     IfSacrificedCreatureSubtype {
         subtype: &'static str,
         skip: usize,
