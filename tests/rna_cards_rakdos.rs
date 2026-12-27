@@ -534,6 +534,7 @@ fn amplifire_reveals_through_the_first_creature_and_keeps_base_stats_until_next_
     assert!(game.state.players[0].library[..2].contains(&shown));
     assert!(game.state.players[0].library[..2].contains(&hit));
     game.finish_cleanup();
+    assert_eq!(game.state.active, Q);
     assert_eq!(
         game.stats(fire),
         Stats {
@@ -541,7 +542,8 @@ fn amplifire_reveals_through_the_first_creature_and_keeps_base_stats_until_next_
             toughness: 6
         }
     );
-    game.begin_turn();
+    game.finish_cleanup();
+    assert_eq!(game.state.active, P);
     assert_eq!(
         game.stats(fire),
         Stats {
