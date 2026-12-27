@@ -88,7 +88,7 @@ pub(super) struct RoleState {
     pub keyword_effects: legality_work::Rows<KeywordEffectView>,
     pub source_linked_effects: legality_work::Rows<SourceLinkedEffectView>,
     /// Exact source durations indexed by the permanent or player that cannot receive counters.
-    pub counter_prohibitions: Option<Box<source_linked_effects::CounterProhibitions>>,
+    pub counter_prohibitions: Option<std::sync::Arc<source_linked_effects::CounterProhibitions>>,
     pub phase_in_holds: Option<SharedVec<phasing::PhaseInHold>>,
     pub next_controller_untap_locks: legality_work::Rows<ObjectRef>,
     /// Seat of the next actual untap step, then card slot of the exact locked permanent.

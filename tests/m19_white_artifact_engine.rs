@@ -175,6 +175,10 @@ fn opponent_exile_prefix_bounds_attachment_scans_and_library_bottom_slot_moves()
         assert!(view.objects.iter().all(|object| object.id != hidden_spell));
     }
 
+    let suffix_top = game.object_ref(hidden_spell);
+    game.remember_private_library_top(opponent, opponent, suffix_top);
+    assert_eq!(game.private_library_top(player, opponent), None);
+
     let mut expected_bottom: Vec<_> = exiles.into_iter().rev().chain([hit]).collect();
     let mut rng = game.state.rng;
     rng.shuffle(&mut expected_bottom);
@@ -188,6 +192,11 @@ fn opponent_exile_prefix_bounds_attachment_scans_and_library_bottom_slot_moves()
     );
     assert_eq!(&library[expected_bottom.len()..], untouched.as_slice());
     assert_eq!(game.state.rng.0, rng.0);
+    assert_eq!(
+        game.private_library_top(opponent, opponent),
+        Some(suffix_top)
+    );
+    assert_eq!(game.private_library_top(player, opponent), None);
     eprintln!(
         "Chaos Wand, {LENGTH} prefix cards and {ATTACHMENTS} attachments: {attachment_visits} attachment visits, {slot_moves} library slot moves"
     );
@@ -564,6 +573,14 @@ fn counter_rules_for_other_recipients_do_not_multiply_board_query_work() {
     );
 
     let budget_world = game.clone();
+    let original_index = budget_world
+        .state
+        .roles
+        .as_ref()
+        .unwrap()
+        .counter_prohibitions
+        .as_ref()
+        .unwrap();
     Game::limit_next_legality_check(256);
     let cleaned = budget_world.check_work(|| {
         for &id in &probed {
@@ -575,8 +592,27 @@ fn counter_rules_for_other_recipients_do_not_multiply_board_query_work() {
         Some(()),
         "unrelated departures rescanned all prohibitions"
     );
+    let shared_index = game
+        .state
+        .roles
+        .as_ref()
+        .unwrap()
+        .counter_prohibitions
+        .as_ref()
+        .unwrap();
+    assert!(std::sync::Arc::ptr_eq(original_index, shared_index));
     assert_eq!(
         game.observe(player).source_linked_effects.unwrap().len(),
+        96
+    );
+    game.move_object(source.card, Zone::Exile);
+    assert!(game.observe(player).source_linked_effects.is_none());
+    assert_eq!(
+        budget_world
+            .observe(player)
+            .source_linked_effects
+            .unwrap()
+            .len(),
         96
     );
 }

@@ -2,6 +2,7 @@
 use super::ability_world::CharacteristicWorld;
 use super::*;
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
@@ -490,10 +491,7 @@ impl Game {
                 SourceLinkedEffectKind::PreventPermanentCounters
                     | SourceLinkedEffectKind::PreventPlayerCounters(_)
             ) {
-                roles
-                    .counter_prohibitions
-                    .get_or_insert_default()
-                    .insert(row);
+                Arc::make_mut(roles.counter_prohibitions.get_or_insert_default()).insert(row);
             } else {
                 roles.source_linked_effects.push(row);
             }
@@ -798,7 +796,12 @@ impl Game {
     }
     pub(super) fn forget_phased_source_effects(&mut self, phased: &[ObjectRef]) {
         if let Some(state) = &mut self.state.roles {
-            if let Some(prohibitions) = &mut state.counter_prohibitions {
+            if let Some(index) = &mut state.counter_prohibitions
+                && phased
+                    .iter()
+                    .any(|source| index.recipients.contains_key(source))
+            {
+                let prohibitions = Arc::make_mut(index);
                 prohibitions.forget_sources(phased);
                 if prohibitions.is_empty() {
                     state.counter_prohibitions = None;
@@ -819,7 +822,11 @@ impl Game {
     }
     pub(super) fn forget_source_linked_effects(&mut self, reference: ObjectRef) {
         if let Some(state) = &mut self.state.roles {
-            if let Some(prohibitions) = &mut state.counter_prohibitions {
+            if let Some(index) = &mut state.counter_prohibitions
+                && (index.permanents.contains_key(&reference)
+                    || index.recipients.contains_key(&reference))
+            {
+                let prohibitions = Arc::make_mut(index);
                 prohibitions.forget_permanent(reference);
                 prohibitions.forget_sources(&[reference]);
                 if prohibitions.is_empty() {
