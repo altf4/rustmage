@@ -103,6 +103,7 @@ fn barrier_and_doom_whisperer_offer_actual_private_surveil_choices() {
             .contains(Keywords::FLYING.union(Keywords::TRAMPLE))
     );
     announce_activation(&mut whisperer_game, whisperer, 0);
+    pay(&mut whisperer_game);
     assert_eq!(whisperer_game.state.players[P.index()].life, 18);
     pass_pair(&mut whisperer_game);
     assert_eq!(finish_surveil(&mut whisperer_game).len(), 2);
@@ -177,6 +178,7 @@ fn creeping_chill_uses_the_same_life_and_damage_on_cast_and_paid_self_mill() {
     let chill = put(&mut mill_game, P, "Creeping Chill", Zone::Library);
     let wand = enter(&mut mill_game, "Wand of Vertebrae");
     announce_activation(&mut mill_game, wand, 0);
+    pay(&mut mill_game);
     pass_pair(&mut mill_game);
     pass_pair(&mut mill_game);
     assert_eq!(mill_game.object_view(chill).zone, Zone::Graveyard);
@@ -295,15 +297,12 @@ fn surveil_from_the_battlefield_drains_once_and_can_return_blood_operative() {
                 });
             }
             for _ in 0..10 {
-                if game
-                    .legal_actions()
-                    .contains(&Action::ChooseOptional { accept: true })
-                {
+                if game.legal_actions().contains(&Action::PayResolutionLife) {
                     break;
                 }
                 act(&mut game, Action::Pass);
             }
-            act(&mut game, Action::ChooseOptional { accept: true });
+            act(&mut game, Action::PayResolutionLife);
             assert_eq!(game.object_view(operative).zone, Zone::Hand);
         }
         settle(&mut game);
@@ -398,6 +397,13 @@ fn chromatic_lantern_grants_exact_lands_mana_and_only_forum_mana_pays_for_the_co
             | Action::AnnounceMana { card, ability: 0, production, .. }
                 if *card == forum && *production == colorless)
     });
+    if plain_game
+        .legal_actions()
+        .iter()
+        .any(|a| matches!(a, Action::PayCosts { .. }))
+    {
+        pay(&mut plain_game);
+    }
     assert_eq!(plain_game.state.players[P.index()].mana[5], 9);
     forum_game.state.players[P.index()].mana = [0, 0, 1, 0, 0, 1];
     let red = [0, 0, 0, 1, 0, 0];

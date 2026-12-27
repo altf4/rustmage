@@ -979,15 +979,10 @@ fn boros_activated_abilities_pay_their_own_mana_and_tap_costs() {
         game.keywords(tajic)
             .contains(Keywords::HASTE.union(Keywords::FIRST_STRIKE))
     );
-    let hits = [tajic, challenger].map(|target| DamageEvent {
-        source: game.damage_source(enemy),
-        target: Target::Card(target),
-        amount: 1,
-        combat: false,
-        preventable: true,
-    });
-    game.apply_damage_batch(&hits);
-    assert_eq!(game.object_view(tajic).damage, 1);
+    game.add_counter(tajic, CounterKind::PlusOne, 1);
+    play(&mut game, P, "Shock", Some(Target::Card(tajic)));
+    assert_eq!(game.object_view(tajic).damage, 2);
+    play(&mut game, P, "Shock", Some(Target::Card(challenger)));
     assert_eq!(game.object_view(challenger).damage, 0);
 }
 
