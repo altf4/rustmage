@@ -18,6 +18,11 @@ pub(super) fn exercise(audit: &mut Audit) {
             .rules("Bear Cub", &PROVIDER)
             .top(&["Forest", "Island", "Mountain", "Plains", "Swamp"])
             .start(audit);
+        let providers = ["Grizzly Bears", "Bear Cub"].map(|name| {
+            let provider = t.game().object_view(t.id(name));
+            assert_eq!(provider.zone, Zone::Battlefield);
+            provider.reference
+        });
         t.resolve("Opt");
         let mut amount = 1;
         let mut seen_sources = BTreeSet::new();
@@ -36,6 +41,7 @@ pub(super) fn exercise(audit: &mut Audit) {
             t.act(Action::ChooseOptional { accept });
             amount += if accept { 2 } else { 0 };
         }
+        assert_eq!(seen_sources, BTreeSet::from(providers));
 
         assert_eq!(t.kind(), K::EffectLibrary);
         let looked = t.game().observe(P0).library_choice.unwrap();

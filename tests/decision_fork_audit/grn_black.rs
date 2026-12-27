@@ -31,18 +31,31 @@ fn coupled_x(audit: &mut Audit) {
     let mut t = Deal::new(&["Bear Cub"])
         .rules("Bear Cub", &SOURCE)
         .start(audit);
+    let source = t.id("Bear Cub");
+    assert_eq!(t.game().counter_count(source, CounterKind::PlusOne), 3);
     t.announce_ability("Bear Cub", 0);
-    t.raw(Action::ChooseX { value: 2 }, Action::ChooseX { value: 4 });
-    t.act(Action::ChooseX { value: 1 });
+    assert_eq!(
+        t.game().x_choice().unwrap().intervals,
+        [XInterval {
+            minimum: 0,
+            maximum: 3,
+        }]
+    );
+    t.reject(Action::ChooseX { value: 4 });
+    t.act(Action::ChooseX { value: 2 });
     t.act(Action::ChooseTarget {
         target: Target::Player(P1),
     });
     t.finish_payment();
+    assert_eq!(t.game().counter_count(source, CounterKind::PlusOne), 1);
+    assert!(t.game().object_view(source).tapped);
     t.pass();
+    assert_eq!(t.game().observe(P1).players[P1.index()].life, 18);
 }
 
 fn sacrifice_with_fallback(audit: &mut Audit) {
     const BODY: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
@@ -50,7 +63,7 @@ fn sacrifice_with_fallback(audit: &mut Audit) {
                 1 | PLANESWALKER_KIND as u8,
             )],
         }],
-        ..opener(2, 2)
+        ..CardRules::EMPTY
     };
     let mut t = Deal::new(&["Grizzly Bears"])
         .other(&["Opt"])
@@ -59,7 +72,7 @@ fn sacrifice_with_fallback(audit: &mut Audit) {
     t.resolve("Grizzly Bears");
     t.pass();
     assert_eq!(t.kind(), K::EffectChoice);
-    t.act(Action::ChooseEffectObject {
+    t.act(Action::Sacrifice {
         object: t.game().object_ref(t.id("Grizzly Bears")),
     });
     assert_eq!(
@@ -92,7 +105,7 @@ fn ordered_graveyard_groups(audit: &mut Audit) {
     let exact = |game: &Game, card| Action::ChooseEffectObject {
         object: game.object_ref(card),
     };
-    t.raw(exact(t.game(), elf), exact(t.game(), giant));
+    t.reject(exact(t.game(), giant));
     t.act(exact(t.game(), elf));
     assert_eq!(t.game().object_view(elf).zone, Zone::Graveyard);
     t.act(exact(t.game(), giant));
