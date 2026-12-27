@@ -333,7 +333,7 @@ check_record!(
         control_change_sources, melded_permanents, merge_departure_orders, merged,
         merge_activations, meld_departure_orders, harnessed, source_prevention, damage_life_floors,
         player_damage_shields, creature_damage_shields, damage_doublers,
-        creature_damage_redirections, token_doublers, noncombat_damage_increases,
+        creature_damage_redirections, token_doublers, token_redirections, noncombat_damage_increases,
         color_damage_increases,
         player_or_battle_damage_increases, creature_counter_increases, permanent_counter_increases,
         chosen_creature_links
@@ -602,4 +602,23 @@ check_record!(
     SourceDamageLimitView,
     switch [],
     replay [recipient, remaining]
+);
+
+check_record!(
+    replacements::TokenBatch,
+    switch [],
+    replay [first_this_turn, optional, recipes, player, original_player, groups, effect, used, completion]
+);
+
+check_record!(
+    PaidExileAllowance,
+    switch [],
+    replay [id, resolution, source, player, objects, expiry, remaining,
+        life_instead_of_mana, free_creature, allow_all_card_types, cast_then_exile, spend_any_mana]
+);
+
+check_record!(
+    event_objects::DepartureQuantities,
+    switch [],
+    replay [creature, owner, counters, mana_value, sacrificed, arrival, graveyard_companion, merged_arrivals]
 );

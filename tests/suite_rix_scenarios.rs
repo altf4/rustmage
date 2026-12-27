@@ -1,6 +1,11 @@
 #![allow(dead_code)]
 mod support;
 
+mod rix_ascend_engine;
+mod rix_black_engine_exile;
 mod rix_blue_engine;
+mod rix_blue_engine_linked_exile;
+mod rix_blue_engine_token_redirection;
+mod rix_white_damage_engine;
 mod rix_white_engine;
 mod rix_white_stats_engine;

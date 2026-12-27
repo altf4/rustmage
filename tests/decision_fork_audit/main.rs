@@ -45,6 +45,7 @@ mod piles;
 mod pregame;
 mod replacement_forms;
 mod resolution;
+mod rix_ascend;
 mod rix_blue;
 mod routes;
 mod searches;
@@ -319,5 +320,12 @@ fn dom_blue_gold_forks() {
 fn rix_fixed_and_variable_resolution_mana_forks() {
     let mut audit = Audit::default();
     rix_blue::exercise(&mut audit);
-    audit.check(&[K::ResolutionMana, K::ResolutionX]);
+    audit.check(&[K::ResolutionMana, K::ResolutionX, K::Replacement]);
+}
+
+#[test]
+fn rix_citys_blessing_legend_fork() {
+    let mut audit = Audit::default();
+    rix_ascend::exercise(&mut audit);
+    audit.check(&[K::Legend]);
 }
