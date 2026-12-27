@@ -181,10 +181,7 @@ const MAY_RETURN_IF_MILLED: CardRules = CardRules {
         condition: SELF_MILLED,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayIfSourceInZone {
-                zone: TargetZone::Graveyard,
-                skip: 1,
-            },
+            Instruction::May { skip: 1 },
             Instruction::ReturnSourceToBattlefield { tapped: false },
         ],
     }],
@@ -255,6 +252,16 @@ fn self_library_graveyard_trigger_binds_the_exact_destination_card() {
     settle(&mut stale);
     assert_eq!(stale.object_view(source).zone, Zone::Graveyard);
     assert_ne!(stale.object_ref(source), reference);
+
+    let mut blocked = game.clone();
+    put(
+        &mut blocked,
+        player.other(),
+        "Grafdigger's Cage",
+        Zone::Battlefield,
+    );
+    settle(&mut blocked);
+    assert_eq!(blocked.object_view(source).zone, Zone::Graveyard);
 
     pass_pair(&mut game);
     let accept = Action::ChooseOptional { accept: true };

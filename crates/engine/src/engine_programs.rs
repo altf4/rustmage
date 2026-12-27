@@ -18317,6 +18317,17 @@ impl Game {
                                 )
                             })
                         }
+                        Instruction::May { skip: 1 }
+                            if matches!(
+                                resolution.program[resolution.pc],
+                                Instruction::ReturnSourceToBattlefield { .. }
+                            ) =>
+                        {
+                            self.exact_source_in_zone(&item, TargetZone::Graveyard)
+                                .is_some_and(|id| {
+                                    self.can_offer_permanent_entry(id, item.controller)
+                                })
+                        }
                         Instruction::May { .. } | Instruction::MayDraw { .. } => !self
                             .optional_instruction_prohibited(
                                 &item,
