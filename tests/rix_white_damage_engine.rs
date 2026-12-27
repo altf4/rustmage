@@ -75,7 +75,10 @@ fn hit(
             return;
         }
         choose(game, |action| {
-            matches!(action, Action::ChooseResolvedDamageReplacement { .. })
+            matches!(
+                action,
+                Action::ChooseReplacement { .. } | Action::ChooseResolvedDamageReplacement { .. }
+            )
         });
     }
     panic!("damage replacements did not finish");
