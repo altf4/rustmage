@@ -15582,6 +15582,7 @@ impl Game {
                     return Ok(());
                 }
                 Instruction::SearchCreatureManaValue { .. }
+                | Instruction::SearchColorsAtMostManaValue { .. }
                 | Instruction::SearchCreatureBelowDepartureManaValueTapped
                 | Instruction::SearchCreatureBelowCastManaValue
                 | Instruction::SearchSharingSourceColor { .. }
@@ -15660,6 +15661,15 @@ impl Game {
                                     maximum,
                                 },
                                 destination,
+                                true,
+                            )
+                        }
+                        Instruction::SearchColorsAtMostManaValue { colors, maximum } => {
+                            let maximum =
+                                u64::try_from(self.item_amount(maximum, &item)).unwrap_or(u64::MAX);
+                            (
+                                crate::SearchFilter::ColorsAtMostManaValue { colors, maximum },
+                                crate::SearchDestination::Hand,
                                 true,
                             )
                         }

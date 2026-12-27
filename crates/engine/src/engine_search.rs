@@ -28,6 +28,7 @@ pub(super) fn is_library_only_search(instruction: Instruction) -> bool {
             | Instruction::SearchSharingSourceColor { .. }
             | Instruction::SearchCreatureExactManaValueWithoutShuffle(_)
             | Instruction::SearchCreatureManaValue { .. }
+            | Instruction::SearchColorsAtMostManaValue { .. }
             | Instruction::SearchCreatureWithMoreColorsThanSacrificed(_)
             | Instruction::SearchCreatureWithTargetName(_)
             | Instruction::SearchSacrificedManaValue { .. }
@@ -383,6 +384,10 @@ impl Game {
                             })
                 }
                 SearchFilter::ColorCount(count) => count.matches(self.object_view(id).colors),
+                SearchFilter::ColorsAtMostManaValue { colors, maximum } => {
+                    self.object_mana_value(id) <= maximum
+                        && ability_world::CharacteristicWorld::colors(self, id) & colors != 0
+                }
                 SearchFilter::KindsSharingColors { kinds, colors } => {
                     self.current_kinds(id) & kinds != 0 && self.object_view(id).colors & colors != 0
                 }

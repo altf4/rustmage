@@ -2149,6 +2149,10 @@ pub enum SearchFilter {
     ColorCount(ColorCount),
     /// Cards containing at least one requested WUBRG color.
     Colors(u8),
+    ColorsAtMostManaValue {
+        colors: u8,
+        maximum: u64,
+    },
     KindsSharingColors {
         kinds: u16,
         colors: u8,
@@ -2283,6 +2287,9 @@ impl SearchFilter {
                     colors,
                 } => kinds() & allowed != 0 && card.colors() & colors != 0,
                 Self::Colors(colors) => card.colors() & colors != 0,
+                Self::ColorsAtMostManaValue { colors, maximum } => {
+                    card.fixed_mana_value() <= maximum && card.colors() & colors != 0
+                }
                 Self::Nonland => kinds() & 2 == 0,
                 Self::ManaValue { minimum, maximum } => {
                     (minimum..=maximum).contains(&card.fixed_mana_value())
@@ -8047,6 +8054,11 @@ pub enum Instruction {
     SearchCreatureManaValue {
         maximum: AmountValue,
         destination: SearchDestination,
+    },
+    /// Search for one card with a matching color and a resolution-time mana value ceiling.
+    SearchColorsAtMostManaValue {
+        colors: u8,
+        maximum: AmountValue,
     },
     Search(SearchSpec),
     /// Search the library and graveyard for any number, then exile the selection.
