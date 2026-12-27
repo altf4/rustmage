@@ -6,12 +6,36 @@ use ability_world::CharacteristicWorld;
 #[cfg(feature = "test-support")]
 thread_local! {
     static BASIC_LAND_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static CONTROLLED_ARTIFACT_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 #[cfg(feature = "test-support")]
 impl Game {
     pub fn take_basic_land_count_rows() -> usize {
         BASIC_LAND_COUNT_ROWS.replace(0)
+    }
+
+    pub fn take_controlled_artifact_count_rows() -> usize {
+        CONTROLLED_ARTIFACT_COUNT_ROWS.replace(0)
+    }
+}
+
+#[cfg(feature = "test-support")]
+const CONTROLLED_ARTIFACT_COUNT: CountFilter = CountFilter {
+    zone: CountZone::Battlefield,
+    relation: 0,
+    kind: 16,
+    exclude: 0,
+    subtype: None,
+    basic: false,
+    other: false,
+    cards_only: false,
+};
+
+#[cfg(feature = "test-support")]
+fn record_controlled_artifact_count_walk(filter: CountFilter, rows: usize) {
+    if filter == CONTROLLED_ARTIFACT_COUNT {
+        CONTROLLED_ARTIFACT_COUNT_ROWS.set(CONTROLLED_ARTIFACT_COUNT_ROWS.get() + rows);
     }
 }
 
@@ -1270,6 +1294,8 @@ impl Game {
                 };
                 let share = filter.zone == CountZone::Battlefield && filter.basic && !filter.other;
                 let count = || {
+                    #[cfg(feature = "test-support")]
+                    record_controlled_artifact_count_walk(filter, self.state.objects.len());
                     #[cfg(feature = "test-support")]
                     if share {
                         BASIC_LAND_COUNT_ROWS

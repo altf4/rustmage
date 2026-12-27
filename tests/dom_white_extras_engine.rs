@@ -176,6 +176,77 @@ fn greatest_power_target_uses_signed_ties_and_rechecks_the_board_at_resolution()
 }
 
 #[test]
+fn triumph_shares_one_artifact_count_across_karn_constructs_in_its_target_query() {
+    const CONSTRUCT: Card = Card::from_catalogue_id(5345);
+    let player = Player::P0;
+    for (width, unrelated) in [(8, 96), (64, 224)] {
+        let mut game = scenario(player);
+        let karn = put(&mut game, player, "Karn, Scion of Urza", Zone::Hand);
+        let triumph = put(&mut game, player, "Triumph of Gerrard", Zone::Hand);
+        put(&mut game, player, "Short Sword", Zone::Battlefield);
+        put(
+            &mut game,
+            player.other(),
+            "Witching Well",
+            Zone::Battlefield,
+        );
+        for _ in 0..unrelated {
+            put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        }
+        cast(&mut game, karn, None);
+        settle(&mut game);
+        act(
+            &mut game,
+            Action::AnnounceActivate {
+                card: karn,
+                ability: 2,
+                counter_payment: Counters::default(),
+            },
+        );
+        pay(&mut game);
+        settle(&mut game);
+        let first = game.controlled_token_ids(player).next().unwrap();
+        assert_eq!(game.object_view(first).card, CONSTRUCT);
+        let other_constructs: Vec<_> = (1..width)
+            .map(|_| spawn(&mut game, player, CONSTRUCT, Zone::Battlefield))
+            .collect();
+        let last = *other_constructs.last().unwrap();
+        let lower = other_constructs[0];
+        game.add_counter(first, CounterKind::PlusOne, 1);
+        game.add_counter(last, CounterKind::PlusOne, 1);
+        cast(&mut game, triumph, None);
+        pass_pair(&mut game);
+
+        Game::take_greatest_power_target_walks();
+        Game::take_controlled_artifact_count_rows();
+        let menu = game.legal_actions();
+        assert_eq!(Game::take_greatest_power_target_walks(), 1);
+        assert_eq!(
+            Game::take_controlled_artifact_count_rows(),
+            game.state.objects.len(),
+            "{width} Constructs should share one artifact walk"
+        );
+        assert_eq!(
+            menu.into_iter()
+                .filter(|action| matches!(action, Action::ChooseTarget { .. }))
+                .collect::<Vec<_>>(),
+            vec![target(first), target(last)],
+        );
+        let baseline = i128::from(width) + 1;
+        assert_eq!(stats(&game, lower), (baseline, baseline));
+        assert_eq!(stats(&game, first), (baseline + 1, baseline + 1));
+        reject(&mut game, target(lower));
+        act(&mut game, target(last));
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        settle(&mut game);
+        assert_eq!(game.counter_count(first, CounterKind::PlusOne), 1);
+        assert_eq!(game.counter_count(last, CounterKind::PlusOne), 2);
+    }
+}
+
+#[test]
 fn nonlegendary_nonland_exile_uses_live_types_and_one_simultaneous_batch() {
     let spell = Card::from_name("Root Snare").unwrap();
     let _rules = fixture_rules::activate(&[(spell, &MASS_EXILE)]);
