@@ -83,13 +83,13 @@ fn one_existing_artifact_gets_an_entry_counter(audit: &mut Audit) {
         },
         ..opener(2, 2)
     };
-    let mut t = Deal::new(&["Bear Cub", "Candy Trail"])
+    let mut t = Deal::new(&["Bear Cub", "Arcane Signet"])
         .rules("Bear Cub", &ENTRANT)
         .start(audit);
-    t.resolve("Candy Trail");
+    t.resolve("Arcane Signet");
     t.resolve("Bear Cub");
     assert_eq!(t.kind(), K::EntryValue);
-    let artifact = t.id("Candy Trail");
+    let artifact = t.id("Arcane Signet");
     let entrant = t.id("Bear Cub");
     assert_eq!(t.game().object_view(entrant).zone, Zone::Stack);
     t.reject(Action::ChooseEntryValue {

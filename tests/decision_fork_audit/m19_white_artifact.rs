@@ -35,7 +35,12 @@ pub(super) fn exercise(audit: &mut Audit) {
         trial.pass();
         assert_eq!(trial.kind(), K::ResolutionCasts);
         let hit = trial.id("Opt");
-        let deeper = trial.id("Shock");
+        let deeper = trial.game().state.players[P1.index()]
+            .library
+            .iter()
+            .copied()
+            .find(|&id| trial.game().object_view(id).card == named("Shock"))
+            .expect("the deeper spell is still in P1's library");
         for viewer in [P0, P1] {
             let view = trial.game().observe(viewer);
             assert!(view.objects.iter().any(|object| {

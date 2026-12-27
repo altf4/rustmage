@@ -948,7 +948,7 @@ fn a_simultaneous_artifact_entrant_cannot_receive_the_existing_permanent_counter
     let _rules = fixture_rules::activate(&[(definition, &COUNTER_BEARING_ENTRY)]);
     let player = Player::P0;
     let mut game = scenario(player);
-    let artifact = put(&mut game, player, "Candy Trail", Zone::Hand);
+    let artifact = put(&mut game, player, "Arcane Signet", Zone::Hand);
     let source = spawn(&mut game, player, definition, Zone::Hand);
     let moves = [artifact, source].map(|card| game.entry_move(card, Zone::Battlefield, false));
     game.stage_entries(moves.into(), None);
@@ -1172,7 +1172,7 @@ fn graveyard_dragon_entry_trigger_uses_exact_source_and_optional_red_payment() {
         stale.move_object(source, Zone::Graveyard);
         assert_ne!(stale.object_ref(source), original);
         pass_pair(&mut stale);
-        if matches!(stale.state.pending, Pending::EffectMana { .. }) {
+        if matches!(stale.state.pending, Pending::ResolutionMana { .. }) {
             act(&mut stale, red.clone());
         }
         settle(&mut stale);
