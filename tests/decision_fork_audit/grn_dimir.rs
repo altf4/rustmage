@@ -56,6 +56,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         assert!(t.game().observe(P1).players[P0.index()].surveilled_this_turn);
     }
     graveyard_cast_selection(audit);
+    combat_library_selection(audit);
 }
 
 fn graveyard_cast_selection(audit: &mut Audit) {
@@ -95,4 +96,53 @@ fn graveyard_cast_selection(audit: &mut Audit) {
     t.pay();
     t.pass();
     assert_eq!(t.game().object_view(buried).zone, Zone::Exile);
+}
+
+fn combat_library_selection(audit: &mut Audit) {
+    const THIEF: CardRules = CardRules {
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SourceCombatDamageToPlayer,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::SelectPlayerLibraryFaceDownCast {
+                player: PlayerSet::DamagedPlayer,
+                look: 3,
+            }],
+        }],
+        ..opener(2, 2)
+    };
+    let mut t = Deal::new(&["Grizzly Bears"])
+        .rules("Grizzly Bears", &THIEF)
+        .start(audit);
+    t.until(K::Attackers);
+    let attacker = t.id("Grizzly Bears");
+    t.act(Action::Attack { card: attacker });
+    t.act(Action::FinishAttackers);
+    t.until(K::EffectLibrarySelection);
+    let private = t.game().observe(P0).library_selection.unwrap();
+    assert_eq!(private.remaining.len(), 3);
+    assert!(t.game().observe(P1).library_selection.is_none());
+    let card = private.remaining[1].id;
+    t.act(Action::SelectLibrary { card });
+    t.act(Action::FinishLibrarySelection);
+    let hidden_ref = t.game().object_ref(card);
+    assert!(t.game().exiled_face_down(hidden_ref));
+    assert!(
+        t.game()
+            .observe(P0)
+            .objects
+            .iter()
+            .any(|object| object.reference == hidden_ref)
+    );
+    assert!(
+        t.game()
+            .observe(P1)
+            .objects
+            .iter()
+            .all(|object| object.reference != hidden_ref)
+    );
+    assert!(
+        !t.game()
+            .legal_actions()
+            .contains(&Action::PlayLand { card })
+    );
 }

@@ -865,6 +865,16 @@ impl Game {
         beneficiaries: &[Player],
         spend_any_mana: bool,
     ) {
+        self.grant_face_down_exile_permission(object, beneficiaries, spend_any_mana, false);
+    }
+
+    pub(super) fn grant_face_down_exile_permission(
+        &mut self,
+        object: ObjectRef,
+        beneficiaries: &[Player],
+        spend_any_mana: bool,
+        cast_only: bool,
+    ) {
         let viewers = beneficiaries
             .iter()
             .fold(0u8, |mask, player| mask | (1 << player.index()));
@@ -879,6 +889,7 @@ impl Game {
                 )
                 .or_rollback("face-down play permission requires an exact exile object");
             permission.spend_any_mana = spend_any_mana;
+            permission.cast_only = cast_only;
         }
     }
 

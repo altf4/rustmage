@@ -17202,8 +17202,28 @@ impl Game {
                     count,
                     spend_any_mana,
                 } => {
-                    if self.select_target_library_face_down_play(&item, look, count, spend_any_mana)
-                    {
+                    if self.select_library_face_down(
+                        &item,
+                        PlayerSet::Targeted,
+                        look,
+                        count,
+                        crate::cards::LibraryPickDestination::ExileFaceDownPlay { spend_any_mana },
+                        crate::cards::LibraryRemainder::BottomRandom,
+                    ) {
+                        return Ok(());
+                    }
+                }
+                Instruction::SelectPlayerLibraryFaceDownCast { player, look } => {
+                    if self.select_library_face_down(
+                        &item,
+                        player,
+                        look,
+                        1,
+                        crate::cards::LibraryPickDestination::ExileFaceDownCast {
+                            spend_any_mana: true,
+                        },
+                        crate::cards::LibraryRemainder::Graveyard,
+                    ) {
                         return Ok(());
                     }
                 }

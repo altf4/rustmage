@@ -2031,6 +2031,10 @@ pub enum LibraryPickDestination {
     /// Privately exile the selected card, then authorize paid spells of these
     /// kinds for as long as that exact card remains exiled.
     ExileFaceDownCastByKind(u16),
+    /// Privately exile the selection with an exact, paid spell-only permission.
+    ExileFaceDownCast {
+        spend_any_mana: bool,
+    },
     /// A single forced candidate; evaluate the threshold before any entry choices.
     BattlefieldIfManaValueAtMostElseHand(AmountValue),
     /// Reveal one selected card, then offer battlefield entry on the chooser's turn.
@@ -8365,6 +8369,12 @@ pub enum Instruction {
         look: u16,
         count: u16,
         spend_any_mana: bool,
+    },
+    /// Privately choose one card from this player's top cards to exile and cast;
+    /// put the rest of the looked cards into their graveyard.
+    SelectPlayerLibraryFaceDownCast {
+        player: PlayerSet,
+        look: u16,
     },
     /// Select cards for the hand and remember the actual number that moved there.
     SelectLibraryToHandRememberCount(LibrarySelectionEffect),

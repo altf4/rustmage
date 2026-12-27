@@ -849,3 +849,124 @@ fn graveyard_exile_casts_with_any_type_and_returns_only_its_retained_cohort() {
         assert_eq!(game.object_view(object).zone, Zone::Exile);
     }
 }
+
+const STEAL_DAMAGE_LIBRARY: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SourceCombatDamageToPlayer,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::SelectPlayerLibraryFaceDownCast {
+            player: PlayerSet::DamagedPlayer,
+            look: 3,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn combat_hit_for_library(game: &mut Game, source: CardId, opponent: Player) {
+    game.apply_damage_batch(&[DamageEvent {
+        source: game.damage_source(source),
+        target: Target::Player(opponent),
+        amount: 2,
+        preventable: true,
+        combat: true,
+    }]);
+    game.state_based_actions();
+    game.prepare_triggers();
+    pass_pair(game);
+}
+
+#[test]
+fn damaged_players_library_is_private_and_only_the_exact_exile_may_be_cast() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &STEAL_DAMAGE_LIBRARY)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+    let land = put(&mut game, opponent, "Island", Zone::Library);
+    let spell = put(&mut game, opponent, "Shock", Zone::Library);
+    let creature = put(&mut game, opponent, "Bear Cub", Zone::Library);
+    combat_hit_for_library(&mut game, source, opponent);
+    let looked = game.observe(player).library_selection.unwrap();
+    assert_eq!(looked.remaining.len(), 3);
+    assert!(game.observe(opponent).library_selection.is_none());
+    reject(&mut game, Action::FinishLibrarySelection);
+
+    let mut picked_land = game.clone();
+    act(&mut picked_land, Action::SelectLibrary { card: land });
+    act(&mut picked_land, Action::FinishLibrarySelection);
+    assert_eq!(picked_land.object_view(land).zone, Zone::Exile);
+    assert_eq!(picked_land.object_view(spell).zone, Zone::Graveyard);
+    reject(&mut picked_land, Action::PlayLand { card: land });
+    assert!(
+        picked_land
+            .observe(opponent)
+            .objects
+            .iter()
+            .all(|object| object.id != land)
+    );
+
+    act(&mut game, Action::SelectLibrary { card: spell });
+    assert_eq!(game.object_view(creature).zone, Zone::Library);
+    act(&mut game, Action::FinishLibrarySelection);
+    for card in [land, creature] {
+        assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+    }
+    let exiled = game.object_ref(spell);
+    assert!(game.exiled_face_down(exiled));
+    assert!(
+        game.observe(player)
+            .objects
+            .iter()
+            .any(|object| object.reference == exiled)
+    );
+    assert!(
+        game.observe(opponent)
+            .objects
+            .iter()
+            .all(|object| object.reference != exiled)
+    );
+    game.move_object(source, Zone::Graveyard);
+
+    let mut stale = game.clone();
+    stale.move_object(spell, Zone::Hand);
+    stale.move_object(spell, Zone::Exile);
+    reject(&mut stale, Action::AnnounceExile { card: spell });
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 0, 1];
+    act(&mut game, Action::AnnounceExile { card: spell });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(opponent),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[opponent.index()].life, 16);
+}
+
+#[test]
+fn combat_library_choice_handles_short_and_empty_damaged_libraries() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &STEAL_DAMAGE_LIBRARY)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+    while let Some(card) = game.top_library_card(opponent) {
+        game.move_object(card, Zone::Hand);
+    }
+    let mut empty = game.clone();
+    combat_hit_for_library(&mut empty, source, opponent);
+    assert!(empty.observe(player).library_selection.is_none());
+    assert!(empty.observe(player).exile_permissions.is_empty());
+
+    let only = put(&mut game, opponent, "Shock", Zone::Library);
+    combat_hit_for_library(&mut game, source, opponent);
+    assert!(game.observe(player).library_selection.is_none());
+    assert!(game.exiled_face_down(game.object_ref(only)));
+    assert!(
+        game.legal_actions()
+            .contains(&Action::AnnounceExile { card: only })
+    );
+}
