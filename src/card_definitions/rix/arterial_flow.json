@@ -80,5 +80,8 @@
     "oracle_text_sha256": "e4a4846f71c9fa66e19fcc8ecafdc0bb4e82427362552fc3c7b6c0bcba2041b5",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rix_cards_black_red_basics.rs::arterial_flow_discards_then_checks_live_vampires"
+  ]
 }

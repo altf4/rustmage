@@ -55,5 +55,8 @@
     "oracle_text_sha256": "51c6e3f6102aeb039fb0b5234ad1acd14cdfb116c8def37228279d3d69adf4f8",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rix_cards_black_red_basics.rs::recover_returns_only_own_creature_and_draws"
+  ]
 }

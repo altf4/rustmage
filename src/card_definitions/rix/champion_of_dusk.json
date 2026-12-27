@@ -90,5 +90,8 @@
     "oracle_text_sha256": "3f4c5a45189b4f1198586b2d85787fea0415ed4e9c95bf63b8615c893ecb59dc",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rix_cards_black_red_basics.rs::champion_of_dusk_samples_vampires_when_the_trigger_resolves"
+  ]
 }
