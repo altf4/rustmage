@@ -3302,6 +3302,7 @@ impl Game {
             self.state.pending = Pending::Modes { player };
         } else if a.pay_window
             && a.item.source_counter_cost().is_some()
+            && a.item.source_counter_mana_x().is_none()
             && a.item.source_counter_payment.is_none()
         {
             self.state.pending = Pending::SourceCounterAmount { player };

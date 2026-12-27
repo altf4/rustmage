@@ -6313,6 +6313,10 @@ pub enum Instruction {
     },
     /// Definition header: announce X as a generic activation mana cost.
     ActivationX,
+    /// Definition header: pay the same chosen X in generic mana and source counters.
+    ActivationXWithSourceCounters {
+        kind: CounterKind,
+    },
     /// Definition header for a variable activation with a minimum X.
     ActivationXWithMinimum {
         symbols: u16,
@@ -14429,7 +14433,10 @@ impl ActivatedAbility {
     #[doc(hidden)]
     pub fn source_counter_cost(&self) -> Option<CounterKind> {
         match self.program.first() {
-            Some(Instruction::SourceCounterCost { kind }) => {
+            Some(
+                Instruction::SourceCounterCost { kind }
+                | Instruction::ActivationXWithSourceCounters { kind },
+            ) => {
                 // Compact domains reserve the source tap for this payment; it
                 // cannot also consume some chosen counters as a mana producer.
                 assert!(
@@ -14443,6 +14450,13 @@ impl ActivatedAbility {
             }
             _ => None,
         }
+    }
+    #[doc(hidden)]
+    pub fn source_counter_uses_mana_x(&self) -> bool {
+        matches!(
+            self.program.first(),
+            Some(Instruction::ActivationXWithSourceCounters { .. })
+        )
     }
     #[doc(hidden)]
     pub fn all_source_counter_cost(&self) -> Option<CounterKind> {

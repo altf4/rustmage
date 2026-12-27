@@ -14578,6 +14578,7 @@ impl Game {
                 | Instruction::EquipDiscardAlternative
                 | Instruction::EquipPayLifeForHand
                 | Instruction::ActivationX
+                | Instruction::ActivationXWithSourceCounters { .. }
                 | Instruction::ActivationXWithMinimum { .. }
                 | Instruction::ActivationCannotBeCopied
                 | Instruction::ActivationNonmanaX

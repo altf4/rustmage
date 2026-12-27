@@ -11846,8 +11846,7 @@ impl Game {
                     .announcing
                     .as_mut()
                     .ok_or(Error::InvalidState("active announcement"))?
-                    .item
-                    .x = Some(value);
+                    .declare_x(value);
                 let a = self
                     .state
                     .announcing

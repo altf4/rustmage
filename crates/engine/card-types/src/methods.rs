@@ -24,6 +24,9 @@ impl ActivatedAbility {
         ) {
             return 1;
         }
+        if self.source_counter_uses_mana_x() {
+            return 1;
+        }
         if let Some(Instruction::ActivationXWithMinimum { symbols, .. }) = self.program.first() {
             return u32::from(*symbols);
         }

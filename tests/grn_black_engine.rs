@@ -86,3 +86,83 @@ fn color_and_mana_search_samples_its_casters_graveyard_and_reveals_only_the_find
         );
     }
 }
+
+const COUNTERS_AND_MANA_X: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    activated: &[ActivatedAbility {
+        origin: ActivationOrigin::Battlefield,
+        guard: ActivationGuard::Always,
+        cost: ActivationCost {
+            tap: true,
+            mana_component: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+        program: &[
+            Instruction::ActivationXWithSourceCounters {
+                kind: CounterKind::PlusOne,
+            },
+            Instruction::DamageScaled(AmountValue::ChosenX),
+        ],
+        sorcery: false,
+        cycling: false,
+        exhaust: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn one_activation_x_reserves_the_same_number_of_counters_and_mana() {
+    let card = Card::from_name("Bear Cub").unwrap();
+    let _scope = fixture_rules::activate(&[(card, &COUNTERS_AND_MANA_X)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    for (mana, counters) in [(3, 2), (2, 3)] {
+        let mut game = scenario(player);
+        let body = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        game.add_counter(body, CounterKind::PlusOne, counters);
+        game.state.players[player.index()].mana = [0, 0, 0, 0, 0, mana];
+        act(
+            &mut game,
+            Action::AnnounceActivate {
+                card: body,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
+
+        let domain = game.x_choice().unwrap();
+        assert_eq!(
+            domain.intervals,
+            vec![XInterval {
+                minimum: 0,
+                maximum: 2
+            }]
+        );
+        reject(&mut game, Action::ChooseX { value: 3 });
+        let action = Action::ChooseX { value: 2 };
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|choice| *choice == action)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, game.revision(), index).unwrap();
+        act(&mut game, action);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        assert_eq!(game.counter_count(body, CounterKind::PlusOne), counters);
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Player(opponent),
+            },
+        );
+        pay(&mut game);
+        assert_eq!(game.counter_count(body, CounterKind::PlusOne), counters - 2);
+        assert_eq!(game.state.players[player.index()].mana[5], mana - 2);
+        assert!(game.object_view(body).tapped);
+        settle(&mut game);
+        assert_eq!(game.state.players[opponent.index()].life, 18);
+    }
+}
