@@ -95,5 +95,6 @@
     "oracle_text_sha256": "82f7d7c6c3fdff7bd478e7e41093e040a94536333eba380b9702c67f915dc25f",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::font_of_agonies_spends_exact_blood_counters_only_from_committed_life_payment"
 }

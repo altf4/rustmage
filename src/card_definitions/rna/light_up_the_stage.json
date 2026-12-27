@@ -45,5 +45,6 @@
     "oracle_text_sha256": "17229187214be1ceb81cfe7d91f013a1e6534410c9f5ccfafc26c7f645211906",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::light_up_the_stage_grants_exact_land_and_spell_plays_through_the_next_turn"
 }

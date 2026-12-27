@@ -115,5 +115,6 @@
     "oracle_text_sha256": "5f008f17786fb63b11fc73ae6e009922b72ded6fada8ae18f2b8eca4cd4806e1",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::spawn_of_mayhem_damages_both_players_before_checking_its_controllers_life"
 }

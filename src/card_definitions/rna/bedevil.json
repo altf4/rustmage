@@ -55,5 +55,6 @@
     "oracle_text_sha256": "c61436e2b960021e9901d6541efdabebdae6d7cb0503e9549e4f48986625a9bc",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::bedevil_can_destroy_artifacts_creatures_and_planeswalkers"
 }

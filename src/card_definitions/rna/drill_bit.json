@@ -60,5 +60,6 @@
     "oracle_text_sha256": "e10644ebe000dd39d62fef90ef61b9eccd49d02ac567111441887fe5addf184c",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::drill_bit_reveals_the_whole_target_hand_and_requires_a_nonland_choice"
 }

@@ -75,5 +75,6 @@
     "oracle_text_sha256": "a5aabdf94c3c67c0f94e84f7ef71c811d73acb3e0bd9f11f312e0690cd30d69a",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::blade_juggler_draws_and_deals_one_to_its_controller_with_either_price"
 }

@@ -95,5 +95,6 @@
     "oracle_text_sha256": "9e92817e84a44ae11df133c2d67993acae13562b846b3f028b5a765ff74bf8e8",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::gutterbones_enters_tapped_and_can_return_only_during_its_controllers_turn"
 }

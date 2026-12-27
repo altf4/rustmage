@@ -70,5 +70,6 @@
     "oracle_text_sha256": "608783b3af757399921e23c57d5685ee1b3fe9facebc4fab5d46e943425ded75",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::hackrobat_can_buy_deathtouch_and_adjust_its_stats_independently"
 }

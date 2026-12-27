@@ -55,5 +55,6 @@
     "oracle_text_sha256": "119c2ff8feddc683163a0f716709d1c81e53b36d7a6edaa70c1c095f0956a94e",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::skewer_the_critics_keeps_its_sorcery_timing_and_mana_value_after_spectacle"
 }

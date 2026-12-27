@@ -46,5 +46,6 @@
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
   "has_rules_abilities": false,
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::catacomb_crocodile_and_feral_maaka_cast_as_their_printed_vanilla_creatures"
 }

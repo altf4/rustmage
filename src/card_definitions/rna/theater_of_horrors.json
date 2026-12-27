@@ -105,5 +105,6 @@
     "oracle_text_sha256": "7b2237e4f7feb840a5280b482adeac8ae780c5abd08fb82bb7bea6a14a4efc7a",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::theater_of_horrors_links_its_upkeep_exile_and_its_activation_unlocks_play"
 }

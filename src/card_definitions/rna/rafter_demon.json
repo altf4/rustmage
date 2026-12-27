@@ -80,5 +80,6 @@
     "oracle_text_sha256": "54512975f930841847dab47710c620aff53a90f3c8572e77444a1175b920f7dc",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::rafter_demon_has_a_dearer_optional_price_and_only_that_price_causes_discard"
 }
