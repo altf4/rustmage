@@ -1168,3 +1168,165 @@ fn repeated_exile_finishes_at_an_exhausted_library_with_only_actual_arrivals() {
         );
     }
 }
+
+const GRAVE_EMBLEM: Card = Card::from_catalogue_id(10916);
+const GRAVE_EMBLEM_RULES: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::EmblemCastOwnGraveyardInstantSorcery],
+    }],
+    ..CardRules::EMPTY
+};
+const MAKE_GRAVE_EMBLEM: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::CreateEmblems {
+            players: PlayerSet::Controller,
+            factory: GRAVE_EMBLEM,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn paid_graveyard_cast(game: &Game, card: CardId, permission: u64, face: CastFace) -> Action {
+    Action::AnnounceGraveyardPaid {
+        object: game.object_ref(card),
+        permission,
+        face,
+        method: CastMethod::Normal,
+        flash_surcharge: false,
+    }
+}
+
+#[test]
+fn command_emblem_casts_only_its_owners_spells_and_exiles_only_graveyard_departures() {
+    let _rules = fixture_rules::activate(&[
+        (GRAVE_EMBLEM, &GRAVE_EMBLEM_RULES),
+        (Card::Shock, &MAKE_GRAVE_EMBLEM),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let opponent = player.other();
+        let source = spawn(&mut game, player, Card::Shock, Zone::Hand);
+        let spell = put(&mut game, player, "Think Twice", Zone::Graveyard);
+        let opponent_spell = put(&mut game, opponent, "Think Twice", Zone::Graveyard);
+        let creature = put(&mut game, player, "Bear Cub", Zone::Graveyard);
+        let adventure = put(&mut game, player, "Questing Druid", Zone::Graveyard);
+        cast(&mut game, source, None);
+        settle(&mut game);
+        assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+        let row = game.observe(player).paid_graveyard_cast_permissions[0];
+        assert!(row.emblem_own_graveyard_instant_sorcery);
+        assert_eq!(game.object_view(row.source.card).zone, Zone::Command);
+        assert_eq!(row.player, player);
+        for invalid in [opponent_spell, creature, adventure] {
+            let action = paid_graveyard_cast(&game, invalid, row.id, CastFace::Normal);
+            reject(&mut game, action);
+        }
+        assert!(game.legal_actions().contains(&paid_graveyard_cast(
+            &game,
+            adventure,
+            row.id,
+            CastFace::Adventure,
+        )));
+        let proposal = paid_graveyard_cast(&game, spell, row.id, CastFace::Normal);
+        let mut restricted = game.clone();
+        put(
+            &mut restricted,
+            opponent,
+            "Grafdigger's Cage",
+            Zone::Battlefield,
+        );
+        reject(&mut restricted, proposal.clone());
+
+        let mut countered = game.clone();
+        let answer = put(&mut countered, opponent, "Counterspell", Zone::Hand);
+        act(&mut countered, proposal.clone());
+        pay(&mut countered);
+        act(&mut countered, Action::Pass);
+        cast(&mut countered, answer, Some(Target::Spell(spell)));
+        settle(&mut countered);
+        assert_eq!(countered.object_view(spell).zone, Zone::Exile);
+
+        let mut bounced = game.clone();
+        let answer = put(&mut bounced, opponent, "Unsubstantiate", Zone::Hand);
+        act(&mut bounced, proposal.clone());
+        pay(&mut bounced);
+        act(&mut bounced, Action::Pass);
+        cast(&mut bounced, answer, Some(Target::Spell(spell)));
+        settle(&mut bounced);
+        assert_eq!(bounced.object_view(spell).zone, Zone::Hand);
+
+        act(&mut game, proposal);
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.object_view(spell).zone, Zone::Exile);
+        let later = put(&mut game, player, "Think Twice", Zone::Graveyard);
+        game.begin_step(Step::End);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_ne!(game.state.turn, row.turn);
+        game.state.priority = player;
+        game.state.players[player.index()].mana = [8; 6];
+        let retained = game.observe(player).paid_graveyard_cast_permissions[0];
+        assert_eq!(retained.id, row.id);
+        let action = paid_graveyard_cast(&game, later, retained.id, CastFace::Normal);
+        act(&mut game, action);
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.object_view(later).zone, Zone::Exile);
+    }
+}
+
+#[test]
+fn command_emblem_graveyard_redirection_follows_only_the_selected_grant() {
+    const PLAY_FAERIES: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::GrantOwnGraveyardSpellSubtypeCastThisTurn(
+                "Faerie",
+            )],
+        ),
+        ..CardRules::EMPTY
+    };
+    const KINDRED: CardRules = CardRules {
+        effect: Effect::Spell(TargetPlan::NONE, &[]),
+        ..CardRules::EMPTY
+    };
+    let secondary = Card::from_name("Consider").unwrap();
+    let kindred = Card::from_name("Ego Drain").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (GRAVE_EMBLEM, &GRAVE_EMBLEM_RULES),
+        (Card::Shock, &MAKE_GRAVE_EMBLEM),
+        (secondary, &PLAY_FAERIES),
+        (kindred, &KINDRED),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, Card::Shock, Zone::Hand);
+    let other_route = spawn(&mut game, player, secondary, Zone::Hand);
+    let spell = spawn(&mut game, player, kindred, Zone::Graveyard);
+    for card in [source, other_route] {
+        cast(&mut game, card, None);
+        settle(&mut game);
+    }
+    let rows = game.observe(player).paid_graveyard_cast_permissions;
+    assert_eq!(rows.len(), 2);
+    for row in rows {
+        let mut branch = game.clone();
+        let action = paid_graveyard_cast(&branch, spell, row.id, CastFace::Normal);
+        act(&mut branch, action);
+        pay(&mut branch);
+        settle(&mut branch);
+        assert_eq!(
+            branch.object_view(spell).zone,
+            if row.emblem_own_graveyard_instant_sorcery {
+                Zone::Exile
+            } else {
+                Zone::Graveyard
+            },
+        );
+    }
+}

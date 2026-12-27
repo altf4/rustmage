@@ -526,7 +526,8 @@ check_record!(
     switch [],
     replay [
         id, source, player, turn, entry_counter, additional_types, repeat_with_forage,
-        instant_sorcery_any_graveyard, spell_subtype, exact_card, play_tapped, ordinary_play,
+        instant_sorcery_any_graveyard, emblem_own_graveyard_instant_sorcery, spell_subtype,
+        exact_card, play_tapped, ordinary_play,
         own_creature_target_surcharge
     ]
 );

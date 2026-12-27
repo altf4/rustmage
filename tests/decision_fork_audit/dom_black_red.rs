@@ -177,3 +177,39 @@ pub(super) fn exercise_replacements(audit: &mut Audit) {
         assert!(t.game().state.objects[token as usize].dealt_damage_this_turn);
     }
 }
+
+pub(super) fn exercise_cast(audit: &mut Audit) {
+    const EMBLEM: Card = Card::from_catalogue_id(10916);
+    const RULES: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::EmblemCastOwnGraveyardInstantSorcery],
+        }],
+        ..CardRules::EMPTY
+    };
+    const MAKE: CardRules = spell(&[Instruction::CreateEmblems {
+        players: PlayerSet::Controller,
+        factory: EMBLEM,
+    }]);
+    let mut t = Deal::new(&["Opt", "Think Twice"])
+        .rules("Opt", &MAKE)
+        .rules("@emblem/m20-chandra-awakened-inferno", &RULES)
+        .start(audit);
+    t.resolve("Opt");
+    t.resolve("Think Twice");
+    let card = t.id("Think Twice");
+    let permission = t.game().observe(P0).paid_graveyard_cast_permissions[0];
+    assert!(permission.emblem_own_graveyard_instant_sorcery);
+    t.act(Action::AnnounceGraveyardPaid {
+        object: t.game().object_ref(card),
+        permission: permission.id,
+        face: CastFace::Normal,
+        method: CastMethod::Normal,
+        flash_surcharge: false,
+    });
+    t.finish_payment();
+    t.pass();
+    assert_eq!(t.game().object_view(card).zone, Zone::Exile);
+}

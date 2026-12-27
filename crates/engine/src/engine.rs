@@ -17827,6 +17827,7 @@ impl Game {
                     state
                         .graveyard_paid_permissions
                         .iter()
+                        .filter(|row| self.paid_graveyard_grant_active(row))
                         .chain(state.ordinary_graveyard_plays.iter().flat_map(|rows| {
                             rows.iter().filter(|row| {
                                 row.exact_card.is_some_and(|object| {

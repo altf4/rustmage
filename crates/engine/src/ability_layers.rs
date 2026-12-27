@@ -581,6 +581,9 @@ pub enum StaticAbilityFragment {
     /// This command-zone emblem lets its controller play their graveyard lands
     /// and cast their permanent spells subject to ordinary timing and costs.
     EmblemPlayPermanentFromGraveyard,
+    /// Ordinary instant/sorcery casts from the emblem owner's graveyard. A resulting
+    /// spell bound to that origin is exiled only if it would enter a graveyard.
+    EmblemCastOwnGraveyardInstantSorcery,
     /// Its controller may play cards exiled by its linked source with normal timing.
     EmblemPlaySourceExilesAnyColor,
     /// One artifact creature spell from this source controller's graveyard each own turn;
