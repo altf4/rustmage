@@ -309,7 +309,7 @@ check_record!(
 );
 
 check_record!(
-    DistributedCounterRemovalView,
+    counter_removal::DistributedCounterRemoval,
     switch [],
     replay [kind, recipient, selected]
 );

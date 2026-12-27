@@ -905,6 +905,109 @@ fn optional_counter_removal_spans_owned_creatures_before_awarding_twice_the_actu
     }
 }
 
+#[test]
+fn distributed_removal_keeps_a_bounded_ordered_menu_and_shares_owned_choices() {
+    const DONORS: usize = 192;
+    let def = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(def, &COUNTER_COLLECTOR)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let donors: Vec<_> = (0..DONORS)
+        .map(|_| {
+            let donor = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+            game.add_counter(donor, CounterKind::PlusOne, 1);
+            game.object_ref(donor)
+        })
+        .collect();
+    let receiver = spawn(&mut game, player, def, Zone::Hand);
+    cast(&mut game, receiver, None);
+    resolve_next(&mut game);
+    resolve_next(&mut game);
+    let empty_bytes = game.state_bytes();
+    let choose_donor = |object| Action::ChooseEffectObject { object };
+    for &object in donors.iter().step_by(2).rev() {
+        act(&mut game, choose_donor(object));
+        act(&mut game, remove_counter_amount(1));
+    }
+    let saved = game.snapshot();
+    let bytes = game.state_bytes();
+    assert_eq!(
+        bytes - empty_bytes,
+        (DONORS / 2) * std::mem::size_of::<(ObjectRef, u64)>()
+    );
+
+    Game::limit_next_legality_check(256 + 16 * DONORS);
+    let menu = game.legal_action_space();
+    let mut expected = vec![Action::Concede, Action::FinishTargetCounterRemoval];
+    expected.extend(donors.iter().skip(1).step_by(2).copied().map(choose_donor));
+    assert!(!menu.manual_actions);
+    assert_eq!(menu.choices, expected);
+
+    let rows = |branch: &Game| {
+        let pending = branch
+            .state
+            .resolving
+            .as_ref()
+            .unwrap()
+            .target_counter_removal
+            .as_deref();
+        let Some(counter_removal::TargetCounterRemoval::Distributed(choice)) = pending else {
+            panic!("expected distributed selection");
+        };
+        choice.selected.clone()
+    };
+    let parent_rows = rows(&game);
+    let mut raw = game.clone();
+    assert!(rows(&raw).ptr_eq(&parent_rows));
+    assert_eq!(raw.state_bytes(), bytes);
+    let donor = *donors.last().unwrap();
+    let action = choose_donor(donor);
+    let index = menu.choices.iter().position(|row| *row == action).unwrap();
+    act(&mut raw, action);
+    act(&mut raw, remove_counter_amount(1));
+    assert!(!rows(&raw).ptr_eq(&parent_rows));
+    assert_eq!(rows(&game).len(), DONORS / 2);
+    assert_eq!(rows(&raw).len(), DONORS / 2 + 1);
+    game.apply_index(player, game.revision(), index).unwrap();
+    act(&mut game, remove_counter_amount(1));
+    assert!(game.snapshot() == raw.snapshot());
+    game.restore(&saved).unwrap();
+    assert!(rows(&game).ptr_eq(&parent_rows));
+    assert_eq!(game.state_bytes(), bytes);
+
+    game.move_object(donor.card, Zone::Exile);
+    game.move_object(donor.card, Zone::Battlefield);
+    game.add_counter(donor.card, CounterKind::PlusOne, 1);
+    let returned = game.object_ref(donor.card);
+    assert_ne!(returned, donor);
+    let stale = choose_donor(donor);
+    for invalid in [
+        stale,
+        choose_donor(donors[0]),
+        choose_donor(ObjectRef {
+            card: CardId::MAX,
+            generation: 0,
+        }),
+    ] {
+        Game::limit_next_legality_check(64);
+        assert_eq!(
+            game.check_work(
+                || game.visit_requested_actions(Some(&invalid), |action| action == invalid)
+            ),
+            Some(false)
+        );
+        reject(&mut game, invalid);
+    }
+    act(&mut game, choose_donor(returned));
+    act(&mut game, remove_counter_amount(1));
+    act(&mut game, Action::FinishTargetCounterRemoval);
+    assert_eq!(
+        game.counter_count(receiver, CounterKind::PlusOne),
+        DONORS as u64 + 2
+    );
+    assert_eq!(game.counter_count(donor.card, CounterKind::PlusOne), 0);
+}
+
 const LAND_MANA_BONUS: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: &[StaticAbilityGroup {

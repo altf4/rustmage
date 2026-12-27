@@ -43,10 +43,28 @@ pub struct DistributedCounterRemovalView {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct DistributedCounterRemoval {
+    kind: CounterKind,
+    recipient: Option<ObjectRef>,
+    selected: SharedVec<(ObjectRef, u64)>,
+}
+
+impl DistributedCounterRemoval {
+    pub(super) fn view(&self) -> DistributedCounterRemovalView {
+        DistributedCounterRemovalView {
+            kind: self.kind,
+            recipient: self.recipient,
+            selected: self.selected.as_slice().to_vec(),
+        }
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum TargetCounterRemoval {
     Permanent(TargetCounterRemovalView),
     Player(TargetPlayerCounterRemovalView),
-    Distributed(DistributedCounterRemovalView),
+    Distributed(DistributedCounterRemoval),
 }
 
 impl TargetCounterRemoval {
@@ -55,7 +73,10 @@ impl TargetCounterRemoval {
             + match self {
                 Self::Permanent(choice) => choice.selected.owned_bytes(),
                 Self::Player(_) => 0,
-                Self::Distributed(choice) => std::mem::size_of_val(choice.selected.as_slice()),
+                Self::Distributed(choice) => {
+                    std::mem::size_of::<Vec<(ObjectRef, u64)>>()
+                        + choice.selected.len() * std::mem::size_of::<(ObjectRef, u64)>()
+                }
             }
     }
 }
@@ -216,9 +237,15 @@ impl Game {
         object: ObjectRef,
         kind: CounterKind,
     ) -> u64 {
-        if self.on_battlefield(object.card)
-            && self.object_ref(object.card) == object
-            && self.state.objects[object.card as usize].controller == player
+        if self
+            .state
+            .objects
+            .get(object.card as usize)
+            .is_some_and(|donor| {
+                donor.zone == Zone::Battlefield
+                    && donor.generation == object.generation
+                    && donor.controller == player
+            })
         {
             let count = self.counter_count(object.card, kind);
             if count != 0 && self.is_creature(object.card) {
@@ -261,10 +288,10 @@ impl Game {
         }
         self.start_target_counter_removal(
             player,
-            TargetCounterRemoval::Distributed(DistributedCounterRemovalView {
+            TargetCounterRemoval::Distributed(DistributedCounterRemoval {
                 kind,
                 recipient: None,
-                selected: Vec::new(),
+                selected: SharedVec::default(),
             }),
         );
         true
@@ -273,7 +300,8 @@ impl Game {
     pub(super) fn visit_distributed_counter_removal(
         &self,
         player: Player,
-        choice: &DistributedCounterRemovalView,
+        choice: &DistributedCounterRemoval,
+        proposed: Option<&Action>,
         emit: &mut dyn FnMut(Action) -> bool,
     ) -> bool {
         if choice.recipient.is_some() {
@@ -282,16 +310,35 @@ impl Game {
                 .or_rollback("distributed counter removal domain")
                 .representatives(&mut |counters| emit(Action::ChooseCounterRemoval { counters }));
         }
-        emit(Action::FinishTargetCounterRemoval)
-            || self
-                .distributed_counter_donors(player, choice.kind)
-                .any(|object| {
-                    choice
+        match proposed {
+            Some(Action::ChooseEffectObject { object }) => {
+                return self.available_distributed_counter_removal(player, *object, choice.kind)
+                    != 0
+                    && choice
                         .selected
-                        .binary_search_by_key(&object, |row| row.0)
+                        .search_ordered_key(object, |row| row.0)
                         .is_err()
-                        && emit(Action::ChooseEffectObject { object })
-                })
+                    && emit(Action::ChooseEffectObject { object: *object });
+            }
+            Some(Action::FinishTargetCounterRemoval) => {
+                return emit(Action::FinishTargetCounterRemoval);
+            }
+            Some(_) => return false,
+            None => {}
+        }
+        if emit(Action::FinishTargetCounterRemoval) {
+            return true;
+        }
+        // Both streams are already ordered by exact object identity. Advance
+        // through selected donors once while emitting the original menu order.
+        let mut selected = choice.selected.iter().map(|row| row.0).peekable();
+        self.distributed_counter_donors(player, choice.kind)
+            .any(|object| {
+                while selected.peek().is_some_and(|&prior| prior < object) {
+                    selected.next();
+                }
+                selected.peek() != Some(&object) && emit(Action::ChooseEffectObject { object })
+            })
     }
 
     pub(super) fn select_distributed_counter_donor(
@@ -318,9 +365,9 @@ impl Game {
                     .ok_or(Error::InvalidState("counter donor"))?;
                 let amount = counters.get(choice.kind);
                 if amount != 0 {
-                    let Err(position) = choice.selected.binary_search_by_key(&object, |row| row.0)
+                    let Err(position) = choice.selected.search_ordered_key(&object, |row| row.0)
                     else {
-                        unreachable!("each donor is allocated once")
+                        unreachable!("each donor is allocated once");
                     };
                     choice.selected.insert(position, (object, amount));
                 }

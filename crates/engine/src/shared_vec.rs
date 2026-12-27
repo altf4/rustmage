@@ -52,6 +52,17 @@ impl<T> SharedVec<T> {
     {
         self.as_slice().contains(item)
     }
+    /// Probe an ordered table without borrowing and charging every row.
+    pub(crate) fn search_ordered_key<K: Ord>(
+        &self,
+        key: &K,
+        mut key_for: impl FnMut(&T) -> K,
+    ) -> Result<usize, usize> {
+        self.0.binary_search_by_key(key, |row| {
+            charge(1);
+            key_for(row)
+        })
+    }
     pub(crate) fn ptr_eq(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.0, &other.0)
     }

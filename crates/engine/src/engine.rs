@@ -6547,7 +6547,8 @@ impl Game {
                         return self.visit_player_counter_removal(choice, emit);
                     }
                     TargetCounterRemoval::Distributed(choice) => {
-                        return self.visit_distributed_counter_removal(player, choice, emit);
+                        return self
+                            .visit_distributed_counter_removal(player, choice, proposed, emit);
                     }
                 };
                 if choice.selected.total() >= u128::from(choice.minimum)
@@ -16467,7 +16468,7 @@ impl Game {
                 _ => None,
             },
             distributed_counter_removal: match self.visible_target_counter_removal(owns_choice) {
-                Some(TargetCounterRemoval::Distributed(choice)) => Some(choice.clone()),
+                Some(TargetCounterRemoval::Distributed(choice)) => Some(choice.view()),
                 _ => None,
             },
             face_down_permanents: self.face_down_views(viewer),
