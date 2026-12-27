@@ -516,7 +516,7 @@ fn vaults_share_one_artifact_walk_and_offer_exact_blue_mana() {
                 Zone::Battlefield,
             );
         }
-        put(&mut game, O, "Witching Well", Zone::Battlefield);
+        let well = put(&mut game, O, "Witching Well", Zone::Battlefield);
         for _ in 0..unrelated {
             put(&mut game, O, "Plains", Zone::Battlefield);
         }
@@ -590,6 +590,15 @@ fn vaults_share_one_artifact_walk_and_offer_exact_blue_mana() {
             action, Action::ActivateMana { card, ability: 1, production, .. }
             if *card == remaining && *production == [0, 6, 0, 0, 0, 0]
         )));
+
+        game.record_control(game.object_ref(well), P, None);
+        game.refresh_controllers_after(None);
+        assert!(game.legal_actions().iter().any(|action| matches!(
+            action, Action::ActivateMana { card, ability: 1, production, .. }
+            if *card == remaining && *production == [0, 7, 0, 0, 0, 0]
+        )));
+        game.record_control(game.object_ref(well), O, None);
+        game.refresh_controllers_after(None);
 
         act(&mut game, Action::Pass);
         let old_blue = game.observe(O).players[O.index()].mana[1];
