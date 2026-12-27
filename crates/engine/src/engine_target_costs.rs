@@ -1205,6 +1205,23 @@ impl Game {
         let Some(source) = a.item.source else {
             return false;
         };
+        if a.needs_cast_creature_type()
+            && let Some((spec, base)) = a.cast_creature_type_target()
+            && let required = self.exact_x_targets(&a.item, 0).unwrap_or(spec.min)
+            && required > 0
+        {
+            let counts = self.cast_creature_type_counts(&a.item, base);
+            return counts.into_iter().enumerate().any(|(index, count)| {
+                count >= required
+                    && self.target_payment_announcement_fundable(
+                        &a.with_cast_creature_type(
+                            crate::cards::CreatureType::from_name(crate::CREATURE_TYPES[index])
+                                .or_rollback("validated taxonomy"),
+                        ),
+                        cost,
+                    )
+            });
+        }
         if a.needs_kicker() {
             let independent = source.card.independent_kicker_costs().is_some();
             return source.card.kicker_selections().any(|slots| {

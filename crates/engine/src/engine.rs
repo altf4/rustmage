@@ -1390,6 +1390,9 @@ pub struct CastInfo {
     /// A non-targeted promise, declared before targets; absent until chosen.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub gift: Option<GiftDeclaration>,
+    /// The creature type declared while choosing this spell's targets.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub chosen_creature_type: Option<crate::cards::CreatureType>,
     /// Chosen characteristics, independent of payment/permission method.
     pub face: CastFace,
     /// Canonical physical identity, distinct from the chosen inset definition.
@@ -3222,6 +3225,9 @@ enum Pending {
         player: Player,
     },
     CreatureTypeChoice {
+        player: Player,
+    },
+    CastCreatureTypeChoice {
         player: Player,
     },
     HandLibrarySearch {
@@ -5729,6 +5735,7 @@ impl Game {
             | Pending::EntryReplacement { player }
             | Pending::LinkedChoice { player }
             | Pending::CreatureTypeChoice { player }
+            | Pending::CastCreatureTypeChoice { player }
             | Pending::EntryValue { player }
             | Pending::EntryAttackingDefender { player }
             | Pending::EntryCopy { player }
@@ -6594,6 +6601,9 @@ impl Game {
             }
             Pending::CreatureTypeChoice { .. } => {
                 return self.visit_creature_type_tokens(&mut emit);
+            }
+            Pending::CastCreatureTypeChoice { .. } => {
+                return self.visit_cast_creature_type_choices(proposed, &mut emit);
             }
             Pending::HandLibrarySearch { .. } => {
                 return self.visit_hand_library_search(proposed, &mut emit);
@@ -9978,6 +9988,18 @@ impl Game {
             }
             Action::ChooseBattlefieldPile { pile } => self.choose_linked_pile(pile.index()),
             Action::KeepPermanentType { object } => self.choose_kept_type(object),
+            Action::ChooseCreatureType { creature_type }
+                if matches!(self.state.pending, Pending::CastCreatureTypeChoice { .. }) =>
+            {
+                self.state
+                    .active_announcement_mut()
+                    .item
+                    .cast
+                    .as_mut()
+                    .ok_or(Error::InvalidState("cast record"))?
+                    .chosen_creature_type = Some(creature_type);
+                self.continue_announcement_choices(false);
+            }
             Action::ChooseCreatureType { creature_type } => {
                 self.choose_type_for_tokens(creature_type)
             }
@@ -17230,6 +17252,7 @@ impl Game {
                 Pending::RecoverMilled { .. } => "recover_milled",
                 Pending::MilledSelection { .. } => "milled_selection",
                 Pending::CreatureTypeChoice { .. } => "creature_type_choice",
+                Pending::CastCreatureTypeChoice { .. } => "cast_creature_type_choice",
                 Pending::HandLibrarySearch { .. } => "hand_library_search",
                 Pending::LibraryGraveyardSearch { .. } => "library_graveyard_search",
                 Pending::EffectSearch { .. } => {

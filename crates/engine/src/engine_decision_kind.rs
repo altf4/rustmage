@@ -152,6 +152,7 @@ decision_kinds! {
     SurveilIncrease(player),
     EffectSearch(player),
     CreatureTypeChoice(player),
+    CastCreatureTypeChoice(player),
     HandLibrarySearch(player),
     LibraryGraveyardSearch(player),
     EffectMana(player, production, recipients),

@@ -1,7 +1,7 @@
 //! Shared GRN Izzet stack and announcement rules.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const P: Player = Player::P0;
@@ -182,4 +182,106 @@ fn fixed_spell_copy_uses_all_groups_and_rechecks_eligible_nontargeted_choices() 
     );
     assert_eq!(game.state.players[P.index()].spells_cast_this_turn, 1);
     assert_eq!(game.state.stack.len(), 2);
+}
+
+const CHOOSE_TARGET_TYPE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec {
+            rule: TargetRule::Filtered {
+                base: &TargetRule::Creature,
+                predicate: &TargetPredicate::CastChosenCreatureType,
+            },
+            min: 0,
+            max: usize::MAX,
+        }),
+        &[Instruction::TargetsExactlyX, Instruction::ReturnToHand],
+    ),
+    extras: &CardExtras {
+        x_symbols: 1,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const SHAPESHIFTER: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    keywords: Keywords::CHANGELING,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Type,
+        fragments: &[StaticAbilityFragment::Changeling],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn choose_cast_type(name: &str) -> Action {
+    Action::ChooseCreatureType {
+        creature_type: CreatureType::from_name(name).unwrap(),
+    }
+}
+
+#[test]
+fn cast_type_restricts_the_exact_x_targets_and_survives_spell_copying() {
+    let divination = Card::from_name("Divination").unwrap();
+    let fork = Card::from_name("Impulse").unwrap();
+    let cub = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (divination, &CHOOSE_TARGET_TYPE),
+        (fork, &COPY_SPELL),
+        (cub, &SHAPESHIFTER),
+    ]);
+    let mut game = scenario(P);
+    let bear = put(&mut game, P.other(), "Grizzly Bears", Zone::Battlefield);
+    let changeling = spawn(&mut game, P.other(), cub, Zone::Battlefield);
+    let giant = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    game.record_control(game.object_ref(bear), P, None);
+    let spell = spawn(&mut game, P, divination, Zone::Hand);
+    let copier = spawn(&mut game, P, fork, Zone::Hand);
+
+    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(&mut game, Action::ChooseX { value: 3 });
+
+    let mut no_targets = game.clone();
+    act(&mut no_targets, Action::ChooseX { value: 0 });
+    act(&mut no_targets, choose_cast_type("Eldrazi"));
+    pay(&mut no_targets);
+    assert!(no_targets.state.stack.last().unwrap().targets.is_empty());
+    settle(&mut no_targets);
+
+    act(&mut game, Action::ChooseX { value: 2 });
+    assert_eq!(
+        game.state.pending,
+        Pending::CastCreatureTypeChoice { player: P }
+    );
+    reject(&mut game, choose_cast_type("Eldrazi"));
+    act(&mut game, choose_cast_type("Bear"));
+
+    let choose_target = |card| Action::ChooseTarget {
+        target: Target::Card(card),
+    };
+    reject(&mut game, Action::FinishTargets);
+    reject(&mut game, choose_target(giant));
+    act(&mut game, choose_target(bear));
+    reject(&mut game, choose_target(bear));
+    act(&mut game, choose_target(changeling));
+    pay(&mut game);
+
+    cast(&mut game, copier, Some(Target::Spell(spell)));
+    pass_pair(&mut game);
+    let copy = game.state.stack.last().unwrap();
+    assert!(copy.is_copy);
+    assert_eq!(copy.x, Some(2));
+    assert_eq!(
+        copy.cast.unwrap().chosen_creature_type,
+        CreatureType::from_name("Bear")
+    );
+
+    // The copy has one stale binding. Its other target returns to its owner.
+    game.move_object(changeling, Zone::Graveyard);
+    pass_pair(&mut game);
+    let returned = game.object_view(bear);
+    assert_eq!(returned.zone, Zone::Hand);
+    assert_eq!(returned.owner, P.other());
+    assert_eq!(game.object_view(changeling).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(giant).zone, Zone::Battlefield);
+    settle(&mut game);
 }

@@ -296,6 +296,36 @@ pub(super) struct Announcement {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Announcement {
+    pub(super) fn cast_creature_type_target(&self) -> Option<(TargetSpec, TargetRule)> {
+        let spec = self.plan.single()?;
+        let TargetRule::Filtered {
+            base,
+            predicate: TargetPredicate::CastChosenCreatureType,
+        } = spec.rule
+        else {
+            return None;
+        };
+        self.item.cast.is_some().then_some((spec, *base))
+    }
+
+    pub(super) fn needs_cast_creature_type(&self) -> bool {
+        self.item
+            .cast
+            .is_some_and(|cast| cast.chosen_creature_type.is_none())
+            && self.cast_creature_type_target().is_some()
+    }
+
+    pub(super) fn with_cast_creature_type(&self, kind: crate::cards::CreatureType) -> Self {
+        let mut proposal = self.clone();
+        proposal
+            .item
+            .cast
+            .as_mut()
+            .or_rollback("cast record")
+            .chosen_creature_type = Some(kind);
+        proposal
+    }
+
     pub(super) fn library_top_cast_permission(&self) -> Option<LibraryTopCastPermission> {
         match self.limited_cast_permission.as_deref().copied() {
             Some(LimitedCastPermission::LibraryTop(permission)) => Some(permission),
@@ -1585,6 +1615,7 @@ struct TargetSourceCharacteristics<'a> {
     spell: Option<Card>,
     choosing_cast_targets: bool,
     spell_mana_value: Option<u64>,
+    cast_chosen_creature_type: Option<crate::cards::CreatureType>,
     chosen_x_ceiling: u64,
     source_quantities: Option<&'a SourceQuantityView>,
     source_counters: Option<&'a [SourceCounterQuantityView]>,
@@ -1608,6 +1639,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             spell: Some(definition),
             choosing_cast_targets: true,
             spell_mana_value: (definition.x_symbols() == 0).then(|| definition.fixed_mana_value()),
+            cast_chosen_creature_type: None,
             // Before announcing a concrete X, permit discovery of any potential target.
             chosen_x_ceiling: u64::MAX,
             source_quantities: None,
@@ -1644,6 +1676,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
                 .map(|event| event.recipient),
             spell: (item.kind == StackKind::Spell).then_some(source.card),
             spell_mana_value: (item.kind == StackKind::Spell).then(|| item.mana_value()),
+            cast_chosen_creature_type: item.cast.and_then(|cast| cast.chosen_creature_type),
             chosen_x_ceiling: u64::from(item.x.unwrap_or(0)),
             choosing_cast_targets: false,
             source_quantities: item.source_quantity_lki.as_deref(),
@@ -1891,6 +1924,68 @@ impl Game {
         self.has_remaining_group_targets(&a.item, spec.rule, group, extra, required - count)
     }
 
+    pub(super) fn cast_creature_type_counts(
+        &self,
+        item: &SpellView,
+        rule: TargetRule,
+    ) -> [usize; crate::CREATURE_TYPES.len()] {
+        let mut counts = [0; crate::CREATURE_TYPES.len()];
+        self.visit_item_targets(item, rule, |target| {
+            if let Target::Card(id) = target {
+                let card = self.state.objects[id as usize].card;
+                for index in self.granted_subtypes(id).creature_type_set(card).indices() {
+                    counts[index] += 1;
+                }
+            }
+            false
+        });
+        counts
+    }
+
+    pub(super) fn visit_cast_creature_type_choices(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
+        let announcement = self.state.active_announcement();
+        let (spec, base) = announcement
+            .cast_creature_type_target()
+            .or_rollback("creature-type target rule");
+        let required = self
+            .exact_x_targets(&announcement.item, 0)
+            .unwrap_or(spec.min);
+        let counts =
+            (required > 0).then(|| self.cast_creature_type_counts(&announcement.item, base));
+        let needs_target_payment =
+            required > 0 && self.announcement_requires_target_payment(announcement);
+        let eligible = |kind: crate::cards::CreatureType| {
+            counts
+                .as_ref()
+                .is_none_or(|counts| counts[kind.index()] >= required)
+                && (!needs_target_payment || {
+                    let proposal = announcement.with_cast_creature_type(kind);
+                    proposal
+                        .cost_options()
+                        .filter(|cost| proposal.cost.is_none_or(|locked| locked == *cost))
+                        .any(|cost| self.announcement_cost_fundable(&proposal, cost))
+                })
+        };
+        match proposed {
+            Some(Action::ChooseCreatureType { creature_type }) => {
+                eligible(*creature_type)
+                    && emit(Action::ChooseCreatureType {
+                        creature_type: *creature_type,
+                    })
+            }
+            Some(_) => false,
+            None => crate::CREATURE_TYPES.iter().any(|name| {
+                let creature_type =
+                    crate::cards::CreatureType::from_name(name).or_rollback("validated taxonomy");
+                eligible(creature_type) && emit(Action::ChooseCreatureType { creature_type })
+            }),
+        }
+    }
+
     fn has_remaining_group_targets(
         &self,
         item: &SpellView,
@@ -1899,6 +1994,19 @@ impl Game {
         extra: Option<Target>,
         mut needed: usize,
     ) -> bool {
+        if let TargetRule::Filtered {
+            base,
+            predicate: TargetPredicate::CastChosenCreatureType,
+        } = rule
+            && item
+                .cast
+                .is_some_and(|cast| cast.chosen_creature_type.is_none())
+        {
+            return self
+                .cast_creature_type_counts(item, *base)
+                .into_iter()
+                .any(|count| count >= needed);
+        }
         let selected = || {
             legality_work::rows(&item.targets)
                 .iter()
@@ -3330,6 +3438,8 @@ impl Game {
             };
         } else if a.needs_cost_discount_count() || a.needs_casualty_x() {
             self.state.pending = Pending::X { player };
+        } else if a.needs_cast_creature_type() {
+            self.state.pending = Pending::CastCreatureTypeChoice { player };
         } else if a.additional_cost().is_some_and(forage::is_forage_cost) && a.forage.is_none() {
             self.state.pending = Pending::ForageMethod { player };
         } else if a
@@ -4230,6 +4340,13 @@ impl Game {
                         world.definition(id).has_kicker() && world.printed_abilities_available(id)
                     }
                     TargetPredicate::HasAdventure => self.is_adventurer_card(id, object),
+                    TargetPredicate::CastChosenCreatureType => qualification.is_some_and(|facts| {
+                        facts
+                            .cast_chosen_creature_type
+                            .map_or(facts.choosing_cast_targets, |kind| {
+                                has_subtype(id, kind.name())
+                            })
+                    }),
                     TargetPredicate::SourceChosenCreatureType => {
                         let chosen = qualification
                             .and_then(|row| row.source_quantities)
@@ -5136,6 +5253,7 @@ impl Game {
                 was_foretold: origin == Zone::Exile && self.is_foretold(object),
                 cast_during_casters_main_phase: false,
                 gift: None,
+                chosen_creature_type: None,
                 physical_card: None,
                 face: CastFace::Normal,
                 payment,

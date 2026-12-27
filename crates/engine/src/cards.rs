@@ -762,6 +762,8 @@ pub enum TargetPredicate {
     HasCycling,
     /// A live activated ability other than a mana ability, regardless of playability.
     HasNonmanaActivatedAbility,
+    /// Creature type declared by this exact spell before choosing targets.
+    CastChosenCreatureType,
     SourceChosenCreatureType,
     OwnedByController,
     /// Compare the owners of spell and target independently of their controllers.
