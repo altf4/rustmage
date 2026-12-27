@@ -1673,6 +1673,8 @@ pub enum ManaProduction {
     CommanderIdentity,
     /// Add one mana of a color among controlled legendary permanents after tapping the source.
     TapLegendaryPermanentColor,
+    /// One color among the controller's legendary creatures and planeswalkers after tapping.
+    TapLegendaryCreatureOrPlaneswalkerColor,
     /// Tap mana of one of the recipient's colors, usable only while it has a
     /// different activated ability. The ability itself is still granted.
     SourceColorsWithOtherActivation,
@@ -1849,6 +1851,7 @@ impl ManaProduction {
             | Self::ControlledLandManaTypes { .. }
             | Self::CommanderIdentity
             | Self::TapLegendaryPermanentColor
+            | Self::TapLegendaryCreatureOrPlaneswalkerColor
             | Self::SourceColorsWithOtherActivation
             | Self::SourceColors
             | Self::ChoiceStat { .. }

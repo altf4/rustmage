@@ -15573,6 +15573,7 @@ impl Game {
                         | ManaProduction::ColorsAmongControlledPermanents
                         | ManaProduction::ControlledLandManaTypes { .. }
                         | ManaProduction::TapLegendaryPermanentColor
+                        | ManaProduction::TapLegendaryCreatureOrPlaneswalkerColor
                         | ManaProduction::AnyColorChangingSource(_)
                         | ManaProduction::ChoiceStat { .. }
                         | ManaProduction::MonocoloredPermanentColors

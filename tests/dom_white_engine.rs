@@ -72,3 +72,79 @@ fn a_live_cast_tax_counts_completed_prior_spells_on_each_seat() {
     );
     assert_eq!(game.spell_generic_tax(P, creature, creature_definition), 6);
 }
+
+const LEGENDARY_COLORS_SOURCE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            tap: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::AddMana(
+            ManaProduction::TapLegendaryCreatureOrPlaneswalkerColor,
+        )],
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cycling: false,
+        exhaust: false,
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn legendary_mana_samples_colored_creatures_and_planeswalkers_and_can_yield_zero() {
+    let mox = Card::from_name("Candy Trail").unwrap();
+    let _rules = fixture_rules::activate(&[(mox, &LEGENDARY_COLORS_SOURCE)]);
+    let mut game = scenario(P);
+    let source = spawn(&mut game, P, mox, Zone::Battlefield);
+    game.state.players[P.index()].mana = [0; 6];
+    put(&mut game, P, "The Skullspore Nexus", Zone::Battlefield);
+    put(&mut game, P, "Cloudkin Seer", Zone::Battlefield);
+    put(
+        &mut game,
+        P.other(),
+        "Nicol Bolas, Dragon-God",
+        Zone::Battlefield,
+    );
+
+    let outputs = |game: &Game| {
+        game.legal_actions()
+            .into_iter()
+            .filter_map(|action| match action {
+                Action::ActivateMana {
+                    card, production, ..
+                } if card == source => Some(production),
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(outputs(&game), vec![[0; 6]]);
+    let mut zero = game.clone();
+    choose(
+        &mut zero,
+        |action| matches!(action, Action::ActivateMana { card, .. } if *card == source),
+    );
+    assert_eq!(zero.state.players[P.index()].mana, [0; 6]);
+    assert!(zero.object_view(source).tapped);
+
+    let planeswalker = put(
+        &mut game,
+        P,
+        "Ajani, Adversary of Tyrants",
+        Zone::Battlefield,
+    );
+    let creature = put(
+        &mut game,
+        P,
+        "Emmara, Soul of the Accord",
+        Zone::Battlefield,
+    );
+    assert_eq!(outputs(&game), vec![[1, 0, 0, 0, 0, 0], [0, 0, 0, 0, 1, 0]]);
+    game.change_controller(game.object_ref(creature), P.other());
+    assert_eq!(outputs(&game), vec![[1, 0, 0, 0, 0, 0]]);
+    game.move_object(planeswalker, Zone::Graveyard);
+    assert_eq!(outputs(&game), vec![[0; 6]]);
+}

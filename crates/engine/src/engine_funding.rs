@@ -1113,7 +1113,10 @@ impl<'g> FundingState<'g> {
             | ManaProduction::SourceColorsWithOtherActivation
             | ManaProduction::SourceColors
             | ManaProduction::CommanderIdentity
-            | ManaProduction::TapLegendaryPermanentColor => ManaProduction::any_color(1),
+            | ManaProduction::TapLegendaryPermanentColor
+            | ManaProduction::TapLegendaryCreatureOrPlaneswalkerColor => {
+                ManaProduction::any_color(1)
+            }
             ManaProduction::ChoiceStat { colors, .. } => ManaProduction::Choice {
                 mask: colors,
                 amount: u32::MAX,
@@ -4325,7 +4328,10 @@ impl<'g> FundingState<'g> {
                     | ManaProduction::ChosenColor
                     | ManaProduction::ChosenColorAmount(_)
                     | ManaProduction::CommanderIdentity
-                    | ManaProduction::TapLegendaryPermanentColor => recipe.in_world(self, id),
+                    | ManaProduction::TapLegendaryPermanentColor
+                    | ManaProduction::TapLegendaryCreatureOrPlaneswalkerColor => {
+                        recipe.in_world(self, id)
+                    }
                     ManaProduction::TapChoiceAtCreaturePowerThreshold { .. }
                     | ManaProduction::TapManaAtCreaturePowerThreshold { .. } => {
                         self.production_upper(recipe)

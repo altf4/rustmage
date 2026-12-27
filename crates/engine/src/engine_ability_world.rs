@@ -3242,7 +3242,8 @@ impl ManaInWorld for ManaProduction {
                     u32::from(i < 5 && mask & (1 << i) != 0)
                 }))
             }
-            Self::TapLegendaryPermanentColor => {
+            Self::TapLegendaryPermanentColor | Self::TapLegendaryCreatureOrPlaneswalkerColor => {
+                let limits_kinds = matches!(self, Self::TapLegendaryCreatureOrPlaneswalkerColor);
                 let mut object = world.object(source).clone();
                 object.tapped = true;
                 let tapped = SourceTappedWorld {
@@ -3256,6 +3257,8 @@ impl ManaInWorld for ManaProduction {
                     let permanent = tapped.object(id);
                     if permanent.zone == Zone::Battlefield
                         && permanent.controller == controller
+                        && (!limits_kinds
+                            || tapped.kinds(id) & (1 | crate::cards::PLANESWALKER_KIND) != 0)
                         && tapped.legendary(id)
                     {
                         mask |= tapped.colors(id) & 31;

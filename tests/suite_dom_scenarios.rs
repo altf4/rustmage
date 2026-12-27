@@ -1,4 +1,6 @@
 #![allow(dead_code)]
 mod support;
 
+mod dom_black_red_engine;
+mod dom_green_engine;
 mod dom_white_engine;
