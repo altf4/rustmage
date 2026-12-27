@@ -967,10 +967,17 @@ fn azorius_printings_reuse_their_canonical_rules_including_land_entry_and_mana()
             branch.state.players[0].mana = [0; 6];
             let mut expected = [0; 6];
             expected[index] = 1;
-            choose(&mut branch, |action| {
-                matches!(action,
-                    Action::ActivateMana { card, production, .. } if *card == land && *production == expected
-                )
+            choose(&mut branch, |action| match action {
+                Action::TapMana { card } => {
+                    *card == land && name == "Hallowed Fountain" && index == 0
+                }
+                Action::TapGrantedMana {
+                    card, production, ..
+                }
+                | Action::ActivateMana {
+                    card, production, ..
+                } => *card == land && *production == expected,
+                _ => false,
             });
             assert_eq!(branch.state.players[0].mana, expected);
         }
