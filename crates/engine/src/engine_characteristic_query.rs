@@ -882,11 +882,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         if self
             .roles()
             .and_then(|roles| roles.power_toughness_switches.as_ref())
-            .is_some_and(|switches| {
-                switches
-                    .search_ordered_key(&self.reference(id), |object| *object)
-                    .is_ok()
-            })
+            .and_then(|switches| switches.get(id as usize))
+            .copied()
+            .flatten()
+            .is_some_and(|object| object == self.reference(id))
         {
             std::mem::swap(&mut stats.power, &mut stats.toughness);
         }

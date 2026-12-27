@@ -348,6 +348,19 @@ fn power_toughness_switches_follow_the_current_stats_and_exact_incarnation() {
     assert_eq!(stats(&even, wall), (5, 2));
     assert!(even.observe(P).power_toughness_switches.is_empty());
 
+    let mut returned = game.clone();
+    returned.move_object(wall, Zone::Exile);
+    returned.move_object(wall, Zone::Battlefield);
+    assert_eq!(stats(&returned, wall), (2, 1));
+    assert!(returned.observe(P).power_toughness_switches.is_empty());
+    announce(&mut returned, second_switch, &[Target::Card(wall)]);
+    settle(&mut returned);
+    assert_eq!(stats(&returned, wall), (1, 2));
+    assert_eq!(
+        returned.observe(P).power_toughness_switches,
+        [returned.object_ref(wall)]
+    );
+
     game.state.step = Step::End;
     game.give_priority();
     pass_pair(&mut game);

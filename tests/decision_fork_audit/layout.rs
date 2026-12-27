@@ -287,6 +287,33 @@ check_record!(
     ]
 );
 
+// Resolved effects rebuild their indexed exact recipients in the reconstructed game.
+check_record!(
+    roles::RoleState,
+    switch [],
+    replay [
+        clock, deferred_timestamps, toughness_combat_damage, land_entry_tap_sources,
+        next_enchantment_creature_entry_counters, next_entry_copies,
+        creature_flash_and_entry_counters, creature_entry_counters_this_turn,
+        prohibit_opponent_nonhand_casts, opposing_noncreature_tax_until_next_turn,
+        prohibited_opponent_cast_values, prohibited_opponent_cast_names, attached,
+        attachment_origins, base_stats, until_next_turn_stats, power_toughness_switches,
+        live_static, stat_subjects, ability_timestamps, creature_types, basic_land_types,
+        animations, returned_auras, keyword_effects, source_linked_effects, phase_in_holds,
+        next_controller_untap_locks, next_untap_kind_locks, exile_grant_cast_history,
+        resolved_ability_modifications, ability_removal_sources, characteristic_sources,
+        control_change_sources, melded_permanents, merge_departure_orders, merged,
+        merge_activations, meld_departure_orders, harnessed, source_prevention, damage_life_floors,
+        player_damage_shields, creature_damage_shields, damage_doublers,
+        creature_damage_redirections, token_doublers, noncombat_damage_increases,
+        player_or_battle_damage_increases, creature_counter_increases, permanent_counter_increases,
+        chosen_creature_links
+    ]
+);
+
+// Replaying departure captures the owner before an object's slot can be reused.
+check_record!(SourceTargetLki, switch [], replay [owner, controller, kinds, colors]);
+
 check_record!(
     TriggerSourceMoveView,
     switch [],

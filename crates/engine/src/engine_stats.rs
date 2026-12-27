@@ -999,23 +999,26 @@ impl Game {
     }
 
     pub(super) fn switch_power_toughness_this_turn(&mut self, targets: &[CardId]) {
-        for &id in targets {
-            if !self.on_battlefield(id) {
-                continue;
-            }
-            let object = self.object_ref(id);
-            let switches = &mut self
-                .state
-                .roles
-                .get_or_insert_default()
-                .power_toughness_switches;
-            let switches = switches.get_or_insert_default();
-            match switches.search_ordered_key(&object, |current| *current) {
-                Ok(index) => {
-                    switches.remove(index);
-                }
-                Err(index) => switches.insert(index, object),
-            }
+        let recipients: Vec<_> = targets
+            .iter()
+            .copied()
+            .filter(|&id| self.on_battlefield(id))
+            .map(|id| self.object_ref(id))
+            .collect();
+        let Some(last) = recipients.iter().map(|object| object.card as usize).max() else {
+            return;
+        };
+        let switches = self
+            .state
+            .roles
+            .get_or_insert_default()
+            .power_toughness_switches
+            .get_or_insert_default();
+        let rows = &mut **switches;
+        legality_work::grow_with(rows, last + 1, || None);
+        for object in recipients {
+            let row = &mut rows[object.card as usize];
+            *row = (*row != Some(object)).then_some(object);
         }
     }
 

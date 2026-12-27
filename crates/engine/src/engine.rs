@@ -16903,7 +16903,7 @@ impl Game {
                 .as_ref()
                 .and_then(|roles| roles.power_toughness_switches.as_ref())
                 .into_iter()
-                .flat_map(|switches| switches.iter().copied())
+                .flat_map(|switches| switches.iter().flatten().copied())
                 .filter(|object| self.object_ref(object.card) == *object)
                 .collect(),
             cast_entry_counters: s
