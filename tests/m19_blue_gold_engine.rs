@@ -105,3 +105,95 @@ fn exact_source_observes_combat_and_noncombat_damage_only_to_its_opponent() {
         assert_eq!(base.state.players[player.index()].cards_drawn_this_turn, 0);
     }
 }
+
+const MILL_AND_COUNT_GRAVEYARD: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+            opponent_only: true,
+        })),
+        &[
+            Instruction::Mill(PlayerSet::Targeted, 3),
+            Instruction::DrawScaled(
+                PlayerSet::Controller,
+                AmountValue::MilledGraveyardCardKinds(2),
+            ),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn mill_graveyard_kind_count_ignores_cards_redirected_to_public_exile() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &MILL_AND_COUNT_GRAVEYARD)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut base = scenario(player);
+    let spell = spawn(&mut base, player, Card::Shock, Zone::Hand);
+    let old_land = put(&mut base, opponent, "Forest", Zone::Graveyard);
+    let lands = [
+        put(&mut base, opponent, "Island", Zone::Library),
+        put(&mut base, opponent, "Mountain", Zone::Library),
+    ];
+    let nonland = put(&mut base, opponent, "Cancel", Zone::Library);
+    let mut redirected = base.clone();
+    put(&mut redirected, player, "Rest in Peace", Zone::Battlefield);
+    for (mut game, destination, draws) in [(base, Zone::Graveyard, 2), (redirected, Zone::Exile, 0)]
+    {
+        cast(&mut game, spell, Some(Target::Player(opponent)));
+        settle(&mut game);
+        assert_eq!(
+            game.state.players[player.index()].cards_drawn_this_turn,
+            draws
+        );
+        assert_eq!(game.object_view(old_land).zone, Zone::Graveyard);
+        for card in lands.into_iter().chain([nonland]) {
+            assert_eq!(game.object_view(card).zone, destination);
+        }
+    }
+}
+
+const EXILE_ABOVE_BOTTOM: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+            opponent_only: false,
+        })),
+        &[Instruction::ExileLibrariesExceptBottom(PlayerSet::Targeted)],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn target_players_library_exile_keeps_the_exact_bottom_and_is_face_up() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &EXILE_ABOVE_BOTTOM)]);
+    let caster = Player::P0;
+    for target in [caster, caster.other()] {
+        for size in [0, 1, 4] {
+            let mut game = scenario(caster);
+            let hand_spell = spawn(&mut game, caster, Card::Shock, Zone::Hand);
+            let original: Vec<_> = game.state.players[target.index()].library.to_vec();
+            for &card in &original[size..] {
+                game.move_object(card, Zone::Hand);
+            }
+            let kept = original[..size].first().map(|&card| game.object_ref(card));
+            let other = game.state.players[target.other().index()].library.clone();
+            let to_exile = original[..size].iter().skip(1).copied();
+            cast(&mut game, hand_spell, Some(Target::Player(target)));
+            settle(&mut game);
+            assert_eq!(
+                game.state.players[target.index()].library.as_slice(),
+                kept.as_ref()
+                    .map_or(&[][..], |object| std::slice::from_ref(&object.card))
+            );
+            assert_eq!(game.state.players[target.other().index()].library, other);
+            if let Some(kept) = kept {
+                assert_eq!(game.object_ref(kept.card), kept);
+            }
+            for card in to_exile {
+                let view = game.observe(target.other());
+                let exiled = view.objects.iter().find(|row| row.id == card).unwrap();
+                assert_eq!(exiled.zone, Zone::Exile);
+                assert_eq!(exiled.card, Card::Forest);
+            }
+        }
+    }
+}

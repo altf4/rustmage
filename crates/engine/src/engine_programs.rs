@@ -7320,9 +7320,22 @@ impl Game {
                         };
                     }
                 }
-                Instruction::ExileOpponentLibrariesExceptBottom => {
-                    let library = &self.state.players[item.controller.other().index()].library;
-                    let ids = library.iter().skip(1).copied().collect::<Vec<_>>();
+                Instruction::ExileOpponentLibrariesExceptBottom
+                | Instruction::ExileLibrariesExceptBottom(_) => {
+                    let players = match instruction {
+                        Instruction::ExileLibrariesExceptBottom(players) => players,
+                        _ => PlayerSet::Opponent,
+                    };
+                    let ids: Vec<_> = self
+                        .program_players(players, &item)
+                        .flat_map(|player| {
+                            self.state.players[player.index()]
+                                .library
+                                .iter()
+                                .skip(1)
+                                .copied()
+                        })
+                        .collect();
                     let before = self.death_trigger_sources();
                     let events = self.move_objects_raw(&ids, Zone::Exile);
                     self.finish_zone_events(&events, &before);

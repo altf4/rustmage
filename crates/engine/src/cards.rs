@@ -4864,6 +4864,8 @@ pub enum Instruction {
         amount: u64,
     },
     ExileOpponentLibrariesExceptBottom,
+    /// Exile every card above the bottom of the selected libraries face up.
+    ExileLibrariesExceptBottom(PlayerSet),
     /// Create a source-independent delayed ability for each exact legal target.
     DelayTargetEvent {
         event: DelayedTargetEvent,
@@ -10378,6 +10380,8 @@ pub enum AmountValue {
     /// Generic mana paid by the most recent variable payment in this resolution.
     ResolutionManaPaid,
     MilledCreatures,
+    /// Count these card kinds only among the actual graveyard arrivals of the last mill.
+    MilledGraveyardCardKinds(u16),
     /// Cards of this subtype still identifiable from the preceding actual mill.
     MilledSubtypeCount(&'static str),
     /// Count currently identifiable cards of this color in the remembered public arrivals.

@@ -1514,6 +1514,19 @@ impl Game {
                         && object.card.is_creature()
                 })
                 .count() as u128,
+            AmountValue::MilledGraveyardCardKinds(kinds) => self
+                .state
+                .active_resolution()
+                .milled
+                .iter()
+                .filter(|reference| {
+                    let object = &self.state.objects[reference.card as usize];
+                    object.generation == reference.generation
+                        && object.zone == Zone::Graveyard
+                        && object.is_card()
+                        && self.current_kinds(reference.card) & kinds != 0
+                })
+                .count() as u128,
             AmountValue::MilledCardKinds { any, excluded } => self
                 .state
                 .resolving
