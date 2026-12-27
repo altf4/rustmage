@@ -682,6 +682,9 @@ fn kaya_orzhov_usurper_uses_same_graveyard_permanent_threshold_and_exiled_owners
     if plus.legal_actions().contains(&Action::FinishTargets) {
         act(&mut plus, Action::FinishTargets);
     }
+    if matches!(plus.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut plus);
+    }
     settle(&mut plus);
     assert_eq!(plus.object_view(creature).zone, Zone::Exile);
     assert_eq!(plus.object_view(spell).zone, Zone::Exile);
@@ -701,6 +704,9 @@ fn kaya_orzhov_usurper_uses_same_graveyard_permanent_threshold_and_exiled_owners
             target: Target::Card(cheap),
         },
     );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
     settle(&mut game);
     assert_eq!(game.object_view(cheap).zone, Zone::Exile);
 
@@ -726,9 +732,11 @@ fn split(game: &mut Game, source: CardId, half: SplitHalf, target: Target) {
             flash_surcharge: false,
         },
     );
-    choose(game, |action| {
-        matches!(action, Action::ChooseSpellCost { .. })
-    });
+    if matches!(game.state.pending, Pending::SpellCost { .. }) {
+        choose(game, |action| {
+            matches!(action, Action::ChooseSpellCost { .. })
+        });
+    }
     act(game, Action::ChooseTarget { target });
     pay(game);
 }
@@ -739,6 +747,7 @@ fn consecrate_and_consume_choose_independent_draw_and_greatest_power_routes() {
     let card = put(&mut game, P, "Consecrate // Consume", Zone::Hand);
     let corpse = put(&mut game, Q, "Bear Cub", Zone::Graveyard);
     let large = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let equal = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
     let small = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
     let mut consecrate = game.clone();
     split(&mut consecrate, card, SplitHalf::Left, Target::Card(corpse));
@@ -758,6 +767,7 @@ fn consecrate_and_consume_choose_independent_draw_and_greatest_power_routes() {
     };
     act(&mut game, large);
     assert_eq!(game.state.players[0].life, 23);
+    assert_eq!(game.object_view(equal).zone, Zone::Battlefield);
 }
 
 #[test]

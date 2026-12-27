@@ -31,5 +31,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::KeywordGrant(0, TOKENS)],
         },
     ],
+    extras: &CardExtras {
+        keyword_grants: &[TOKENS],
+        ..CardExtras::EMPTY
+    },
     ..CardRules::EMPTY
 };
