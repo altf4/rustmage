@@ -918,6 +918,42 @@ impl Game {
         });
     }
 
+    pub(super) fn damage_target_and_take_its_power_damage(
+        &mut self,
+        item: &SpellView,
+        amount: u16,
+    ) {
+        let Some(target) = item.targets.iter().find_map(|&bound| {
+            if self.same_target_object(bound)
+                && let Target::Card(id) = bound.target
+                && self.is_creature(id)
+            {
+                Some(id)
+            } else {
+                None
+            }
+        }) else {
+            return;
+        };
+        let opposing_power = self.stats(target).power.max(0);
+        self.apply_damage_batch(&[
+            DamageEvent {
+                preventable: true,
+                source: self.program_damage_source(item),
+                target: Target::Card(target),
+                amount: i128::from(amount),
+                combat: false,
+            },
+            DamageEvent {
+                preventable: true,
+                source: self.damage_source(target),
+                target: Target::Player(item.controller),
+                amount: opposing_power,
+                combat: false,
+            },
+        ]);
+    }
+
     pub(super) fn damage_target_and_target_players_permanents(
         &mut self,
         item: &SpellView,
@@ -928,9 +964,19 @@ impl Game {
         kinds_filter: (u16, u16),
     ) {
         let (required_kinds, excluded_kinds) = kinds_filter;
-        let controller = item.targets.iter().find_map(|bound| match bound.target {
-            Target::Player(player) if bound.group == player_group => Some(player),
-            _ => None,
+        let controller = item.targets.iter().find_map(|&bound| {
+            if bound.group != player_group || !self.same_target_object(bound) {
+                return None;
+            }
+            match bound.target {
+                Target::Player(player) => Some(player),
+                Target::Card(id)
+                    if self.current_kinds(id) & crate::cards::PLANESWALKER_KIND != 0 =>
+                {
+                    Some(self.state.objects[id as usize].controller)
+                }
+                _ => None,
+            }
         });
         let query = self.characteristic_query();
         let permanents = self

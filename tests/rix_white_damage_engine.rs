@@ -185,3 +185,87 @@ fn doubled_combat_damage_does_not_double_the_blockers_share() {
     assert_eq!(game.object_view(blocker).zone, Zone::Graveyard);
     assert_eq!(game.object_view(attacker).damage, 3);
 }
+
+const PAIRED_DAMAGE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+            zone: TargetZone::Battlefield,
+            kinds: 1,
+            relation: 1,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        })),
+        &[Instruction::DamageTargetAndTakeItsPowerDamage(15)],
+    ),
+    ..CardRules::EMPTY
+};
+const SIGNED_DESTRUCTION: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+            opponent_only: true,
+        })),
+        &[Instruction::DestroyTargetPlayersCreaturesThenDamageByPower(
+            0,
+        )],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn opposite_damage_in_one_event_uses_the_target_creatures_lifelink() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &PAIRED_DAMAGE)]);
+    let mut game = scenario(player);
+    let fight = spawn(&mut game, player, spell, Zone::Hand);
+    let target = put(
+        &mut game,
+        opponent,
+        "Vampire of the Dire Moon",
+        Zone::Battlefield,
+    );
+    cast(&mut game, fight, Some(Target::Card(target)));
+
+    let mut illegal = game.clone();
+    illegal.move_object(target, Zone::Exile);
+    settle(&mut illegal);
+    assert_eq!(illegal.state.players[player.index()].life, 20);
+    assert_eq!(illegal.state.players[opponent.index()].life, 20);
+
+    settle(&mut game);
+    assert_eq!(game.object_view(target).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[player.index()].life, 19);
+    assert_eq!(game.state.players[opponent.index()].life, 21);
+}
+
+#[test]
+fn damage_after_group_destruction_uses_signed_lki_and_live_survivors() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &SIGNED_DESTRUCTION)]);
+    let mut game = scenario(player);
+    let attack = spawn(&mut game, player, spell, Zone::Hand);
+    let fallen = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    let negative = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let survivor = put(
+        &mut game,
+        opponent,
+        "Zetalpa, Primal Dawn",
+        Zone::Battlefield,
+    );
+    let friendly = put(&mut game, player, "Shivan Dragon", Zone::Battlefield);
+    game.state.objects[negative as usize].growth.power = -3;
+    cast(&mut game, attack, Some(Target::Player(opponent)));
+    settle(&mut game);
+
+    assert_eq!(game.object_view(fallen).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(negative).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(survivor).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(friendly).zone, Zone::Battlefield);
+    assert_eq!(game.state.players[opponent.index()].life, 14);
+}

@@ -93,6 +93,66 @@ impl Game {
         (events, observers)
     }
 
+    pub(super) fn destroy_target_players_creatures_then_damage_by_power(
+        &mut self,
+        item: &SpellView,
+        group: u16,
+    ) {
+        let Some(player) = item.targets.iter().find_map(|bound| match bound.target {
+            Target::Player(player) if bound.group == group => Some(player),
+            _ => None,
+        }) else {
+            return;
+        };
+        let source = self.program_damage_source(item);
+        let query = self.characteristic_query();
+        let affected: Vec<_> = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(index, object)| {
+                let id = index as CardId;
+                (object.zone == Zone::Battlefield
+                    && object.controller == player
+                    && ability_world::CharacteristicWorld::kinds(&query, id) & 1 != 0)
+                    .then(|| query.object_ref(id))
+            })
+            .collect();
+        let changes = self.destroy_objects_outcome(affected.iter().copied());
+        let mut departed = linear::IdMap::default();
+        for event in changes {
+            if event.moved {
+                *departed.entry(linear::identity(Some(event.before.reference))) =
+                    event.before.power;
+            }
+        }
+        let live = self.characteristic_query().with_stat_provider_index();
+        let total = affected
+            .into_iter()
+            .map(|object| {
+                if self.on_battlefield(object.card) && self.object_ref(object.card) == object {
+                    live.stats(object.card).power
+                } else {
+                    departed
+                        .get(linear::identity(Some(object)))
+                        .copied()
+                        .unwrap_or(0)
+                }
+            })
+            .try_fold(0_i128, i128::checked_add)
+            .capacity("combined creature power exhausted");
+        if total > 0 {
+            self.apply_damage_batch(&[DamageEvent {
+                preventable: true,
+                source,
+                target: Target::Player(player),
+                amount: total,
+                combat: false,
+            }]);
+        }
+    }
+
     pub(super) fn destroy_targets_remember_copies(&mut self, item: &SpellView, minimum_x: u32) {
         self.state.active_resolution_mut().remembered_copy_recipes = None;
         if item.x.unwrap_or(0) < minimum_x {

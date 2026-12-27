@@ -5865,6 +5865,8 @@ pub enum Instruction {
     GrantControlledTransformedPermanentsThisTurn(Keywords),
     /// Grant only creatures currently controlled by the resolving controller.
     GrantControlledCreaturesThisTurn(Keywords),
+    /// The source damages the target creature as that creature deals its power to your player.
+    DamageTargetAndTakeItsPowerDamage(u16),
     DamageTargetAndController {
         damage: i32,
         controller_damage: i32,
@@ -7243,6 +7245,8 @@ pub enum Instruction {
         excluded_kinds: u16,
     },
     /// In the same event, damage the player target and their current creatures.
+    /// Destroy the target player’s creatures, then deal their combined signed power to that player.
+    DestroyTargetPlayersCreaturesThenDamageByPower(u16),
     DamageTargetPlayerAndTheirCreatures {
         group: u16,
         player_amount: i32,

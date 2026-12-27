@@ -8073,6 +8073,9 @@ impl Game {
                         keywords,
                     );
                 }
+                Instruction::DamageTargetAndTakeItsPowerDamage(amount) => {
+                    self.damage_target_and_take_its_power_damage(&item, amount);
+                }
                 Instruction::DamageTargetAndController {
                     damage,
                     controller_damage,
@@ -11415,6 +11418,9 @@ impl Game {
                     creature_amount,
                     (1, excluded_kinds),
                 ),
+                Instruction::DestroyTargetPlayersCreaturesThenDamageByPower(group) => {
+                    self.destroy_target_players_creatures_then_damage_by_power(&item, group);
+                }
                 Instruction::DamageTargetPlayerAndTheirCreatures {
                     group,
                     player_amount,
