@@ -295,3 +295,137 @@ fn battlefield_library_cost_moves_the_borrowed_source_before_the_extra_turn_abil
     assert_eq!(schedule.pending.len(), 1);
     assert_eq!(schedule.pending[0].player, player);
 }
+
+const BISHOP_EXILE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+    zone: TargetZone::Battlefield,
+    kinds: 1,
+    relation: 1,
+    other: false,
+    nonland: false,
+    tapped: false,
+    min_mana: 0,
+    max_mana: u32::MAX,
+}));
+const LINKED_POWER: CardRules = CardRules {
+    effect: Effect::Creature(1, 1),
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: BISHOP_EXILE,
+            program: &[Instruction::ExileUntilSourceLeavesLinked(0)],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::SelfAttacks,
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+                base: &TargetRule::Object {
+                    zone: TargetZone::Battlefield,
+                    kinds: 0,
+                    relation: -1,
+                    other: false,
+                    nonland: false,
+                    tapped: false,
+                    min_mana: 0,
+                    max_mana: u32::MAX,
+                },
+                predicate: &TargetPredicate::Subtype("Vampire"),
+            })),
+            program: &[Instruction::ModifyTargetsByLinkedExiledPower(0)],
+        },
+    ],
+    activated: &[ActivatedAbility {
+        targets: BISHOP_EXILE,
+        program: &[Instruction::ExileTargetsLinkedToAbility(1)],
+        ..ACTIVATION
+    }],
+    ..CardRules::EMPTY
+};
+
+fn choose_card(game: &mut Game, id: CardId) {
+    act(
+        game,
+        Action::ChooseTarget {
+            target: Target::Card(id),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(game, Action::FinishTargets);
+    }
+}
+
+#[test]
+fn linked_exiled_power_is_signed_current_power_of_only_the_associated_cards() {
+    let bishop = Card::from_name("Vampire of the Dire Moon").unwrap();
+    let _rules = fixture_rules::activate(&[(bishop, &LINKED_POWER)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, bishop, Zone::Hand);
+    let watcher = put(
+        &mut game,
+        player,
+        "Yarok, the Desecrated",
+        Zone::Battlefield,
+    );
+    let positive = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    let negative = put(&mut game, opponent, "Loot, the Anomaly", Zone::Battlefield);
+    let unrelated = put(&mut game, opponent, "Shivan Dragon", Zone::Battlefield);
+    let beneficiary = put(&mut game, opponent, "Vampire Sovereign", Zone::Battlefield);
+    let original = game.stats(beneficiary);
+    game.add_counter(positive, CounterKind::PlusOne, 3);
+    cast(&mut game, source, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    for id in [positive, negative] {
+        choose_card(&mut game, id);
+    }
+    settle(&mut game);
+    for id in [positive, negative] {
+        assert_eq!(game.object_view(id).zone, Zone::Exile);
+    }
+    game.move_object(watcher, Zone::Graveyard);
+    choose(
+        &mut game,
+        |action| matches!(action, Action::AnnounceActivate { card, ability: 0, .. } if *card == source),
+    );
+    choose_card(&mut game, unrelated);
+    settle(&mut game);
+    assert_eq!(game.object_view(unrelated).zone, Zone::Exile);
+
+    game.state.objects[source as usize].summoning_sick = false;
+    game.begin_step(Step::BeginCombat);
+    game.give_priority();
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Attack { card: source });
+    act(&mut game, Action::FinishAttackers);
+    choose_card(&mut game, beneficiary);
+
+    let mut stale = game.clone();
+    stale.move_object(positive, Zone::Graveyard);
+    stale.move_object(positive, Zone::Exile);
+    settle(&mut stale);
+    assert_eq!(
+        stale.stats(beneficiary),
+        original
+            + Stats {
+                power: -2,
+                toughness: -2
+            }
+    );
+
+    let mut departed = game.clone();
+    departed.move_object(source, Zone::Hand);
+    settle(&mut departed);
+    assert_eq!(departed.object_view(positive).zone, Zone::Battlefield);
+    assert_eq!(departed.stats(beneficiary), original);
+
+    settle(&mut game);
+    assert_eq!(
+        game.stats(beneficiary),
+        original
+            + Stats {
+                power: 1,
+                toughness: 1
+            }
+    );
+}

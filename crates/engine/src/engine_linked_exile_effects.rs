@@ -401,11 +401,24 @@ impl Game {
     }
 
     pub(super) fn exile_targets_linked_to_ability(&mut self, item: &SpellView, link: u16) {
+        if item.source.is_none() {
+            return;
+        }
+        let ids = self.linked_exile_target_ids(item);
+        let events = self.move_objects_raw(&ids, Zone::Exile);
+        self.remember_ability_linked_exile_events(item, link, &events);
+        self.finish_zone_events(&events, &[]);
+    }
+
+    pub(super) fn remember_ability_linked_exile_events(
+        &mut self,
+        item: &SpellView,
+        link: u16,
+        events: &[ZoneChange],
+    ) {
         let Some(source) = item.source else {
             return;
         };
-        let ids = self.linked_exile_target_ids(item);
-        let events = self.move_objects_raw(&ids, Zone::Exile);
         let turn = self.state.turn;
         let cohort = item.linked_activation_cohort();
         let links = &mut self
@@ -429,7 +442,6 @@ impl Game {
                 },
             });
         }
-        self.finish_zone_events(&events, &[]);
     }
 
     pub(super) fn ability_linked_exiles<'a>(
@@ -450,11 +462,26 @@ impl Game {
                     && Some(row.exile.source) == source
                     && row.exile.ability_origin == origin
                     && row.exile.acquired_link_cohort == cohort
-                    && self.object_ref(object.card) == object
-                    && self.state.objects[object.card as usize].zone == Zone::Exile
-                    && self.state.objects[object.card as usize].is_card())
+                    && self.is_exact_face_up_exile_card(object))
                 .then_some(object)
             })
+    }
+
+    pub(super) fn modify_targets_by_linked_exiled_power(&mut self, item: &SpellView, link: u16) {
+        let query = self.characteristic_query().with_stat_provider_index();
+        let power = self
+            .ability_linked_exiles(item, link)
+            .map(|object| query.stats(object.card).power)
+            .try_fold(0i128, i128::checked_add)
+            .capacity("linked exiled power exhausted");
+        if power != 0 {
+            for id in self.keyword_subjects(item, Subject::Targets) {
+                self.state.objects[id as usize].growth += Stats {
+                    power,
+                    toughness: power,
+                };
+            }
+        }
     }
 
     pub(super) fn exile_targets_linked(&mut self, item: &SpellView, capture_mutant: bool) {

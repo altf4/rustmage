@@ -1285,7 +1285,11 @@ impl Game {
     }
 
     pub(super) fn exile_until_source_leaves(&mut self, item: &SpellView) -> Vec<ZoneChange> {
-        self.exile_targets_until_source_leaves(item, None)
+        self.exile_targets_until_source_leaves(item, None, None)
+    }
+
+    pub(super) fn exile_until_source_leaves_linked(&mut self, item: &SpellView, link: u16) {
+        self.exile_targets_until_source_leaves(item, None, Some(link));
     }
 
     pub(super) fn exile_until_source_leaves_with_return_trigger(
@@ -1293,13 +1297,14 @@ impl Game {
         item: &SpellView,
         ability: u16,
     ) {
-        self.exile_targets_until_source_leaves(item, Some(ability));
+        self.exile_targets_until_source_leaves(item, Some(ability), None);
     }
 
     fn exile_targets_until_source_leaves(
         &mut self,
         item: &SpellView,
         return_ability: Option<u16>,
+        link: Option<u16>,
     ) -> Vec<ZoneChange> {
         let Some(source) = item.source else {
             return Vec::new();
@@ -1318,6 +1323,9 @@ impl Game {
         };
         if let Some(ability) = return_ability {
             self.watch_linked_exile_returns(item, ability, &events);
+        }
+        if let Some(link) = link {
+            self.remember_ability_linked_exile_events(item, link, &events);
         }
         self.finish_zone_events(&events, &[]);
         events

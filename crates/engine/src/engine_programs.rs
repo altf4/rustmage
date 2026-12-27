@@ -10318,10 +10318,19 @@ impl Game {
                     }
                 }
                 Instruction::ScheduleNextEndStepWithTargets { ability } => {
-                    let objects: Vec<_> = item.targets.iter().filter_map(|bound| bound.object).collect();
+                    let objects: Vec<_> = item
+                        .targets
+                        .iter()
+                        .filter_map(|bound| bound.object)
+                        .collect();
                     if !objects.is_empty() {
                         self.schedule_delayed_step(
-                            &item, TriggerStep::End, CastRelation::Any, ability, objects, None,
+                            &item,
+                            TriggerStep::End,
+                            CastRelation::Any,
+                            ability,
+                            objects,
+                            None,
                         );
                     }
                 }
@@ -19252,6 +19261,12 @@ impl Game {
                             .moved_count =
                             Some(count.try_into().capacity("exiled creature count exhausted"));
                     }
+                }
+                Instruction::ExileUntilSourceLeavesLinked(link) => {
+                    self.exile_until_source_leaves_linked(&item, link);
+                }
+                Instruction::ModifyTargetsByLinkedExiledPower(link) => {
+                    self.modify_targets_by_linked_exiled_power(&item, link);
                 }
                 Instruction::ExileUntilSourceLeavesWithReturnTrigger { ability } => {
                     self.exile_until_source_leaves_with_return_trigger(&item, ability);

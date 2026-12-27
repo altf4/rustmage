@@ -9429,6 +9429,10 @@ pub enum Instruction {
     /// surcharge only for spells cast using this permission.
     ExileTargetsPlayForOwnersWithOpponentSurcharge(std::num::NonZeroU32),
     ExileUntilSourceLeaves,
+    /// Also register the exact exiled cards for the specified linked ability pair.
+    ExileUntilSourceLeavesLinked(u16),
+    /// Use signed current power in exile. Missing power contributes zero.
+    ModifyTargetsByLinkedExiledPower(u16),
     /// Exile the target and its controller's nonland permanents sharing its live name.
     /// Use the exact source's leave-the-battlefield return for every actual exile.
     ExileTargetAndMatchingNonlandsUntilSourceLeaves,
