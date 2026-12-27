@@ -1190,3 +1190,56 @@ fn graveyard_dragon_entry_trigger_uses_exact_source_and_optional_red_payment() {
         assert_eq!(game.object_view(from_hand).zone, Zone::Hand);
     }
 }
+
+#[test]
+fn named_land_queries_share_provider_and_recipient_indexes_across_wide_boards() {
+    let definition = Card::from_name("Impact Tremors").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &CHOSEN_LAND_BLANKER)]);
+    let player = Player::P0;
+    for (providers, unrelated_count) in [(12, 96), (36, 96), (36, 192)] {
+        let mut game = scenario(player);
+        let opponent = player.other();
+        let garden = put(&mut game, player, "Gateway Plaza", Zone::Battlefield);
+        let unrelated = put(&mut game, player, "Forest", Zone::Battlefield);
+        let namer = spawn(&mut game, opponent, definition, Zone::Battlefield);
+        let namer_ref = game.object_ref(namer);
+        let choose =
+            |name| EntryChoiceValue::CardName(rustmage_core::CardName::from_name(name).unwrap());
+        game.set_entry_value(namer_ref, choose("Gateway Plaza"));
+        for _ in 0..providers {
+            let provider = spawn(&mut game, opponent, definition, Zone::Battlefield);
+            let exact = game.object_ref(provider);
+            game.set_entry_value(exact, choose("Rakdos Guildgate"));
+        }
+        for _ in 0..unrelated_count {
+            put(&mut game, player, "Forest", Zone::Battlefield);
+            put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        }
+        Game::take_type_reads();
+        let menu = game.legal_actions();
+        let reads = Game::take_type_reads();
+        assert!(menu.contains(&Action::TapMana { card: unrelated }));
+        let grant = Action::TapGrantedMana {
+            card: garden,
+            grantor: namer_ref,
+            production: [0, 0, 0, 1, 0, 0],
+        };
+        assert!(menu.contains(&grant));
+        let allowance = 16 * (providers + unrelated_count);
+        assert!(
+            reads < allowance,
+            "{reads} name, recipient, and type-index reads exceeded {allowance} on {providers} providers and {unrelated_count} unrelated pairs",
+        );
+
+        // Single standalone characteristic queries and raw apply must agree
+        // with the already-enumerated action menu on the granted mana.
+        assert!(!game.object_view(garden).has_subtype("Gate"));
+        let mut indexed = game.clone();
+        let index = menu.iter().position(|action| action == &grant).unwrap();
+        indexed
+            .apply_index(player, indexed.revision(), index)
+            .unwrap();
+        act(&mut game, grant);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+    }
+}

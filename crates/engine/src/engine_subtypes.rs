@@ -1493,6 +1493,7 @@ pub(super) fn opposing_named_land_blankers<W: ability_world::CharacteristicWorld
         .flat_map(|roles| &roles.ability_removal_sources)
         .copied()
         .filter_map(move |source| {
+            characteristic_layers::type_reads(1);
             let provider = world.object(source.card);
             if provider.zone != Zone::Battlefield
                 || world.reference(source.card) != source

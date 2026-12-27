@@ -2615,6 +2615,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         .filter(|&id| world.live_applies(source, effect, id))
                         .collect()
                 } else if removes_named_lands {
+                    characteristic_layers::type_reads(game.state.objects.len());
                     (0..game.state.objects.len())
                         .map(|id| id as CardId)
                         .filter(|&id| {
@@ -2655,6 +2656,9 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     };
                     for target in targets {
                         legality_work::charge(1);
+                        if removes_named_lands {
+                            characteristic_layers::type_reads(1);
+                        }
                         let id = target as CardId;
                         let subtypes = std::cell::LazyCell::new(|| world.subtypes(id));
                         for (index, fragment) in origin.fragments.iter().enumerate() {
