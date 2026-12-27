@@ -51,6 +51,14 @@ impl Game {
         }
     }
 
+    pub(super) fn destroy_random_creature_that_attacked_this_turn(&mut self) {
+        let eligible: Vec<_> = self.creatures_that_attacked_this_turn().collect();
+        if !eligible.is_empty() {
+            let index = self.state.rng.below(eligible.len() as u64) as usize;
+            self.destroy_objects_outcome(std::iter::once(eligible[index]));
+        }
+    }
+
     pub(super) fn destroy_objects_batch(
         &mut self,
         objects: impl IntoIterator<Item = ObjectRef>,

@@ -2014,6 +2014,9 @@ impl Game {
                     | TriggerCondition::ControlledCreatureWithKeywordAttackDeclarationAtLeast {
                         ..
                     }
+                    | TriggerCondition::ControlledCreatureWithAnyKeywordAttackDeclarationAtLeast {
+                        ..
+                    }
                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
                     | TriggerCondition::ControlledCreatureAttacksPlayerAlone
                     | TriggerCondition::OpponentCreatureBlocksSmall
@@ -4738,12 +4741,16 @@ impl Game {
                 }
                 let cohort_filter = match condition {
                     TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(keyword) => {
-                        Some((Some(keyword), 1))
+                        Some((Some((keyword, false)), 1))
                     }
                     TriggerCondition::ControlledCreatureWithKeywordAttackDeclarationAtLeast {
                         keyword,
                         minimum,
-                    } => Some((Some(keyword), usize::from(minimum))),
+                    } => Some((Some((keyword, false)), usize::from(minimum))),
+                    TriggerCondition::ControlledCreatureWithAnyKeywordAttackDeclarationAtLeast {
+                        keywords,
+                        minimum,
+                    } => Some((Some((keywords, true)), usize::from(minimum))),
                     TriggerCondition::ControlledCounteredCreaturesAttackDeclaration => {
                         Some((None, 1))
                     }
@@ -4755,7 +4762,14 @@ impl Game {
                         .filter(|attack| {
                             keyword.map_or_else(
                                 || self.counter_amounts(attack.card).has_any(),
-                                |keyword| self.keywords(attack.card).contains(keyword),
+                                |(keywords, any)| {
+                                    let available = self.keywords(attack.card);
+                                    if any {
+                                        available.intersects(keywords)
+                                    } else {
+                                        available.contains(keywords)
+                                    }
+                                },
                             )
                         })
                         .map(|attack| self.object_ref(attack.card))
@@ -14463,6 +14477,9 @@ impl Game {
                 }
                 Instruction::DestroyRandomOpposingPermanentWithCounter(kind) => {
                     self.destroy_random_opposing_permanent_with_counter(item.controller, kind);
+                }
+                Instruction::DestroyRandomCreatureThatAttackedThisTurn => {
+                    self.destroy_random_creature_that_attacked_this_turn();
                 }
                 Instruction::PutRememberedPermanentCounters { kind, amount } => {
                     self.put_remembered_counters(kind, u64::from(amount));

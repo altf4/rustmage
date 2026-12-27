@@ -5702,6 +5702,8 @@ pub enum Instruction {
     /// Put counters on the exact remembered permanents in one event.
     /// Choose uniformly among destructible opposing permanents with the named counter.
     DestroyRandomOpposingPermanentWithCounter(CounterKind),
+    /// Randomly choose among live creatures actually declared attacking this turn, then destroy one.
+    DestroyRandomCreatureThatAttackedThisTurn,
     PutRememberedPermanentCounters {
         kind: CounterKind,
         amount: u16,
@@ -14168,6 +14170,11 @@ pub enum TriggerCondition {
     /// Once per declaration with at least this many creatures with the effective keyword.
     ControlledCreatureWithKeywordAttackDeclarationAtLeast {
         keyword: Keywords,
+        minimum: u16,
+    },
+    /// Once per declaration with at least this many creatures with any of the effective keywords.
+    ControlledCreatureWithAnyKeywordAttackDeclarationAtLeast {
+        keywords: Keywords,
         minimum: u16,
     },
     /// One event for each declared attacker carrying at least one counter of this kind.
