@@ -550,6 +550,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::NoSpellsOrNonmanaDuringCombat
                             | crate::cards::StaticAbilityFragment::OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast
                             | crate::cards::StaticAbilityFragment::OpponentSorceryTimingOnly
+                            | crate::cards::StaticAbilityFragment::OpponentNoncreatureSpellManaValueLimitedByLands
+                            | crate::cards::StaticAbilityFragment::ControllerCannotCastNoncreatureSpells
                             | crate::cards::StaticAbilityFragment::Storied
                             | crate::cards::StaticAbilityFragment::StartYourEngines
                             | crate::cards::StaticAbilityFragment::ReuseExhaustBeforeFirstActivationOwnTurn

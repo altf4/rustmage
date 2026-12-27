@@ -5817,6 +5817,9 @@ impl Game {
     pub(super) fn blight_x_cost_fundable(&self, a: &Announcement, cost: ManaCost, x: u32) -> bool {
         let mut proposal = a.clone();
         proposal.item.x = Some(x);
+        if !self.chosen_cast_value_allowed(&proposal.item) {
+            return false;
+        }
         proposal.cost = Some(cost);
         proposal.total_cost = None;
         proposal.initialize_cast_costs(convoke::item_cost_potential(self, &proposal.item));
@@ -6010,8 +6013,10 @@ impl Game {
         self.price_chosen_announcement(a, cost)
     }
     fn price_chosen_announcement(&self, a: &Announcement, cost: ManaCost) -> bool {
-        self.defiler_completion_fundable(a, cost)
-            .unwrap_or_else(|| self.price_after_defilers(a, cost))
+        self.chosen_cast_value_allowed(&a.item)
+            && self
+                .defiler_completion_fundable(a, cost)
+                .unwrap_or_else(|| self.price_after_defilers(a, cost))
     }
 
     pub(super) fn price_after_defilers(&self, a: &Announcement, cost: ManaCost) -> bool {

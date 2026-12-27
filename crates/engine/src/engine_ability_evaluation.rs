@@ -37,6 +37,7 @@ struct Layers {
     inherited: Option<Rc<AbilityEvaluation>>,
     controlled_subtypes: Vec<(Player, &'static [&'static str], bool)>,
     controlled_land_mana_types: [Option<[u8; 2]>; 2],
+    noncreature_cast_limits: [Option<cast_permissions::NoncreatureCastLimit>; 2],
     attackers: Option<Vec<usize>>,
     blockers: Option<Vec<usize>>,
     block_pairs: Option<linear::IdSet>,
@@ -107,6 +108,7 @@ pub(super) fn during_visit<T>(world: &impl CharacteristicWorld, visit: impl FnOn
             inherited: None,
             controlled_subtypes: Vec::new(),
             controlled_land_mana_types: [None; 2],
+            noncreature_cast_limits: [None; 2],
             attackers: None,
             blockers: None,
             block_pairs: None,
@@ -168,6 +170,25 @@ pub(super) fn controlled_land_mana_types<W: CharacteristicWorld + ?Sized>(
         layers.controlled_land_mana_types[player] = Some(types)
     });
     types
+}
+
+/// The derivation can look at other cached layers, so leave the cache borrow
+/// before making that query.
+pub(super) fn noncreature_cast_limit(
+    game: &Game,
+    actor: Player,
+    compute: impl FnOnce() -> cast_permissions::NoncreatureCastLimit,
+) -> cast_permissions::NoncreatureCastLimit {
+    if let Some(limit) =
+        current(game, |scope| scope.noncreature_cast_limits[actor.index()]).flatten()
+    {
+        return limit;
+    }
+    let limit = compute();
+    current(game, |scope| {
+        scope.noncreature_cast_limits[actor.index()] = Some(limit)
+    });
+    limit
 }
 
 /// Index by physical card once per immutable visit. Overlays that do not

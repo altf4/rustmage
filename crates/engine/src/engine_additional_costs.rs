@@ -829,6 +829,11 @@ impl Game {
         definition: Card,
         purpose: mana_lots::Purpose,
     ) -> bool {
+        if let mana_lots::Purpose::Spell(spell) = purpose
+            && !self.spell_kind_and_value_allowed(actor, spell.kinds, spell.mana_value)
+        {
+            return false;
+        }
         let base = FundingGoal {
             actor,
             required: cost.colored,

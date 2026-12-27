@@ -317,7 +317,10 @@ impl Game {
                 .and_then(Announcement::kicker_x_minimum)
                 .unwrap_or(0),
         ));
-        let mut end = self.scalar_x_end(card);
+        let Some(cast_maximum) = self.cast_x_ceiling(actor, source, card) else {
+            return domain;
+        };
+        let mut end = self.scalar_x_end(card).min(u64::from(cast_maximum) + 1);
         if let Some(maximum) = current.and_then(|a| a.maximum_timing_x) {
             end = end.min(u64::from(maximum) + 1);
         }
@@ -655,7 +658,14 @@ impl Game {
         if !fundable(0) {
             return Vec::new();
         }
-        let low = last_payable(0, u32::MAX, self.state.objects.len(), fundable);
+        let Some(source) = a.item.source else {
+            return Vec::new();
+        };
+        let Some(maximum) = self.cast_x_ceiling(a.item.controller, source.object, source.card)
+        else {
+            return Vec::new();
+        };
+        let low = last_payable(0, maximum, self.state.objects.len(), fundable);
         vec![XInterval {
             minimum: 0,
             maximum: low,

@@ -503,3 +503,291 @@ fn copied_untap_skip_effects_consume_one_per_turn_and_survive_branch_and_restore
         assert_eq!(game.object_view(land).tapped, tapped);
     }
 }
+
+const LIMIT_BY_LANDS: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::OpponentNoncreatureSpellManaValueLimitedByLands],
+    }],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SpellCast {
+            relation: CastRelation::Opponent,
+            filter: CastFilter::NoManaSpent,
+            ordinal: None,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::CounterRelated],
+    }],
+    ..CardRules::EMPTY
+};
+
+const CREATURE_SPELLS_ONLY: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::ControllerCannotCastNoncreatureSpells],
+    }],
+    ..CardRules::EMPTY
+};
+
+const DOUBLE_X: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    ),
+    extras: &CardExtras {
+        x_symbols: 2,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+const fn test_activation(targets: TargetPlan, program: &'static [Instruction]) -> ActivatedAbility {
+    ActivatedAbility {
+        targets,
+        program,
+        origin: ActivationOrigin::Battlefield,
+        guard: ActivationGuard::Always,
+        cost: ActivationCost::ZERO,
+        cycling: false,
+        exhaust: false,
+        sorcery: false,
+        once_per_turn: false,
+    }
+}
+
+const CAST_ROUTES: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    activated: &[
+        test_activation(
+            TargetPlan::NONE,
+            &[Instruction::CastFilteredHandFree(CastFilter::Any)],
+        ),
+        test_activation(TargetPlan::NONE, &[Instruction::ExileTopMayCastPaid]),
+        test_activation(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            &[Instruction::CopyTargetSpell {
+                group: 0,
+                retarget: false,
+                exceptions: CopyExceptions::NONE,
+            }],
+        ),
+    ],
+    ..CardRules::EMPTY
+};
+
+fn activate_cast_route(game: &mut Game, source: CardId, ability: u16, target: Option<Target>) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card: source,
+            ability,
+            counter_payment: Counters::default(),
+        },
+    );
+    if let Some(target) = target {
+        act(game, Action::ChooseTarget { target });
+    }
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(game);
+    }
+}
+
+#[test]
+fn opposing_noncreature_casts_use_live_lands_and_every_printed_x_symbol() {
+    let provider = named("Hill Giant");
+    let double_x = named("Giant Growth");
+    let _rules = fixture_rules::activate(&[(provider, &LIMIT_BY_LANDS), (double_x, &DOUBLE_X)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let limiter = spawn(&mut game, opponent, provider, Zone::Battlefield);
+        let spell = spawn(&mut game, player, double_x, Zone::Hand);
+        let expensive = put(&mut game, player, "Divination", Zone::Hand);
+        let creature = put(&mut game, player, "Bear Cub", Zone::Hand);
+        let announce = Action::AnnounceCast { card: spell };
+        reject(&mut game, announce.clone());
+        reject(&mut game, Action::AnnounceCast { card: expensive });
+        assert!(
+            game.legal_actions()
+                .contains(&Action::AnnounceCast { card: creature })
+        );
+
+        let land = put(&mut game, player, "Forest", Zone::Battlefield);
+        game.state.objects[land as usize].tapped = true;
+        let second = put(&mut game, opponent, "Island", Zone::Battlefield);
+        let third = put(&mut game, opponent, "Forest", Zone::Battlefield);
+        let mut one_land = game.clone();
+        act(&mut one_land, announce.clone());
+        assert_eq!(
+            one_land.x_choice().unwrap().intervals,
+            [XInterval {
+                minimum: 0,
+                maximum: 0,
+            }]
+        );
+
+        for id in [second, third] {
+            game.change_controller(game.object_ref(id), player);
+        }
+        assert!(
+            game.legal_actions()
+                .contains(&Action::AnnounceCast { card: expensive })
+        );
+        act(&mut game, announce.clone());
+        assert_eq!(
+            game.x_choice().unwrap().intervals,
+            [XInterval {
+                minimum: 0,
+                maximum: 1,
+            }]
+        );
+        reject(&mut game, Action::ChooseX { value: 2 });
+        let declaration = Action::ChooseX { value: 1 };
+        let saved = game.snapshot();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|a| *a == declaration)
+            .unwrap();
+        let mut branch = game.clone();
+        branch.apply_index(player, game.revision(), index).unwrap();
+        act(&mut game, declaration.clone());
+        assert!(branch.snapshot() == game.snapshot());
+        branch.restore(&saved).unwrap();
+        act(&mut branch, declaration);
+        assert!(branch.snapshot() == game.snapshot());
+        pay(&mut game);
+        assert_eq!(game.state.stack.last().unwrap().mana_value(), 3);
+        assert_eq!(game.state.stack.len(), 1);
+
+        game.change_controller(game.object_ref(limiter), player);
+        let another = spawn(&mut game, player, double_x, Zone::Hand);
+        act(&mut game, Action::AnnounceCast { card: another });
+        assert!(game.x_choice().unwrap().intervals[0].maximum > 1);
+    }
+}
+
+#[test]
+fn opposing_land_limit_applies_to_free_and_paid_casts_during_resolution() {
+    let player = Player::P0;
+    let provider = named("Hill Giant");
+    let caster = named("Grizzly Bears");
+    let card = named("Giant Growth");
+    let _rules = fixture_rules::activate(&[
+        (provider, &LIMIT_BY_LANDS),
+        (caster, &CAST_ROUTES),
+        (card, &DOUBLE_X),
+    ]);
+    let mut game = scenario(player);
+    spawn(&mut game, player.other(), provider, Zone::Battlefield);
+    let source = spawn(&mut game, player, caster, Zone::Battlefield);
+    let free = spawn(&mut game, player, card, Zone::Hand);
+    let paid = spawn(&mut game, player, card, Zone::Library);
+    let free_action = Action::CastFreeDuringResolution {
+        object: game.object_ref(free),
+        face: CastFace::Normal,
+    };
+
+    let mut zero_lands = game.clone();
+    activate_cast_route(&mut zero_lands, source, 0, None);
+    pass_pair(&mut zero_lands);
+    reject(&mut zero_lands, free_action.clone());
+
+    for _ in 0..3 {
+        put(&mut game, player, "Forest", Zone::Battlefield);
+    }
+    activate_cast_route(&mut game, source, 0, None);
+    pass_pair(&mut game);
+    act(&mut game, free_action);
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    let free_item = game
+        .state
+        .stack
+        .iter()
+        .find(|item| item.source.is_some_and(|source| source.id == free))
+        .unwrap();
+    assert_eq!(free_item.mana_value(), 1);
+    settle(&mut game);
+    assert_eq!(game.object_view(free).zone, Zone::Graveyard);
+    assert_eq!(game.life(player), 20);
+
+    activate_cast_route(&mut game, source, 1, None);
+    pass_pair(&mut game);
+    let object = game.object_ref(paid);
+    act(
+        &mut game,
+        Action::CastExiledDuringResolution {
+            object,
+            face: CastFace::Normal,
+        },
+    );
+    assert_eq!(
+        game.x_choice().unwrap().intervals,
+        [XInterval {
+            minimum: 0,
+            maximum: 1,
+        }]
+    );
+    reject(&mut game, Action::ChooseX { value: 2 });
+    act(&mut game, Action::ChooseX { value: 1 });
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(paid).zone, Zone::Graveyard);
+    assert_eq!(game.life(player), 21);
+}
+
+#[test]
+fn controller_cast_ban_preserves_land_plays_activations_and_direct_stack_copies() {
+    let player = Player::P0;
+    let provider = named("Hill Giant");
+    let caster = named("Grizzly Bears");
+    let _rules =
+        fixture_rules::activate(&[(provider, &CREATURE_SPELLS_ONLY), (caster, &CAST_ROUTES)]);
+    let mut game = scenario(player);
+    let limiter = spawn(&mut game, player, provider, Zone::Battlefield);
+    let source = spawn(&mut game, player, caster, Zone::Battlefield);
+    let own = put(&mut game, player, "Opt", Zone::Hand);
+    let opponent = put(&mut game, player.other(), "Opt", Zone::Hand);
+    let forest = put(&mut game, player, "Forest", Zone::Hand);
+    let creature = put(&mut game, player, "Bear Cub", Zone::Hand);
+    reject(&mut game, Action::AnnounceCast { card: own });
+    act(&mut game, Action::PlayLand { card: forest });
+    cast(&mut game, creature, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(creature).zone, Zone::Battlefield);
+
+    activate_cast_route(&mut game, source, 0, None);
+    pass_pair(&mut game);
+    let object = game.object_ref(own);
+    reject(
+        &mut game,
+        Action::CastFreeDuringResolution {
+            object,
+            face: CastFace::Normal,
+        },
+    );
+    if matches!(game.state.pending, Pending::ResolutionCasts { .. }) {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+
+    act(&mut game, Action::Pass);
+    cast(&mut game, opponent, None);
+    act(&mut game, Action::Pass);
+    activate_cast_route(&mut game, source, 2, Some(Target::Spell(opponent)));
+    pass_pair(&mut game);
+    let copy = game.state.stack.last().unwrap();
+    assert!(copy.is_copy);
+    assert_eq!(copy.controller, player);
+
+    game.change_controller(game.object_ref(limiter), player.other());
+    assert!(
+        game.legal_actions()
+            .contains(&Action::AnnounceCast { card: own })
+    );
+}

@@ -318,6 +318,10 @@ pub enum StaticAbilityFragment {
     OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast,
     /// Opposing spells can only be cast with priority in their own main phase and no stack.
     OpponentSorceryTimingOnly,
+    /// A noncreature spell's mana value cannot exceed its opposing caster's land count.
+    OpponentNoncreatureSpellManaValueLimitedByLands,
+    /// This permanent's controller cannot cast noncreature spells.
+    ControllerCannotCastNoncreatureSpells,
 
     /// Cast this exact owned graveyard card normally while the live predicate holds.
     /// This grants neither land plays nor flashback's alternative cost/destination.
