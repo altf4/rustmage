@@ -6,12 +6,12 @@ use rustmage_core::{cards::*, engine::*};
 const P: Player = Player::P0;
 const O: Player = Player::P1;
 
-fn passes(game: &mut Game) {
+pub(super) fn passes(game: &mut Game) {
     act(game, Action::Pass);
     act(game, Action::Pass);
 }
 
-fn reach(game: &mut Game, mut ready: impl FnMut(&Game) -> bool) {
+pub(super) fn reach(game: &mut Game, mut ready: impl FnMut(&Game) -> bool) {
     for _ in 0..32 {
         if ready(game) {
             return;
@@ -23,7 +23,7 @@ fn reach(game: &mut Game, mut ready: impl FnMut(&Game) -> bool) {
     panic!("priority and trigger ordering did not reach the expected decision");
 }
 
-fn target(game: &mut Game, value: Target) {
+pub(super) fn target(game: &mut Game, value: Target) {
     let action = Action::ChooseTarget { target: value };
     reach(game, |game| game.legal_actions().contains(&action));
     act(game, action);
@@ -308,7 +308,7 @@ fn unwind_accepts_a_noncreature_spell_and_untaps_lands_across_seats() {
     assert_eq!(game.state.players[O.index()].cards_drawn_this_turn, 0);
 }
 
-fn announce_ability(game: &mut Game, card: CardId, ability: u16) {
+pub(super) fn announce_ability(game: &mut Game, card: CardId, ability: u16) {
     act(
         game,
         Action::AnnounceActivate {
@@ -319,7 +319,7 @@ fn announce_ability(game: &mut Game, card: CardId, ability: u16) {
     );
 }
 
-fn take_cost(game: &mut Game, card: CardId) {
+pub(super) fn take_cost(game: &mut Game, card: CardId) {
     let chosen = Action::ChooseAdditionalCost {
         object: game.object_ref(card),
     };

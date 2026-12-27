@@ -105,5 +105,6 @@
     "oracle_text_sha256": "dfe52a33d4170a64b450dee3dd8a56e135d8049c692365b59ef59ff0dbe2eed5",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_blue_gold_delayed.rs::mirari_returns_each_printed_kind_and_copies_after_the_final_chapter"
 }

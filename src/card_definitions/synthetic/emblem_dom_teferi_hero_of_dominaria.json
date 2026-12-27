@@ -60,5 +60,6 @@
     "oracle_text_sha256": "8510994e18dc1fbf7f371fbac81b93b4e8a86450a82d901cc7ffd760e6f68565",
     "response_sha256": "2b9ac566bbc1f33610ca2ad853624ebd33541380c7d85b8584cc8d17fcf1c172"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_blue_gold_delayed.rs::both_teferis_use_their_printed_loyalty_delays_and_emblem"
 }

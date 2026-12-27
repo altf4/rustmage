@@ -115,5 +115,6 @@
     "oracle_text_sha256": "729b29a6d9aef4daf22f69db184ffd9ecc641819a7d8c2825269501e9dde5f94",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_blue_gold_delayed.rs::naru_copies_the_exact_owned_spell_and_boosts_only_other_wizards"
 }

@@ -70,5 +70,6 @@
     "oracle_text_sha256": "541cc4dffd5994c8f57264fe1b7ad8a87c96714948a1f00b139e5bfa9f633815",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_blue_gold_delayed.rs::niambi_can_find_the_exact_timebender_in_both_zones"
 }

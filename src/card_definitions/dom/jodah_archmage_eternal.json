@@ -50,5 +50,6 @@
     "oracle_text_sha256": "b5e878cc1480cc1a4b48ac8677ec46a2114b843655a0697f55b5623b6fa1b317",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_blue_gold_delayed.rs::alternate_prices_offer_their_exact_payment_and_preserve_normal_casting"
 }

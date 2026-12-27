@@ -75,5 +75,6 @@
     "oracle_text_sha256": "07f155f691a391cd529561c33571cd6341e4bf0b9726743271c66f2950384813",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_blue_gold_delayed.rs::oath_and_sentinel_return_exact_objects_but_offer_different_choices"
 }
