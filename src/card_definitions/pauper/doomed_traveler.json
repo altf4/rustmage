@@ -1,0 +1,64 @@
+{
+  "name": "Doomed Traveler",
+  "catalogue_id": 14142,
+  "oracle_id": "a30907c0-fbde-4fd3-a8c7-f304305fcea7",
+  "facts_sha256": "40fe940014f836f92381f3c251134da53bfed3c9d90d21defc4613131aad5458",
+  "physical_metadata_sha256": "d6fc4beaa6054a179cab33ca42bc731a749f00a122e3147921f1c12e04c308f2",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DoomedTraveler.java",
+  "java_sha256": "cd6862db1a7be1947600f2c1df9686eefb3b9e219a965cfc471c8da6cb977ecf",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/SpiritWhiteToken.java",
+      "sha256": "62860ebf24a5371c06d5bf6ddf53409b578b42d776c660bdf6330deaa2234708"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "8a03d414-bff9-4aba-8b0a-0ed57982251e",
+    "set": "clu",
+    "collector_number": "59",
+    "uri": "https://scryfall.com/card/clu/59/doomed-traveler?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8a03d414-bff9-4aba-8b0a-0ed57982251e",
+    "type_line": "Creature — Human Soldier",
+    "oracle_text_sha256": "2804ac2118e2ce1a86f6d7f563993937eb64c7fff9fcf64da30ac2e4bac1d86a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered.rs::tokens_appear_on_the_right_side_of_a_zone_change"
+}

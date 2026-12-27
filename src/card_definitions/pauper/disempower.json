@@ -1,0 +1,54 @@
+{
+  "name": "Disempower",
+  "catalogue_id": 14237,
+  "oracle_id": "ff9f4bfe-1585-4eaa-943c-1e85ed79a820",
+  "facts_sha256": "5237a405ca5b3078dc919bbec042ebf6c4790a312747e57e1ac79281fdc63a54",
+  "physical_metadata_sha256": "631f7818754fbf7abfbfa40e11888e7899f36510c76ce2c4405700d4eed34606",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/Disempower.java",
+  "java_sha256": "86cc546476c0b3950943dec97f5b83fe4d441ce1d97056a20b1729755087f440",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PutOnLibraryTargetEffect.java",
+      "sha256": "951bc60cfe514018c30547444de577c478547e2baba34025f149064a25c04a7f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3a86a2ae-aaf3-4d4d-ae06-ec3d4a539550",
+    "set": "mir",
+    "collector_number": "9",
+    "uri": "https://scryfall.com/card/mir/9/disempower?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3a86a2ae-aaf3-4d4d-ae06-ec3d4a539550",
+    "type_line": "Instant",
+    "oracle_text_sha256": "9df2fb4b6ccbb649c5ca764d060ca647b5794deb071660bc1989a6c4c5891987",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

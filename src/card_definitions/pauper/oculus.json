@@ -1,0 +1,59 @@
+{
+  "name": "Oculus",
+  "catalogue_id": 14173,
+  "oracle_id": "e793ede9-044a-44e9-bc9c-99b0034503eb",
+  "facts_sha256": "47d2b55beed2136212a13bf9710aacb57a3f296ea1236a02dfa28219872d7616",
+  "physical_metadata_sha256": "7896c5abeb58de4156061560813a9b2c21589c31b68b0404027cce507308e368",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/o/Oculus.java",
+  "java_sha256": "80b61065c79d9ec5dbc338ed279b7b8e259cfe18327f3b3bdbc9a59e3b875fac",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "673bebb4-9c82-40ca-8552-b9030e961005",
+    "set": "mbs",
+    "collector_number": "29",
+    "uri": "https://scryfall.com/card/mbs/29/oculus?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/673bebb4-9c82-40ca-8552-b9030e961005",
+    "type_line": "Creature — Phyrexian Homunculus",
+    "oracle_text_sha256": "a754a5201f5939da642a82cb86e41130437771fa0d3d0ebe807eef1d6c5b9897",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered.rs::drawing_and_milling_respect_the_event_and_recipient"
+}

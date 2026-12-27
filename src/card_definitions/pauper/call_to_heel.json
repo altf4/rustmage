@@ -1,0 +1,54 @@
+{
+  "name": "Call to Heel",
+  "catalogue_id": 14220,
+  "oracle_id": "8ef3dd68-f6a1-43b9-8837-40b326019b1b",
+  "facts_sha256": "292ab3c7772a036e2136c068d71ee8954154e281b6092190b7d1bb66caab20cc",
+  "physical_metadata_sha256": "d7cefa57370f17393799909c71aaea697fa5ddc9e0fe7330af37e756153e30e7",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/CallToHeel.java",
+  "java_sha256": "03800454970fefeb4220dba917653346afab2bf2375163a580324e5dd27cf4cf",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardTargetControllerEffect.java",
+      "sha256": "126d91b2b70a45daae18a40987a425e1d275f1a95d8aae0167c1ebae83c6049e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "bdedbb84-7abe-420d-8429-c2d77ee0ae36",
+    "set": "bbd",
+    "collector_number": "114",
+    "uri": "https://scryfall.com/card/bbd/114/call-to-heel?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/bdedbb84-7abe-420d-8429-c2d77ee0ae36",
+    "type_line": "Instant",
+    "oracle_text_sha256": "61db214e4c3a227a181fd2a0712171d8dc7714d8ef8e4ee2a4687100e9f0c43a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

@@ -1,0 +1,59 @@
+{
+  "name": "Tar Pit Warrior",
+  "catalogue_id": 14204,
+  "oracle_id": "05a7ca83-e820-433f-b9e9-151e817d3708",
+  "facts_sha256": "5a282e9d61af5432e34138db2971e9a3052e315b6159bfc23c926656163faf76",
+  "physical_metadata_sha256": "917ee58c5dc8953d341e5bad681f834cb2da9927841f8854ad35bb86ef7902ec",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TarPitWarrior.java",
+  "java_sha256": "942cd09350d22fafe7bc947b1c6656ae7e55ee3325ad68ba724b396bd71c2712",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesTargetSourceTriggeredAbility.java",
+      "sha256": "a02a6e1d236c20da057b2ca37087d096bc1c989bdb1ea6ff0c4d16d917e7c7e7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeSourceEffect.java",
+      "sha256": "67db08baf9a6cc6c7fad953388bdd2adb74e4c9af4c5e2f5483c8cc546bbb098"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "e1283190-094e-4a9f-bf67-f9fd05778744",
+    "set": "vis",
+    "collector_number": "70",
+    "uri": "https://scryfall.com/card/vis/70/tar-pit-warrior?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e1283190-094e-4a9f-bf67-f9fd05778744",
+    "type_line": "Creature — Cyclops Warrior",
+    "oracle_text_sha256": "4f9704fe31e8d7548a970bc89eceb1360c3dece5b3b32a95c4e9adeddb47c375",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered.rs::being_targeted_resolves_before_the_spell"
+}

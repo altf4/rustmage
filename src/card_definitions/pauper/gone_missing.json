@@ -1,0 +1,54 @@
+{
+  "name": "Gone Missing",
+  "catalogue_id": 14258,
+  "oracle_id": "a31a66ee-5ddf-4d70-9ae9-725fc7327706",
+  "facts_sha256": "c586b4b434b70fb5aec04ae80e0512b356c181f359cf7436d6b48f1fcafd4897",
+  "physical_metadata_sha256": "e247d4e40831d657c7dcff0cf134a08af7dc68dbc34c0dc33931a9ce16f827a5",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GoneMissing.java",
+  "java_sha256": "5b932466f5d73df0e33b16d4df7206ba4af082499e2b52fe5d64c39c53f086dd",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PutOnLibraryTargetEffect.java",
+      "sha256": "951bc60cfe514018c30547444de577c478547e2baba34025f149064a25c04a7f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/InvestigateEffect.java",
+      "sha256": "db04263634b8969dee966be525deac8165e358e3a0774b3e11de300f024ac3ed"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "e88ae6bf-9c58-4543-ba66-19ea41d01e9b",
+    "set": "soi",
+    "collector_number": "67",
+    "uri": "https://scryfall.com/card/soi/67/gone-missing?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e88ae6bf-9c58-4543-ba66-19ea41d01e9b",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "3cbaf8f4fca7e5d955ff89e82dc0a3df295cbfe8a6fc9a198c5c45c4910ff813",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

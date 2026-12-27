@@ -1,0 +1,49 @@
+{
+  "name": "Erase",
+  "catalogue_id": 14246,
+  "oracle_id": "c2ceb15c-5d02-4cf4-a7c9-c1a40b7ca667",
+  "facts_sha256": "ddec32a88c98b5ec760c5f4cb92dbd01266a1bad329711bc41dad086522875f1",
+  "physical_metadata_sha256": "e8522869ae38a971527ddb396167c4f6684eeef03b2f43d5aaedc209ffc3239d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/e/Erase.java",
+  "java_sha256": "d7ba7955c0b618bf93885f3727e4ef7fa25c40764a31c89c4f6316da01f24a51",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetEnchantmentPermanent.java",
+      "sha256": "25825f6881ec923b5ecf330ff5d0c79a60e8e305cd5f6d7e08920f16924dbbae"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d1dd0e10-2ad7-467f-8d4b-c70b95bf2e9c",
+    "set": "ktk",
+    "collector_number": "9",
+    "uri": "https://scryfall.com/card/ktk/9/erase?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d1dd0e10-2ad7-467f-8d4b-c70b95bf2e9c",
+    "type_line": "Instant",
+    "oracle_text_sha256": "bfc71cfbca7ced5e73012aee15fc2878e72216f560fc4f32bb6eec12ff0b9533",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

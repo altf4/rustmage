@@ -1,0 +1,59 @@
+{
+  "name": "Guardian Automaton",
+  "catalogue_id": 14153,
+  "oracle_id": "cd29d0fd-685f-4c26-b69c-e96f1c0d59c4",
+  "facts_sha256": "75399c8941b36df1e722b6733a31f0c318f1e6c35650ebb8b19658c966028cc8",
+  "physical_metadata_sha256": "35e6bac3c071987be06ad12ba30965139193ea9779393e30d51b52235c69b818",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GuardianAutomaton.java",
+  "java_sha256": "c7c48eac26b83b883c3772207219f347eb8eae888fe05cc8b9ade5093f64d79f",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "7e8916b7-f5e4-4fae-8db8-9859d69212ec",
+    "set": "ori",
+    "collector_number": "227",
+    "uri": "https://scryfall.com/card/ori/227/guardian-automaton?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7e8916b7-f5e4-4fae-8db8-9859d69212ec",
+    "type_line": "Artifact Creature — Construct",
+    "oracle_text_sha256": "cb34b92935f72ee7275565bf12abfb026c5ac6173f0afdbc90cca3cb59b12fd6",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered.rs::life_changes_use_the_correct_event_and_player"
+}

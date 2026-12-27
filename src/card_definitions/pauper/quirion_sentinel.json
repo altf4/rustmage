@@ -1,0 +1,59 @@
+{
+  "name": "Quirion Sentinel",
+  "catalogue_id": 14182,
+  "oracle_id": "70bb2690-653b-4787-bdd1-d1739a8ae545",
+  "facts_sha256": "59d9c35f5f124f0b4402d4bb3c71dbc8d23a4bc399798b618f83ef738f35e5e3",
+  "physical_metadata_sha256": "41153190a9b11303b0fc059cec41b4768e7b94606ae7eb224fa850176b323a23",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/q/QuirionSentinel.java",
+  "java_sha256": "a1b968487ade453c6fb40b8e5c1653449a2d01104b9e0b6ac7ac283d29598120",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/mana/AddManaOfAnyColorEffect.java",
+      "sha256": "1ab49b0ed403a80a0daed4883b432e65e47e38a72d5e4ebca87894284c4fa085"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "2fc639ea-a925-4f1e-879f-b8fcb12bf257",
+    "set": "inv",
+    "collector_number": "204",
+    "uri": "https://scryfall.com/card/inv/204/quirion-sentinel?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2fc639ea-a925-4f1e-879f-b8fcb12bf257",
+    "type_line": "Creature — Elf Druid",
+    "oracle_text_sha256": "ad6b257de1b2a24226b13eccb273c2248c6a708f4b296aa180d27024132eb417",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered.rs::mana_is_added_on_resolution"
+}

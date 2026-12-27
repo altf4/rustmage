@@ -1,0 +1,54 @@
+{
+  "name": "Maw of the Mire",
+  "catalogue_id": 14268,
+  "oracle_id": "44e9030d-dd49-46b4-a0eb-75a49b6638a2",
+  "facts_sha256": "a90acea28ba3900dd48da0c0ff150fcf0d0e59e5381106ea55c2327d5de90893",
+  "physical_metadata_sha256": "02d6c7b31ad0292d80bdc5dc5ad938eb26e0d1ec0db4a9830e4df680e933292a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MawOfTheMire.java",
+  "java_sha256": "09ae342baca7c7f8cf1c3aaa8321dc873da88c1ab5bc9c4851bd38d62c85cbdf",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetLandPermanent.java",
+      "sha256": "c0beb7517ef08eb7d86e58f64cc0fa9faee438dc46405c3a48c61b2bb580f43b"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "90b34a03-3270-412c-90ca-03c1b3e61222",
+    "set": "isd",
+    "collector_number": "108",
+    "uri": "https://scryfall.com/card/isd/108/maw-of-the-mire?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/90b34a03-3270-412c-90ca-03c1b3e61222",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "133336fc954b739b70e87713fc1f87aa187910e830dc1f2b97788c8ae57c43c7",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

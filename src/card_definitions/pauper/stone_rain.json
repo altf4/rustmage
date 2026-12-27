@@ -1,0 +1,54 @@
+{
+  "name": "Stone Rain",
+  "catalogue_id": 14315,
+  "oracle_id": "6e880df6-fc00-43d2-a9c8-f575f40b78c6",
+  "facts_sha256": "a7353e47c914279a626953ab594c12456accf58f829f2e47e8d4bca29d36c15b",
+  "physical_metadata_sha256": "d833308505e2e36d95a3387942142f7f0ad08be6921fbc289a2212609731a1c9",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/StoneRain.java",
+  "java_sha256": "466ee06d92ea5170817ebe8216cd15ac3c31d51c421b42da9e8e3e091fbdf07a",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d2334c10-fa96-4f8e-8187-c7ecc00cbac8",
+    "set": "9ed",
+    "collector_number": "221",
+    "uri": "https://scryfall.com/card/9ed/221/stone-rain?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d2334c10-fa96-4f8e-8187-c7ecc00cbac8",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "20d68ff49f253d20ede1c56ab0e8b8d718f94108b791fde0e30922bab4e2c070",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Temporal Eddy",
+  "catalogue_id": 14322,
+  "oracle_id": "3a35e772-2547-41a3-a2a2-125b48c23aa5",
+  "facts_sha256": "7e5b9769472d8c30ec10b20b38df70f9cd174c9081daf01a9e0ff3693b03fc63",
+  "physical_metadata_sha256": "ce883bb55af6af76e6aaf799bb09ad6164f5ba7056397e213970e89933747720",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TemporalEddy.java",
+  "java_sha256": "a7a37deb815119845cc81c0dd1219dedc2d99fc254d2ee39747d4c57834a991b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PutOnLibraryTargetEffect.java",
+      "sha256": "951bc60cfe514018c30547444de577c478547e2baba34025f149064a25c04a7f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3cab2147-d496-489b-aaf0-b354e31a6b45",
+    "set": "tsp",
+    "collector_number": "85",
+    "uri": "https://scryfall.com/card/tsp/85/temporal-eddy?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3cab2147-d496-489b-aaf0-b354e31a6b45",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "42df473d2b1051af6fb0a6f1d378bcdebfb462d5365779a039942293a51b2753",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

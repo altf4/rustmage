@@ -1,0 +1,64 @@
+{
+  "name": "Symbiotic Beast",
+  "catalogue_id": 14202,
+  "oracle_id": "70ecc25b-2004-4a3c-80c3-6d97bf0711eb",
+  "facts_sha256": "e4a0acd4ad2403c88028158de895fa234f9fa79d95ae69e085664e6414f57558",
+  "physical_metadata_sha256": "8246dc2e52762a2f9784ccfe72285772d177face266991d9ce95d74966e0ad7b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SymbioticBeast.java",
+  "java_sha256": "7a5f0d7f8d350bd993acbcbe3132972f7d5f2854fd406006c76e6e8b802b1118",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/InsectToken.java",
+      "sha256": "8b95fd8bb6447439f0c9805c064f94e94810128069ce36d696d20c941706f7ee"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "cf013aa4-76d6-4378-8916-d10f591f225a",
+    "set": "dmr",
+    "collector_number": "180",
+    "uri": "https://scryfall.com/card/dmr/180/symbiotic-beast?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cf013aa4-76d6-4378-8916-d10f591f225a",
+    "type_line": "Creature — Insect Beast",
+    "oracle_text_sha256": "f5613d1ae1c7ab55ef3bffbcb1af9fb887cd64096da5676544373e836975bc29",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered.rs::tokens_appear_on_the_right_side_of_a_zone_change"
+}

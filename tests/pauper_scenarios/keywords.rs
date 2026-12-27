@@ -6,12 +6,12 @@ use crate::support::*;
 use rustmage_core::{cards::*, engine::*};
 const P: Player = Player::P0;
 
-fn pass_pair(g: &mut Game) {
+pub(super) fn pass_pair(g: &mut Game) {
     act(g, Action::Pass);
     act(g, Action::Pass);
 }
 
-fn pay_activation(g: &mut Game, id: CardId, slot: u16, payment: Mana, target: Option<Target>) {
+pub(super) fn pay_activation(g: &mut Game, id: CardId, slot: u16, payment: Mana, target: Option<Target>) {
     g.state.players[P.index()].mana = payment;
     announce_activation(g, id, slot);
     if let Some(choice) = g
@@ -30,7 +30,7 @@ fn pay_activation(g: &mut Game, id: CardId, slot: u16, payment: Mana, target: Op
 
 // Announce targets in order when their triggers are put on the stack, then
 // resolve the remaining effects. Optional effects are taken on this path.
-fn triggered(g: &mut Game, targets: &[Target]) {
+pub(super) fn triggered(g: &mut Game, targets: &[Target]) {
     g.prepare_triggers();
     let mut remaining = targets.iter();
     let mut next = remaining.next();

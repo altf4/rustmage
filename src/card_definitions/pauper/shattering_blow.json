@@ -1,0 +1,49 @@
+{
+  "name": "Shattering Blow",
+  "catalogue_id": 14308,
+  "oracle_id": "dc9374df-134d-4d32-842e-991e2bfb2dc1",
+  "facts_sha256": "6132a3d9e9142c2cd29055d59ab9ed862cf9c942b265b3ed8b8a82797d413d42",
+  "physical_metadata_sha256": "52eccb6b7e90f40faef0d34f182ac4b7bda06cbade7e15e5426c0e3c5d27948a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/ShatteringBlow.java",
+  "java_sha256": "af5180f2cee5c29a92532254cb988dee93b7b28799013565a71a2c6808dc597b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetArtifactPermanent.java",
+      "sha256": "7cbfb4763fc203a4f36b4b779bad8102d058066579a47e323b1ba1dc02153d53"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "a77058d9-d2b5-424a-bfe2-070b754051cb",
+    "set": "gtc",
+    "collector_number": "225",
+    "uri": "https://scryfall.com/card/gtc/225/shattering-blow?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a77058d9-d2b5-424a-bfe2-070b754051cb",
+    "type_line": "Instant",
+    "oracle_text_sha256": "0ca274bd6b5a541ab9fe26ff405a429ddca2d53ae9965ff5336aaed155613fc9",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

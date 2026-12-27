@@ -1,0 +1,54 @@
+{
+  "name": "Sage's Knowledge",
+  "catalogue_id": 14300,
+  "oracle_id": "b8ffd53b-5b10-4866-83fe-630eee58c514",
+  "facts_sha256": "2bd6b33d61bfb67fbb3431a9bd8c89c84b24ce5fddf3aa1d6b4758117a41190e",
+  "physical_metadata_sha256": "8deec12a4c0ee0813998023c61b9b478c699b247ec3576f5f94be2a2e86a4873",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SagesKnowledge.java",
+  "java_sha256": "4afadcb3ca5bf3a6a6ba5c0dd2b820d3e89ddb214cc1a961f2d337f90ff5f1b6",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardToHandTargetEffect.java",
+      "sha256": "cf61cc4b2968d71da7451ff35e5f796d948ffa287bd8ef70dd35b00ff0858e63"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "156d7c70-6c6d-4052-9d44-029ba1bb66e4",
+    "set": "ptk",
+    "collector_number": "52",
+    "uri": "https://scryfall.com/card/ptk/52/sages-knowledge?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/156d7c70-6c6d-4052-9d44-029ba1bb66e4",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "88f985fa2908cacfd4a140f396377f7b1c0e4be56681d3b5c2d71a7bd272e88a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

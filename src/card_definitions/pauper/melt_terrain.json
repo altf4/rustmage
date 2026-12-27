@@ -1,0 +1,54 @@
+{
+  "name": "Melt Terrain",
+  "catalogue_id": 14269,
+  "oracle_id": "1c0940d6-9f0d-4d84-ab28-ff6595254675",
+  "facts_sha256": "5a03068bef84cccd7e1e742e59edf9b76f3c2a5e86caad2f94fe280c61b8e5c5",
+  "physical_metadata_sha256": "7e4f1a84f51c46834e12c3f22a9a6635349783e16be77687f684153402da3079",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MeltTerrain.java",
+  "java_sha256": "650a467ba2b2ad24a817d17e03d52632f723dd86bb1363e45e91a5fc95e7de7b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetControllerEffect.java",
+      "sha256": "3840f10d46eb873900ab403a544a466553ac695a889f4276165cc1b4c2510edf"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetLandPermanent.java",
+      "sha256": "c0beb7517ef08eb7d86e58f64cc0fa9faee438dc46405c3a48c61b2bb580f43b"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "1d94a1d1-6d24-46e1-9568-42e1a810ad31",
+    "set": "som",
+    "collector_number": "97",
+    "uri": "https://scryfall.com/card/som/97/melt-terrain?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1d94a1d1-6d24-46e1-9568-42e1a810ad31",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "8d91142235c6bd6d81837ad2abbde04bd3ef0255241088c7434590108a41b2b1",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Eye of Nowhere",
+  "catalogue_id": 14248,
+  "oracle_id": "27ffdf11-bb7f-40bf-94c4-6bfbc41668e5",
+  "facts_sha256": "0294cad5fabfc2e4b326566ee3bf83a8821e6de56bb37a483654be478bd77818",
+  "physical_metadata_sha256": "02ca11fd9234a9cc0fbcc02d6577bbeda76deed783ad012fc2ecc15122853e10",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/e/EyeOfNowhere.java",
+  "java_sha256": "a82f5c0d8c5ab052e2014a33a60ea7d911c27fe73d691d1c6b5fbe436e152f45",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b307af89-1890-4fac-a12e-f8a678f1101f",
+    "set": "chk",
+    "collector_number": "59",
+    "uri": "https://scryfall.com/card/chk/59/eye-of-nowhere?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b307af89-1890-4fac-a12e-f8a678f1101f",
+    "type_line": "Sorcery — Arcane",
+    "oracle_text_sha256": "4cd870dbd2f05590c18288ce61dd453d1be92a4f20e211378adde96aa6f42e45",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Voyage's End",
+  "catalogue_id": 14339,
+  "oracle_id": "1c2829b7-f73f-4023-95f3-9cd40b4125d7",
+  "facts_sha256": "15c86e66a2ae92cfc883292abb0ecdda60c57643832858860a3e49312451bc0c",
+  "physical_metadata_sha256": "2196e91400e7bea98b0889ad64623ccb1360c8198bbcfb58939c75770d8e3ae5",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/v/VoyagesEnd.java",
+  "java_sha256": "0c150dda4b8a7ed8592a12c66e7d7127329d7ba8f1f2555d13087e7be76ef721",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c55c60dc-40ed-4a36-9daa-702f79ffe818",
+    "set": "jmp",
+    "collector_number": "189",
+    "uri": "https://scryfall.com/card/jmp/189/voyages-end?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c55c60dc-40ed-4a36-9daa-702f79ffe818",
+    "type_line": "Instant",
+    "oracle_text_sha256": "413ea987a0ba8bd2fdab5ef9b2676858a259e9934f4680b1d5f6f656753cf82e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

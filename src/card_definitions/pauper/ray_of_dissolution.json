@@ -1,0 +1,54 @@
+{
+  "name": "Ray of Dissolution",
+  "catalogue_id": 14282,
+  "oracle_id": "509bfcbc-a59a-47c8-be78-29823fc010e3",
+  "facts_sha256": "c0d366a9fd37e49df664c973786d34fcd782e6a7db48bdf250d5a9d1147aca53",
+  "physical_metadata_sha256": "b23215077789386cd2d9740faf5631df914f76e03530850f90ff388f9be7ad8d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/RayOfDissolution.java",
+  "java_sha256": "e7aae3a6d260f8923e77bd00a9a03315c09e41be7cd1a599c105f6cb6c45fd8e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetEnchantmentPermanent.java",
+      "sha256": "25825f6881ec923b5ecf330ff5d0c79a60e8e305cd5f6d7e08920f16924dbbae"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b55c31d1-6b05-4ea1-a444-51ad57ebcfa0",
+    "set": "ths",
+    "collector_number": "27",
+    "uri": "https://scryfall.com/card/ths/27/ray-of-dissolution?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b55c31d1-6b05-4ea1-a444-51ad57ebcfa0",
+    "type_line": "Instant",
+    "oracle_text_sha256": "56d844c549bd500c346cdb10d5bb9c1cb8abe825d1066e451df6002535e8da5c",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

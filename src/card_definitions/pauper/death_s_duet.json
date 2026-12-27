@@ -1,0 +1,54 @@
+{
+  "name": "Death's Duet",
+  "catalogue_id": 14229,
+  "oracle_id": "28d24add-da3a-4697-8fd2-5106c9225c0e",
+  "facts_sha256": "0165b2e218ef203470ebd91a7dcbfce1c8118ed2859cdfe1364744b895d5c725",
+  "physical_metadata_sha256": "7f924145a433f4dbb560f04f61f5639a36af1fee13652c0779214ccf9dc5afb6",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DeathsDuet.java",
+  "java_sha256": "34f032ece2b25ca73f9df886ff7239d9d88b0f6d3d5496d96120e51e8d747431",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardToHandTargetEffect.java",
+      "sha256": "cf61cc4b2968d71da7451ff35e5f796d948ffa287bd8ef70dd35b00ff0858e63"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "666647e9-afc3-4b04-bad9-b4ce11438ee4",
+    "set": "tpr",
+    "collector_number": "101",
+    "uri": "https://scryfall.com/card/tpr/101/deaths-duet?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/666647e9-afc3-4b04-bad9-b4ce11438ee4",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "39e36f1c9fb5f99e2c6bd3fb57af2bc98f5e792245d6d199d2e4fd0d91aaa1ce",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Forced Retreat",
+  "catalogue_id": 14252,
+  "oracle_id": "ccf1336c-2ea5-4582-84a5-0b29b3cca6c2",
+  "facts_sha256": "6cd9326236e48aec1d2c0752bec86e42df35f0e0c151c014663bbea7e3d16b60",
+  "physical_metadata_sha256": "000719b435acc45422a1beda0401bcfabea891f16aa67cae94b98bfb4c1465af",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/ForcedRetreat.java",
+  "java_sha256": "50ba6f7c8b99f8170793656fed5d39f4983181662a1d876366224d593b4b9f01",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PutOnLibraryTargetEffect.java",
+      "sha256": "951bc60cfe514018c30547444de577c478547e2baba34025f149064a25c04a7f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "0feac25c-23f0-415e-95d2-bae87cc68f4c",
+    "set": "me3",
+    "collector_number": "37",
+    "uri": "https://scryfall.com/card/me3/37/forced-retreat?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0feac25c-23f0-415e-95d2-bae87cc68f4c",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "31532dd2a4b05bf10a021a1244094c9aa3e0221d3976cd031d525026cebb136e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

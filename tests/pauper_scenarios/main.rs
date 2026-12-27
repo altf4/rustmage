@@ -7,6 +7,7 @@ mod flows;
 mod support;
 
 mod activated;
+mod activated2;
 mod batch;
 mod combat_spells;
 mod games;
@@ -17,3 +18,5 @@ mod life_and_mana;
 mod mechanics;
 mod payments;
 mod permanents;
+mod triggered;
+mod zone_changes;
