@@ -4,6 +4,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     fixed_mana_plus_x(audit);
     token_redirection(audit);
     printed_link_choice(audit);
+    destruction_power_through_devour(audit);
 }
 
 fn fixed_mana_plus_x(audit: &mut Audit) {
@@ -103,4 +104,64 @@ fn printed_link_choice(audit: &mut Audit) {
     t.act(Action::ChooseLinkedExile { object: exact });
     assert!(t.game().on_battlefield(exact.card));
     assert_eq!(t.game().object_view(unrelated.card).zone, Zone::Exile);
+}
+
+fn destruction_power_through_devour(audit: &mut Audit) {
+    const GIVE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            &[Instruction::GainControl {
+                subject: Subject::Targets,
+                controller: PlayerSet::Opponent,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    const WIPE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+                opponent_only: false,
+            })),
+            &[
+                Instruction::DestroyTargetPlayersCreaturesRememberPower(0),
+                Instruction::DamagePlayerByRememberedCreaturePower,
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let hellion = "Devouring Hellion";
+    let survivor = "Zetalpa, Primal Dawn";
+    let deputy = "Deputy of Detention";
+    let mut t = Deal::new(&[hellion, survivor, deputy, "Shock", "Opt"])
+        .rules("Shock", &GIVE)
+        .rules("Opt", &WIPE)
+        .start(audit);
+    t.resolve(hellion);
+    if t.kind() == K::EntryDevour {
+        t.act(Action::FinishEntryDevour);
+    }
+    t.resolve(survivor);
+    t.cast("Shock", Some(t.target(hellion)));
+    t.pass();
+
+    t.resolve(deputy);
+    t.target_card(hellion);
+    if t.game().legal_actions().contains(&Action::FinishTargets) {
+        t.act(Action::FinishTargets);
+    }
+    t.pass();
+    assert_eq!(t.game().object_view(t.id(hellion)).zone, Zone::Exile);
+
+    t.cast("Opt", Some(Target::Player(P0)));
+    t.pass();
+    assert_eq!(t.kind(), K::EntryDevour);
+    assert_eq!(t.game().state.players[P0.index()].life, 20);
+    let exact = t.game().object_ref(t.id(survivor));
+    t.act(Action::ChooseEntryDevour { object: exact });
+    if t.kind() == K::EntryDevour {
+        t.act(Action::FinishEntryDevour);
+    }
+    assert_eq!(t.game().object_view(exact.card).zone, Zone::Graveyard);
+    assert!(t.game().on_battlefield(t.id(hellion)));
+    assert_eq!(t.game().state.players[P0.index()].life, 15);
 }
