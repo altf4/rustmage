@@ -421,3 +421,367 @@ fn legendary_bulk_return_includes_lands_and_leaves_nonpermanent_or_foreign_cards
         }
     }
 }
+
+const SUBTYPE_MULTIPLIER: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::AdditionalTriggers {
+            scope: AdditionalTriggerScope::ControlledSubtypeEntry("Wizard"),
+            condition: StatValue::Fixed(1),
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+const ENTRY_DRAW: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn wizard_entry_multiplies_controlled_source_once_per_provider() {
+    let wizard = card("Murmuring Mystic");
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &SUBTYPE_MULTIPLIER),
+        (wizard, &ENTRY_DRAW),
+        (Card::HillGiant, &ENTRY_DRAW),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+        spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+        spawn(
+            &mut game,
+            player.other(),
+            Card::GrizzlyBears,
+            Zone::Battlefield,
+        );
+        for (identity, expected) in [(wizard, 3), (Card::HillGiant, 1)] {
+            let entrant = spawn(&mut game, player, identity, Zone::Hand);
+            cast(&mut game, entrant, None);
+            pass_pair(&mut game);
+            let before = game.state.players[player.index()].cards_drawn_this_turn;
+            for _ in 0..24 {
+                if game.state.stack.is_empty() && game.state.pending == Pending::Priority {
+                    break;
+                }
+                choose(&mut game, |action| {
+                    matches!(action, Action::Pass | Action::PutTrigger { .. })
+                });
+            }
+            assert_eq!(
+                game.state.players[player.index()].cards_drawn_this_turn - before,
+                expected
+            );
+        }
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 4);
+    }
+}
+
+const LOYALTY_PROVIDER: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::ControlledPlaneswalkerLoyaltyTwice],
+    }],
+    ..CardRules::EMPTY
+};
+
+const SIMPLE_WALKER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            loyalty: Some(1),
+            ..ActivationCost::ZERO
+        },
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        cycling: false,
+        exhaust: false,
+        sorcery: true,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn loyalty_grant_caps_at_two_and_ends_when_enablers_depart() {
+    let walker = card("Jace, Wielder of Mysteries");
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &LOYALTY_PROVIDER),
+        (walker, &SIMPLE_WALKER),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let first = spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+        let last = spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+        let id = spawn(&mut game, player, walker, Zone::Battlefield);
+        game.add_counter(id, CounterKind::Loyalty, 3);
+        let activate = |game: &mut Game| {
+            choose(game, |action| {
+                matches!(action, Action::AnnounceActivate { card, ability: 0, .. }
+                    | Action::Activate { card, ability: 0, .. } if *card == id)
+            });
+            if game.state.announcing.is_some() {
+                pay(game);
+            }
+            settle(game);
+        };
+        activate(&mut game);
+        game.move_object(first, Zone::Graveyard);
+        let mut no_provider = game.clone();
+        no_provider.move_object(last, Zone::Graveyard);
+        assert!(!no_provider.legal_actions().iter().any(|action| {
+            matches!(action, Action::AnnounceActivate { card, .. } | Action::Activate { card, .. } if *card == id)
+        }));
+        spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+        activate(&mut game);
+        assert_eq!(game.counter_count(id, CounterKind::Loyalty), 5);
+        assert!(!game.legal_actions().iter().any(|action| {
+            matches!(action, Action::AnnounceActivate { card, .. } | Action::Activate { card, .. } if *card == id)
+        }));
+    }
+}
+
+const FIRESPELL_OBSERVER: CardRules = CardRules {
+    effect: Effect::Creature(4, 6),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::ControlledInstantSorceryColorKeywords {
+                colors: 1 << ChoiceColor::Red.index(),
+                keywords: Keywords::LIFELINK,
+            },
+        ],
+    }],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::LifeGainedFromWhiteInstantSorcery,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn red_white_spell_lifelink_and_direct_gain_are_two_observed_events() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &FIRESPELL_OBSERVER)]);
+    for player in [Player::P0, Player::P1] {
+        let mut base = scenario(player);
+        let source = spawn(&mut base, player, Card::GrizzlyBears, Zone::Battlefield);
+        let helix = put(&mut base, player, "Lightning Helix", Zone::Hand);
+        cast(&mut base, helix, Some(Target::Player(player.other())));
+
+        let mut departed = base.clone();
+        departed.move_object(source, Zone::Graveyard);
+        settle(&mut departed);
+        assert_eq!(departed.state.players[player.index()].life, 23);
+        assert_eq!(
+            departed.state.players[player.index()].cards_drawn_this_turn,
+            0
+        );
+
+        for _ in 0..24 {
+            if base.state.stack.is_empty() && base.state.pending == Pending::Priority {
+                break;
+            }
+            choose(&mut base, |action| {
+                matches!(action, Action::Pass | Action::PutTrigger { .. })
+            });
+        }
+        assert_eq!(base.state.players[player.index()].life, 26);
+        assert_eq!(base.state.players[player.other().index()].life, 17);
+        assert_eq!(base.state.players[player.index()].cards_drawn_this_turn, 2);
+    }
+}
+
+const EGG_RETURN: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    extras: &CardExtras {
+        zone_replacement: Some(ZoneReplacementRule::ExileSelfDeathWithCounters {
+            kind: CounterKind::Egg,
+            amount: 3,
+        }),
+        ..CardExtras::EMPTY
+    },
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::ExiledWithCounterAtOwnersUpkeep(CounterKind::Egg),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::RemoveExileSourceCounterThenReturn(
+            CounterKind::Egg,
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn countered_death_exile_returns_only_the_exact_card_at_its_owners_upkeep() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &EGG_RETURN)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(opponent);
+        let creature = spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+        game.state.objects[creature as usize].controller = opponent;
+        let kill = spawn(&mut game, opponent, Card::Shock, Zone::Hand);
+        cast(&mut game, kill, Some(Target::Card(creature)));
+        settle(&mut game);
+        assert_eq!(game.state.objects[creature as usize].zone, Zone::Exile);
+        assert_eq!(game.counter_count(creature, CounterKind::Egg), 3);
+        game.begin_step(Step::Upkeep);
+        assert!(game.state.pending_triggers.is_empty());
+
+        game.state.active = player;
+        for expected in [2, 1, 0] {
+            game.begin_step(Step::Upkeep);
+            assert_eq!(game.state.pending_triggers.len(), 1);
+            game.give_priority();
+            if expected == 2 {
+                let mut stale = game.clone();
+                stale.move_object(creature, Zone::Graveyard);
+                stale.move_object(creature, Zone::Exile);
+                stale.add_counter(creature, CounterKind::Egg, 1);
+                settle(&mut stale);
+                assert_eq!(stale.state.objects[creature as usize].zone, Zone::Exile);
+                assert_eq!(stale.counter_count(creature, CounterKind::Egg), 1);
+            }
+            settle(&mut game);
+            assert_eq!(game.counter_count(creature, CounterKind::Egg), expected);
+        }
+        assert_eq!(
+            game.state.objects[creature as usize].zone,
+            Zone::Battlefield
+        );
+        assert_eq!(game.state.objects[creature as usize].controller, player);
+    }
+}
+
+const RONA_LINKS: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::LinkedExilePaidCastAnyOwner(
+            CastFilter::Any,
+        )],
+    }],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ExileTopLibraryRememberLinked {
+            players: PlayerSet::Controller,
+            amount: AmountValue::Fixed(2),
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn linked_paid_cast_follows_source_control_without_allowing_land_play() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &RONA_LINKS)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let spell = put(&mut game, player, "Opt", Zone::Library);
+        let land = spawn(&mut game, player, Card::Island, Zone::Library);
+        let source = spawn(&mut game, player, Card::GrizzlyBears, Zone::Hand);
+        cast(&mut game, source, None);
+        settle(&mut game);
+        let reference = game.object_ref(source);
+        let spell_ref = game.object_ref(spell);
+        let announce = Action::AnnounceLinkedPaid {
+            object: spell_ref,
+            source: reference,
+            face: CastFace::Normal,
+            flash_surcharge: false,
+        };
+        assert!(game.legal_actions().contains(&announce));
+        reject(&mut game, Action::PlayLand { card: land });
+        game.state.objects[source as usize].controller = opponent;
+        reject(&mut game, announce.clone());
+        act(&mut game, Action::Pass);
+        assert!(game.legal_actions().contains(&announce));
+        act(&mut game, announce);
+        pay(&mut game);
+        let packet = game.state.stack.last().unwrap();
+        assert_eq!(packet.controller, opponent);
+        assert_eq!(game.state.objects[spell as usize].owner, player);
+    }
+}
+
+const EXACT_RECOVERY: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ReturnOwnGraveyardKindsEnteredThisTurnToHand(1)],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn exact_recovery_returns_only_current_own_creature_arrivals() {
+    let recovery = card("Opt");
+    let _rules = fixture_rules::activate(&[(recovery, &EXACT_RECOVERY)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let old = spawn(&mut game, player, Card::GrizzlyBears, Zone::Graveyard);
+        let recent = spawn(&mut game, player, Card::GrizzlyBears, Zone::Hand);
+        let foreign = spawn(&mut game, player.other(), Card::GrizzlyBears, Zone::Hand);
+        let noncreature = spawn(&mut game, player, Card::Shock, Zone::Hand);
+        for card in [recent, foreign, noncreature] {
+            game.move_object(card, Zone::Graveyard);
+        }
+        let effect = spawn(&mut game, player, recovery, Zone::Hand);
+        cast(&mut game, effect, None);
+        settle(&mut game);
+        assert_eq!(game.state.objects[recent as usize].zone, Zone::Hand);
+        for card in [old, foreign, noncreature] {
+            assert_eq!(game.state.objects[card as usize].zone, Zone::Graveyard);
+        }
+    }
+}
+
+const RETAINED_SPLIT: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::AddTurnRetainedManaSplitScaled {
+            first: ChoiceColor::Red,
+            second: ChoiceColor::Green,
+            amount: AmountValue::Fixed(5),
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn split_mana_keeps_only_the_chosen_mana_colors_through_the_turn() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &RETAINED_SPLIT)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let spell = spawn(&mut game, player, Card::Shock, Zone::Hand);
+        cast(&mut game, spell, None);
+        pass_pair(&mut game);
+        let split = Action::ChooseMana {
+            production: [0, 0, 0, 2, 3, 0],
+        };
+        reject(
+            &mut game,
+            Action::ChooseMana {
+                production: [0, 0, 0, 2, 4, 0],
+            },
+        );
+        act(&mut game, split);
+        game.clear_step_mana(false, true);
+        assert_eq!(game.state.players[player.index()].mana, [0, 0, 0, 2, 3, 0]);
+        game.clear_step_mana(false, false);
+        assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+    }
+}
