@@ -446,3 +446,79 @@ fn conditional_grants_use_both_colors_at_resolution() {
     settle(&mut game);
     assert!(game.keywords(target).contains(granted));
 }
+
+const REPLACE_ARTIFACT: ReplacementSpec = ReplacementSpec::ReplaceArtifactTokens(SPIRIT);
+const REPLACE_ARTIFACT_RULES: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(0, REPLACE_ARTIFACT)],
+    }],
+    extras: &CardExtras {
+        replacement_effects: &[REPLACE_ARTIFACT],
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn token_replacement_order_rechecks_changed_types_and_survives_owned_restore() {
+    let bear = definition("Grizzly Bears");
+    let bow = definition("Short Bow");
+    let opt = definition("Opt");
+    let _rules = fixture_rules::activate(&[
+        (bear, &REPLACE_CREATURE_RULES),
+        (bow, &REPLACE_ARTIFACT_RULES),
+        (opt, &MIXED_TOKENS),
+    ]);
+    let mut game = scenario(P);
+    let creature_provider = spawn(&mut game, P, bear, Zone::Battlefield);
+    let artifact_provider = spawn(&mut game, P, bow, Zone::Battlefield);
+    let spell = spawn(&mut game, P, opt, Zone::Hand);
+    cast(&mut game, spell, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+
+    let creature_first = Action::ChooseReplacement {
+        source: game.object_ref(creature_provider),
+        ability: 0,
+    };
+    let artifact_first = Action::ChooseReplacement {
+        source: game.object_ref(artifact_provider),
+        ability: 0,
+    };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == artifact_first)
+        .unwrap();
+    let checkpoint = game.snapshot();
+    let mut fork = game.clone();
+    let revision = fork.revision();
+    fork.apply_index(P, revision, index).unwrap();
+    act(&mut game, artifact_first);
+    settle(&mut fork);
+    settle(&mut game);
+    assert_eq!(fork.snapshot(), game.snapshot());
+
+    let created = tokens(&game, P);
+    assert_eq!(created.len(), 3);
+    assert!(created.iter().all(|token| token.card == ANGEL));
+    assert_eq!(created.iter().filter(|token| token.tapped).count(), 2);
+
+    fork.restore(&checkpoint).unwrap();
+    act(&mut fork, creature_first);
+    settle(&mut fork);
+    let created = tokens(&fork, P);
+    assert_eq!(created.len(), 3);
+    assert_eq!(
+        created.iter().filter(|token| token.card == ANGEL).count(),
+        2
+    );
+    assert!(
+        created
+            .iter()
+            .any(|token| token.card == SPIRIT && !token.tapped)
+    );
+}
