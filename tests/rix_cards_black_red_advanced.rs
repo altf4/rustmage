@@ -508,3 +508,49 @@ fn vonas_hunger_lets_the_opponent_choose_one_or_half_rounded_up() {
         );
     }
 }
+
+#[test]
+fn vonas_hunger_keeps_its_single_sacrifice_when_the_deputy_returns_an_ascender() {
+    let mut game = scenario(Q);
+    let charger = put(&mut game, P, "Dusk Charger", Zone::Battlefield);
+    for _ in 0..8 {
+        put(&mut game, P, "Forest", Zone::Battlefield);
+    }
+    let creatures: Vec<_> = (0..4)
+        .map(|_| put(&mut game, Q, "Bear Cub", Zone::Battlefield))
+        .collect();
+    let deputy = put(&mut game, Q, "Deputy of Detention", Zone::Hand);
+    cast(&mut game, deputy, None);
+    pass_pair(&mut game);
+    select_target(&mut game, Target::Card(charger));
+    settle(&mut game);
+    assert_eq!(game.object_view(charger).zone, Zone::Exile);
+
+    act(&mut game, Action::Pass);
+    cast_named(
+        &mut game,
+        "Fungal Infection",
+        Some(Target::Card(creatures[0])),
+    );
+    settle(&mut game);
+    assert_eq!(game.controlled_token_ids(P).count(), 1);
+    assert!(!game.observe(P).players[P.index()].citys_blessing);
+
+    act(&mut game, Action::Pass);
+    cast_named(&mut game, "Vona's Hunger", None);
+    pass_pair(&mut game);
+    assert_eq!(game.actor(), Some(Q));
+    assert!(!game.observe(P).players[P.index()].citys_blessing);
+    let object = game.object_ref(deputy);
+    act(&mut game, Action::Sacrifice { object });
+
+    assert_eq!(game.object_view(deputy).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(charger).zone, Zone::Battlefield);
+    assert!(game.observe(P).players[P.index()].citys_blessing);
+    assert_eq!(game.state.pending, Pending::Priority);
+    assert!(
+        creatures
+            .iter()
+            .all(|&card| game.object_view(card).zone == Zone::Battlefield)
+    );
+}
