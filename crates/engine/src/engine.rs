@@ -7584,9 +7584,13 @@ impl Game {
                     return true;
                 }
                 for &object in &eligible[player.index()] {
+                    let card = &s.objects[object.card as usize];
                     if self.object_ref(object.card) == object
-                        && s.objects[object.card as usize].zone == Zone::Hand
-                        && emit(Action::BeginOnBattlefield { object })
+                        && card.zone == Zone::Hand
+                        && (card.card.opening_hand_battlefield()
+                            && emit(Action::BeginOnBattlefield { object })
+                            || card.card.opening_hand_upkeep_trigger().is_some()
+                                && emit(Action::RevealOpeningHand { object }))
                     {
                         return true;
                     }
@@ -12477,13 +12481,17 @@ impl Game {
             Action::ArrangeLibrary { card, destination } => {
                 self.arrange_library(actor, card, destination);
             }
-            Action::BeginOnBattlefield { object } => {
+            Action::BeginOnBattlefield { object } | Action::RevealOpeningHand { object } => {
                 let Pending::OpeningHand { eligible, .. } = &mut self.state.pending else {
                     unreachable!()
                 };
                 eligible[actor.index()].retain(|&candidate| candidate != object);
-                let movement = self.entry_move(object.card, Zone::Battlefield, false);
-                self.stage_entries(vec![movement], None);
+                if matches!(action, Action::RevealOpeningHand { .. }) {
+                    self.reveal_opening_hand_card(object);
+                } else {
+                    let movement = self.entry_move(object.card, Zone::Battlefield, false);
+                    self.stage_entries(vec![movement], None);
+                }
             }
             Action::FinishOpeningHand => {
                 if actor == self.state.starting {
@@ -12651,7 +12659,8 @@ impl Game {
                 .filter(|(_, object)| {
                     object.owner.index() == index
                         && object.zone == Zone::Hand
-                        && object.card.opening_hand_battlefield()
+                        && (object.card.opening_hand_battlefield()
+                            || object.card.opening_hand_upkeep_trigger().is_some())
                 })
                 .map(|(id, _)| self.object_ref(id as CardId))
                 .collect()

@@ -98,6 +98,16 @@ impl CardRules {
         if let Some(EntryChoiceKind::NumberRange { minimum, maximum }) = self.extras.entry_choice {
             assert!(minimum <= maximum, "empty entry number range");
         }
+        if let Some(ability) = self.extras.opening_hand_upkeep_trigger {
+            assert!(
+                (ability as usize) < self.triggers.len()
+                    && matches!(
+                        self.triggers[ability as usize].condition,
+                        TriggerCondition::Reflexive
+                    ),
+                "opening hand reveal requires a delayed trigger template"
+            );
+        }
         let mode_count = match self.extras.entry_choice {
             Some(EntryChoiceKind::NamedModes(names)) => {
                 assert!(!names.is_empty(), "named entry modes cannot be empty");
@@ -589,6 +599,8 @@ pub struct CardExtras {
     pub named_activation_lock: bool,
     pub zone_replacement: Option<ZoneReplacementRule>,
     pub opening_hand_battlefield: bool,
+    /// Reveal this exact card in the opening hand to trigger at the first own upkeep.
+    pub opening_hand_upkeep_trigger: Option<u16>,
     /// Source-counter discounts for the specified nonmana activated slot.
     /// Slots bearing the Power-up keyword, independently limited per exact object.
     pub power_up_abilities: &'static [u16],
@@ -814,6 +826,7 @@ impl CardExtras {
         attachment_activation_unattach_costs: &[],
         zone_replacement: None,
         opening_hand_battlefield: false,
+        opening_hand_upkeep_trigger: None,
         power_up_abilities: &[],
         power_up_additional_uses: 0,
         power_up_other_creature_reduction: 0,

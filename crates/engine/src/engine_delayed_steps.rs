@@ -13,6 +13,32 @@ pub struct DelayedStep {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn reveal_opening_hand_card(&mut self, object: ObjectRef) {
+        let source = self.object_view(object.card);
+        let ability = source
+            .card
+            .opening_hand_upkeep_trigger()
+            .or_rollback("opening hand reveal template");
+        self.remember_public_hand(object);
+        assert!(self.queue_trigger(&source, usize::from(ability)));
+        let mut item = self
+            .state
+            .pending_triggers
+            .pop()
+            .or_rollback("opening hand upkeep packet");
+        item.additional_triggers = 0;
+        self.state
+            .linked_choices
+            .get_or_insert_default()
+            .delayed_steps
+            .push(DelayedStep {
+                steps: &[Step::Upkeep],
+                active_player: Some(source.controller),
+                expires_turn: None,
+                item,
+            });
+    }
+
     pub(super) fn schedule_delayed_step(
         &mut self,
         item: &SpellView,

@@ -15999,6 +15999,10 @@ impl Card {
         authored::extras(self).opening_hand_battlefield
     }
     #[doc(hidden)]
+    pub fn opening_hand_upkeep_trigger(self) -> Option<u16> {
+        authored::extras(self).opening_hand_upkeep_trigger
+    }
+    #[doc(hidden)]
     pub fn named_activation_lock(self) -> bool {
         authored::extras(self).named_activation_lock
     }
