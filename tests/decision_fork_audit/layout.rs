@@ -264,6 +264,7 @@ check_record!(
         controlled_spells_uncounterable, cast_spell_uncounterable_kinds, sorcery_flash,
         flash_until_cleanup, flash_until_next_turn, spell_kinds_prohibited_until_end_of_next_turn,
         spell_kinds_prohibited_this_turn,
+        own_spell_kinds_prohibited_next_turn, own_spell_kinds_prohibited_this_turn,
         next_noncreature_artifact_affinity,
         graveyard_spells_and_exile_cards, controlled_planeswalker_loyalty_twice
     ]

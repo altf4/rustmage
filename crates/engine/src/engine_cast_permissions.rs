@@ -249,7 +249,7 @@ impl Game {
         if self.cast_x_ceiling(actor, object, definition).is_none() {
             return true;
         }
-        let prohibited_kinds = self.prohibited_spell_kinds();
+        let prohibited_kinds = self.prohibited_spell_kinds(actor);
         if prohibited_kinds != 0
             && self.spell_face_kinds_for(actor, self.object_ref(card), definition)
                 & prohibited_kinds

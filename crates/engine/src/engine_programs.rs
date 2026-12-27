@@ -7877,6 +7877,11 @@ impl Game {
                 Instruction::ProhibitSpellKindsUntilEndOfNextTurn(kinds) => {
                     self.prohibit_spell_kinds_until_end_of_next_turn(item.controller, kinds);
                 }
+                Instruction::ProhibitSpellKindsOnNextOwnTurn { players, kinds } => {
+                    for player in self.program_players(players, &item) {
+                        self.prohibit_spell_kinds_on_next_own_turn(player, kinds);
+                    }
+                }
                 Instruction::ProhibitPlayersCastingThisTurn(players)
                 | Instruction::ProhibitPlaneswalkerLoyaltyThisTurn(players) => {
                     for player in self.program_players(players, &item).collect::<Vec<_>>() {

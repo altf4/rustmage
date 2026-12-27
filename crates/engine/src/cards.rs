@@ -5789,6 +5789,11 @@ pub enum Instruction {
     /// All players are barred from casting these spell kinds through the end of the
     /// resolving controller's next actual turn.
     ProhibitSpellKindsUntilEndOfNextTurn(u16),
+    /// Prohibit the selected players from casting the matching kinds during their next own turn.
+    ProhibitSpellKindsOnNextOwnTurn {
+        players: PlayerSet,
+        kinds: u16,
+    },
     ProhibitPlayersCastingThisTurn(PlayerSet),
     ProhibitPlaneswalkerLoyaltyThisTurn(PlayerSet),
     /// All players are barred from casting noncreature spells through cleanup.
