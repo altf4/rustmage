@@ -60,5 +60,6 @@
     "oracle_text_sha256": "692d3059a37d44ebb1fcde7be46b18b012d3d5caac985c37b6b278282bbe6723",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_historic.rs::mox_amber_and_two_powerstone_shards_produce_exact_live_mana"
 }

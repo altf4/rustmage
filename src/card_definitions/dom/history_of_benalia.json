@@ -75,5 +75,6 @@
     "oracle_text_sha256": "1ecd726ae35fef8f94b5c886770c18f36191d204106f54559b570dd5f043ded8",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_sagas.rs::history_creates_distinct_vigilant_knights_and_boosts_the_existing_cohort"
 }

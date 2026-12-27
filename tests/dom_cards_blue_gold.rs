@@ -130,6 +130,38 @@ fn adeliz_buffs_only_current_friendly_wizards_on_spell_cast() {
 }
 
 #[test]
+fn adeliz_captures_a_kindred_wizard_before_it_becomes_a_creature() {
+    let mut game = scenario(P);
+    let adeliz = put(&mut game, P, "Adeliz, the Cinder Wind", Zone::Battlefield);
+    let core = put(&mut game, P, "Firdoch Core", Zone::Battlefield);
+    let opt = put(&mut game, P, "Opt", Zone::Hand);
+    let glyph = put(&mut game, P, "Zoetic Glyph", Zone::Hand);
+    assert!(!game.is_creature(core));
+    assert!(game.object_view(core).has_subtype("Wizard"));
+    cast(&mut game, opt, None);
+    reach(&mut game, |g| g.observe(P).library_choice.is_some());
+    let top = game.observe(P).library_choice.unwrap().remaining[0].id;
+    act(
+        &mut game,
+        Action::ArrangeLibrary {
+            card: top,
+            destination: LibraryDestination::Top,
+        },
+    );
+    settle(&mut game);
+    assert_eq!(stats(&game, adeliz), (3, 3));
+    assert!(!game.is_creature(core));
+    cast(&mut game, glyph, Some(Target::Card(core)));
+    settle(&mut game);
+    assert!(game.is_creature(core));
+    assert_eq!(stats(&game, core), (6, 5));
+    game.begin_step(Step::Cleanup);
+    game.finish_cleanup();
+    assert_eq!(stats(&game, core), (5, 4));
+    assert_eq!(stats(&game, adeliz), (2, 2));
+}
+
+#[test]
 fn blue_auras_use_the_current_exact_host_and_restore_it_on_departure() {
     let mut game = scenario(P);
     let host = put(&mut game, O, "Goblin Piker", Zone::Battlefield);

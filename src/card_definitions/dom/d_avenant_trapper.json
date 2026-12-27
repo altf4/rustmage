@@ -75,5 +75,6 @@
     "oracle_text_sha256": "c58f3c992c25ff84811fd56a61799519d354cdc1777e3edf80182b210d112dc7",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_historic.rs::historic_casts_tap_the_opposing_target_grow_the_disciple_and_untap_traxos"
 }

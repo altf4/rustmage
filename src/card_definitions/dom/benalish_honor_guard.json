@@ -90,5 +90,6 @@
     "oracle_text_sha256": "48fd2d1468aaab41f5d7920a6dab06d1d7f9bb30850225700301e9c1b82ac9bd",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_basics.rs::marshal_excludes_itself_and_honor_guard_counts_only_controlled_legendary_creatures"
 }

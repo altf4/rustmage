@@ -75,5 +75,6 @@
     "oracle_text_sha256": "68e24b8fd52f497d39e3c0e2ccc22d3dbe622172058958f19216747e97ee88af",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_historic.rs::blackblade_uses_two_equip_prices_and_lance_follows_the_equipment_controllers_turn"
 }

@@ -105,5 +105,6 @@
     "oracle_text_sha256": "733d897d49d01c33ca79adf2a4f36f6ad876e23d3228e3796d11844f78facb3d",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_sagas.rs::triumph_selects_current_controlled_greatest_power_and_grants_the_final_keywords"
 }

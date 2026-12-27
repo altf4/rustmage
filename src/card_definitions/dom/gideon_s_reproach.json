@@ -45,5 +45,6 @@
     "oracle_text_sha256": "a19f9df233d4178be2f0a643d2c5aa98fd44a59c906e5c075f8e558bba7e639c",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_interactions.rs::baird_collects_attack_mana_and_gideons_reproach_hits_the_participant"
 }

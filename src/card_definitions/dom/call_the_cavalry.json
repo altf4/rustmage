@@ -45,5 +45,6 @@
     "oracle_text_sha256": "15ed50ba10044aa0bae5dfac7332411bfb802b8bb1a050db0e0668e384b50eca",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_basics.rs::cavalry_and_actual_kicker_put_the_printed_tokens_onto_the_battlefield"
 }

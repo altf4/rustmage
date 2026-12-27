@@ -85,5 +85,6 @@
     "oracle_text_sha256": "85aa4d97e6d8b03dfe865bc2fc29d00a223e039774f830e9185020e3cb08d0cf",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_historic.rs::compass_adds_a_chosen_type_while_leaving_the_target_land_and_its_types_intact"
 }

@@ -80,5 +80,6 @@
     "oracle_text_sha256": "a3b00a07cbd34940030dc05d088904e21ea561d178e09c7fa474d69b5375eae4",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_interactions.rs::tragic_poet_returns_an_owned_saga_and_teferis_sentinel_counts_the_planeswalker_subtype"
 }

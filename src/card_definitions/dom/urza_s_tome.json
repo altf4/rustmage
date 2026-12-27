@@ -110,5 +110,6 @@
     "oracle_text_sha256": "e4ab262ee3a8bf9ad6daf18e5ccf0943b0875d8a27a7f66472332151a7e28bb8",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_interactions.rs::tome_draws_then_exiles_the_eligible_historic_card_or_requires_a_discard"
 }

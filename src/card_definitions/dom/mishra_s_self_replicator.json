@@ -75,5 +75,6 @@
     "oracle_text_sha256": "063ddaa253679a8d64f808c41f278df09ca7c68cd979538565b895b2b043898b",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_interactions.rs::replicator_pays_only_during_historic_resolution_to_create_its_copy"
 }

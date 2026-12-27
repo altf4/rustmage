@@ -80,5 +80,6 @@
     "oracle_text_sha256": "81b5fb05626a3d3ea1cde16c76484ebfa2acd2e73d1f24bbb81b13c6f56c4c61",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_basics.rs::candle_pays_its_tap_and_sacrifice_and_icy_taps_an_exact_land"
 }

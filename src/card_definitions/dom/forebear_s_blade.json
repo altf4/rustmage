@@ -115,5 +115,6 @@
     "oracle_text_sha256": "f2b959e42078accb18914daf97ebc772fb7fd997ba022d042b3355579180df1c",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_interactions.rs::forebears_blade_reattaches_after_death_and_shield_prevents_only_its_bearers_damage"
 }

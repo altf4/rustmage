@@ -70,5 +70,6 @@
     "oracle_text_sha256": "8cbbba50fa38c71bf33b6690fa829394b38a795ae976a63639a75dcb3f5c1190",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_historic.rs::discount_providers_match_aura_equipment_and_other_historic_spells_once_each"
 }

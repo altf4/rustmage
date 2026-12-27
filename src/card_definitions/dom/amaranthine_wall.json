@@ -75,5 +75,6 @@
     "oracle_text_sha256": "a53d17c57b477c40b0936e69ec118da93f4a5180f999cef85c9c627a6c428975",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_basics.rs::wall_prevents_destruction_until_cleanup_and_evra_exchanges_current_power"
 }

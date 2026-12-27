@@ -60,5 +60,6 @@
     "oracle_text_sha256": "aee08a8ec1fdc6182bf828b089b061fb684d3da176731f854badfda4f7b4a3c4",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_basics.rs::urza_blast_exiles_only_nonlegendary_nonlands_after_a_real_legal_cast"
 }

@@ -85,5 +85,6 @@
     "oracle_text_sha256": "f74795308198c289af74d7cadf7ca26202899a11728cdbaf543f7d80cfca2632",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_sagas.rs::weatherlight_crews_for_three_and_reveals_one_historic_combat_find"
 }

@@ -80,5 +80,6 @@
     "oracle_text_sha256": "1cbad60763d150fa15645492aaf8d3ada1bafcb1024f7c2e40ccbb3fed92074f",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_interactions.rs::archaeologist_and_kicked_elephant_choose_the_same_own_artifact_for_different_events"
 }

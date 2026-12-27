@@ -130,5 +130,6 @@
     "oracle_text_sha256": "1b534b6a7baeab27b06d63147f28a2000c4209c8a56519d02598a96e2c77e9bf",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_historic.rs::kwende_and_on_serras_wings_grant_their_own_live_ability_layers"
 }
