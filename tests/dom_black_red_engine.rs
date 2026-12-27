@@ -1127,9 +1127,9 @@ fn repeated_exile_reveals_only_the_consumed_prefix_and_deals_one_aggregate_damag
         let mut departed = game.clone();
         departed.move_object(source, Zone::Exile);
         for branch in [&mut game, &mut departed] {
-            settle(branch);
+            act(branch, Action::Pass);
+            act(branch, Action::Pass);
             assert_eq!(branch.state.players[player.index()].life_lost_this_turn, 2);
-            assert_eq!(branch.state.players[player.index()].life, 19);
             assert_eq!(branch.object_view(inner_land).zone, Zone::Exile);
             assert_eq!(branch.object_view(outer_land).zone, Zone::Exile);
             let public = branch.observe(opponent);
@@ -1140,6 +1140,8 @@ fn repeated_exile_reveals_only_the_consumed_prefix_and_deals_one_aggregate_damag
             assert_eq!(public.zone_reveals.len(), 4);
             assert_eq!(branch.top_library_card(player), Some(untouched));
             assert!(!public.objects.iter().any(|object| object.id == untouched));
+            settle(branch);
+            assert_eq!(branch.state.players[player.index()].life, 19);
         }
     }
 }
@@ -1282,32 +1284,27 @@ fn command_emblem_casts_only_its_owners_spells_and_exiles_only_graveyard_departu
 
 #[test]
 fn command_emblem_graveyard_redirection_follows_only_the_selected_grant() {
-    const PLAY_FAERIES: CardRules = CardRules {
+    const PLAY_ZOMBIES: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[Instruction::GrantOwnGraveyardSpellSubtypeCastThisTurn(
-                "Faerie",
+                "Zombie",
             )],
         ),
         ..CardRules::EMPTY
     };
-    const KINDRED: CardRules = CardRules {
-        effect: Effect::Spell(TargetPlan::NONE, &[]),
-        ..CardRules::EMPTY
-    };
     let secondary = Card::from_name("Consider").unwrap();
-    let kindred = Card::from_name("Ego Drain").unwrap();
     let _rules = fixture_rules::activate(&[
         (GRAVE_EMBLEM, &GRAVE_EMBLEM_RULES),
         (Card::Shock, &MAKE_GRAVE_EMBLEM),
-        (secondary, &PLAY_FAERIES),
-        (kindred, &KINDRED),
+        (secondary, &PLAY_ZOMBIES),
     ]);
     let player = Player::P0;
     let mut game = scenario(player);
     let source = spawn(&mut game, player, Card::Shock, Zone::Hand);
     let other_route = spawn(&mut game, player, secondary, Zone::Hand);
-    let spell = spawn(&mut game, player, kindred, Zone::Graveyard);
+    let spell = put(&mut game, player, "Crib Swap", Zone::Graveyard);
+    let victim = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
     for card in [source, other_route] {
         cast(&mut game, card, None);
         settle(&mut game);
@@ -1318,6 +1315,12 @@ fn command_emblem_graveyard_redirection_follows_only_the_selected_grant() {
         let mut branch = game.clone();
         let action = paid_graveyard_cast(&branch, spell, row.id, CastFace::Normal);
         act(&mut branch, action);
+        act(
+            &mut branch,
+            Action::ChooseTarget {
+                target: Target::Card(victim),
+            },
+        );
         pay(&mut branch);
         settle(&mut branch);
         assert_eq!(
