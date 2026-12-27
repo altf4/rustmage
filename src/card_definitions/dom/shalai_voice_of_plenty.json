@@ -125,5 +125,5 @@
     "oracle_text_sha256": "49da82575504d0f1ba3cfdc8292a041b61dcfb2e64e2be53ba018d0eb980a4b5",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true
 }
