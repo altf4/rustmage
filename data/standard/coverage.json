@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "5e5835f7435685e63be7a2a6de66d8d1cb6f3ab897da43578d9bfb693d492b61",
+  "catalogue_version": "713228a54e6cfc0192b65a66a8b6c4de099059cb1643abd278705a17f44394f9",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 10362,
+  "implemented_total": 10370,
   "token_definitions": 388,
   "emblem_definitions": 42,
   "adventure_definitions": 105,
@@ -81930,8 +81930,8 @@
     {
       "name": "Awaken the Erstwhile",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/awaken_the_erstwhile.rs",
       "set": "rna"
     },
@@ -81986,8 +81986,8 @@
     {
       "name": "Captive Audience",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/captive_audience.rs",
       "set": "rna"
     },
@@ -82050,8 +82050,8 @@
     {
       "name": "Cry of the Carnarium",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/cry_of_the_carnarium.rs",
       "set": "rna"
     },
@@ -82106,8 +82106,8 @@
     {
       "name": "Electrodominance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/electrodominance.rs",
       "set": "rna"
     },
@@ -82130,8 +82130,8 @@
     {
       "name": "Flames of the Raze-Boar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/flames_of_the_raze_boar.rs",
       "set": "rna"
     },
@@ -82242,8 +82242,8 @@
     {
       "name": "Macabre Mockery",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/macabre_mockery.rs",
       "set": "rna"
     },
@@ -82298,8 +82298,8 @@
     {
       "name": "Priest of Forgotten Gods",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/priest_of_forgotten_gods.rs",
       "set": "rna"
     },
@@ -82394,8 +82394,8 @@
     {
       "name": "Skarrgan Hellkite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/skarrgan_hellkite.rs",
       "set": "rna"
     },
