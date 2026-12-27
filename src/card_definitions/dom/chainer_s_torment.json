@@ -85,5 +85,6 @@
     "oracle_text_sha256": "c422ac74f55cd24e6b90d9a88b886ae0a7a4f4996ee00a85ac02601e1eb9f41e",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_sagas.rs::chainers_torment_samples_life_after_two_independent_chapters"
 }

@@ -135,5 +135,6 @@
     "oracle_text_sha256": "f254ee4e7e7f7eeed4b04dfc33e7072f27a38488710a6f034d0f369d2d723fd1",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_sagas.rs::first_eruption_checks_flying_and_the_actual_mountain_cost"
 }

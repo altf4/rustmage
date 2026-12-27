@@ -130,5 +130,6 @@
     "oracle_text_sha256": "ca2543fbb70a6cf48d3b804b76328c607d66ba2236c10e032ab370b1524a2853",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_sagas.rs::bombardment_chooses_two_non_enchantments_and_leaves_hexproof_irrelevant"
 }

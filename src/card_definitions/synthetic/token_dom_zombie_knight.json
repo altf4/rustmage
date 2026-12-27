@@ -40,5 +40,6 @@
     "oracle_text_sha256": "1a3c963b3c089d7d6a6ec3848e8caff20dfc0c3706e3406f422d1ab4c9d5cfae",
     "response_sha256": "2b9ac566bbc1f33610ca2ad853624ebd33541380c7d85b8584cc8d17fcf1c172"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_sagas.rs::kicked_josu_and_verix_create_their_printed_factories"
 }

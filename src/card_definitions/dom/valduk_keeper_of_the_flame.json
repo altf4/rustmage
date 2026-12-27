@@ -100,5 +100,6 @@
     "oracle_text_sha256": "6f206776eb32bc3a98f3ab0161a4b157d518a2fc230ace0990d39b9453f6bdb0",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_sagas.rs::champion_and_valduk_use_the_same_actual_aura_and_equipment_links"
 }

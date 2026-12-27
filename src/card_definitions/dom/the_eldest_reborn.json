@@ -90,5 +90,6 @@
     "oracle_text_sha256": "3fd56737ba526abfa2d39fbf7c4b0889ff096fc380f870e9430dfcdb4bf5019b",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_sagas.rs::eldest_reborn_separates_enemy_sacrifice_discard_and_controlled_reanimation"
 }

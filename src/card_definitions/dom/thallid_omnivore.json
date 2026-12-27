@@ -125,5 +125,6 @@
     "oracle_text_sha256": "b2e780ae892c7c984b5720928224183d08ad961890e399eb8ba85de9253c8257",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_sagas.rs::thallid_omnivore_recognizes_saprolings_from_the_paid_sacrifice"
 }
