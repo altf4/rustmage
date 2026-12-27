@@ -166,3 +166,105 @@ fn one_activation_x_reserves_the_same_number_of_counters_and_mana() {
         assert_eq!(game.state.players[opponent.index()].life, 18);
     }
 }
+
+const MULTICOLORED_CREATURE_MANA: CardRules = CardRules {
+    effect: Effect::Land,
+    activated: &[ActivatedAbility {
+        origin: ActivationOrigin::Battlefield,
+        guard: ActivationGuard::Always,
+        cost: ActivationCost {
+            tap: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::AddMana(ManaProduction::Tagged {
+            production: &ManaProduction::Fixed([0, 0, 1, 1, 0, 0]),
+            quality: &ManaQuality {
+                restriction: ManaRestriction::Unrestricted,
+                spell_bonus: ManaSpellBonus::MulticoloredCreaturePlusOneCounter,
+                retention: ManaRetention::Step,
+            },
+        })],
+        sorcery: false,
+        cycling: false,
+        exhaust: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+fn spend_tagged_entry_mana(game: &mut Game, player: Player, spend: bool) {
+    while let Some(range) = game.legal_action_space().mana_lot_spend {
+        let tagged = game.observe(player).mana_lots.iter().any(|lot| {
+            lot.lot == range.lot
+                && lot.spell_bonus == ManaSpellBonusView::MulticoloredCreaturePlusOneCounter
+        });
+        act(
+            game,
+            Action::ChooseManaLotSpend {
+                amount: if tagged == spend {
+                    range.maximum
+                } else {
+                    range.minimum
+                },
+            },
+        );
+    }
+}
+
+#[test]
+fn unrestricted_tagged_mana_only_awards_counters_for_actual_multicolored_creature_payments() {
+    let producer = Card::from_name("Evolving Wilds").unwrap();
+    let _rules = fixture_rules::activate(&[(producer, &MULTICOLORED_CREATURE_MANA)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        game.state.players[player.index()].mana = [0, 0, 1, 1, 1, 0];
+        let land = spawn(&mut game, player, producer, Zone::Battlefield);
+        choose(&mut game, |action| {
+            matches!(action,
+                Action::ActivateMana { card, .. } | Action::TapMana { card } if *card == land)
+        });
+        game.move_object(land, Zone::Exile);
+
+        let gold = put(&mut game, player, "Dreadhorde Butcher", Zone::Hand);
+        let mono = put(&mut game, player, "Bear Cub", Zone::Hand);
+        let removal = put(&mut game, player, "Bedevil", Zone::Hand);
+        let opposing_creature = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+        for (card, payment, target, expected) in [
+            (gold, [0, 0, 1, 1, 0, 0], None, 2),
+            (mono, [0, 0, 0, 1, 1, 0], None, 0),
+            (
+                removal,
+                [0, 0, 2, 1, 0, 0],
+                Some(Target::Card(opposing_creature)),
+                0,
+            ),
+        ] {
+            let mut paid = game.clone();
+            act(&mut paid, Action::AnnounceCast { card });
+            if let Some(target) = target {
+                act(&mut paid, Action::ChooseTarget { target });
+            }
+            act(&mut paid, Action::PayCosts { payment });
+            let checkpoint = paid.snapshot();
+            let mut ordinary = paid.clone();
+            spend_tagged_entry_mana(&mut paid, player, true);
+            spend_tagged_entry_mana(&mut ordinary, player, false);
+
+            let counters = paid.observe(player).cast_entry_counters;
+            assert_eq!(counters.iter().map(|row| row.amount).sum::<u64>(), expected);
+            assert!(ordinary.observe(player).cast_entry_counters.is_empty());
+            if card == gold {
+                assert_eq!(counters[0].spell, paid.object_ref(card));
+                settle(&mut paid);
+                settle(&mut ordinary);
+                assert_eq!(paid.counter_count(card, CounterKind::PlusOne), expected);
+                assert_eq!(ordinary.counter_count(card, CounterKind::PlusOne), 0);
+                paid.restore(&checkpoint).unwrap();
+                spend_tagged_entry_mana(&mut paid, player, false);
+                settle(&mut paid);
+                assert_eq!(paid.snapshot(), ordinary.snapshot());
+            }
+        }
+    }
+}

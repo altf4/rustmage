@@ -74,6 +74,7 @@ pub enum ManaSpellBonusView {
     Uncounterable,
     CopyRedInstantSorcery,
     CreatureSpellRiot,
+    MulticoloredCreaturePlusOneCounter,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -163,6 +164,7 @@ pub(super) struct SpendOutcome {
     pub haste: bool,
     pub uncounterable: bool,
     pub riot_instances: u64,
+    pub plus_one_entry_counters: u64,
     #[allow(clippy::box_collection)]
     pub copies: Option<Box<Vec<(ManaCopySource, u64)>>>,
     pub provenance: Option<Box<SpellManaProvenance>>,
@@ -365,6 +367,9 @@ impl Quality {
                 ManaSpellBonus::DragonCreatureHaste => ManaSpellBonusView::DragonCreatureHaste,
                 ManaSpellBonus::CopyRedInstantSorcery => ManaSpellBonusView::CopyRedInstantSorcery,
                 ManaSpellBonus::CreatureSpellRiot => ManaSpellBonusView::CreatureSpellRiot,
+                ManaSpellBonus::MulticoloredCreaturePlusOneCounter => {
+                    ManaSpellBonusView::MulticoloredCreaturePlusOneCounter
+                }
             },
             retention: quality.retention,
             copy_source: (quality.spell_bonus == ManaSpellBonus::CopyRedInstantSorcery)
@@ -595,6 +600,11 @@ impl Quality {
             && matches!(purpose, Purpose::Spell(facts)
                 if facts.kinds & CREATURE_KIND != 0 && facts.has_subtype("Dragon"))
     }
+    fn grants_multicolored_entry_counter(self, purpose: Purpose) -> bool {
+        self.spell_bonus == ManaSpellBonusView::MulticoloredCreaturePlusOneCounter
+            && matches!(purpose, Purpose::Spell(facts)
+                if facts.kinds & CREATURE_KIND != 0 && facts.colors.count_ones() > 1)
+    }
     fn grants_riot(self, purpose: Purpose) -> bool {
         self.spell_bonus == ManaSpellBonusView::CreatureSpellRiot
             && matches!(purpose, Purpose::Spell(facts) if facts.kinds & CREATURE_KIND != 0)
@@ -658,6 +668,7 @@ pub(super) struct Source {
     pub card: Card,
     pub mana_value: u64,
     pub kinds: u16,
+    pub colors: u8,
     /// The actual selected face and copiable legendary supertype for a spell.
     pub legendary: bool,
     pub kicked: bool,
@@ -705,6 +716,7 @@ impl Source {
             card: world.object(id).card,
             mana_value: world.mana_value(id),
             kinds: world.kinds(id),
+            colors: world.colors(id),
             legendary: false,
             kicked: false,
             subtypes: world.subtypes(id),
@@ -735,6 +747,7 @@ impl Source {
             card,
             mana_value: card.fixed_mana_value(),
             kinds: card.kind_mask(),
+            colors: card.colors(),
             legendary: card.is_legendary(),
             kicked: false,
             subtypes: GrantedSubtypes::default(),
@@ -765,6 +778,7 @@ impl From<DamageFacts> for Source {
             card: facts.card,
             mana_value: facts.card.fixed_mana_value(),
             kinds: facts.kinds,
+            colors: facts.colors,
             legendary: false,
             kicked: false,
             subtypes: facts.granted_subtypes,
@@ -1640,6 +1654,7 @@ impl Game {
             };
             let bonus = q.grants_haste(request.purpose)
                 || q.grants_riot(request.purpose)
+                || q.grants_multicolored_entry_counter(request.purpose)
                 || matches!(request.purpose, Purpose::Spell(_))
                     && q.spell_bonus == ManaSpellBonusView::Uncounterable
                 || matches!(request.purpose, Purpose::Spell(facts) if facts.kinds & (4 | 8) != 0 && facts.card.colors() & 8 != 0)
@@ -1935,6 +1950,7 @@ impl Game {
         if item.kind == StackKind::Spell && !item.is_copy {
             let mut source = Source::printed(identity.card);
             source.kinds = self.spell_face_kinds(identity.object, identity.card);
+            source.colors = characteristic_layers::stack_colors(self, identity.id, identity.card);
             source.legendary = self.spell_face_legendary(identity.object, identity.card);
             source.mana_value = item.mana_value();
             source.kicked = item.cast.is_some_and(|cast| cast.kicker_count() != 0);
@@ -1987,6 +2003,7 @@ impl Game {
         let mut source = Source::printed(definition);
         let object = self.object_ref(card);
         source.kinds = self.spell_face_kinds(object, definition);
+        source.colors = characteristic_layers::stack_colors(self, card, definition);
         source.legendary = self.spell_face_legendary(object, definition);
         if let Some(a) = self.state.announcing.as_ref().filter(|a| {
             a.item.kind == StackKind::Spell
@@ -2205,6 +2222,13 @@ impl Game {
             }
             if allocation != [0; 6] && original.quality.grants_haste(purpose) {
                 outcome.haste = true
+            }
+            if allocation != [0; 6] && original.quality.grants_multicolored_entry_counter(purpose) {
+                let count = allocation.into_iter().map(u64::from).sum::<u64>();
+                outcome.plus_one_entry_counters = outcome
+                    .plus_one_entry_counters
+                    .checked_add(count)
+                    .capacity("paid entry counter count exhausted");
             }
             if allocation != [0; 6] && original.quality.grants_riot(purpose) {
                 let count = allocation.into_iter().map(u64::from).sum::<u64>();

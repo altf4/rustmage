@@ -5054,6 +5054,7 @@ impl Game {
             self.mark_spell_uncounterable(item.id);
         }
         self.grant_cast_mana_riot(item, outcome.riot_instances);
+        self.record_paid_entry_counters(item, outcome.plus_one_entry_counters);
         let cast = item.cast.as_mut().or_rollback("paid spell metadata");
         cast.record_payment(payment, outcome.treasure_units);
         item.mana_copy_sources = outcome.copies;
@@ -5879,6 +5880,10 @@ impl Game {
                     );
                 }
                 self.grant_cast_mana_riot(&mut announcement.item, outcome.riot_instances);
+                self.record_paid_entry_counters(
+                    &announcement.item,
+                    outcome.plus_one_entry_counters,
+                );
                 announcement
                     .item
                     .cast

@@ -11732,6 +11732,7 @@ impl Game {
                         );
                     }
                     self.grant_cast_mana_riot(&mut item, outcome.riot_instances);
+                    self.record_paid_entry_counters(&item, outcome.plus_one_entry_counters);
                     let spell = self
                         .state
                         .stack

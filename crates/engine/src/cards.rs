@@ -1613,6 +1613,8 @@ pub enum ManaSpellBonus {
     CopyRedInstantSorcery,
     /// Each unit spent to cast a creature spell grants that spell one Riot.
     CreatureSpellRiot,
+    /// Each unit paid toward a multicolored creature spell adds one entry counter.
+    MulticoloredCreaturePlusOneCounter,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize)]

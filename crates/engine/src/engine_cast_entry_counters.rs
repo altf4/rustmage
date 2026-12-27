@@ -27,6 +27,13 @@ pub(super) fn owned_bytes(rows: &Rows) -> usize {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn record_paid_entry_counters(&mut self, item: &SpellView, plus_one: u64) {
+        if plus_one != 0 {
+            let spell = item.source.or_rollback("paid entry counter spell").object;
+            self.record_cast_entry_counters(spell, CounterKind::PlusOne, plus_one);
+        }
+    }
+
     pub(super) fn add_cast_entry_counters(
         &mut self,
         item: &SpellView,
