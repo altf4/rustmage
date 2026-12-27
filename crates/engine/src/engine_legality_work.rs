@@ -289,6 +289,11 @@ impl Game {
 // Work accounting is on the hot path for every point read. Borrow the
 // thread's counter once per debit, even when a query needs many reads.
 #[inline]
+pub(super) fn land_nonmana_rows(_count: usize) {
+    #[cfg(feature = "test-support")]
+    LAND_NONMANA_ROWS.set(LAND_NONMANA_ROWS.get().saturating_add(_count));
+}
+#[inline]
 pub(crate) fn charge(amount: usize) {
     if amount == 0 {
         return;

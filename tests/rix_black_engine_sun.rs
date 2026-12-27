@@ -1,7 +1,10 @@
 //! Symmetric selective land ability removal over actual and prospective worlds.
 use crate::support::*;
 use rustmage_core::{
-    cards::{authored::CardRules, *},
+    cards::{
+        authored::{CardExtras, CardRules},
+        *,
+    },
     engine::*,
 };
 
