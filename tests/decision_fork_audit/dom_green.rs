@@ -56,7 +56,7 @@ fn exact_land_return_payment(audit: &mut Audit) {
     trial.act(first.clone());
     assert_eq!(trial.kind(), K::AdditionalCost);
     assert_eq!(trial.game().object_view(forest).zone, Zone::Battlefield);
-    trial.raw(second.clone(), first);
+    trial.reject(first);
     trial.act(second);
     trial.act(Action::TapMana { card: forest });
     trial.act(Action::TapMana { card: island });
@@ -126,7 +126,7 @@ fn timed_grant_after_cleanup_funds_a_real_spell(audit: &mut Audit) {
         trial.act(Action::FinishTargets);
     }
     assert_eq!(trial.kind(), K::PayCosts);
-    trial.raw(choice(row.timestamp), choice(row.timestamp + 1));
+    trial.reject(choice(row.timestamp + 1));
     trial.act(choice(row.timestamp));
     trial.pay();
     trial.pay();
