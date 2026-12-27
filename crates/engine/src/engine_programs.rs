@@ -6964,6 +6964,7 @@ impl Game {
                     | Instruction::AttachEquipmentGroupsReflexive { .. }
                     | Instruction::ReturnAllTargetsToHand
                     | Instruction::ReturnAllTargetsToBattlefield
+                    | Instruction::ExtraTurnForTargetPlayer { .. }
                     | Instruction::UntapOwnAndTapOtherTargets
                     | Instruction::DestroyAllTargets
                     | Instruction::DestroyTargetsRememberCopies { .. }
@@ -11066,6 +11067,17 @@ impl Game {
                         0,
                         false,
                         None,
+                        false,
+                    );
+                }
+                Instruction::ReturnOwnedGraveyardLegendaryPermanents => {
+                    self.return_owned_graveyard_permanents(
+                        &item,
+                        crate::cards::PERMANENT_KINDS,
+                        0,
+                        false,
+                        None,
+                        true,
                     );
                 }
                 Instruction::ReturnOwnedGraveyardNonlandPermanents
@@ -11082,10 +11094,11 @@ impl Game {
                         2,
                         false,
                         maximum,
+                        false,
                     );
                 }
                 Instruction::ReturnOwnedGraveyardLandsTapped => {
-                    self.return_owned_graveyard_permanents(&item, 2, 0, true, None);
+                    self.return_owned_graveyard_permanents(&item, 2, 0, true, None, false);
                 }
                 Instruction::ExileGraveyardArrivalWithCounter(kind) => {
                     self.exile_graveyard_arrival_with_counter(&item, kind)
@@ -14935,6 +14948,16 @@ impl Game {
                 Instruction::ExtraTurn {
                     power_up_prohibited,
                 } => self.add_extra_turn(item.controller, power_up_prohibited),
+                Instruction::ExtraTurnForTargetPlayer { group } => {
+                    if let Some(player) = item.targets.iter().find_map(|bound| {
+                        match (bound.group == group, bound.target) {
+                            (true, Target::Player(player)) => Some(player),
+                            _ => None,
+                        }
+                    }) {
+                        self.add_extra_turn(player, false);
+                    }
+                }
                 Instruction::VentureIntoDungeon(choices) => {
                     if self.start_venture(item.controller, choices) {
                         return Ok(());

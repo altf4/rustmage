@@ -225,6 +225,15 @@ impl Game {
         definition: Card,
     ) -> bool {
         let object = self.object_ref(card);
+        // CR 205.4e restricts the proposed face. Once a legal proposal put the
+        // spell on the stack, the same query also runs inside cost payment.
+        if self.state.objects[card as usize].zone != Zone::Stack
+            && self.spell_face_legendary(object, definition)
+            && self.spell_face_kinds(object, definition) & (4 | 8) != 0
+            && !self.controls_legendary_spell_enabler(actor)
+        {
+            return true;
+        }
         if self.cast_x_ceiling(actor, object, definition).is_none() {
             return true;
         }
@@ -338,6 +347,20 @@ impl Game {
                 })
             })
     }
+    fn controls_legendary_spell_enabler(&self, actor: Player) -> bool {
+        self.state
+            .objects
+            .iter()
+            .enumerate()
+            .any(|(index, object)| {
+                let id = index as CardId;
+                object.zone == Zone::Battlefield
+                    && object.controller == actor
+                    && self.current_kinds(id) & (1 | crate::cards::PLANESWALKER_KIND) != 0
+                    && ability_world::CharacteristicWorld::legendary(self, id)
+            })
+    }
+
     pub(super) fn spell_cast_requirements_hold(
         &self,
         actor: Player,

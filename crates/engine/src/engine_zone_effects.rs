@@ -319,6 +319,7 @@ impl Game {
         excluded_kinds: u16,
         tapped: bool,
         maximum_mana_value: Option<u64>,
+        legendary_only: bool,
     ) {
         let moves = self
             .state
@@ -335,6 +336,8 @@ impl Game {
                     }
                     && maximum_mana_value
                         .is_none_or(|maximum| object.card.fixed_mana_value() <= maximum)
+                    && (!legendary_only
+                        || ability_world::CharacteristicWorld::legendary(self, *id as CardId))
             })
             .map(|(id, _)| {
                 let mut movement = self.entry_move(id as CardId, Zone::Battlefield, tapped);

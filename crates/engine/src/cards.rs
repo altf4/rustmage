@@ -6385,6 +6385,10 @@ pub enum Instruction {
     ExtraTurn {
         power_up_prohibited: bool,
     },
+    /// Schedule an additional turn for the surviving player target in this group.
+    ExtraTurnForTargetPlayer {
+        group: u16,
+    },
     /// Queue a delayed trigger only if this extra turn reaches an end step.
     ExtraTurnWithEndTrigger(u16),
     /// Damage cannot be prevented during this exact additional turn. A specified
@@ -7010,6 +7014,8 @@ pub enum Instruction {
     PhaseOutTargetPlayerCreaturesUntilNextTurnEnd,
     /// Return the controller's graveyard permanent cards sharing any of the specified kinds.
     ReturnOwnedGraveyardPermanentsOfKinds(u16),
+    /// Return all legendary permanent cards from the controller's graveyard together.
+    ReturnOwnedGraveyardLegendaryPermanents,
     /// Return all physical cards of these kinds from your graveyard to your hand together.
     ReturnOwnGraveyardKindsToHand(u16),
     /// Simultaneously return the controller's nonland permanent cards.
