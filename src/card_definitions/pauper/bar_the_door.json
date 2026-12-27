@@ -1,0 +1,49 @@
+{
+  "name": "Bar the Door",
+  "catalogue_id": 13736,
+  "oracle_id": "1ecd7248-ff28-4e12-b72a-0cb279ec7561",
+  "facts_sha256": "d5d62f7868da0030aa37244ad95e35c824c1b258c12ff51a8e1d4ce616d2fb96",
+  "physical_metadata_sha256": "1452890dd0980daffd3f32fe7caaf0cbbea28e75ce8045cf1ea7c286a60b6fe7",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BarTheDoor.java",
+  "java_sha256": "d1df6ae51442e6836eaadbce58a88d123383b5c23e6359f2962e2ce8ad9ceff4",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b593f544-2d82-4237-b9a9-88503b5036cc",
+    "set": "dka",
+    "collector_number": "2",
+    "uri": "https://scryfall.com/card/dka/2/bar-the-door?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b593f544-2d82-4237-b9a9-88503b5036cc",
+    "type_line": "Instant",
+    "oracle_text_sha256": "283418074c660c95a4a4a411f57d5ae62afda58a684febfd6c55d9b507398408",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/combat_spells.rs::mass_bonuses_are_frozen_to_the_correct_side"
+}

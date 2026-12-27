@@ -1,0 +1,59 @@
+{
+  "name": "Rancid Rats",
+  "catalogue_id": 13369,
+  "oracle_id": "e3552730-fe09-443f-b432-9640b69c7bbb",
+  "facts_sha256": "c97f914620499dfc51ff41f0f0f99c0588cedee0810439097988dba3e1d655fd",
+  "physical_metadata_sha256": "1ca7f9dd0f69f533f53cb73f59e5db2a76cccf41e11c055dd8908bab65ee7152",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/RancidRats.java",
+  "java_sha256": "f2018c37a9e43f776e384984117ac9ae040fb39d44de3c09255f4f806cbbcff4",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DeathtouchAbility.java",
+      "sha256": "91bcdfd332027572587c22810e00d6b86f80e5a336abb17687586c3ffedbe902"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/SkulkAbility.java",
+      "sha256": "85b2588c4b84aaac559239f58a85ef14216b5071e771ece076b1019099a1f34f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "336e0a75-8104-4e88-aad0-af7ac3efc115",
+    "set": "soi",
+    "collector_number": "130",
+    "uri": "https://scryfall.com/card/soi/130/rancid-rats?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/336e0a75-8104-4e88-aad0-af7ac3efc115",
+    "type_line": "Creature — Zombie Rat",
+    "oracle_text_sha256": "abe74a2cc6b2a5f5fbfcb76426a4b7c410aa3fa1e7be8bdbc8b1d61889ec106a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::creature_bodies_retain_printed_keywords_and_types"
+}

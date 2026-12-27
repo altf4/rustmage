@@ -1,0 +1,54 @@
+{
+  "name": "Drown in Sorrow",
+  "catalogue_id": 13752,
+  "oracle_id": "5c93ec85-f87f-4121-9fbf-61fd598d1e65",
+  "facts_sha256": "e409fe61d7641315cddecd8fa291fcc8eb66bd870befdd7f9a4e9badd43ed17a",
+  "physical_metadata_sha256": "8cc1bd182edd49e18654199e6dd9a31c4d2063bf217fbe94600167ca4d040211",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DrownInSorrow.java",
+  "java_sha256": "807237384a6908c320c8fa7cfd6b9af5ac044184d373378328dc267e20b16f01",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostAllEffect.java",
+      "sha256": "207759bf847022c212e713d520d0899243c37ef89c90c19473082c0ddd03099e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "4512357b-0d08-4996-9301-5853eae1ea64",
+    "set": "cmm",
+    "collector_number": "154",
+    "uri": "https://scryfall.com/card/cmm/154/drown-in-sorrow?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4512357b-0d08-4996-9301-5853eae1ea64",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "8b76e854f0640ba6646e03f78818ca739fc2d9e3757d3220e59b9a31d2e16d4b",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/combat_spells.rs::mass_bonuses_are_frozen_to_the_correct_side"
+}

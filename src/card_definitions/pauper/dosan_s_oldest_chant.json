@@ -1,0 +1,49 @@
+{
+  "name": "Dosan's Oldest Chant",
+  "catalogue_id": 13826,
+  "oracle_id": "59aeeb18-d263-426f-aebc-0f687b09801b",
+  "facts_sha256": "80e625b71d0a29a474924d116e8708ff2d7d68e282bcf97fdb30e6a76880b886",
+  "physical_metadata_sha256": "939958370eafde1f597fe7f428ad2649e46f47fc428fdeb3b126b96faf6f8663",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DosansOldestChant.java",
+  "java_sha256": "a1dd1a355d4f856488d04c4853d8c953ed95d1cce164b28de58ef9dd349f449a",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b525f824-fcce-48cc-887d-98d4058b1d31",
+    "set": "sok",
+    "collector_number": "127",
+    "uri": "https://scryfall.com/card/sok/127/dosans-oldest-chant?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b525f824-fcce-48cc-887d-98d4058b1d31",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "06b65d549f6997f0fa8e0f9fa9e42e06e2868acc7c09bf101a2a15dd840564c8",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/life_and_mana.rs::life_and_draw_amounts_are_independent"
+}

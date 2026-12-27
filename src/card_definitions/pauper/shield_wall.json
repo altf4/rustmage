@@ -1,0 +1,49 @@
+{
+  "name": "Shield Wall",
+  "catalogue_id": 13791,
+  "oracle_id": "8148eaa4-6fde-41f2-9b87-ccfc4d8e822f",
+  "facts_sha256": "bb45141e9d7f1e27d5ab2514d9c1ac3d0a39a09b22dd0e954b062a13576e6aca",
+  "physical_metadata_sha256": "93354ff0a19b7305efb0abfd127e6541c7e11bc2ce2ab61ba75d6a5cf763e524",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/ShieldWall.java",
+  "java_sha256": "3d05a36830bb5968765251e42447ad4ccfc2ae782951a99f86710d91cd0579a4",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d4b70c30-dbc9-4d30-81d8-b0bde9b626df",
+    "set": "7ed",
+    "collector_number": "44",
+    "uri": "https://scryfall.com/card/7ed/44/shield-wall?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d4b70c30-dbc9-4d30-81d8-b0bde9b626df",
+    "type_line": "Instant",
+    "oracle_text_sha256": "1ddf4af1fcca8e6b72e3a90c777fcdc9388e5609bc0b796d433cb3c844253a7d",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/combat_spells.rs::mass_bonuses_are_frozen_to_the_correct_side"
+}

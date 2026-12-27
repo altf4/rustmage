@@ -1,0 +1,64 @@
+{
+  "name": "War-Spike Changeling",
+  "catalogue_id": 13967,
+  "oracle_id": "b6ddb093-1fff-4648-b7a1-141a3875599c",
+  "facts_sha256": "58695be6fc68ec3a41613c7d52e655f1fb69e7c776e0f4163f994bee6db1215e",
+  "physical_metadata_sha256": "58bb742371ec37598c04d6354c553fcd6f1bbe794ba377b87d9c647c8612deec",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WarSpikeChangeling.java",
+  "java_sha256": "6f4ea6f917fe96d30c38977cc43f97b3b65b1afdeead6922cfb942e14550fe01",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleActivatedAbility.java",
+      "sha256": "db94fb83e343cb87799b0b9f07f487e017d17a8d0b4252abadf57d4cbefbff89"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ColoredManaCost.java",
+      "sha256": "9b862bbf8a95520da3bc4798bc253cdf263e9637290c865f5e2dc4726080b928"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainAbilitySourceEffect.java",
+      "sha256": "c50de3c643777a7006e318469307c6dcf3cf45ea9786e80ac4a67099495f27c9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ChangelingAbility.java",
+      "sha256": "2a5c6f3233f1edbd054fad23cc7103334aa5bff6702da1f1e42ceb3a0cb8c177"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FirstStrikeAbility.java",
+      "sha256": "997831ae93b8f148ce96ac211e3e2a86e2df46403677fe1106d7c20554678235"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "523500d3-5614-4be8-95c7-d63ca279c1b1",
+    "set": "mma",
+    "collector_number": "139",
+    "uri": "https://scryfall.com/card/mma/139/war-spike-changeling?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/523500d3-5614-4be8-95c7-d63ca279c1b1",
+    "type_line": "Creature — Shapeshifter",
+    "oracle_text_sha256": "2ca8805f597c32580842846ae824d199a70f5806875380e7570e5070c7f1a6de",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/activated.rs::creatures_gain_their_own_keyword_until_cleanup"
+}

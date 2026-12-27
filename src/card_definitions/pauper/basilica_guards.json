@@ -1,0 +1,59 @@
+{
+  "name": "Basilica Guards",
+  "catalogue_id": 13285,
+  "oracle_id": "24d2e266-2dcb-40f1-a465-cfc63e9aa6ae",
+  "facts_sha256": "8afcb7edf3eeb5eb43a107d4c929a4b04f6a8243652a9a41b26693efd4fd834c",
+  "physical_metadata_sha256": "5ce0fbfb547eac8f7bfdea518e90bb6cdf46bb32023f6960f54e2f1aa622fc35",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BasilicaGuards.java",
+  "java_sha256": "0fcdb99c34cd8e509201f451af0b7df6fa7ad70bceb37f399a4eaf227eac3f29",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DefenderAbility.java",
+      "sha256": "ad5269c8613d7ef2e18e64fb3ea53099a4649870fae2cc0a54ad80a50ca0755e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ExtortAbility.java",
+      "sha256": "4235ce11afe66a5b88617a2c1cbcacc470e4aa8b2fb7ef09db757011e466009f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "5ba068ef-7f08-474f-beea-575568dd6963",
+    "set": "rvr",
+    "collector_number": "7",
+    "uri": "https://scryfall.com/card/rvr/7/basilica-guards?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5ba068ef-7f08-474f-beea-575568dd6963",
+    "type_line": "Creature — Human Soldier",
+    "oracle_text_sha256": "8ae93d86962ea8dbc65d4b6cc515e1fe900b0ca729a6b9d78b52cb2ad936cb12",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::extort_offers_white_black_or_decline"
+}

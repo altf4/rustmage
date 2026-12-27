@@ -1,0 +1,49 @@
+{
+  "name": "Moss Diamond",
+  "catalogue_id": 13653,
+  "oracle_id": "02500f21-6e15-423e-93ff-891e09fe9904",
+  "facts_sha256": "cb478fd6f1c32b9aec185a9b9d7c4b39a15cc7ebb0982e15490dcacbd60aef8c",
+  "physical_metadata_sha256": "ccf7c0f451154d16bc40ce2bdcc494cb862e6cbd7f88896aa6cb4f9b121746f7",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MossDiamond.java",
+  "java_sha256": "40a5c7c3b5a15f10c971771813556e0c4fe26e38b2ddd2f0829f43a2dca6ef35",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/GreenManaAbility.java",
+      "sha256": "77cae7fc213823ee0bdb2f8447f60c1323776dae061b5062edacc26fd304808c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "96fcae3a-d58c-4832-8280-3f65b5dfd853",
+    "set": "clb",
+    "collector_number": "327",
+    "uri": "https://scryfall.com/card/clb/327/moss-diamond?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/96fcae3a-d58c-4832-8280-3f65b5dfd853",
+    "type_line": "Artifact",
+    "oracle_text_sha256": "94e689caaf474125872a4d20011684af9925178c606b21891be1564da9202eb5",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/permanents.rs::artifact_mana_filters_costs_and_color_choices"
+}

@@ -1,0 +1,44 @@
+{
+  "name": "Chaplain's Blessing",
+  "catalogue_id": 13822,
+  "oracle_id": "195837b4-e5e4-479d-8dab-6ac77f9fcd83",
+  "facts_sha256": "185c22e20405f389e41f1da923ec67a979cc004c393e2d9947de7a2dbfe6fe98",
+  "physical_metadata_sha256": "48eea1c976310672fa5c418a0fbe932e2d7d6aa2f465740a85e3c45f49b112d8",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/ChaplainsBlessing.java",
+  "java_sha256": "ca447e71908f3004db0975de681b8e6ad2fb17b21cdede352b18f6730df14c63",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f70ea481-1751-4097-af41-2d13fe79e788",
+    "set": "soi",
+    "collector_number": "10",
+    "uri": "https://scryfall.com/card/soi/10/chaplains-blessing?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f70ea481-1751-4097-af41-2d13fe79e788",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "1eb27605d1116ab4c696bf1c5afbfbc09b0130b53bb842c9cb0cca9a2319402f",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/life_and_mana.rs::life_and_draw_amounts_are_independent"
+}

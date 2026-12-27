@@ -1,0 +1,64 @@
+{
+  "name": "Enemy of the Guildpact",
+  "catalogue_id": 13307,
+  "oracle_id": "e5cf7b75-b59b-4cac-bfd2-13e452457d74",
+  "facts_sha256": "d228dbe1f991139cfeb7fb0718b1a62124986289ad27ec8ded15e52e987a121f",
+  "physical_metadata_sha256": "d7e12c1eb4b751851f4a570e342db8017b7d53525ae62728998d4d3229c9dc20",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/e/EnemyOfTheGuildpact.java",
+  "java_sha256": "c1d3ab275e405e646e30ad31f9c81073190c3271eb2fe89142f43c40192958cf",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ProtectionAbility.java",
+      "sha256": "9e9e989ed896c2061243d8db26a7d6a364116b654a8477bbeb52c613e9d943cd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterObject.java",
+      "sha256": "3291230fda49cc9fdf35efcf07cb8da4fb61402007d995c42b8a710b1aeed139"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/MulticoloredPredicate.java",
+      "sha256": "ede92cce9b393cf72ebad797b96bfc682caee5678ee09db33673ed7e4cb0f167"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3dcc7d53-2510-4322-969c-1e138287562c",
+    "set": "dis",
+    "collector_number": "44",
+    "uri": "https://scryfall.com/card/dis/44/enemy-of-the-guildpact?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3dcc7d53-2510-4322-969c-1e138287562c",
+    "type_line": "Creature — Spirit",
+    "oracle_text_sha256": "706af2713cdbf78d81527c15a2b3c30a7d85d21da91bc73478bcd2e132299eba",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::creature_bodies_retain_printed_keywords_and_types"
+}

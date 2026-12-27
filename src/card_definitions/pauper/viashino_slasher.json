@@ -1,0 +1,54 @@
+{
+  "name": "Viashino Slasher",
+  "catalogue_id": 13961,
+  "oracle_id": "63908256-a8a4-494f-b5b1-4b92c064af1d",
+  "facts_sha256": "52ba4d4b80c4ac82efce70baf4d19535af3b43c3943b04e2dcb9ec3e189c2d17",
+  "physical_metadata_sha256": "310333954bb488a2418fc9b78da5023228d5de4694452315f35c8950d8b53cbc",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/v/ViashinoSlasher.java",
+  "java_sha256": "d35cbcad3a589085e62c35a145952095e146129382ce029a06ef080bf3406d33",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleActivatedAbility.java",
+      "sha256": "db94fb83e343cb87799b0b9f07f487e017d17a8d0b4252abadf57d4cbefbff89"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ColoredManaCost.java",
+      "sha256": "9b862bbf8a95520da3bc4798bc253cdf263e9637290c865f5e2dc4726080b928"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostSourceEffect.java",
+      "sha256": "f70c5d44d10fe7ecc2e640530cdbf486b741ea8f559b5d5aad2c0324776ea950"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "5fa18f23-c995-4fcc-8e95-bbf76426e703",
+    "set": "rav",
+    "collector_number": "149",
+    "uri": "https://scryfall.com/card/rav/149/viashino-slasher?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5fa18f23-c995-4fcc-8e95-bbf76426e703",
+    "type_line": "Creature — Lizard Warrior",
+    "oracle_text_sha256": "1a0cf6e9dcf870bfa712f8bfe87e0e1fe8309bad40d5877204983b44c626bd26",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/activated.rs::self_pumps_apply_the_printed_change_until_cleanup"
+}

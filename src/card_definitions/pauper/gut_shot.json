@@ -1,0 +1,49 @@
+{
+  "name": "Gut Shot",
+  "catalogue_id": 13831,
+  "oracle_id": "9afb3b6e-4909-4efa-aa79-81c0229411c9",
+  "facts_sha256": "499b2e940f8af43ef1a241cdd601c4867fcf251a7d19619a8719847de808c015",
+  "physical_metadata_sha256": "26983e47b3d45c182ee37603c0c5a0f6aa6e28ebb1e0e57a4c5de99a8c76293d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GutShot.java",
+  "java_sha256": "7e5a90f896daac8c301ad4af3a326878ae98b90701bb9bb30e697c70e039c5c8",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "461987da-8860-4a04-8f93-d182523ca311",
+    "set": "mm2",
+    "collector_number": "117",
+    "uri": "https://scryfall.com/card/mm2/117/gut-shot?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/461987da-8860-4a04-8f93-d182523ca311",
+    "type_line": "Instant",
+    "oracle_text_sha256": "a11327cb59bf5667c5a986125eb40de789870d3fdd9be4b1bc802eea0c7fd752",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/life_and_mana.rs::burn_damage_and_bonus_effects_resolve"
+}

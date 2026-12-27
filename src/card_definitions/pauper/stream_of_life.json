@@ -1,0 +1,54 @@
+{
+  "name": "Stream of Life",
+  "catalogue_id": 13850,
+  "oracle_id": "9eb2912d-2130-49f2-9529-b58fa5a97a15",
+  "facts_sha256": "fe1354764fbf61df57501e66ff4d328fbebaffdf81c439dbc3cc8ec1a552b8b6",
+  "physical_metadata_sha256": "be377123c9144b359ce5f0b45225ef51392f7a3bb9cb061d717deb4fe570130f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/StreamOfLife.java",
+  "java_sha256": "3151d61de844165f6641552dcaaa09f1f0008ac9839d8cbe8b0012c3089b9e85",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/GetXValue.java",
+      "sha256": "f89e88f92691f18be851d355a42fecc0dfa47cc55d5f67c1a7aee84426f98cc0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeTargetEffect.java",
+      "sha256": "9f89eae0cab67d969113091a50272e8b91503ec438466324e3790bbe8ac54b65"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "341aa1b2-e600-4580-b0cd-e1582b75dc81",
+    "set": "9ed",
+    "collector_number": "272",
+    "uri": "https://scryfall.com/card/9ed/272/stream-of-life?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/341aa1b2-e600-4580-b0cd-e1582b75dc81",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "6f494f2ab8ac4f5b87276628af46117b7f69dfb898319688650c6a9867f8fb9c",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/life_and_mana.rs::prepared_names_have_independent_physical_spells"
+}

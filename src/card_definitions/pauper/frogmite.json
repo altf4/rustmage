@@ -1,0 +1,54 @@
+{
+  "name": "Frogmite",
+  "catalogue_id": 13314,
+  "oracle_id": "a927fd33-f183-48d9-b582-55d379d70e13",
+  "facts_sha256": "ed4be83535c45814ff0d93a9ccf82607cb3c3b35f7fd1b7b3107c4c16289df55",
+  "physical_metadata_sha256": "15b99efd02cedae246192bb5c1eb0fc53b09b364edb13c4b071f66ca94356a77",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/Frogmite.java",
+  "java_sha256": "1bbbbf11bf18550cb0be00b64706d16a34f80058f0c1756bc606732d1b0508e6",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AffinityForArtifactsAbility.java",
+      "sha256": "5a56fb3667271af8fb5c5ac996d502bf9f3aa7e870415ed1a232b4da05388aa6"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b2991802-e313-40de-b167-0ede5efff101",
+    "set": "mm2",
+    "collector_number": "215",
+    "uri": "https://scryfall.com/card/mm2/215/frogmite?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b2991802-e313-40de-b167-0ede5efff101",
+    "type_line": "Artifact Creature — Frog",
+    "oracle_text_sha256": "c04f9ed785603392c21c2afdf6c1857f209533560d6a5575c228cab6c4795e8a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::affinity_counts_only_the_correct_permanents_we_control"
+}

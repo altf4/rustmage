@@ -1,0 +1,49 @@
+{
+  "name": "Hornet Sting",
+  "catalogue_id": 13833,
+  "oracle_id": "25edeff3-7727-4b80-9459-2bb6b8587fb9",
+  "facts_sha256": "b270396dbb65fea05fe9ef859e89efa880a1fb9a1e1e4b3073f7454a58bc345d",
+  "physical_metadata_sha256": "deb3d46f720980f8f06d5e576520a9b71d7085cbff5445ef2e64bb76c74c62f8",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HornetSting.java",
+  "java_sha256": "dfdb24017ce84525e802fe7ff168fe4b6ca531ac792c211ddfbcce5411bf2f9d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "af6b3bf7-bd09-4f0d-a670-2efc1c6d416f",
+    "set": "m11",
+    "collector_number": "181",
+    "uri": "https://scryfall.com/card/m11/181/hornet-sting?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/af6b3bf7-bd09-4f0d-a670-2efc1c6d416f",
+    "type_line": "Instant",
+    "oracle_text_sha256": "41ed234e5970998d383a8c60e14a5270eb2ef6b90b77ea13b2105a5bd4311c68",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/life_and_mana.rs::burn_damage_and_bonus_effects_resolve"
+}

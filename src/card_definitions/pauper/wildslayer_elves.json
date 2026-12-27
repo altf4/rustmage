@@ -1,0 +1,54 @@
+{
+  "name": "Wildslayer Elves",
+  "catalogue_id": 13423,
+  "oracle_id": "c2f0b795-9f73-43db-aa8c-3b06963ba2b6",
+  "facts_sha256": "c430c7d21c3f0a11f925b60d19037656201ee8351610b6849b4b30e1b514df83",
+  "physical_metadata_sha256": "ca6c2731643ea6a68d4bc190c3d3e771b6012e7c1ce8abb198505b5de945818e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WildslayerElves.java",
+  "java_sha256": "2bdedf16565b227003b2b5913a499bbb16b5762d3b2141cf3d507f13c33bdd74",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/WitherAbility.java",
+      "sha256": "11ab0a230f7faae0791dc6a67a5db54dc79804ccbb44ef19ff0f80fc805205e7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3323467c-132f-469a-90fc-9d3b0fb004aa",
+    "set": "shm",
+    "collector_number": "133",
+    "uri": "https://scryfall.com/card/shm/133/wildslayer-elves?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3323467c-132f-469a-90fc-9d3b0fb004aa",
+    "type_line": "Creature — Elf Warrior",
+    "oracle_text_sha256": "a35eb47df4d2b6a3a254afcb3abee617a6a1c6136d8fb3c5a7d186f808a3b90d",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::creature_bodies_retain_printed_keywords_and_types"
+}

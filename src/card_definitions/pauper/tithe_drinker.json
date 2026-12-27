@@ -1,0 +1,59 @@
+{
+  "name": "Tithe Drinker",
+  "catalogue_id": 13400,
+  "oracle_id": "06b1fd96-a3ad-4ebd-9ea4-b3cfb4c9c43d",
+  "facts_sha256": "17d512717ef553cf879059da2fce761ce4ba3b7cc1ceb45b206bbef0fca71278",
+  "physical_metadata_sha256": "3465f18bc7306f87b6fa82f5ea398fafcc97d0f7f172cb4790be2ec1ea13e57e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TitheDrinker.java",
+  "java_sha256": "26a823b8795f6dc3b6275c50ab168e3c06f801fa5ca816e40007a4e0dc496eb1",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ExtortAbility.java",
+      "sha256": "4235ce11afe66a5b88617a2c1cbcacc470e4aa8b2fb7ef09db757011e466009f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/LifelinkAbility.java",
+      "sha256": "69092b45fa1ae21ecaadabdb5bc28e6ae306ed510a894839155a5ec9dc9ada81"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "35e22f03-55f1-449a-b8c1-6ad9f92c55ed",
+    "set": "c17",
+    "collector_number": "200",
+    "uri": "https://scryfall.com/card/c17/200/tithe-drinker?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/35e22f03-55f1-449a-b8c1-6ad9f92c55ed",
+    "type_line": "Creature — Vampire",
+    "oracle_text_sha256": "601d1977939da75a6c314f1cb50a1414fe30c32ba70b30555e32e653816b8837",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::extort_offers_white_black_or_decline"
+}

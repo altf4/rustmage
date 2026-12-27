@@ -1,0 +1,59 @@
+{
+  "name": "Viashino Grappler",
+  "catalogue_id": 13960,
+  "oracle_id": "74c5bfb0-1375-46e9-9a6c-1b9fada2913b",
+  "facts_sha256": "1106d4754735acd8374348f63860c951661078e9f8a39a074ec5c1cb84f27f8e",
+  "physical_metadata_sha256": "6c054d1f8017f37bb10b0860d92520dea3776617fad8bdd9de9cbcae18c0d524",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/v/ViashinoGrappler.java",
+  "java_sha256": "989a3bdb78a78b498ade63beabe7d2364d5e8900203892c15663c064cff17b12",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleActivatedAbility.java",
+      "sha256": "db94fb83e343cb87799b0b9f07f487e017d17a8d0b4252abadf57d4cbefbff89"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ColoredManaCost.java",
+      "sha256": "9b862bbf8a95520da3bc4798bc253cdf263e9637290c865f5e2dc4726080b928"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainAbilitySourceEffect.java",
+      "sha256": "c50de3c643777a7006e318469307c6dcf3cf45ea9786e80ac4a67099495f27c9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "4a94aeb4-349c-4394-848d-c1c9133856e2",
+    "set": "inv",
+    "collector_number": "179",
+    "uri": "https://scryfall.com/card/inv/179/viashino-grappler?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4a94aeb4-349c-4394-848d-c1c9133856e2",
+    "type_line": "Creature — Lizard",
+    "oracle_text_sha256": "758a9f90f542912510c43486053fc99be2192c8f4a5eb7a711422b00daa3fd00",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/activated.rs::creatures_gain_their_own_keyword_until_cleanup"
+}

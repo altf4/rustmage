@@ -1,0 +1,54 @@
+{
+  "name": "Fatal Fumes",
+  "catalogue_id": 13755,
+  "oracle_id": "359ceca4-7063-4089-8088-ba54bc6fb7cf",
+  "facts_sha256": "fb6bcf5e4697c33d9eb2b12f83e4a1a3c3a54c9929a52e58d7f4dcf234b59644",
+  "physical_metadata_sha256": "6ac667e47472cdd3da418c624fb8d4b616b693cee56d34c58f9c665317b0edd2",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FatalFumes.java",
+  "java_sha256": "4e63ac0db5c16157e5fb02410c7369eb360292c218226dc33b39029b508b2423",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "967aa636-a11d-4c5c-ba85-648734b295c2",
+    "set": "dgm",
+    "collector_number": "24",
+    "uri": "https://scryfall.com/card/dgm/24/fatal-fumes?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/967aa636-a11d-4c5c-ba85-648734b295c2",
+    "type_line": "Instant",
+    "oracle_text_sha256": "59ea838d2545f47b7bb418b185b782bceb953976ce522c239cbdeb8ac5de73cf",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/combat_spells.rs::targeted_changes_expire_and_respect_secondary_effects"
+}

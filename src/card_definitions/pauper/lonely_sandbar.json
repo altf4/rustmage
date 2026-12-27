@@ -1,0 +1,59 @@
+{
+  "name": "Lonely Sandbar",
+  "catalogue_id": 13477,
+  "oracle_id": "765863c8-1be0-4bb1-9e9c-db7701cffde3",
+  "facts_sha256": "94dfa8194cbb8cd8fda273ca009d8ba775db7a40083b3ccd208ca45d60146dd0",
+  "physical_metadata_sha256": "83c4d2b83c1dceab8ac1c5d8a8b90e70309a26b3a93032a9ef9a6502b2f370b2",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/l/LonelySandbar.java",
+  "java_sha256": "30c3b255c874f70bc9bcb11f1413ac84f379119ffbee7dd74864d3022e147501",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CyclingAbility.java",
+      "sha256": "ef482a6a01ae60a29d658b669d218e5a0c73bc6ef618b2d0c93b287cf5fe753c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlueManaAbility.java",
+      "sha256": "8b0ffaec3d6002607e0a62e142031604a31556313e44830d9ad44026872cdf1f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "42f8591e-df30-49ec-962c-a75d32e6d9f5",
+    "set": "eoc",
+    "collector_number": "166",
+    "uri": "https://scryfall.com/card/eoc/166/lonely-sandbar?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/42f8591e-df30-49ec-962c-a75d32e6d9f5",
+    "type_line": "Land",
+    "oracle_text_sha256": "9ce151180c9ca462e3b5facfcbf84fd141700fa389d9c01b70b538576b67f26f",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/lands.rs::cycling_lands_can_be_played_or_discarded_for_the_exact_cost"
+}

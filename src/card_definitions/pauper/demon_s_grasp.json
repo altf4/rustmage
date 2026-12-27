@@ -1,0 +1,54 @@
+{
+  "name": "Demon's Grasp",
+  "catalogue_id": 13749,
+  "oracle_id": "13228a22-d63a-4952-a482-4f84da696e88",
+  "facts_sha256": "f5b4ed58be9b80f0778dfb578936c608d37fc55a3ef65064a0188b94b55ba013",
+  "physical_metadata_sha256": "c65ecf7b81eaa17a314be0d17bab11b3ea45dae460add3d7704e3fd0daffca1f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DemonsGrasp.java",
+  "java_sha256": "54a68805c90384a14d7af6b0821841077b59e56fa108592966cb6526432fc02e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "8ee78a0d-8a76-4d21-b65c-03f27f1a96c5",
+    "set": "ddr",
+    "collector_number": "43",
+    "uri": "https://scryfall.com/card/ddr/43/demons-grasp?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8ee78a0d-8a76-4d21-b65c-03f27f1a96c5",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "617372107c755f0b210aa44262a00ab1d78c6b27de5c180951c1de3723d7f92b",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/combat_spells.rs::targeted_changes_expire_and_respect_secondary_effects"
+}

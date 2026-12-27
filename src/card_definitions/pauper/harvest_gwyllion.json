@@ -1,0 +1,54 @@
+{
+  "name": "Harvest Gwyllion",
+  "catalogue_id": 13327,
+  "oracle_id": "bcdd64d7-8414-488b-9b13-d5678d06625f",
+  "facts_sha256": "377ac2f76e52283dfa197d006663225b2c97b3925fa0dfe15013ecdcabc3b531",
+  "physical_metadata_sha256": "474efa1a9ad010b4d255922ebb9ab93b39a23bf9bc7ef867c6bb1d6ef758cab2",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HarvestGwyllion.java",
+  "java_sha256": "19d6401b577eaf008c684fe7edc0345a2f68bc8f93b3e67c589c9b355c55d7e1",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/WitherAbility.java",
+      "sha256": "11ab0a230f7faae0791dc6a67a5db54dc79804ccbb44ef19ff0f80fc805205e7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "1a0491d1-343d-453e-aa52-a3d3daa1478e",
+    "set": "eve",
+    "collector_number": "90",
+    "uri": "https://scryfall.com/card/eve/90/harvest-gwyllion?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1a0491d1-343d-453e-aa52-a3d3daa1478e",
+    "type_line": "Creature — Hag",
+    "oracle_text_sha256": "a35eb47df4d2b6a3a254afcb3abee617a6a1c6136d8fb3c5a7d186f808a3b90d",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::creature_bodies_retain_printed_keywords_and_types"
+}

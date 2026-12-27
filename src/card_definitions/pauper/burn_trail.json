@@ -1,0 +1,54 @@
+{
+  "name": "Burn Trail",
+  "catalogue_id": 13819,
+  "oracle_id": "566b4dcc-b7d7-4443-b2d0-954f1fc33a11",
+  "facts_sha256": "99350e279fee6dcc3ad04aa631430a9d98c433b44475f3be7c1ff9c508a42325",
+  "physical_metadata_sha256": "314e4fdea61ba05306ba77cce46f1fc886626db3a1fc1256a25c5266d9b55791",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BurnTrail.java",
+  "java_sha256": "08dd4851509a51226e8f235100b832d1dd4d783a4575b98f3017cc1f1553f616",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ConspireAbility.java",
+      "sha256": "821788a45aa9f4496ab0aca6a406110be9be5416452d81d9fc20e070667aa0fb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "7f01f9a0-f1d0-4241-a270-df4ed673d1fd",
+    "set": "shm",
+    "collector_number": "86",
+    "uri": "https://scryfall.com/card/shm/86/burn-trail?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7f01f9a0-f1d0-4241-a270-df4ed673d1fd",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "4289d2e5f5de1d0407f6fc7094a7f8133c6848d7f271324c3c350f63a9497c82",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/life_and_mana.rs::burn_damage_and_bonus_effects_resolve"
+}

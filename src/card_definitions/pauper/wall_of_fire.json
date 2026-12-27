@@ -1,0 +1,59 @@
+{
+  "name": "Wall of Fire",
+  "catalogue_id": 13965,
+  "oracle_id": "f38c8b47-e8e0-4d2f-b1da-d8d986805a48",
+  "facts_sha256": "d6807882b4856037e56731a9f7284a1eee49036ff96947d06d78bad3af03b4c9",
+  "physical_metadata_sha256": "a2984cd5cb061963160902478b39bb469a5bbed5a8e055bb7525a76b8b907035",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WallOfFire.java",
+  "java_sha256": "496e0793c06ecd36a4b607756941e26fbf90d1552bc73da7d3aede2c674883da",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleActivatedAbility.java",
+      "sha256": "db94fb83e343cb87799b0b9f07f487e017d17a8d0b4252abadf57d4cbefbff89"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ColoredManaCost.java",
+      "sha256": "9b862bbf8a95520da3bc4798bc253cdf263e9637290c865f5e2dc4726080b928"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostSourceEffect.java",
+      "sha256": "f70c5d44d10fe7ecc2e640530cdbf486b741ea8f559b5d5aad2c0324776ea950"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DefenderAbility.java",
+      "sha256": "ad5269c8613d7ef2e18e64fb3ea53099a4649870fae2cc0a54ad80a50ca0755e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "6f8ac968-3d00-40d8-80b5-e6fe08025de2",
+    "set": "m15",
+    "collector_number": "167",
+    "uri": "https://scryfall.com/card/m15/167/wall-of-fire?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6f8ac968-3d00-40d8-80b5-e6fe08025de2",
+    "type_line": "Creature — Wall",
+    "oracle_text_sha256": "e2068ccf9debcb33c8ba2f6f37774d495f6e7a32e730a316d699f27b31a4d6ad",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/activated.rs::self_pumps_apply_the_printed_change_until_cleanup"
+}

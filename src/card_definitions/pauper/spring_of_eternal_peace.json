@@ -1,0 +1,44 @@
+{
+  "name": "Spring of Eternal Peace",
+  "catalogue_id": 13849,
+  "oracle_id": "6fcdb870-a1b6-49fe-8b5c-cdde074a7f7d",
+  "facts_sha256": "95d2609d7762bb6ae449773169f033f2447548d88f16f8059df1d9137fc53c49",
+  "physical_metadata_sha256": "791d106b046eaacb172d189ca0183ff964e6d74e0472bf7924d14063fc69c56d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SpringOfEternalPeace.java",
+  "java_sha256": "507bd004c6bf983a45bbb778f3489433f8a8cf2994b64c39598748dd40fb8e17",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f6862d7a-04ee-48ac-a5b3-46a4e8694d5b",
+    "set": "ptk",
+    "collector_number": "148",
+    "uri": "https://scryfall.com/card/ptk/148/spring-of-eternal-peace?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f6862d7a-04ee-48ac-a5b3-46a4e8694d5b",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "df882807c7a968fc77916b1421b6878ce3cd69812145d228d71c9970da37b42d",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/life_and_mana.rs::life_and_draw_amounts_are_independent"
+}

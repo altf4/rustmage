@@ -1,0 +1,59 @@
+{
+  "name": "Barren Moor",
+  "catalogue_id": 13438,
+  "oracle_id": "326ba371-124c-4949-a048-3a0c8962e567",
+  "facts_sha256": "297f4df86c8c7866b50f892ccd8894f759d8fce81b0d7504bb1972e80b0e1f1a",
+  "physical_metadata_sha256": "869a24dc7dea92f92720609bd6154d01621053224ddbd524dc3e7af8d40bff7e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BarrenMoor.java",
+  "java_sha256": "c5683bfb8017021eecc2e82fd3a7cb840c2dc39bd91665bee3daf07f0c922357",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CyclingAbility.java",
+      "sha256": "ef482a6a01ae60a29d658b669d218e5a0c73bc6ef618b2d0c93b287cf5fe753c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlackManaAbility.java",
+      "sha256": "c7c69b99a3cc42aa1be3926c5f631440e6a34cb0156dd5065ab32204e954d28f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "380eb7fd-bc79-4cad-9c2b-9b2b10761a72",
+    "set": "dsc",
+    "collector_number": "262",
+    "uri": "https://scryfall.com/card/dsc/262/barren-moor?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/380eb7fd-bc79-4cad-9c2b-9b2b10761a72",
+    "type_line": "Land",
+    "oracle_text_sha256": "06f7c6dd8381b4f07fcaed5b589309696d939844a82db1cb16dc7b50c245e79a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/lands.rs::cycling_lands_can_be_played_or_discarded_for_the_exact_cost"
+}

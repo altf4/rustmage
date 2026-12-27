@@ -1,0 +1,64 @@
+{
+  "name": "Oxidda Golem",
+  "catalogue_id": 13363,
+  "oracle_id": "9c51d843-d155-44ed-ab1f-dfa2ff848f53",
+  "facts_sha256": "c5c90d4846e9b9e14d9c23c789da984ec70eb58978207afb2e4ac5fb5a99451f",
+  "physical_metadata_sha256": "e4b3f8d838bc57ffad7605991f13b57151d321bc87f53ef1b7333ce36cde2f00",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/o/OxiddaGolem.java",
+  "java_sha256": "ee1e76872d9575adc1ede6fdd177599866086c371cd64b1a2ae99f82dec4c9b8",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AffinityAbility.java",
+      "sha256": "b1b523671266f687df90eb3003d186bb0f68f9ca99ccaffe675f25ed11f40547"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
+      "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/AffinityType.java",
+      "sha256": "e678bf004ef84495e7d52cff95bf65ea414081e709ba4114713ab7675d7e1f80"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3a5994a9-dc0c-486d-a622-0e2a68699073",
+    "set": "jvc",
+    "collector_number": "46",
+    "uri": "https://scryfall.com/card/jvc/46/oxidda-golem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3a5994a9-dc0c-486d-a622-0e2a68699073",
+    "type_line": "Artifact Creature — Golem",
+    "oracle_text_sha256": "ca51f023724be197156c3f70245ba83ffe37be995a113942a9b446d7eddff4c4",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::affinity_counts_only_the_correct_permanents_we_control"
+}

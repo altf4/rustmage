@@ -1,0 +1,54 @@
+{
+  "name": "Gorger Wurm",
+  "catalogue_id": 13322,
+  "oracle_id": "f2126eb9-892c-4788-95cc-6f3e59f0375d",
+  "facts_sha256": "d6b652d5342da72e2d28822b3ba914602c0b057cb372f14bc0ada24a5c9d28ee",
+  "physical_metadata_sha256": "436cac6083c43f6f837daea7541cc02367ab6c66b46b59d9a29cb18171d4719d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GorgerWurm.java",
+  "java_sha256": "461346b11ccfad40261d1305f63aa47d96670c47409b0a70de47a12529ef506c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DevourAbility.java",
+      "sha256": "4ee274fd8ed1a8e8b511055576fb7ec97412fec45da3165457e40ce85d39d48b"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "00e5a9be-bfb2-466b-b0fe-3b24694e9f84",
+    "set": "arb",
+    "collector_number": "56",
+    "uri": "https://scryfall.com/card/arb/56/gorger-wurm?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/00e5a9be-bfb2-466b-b0fe-3b24694e9f84",
+    "type_line": "Creature — Wurm",
+    "oracle_text_sha256": "ba60d737ddc8dbf861fe2c264a4768ed22d664e5a4b15b774c8c687c167d24e8",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::devour_sacrifices_creatures_as_it_enters"
+}

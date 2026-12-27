@@ -1,0 +1,49 @@
+{
+  "name": "Dark Ritual",
+  "catalogue_id": 13825,
+  "oracle_id": "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b",
+  "facts_sha256": "6e5c47c3d7e57584fc02bbd8565d336532791020ac0557d315cb67ee7c02da35",
+  "physical_metadata_sha256": "2479e7f5547ab5e22e575b416e3c9b03e3175d3186a5ea6ff497b42c69bdc793",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DarkRitual.java",
+  "java_sha256": "bea7e474a4803c2c80fcce39c50c354282eaedf0054c290d3a4699115b03c2d6",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/Mana.java",
+      "sha256": "9f730490ab8fc4ff699235287db1ad8ffee0329950f283d6df7fa0224b00d8ef"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/mana/BasicManaEffect.java",
+      "sha256": "2056afcf1bd1b06dc7417604d0eb3f8b7b6fc31f4c467f6bd00b7bc706353f62"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "11e12a84-e7be-4afc-a230-c2e644743fa8",
+    "set": "msc",
+    "collector_number": "793",
+    "uri": "https://scryfall.com/card/msc/793/dark-ritual?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/11e12a84-e7be-4afc-a230-c2e644743fa8",
+    "type_line": "Instant",
+    "oracle_text_sha256": "639f6e6a77582568b611b9f910c76dd765ae92ce0b8b1f28b0ba4a321761409c",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/life_and_mana.rs::rituals_add_the_full_printed_amount_after_payment"
+}

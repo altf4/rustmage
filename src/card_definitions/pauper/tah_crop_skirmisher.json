@@ -1,0 +1,59 @@
+{
+  "name": "Tah-Crop Skirmisher",
+  "catalogue_id": 13397,
+  "oracle_id": "6fab0fa0-d082-414e-9bcf-edc0fc1f6211",
+  "facts_sha256": "4e0a1e574a1dd914a1a5a4ca1566516e86d214c47c0115fbd783092a454c8800",
+  "physical_metadata_sha256": "b8e5ca59b9d2aaec267fd742de57dde408697f6e8d04c09fe84cee438f068714",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TahCropSkirmisher.java",
+  "java_sha256": "8d12927af3a79d307891ad51b546deecf09de680d2004663b3f879e27eed6d81",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EmbalmAbility.java",
+      "sha256": "7b8e17f54df05a428c6b30ff01d785c7ecfd7e2018948bce0067e70d267ea10f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "ab0429ec-0809-4e68-9790-8c21bde201a2",
+    "set": "akh",
+    "collector_number": "72",
+    "uri": "https://scryfall.com/card/akh/72/tah-crop-skirmisher?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ab0429ec-0809-4e68-9790-8c21bde201a2",
+    "type_line": "Creature — Snake Warrior",
+    "oracle_text_sha256": "d7ed4242c0e8d51e7eb3f896f4f4bd5531808b0f826fcda3c065c48b3b87d920",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::embalm_exiles_the_card_and_makes_a_white_zombie_copy"
+}

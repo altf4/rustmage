@@ -1,0 +1,64 @@
+{
+  "name": "Razor Golem",
+  "catalogue_id": 13370,
+  "oracle_id": "c7b2188a-7571-48b8-ac66-ca741bf2e779",
+  "facts_sha256": "a8be9d7cc22f0415b87c78cad703ce052fbe4446a5e2a681e9bfcfbe8df83c45",
+  "physical_metadata_sha256": "79cb5c2255e55a16999b9e29557f628d4c20663a80168d4304f221fb5fc3beca",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/RazorGolem.java",
+  "java_sha256": "0a3e934c43af44740e0e33291aca966acf82ac0f32f2c45ebdc17623d4b6da59",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AffinityAbility.java",
+      "sha256": "b1b523671266f687df90eb3003d186bb0f68f9ca99ccaffe675f25ed11f40547"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/AffinityType.java",
+      "sha256": "e678bf004ef84495e7d52cff95bf65ea414081e709ba4114713ab7675d7e1f80"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "64a86ec3-378f-4fca-b5f7-6dc02d47f7b9",
+    "set": "dst",
+    "collector_number": "137",
+    "uri": "https://scryfall.com/card/dst/137/razor-golem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/64a86ec3-378f-4fca-b5f7-6dc02d47f7b9",
+    "type_line": "Artifact Creature — Golem",
+    "oracle_text_sha256": "ded8169f368ac78045da0bd2a5aa5d5191f4cbb77540705f45554fa9f61a58c1",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::affinity_counts_only_the_correct_permanents_we_control"
+}

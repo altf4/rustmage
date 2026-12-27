@@ -1,0 +1,49 @@
+{
+  "name": "Magnify",
+  "catalogue_id": 13771,
+  "oracle_id": "421c661a-24d9-4797-b538-2a4243825628",
+  "facts_sha256": "365788b3d740f33d51ecaf271e2b8582c06e1842e1cdef127fc489db3ad861f0",
+  "physical_metadata_sha256": "dbabe182d5893e9541e7abd11525f4ae4052d8782c97766927c5479132fc32eb",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/Magnify.java",
+  "java_sha256": "96fa92efe7e5b7323d07dfda1eb2cb0e6ef500680b12ef5a13d889bd69201cb3",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostAllEffect.java",
+      "sha256": "207759bf847022c212e713d520d0899243c37ef89c90c19473082c0ddd03099e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "7b9bb2c6-f1a6-42c3-a7cb-3a1a46854c9b",
+    "set": "uds",
+    "collector_number": "111",
+    "uri": "https://scryfall.com/card/uds/111/magnify?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7b9bb2c6-f1a6-42c3-a7cb-3a1a46854c9b",
+    "type_line": "Instant",
+    "oracle_text_sha256": "a4a523d5e9177e778ac03d5dc5374f9846a48918479d909989f83d79220af7ce",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/combat_spells.rs::mass_bonuses_are_frozen_to_the_correct_side"
+}

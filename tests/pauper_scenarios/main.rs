@@ -6,8 +6,14 @@ mod flows;
 #[path = "../support/mod.rs"]
 mod support;
 
+mod activated;
 mod batch;
+mod combat_spells;
 mod games;
 mod interactions;
+mod keywords;
+mod lands;
+mod life_and_mana;
 mod mechanics;
 mod payments;
+mod permanents;

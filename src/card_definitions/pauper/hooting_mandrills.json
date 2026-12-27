@@ -1,0 +1,59 @@
+{
+  "name": "Hooting Mandrills",
+  "catalogue_id": 13832,
+  "oracle_id": "70e35385-6129-4bd1-861c-df04469566b7",
+  "facts_sha256": "64052a82bc388c44d8632cb9effc6c027422016cea20fc9bc8944e01ab707128",
+  "physical_metadata_sha256": "8b606e346dad1083dc36d9619b7f69d16d5658b53e0a5904e1aed55d39778f26",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HootingMandrills.java",
+  "java_sha256": "1c239c75cc87cc19b46355767f7db87d7b868e1c9e9803b7ad5c0d05355618f2",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DelveAbility.java",
+      "sha256": "65db1e445065e9189ad47cd3de254056abca8e8e634c13ebb6b76ba105eedb3c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "6dfbd094-1d59-4539-80e1-595227d3e64d",
+    "set": "uma",
+    "collector_number": "170",
+    "uri": "https://scryfall.com/card/uma/170/hooting-mandrills?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6dfbd094-1d59-4539-80e1-595227d3e64d",
+    "type_line": "Creature — Ape",
+    "oracle_text_sha256": "daa0264069bf79cb78825aa130b69fd9707d1afccc21aa19470ff2ca84b27a1f",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/life_and_mana.rs::delve_creatures_pay_the_colored_symbol_and_exile_exact_fuel"
+}

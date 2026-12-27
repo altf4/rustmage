@@ -1,0 +1,44 @@
+{
+  "name": "Sacred Nectar",
+  "catalogue_id": 13844,
+  "oracle_id": "30870ee5-6ad7-48a9-983e-d3b018f2344f",
+  "facts_sha256": "2537f5fa4040cd039045ba1ba383d60cbcfe3fdb8bd8a563fe7d58e8efe89969",
+  "physical_metadata_sha256": "ef0f28c903438028171cdf5692aff5696ecd63b7779b7d6f7cbf9a1549d3e962",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SacredNectar.java",
+  "java_sha256": "962b512aff0101adae3a24e81b84ad7bc2a66b2e16b7bafc641771697a3ec415",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "bcdd5e1c-47db-4960-860c-2af14b734b59",
+    "set": "9ed",
+    "collector_number": "38",
+    "uri": "https://scryfall.com/card/9ed/38/sacred-nectar?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/bcdd5e1c-47db-4960-860c-2af14b734b59",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "8b1694287826fe9945c3fec2e9be97a316fd65b3cb979aaed114592ac54f46b1",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/life_and_mana.rs::life_and_draw_amounts_are_independent"
+}

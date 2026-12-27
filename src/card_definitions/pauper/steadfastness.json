@@ -1,0 +1,49 @@
+{
+  "name": "Steadfastness",
+  "catalogue_id": 13801,
+  "oracle_id": "8f8dfc24-f466-4607-8991-acbcbb415db3",
+  "facts_sha256": "391f42b371bc1053e9fa06239a6ffb486bf1014fb15ccbf9eadf0ce0142412fe",
+  "physical_metadata_sha256": "9f132bb7f1bfc1b79bb0f23f9cb46984f60816bbcd0a0eff1f1bf6aa5fde3dae",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/Steadfastness.java",
+  "java_sha256": "0f70f18856d0ff7b3820b6cfb42c03f63c103758d6346e678a1877cb3607a0eb",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c1fafcb8-f1ee-4e76-bcfb-6aea4d49efc5",
+    "set": "s99",
+    "collector_number": "27",
+    "uri": "https://scryfall.com/card/s99/27/steadfastness?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c1fafcb8-f1ee-4e76-bcfb-6aea4d49efc5",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "d0d28df5765db6f97cd29427c02225fdf09dd15d2d91aedb55e7c489c686c9b4",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/combat_spells.rs::mass_bonuses_are_frozen_to_the_correct_side"
+}

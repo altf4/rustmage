@@ -1,0 +1,54 @@
+{
+  "name": "Obelisk of Esper",
+  "catalogue_id": 13658,
+  "oracle_id": "9da963f6-734b-4d3c-a3be-dd5cca2c7b19",
+  "facts_sha256": "4cfac66702fbd425342cc10fb4e65e15d4025f8cddef9acbe216bbfbd7b0c37f",
+  "physical_metadata_sha256": "1b120d9c431bf906322652f0dd5f34007520d319168a8de4d8a1f2b4ccc27b84",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/o/ObeliskOfEsper.java",
+  "java_sha256": "a85da2b000cbfe1b4ec92975f0a7cc71cc52a3fb8a844d77ab1c601c07cb6e9c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlackManaAbility.java",
+      "sha256": "c7c69b99a3cc42aa1be3926c5f631440e6a34cb0156dd5065ab32204e954d28f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlueManaAbility.java",
+      "sha256": "8b0ffaec3d6002607e0a62e142031604a31556313e44830d9ad44026872cdf1f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/WhiteManaAbility.java",
+      "sha256": "36c9c240bb0e9509d304d9300d0a157085253b4ab5d9a52cbdf1d051a43221b6"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "70b347b1-9277-4ad0-88c8-faacace08827",
+    "set": "c13",
+    "collector_number": "250",
+    "uri": "https://scryfall.com/card/c13/250/obelisk-of-esper?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/70b347b1-9277-4ad0-88c8-faacace08827",
+    "type_line": "Artifact",
+    "oracle_text_sha256": "ac635a6415565acd71bc96f66f6228ff6a510f7cf764ae2b9708a3328f5f8201",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/permanents.rs::artifact_mana_filters_costs_and_color_choices"
+}

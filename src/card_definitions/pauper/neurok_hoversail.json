@@ -1,0 +1,59 @@
+{
+  "name": "Neurok Hoversail",
+  "catalogue_id": 13655,
+  "oracle_id": "3cc02a23-93b7-445a-9c3e-0e4942ef927b",
+  "facts_sha256": "b1001e9d419c7eaf9b621eb6a5c1a8469f72f504609b4b0cf4b122ab6786639a",
+  "physical_metadata_sha256": "21d1260adfcb359b643015de8e1bb7a7f210f19d44ef060952805059a06fd783",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/n/NeurokHoversail.java",
+  "java_sha256": "4c97c0f0e2914056d9de05608626268d566109f1c94882ef5c141789c3a42a5f",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/GenericManaCost.java",
+      "sha256": "aa33b85567960c3a5eba6e72ee50b1ca29b7d26281235e3e1d4d5403f94029b5"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainAbilityAttachedEffect.java",
+      "sha256": "f04988325ee2d39bf4ea8077947c9a9e9f3920452b1ea54668dd4db272b72fac"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EquipAbility.java",
+      "sha256": "2110082abdb67e85629505ea5379fbf4205caf8df551d0cdf953a876e9eb051d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "0fa5790b-5388-4bf9-9caa-44d8cbb64708",
+    "set": "mrd",
+    "collector_number": "218",
+    "uri": "https://scryfall.com/card/mrd/218/neurok-hoversail?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0fa5790b-5388-4bf9-9caa-44d8cbb64708",
+    "type_line": "Artifact — Equipment",
+    "oracle_text_sha256": "505c659e72972d0998f6b5d6177b89c43ed1816f6b6f12db27d1cee76a99ffd5",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/permanents.rs::equipment_requires_the_right_payment_and_moves_its_bonus"
+}

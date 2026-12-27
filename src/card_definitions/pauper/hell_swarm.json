@@ -1,0 +1,49 @@
+{
+  "name": "Hell Swarm",
+  "catalogue_id": 13763,
+  "oracle_id": "f8df23ed-e239-435a-a4a9-cf10da6df28f",
+  "facts_sha256": "cafdf87ad4dc232e9d402a8df3c7afa8a52541d16caad58a721708cf5de33f9e",
+  "physical_metadata_sha256": "2eea25b00c05e5558668ceb99c03054856f39ec305438ec25f092eedd6b770eb",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HellSwarm.java",
+  "java_sha256": "f8531a08842cd70cb3b31383f6a88a613f9a7be327a363921e8f0513f04363cc",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostAllEffect.java",
+      "sha256": "207759bf847022c212e713d520d0899243c37ef89c90c19473082c0ddd03099e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "64164d1b-75f4-456e-a717-90ce554dc16c",
+    "set": "leg",
+    "collector_number": "103",
+    "uri": "https://scryfall.com/card/leg/103/hell-swarm?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/64164d1b-75f4-456e-a717-90ce554dc16c",
+    "type_line": "Instant",
+    "oracle_text_sha256": "b7dfbcde1a95f3ad4651c943f4e573c199d0c02091ea28aabee5366c8ca428a5",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/combat_spells.rs::mass_bonuses_are_frozen_to_the_correct_side"
+}

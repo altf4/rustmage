@@ -1,0 +1,44 @@
+{
+  "name": "Ancient Den",
+  "catalogue_id": 13433,
+  "oracle_id": "02f16726-f2f6-4943-b71a-93f8e26251d3",
+  "facts_sha256": "969ebbf7ffff5934f64c6a9dd1c86ceb2fb3f76124a8d8ce0749ddbfeabca840",
+  "physical_metadata_sha256": "2c7a21570023530b236a81ee38255b9ee4904a40defcdfd38ededa2b0b484f7f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/AncientDen.java",
+  "java_sha256": "6bd46db2eee3ebe84f437458c4ed898bda70cb8a579d755ebcee70adc811c658",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/WhiteManaAbility.java",
+      "sha256": "36c9c240bb0e9509d304d9300d0a157085253b4ab5d9a52cbdf1d051a43221b6"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d9a7b0f6-97f9-4937-865c-e25c142c3ed7",
+    "set": "eoc",
+    "collector_number": "148",
+    "uri": "https://scryfall.com/card/eoc/148/ancient-den?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d9a7b0f6-97f9-4937-865c-e25c142c3ed7",
+    "type_line": "Artifact Land",
+    "oracle_text_sha256": "6e43960c60e63aa3a62c5e058729cd33a8424f1aa0fa208300266f27a6d8e846",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/lands.rs::artifact_lands_have_their_printed_entry_mana_and_indestructibility"
+}

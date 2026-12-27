@@ -1,0 +1,64 @@
+{
+  "name": "Noble Templar",
+  "catalogue_id": 13356,
+  "oracle_id": "e7079969-8d88-4f18-a872-2661bed6ff74",
+  "facts_sha256": "28bd96b1ae9d9e42c84dda42aab217667ea52c32bbd377bdd1af7e798ab13ef8",
+  "physical_metadata_sha256": "99d6c69e506ead765de8ac813dffb44d2eb99058b085713533c45959bf7a698f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/n/NobleTemplar.java",
+  "java_sha256": "820b8176400f91e61726a3e234d438d3d61a9a873e677d06528ca9ad5a41ad0e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/PlainscyclingAbility.java",
+      "sha256": "68339fa28caf4c0e781507eac586655b3c651ec7e00420a81dae3be03e515d8f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "82073551-8106-4e88-8d55-913d86bbe48a",
+    "set": "a25",
+    "collector_number": "25",
+    "uri": "https://scryfall.com/card/a25/25/noble-templar?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/82073551-8106-4e88-8d55-913d86bbe48a",
+    "type_line": "Creature — Human Cleric Soldier",
+    "oracle_text_sha256": "0bcc8ec26d707aaa36660c4d4c56b185f63ea2839c616bd84917f27b6a2a0468",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::typecycling_offers_only_matching_cards_and_reveals_the_result"
+}
