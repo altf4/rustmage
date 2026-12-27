@@ -783,19 +783,30 @@ impl Game {
                     }],
                 });
             }
-            let mut lo = 0u64;
             let payment = self.variable_resolution_mana_payment()?;
-            let mut hi = u64::from(payment.maximum.unwrap_or(u32::MAX)) + 1;
-            while lo + 1 < hi {
-                let mid = lo + (hi - lo) / 2;
-                let cost = payment.cost(mid as u32);
-                if self.can_fund(FundingGoal {
+            let fundable = |cost: ManaCost| {
+                self.can_fund(FundingGoal {
                     actor: player,
                     required: cost.colored,
                     generic: cost.generic,
                     reserve: None,
                     source: None,
-                }) {
+                })
+            };
+            let base = payment.cost(0);
+            let card = self.state.resolving.as_ref()?.item.source?.object;
+            if base != ManaCost::ZERO && !fundable(base) {
+                return Some(XChoiceView {
+                    alternating: Vec::new(),
+                    card,
+                    intervals: Vec::new(),
+                });
+            }
+            let mut lo = 0u64;
+            let mut hi = u64::from(payment.maximum.unwrap_or(u32::MAX)) + 1;
+            while lo + 1 < hi {
+                let mid = lo + (hi - lo) / 2;
+                if fundable(payment.cost(mid as u32)) {
                     lo = mid;
                 } else {
                     hi = mid;
@@ -803,7 +814,7 @@ impl Game {
             }
             return Some(XChoiceView {
                 alternating: Vec::new(),
-                card: self.state.resolving.as_ref()?.item.source?.object,
+                card,
                 intervals: vec![XInterval {
                     minimum: 0,
                     maximum: lo as u32,

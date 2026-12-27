@@ -6073,6 +6073,12 @@ pub enum Instruction {
         maximum: Option<AmountValue>,
         skip: usize,
     },
+    /// Pay a fixed mana cost plus a chosen amount of generic mana in this resolution.
+    /// Continuing instructions read the paid X through ResolutionManaPaid.
+    MayPayManaPlusX {
+        cost: ManaCost,
+        skip: usize,
+    },
     MayPayMana {
         cost: ManaCost,
         skip: usize,

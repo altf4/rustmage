@@ -9,6 +9,7 @@ pub(super) struct VariableResolutionManaPayment {
     unpaid_skip: Option<usize>,
     pub(super) maximum: Option<u32>,
     unit: ManaCost,
+    base: ManaCost,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -19,11 +20,14 @@ impl VariableResolutionManaPayment {
                 .unit
                 .generic
                 .checked_mul(count)
+                .and_then(|scaled| self.base.generic.checked_add(scaled))
                 .or_rollback("validated mana count"),
-            colored: self
-                .unit
-                .colored
-                .map(|value| value.checked_mul(count).or_rollback("validated mana count")),
+            colored: std::array::from_fn(|index| {
+                self.unit.colored[index]
+                    .checked_mul(count)
+                    .and_then(|scaled| self.base.colored[index].checked_add(scaled))
+                    .or_rollback("validated mana count")
+            }),
         }
     }
 }
@@ -49,6 +53,7 @@ impl Game {
                     unpaid_skip: None,
                     maximum: None,
                     unit: generic_unit,
+                    base: ManaCost::ZERO,
                 })
             }
             Instruction::PayXReflexiveLimited { maximum, .. } => {
@@ -56,6 +61,7 @@ impl Game {
                     unpaid_skip: None,
                     maximum: Some(maximum),
                     unit: generic_unit,
+                    base: ManaCost::ZERO,
                 })
             }
             instruction @ (Instruction::PayColoredUnitsReflexive { color, .. }
@@ -70,6 +76,7 @@ impl Game {
                     unpaid_skip: None,
                     maximum,
                     unit,
+                    base: ManaCost::ZERO,
                 })
             }
             Instruction::PayRepeatedManaReflexive { unit, .. } => {
@@ -78,6 +85,7 @@ impl Game {
                     unpaid_skip: None,
                     maximum: Some(u32::MAX.checked_div(largest)?),
                     unit,
+                    base: ManaCost::ZERO,
                 })
             }
             Instruction::MayPayGenericX { maximum, skip } => Some(VariableResolutionManaPayment {
@@ -87,6 +95,13 @@ impl Game {
                     self.item_amount(value, item).min(u128::from(u32::MAX)) as u32
                 }),
                 unit: generic_unit,
+                base: ManaCost::ZERO,
+            }),
+            Instruction::MayPayManaPlusX { cost, skip } => Some(VariableResolutionManaPayment {
+                unpaid_skip: Some(skip),
+                maximum: Some(u32::MAX - cost.generic),
+                unit: generic_unit,
+                base: cost,
             }),
             _ => None,
         }
@@ -97,6 +112,7 @@ impl Game {
             self.previous_resolution_instruction(),
             Some(
                 Instruction::MayPayGenericX { .. }
+                    | Instruction::MayPayManaPlusX { .. }
                     | Instruction::MayPayColoredUnitsReflexive { .. }
             )
         )
@@ -104,7 +120,10 @@ impl Game {
 
     pub(super) fn decline_variable_resolution_mana(&mut self) {
         let skip = match self.previous_resolution_instruction() {
-            Some(Instruction::MayPayGenericX { skip, .. }) => skip,
+            Some(
+                Instruction::MayPayGenericX { skip, .. }
+                | Instruction::MayPayManaPlusX { skip, .. },
+            ) => skip,
             Some(Instruction::MayPayColoredUnitsReflexive { .. }) => 0,
             _ => unreachable!("only optional variable costs can be declined before choosing X"),
         };
@@ -139,7 +158,7 @@ impl Game {
                     self.start_optional_resolution_payment(payer, payment.cost(count), 0);
                 }
             }
-            Some(_) if count == 0 => {
+            Some(_) if count == 0 && payment.base == ManaCost::ZERO => {
                 resolution
                     .facts
                     .get_or_insert_with(Default::default)
@@ -1282,12 +1301,19 @@ impl Game {
                 self.pay_resolution_objects(request.payer, required.cost, objects);
             }
             match self.previous_resolution_instruction() {
-                Some(Instruction::MayPayGenericX { .. }) => {
+                Some(
+                    instruction @ (Instruction::MayPayGenericX { .. }
+                    | Instruction::MayPayManaPlusX { .. }),
+                ) => {
+                    let base_generic = match instruction {
+                        Instruction::MayPayManaPlusX { cost, .. } => cost.generic,
+                        _ => 0,
+                    };
                     self.state
                         .active_resolution_mut()
                         .facts
                         .get_or_insert_with(Default::default)
-                        .resolution_x = Some(request.cost.generic);
+                        .resolution_x = Some(request.cost.generic - base_generic);
                 }
                 Some(Instruction::PayXReflexiveForEntrant { ability }) => {
                     let item = self.state.active_resolution().item.clone();

@@ -17932,7 +17932,7 @@ impl Game {
                     };
                     return Ok(());
                 }
-                Instruction::MayPayGenericX { .. } => {
+                Instruction::MayPayGenericX { .. } | Instruction::MayPayManaPlusX { .. } => {
                     if let Some(facts) = &mut self
                         .state
                         .resolving
