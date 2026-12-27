@@ -391,6 +391,7 @@ fn linked_exiled_power_is_signed_current_power_of_only_the_associated_cards() {
         |action| matches!(action, Action::AnnounceActivate { card, ability: 0, .. } if *card == source),
     );
     choose_card(&mut game, unrelated);
+    pay(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(unrelated).zone, Zone::Exile);
 
