@@ -75,5 +75,6 @@
     "oracle_text_sha256": "474fb6f8517181a2df828f6747011e1f6d1be621cd5a4edd1b534d6d5a66a498",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_blue_gold.rs::kicked_slinn_bounces_only_nonexempt_creatures_and_hallar_counts_once"
 }

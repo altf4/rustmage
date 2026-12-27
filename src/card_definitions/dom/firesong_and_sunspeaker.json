@@ -110,5 +110,6 @@
     "oracle_text_sha256": "130ec268df17b2bbb008a45853e7eca5d61e76451c95659f6b3a74b0cc026964",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_blue_gold.rs::firesong_uses_red_stack_lifelink_and_separate_white_life_events"
 }

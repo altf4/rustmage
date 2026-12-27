@@ -65,5 +65,6 @@
     "oracle_text_sha256": "17e878caa40f47838f973dc3bf7144b0cb9e7554ca31ba1df2b02a312a5b95f2",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_blue_gold.rs::historic_cast_drives_the_printed_observers_and_live_timing"
 }

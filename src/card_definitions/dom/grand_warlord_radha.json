@@ -70,5 +70,6 @@
     "oracle_text_sha256": "e5b161c670ad5c0783361785118012be08c35b74547dbf17fab300d5ca593b5a",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_blue_gold.rs::radha_retains_only_the_mana_from_the_actual_declared_attackers"
 }

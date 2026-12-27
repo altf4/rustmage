@@ -125,5 +125,6 @@
     "oracle_text_sha256": "2738a50962934368872800aba3e8a6a236675fa473ced069990037631d654066",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_blue_gold.rs::shanna_scales_and_allows_opposing_spells_but_not_abilities"
 }

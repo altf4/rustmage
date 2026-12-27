@@ -307,3 +307,370 @@ fn unwind_accepts_a_noncreature_spell_and_untaps_lands_across_seats() {
     assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
     assert_eq!(game.state.players[O.index()].cards_drawn_this_turn, 0);
 }
+
+fn announce_ability(game: &mut Game, card: CardId, ability: u16) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card,
+            ability,
+            counter_payment: Counters::default(),
+        },
+    );
+}
+
+fn take_cost(game: &mut Game, card: CardId) {
+    let chosen = Action::ChooseAdditionalCost {
+        object: game.object_ref(card),
+    };
+    for _ in 0..8 {
+        if game.legal_actions().contains(&chosen) {
+            act(game, chosen);
+            return;
+        }
+        choose(game, |action| {
+            matches!(
+                action,
+                Action::ChooseCastCost { .. } | Action::BeginOrderedCosts | Action::PayCosts { .. }
+            )
+        });
+    }
+    panic!("the exact cost object was never offered");
+}
+
+#[test]
+fn historic_cast_drives_the_printed_observers_and_live_timing() {
+    let mut game = scenario(O);
+    let raff = put(&mut game, P, "Raff Capashen, Ship's Mage", Zone::Hand);
+    let assistant = put(&mut game, P, "Artificer's Assistant", Zone::Battlefield);
+    put(&mut game, P, "Diligent Excavator", Zone::Battlefield);
+    put(
+        &mut game,
+        P,
+        "Jhoira, Weatherlight Captain",
+        Zone::Battlefield,
+    );
+    let runner = put(&mut game, P, "Relic Runner", Zone::Battlefield);
+    let blocker = spawn(&mut game, O, Card::GrizzlyBears, Zone::Battlefield);
+    act(&mut game, Action::Pass);
+    cast(&mut game, raff, None);
+    // Raff itself is historic. Resolve its cast triggers before testing the live grant.
+    target(&mut game, Target::Player(O));
+    reach(&mut game, |g| g.observe(P).library_choice.is_some());
+    let look = game.observe(P).library_choice.unwrap();
+    assert_eq!(look.remaining.len(), 1);
+    assert!(game.observe(O).library_choice.is_none());
+    act(
+        &mut game,
+        Action::ArrangeLibrary {
+            card: look.remaining[0].id,
+            destination: LibraryDestination::Bottom,
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 1);
+    assert_eq!(game.state.players[O.index()].library.len(), 6);
+    assert!(game.keywords(assistant).contains(Keywords::FLYING));
+    assert!(game.keywords(raff).contains(Keywords::FLYING));
+    assert!(!game.can_block_pair(blocker, runner));
+    let artifact = put(&mut game, P, "Candy Trail", Zone::Hand);
+    let vanilla = spawn(&mut game, P, Card::GrizzlyBears, Zone::Hand);
+    if game.actor() == Some(O) {
+        act(&mut game, Action::Pass);
+    }
+    assert!(game.legal_actions().iter().any(|action| matches!(action,
+        Action::Cast { card, .. } | Action::AnnounceCast { card } if *card == artifact)));
+    reject(&mut game, Action::AnnounceCast { card: vanilla });
+    game.move_object(raff, Zone::Graveyard);
+    reject(&mut game, Action::AnnounceCast { card: artifact });
+}
+
+#[test]
+fn aryel_creates_a_knight_and_pays_a_distinct_group_to_destroy() {
+    let mut game = scenario(P);
+    let aryel = put(
+        &mut game,
+        P,
+        "Aryel, Knight of Windgrace",
+        Zone::Battlefield,
+    );
+    announce_ability(&mut game, aryel, 0);
+    pay(&mut game);
+    settle(&mut game);
+    let knight = game
+        .observe(P)
+        .objects
+        .into_iter()
+        .find(|row| row.is_token() && row.has_subtype("Knight"))
+        .unwrap();
+    assert!(game.keywords(knight.id).contains(Keywords::VIGILANCE));
+    assert_eq!(stats(&game, knight.id), (2, 2));
+    assert!(game.object_view(aryel).tapped);
+    game.state.objects[aryel as usize].tapped = false;
+    let victim = put(&mut game, O, "Llanowar Elves", Zone::Battlefield);
+    announce_ability(&mut game, aryel, 1);
+    reject(&mut game, Action::ChooseX { value: 2 });
+    act(&mut game, Action::ChooseX { value: 1 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(victim),
+        },
+    );
+    take_cost(&mut game, knight.id);
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    settle(&mut game);
+    assert!(game.object_view(aryel).tapped && game.object_view(knight.id).tapped);
+    assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
+}
+
+#[test]
+fn ward_tracks_the_historic_characteristic_at_departure() {
+    for (name, expected) in [("Steel Overseer", 2), ("Grizzly Bears", 0)] {
+        let mut game = scenario(P);
+        let host = put(&mut game, P, name, Zone::Battlefield);
+        let ward = put(&mut game, P, "Curator's Ward", Zone::Hand);
+        cast(&mut game, ward, Some(Target::Card(host)));
+        settle(&mut game);
+        assert!(game.keywords(host).contains(Keywords::HEXPROOF));
+        let sweep = put(&mut game, P, "Day of Judgment", Zone::Hand);
+        cast(&mut game, sweep, None);
+        settle(&mut game);
+        assert_eq!(game.object_view(host).zone, Zone::Graveyard);
+        assert_eq!(
+            game.state.players[P.index()].cards_drawn_this_turn,
+            expected
+        );
+    }
+}
+
+#[test]
+fn darigaaz_keeps_three_exact_egg_counters_and_returns_on_its_owners_upkeep() {
+    let mut game = scenario(O);
+    let dragon = put(&mut game, P, "Darigaaz Reincarnated", Zone::Battlefield);
+    assert!(
+        game.keywords(dragon).contains(
+            Keywords::FLYING
+                .union(Keywords::HASTE)
+                .union(Keywords::TRAMPLE)
+        )
+    );
+    game.state.objects[dragon as usize].controller = O;
+    let murder = put(&mut game, O, "Murder", Zone::Hand);
+    cast(&mut game, murder, Some(Target::Card(dragon)));
+    settle(&mut game);
+    assert_eq!(game.object_view(dragon).zone, Zone::Exile);
+    assert_eq!(game.counter_count(dragon, CounterKind::Egg), 3);
+    game.begin_step(Step::Upkeep);
+    assert!(game.state.pending_triggers.is_empty());
+    game.state.active = P;
+    for remaining in [2, 1, 0] {
+        game.begin_step(Step::Upkeep);
+        game.give_priority();
+        game.prepare_triggers();
+        settle(&mut game);
+        assert_eq!(game.counter_count(dragon, CounterKind::Egg), remaining);
+    }
+    assert_eq!(game.object_view(dragon).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(dragon).controller, P);
+}
+
+#[test]
+fn firesong_uses_red_stack_lifelink_and_separate_white_life_events() {
+    let mut game = scenario(P);
+    put(&mut game, P, "Firesong and Sunspeaker", Zone::Battlefield);
+    let helix = put(&mut game, P, "Lightning Helix", Zone::Hand);
+    cast(&mut game, helix, Some(Target::Player(O)));
+    for _ in 0..2 {
+        target(&mut game, Target::Player(O));
+    }
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 26);
+    assert_eq!(game.state.players[O.index()].life, 11);
+}
+
+#[test]
+fn garna_recovers_only_this_turn_and_slimefoot_trades_its_exact_token() {
+    let mut game = scenario(P);
+    let old = spawn(&mut game, P, Card::GrizzlyBears, Zone::Graveyard);
+    let recent = spawn(&mut game, P, Card::HillGiant, Zone::Hand);
+    game.move_object(recent, Zone::Graveyard);
+    let slimefoot = put(&mut game, P, "Slimefoot, the Stowaway", Zone::Battlefield);
+    announce_ability(&mut game, slimefoot, 0);
+    pay(&mut game);
+    settle(&mut game);
+    let token = game
+        .observe(P)
+        .objects
+        .into_iter()
+        .find(|row| row.is_token() && row.has_subtype("Saproling"))
+        .unwrap();
+    let shock = spawn(&mut game, P, Card::Shock, Zone::Hand);
+    cast(&mut game, shock, Some(Target::Card(token.id)));
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 21);
+    assert_eq!(game.state.players[O.index()].life, 19);
+    let garna = put(&mut game, P, "Garna, the Bloodflame", Zone::Hand);
+    cast(&mut game, garna, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(recent).zone, Zone::Hand);
+    assert_eq!(game.object_view(old).zone, Zone::Graveyard);
+    assert!(game.keywords(slimefoot).contains(Keywords::HASTE));
+    assert!(!game.keywords(garna).contains(Keywords::HASTE));
+}
+
+#[test]
+fn radha_retains_only_the_mana_from_the_actual_declared_attackers() {
+    let mut game = scenario(P);
+    let radha = put(&mut game, P, "Grand Warlord Radha", Zone::Battlefield);
+    let bear = spawn(&mut game, P, Card::GrizzlyBears, Zone::Battlefield);
+    assert!(game.keywords(radha).contains(Keywords::HASTE));
+    game.state.players[P.index()].mana = [0, 0, 0, 0, 0, 1];
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(&mut game, Action::Attack { card: radha });
+    act(&mut game, Action::Attack { card: bear });
+    act(&mut game, Action::FinishAttackers);
+    let split = Action::ChooseMana {
+        production: [0, 0, 0, 1, 1, 0],
+    };
+    reach(&mut game, |g| g.legal_actions().contains(&split));
+    act(&mut game, split);
+    game.clear_step_mana(false, true);
+    assert_eq!(game.state.players[P.index()].mana, [0, 0, 0, 1, 1, 0]);
+    game.clear_step_mana(false, false);
+    assert_eq!(game.state.players[P.index()].mana, [0; 6]);
+}
+
+#[test]
+fn kicked_slinn_bounces_only_nonexempt_creatures_and_hallar_counts_once() {
+    let mut game = scenario(P);
+    let hallar = put(&mut game, P, "Hallar, the Firefletcher", Zone::Battlefield);
+    let ordinary = spawn(&mut game, O, Card::GrizzlyBears, Zone::Battlefield);
+    let merfolk = put(&mut game, O, "Merfolk Trickster", Zone::Battlefield);
+    let slinn = put(&mut game, P, "Slinn Voda, the Rising Deep", Zone::Hand);
+    game.state.players[P.index()].mana = [0, 9, 0, 0, 0, 9];
+    kick(&mut game, slinn, true, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[O.index()].life, 19);
+    assert_eq!(game.object_view(hallar).zone, Zone::Hand);
+    assert_eq!(game.object_view(ordinary).zone, Zone::Hand);
+    assert_eq!(game.object_view(merfolk).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(slinn).zone, Zone::Battlefield);
+}
+
+#[test]
+fn legendary_sorceries_require_a_witness_and_keep_separate_results() {
+    let mut game = scenario(P);
+    let karn = put(&mut game, P, "Karn's Temporal Sundering", Zone::Hand);
+    let rebirth = put(&mut game, P, "Primevals' Glorious Rebirth", Zone::Hand);
+    let ordinary = spawn(&mut game, O, Card::HillGiant, Zone::Battlefield);
+    let legend = put(&mut game, P, "Adeliz, the Cinder Wind", Zone::Graveyard);
+    let land = put(&mut game, P, "Boseiju, Who Endures", Zone::Graveyard);
+    let exclusion = spawn(&mut game, P, Card::GrizzlyBears, Zone::Graveyard);
+    reject(&mut game, Action::AnnounceCast { card: karn });
+    reject(&mut game, Action::AnnounceCast { card: rebirth });
+    put(&mut game, P, "Naban, Dean of Iteration", Zone::Battlefield);
+    act(&mut game, Action::AnnounceCast { card: karn });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(O),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(ordinary),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(karn).zone, Zone::Exile);
+    assert_eq!(game.object_view(ordinary).zone, Zone::Hand);
+    assert_eq!(
+        game.observe(P)
+            .turn_schedule
+            .unwrap()
+            .pending
+            .last()
+            .unwrap()
+            .player,
+        O
+    );
+    cast(&mut game, rebirth, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(legend).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(exclusion).zone, Zone::Graveyard);
+}
+
+#[test]
+fn naban_uses_the_exact_wizard_entrant_and_actual_trigger_controller() {
+    let mut game = scenario(P);
+    put(&mut game, P, "Naban, Dean of Iteration", Zone::Battlefield);
+    let mage = put(&mut game, P, "Academy Journeymage", Zone::Hand);
+    let first = spawn(&mut game, O, Card::GrizzlyBears, Zone::Battlefield);
+    let second = spawn(&mut game, O, Card::HillGiant, Zone::Battlefield);
+    cast(&mut game, mage, None);
+    target(&mut game, Target::Card(first));
+    target(&mut game, Target::Card(second));
+    settle(&mut game);
+    assert_eq!(game.object_view(first).zone, Zone::Hand);
+    assert_eq!(game.object_view(second).zone, Zone::Hand);
+}
+
+#[test]
+fn sage_requires_a_separate_controlled_artifact_to_draw() {
+    let mut game = scenario(P);
+    let sage = put(&mut game, P, "Sage of Lat-Nam", Zone::Battlefield);
+    put(&mut game, O, "Candy Trail", Zone::Battlefield);
+    let use_sage = Action::AnnounceActivate {
+        card: sage,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    reject(&mut game, use_sage.clone());
+    let own = put(&mut game, P, "Candy Trail", Zone::Battlefield);
+    act(&mut game, use_sage);
+    take_cost(&mut game, own);
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    settle(&mut game);
+    assert!(game.object_view(sage).tapped);
+    assert_eq!(game.object_view(own).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 1);
+}
+
+#[test]
+fn shanna_scales_and_allows_opposing_spells_but_not_abilities() {
+    let mut game = scenario(O);
+    let shanna = put(&mut game, P, "Shanna, Sisay's Legacy", Zone::Battlefield);
+    let ally = spawn(&mut game, P, Card::GrizzlyBears, Zone::Battlefield);
+    assert_eq!(stats(&game, shanna), (2, 2));
+    let trickster = put(&mut game, O, "Merfolk Trickster", Zone::Hand);
+    cast(&mut game, trickster, None);
+    let legal = Action::ChooseTarget {
+        target: Target::Card(ally),
+    };
+    reach(&mut game, |g| g.legal_actions().contains(&legal));
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(shanna),
+        },
+    );
+    act(&mut game, legal);
+    settle(&mut game);
+    assert!(game.object_view(ally).tapped);
+    let shock = spawn(&mut game, O, Card::Shock, Zone::Hand);
+    cast(&mut game, shock, Some(Target::Card(shanna)));
+    settle(&mut game);
+    assert_eq!(game.object_view(shanna).zone, Zone::Graveyard);
+}

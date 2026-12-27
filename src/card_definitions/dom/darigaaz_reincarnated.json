@@ -125,5 +125,6 @@
     "oracle_text_sha256": "9fadec2feaf468a41980e33e45f6b68f65ffbc67b518d0bf56853e0c7857428f",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_blue_gold.rs::darigaaz_keeps_three_exact_egg_counters_and_returns_on_its_owners_upkeep"
 }

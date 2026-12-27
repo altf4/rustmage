@@ -55,5 +55,6 @@
     "oracle_text_sha256": "a4909570d9aa5ed0114dce9f76db5fa850d9ef8a5e627ee8e8aa384929c2d5f0",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_blue_gold.rs::legendary_sorceries_require_a_witness_and_keep_separate_results"
 }

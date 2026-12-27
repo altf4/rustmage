@@ -100,5 +100,6 @@
     "oracle_text_sha256": "7f5f45c60bca19eb5f5ce01fa7a58dbccce3a5b86fa23ab046a2e73da8f392c1",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_blue_gold.rs::legendary_sorceries_require_a_witness_and_keep_separate_results"
 }
