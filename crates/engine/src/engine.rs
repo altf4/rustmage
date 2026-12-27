@@ -9376,6 +9376,7 @@ impl Game {
                 }
                 let pairs = self.disjoint_announcement_pools(announcement);
                 let remaining_power = self.target_power_remaining(announcement);
+                let price_targets = self.prepare_target_pricing(announcement, None, None, None);
                 // The target plan supplies the minimum even for a positive division.
                 if requested.is_none()
                     && count >= usize::from(announcement.spec.min)
@@ -9384,7 +9385,8 @@ impl Game {
                         .exact_x_targets(&announcement.item, announcement.group)
                         .is_none_or(|required| count == required)
                     && pairs.iter().all(|pair| pair.fits(None))
-                    && self.announcement_target_fundable(announcement, None, None, None, None, true)
+                    && self.exact_x_targets_fundable(announcement, None, true)
+                    && price_targets(None, true)
                     && emit(Action::FinishTargets)
                 {
                     return true;
@@ -9410,14 +9412,7 @@ impl Game {
                             if let Some(mask) =
                                 self.target_slot_mask(announcement.spec.rule, target)
                             {
-                                if !self.price_announcement_targets(
-                                    announcement,
-                                    None,
-                                    None,
-                                    None,
-                                    Some(target),
-                                    false,
-                                ) {
+                                if !price_targets(Some(target), false) {
                                     return false;
                                 }
                                 let color_slots = announcement.spec.rule.group_constraint()
@@ -9444,14 +9439,8 @@ impl Game {
                                 }
                                 return false;
                             }
-                            self.price_announcement_targets(
-                                announcement,
-                                None,
-                                None,
-                                None,
-                                Some(target),
-                                false,
-                            ) && emit(Action::ChooseTarget { target })
+                            price_targets(Some(target), false)
+                                && emit(Action::ChooseTarget { target })
                         },
                     );
                 }
