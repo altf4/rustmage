@@ -1,1 +1,11 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Creature(3, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::EachPlayerSacrificesOneOfKindsElseDiscards(
+            1 | PLANESWALKER_KIND as u8,
+        )],
+    }],
+    ..CardRules::EMPTY
+};
