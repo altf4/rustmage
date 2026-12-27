@@ -308,9 +308,11 @@ impl Game {
             EntryChoiceKind::ManaValueParity => [ManaValueParity::Odd, ManaValueParity::Even]
                 .into_iter()
                 .any(|parity| emit(EntryChoiceValue::ManaValueParity(parity))),
-            EntryChoiceKind::Color => ChoiceColor::ALL
+            kind @ (EntryChoiceKind::Color | EntryChoiceKind::ColorExcept(_)) => ChoiceColor::ALL
                 .into_iter()
-                .any(|c| emit(EntryChoiceValue::Color(c))),
+                .map(EntryChoiceValue::Color)
+                .filter(|&value| kind.matches(value))
+                .any(emit),
             EntryChoiceKind::BasicLandType => crate::cards::BasicLandType::ALL
                 .into_iter()
                 .any(|kind| emit(EntryChoiceValue::BasicLandType(kind))),

@@ -1975,7 +1975,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
         };
         let mut convoke = uncertain || spell.card.has_convoke();
         let mut improvise = spell.card.has_improvise() || self.activation_tap_payment.is_some();
-        let mut delve = uncertain;
+        let mut delve = uncertain || spell.card.has_delve();
         let mut flexible = uncertain
             || spell.spend_any_mana
             || spell.spend_any_color
@@ -3500,7 +3500,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                 && self.activation_tap_payment.is_none()
                 && !self.convoke
                 && !matches!(self.purpose, mana_lots::Purpose::Spell(spell)
-                    if convoke::cost_potential(self, spell.card, spell.cast_from_exile) || delve::potential(self))
+                    if convoke::cost_potential(self, spell.card, spell.cast_from_exile) || delve::potential(self, spell.card))
             {
                 return false;
             }
@@ -4276,7 +4276,7 @@ impl Game {
                     | EffectChoiceKind::ChooseControlledOrRevealCreature
                     | EffectChoiceKind::RevealCreatureCard
             )
-        }) || delve::potential(self)
+        }) || delve::potential(self, spell.card)
             || additional.is_some_and(|a| {
                 a.kind.additional_life_payment().is_some()
                     || matches!(a.kind.payment_kind(), EffectChoiceKind::BlightCost(_))
@@ -4284,7 +4284,7 @@ impl Game {
             || additional.is_some()
                 && (convoke::potential(self, spell.card, spell.cast_from_exile)
                     || improvise::potential(self, spell.card)
-                    || delve::potential(self));
+                    || delve::potential(self, spell.card));
         if !ordered_additional
             && extra.is_empty()
             && current.is_none_or(|a| {
@@ -4385,7 +4385,7 @@ impl Game {
                     )
                 }) || convoke::potential(self, spell.card, spell.cast_from_exile)
                     || improvise::potential(self, spell.card)
-                    || delve::potential(self)
+                    || delve::potential(self, spell.card)
                 {
                     clauses.push(CastCostRow {
                         clause: CastCostClause::Mana,
@@ -4433,7 +4433,7 @@ impl Game {
                         })
                         || convoke::potential(self, spell.card, spell.cast_from_exile)
                         || improvise::potential(self, spell.card)
-                        || delve::potential(self))
+                        || delve::potential(self, spell.card))
                     .then_some(ManaCost {
                         colored: attempt.required,
                         generic: attempt.generic,

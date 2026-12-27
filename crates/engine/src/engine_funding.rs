@@ -1182,8 +1182,7 @@ impl<'g> FundingState<'g> {
         let needs_convoke_resources = matches!(purpose, mana_lots::Purpose::Spell(spell) if convoke::potential(self, spell.card, spell.cast_from_exile));
         self.convoke |= needs_convoke_resources;
         let needs_improvise_resources = matches!(purpose, mana_lots::Purpose::Spell(spell) if improvise::potential(self, spell.card));
-        let needs_delve_resources =
-            matches!(purpose, mana_lots::Purpose::Spell(_)) && delve::potential(self);
+        let needs_delve_resources = matches!(purpose, mana_lots::Purpose::Spell(spell) if delve::potential(self, spell.card));
         if self.activation_tap_payment.is_none()
             && !needs_convoke_resources
             && !needs_improvise_resources
@@ -4772,7 +4771,8 @@ impl<'g> FundingState<'g> {
         }
         // A later mana sacrifice may both add graveyard payment resources and
         // change whether delve is granted. Battlefield mana alone is no bound.
-        if matches!(self.purpose, mana_lots::Purpose::Spell(_)) && delve::potential(self) {
+        if matches!(self.purpose, mana_lots::Purpose::Spell(spell) if delve::potential(self, spell.card))
+        {
             return true;
         }
         if self.resources.iter().any(|r| {
@@ -5905,7 +5905,7 @@ impl Game {
         let mut proposal = a.clone();
         proposal.harmonizer = Some(object);
         proposal.total_cost = Some(total);
-        if delve::potential(self) {
+        if delve::item_potential(self, &a.item) {
             proposal.add_cast_cost_clause(CastCostClause::Mana);
         }
         if let Some(reference) = object {
@@ -7179,7 +7179,7 @@ impl Game {
                         .source
                         .is_some_and(|s| improvise::potential(self, s.card))));
         if (deferred_grant
-            || delve::potential(self)
+            || delve::item_potential(self, &announcement.item)
             || announcement
                 .conspire
                 .as_deref()

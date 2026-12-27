@@ -9,4 +9,5 @@ mod support;
 mod batch;
 mod games;
 mod interactions;
+mod mechanics;
 mod payments;

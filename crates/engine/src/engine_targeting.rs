@@ -3515,9 +3515,7 @@ impl Game {
             self.capture_announcement_division();
             let improvise =
                 convoke::item_cost_potential(self, &self.state.active_announcement().item);
-            if self.state.active_announcement().item.kind == StackKind::Spell
-                && delve::potential(self)
-            {
+            if delve::item_potential(self, &self.state.active_announcement().item) {
                 self.state
                     .active_announcement_mut()
                     .add_cast_cost_clause(CastCostClause::Mana);

@@ -148,7 +148,7 @@ impl Game {
                     // and even with a fully funded final payment.
                     && (frame.item.kind != StackKind::Spell
                         || !convoke::item_cost_potential(self, &frame.item)
-                            && !delve::potential(self))
+                            && !delve::item_potential(self, &frame.item))
                     && frame.tap_payment().is_none()
                     && frame.cast_costs.as_ref().is_none_or(|costs| {
                         // An already identified harmonizer costs a single tap.

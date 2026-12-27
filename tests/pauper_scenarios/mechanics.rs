@@ -1,0 +1,183 @@
+//! Exercise the shared rules with fixture identities, independently of the card batch.
+use crate::flows::apply_raw_and_index;
+use crate::support::*;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::{cards::*, engine::*};
+
+const DRAW: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::Draw(PlayerSet::Controller, 2)],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn printed_delve_works_without_a_battlefield_grant() {
+    const RULES: CardRules = CardRules {
+        extras: &CardExtras {
+            has_delve: true,
+            ..CardExtras::EMPTY
+        },
+        ..DRAW
+    };
+    let _guard = fixture_rules::activate(&[(Card::from_name("Quick Study").unwrap(), &RULES)]);
+    for p in [Player::P0, Player::P1] {
+        let mut g = scenario(p);
+        let card = put(&mut g, p, "Quick Study", Zone::Hand);
+        let fuel = put(&mut g, p, "Forest", Zone::Graveyard);
+        let enemy = put(&mut g, p.other(), "Forest", Zone::Graveyard);
+        g.state.players[p.index()].mana = [0, 1, 0, 0, 0, 0];
+        reject(&mut g, Action::AnnounceCast { card });
+        let other = put(&mut g, p, "Island", Zone::Graveyard);
+        g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 1];
+        reject(&mut g, Action::AnnounceCast { card });
+        g.state.players[p.index()].mana = [0, 1, 0, 0, 0, 0];
+        act(&mut g, Action::AnnounceCast { card });
+        apply_raw_and_index(&mut g, Action::BeginDelve);
+        act(&mut g, Action::ChooseCastCost { clause: 0 });
+        let wrong = g.object_ref(enemy);
+        reject(&mut g, Action::ChooseDelver { object: wrong });
+        let first = g.object_ref(fuel);
+        apply_raw_and_index(&mut g, Action::ChooseDelver { object: first });
+        reject(&mut g, Action::ChooseDelver { object: first });
+        assert!(g.observe(p).delve_choice.is_some());
+        assert!(g.observe(p.other()).delve_choice.is_none());
+        let second = g.object_ref(other);
+        act(&mut g, Action::ChooseDelver { object: second });
+        pay(&mut g);
+        settle(&mut g);
+        assert_eq!(g.object_view(fuel).zone, Zone::Exile);
+        assert_eq!(g.object_view(other).zone, Zone::Exile);
+        assert_eq!(g.object_view(enemy).zone, Zone::Graveyard);
+        assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 2);
+    }
+}
+
+fn finish_copies(g: &mut Game) {
+    for _ in 0..80 {
+        g.prepare_triggers();
+        if g.state.pending == Pending::Priority
+            && g.state.stack.is_empty()
+            && g.state.pending_triggers.is_empty()
+            && g.state.resolving.is_none()
+        {
+            return;
+        }
+        choose(g, |a| {
+            matches!(
+                a,
+                Action::PayCosts { .. }
+                    | Action::BeginOrderedCosts
+                    | Action::ChooseCastCost { .. }
+                    | Action::PayConspire { .. }
+                    | Action::Pass
+                    | Action::PutTrigger { .. }
+                    | Action::FinishStackTargets
+            )
+        });
+    }
+    panic!("conspire did not resolve");
+}
+
+#[test]
+fn printed_and_granted_conspire_are_distinct_optional_costs() {
+    const PRINTED: CardRules = CardRules {
+        extras: &CardExtras {
+            has_conspire: true,
+            ..CardExtras::EMPTY
+        },
+        ..DRAW
+    };
+    const GRANT: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::NoncreatureConspire],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _guard = fixture_rules::activate(&[
+        (Card::from_name("Divination").unwrap(), &PRINTED),
+        (Card::from_name("Short Bow").unwrap(), &GRANT),
+    ]);
+    let p = Player::P1;
+    for (grant, paid) in [(false, 0), (false, 1), (true, 2)] {
+        let mut g = scenario(p);
+        if grant {
+            put(&mut g, p, "Short Bow", Zone::Battlefield);
+        }
+        let card = put(&mut g, p, "Divination", Zone::Hand);
+        let donors = [0; 4].map(|_| put(&mut g, p, "Fog Bank", Zone::Battlefield));
+        act(&mut g, Action::AnnounceCast { card });
+        let rows = g.observe(p).conspire_declarations;
+        assert_eq!(rows.len(), 1 + usize::from(grant));
+        assert!(rows[0].grant.printed);
+        for i in 0..rows.len() {
+            apply_raw_and_index(&mut g, Action::ChooseConspire { pay: i < paid });
+        }
+        finish_copies(&mut g);
+        assert_eq!(
+            donors
+                .iter()
+                .filter(|&&id| g.object_view(id).tapped)
+                .count(),
+            2 * paid
+        );
+        assert_eq!(g.hand_count(p), 2 * (paid + 1));
+        assert_eq!(g.state.players[p.index()].spells_cast_this_turn, 1);
+    }
+}
+
+#[test]
+fn entry_color_excludes_the_fixed_mana_color() {
+    const LAND: CardRules = CardRules {
+        effect: Effect::Land,
+        extras: &CardExtras {
+            entry_choice: Some(EntryChoiceKind::ColorExcept(ChoiceColor::Red)),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _guard = fixture_rules::activate(&[(Card::from_name("Shimmerdrift Vale").unwrap(), &LAND)]);
+    let mut g = scenario(Player::P0);
+    let card = put(&mut g, Player::P0, "Shimmerdrift Vale", Zone::Hand);
+    act(&mut g, Action::PlayLand { card });
+    let action = |color| Action::ChooseEntryValue {
+        value: EntryChoiceValue::Color(color),
+    };
+    let legal = g.legal_actions();
+    for c in ChoiceColor::ALL {
+        assert_eq!(legal.contains(&action(c)), c != ChoiceColor::Red);
+    }
+    reject(&mut g, action(ChoiceColor::Red));
+    apply_raw_and_index(&mut g, action(ChoiceColor::Blue));
+    assert_eq!(
+        g.object_view(card).entry_choice,
+        Some(EntryChoiceValue::Color(ChoiceColor::Blue))
+    );
+}
+
+#[test]
+fn creature_tokens_trigger_per_object_but_treasures_do_not() {
+    const OBSERVER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::CreatureToken),
+            targets: TargetPlan::NONE,
+            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _guard = fixture_rules::activate(&[(Card::from_name("Bear Cub").unwrap(), &OBSERVER)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    for (name, count) in [("Patron of the Arts", 0), ("Krenko's Command", 2)] {
+        let card = put(&mut g, p, name, Zone::Hand);
+        cast(&mut g, card, None);
+        finish_copies(&mut g);
+        assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, count);
+    }
+}

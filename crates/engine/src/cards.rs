@@ -1452,6 +1452,7 @@ pub enum EntryChoiceKind {
     ManaValueParity,
     LandCardName,
     Color,
+    ColorExcept(ChoiceColor),
     BasicLandType,
     CreatureType,
     CreatureTypes(&'static [&'static str]),
@@ -1503,6 +1504,9 @@ impl EntryChoiceKind {
         | Self::RandomNumberRange { minimum, maximum } = self
         {
             return matches!(value, EntryChoiceValue::Number(number) if (minimum..=maximum).contains(&number));
+        }
+        if let Self::ColorExcept(excluded) = self {
+            return matches!(value, EntryChoiceValue::Color(color) if color != excluded);
         }
         if let Self::CreatureTypes(names) = self {
             return matches!(value, EntryChoiceValue::CreatureType(kind) if names.contains(&kind.name()));
@@ -13253,6 +13257,7 @@ pub enum EntryPredicate {
     SourceOrSubtypeAny(&'static [&'static str]),
     /// A predicate on each actual entrant, distinct from batch token-entry events.
     Token,
+    CreatureToken,
     FaceDown,
     NoncreatureNonland,
     NontokenArtifact,
@@ -17128,6 +17133,12 @@ impl Card {
     #[doc(hidden)]
     pub fn evidence_reduction(self) -> u32 {
         generated::collect_evidence(self).map_or(0, |v| v.1)
+    }
+    pub fn has_delve(self) -> bool {
+        authored::extras(self).has_delve
+    }
+    pub fn has_conspire(self) -> bool {
+        authored::extras(self).has_conspire
     }
     pub fn has_improvise(self) -> bool {
         authored::extras(self).has_improvise

@@ -773,6 +773,8 @@ pub struct CardExtras {
     pub exhaust_mask: u64,
     pub has_convoke: bool,
     pub has_improvise: bool,
+    pub has_delve: bool,
+    pub has_conspire: bool,
     pub static_cast_restriction: u8,
     pub uncounterable: bool,
     /// Only this spell with at least this chosen X cannot be countered.
@@ -966,6 +968,8 @@ impl CardExtras {
         exhaust_mask: 0,
         has_convoke: false,
         has_improvise: false,
+        has_delve: false,
+        has_conspire: false,
         static_cast_restriction: 0,
         uncounterable: false,
         uncounterable_x_minimum: None,

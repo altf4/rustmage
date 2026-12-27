@@ -8858,7 +8858,7 @@ impl Game {
                                 || self.copy_recipe(self.object_ref(card)).is_some()
                                 || convoke::potential(self, obj.card, obj.zone == Zone::Exile)
                                 || improvise::potential(self, obj.card)
-                                || delve::potential(self)
+                                || delve::potential(self, obj.card)
                                 || obj.card.additional_cost().is_some()
                             {
                                 return self.spell_can_fund(actor, card, cost);
