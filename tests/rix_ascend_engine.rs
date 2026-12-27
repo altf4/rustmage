@@ -97,24 +97,36 @@ const GUARDED_LAND: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
+const SLIME: LiveStaticEffect = LiveStaticEffect {
+    recipients: LiveStatRecipients::CreaturesWithoutSubtypeWithCounter {
+        subtype: "Horror",
+        counter: CounterKind::Slime,
+    },
+    condition: None,
+    power: Some(LiveStatValue::Fixed(2)),
+    toughness: Some(LiveStatValue::Fixed(2)),
+    bonus_power: 0,
+    bonus_toughness: 0,
+    keywords: Keywords::NONE,
+    cannot_block_subtype: None,
+};
 const SACRIFICE_MANA: CardRules = CardRules {
-    effect: Effect::Permanent,
+    effect: Effect::Creature(5, 5),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::RemoveLiveAbilities(SLIME),
+            StaticAbilityFragment::LiveBase(0, SLIME),
+        ],
+    }],
+    extras: &CardExtras {
+        live_static_effects: &[SLIME],
+        ..CardExtras::EMPTY
+    },
     activated: &[ActivatedAbility {
         cost: ActivationCost {
-            tap: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: Some("Horror"),
-                },
-            }),
+            sacrifice: true,
             ..ActivationCost::ZERO
         },
         program: &[Instruction::AddMana(ManaProduction::ChoiceStat {
@@ -277,16 +289,15 @@ fn a_control_wave_uses_current_controller_and_either_seat_can_keep_the_blessing(
 fn a_projected_mana_payment_can_unblank_ascend_and_read_the_new_blessing() {
     let _rules = fixture_rules::activate(&[
         (Card::LlanowarElves, &ASCENDING_CREATURE),
-        (card("Short Bow"), &SACRIFICE_MANA),
+        (card("Sludge Monster"), &SACRIFICE_MANA),
     ]);
     let player = Player::P0;
     let mut game = scenario(player);
     let source = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
     let suppression = put(&mut game, player, "Sludge Monster", Zone::Battlefield);
     game.add_counter(source, CounterKind::Slime, 1);
-    let donor = put(&mut game, player, "Short Bow", Zone::Battlefield);
     let required = put(&mut game, player, "Bear Cub", Zone::Battlefield);
-    for _ in 0..7 {
+    for _ in 0..8 {
         put(&mut game, player, "Bear Cub", Zone::Battlefield);
     }
     let spell = put(&mut game, player, "Grizzly Bears", Zone::Hand);
@@ -302,12 +313,13 @@ fn a_projected_mana_payment_can_unblank_ascend_and_read_the_new_blessing() {
     assert_eq!(game.snapshot(), before);
 
     act(&mut game, announcement);
-    choose(
-        &mut game,
-        |action| matches!(action, Action::AnnounceMana { card, .. } if *card == donor),
-    );
-    let object = game.object_ref(suppression);
-    act(&mut game, Action::ChooseAdditionalCost { object });
+    choose(&mut game, |action| {
+        matches!(
+            action,
+            Action::ActivateMana { card, .. } | Action::AnnounceMana { card, .. }
+                if *card == suppression
+        )
+    });
     if game.object_view(suppression).zone == Zone::Battlefield {
         pay(&mut game);
     }
