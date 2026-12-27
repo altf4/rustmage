@@ -292,12 +292,31 @@ const GREEN_ONE: Mana = [0, 0, 0, 0, 1, 0];
 const RED_THREE: Mana = [0, 0, 0, 3, 0, 0];
 
 fn activate_output(game: &mut Game, source: CardId, output: Mana) {
-    choose(game, |action| match action {
-        Action::ActivateMana {
-            card, production, ..
-        } => *card == source && *production == output,
-        _ => false,
-    });
+    let action = game
+        .legal_actions()
+        .into_iter()
+        .find(|action| match action {
+            Action::TapMana { card } => *card == source,
+            Action::ActivateMana {
+                card, production, ..
+            }
+            | Action::AnnounceMana {
+                card, production, ..
+            } => *card == source && *production == output,
+            _ => false,
+        })
+        .unwrap_or_else(|| {
+            panic!(
+                "missing mana activation for {:?} with {output:?}: {:?}",
+                game.object_view(source).card,
+                game.legal_actions(),
+            )
+        });
+    let ordered = matches!(action, Action::AnnounceMana { .. });
+    act(game, action);
+    if ordered {
+        pay(game);
+    }
 }
 
 #[test]
@@ -416,12 +435,7 @@ fn chosen_source_shield_shares_a_cap_across_matching_damage_and_keeps_life_separ
             source: stale_branch.object_ref(source),
         },
     );
-    act(
-        &mut game,
-        Action::ChooseDamageSource {
-            source: source_ref,
-        },
-    );
+    act(&mut game, Action::ChooseDamageSource { source: source_ref });
     settle(&mut game);
     assert_eq!(game.state.players[P.index()].life, 23);
 
