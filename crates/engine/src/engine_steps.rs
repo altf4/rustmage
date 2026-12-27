@@ -991,6 +991,11 @@ impl Game {
             StepGuard::SourceEnteredThisTurn(entered) => {
                 return world.entered_this_turn(source) == entered;
             }
+            StepGuard::SourceEnteredKicked(expected) => {
+                return world.reference(source.card) == source
+                    && world.object(source.card).zone == Zone::Battlefield
+                    && world.object(source.card).entered_kicked == expected;
+            }
             StepGuard::SourceHasCounters => {
                 return world.reference(source.card) == source
                     && world.object(source.card).zone == Zone::Battlefield

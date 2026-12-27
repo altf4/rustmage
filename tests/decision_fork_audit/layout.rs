@@ -306,6 +306,7 @@ check_record!(
     replay [
         card, copy_kind, owner, controller, zone, generation, phased_out_under,
         phased_out_indirectly, tapped, summoning_sick, flashback, entered_from_cast_spell,
+        entered_kicked,
         cast_marker, damage, damaged_this_turn, dealt_damage_this_turn, targeted_this_turn_by,
         dealt_damage_this_incarnation, dealt_combat_damage_this_incarnation,
         deathtouch_since_sba, growth, gained_keywords, counters, used_abilities, loyalty_usage,

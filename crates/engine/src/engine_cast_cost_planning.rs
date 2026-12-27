@@ -1632,6 +1632,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
         object.loyalty_usage = LoyaltyUsage::UNUSED;
         object.flashback = false;
         object.entered_from_cast_spell = false;
+        object.entered_kicked = false;
         object.cast_marker = None;
         object.class_level = 1;
         resource.attacking = false;

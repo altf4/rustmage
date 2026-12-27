@@ -12843,6 +12843,8 @@ pub struct CombatRestriction {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StepGuard {
+    /// Match the paid kicker fact on this exact live battlefield incarnation.
+    SourceEnteredKicked(bool),
     SourceHasCounters,
     SourceKeyword {
         keyword: Keywords,

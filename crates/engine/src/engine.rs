@@ -1062,6 +1062,8 @@ struct Object {
     // The exact stack incarnation is exiled if it would move anywhere else.
     flashback: bool,
     entered_from_cast_spell: bool,
+    /// Paid kicker on the spell that became this exact permanent, including spell copies.
+    entered_kicked: bool,
     cast_marker: Option<CastMarker>,
     damage: i128,
     damaged_this_turn: bool,
@@ -3808,6 +3810,7 @@ impl ObjectView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Default)]
 struct EntryIdentity {
+    kicked: bool,
     establishes_day: bool,
     entry_emblem: Option<Card>,
     controller: Option<Player>,
@@ -5414,6 +5417,7 @@ impl Game {
                     summoning_sick: false,
                     flashback: false,
                     entered_from_cast_spell: false,
+                    entered_kicked: false,
                     cast_marker: None,
                     damage: 0,
                     damaged_this_turn: false,
@@ -13611,6 +13615,7 @@ impl Game {
                         tapped,
                         counters,
                         EntryIdentity {
+                            kicked: false,
                             establishes_day,
                             entry_emblem,
                             controller,
@@ -14104,6 +14109,7 @@ impl Game {
             tapped,
             counters,
             EntryIdentity {
+                kicked: false,
                 establishes_day,
                 entry_emblem,
                 controller: entry_controller,
@@ -14138,6 +14144,7 @@ impl Game {
         observers: ZoneObservers,
     ) -> ZoneChange {
         let EntryIdentity {
+            kicked,
             controller: entry_controller,
             establishes_day,
             entry_emblem,
@@ -14794,6 +14801,7 @@ impl Game {
         };
         obj.flashback = false;
         obj.entered_from_cast_spell = false;
+        obj.entered_kicked = destination == Zone::Battlefield && kicked;
         obj.cast_marker = None;
         obj.generation = generation;
         obj.tapped = tapped;

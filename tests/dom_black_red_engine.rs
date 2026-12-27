@@ -938,3 +938,92 @@ fn two_owned_coin_flips_grant_exact_keywords_only_when_the_faces_match() {
         assert!(!game.keywords(attacker).contains(Keywords::MENACE));
     }
 }
+
+const KICKED_PERMANENT: CardRules = CardRules {
+    effect: Effect::Creature(5, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::When {
+            guard: StepGuard::SourceEnteredKicked(false),
+            event: &TriggerCondition::AtStep {
+                step: TriggerStep::End,
+                relation: CastRelation::Any,
+                guard: StepGuard::Always,
+            },
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::SacrificeSource],
+    }],
+    extras: &rustmage_core::cards::authored::CardExtras {
+        kicker_cost: Some(ManaCost {
+            colored: [0, 0, 0, 1, 0, 0],
+            generic: 0,
+        }),
+        ..rustmage_core::cards::authored::CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+fn cast_optional_kicker(game: &mut Game, card: CardId, kicked: bool) {
+    act(game, Action::AnnounceCast { card });
+    act(game, Action::ChooseKicker { pay: kicked });
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(game);
+    }
+}
+
+#[test]
+fn kicking_a_permanent_spell_retains_the_fact_on_both_exact_entries_until_they_leave() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &KICKED_PERMANENT)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, Card::HillGiant, Zone::Hand);
+    let copier = put(&mut game, player, "Double Major", Zone::Hand);
+    cast_optional_kicker(&mut game, source, true);
+    cast(&mut game, copier, Some(Target::Spell(source)));
+    settle(&mut game);
+    let copied = game.controlled_token_ids(player).next().unwrap();
+    assert!(game.state.objects[source as usize].entered_kicked);
+    assert!(game.state.objects[copied as usize].entered_kicked);
+    assert!(!game.state.objects[copied as usize].entered_from_cast_spell);
+
+    let mut returned = game.clone();
+    returned.move_object(source, Zone::Exile);
+    returned.move_object(source, Zone::Battlefield);
+    assert!(!returned.state.objects[source as usize].entered_kicked);
+    returned.begin_step(Step::End);
+    returned.prepare_triggers();
+    settle(&mut returned);
+    assert_eq!(returned.object_view(source).zone, Zone::Graveyard);
+    assert_eq!(returned.object_view(copied).zone, Zone::Battlefield);
+
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    assert!(game.state.stack.is_empty());
+    assert_eq!(game.object_view(source).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(copied).zone, Zone::Battlefield);
+}
+
+#[test]
+fn an_unkicked_incarnation_triggers_again_on_the_next_actual_end_step() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &KICKED_PERMANENT)]);
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, Card::HillGiant, Zone::Hand);
+    cast_optional_kicker(&mut game, source, false);
+    settle(&mut game);
+    assert!(!game.state.objects[source as usize].entered_kicked);
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    let ability = game.state.stack.last().unwrap().id;
+    assert!(game.counter_stack_item(ability, false));
+    assert_eq!(game.object_view(source).zone, Zone::Battlefield);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.active, player.other());
+
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    assert_eq!(game.state.stack.len(), 1);
+    settle(&mut game);
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+}

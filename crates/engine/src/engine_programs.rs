@@ -5970,7 +5970,7 @@ impl Game {
                             self.stage_entries(vec![movement], None);
                         } else if item.cast.is_some_and(|c| {
                             c.offspring == Some(true)
-                                || c.kicker == Some(true)
+                                || c.kicker_count() != 0
                                 || c.bargain == Some(true)
                                 || c.evidence == Some(true)
                                 || c.impending
