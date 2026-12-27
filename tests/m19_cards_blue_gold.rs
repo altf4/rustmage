@@ -129,7 +129,7 @@ fn aviation_pioneer_creates_the_actual_thopter_on_entry() {
     assert!(tokens.is_empty());
     assert_eq!(
         (token.name(), token.kinds, token.colors),
-        ("Thopter", 17, 0)
+        ("Thopter Token", 17, 0)
     );
     assert_eq!(stats(&game, token.id), (1, 1));
     assert!(token.keywords.contains(Keywords::FLYING));
@@ -198,7 +198,10 @@ fn ghostform_allows_zero_or_two_distinct_exact_creatures() {
     assert!(!game.can_block_pair(blocker, first));
     assert!(!game.can_block_pair(blocker, second));
     assert!(game.can_block_pair(blocker, other));
-    game.finish_cleanup();
+    for _ in 0..2 {
+        game.begin_step(Step::Cleanup);
+        game.finish_cleanup();
+    }
     assert!(game.can_block_pair(blocker, first));
 }
 
@@ -362,6 +365,7 @@ fn patient_rebuilding_counts_only_milled_graveyard_lands() {
         let forest = put(&mut game, O, "Forest", Zone::Library);
         game.begin_step(Step::Upkeep);
         game.give_priority();
+        game.prepare_triggers();
         act(
             &mut game,
             Action::ChooseTarget {
@@ -411,10 +415,7 @@ fn psychic_corrosion_observes_each_actual_controller_draw() {
     let divination = put(&mut game, P, "Divination", Zone::Hand);
     cast(&mut game, divination, None);
     passes(&mut game);
-    assert_eq!(
-        game.state.stack.len() + game.state.pending_triggers.len(),
-        2
-    );
+    assert_eq!(game.state.ordering_triggers.len(), 2);
     for _ in 0..8 {
         if game.state.stack.is_empty() && game.state.pending == Pending::Priority {
             break;
@@ -460,17 +461,19 @@ fn bloodlord_checks_its_controllers_gain_on_either_end_step() {
         other_gain.gain_life(O, 2);
         other_gain.begin_step(Step::End);
         other_gain.give_priority();
+        other_gain.prepare_triggers();
         settle(&mut other_gain);
         assert!(board_tokens(&other_gain, P).is_empty());
 
         game.gain_life(P, 2);
         game.begin_step(Step::End);
         game.give_priority();
+        game.prepare_triggers();
         settle(&mut game);
         let bats = board_tokens(&game, P);
         assert_eq!(bats.len(), 1);
         let bat = &bats[0];
-        assert_eq!((bat.name(), bat.colors), ("Bat", 4));
+        assert_eq!((bat.name(), bat.colors), ("Bat Token", 4));
         assert_eq!(stats(&game, bat.id), (1, 1));
         assert!(bat.keywords.contains(Keywords::FLYING));
     }
