@@ -598,7 +598,7 @@ fn root_snare_prevents_damage_to_both_combatants_and_bypasses_noncombat() {
     act(
         &mut game,
         Action::Block {
-            card: blocker,
+            blocker: blocker,
             attacker,
         },
     );
