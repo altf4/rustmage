@@ -1921,6 +1921,85 @@ fn nested_sacrifice_mana_keeps_the_parent_payable_when_one_candidate_supplies_it
     assert!(!game.object_view(mountain).tapped);
 }
 
+#[test]
+fn exact_mana_sacrifice_can_name_late_fodder_without_consuming_any_of_the_parent_producers() {
+    let goblin = Card::from_name("Goblin Motivator").unwrap();
+    let _rules = fixture_rules::activate(&[(goblin, &GOBLIN_MANA)]);
+    let actor = Player::P0;
+    let mut game = scenario(actor);
+    game.state.players[actor.index()].mana = [0; 6];
+    let ashaya = put(
+        &mut game,
+        actor,
+        "Ashaya, Soul of the Wild",
+        Zone::Battlefield,
+    );
+    let nyxbloom = put(&mut game, actor, "Nyxbloom Ancient", Zone::Battlefield);
+    for provider in [ashaya, nyxbloom] {
+        game.state.objects[provider as usize].tapped = true;
+    }
+    let source = spawn(&mut game, actor, goblin, Zone::Battlefield);
+    let ready: Vec<_> = (0..15)
+        .map(|_| put(&mut game, actor, "Goblin Instigator", Zone::Battlefield))
+        .collect();
+    let late = put(&mut game, actor, "Goblin Instigator", Zone::Battlefield);
+    game.state.objects[late as usize].tapped = true;
+    let mountain = put(&mut game, actor, "Mountain", Zone::Battlefield);
+    let spell = put(&mut game, actor, "Volcanic Geyser", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::ChooseX { value: 49 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(actor.other()),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    assert!(matches!(game.state.pending, Pending::PayCosts { .. }));
+    let exact = game.object_ref(source);
+    let make = |sacrifice| Action::AnnounceManaWithSacrifice {
+        source: exact,
+        ability: 0,
+        sacrifice,
+    };
+    // The sixteen ready Goblins each represent three mana. Giving up any of
+    // them would leave fewer than 51 mana even after the extra red.
+    for id in [source, ready[0], ready[14]] {
+        let object = game.object_ref(id);
+        reject(&mut game, make(object));
+    }
+    let object = game.object_ref(late);
+    let action = make(object);
+    assert_eq!(
+        serde_json::from_value::<Action>(serde_json::to_value(&action).unwrap()).unwrap(),
+        action
+    );
+    let stale = ObjectRef {
+        generation: exact.generation + 1,
+        ..exact
+    };
+    reject(
+        &mut game,
+        Action::AnnounceManaWithSacrifice {
+            source: stale,
+            ability: 0,
+            sacrifice: object,
+        },
+    );
+    assert!(!game.legal_actions().contains(&action));
+    act(&mut game, action);
+    assert_eq!(game.state.active_announcement().additional, Some(object));
+    assert_eq!(game.object_view(late).zone, Zone::Battlefield);
+    pay(&mut game);
+    assert_eq!(game.object_view(late).zone, Zone::Graveyard);
+    assert_eq!(game.state.active_announcement().item.x, Some(49));
+    assert_eq!(game.state.players[actor.index()].mana[3], 1);
+    assert!(!game.object_view(mountain).tapped);
+    assert!(ready.iter().all(|&id| !game.object_view(id).tapped));
+}
+
 const KICKED_DIVISION: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),

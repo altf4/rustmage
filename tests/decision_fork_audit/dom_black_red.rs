@@ -279,15 +279,25 @@ pub(super) fn exercise_nested_sacrifice_mana(audit: &mut Audit) {
     let fodder = t.id("Goblin Instigator");
     for selected in [fodder, source] {
         assert_eq!(t.kind(), K::PayCosts);
-        t.act(Action::AnnounceMana {
-            card: source,
-            ability: 0,
-            counter_payment: Counters::default(),
-            production: RED,
-        });
-        assert_eq!(t.kind(), K::AdditionalCost);
         let object = t.game().object_ref(selected);
-        t.act(Action::ChooseAdditionalCost { object });
+        if selected == source {
+            let source = t.game().object_ref(source);
+            t.act_raw(Action::AnnounceManaWithSacrifice {
+                source,
+                ability: 0,
+                sacrifice: object,
+            });
+        } else {
+            t.act(Action::AnnounceMana {
+                card: source,
+                ability: 0,
+                counter_payment: Counters::default(),
+                production: RED,
+            });
+            assert_eq!(t.kind(), K::AdditionalCost);
+            t.act(Action::ChooseAdditionalCost { object });
+        }
+        assert_eq!(t.kind(), K::PayCosts);
         t.act(Action::PayCosts { payment: [0; 6] });
         assert_eq!(t.game().object_view(selected).zone, Zone::Graveyard);
         assert!(!t.game().object_view(mountain).tapped);

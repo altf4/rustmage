@@ -60,16 +60,29 @@ impl FundingState<'_> {
     pub(super) fn visit_selected_sacrifice_mana(
         &self,
         goal: &FundingGoal,
-        announcement: &Announcement,
         proposed: Option<&Action>,
+        complete: &mut dyn FnMut(&Self) -> bool,
         emit: &mut dyn FnMut(Action) -> bool,
     ) -> bool {
         if !self.mana_window_open(goal) {
             return false;
         }
-        let only = match proposed {
-            None => None,
-            Some(Action::AnnounceMana { card, ability, .. }) => Some((*card, *ability)),
+        let (only, exact) = match proposed {
+            None => (None, None),
+            Some(Action::AnnounceMana { card, ability, .. }) => (Some((*card, *ability)), None),
+            Some(Action::AnnounceManaWithSacrifice {
+                source,
+                ability,
+                sacrifice,
+            }) => {
+                if source.card as usize >= self.game.state.objects.len()
+                    || sacrifice.card as usize >= self.game.state.objects.len()
+                    || self.reference(source.card) != *source
+                {
+                    return false;
+                }
+                (Some((source.card, *ability)), Some(*sacrifice))
+            }
             Some(_) => return false,
         };
         ability_evaluation::during_visit(self, || {
@@ -95,13 +108,13 @@ impl FundingState<'_> {
                         else {
                             return false;
                         };
-                        let action = Action::AnnounceMana {
+                        let suggested = Action::AnnounceMana {
                             card: entry.id,
                             ability: index,
                             counter_payment: Counters::default(),
                             production,
                         };
-                        if proposed.is_some_and(|wanted| *wanted != action) {
+                        if exact.is_none() && proposed.is_some_and(|wanted| *wanted != suggested) {
                             return false;
                         }
                         if checked == MAX_PROJECTED_CHOICES {
@@ -128,13 +141,8 @@ impl FundingState<'_> {
                         }) {
                             return false;
                         }
-                        // Each candidate is one exact, separately selectable
-                        // cost. Prefer self and cap whole-world checks even if
-                        // all structurally eligible costs would strand payment.
                         let mut witness = |object| {
-                            if !self.matches_sacrifice_filter(spec, source, object)
-                                || goal.reserve.is_some_and(|(reserved, _)| reserved == object)
-                            {
+                            if !self.matches_sacrifice_filter(spec, source, object) {
                                 return false;
                             }
                             if projected == MAX_PROJECTED_CHOICES {
@@ -145,20 +153,30 @@ impl FundingState<'_> {
                             }
                             projected += 1;
                             self.selected_sacrifice_preserves_payment(
-                                goal,
-                                announcement,
-                                resource,
-                                index,
-                                spec,
-                                production,
-                                object,
+                                resource, index, spec, production, object, complete,
                             )
                         };
-                        (witness(source)
+                        if let Some(object) = exact {
+                            // A raw action already names its proof. It never
+                            // depends on finding that object in a bounded list.
+                            return witness(object)
+                                && emit(proposed.or_rollback("exact sacrifice action").clone());
+                        }
+                        let mut unreserved = |object| {
+                            goal.reserve.is_none_or(|(reserved, _)| reserved != object)
+                                && witness(object)
+                        };
+                        // Offer the simpler announcement when a bounded witness
+                        // exists. Try tapped fodder before removing a ready tap.
+                        (self.resources.iter().any(|candidate| {
+                            candidate.object.tapped && unreserved(self.reference(candidate.id))
+                        }) || (!object.tapped && unreserved(source))
                             || self.resources.iter().any(|candidate| {
-                                candidate.id != entry.id && witness(self.reference(candidate.id))
+                                candidate.id != entry.id
+                                    && !candidate.object.tapped
+                                    && unreserved(self.reference(candidate.id))
                             }))
-                            && emit(action)
+                            && emit(suggested)
                     })
             };
             if let Some((card, _)) = only {
@@ -174,19 +192,14 @@ impl FundingState<'_> {
         })
     }
 
-    #[allow(
-        clippy::too_many_arguments,
-        reason = "The exact cost and parent goal are independent"
-    )]
     fn selected_sacrifice_preserves_payment(
         &self,
-        goal: &FundingGoal,
-        parent: &Announcement,
         resource: usize,
         ability: u16,
         spec: AdditionalCost,
         production: Mana,
         object: ObjectRef,
+        complete: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
         let source = self.resources[resource].id;
         let step = FundingMove {
@@ -212,25 +225,47 @@ impl FundingState<'_> {
             output: None,
         };
         self.visit_applied(&step, &mut |next| {
-            next.reference(object.card) != object
-                && next.reachable_with_evidence(goal, parent.evidence.as_ref().map(|e| e.threshold))
+            next.reference(object.card) != object && complete(next)
         })
     }
 }
 
 impl Game {
+    pub(in crate::engine) fn announce_mana_with_sacrifice(
+        &mut self,
+        actor: Player,
+        source: ObjectRef,
+        ability: u16,
+        sacrifice: ObjectRef,
+    ) {
+        let definition = self.state.objects[source.card as usize].card;
+        let (_, production) =
+            selected_sacrifice(definition, ability, definition.activation(ability))
+                .or_rollback("validated fixed sacrifice mana");
+        let item = self.activation_item(actor, source.card, ability);
+        self.open_payment_announcement(item, Counters::default(), Some(production));
+        self.choose_additional_cost(sacrifice);
+    }
+
     pub(in crate::engine) fn visit_nested_sacrifice_cost(
         &self,
         proposed: Option<&Action>,
         emit: &mut dyn FnMut(Action) -> bool,
     ) -> Option<bool> {
         let a = self.state.announcing.as_ref()?;
-        let parent = &self
+        let parent = self
             .state
             .mana_announcement_stack
-            .as_deref()?
-            .last()?
-            .announcement;
+            .as_deref()
+            .and_then(|frames| frames.last())
+            .map(|frame| &frame.announcement);
+        let resume = a
+            .mana_output
+            .as_ref()
+            .and_then(|output| output.resume.as_deref());
+        if parent.is_none() && resume.is_none() {
+            return None;
+        }
         let StackKind::ActivatedAbility { ability } = a.item.kind else {
             return None;
         };
@@ -240,7 +275,21 @@ impl Game {
         if a.production != Some(production) || a.additional_cost() != Some(spec) {
             return None;
         }
-        let goal = self.funding_goal(parent);
+        let goal = parent.map(|parent| self.funding_goal(parent));
+        let mut complete = |next: &FundingState<'_>| match (parent, goal.as_ref(), resume) {
+            (Some(parent), Some(goal), _) => {
+                next.reachable_with_evidence(goal, parent.evidence.as_ref().map(|e| e.threshold))
+            }
+            (
+                _,
+                _,
+                Some(pending @ (Pending::AttackPayment { .. } | Pending::BlockPayment { .. })),
+            ) => self
+                .guided_mana_goal(pending)
+                .is_some_and(|goal| Self::combat_funding_reachable(next, &goal)),
+            (_, _, Some(pending)) => next.guided_mana_resume_fundable(pending),
+            _ => false,
+        };
         let world = self.paid_mana_parent_world(a);
         let resource = world.resource_by_id[source.id as usize];
         if resource >= world.resources.len() {
@@ -259,7 +308,12 @@ impl Game {
                 }
                 checked += 1;
                 world.selected_sacrifice_preserves_payment(
-                    &goal, parent, resource, ability, spec, production, object,
+                    resource,
+                    ability,
+                    spec,
+                    production,
+                    object,
+                    &mut complete,
                 ) && emit(Action::ChooseAdditionalCost { object })
             };
             if let Some(action) = proposed {
@@ -268,7 +322,7 @@ impl Game {
             }
             world.resources.iter().any(|entry| {
                 entry.object.zone == Zone::Battlefield
-                    && entry.object.controller == goal.actor
+                    && entry.object.controller == a.item.controller
                     && visit(world.reference(entry.id))
             })
         });

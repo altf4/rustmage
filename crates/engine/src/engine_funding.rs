@@ -7224,7 +7224,17 @@ impl Game {
                 )
             },
             emit,
-        ) || state.visit_selected_sacrifice_mana(&goal, announcement, proposed, emit)
+        ) || state.visit_selected_sacrifice_mana(
+            &goal,
+            proposed,
+            &mut |next| {
+                next.reachable_with_evidence(
+                    &goal,
+                    announcement.evidence.as_ref().map(|e| e.threshold),
+                )
+            },
+            emit,
+        )
     }
 }
 
@@ -7268,7 +7278,13 @@ impl Game {
             proposed,
             |step| state.visit_applied(step, &mut |next| next.reachable(&goal)),
             emit,
-        )
+        ) || self.state.announcing.is_none()
+            && state.visit_selected_sacrifice_mana(
+                &goal,
+                proposed,
+                &mut |next| next.guided_mana_resume_fundable(&self.state.pending),
+                emit,
+            )
     }
     pub(super) fn visit_companion_payment(
         &self,
@@ -7295,7 +7311,13 @@ impl Game {
                 })
             },
             &mut emit,
-        )
+        ) || self.state.announcing.is_none()
+            && world.visit_selected_sacrifice_mana(
+                &goal,
+                proposed,
+                &mut |next| next.guided_mana_resume_fundable(&self.state.pending),
+                &mut emit,
+            )
     }
 
     pub(super) fn can_fund_room_unlock(&self, request: RoomUnlockPaymentView) -> bool {
@@ -7342,7 +7364,13 @@ impl Game {
                 })
             },
             emit,
-        )
+        ) || self.state.announcing.is_none()
+            && world.visit_selected_sacrifice_mana(
+                &goal,
+                proposed,
+                &mut |next| next.guided_mana_resume_fundable(&self.state.pending),
+                emit,
+            )
     }
 
     pub(super) fn plot_payment_fundable(&self, request: PlotPaymentView) -> bool {
@@ -7391,7 +7419,13 @@ impl Game {
                 })
             },
             emit,
-        )
+        ) || self.state.announcing.is_none()
+            && state.visit_selected_sacrifice_mana(
+                &goal,
+                proposed,
+                &mut |next| next.guided_mana_resume_fundable(&self.state.pending),
+                emit,
+            )
     }
     pub(super) fn visit_resolution_life(
         &self,
@@ -7583,7 +7617,13 @@ impl Game {
                 state.visit_applied(step, &mut |next| next.reachable(&goal))
             },
             emit,
-        )
+        ) || self.state.announcing.is_none()
+            && state.visit_selected_sacrifice_mana(
+                &goal,
+                proposed,
+                &mut |next| next.guided_mana_resume_fundable(&self.state.pending),
+                emit,
+            )
     }
 }
 
@@ -8009,7 +8049,13 @@ impl Game {
                 })
             },
             emit,
-        )
+        ) || self.state.announcing.is_none()
+            && state.visit_selected_sacrifice_mana(
+                &goal,
+                proposed,
+                &mut |next| Self::combat_funding_reachable(next, &goal),
+                emit,
+            )
     }
 }
 

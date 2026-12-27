@@ -6494,6 +6494,7 @@ impl Game {
             | Action::AnnounceRetainedCopyAbility { source }
             | Action::AnnounceEmbalm { source, .. }
             | Action::AnnounceSelfGrantedAbility { source, .. }
+            | Action::AnnounceManaWithSacrifice { source, .. }
             | Action::AnnounceSelfGrantedMana { source, .. }
             | Action::AttemptHiddenLinkedPlay { source, .. }
             | Action::AttemptHiddenLinkedDisguise { source, .. }
@@ -11614,6 +11615,11 @@ impl Game {
                 let item = self.activation_item(actor, card, ability);
                 self.open_payment_announcement(item, counter_payment, Some(production));
             }
+            Action::AnnounceManaWithSacrifice {
+                source,
+                ability,
+                sacrifice,
+            } => self.announce_mana_with_sacrifice(actor, source, ability, sacrifice),
             Action::ChooseEndure { put_counters } => self.choose_endure(put_counters),
             Action::ChooseDungeon { dungeon } => self.choose_dungeon(dungeon),
             Action::ChooseDungeonRoom { room } => self.choose_dungeon_room(room),
