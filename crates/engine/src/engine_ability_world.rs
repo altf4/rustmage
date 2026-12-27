@@ -21,12 +21,16 @@ thread_local! {
 #[cfg(feature = "test-support")]
 thread_local! {
     static LOYALTY_GRANT_SCANS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static MOX_AMBER_COLOR_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 #[cfg(feature = "test-support")]
 impl Game {
     pub fn take_loyalty_grant_scans() -> usize {
         LOYALTY_GRANT_SCANS.replace(0)
+    }
+    pub fn take_mox_amber_color_rows() -> usize {
+        MOX_AMBER_COLOR_ROWS.replace(0)
     }
 }
 
@@ -3280,6 +3284,10 @@ impl ManaInWorld for ManaProduction {
                 });
                 let mut mask = 0;
                 for id in 0..tapped.game().state.objects.len() {
+                    #[cfg(feature = "test-support")]
+                    if limits_kinds {
+                        MOX_AMBER_COLOR_ROWS.set(MOX_AMBER_COLOR_ROWS.get().saturating_add(1));
+                    }
                     let id = id as CardId;
                     let permanent = tapped.object(id);
                     if permanent.zone == Zone::Battlefield
