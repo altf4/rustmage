@@ -134,11 +134,19 @@ impl LinkIndex {
         self.sources.get(linear::identity(Some(object)))
     }
 
-    fn positions(&self, recipient: ObjectRef) -> impl Iterator<Item = usize> + '_ {
+    fn positions(
+        &self,
+        recipient: ObjectRef,
+        include_shared: bool,
+    ) -> impl Iterator<Item = usize> + '_ {
         let mut local = self
             .source(recipient)
             .map_or(&[][..], |source| source.local.as_slice());
-        let mut shared = self.shared.as_slice();
+        let mut shared = if include_shared {
+            self.shared.as_slice()
+        } else {
+            &[]
+        };
         std::iter::from_fn(move || {
             let next = match (local.first(), shared.first()) {
                 (None, None) => return None,
@@ -157,15 +165,103 @@ fn relevant_links<'a>(
     index: Option<&'a LinkIndex>,
     links: Option<&'a legality_work::Rows<Link>>,
     recipient: ObjectRef,
+    include_shared: bool,
 ) -> impl Iterator<Item = &'a Link> {
     links.into_iter().flat_map(move |rows| {
-        let all = index.is_none().then(|| rows.iter()).into_iter().flatten();
+        let all = index
+            .is_none()
+            .then(|| rows.iter())
+            .into_iter()
+            .flatten()
+            .filter(move |link| include_shared || !link.shared);
         let selected = index
             .into_iter()
-            .flat_map(move |index| index.positions(recipient))
+            .flat_map(move |index| index.positions(recipient, include_shared))
             .map(move |i| &rows[i]);
         all.chain(selected)
     })
+}
+
+/// Shared donor capabilities belong to their exact provider, irrespective of
+/// how many currently qualified creatures receive that provider's abilities.
+#[derive(Default)]
+pub(super) struct SharedBorrowedCapabilities {
+    pub nonmana: bool,
+    fixed_types: Mana,
+    variable_mana: legality_work::Rows<ManaProduction>,
+}
+
+impl SharedBorrowedCapabilities {
+    /// Recipes for reflected mana types. Fixed outputs are coalesced to a
+    /// single presence mask; their amounts are not payment witnesses.
+    pub(super) fn mana_recipes(&self) -> impl Iterator<Item = ManaProduction> + '_ {
+        (self.fixed_types != [0; 6])
+            .then_some(ManaProduction::Fixed(self.fixed_types))
+            .into_iter()
+            .chain(self.variable_mana.iter().copied())
+    }
+}
+
+pub(super) fn shared_capabilities<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> linear::IdMap<SharedBorrowedCapabilities> {
+    let mut result = linear::IdMap::<SharedBorrowedCapabilities>::default();
+    let mut printed = linear::IdMap::<linear::IdSet>::default();
+    let links = world.game().state.borrowed_links.as_deref();
+    for link in links.into_iter().flatten().filter(|link| link.shared) {
+        let provider = world.object(link.source.card);
+        let donor = world.object(link.exiled.card);
+        if provider.zone != Zone::Battlefield
+            || world.reference(link.source.card) != link.source
+            || world.ability_origin(link.source.card) != link.origin
+            || donor.zone != Zone::Exile
+            || world.reference(link.exiled.card) != link.exiled
+            || !donor.is_card()
+            || !donor.card.is_creature()
+        {
+            continue;
+        }
+        let provider = linear::identity(Some(link.source));
+        let capabilities = result.entry(provider);
+        let card = donor.card;
+        if printed.entry(provider).insert(card.index() as u128) {
+            for (index, ability) in legality_work::rows(card.activations()).iter().enumerate() {
+                let index = index as u16;
+                if card.legacy_subtype_mana_activation(index)
+                    || card.grants_activation(index)
+                    || card.self_granted_activation_template(index)
+                {
+                    continue;
+                }
+                match ability.mana_production().map(ManaProduction::base) {
+                    None => capabilities.nonmana = true,
+                    Some(ManaProduction::Fixed(mana)) => {
+                        for (found, amount) in capabilities.fixed_types.iter_mut().zip(mana) {
+                            *found |= u32::from(amount != 0);
+                        }
+                    }
+                    Some(recipe) => capabilities.variable_mana.push(recipe),
+                }
+            }
+            if !card.is_land()
+                && let Some(color) = card.mana_color()
+            {
+                capabilities.fixed_types[color] = 1;
+            }
+        }
+        if world.kinds(link.exiled.card) & 2 != 0 {
+            let subtypes = world.subtypes(link.exiled.card);
+            for (color, subtype) in ["Plains", "Island", "Swamp", "Mountain", "Forest"]
+                .iter()
+                .enumerate()
+            {
+                if subtypes.has(card, subtype) {
+                    capabilities.fixed_types[color] = 1;
+                }
+            }
+        }
+    }
+    result
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -425,9 +521,25 @@ pub(super) fn inventory<W: CharacteristicWorld + ?Sized>(
     id: CardId,
     stage: InventoryStage,
 ) -> Vec<Descriptor> {
+    inventory_with_shared(world, id, stage, true)
+}
+
+pub(super) fn local_abilities<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+) -> Vec<Descriptor> {
+    inventory_with_shared(world, id, InventoryStage::Live, false)
+}
+
+fn inventory_with_shared<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+    stage: InventoryStage,
+    include_shared: bool,
+) -> Vec<Descriptor> {
     let source = world.object(id);
     if source.zone != Zone::Battlefield
-        || !source.card.borrows_activations() && !has_shared_links(world)
+        || !source.card.borrows_activations() && !(include_shared && has_shared_links(world))
     {
         return Vec::new();
     }
@@ -440,6 +552,7 @@ pub(super) fn inventory<W: CharacteristicWorld + ?Sized>(
         index.as_deref(),
         world.game().state.borrowed_links.as_deref(),
         recipient,
+        include_shared,
     ) {
         let grantor = if link.shared {
             let provider = world.object(link.source.card);

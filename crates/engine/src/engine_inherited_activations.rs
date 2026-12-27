@@ -414,18 +414,13 @@ pub(super) fn has_nonmana_activated_ability<W: CharacteristicWorld + ?Sized>(
             .iter()
             .any(|ability| ability.mana_production().is_none())
         || evaluation.has_nonmana_self_activation(world, id)
-        || (state.printed
-            || state
-                .grants
-                .iter()
-                .any(|grant| grant.kind == GrantedAbilityKind::LinkedExileActivations))
-            && borrowed_activations::inventory(
-                world,
-                id,
-                borrowed_activations::InventoryStage::Live,
-            )
-            .into_iter()
-            .any(|ability| ability.mana_production().is_none())
+        || evaluation
+            .shared_borrowed_capabilities(world, id)
+            .any(|grant| grant.nonmana)
+        || state.printed
+            && borrowed_activations::local_abilities(world, id)
+                .into_iter()
+                .any(|ability| ability.mana_production().is_none())
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

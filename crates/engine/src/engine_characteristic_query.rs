@@ -56,6 +56,17 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         self.world
             .granted_mana_with_layers(id, self.evaluation.as_deref())
     }
+    pub(super) fn visit_shared_mana_recipes(
+        &self,
+        id: CardId,
+        mut visit: impl FnMut(ManaProduction),
+    ) {
+        if let Some(evaluation) = &self.evaluation {
+            for capabilities in evaluation.shared_borrowed_capabilities(self.world, id) {
+                capabilities.mana_recipes().for_each(&mut visit);
+            }
+        }
+    }
     /// Read granted activation templates from the shared layer result. Do
     /// not rebuild every object's layers for each prospective Treasure.
     pub(super) fn mana_templates(

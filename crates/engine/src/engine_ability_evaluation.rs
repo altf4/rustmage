@@ -86,7 +86,10 @@ impl LayerOwner {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn during_visit<T>(world: &impl CharacteristicWorld, visit: impl FnOnce() -> T) -> T {
+pub(super) fn during_visit<T>(
+    world: &(impl CharacteristicWorld + ?Sized),
+    visit: impl FnOnce() -> T,
+) -> T {
     let Some(owner) = world.layer_owner() else {
         return visit();
     };
@@ -954,6 +957,7 @@ pub(super) struct AbilityEvaluation {
     equipped_bonuses: legality_work::Rows<Stats>,
     active_self_grants: linear::IdSet,
     nonmana_self_activations: OnceCell<linear::IdSet>,
+    shared_borrowed: OnceCell<linear::IdMap<borrowed_activations::SharedBorrowedCapabilities>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl AbilityEvaluation {
@@ -997,6 +1001,25 @@ impl AbilityEvaluation {
                 sources
             })
             .contains(u128::from(recipient))
+    }
+
+    pub(super) fn shared_borrowed_capabilities<'a, W: CharacteristicWorld + ?Sized>(
+        &'a self,
+        world: &'a W,
+        recipient: CardId,
+    ) -> impl Iterator<Item = &'a borrowed_activations::SharedBorrowedCapabilities> + 'a {
+        let shared = &self.shared_borrowed;
+        self.result.objects[recipient as usize]
+            .grants
+            .iter()
+            .filter_map(move |grant| {
+                if grant.kind != GrantedAbilityKind::LinkedExileActivations {
+                    return None;
+                }
+                shared
+                    .get_or_init(|| borrowed_activations::shared_capabilities(world))
+                    .get(linear::identity(Some(grant.source)))
+            })
     }
 
     pub fn equipped_creature_bonus(&self, recipient: CardId) -> Stats {
@@ -2129,6 +2152,8 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
                         | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
                             | StaticAbilityFragment::OpponentPlayerAttackerKeywords(_) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(_)
                     ) || (matches!(fragment, StaticAbilityFragment::EntryMode(_)) && source.card.has_layer6_provider())
+                        || (matches!(fragment, StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_))
+                            && borrowed_activations::has_shared_links(world))
                         || (matches!(fragment, StaticAbilityFragment::SourceCelebrationCreatureForm { .. })
                             && world.celebrating(source.controller)))
                 })
@@ -2969,6 +2994,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
     let mut evaluation = AbilityEvaluation {
         active_self_grants,
         nonmana_self_activations: OnceCell::new(),
+        shared_borrowed: OnceCell::new(),
         result,
         groups: groups.into(),
         first_group: first_group.into(),

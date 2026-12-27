@@ -4835,7 +4835,16 @@ impl Game {
         qualification: Option<TargetSourceCharacteristics<'_>>,
         emit: impl FnMut(Target) -> bool,
     ) -> bool {
-        self.visit_target_candidates(world, rule, controller, source, (qualification, None), emit)
+        ability_evaluation::during_visit(world, || {
+            self.visit_target_candidates(
+                world,
+                rule,
+                controller,
+                source,
+                (qualification, None),
+                emit,
+            )
+        })
     }
 
     fn visit_target_candidates<W: CharacteristicWorld + ?Sized>(
