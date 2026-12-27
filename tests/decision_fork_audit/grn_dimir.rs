@@ -63,6 +63,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     }
     graveyard_cast_selection(audit);
     combat_library_selection(audit);
+    choose_x_for_a_virtual_spell(audit);
 }
 
 fn graveyard_cast_selection(audit: &mut Audit) {
@@ -151,4 +152,66 @@ fn combat_library_selection(audit: &mut Audit) {
             .legal_actions()
             .contains(&Action::PlayLand { card })
     );
+}
+
+fn choose_x_for_a_virtual_spell(audit: &mut Audit) {
+    const COPY: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            &[Instruction::CopyTargetSpell {
+                group: 0,
+                retarget: false,
+                exceptions: CopyExceptions::NONE,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    const MAGE: CardRules = CardRules {
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                colored: [0, 0, 0, 1, 0, 0],
+                mana_component: true,
+                tap: true,
+                ..ActivationCost::ZERO
+            },
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueExactly {
+                base: &TargetRule::YourSpellKinds { kinds: 4 | 8 },
+                amount: AmountValue::ChosenX,
+                value: None,
+            })),
+            ..ability(&[
+                Instruction::ActivationX,
+                Instruction::CopyTargetSpell {
+                    group: 0,
+                    retarget: false,
+                    exceptions: CopyExceptions::NONE,
+                },
+            ])
+        }],
+        ..opener(2, 2)
+    };
+    let mut t = Deal::new(&["Divination", "Opt", "Shock", "Grizzly Bears"])
+        .rules("Opt", &COPY)
+        .rules("Grizzly Bears", &MAGE)
+        .start(audit);
+    t.cast("Divination", None);
+    t.cast("Opt", Some(Target::Spell(t.id("Divination"))));
+    t.pass();
+    let stack_spell = t.game().state.stack.last().unwrap();
+    assert!(stack_spell.is_copy);
+    let exact = Target::Stack(stack_spell.id);
+    t.cast("Shock", Some(Target::Player(P1)));
+    t.announce_ability("Grizzly Bears", 0);
+    assert_eq!(t.kind(), K::X);
+    t.reject(Action::ChooseX { value: 2 });
+    t.act(Action::ChooseX { value: 3 });
+    t.reject(Action::ChooseTarget {
+        target: Target::Spell(t.id("Shock")),
+    });
+    t.act(Action::ChooseTarget { target: exact });
+    t.pay();
+    t.pass();
+    let second_copy = t.game().state.stack.last().unwrap();
+    assert!(second_copy.is_copy);
+    assert_eq!(second_copy.mana_value(), 3);
 }
