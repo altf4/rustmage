@@ -132,7 +132,7 @@ check_record!(
     switch [],
     replay [
         id, actor, kind, artifact_activation, production, tap_bonus, tap_bonus_lots, recolor,
-        time_removal, damage, quality, spent_lots, counter_costs, counter_effect, entries,
+        time_removal, sacrifice_followup, damage, quality, spent_lots, counter_costs, counter_effect, entries,
         life_payments, life_gains, gain_followup, shuffles, moves, allocations, triggers,
         delayed_stack_triggers, irreversible
     ]
@@ -597,13 +597,13 @@ check_record!(
 check_record!(
     DamageSourceChoiceView,
     switch [],
-    replay [player, candidates, stack_objects, limit]
+    replay [player, candidates, stack_objects, limit, required_color]
 );
 
 check_record!(
     ChosenSourceShieldView,
     switch [],
-    replay [id, source, controller, chosen, permanent, turn, combat_token, limit]
+    replay [id, source, controller, chosen, permanent, turn, combat_token, limit, required_color]
 );
 
 check_record!(

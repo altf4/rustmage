@@ -2521,6 +2521,7 @@ pub enum CostMatch {
 pub enum CostAction {
     Sacrifice,
     Discard,
+    ReturnToHand,
     TapPermanents(u16),
     SacrificeRange { minimum: u16 },
     ExileGraveyardRange { minimum: u16 },
@@ -2574,6 +2575,15 @@ pub enum SaddleRiderEffect {
     BlinkSourceAndUpToOne,
     CopyNonlegendaryAttacking,
     SacrificeOneForPower,
+}
+
+/// Which controlled lands can pay a land-return cost.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LandReturnFilter {
+    Any,
+    Snow,
+    Basic,
 }
 
 /// A resolution choice; discard here is a cost, not a forced discard effect.
@@ -2886,6 +2896,8 @@ pub enum EffectChoiceKind {
     SacrificeDifferentNames(u16),
     SacrificePermanents(u32),
     ReturnSnowLands(u32),
+    /// Return exactly this many controlled basic lands to their owners as a cost.
+    ReturnBasicLands(u32),
     /// Return exactly this many controlled lands to their owners as a cost.
     ReturnLands(u32),
     /// Declare how many permanents to sacrifice. Each reduces the generic spell cost by one.
@@ -3421,10 +3433,11 @@ impl EffectChoiceKind {
         }
     }
     #[doc(hidden)]
-    pub fn return_land_group(self) -> Option<(u32, bool)> {
+    pub fn return_land_group(self) -> Option<(u32, LandReturnFilter)> {
         match self.payment_kind() {
-            Self::ReturnSnowLands(count) => Some((count, true)),
-            Self::ReturnLands(count) => Some((count, false)),
+            Self::ReturnSnowLands(count) => Some((count, LandReturnFilter::Snow)),
+            Self::ReturnBasicLands(count) => Some((count, LandReturnFilter::Basic)),
+            Self::ReturnLands(count) => Some((count, LandReturnFilter::Any)),
             _ => None,
         }
     }
@@ -3510,6 +3523,10 @@ impl EffectChoiceKind {
                 action: CostAction::Discard,
                 ..
             } => Self::Discard,
+            Self::FilteredCost {
+                action: CostAction::ReturnToHand,
+                ..
+            } => Self::ReturnToHand,
             Self::SacrificeManaValue { .. } | Self::SacrificeCreaturesExceptSubtype(_) => {
                 Self::Sacrifice
             }
@@ -5820,6 +5837,10 @@ pub enum Instruction {
     CreateTappedCopiesOfEntryBatch,
     /// Choose a source now; prevent its next damage to this controller this turn,
     /// then queue the indexed reflexive ability with the actual prevented amount.
+    /// Choose an exact source and prevent its next hit on the controller.
+    PreventNextSourceDamageToController {
+        color: Option<ChoiceColor>,
+    },
     PreventNextChosenSourceDamage {
         ability: u16,
     },
@@ -6117,6 +6138,11 @@ pub enum Instruction {
         filter: SearchFilter,
         skip: usize,
     },
+    /// The same private choice, with a tapped entry instruction.
+    PutHandFilteredTapped {
+        filter: SearchFilter,
+        skip: usize,
+    },
     /// Privately deploy up to one qualifying hand permanent within the sampled limit.
     PutHandFilteredUpTo {
         filter: SearchFilter,
@@ -6296,6 +6322,8 @@ pub enum Instruction {
     /// Sacrifice the exact source under its current controller (evoke).
     SacrificeSourceByController,
     SacrificeSourceIfNoPlaneswalker,
+    /// Check the named counter after earlier instructions and costs, then sacrifice this exact permanent.
+    SacrificeSourceWithoutCounter(CounterKind),
     /// Sacrifice the exact permanent chosen by the source's as-entry ability.
     SacrificeEntryChosenPermanent,
     /// Grant a keyword this turn to the exact permanent selected as the source entered.
@@ -7129,6 +7157,8 @@ pub enum Instruction {
     },
     /// Choose uniformly among the controller's graveyard cards and put that card in hand.
     ReturnRandomGraveyardCardToHand,
+    /// Sample only eligible cards in the controller's graveyard.
+    ReturnRandomMatchingGraveyardCardToHand(CastFilter),
     /// Choose one matching permanent card from each graveyard that has one;
     /// put all chosen cards onto the battlefield together under your control.
     ChooseGraveyardReturnFromEach {
@@ -7967,6 +7997,10 @@ pub enum Instruction {
     MayAttachControlledEquipmentUntilNextEndStep {
         recipient: u16,
         ability: u16,
+    },
+    /// Destroy the matching attachments in a single simultaneous event.
+    DestroyAllAurasAndEquipmentAttachedToTarget {
+        group: u16,
     },
     /// Destroy up to one Equipment attached to the announced recipient without targeting it.
     MayDestroyAttachedEquipment {
@@ -9218,6 +9252,8 @@ pub enum Instruction {
     /// Choose a basic land type as this resolves and replace the target land's
     /// land types and rules-text abilities through cleanup (CR 305.7).
     SetTargetBasicLandTypeUntilCleanup,
+    /// Replace a target land's land types and printed abilities for the turn, without a choice.
+    SetFixedBasicLandTypeUntilCleanup(BasicLandType),
     /// Choose a basic land type and add it without replacing the target land’s types.
     AddTargetBasicLandTypeUntilCleanup,
     AddBasicLandType {
@@ -9814,6 +9850,11 @@ pub enum Instruction {
     PreventTargetControllerUntapWhileSourceControlled,
     /// These exact permanents skip the next actual untap of their controllers.
     PreventNextControllerUntap(Subject),
+    /// Overlapping effects expire in parallel, following the object's current controller.
+    PreventControllerUntaps {
+        subject: Subject,
+        steps: u8,
+    },
     /// During each chosen player's next actual untap, check the kinds they then control.
     PreventKindsUntapInTargetPlayersNextStep(u16),
     /// The target's triggered abilities trigger one more time until this exact
@@ -11239,6 +11280,11 @@ pub enum StatValue {
         filter: CountFilter,
         color: ChoiceColor,
     },
+    /// Count objects with any of the given colors, once per object.
+    CountWithColors {
+        filter: CountFilter,
+        mask: u8,
+    },
     Count(CountFilter),
     /// Return the entire filtered count on your turn when it meets this threshold.
     OwnTurnCountAtLeast {
@@ -12136,11 +12182,12 @@ pub enum CounterKind {
     PlusOnePlusTwo,
     ZeroMinusTwo,
     Arrowhead,
+    Depletion,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 111] = [
+    pub const ALL: [Self; 112] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -12252,6 +12299,7 @@ impl CounterKind {
         Self::PlusOnePlusTwo,
         Self::ZeroMinusTwo,
         Self::Arrowhead,
+        Self::Depletion,
     ];
     #[doc(hidden)]
     pub const fn history_bit(self) -> u128 {
@@ -12368,6 +12416,7 @@ impl CounterKind {
                 | Self::PlusOnePlusTwo
                 | Self::ZeroMinusTwo
                 | Self::Arrowhead
+                | Self::Depletion
         )
     }
 }
@@ -13368,6 +13417,7 @@ pub enum EntryPredicate {
     NontokenCreature,
     NontokenEquipment,
     NontokenSubtype(&'static str),
+    Snow,
     LegendaryCreature,
     LegendarySubtype(&'static str),
     CreatureWithoutSubtype(&'static str),
@@ -13449,6 +13499,7 @@ pub enum DepartureSubject {
     /// The departing permanent was an Aura or Equipment before the event.
     AuraOrEquipment,
     SelfOnly,
+    Token,
     /// The source itself with the required counters, or another object that meets every filter.
     SelfOrOtherMatching,
 }
@@ -14204,6 +14255,7 @@ pub enum TriggerCondition {
     },
     #[cfg_attr(not(test), allow(dead_code))]
     PermanentYouControlTurnedFaceUp,
+    AnyPermanentTurnedFaceUp,
     SelfOrControlledCreatureTurnedFaceUp,
     YouTurnPermanentFaceUp,
     FaceDownPermanentEntersOrTurnsUpYou,
@@ -14808,6 +14860,9 @@ pub enum ActivationGuard {
         minimum: u64,
     },
     ControlCreatureToughnessAtLeast(u16),
+    /// Formidable and similar limits use the signed sum of current powers.
+    ControlTotalCreaturePowerAtLeast(u16),
+    DiscardedThisTurn,
     SourceEnteredOrControlsBasicLand,
     HandSizeAtLeast(u16),
     HandSizeEither(u16, u16),
@@ -14883,6 +14938,8 @@ impl ActivationGuard {
             | Self::ControlLandsAtLeast(_)
             | Self::ControlledPlaneswalkerSubtypeLoyaltyAtLeast { .. }
             | Self::ControlCreatureToughnessAtLeast(_)
+            | Self::ControlTotalCreaturePowerAtLeast(_)
+            | Self::DiscardedThisTurn
             | Self::SourceEnteredOrControlsBasicLand
             | Self::HandSizeAtLeast(_)
             | Self::HandSizeEither(..)
@@ -14937,6 +14994,7 @@ pub enum ManaFollowup {
         amount: u8,
     },
     RemoveTime,
+    SacrificeWithoutCounter(CounterKind),
     Place {
         kind: CounterKind,
         amount: u32,
@@ -14961,6 +15019,10 @@ impl ManaFollowup {
                 filters,
                 amount: *amount,
             }),
+            [
+                Instruction::AddMana(_),
+                Instruction::SacrificeSourceWithoutCounter(kind),
+            ] => Some(Self::SacrificeWithoutCounter(*kind)),
             [
                 Instruction::AddMana(production),
                 Instruction::RemoveSourceCounterIfAny {
@@ -16941,6 +17003,13 @@ impl Card {
     #[doc(hidden)]
     pub fn chosen_entry_counters(self) -> Option<CounterKind> {
         authored::extras(self).chosen_entry_counters
+    }
+    #[doc(hidden)]
+    pub fn activation_turn_limit(self, ability: u16) -> Option<u8> {
+        authored::extras(self)
+            .activation_turn_limits
+            .iter()
+            .find_map(|&(slot, limit)| (slot == ability).then_some(limit))
     }
     #[doc(hidden)]
     pub fn power_up_abilities(self) -> &'static [u16] {

@@ -28,6 +28,7 @@ const ORDINARY: CardRules = opener(2, 2);
 
 pub(super) fn exercise(audit: &mut Audit) {
     capped_chosen_source(audit);
+    colored_source(audit);
     sacrifice_exact_declared_combatants(audit);
     defend_against_two_attackers(audit);
     trample_over_a_shared_blocker(audit);
@@ -274,4 +275,32 @@ fn capped_chosen_source(audit: &mut Audit) {
     assert_eq!(limit.remaining, 3);
     assert_eq!(limit.recipient.target, Target::Player(P1));
     assert_eq!(t.game().state.players[P0.index()].life, 23);
+}
+
+fn colored_source(audit: &mut Audit) {
+    const PREVENT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::PreventNextSourceDamageToController {
+                color: Some(ChoiceColor::Green),
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Opt", "Grizzly Bears", "Hill Giant"])
+        .rules("Opt", &PREVENT)
+        .rules("Grizzly Bears", &ORDINARY)
+        .rules("Hill Giant", &ORDINARY)
+        .start(audit);
+    t.cast("Opt", None);
+    t.pass();
+    let choice = t.game().observe(P0).damage_source_choice.unwrap();
+    let source = t.game().object_ref(t.id("Grizzly Bears"));
+    assert_eq!(choice.candidates, vec![source]);
+    assert_eq!(choice.required_color, Some(ChoiceColor::Green));
+    assert!(t.game().observe(P1).damage_source_choice.is_none());
+    t.act(Action::ChooseDamageSource { source });
+    let shields = t.game().observe(P1).chosen_source_shields.unwrap();
+    assert_eq!(shields[0].chosen, DamageSourceRef::Object(source));
+    assert_eq!(shields[0].required_color, Some(ChoiceColor::Green));
 }

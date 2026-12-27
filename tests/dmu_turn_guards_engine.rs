@@ -227,3 +227,65 @@ fn end_step_observes_a_discard_by_either_player_before_the_observer_entered() {
         }
     }
 }
+
+#[test]
+fn a_power_guard_uses_signed_power_at_announcement_and_a_discard_guard_checks_the_actor() {
+    const BASE: ActivatedAbility = ActivatedAbility {
+        origin: ActivationOrigin::Battlefield,
+        guard: ActivationGuard::ControlTotalCreaturePowerAtLeast(8),
+        cost: ActivationCost::ZERO,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        ..ACTIVATION
+    };
+    const SOURCE: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        activated: &[
+            BASE,
+            ActivatedAbility {
+                guard: ActivationGuard::DiscardedThisTurn,
+                ..BASE
+            },
+        ],
+        ..CardRules::EMPTY
+    };
+    const NEGATIVE: CardRules = CardRules {
+        effect: Effect::Creature(-1, 3),
+        ..CardRules::EMPTY
+    };
+    let _rules =
+        fixture_rules::activate(&[(Card::GrizzlyBears, &SOURCE), (Card::HillGiant, &NEGATIVE)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let source = spawn(&mut game, p, Card::GrizzlyBears, Zone::Battlefield);
+    let ally = put(&mut game, p, "Colossal Dreadmaw", Zone::Battlefield);
+    let negative = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+    put(&mut game, p.other(), "Colossal Dreadmaw", Zone::Battlefield);
+    reject(&mut game, announce(source));
+    game.move_object(negative, Zone::Graveyard);
+    act(&mut game, announce(source));
+    pay(&mut game);
+    game.move_object(ally, Zone::Exile);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 21);
+    reject(&mut game, announce(source));
+
+    let second = Action::AnnounceActivate {
+        card: source,
+        ability: 1,
+        counter_payment: Counters::default(),
+    };
+    let opposing = put(&mut game, p.other(), "Mountain", Zone::Hand);
+    game.discard_batch(&[opposing], None);
+    reject(&mut game, second.clone());
+    let mine = put(&mut game, p, "Island", Zone::Hand);
+    game.discard_batch(&[mine], None);
+    act(&mut game, second.clone());
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 22);
+    game.begin_turn();
+    game.state.pending = Pending::Priority;
+    game.state.step = Step::Main1;
+    game.state.priority = p;
+    reject(&mut game, second);
+}

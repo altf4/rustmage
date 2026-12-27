@@ -654,6 +654,7 @@ impl FundingState<'_> {
             }
             EffectChoiceKind::TapPermanents(n)
             | EffectChoiceKind::ReturnSnowLands(n)
+            | EffectChoiceKind::ReturnBasicLands(n)
             | EffectChoiceKind::ReturnLands(n) => battlefield >= n as usize,
             EffectChoiceKind::UntapCreatures(n) => battlefield >= usize::from(n.get()),
             EffectChoiceKind::ExileGraveyard => potential_graveyard > 0,
@@ -1115,8 +1116,8 @@ impl FundingState<'_> {
         if spec.kind.chooses_cost_creature() {
             return additional_costs::chosen_cost_creature_matches(self, self.actor, r, spec.kind);
         }
-        if let Some((_, require_snow)) = spec.kind.return_land_group() {
-            return additional_costs::land_return_candidate(self, self.actor, r, require_snow);
+        if let Some((_, land_filter)) = spec.kind.return_land_group() {
+            return additional_costs::land_return_candidate(self, self.actor, r, land_filter);
         }
         if evidence::threshold(spec).is_some() {
             return r != source
@@ -3026,7 +3027,9 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
             EffectChoiceKind::ReturnUnblockedAttacker | EffectChoiceKind::ReturnToHand => {
                 destination = Zone::Hand
             }
-            EffectChoiceKind::ReturnSnowLands(count) | EffectChoiceKind::ReturnLands(count) => {
+            EffectChoiceKind::ReturnSnowLands(count)
+            | EffectChoiceKind::ReturnBasicLands(count)
+            | EffectChoiceKind::ReturnLands(count) => {
                 destination = Zone::Hand;
                 amount = count as usize;
             }

@@ -291,6 +291,7 @@ impl Game {
                             | TriggerCondition::SelfEntersOrTurnsFaceUp
                             | TriggerCondition::FilteredEntersOrTurnsFaceUpYou { .. }
                             | TriggerCondition::PermanentYouControlTurnedFaceUp
+                            | TriggerCondition::AnyPermanentTurnedFaceUp
                             | TriggerCondition::SelfOrControlledCreatureTurnedFaceUp
                             | TriggerCondition::YouTurnPermanentFaceUp
                             | TriggerCondition::FaceDownPermanentEntersOrTurnsUpYou

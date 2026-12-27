@@ -30,5 +30,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
     ],
+    extras: &CardExtras {
+        snow: true,
+        ..CardExtras::EMPTY
+    },
     ..CardRules::EMPTY
 };

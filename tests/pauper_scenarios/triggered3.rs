@@ -271,6 +271,7 @@ fn effects_of_becoming_blocked_happen_before_damage() {
         let mut g = scenario(P);
         let id = put(&mut g, P, name, Zone::Battlefield);
         let blocker = put(&mut g, Q, "Bear Cub", Zone::Battlefield);
+        assert_eq!(g.object_view(id).snow, name == "Karplusan Wolverine");
         let discard = put(&mut g, Q, "Forest", Zone::Hand);
         block_with(&mut g, id, &[blocker]);
         triggered(

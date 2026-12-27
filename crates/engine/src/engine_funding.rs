@@ -804,12 +804,12 @@ fn reserve_obligations<W: CharacteristicWorld + ?Sized>(
                     world, goal.actor, reference, spec.kind,
                 );
         }
-        if let Some((_, require_snow)) = spec.kind.return_land_group() {
+        if let Some((_, land_filter)) = spec.kind.return_land_group() {
             return additional_costs::land_return_candidate(
                 world,
                 goal.actor,
                 reference,
-                require_snow,
+                land_filter,
             );
         }
         object.is_some_and(|o| {
@@ -1512,6 +1512,7 @@ impl<'g> FundingState<'g> {
                             | EffectChoiceKind::SacrificeRange { .. }
                             | EffectChoiceKind::SacrificePermanents(_)
                             | EffectChoiceKind::ReturnSnowLands(_)
+                            | EffectChoiceKind::ReturnBasicLands(_)
                             | EffectChoiceKind::ReturnLands(_)
                             | EffectChoiceKind::ExileGraveyardRange { .. }
                             | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
@@ -1696,20 +1697,20 @@ impl<'g> FundingState<'g> {
                         })
                     });
                 }
-                if let Some((amount, require_snow)) = spec.kind.return_land_group() {
+                if let Some((amount, land_filter)) = spec.kind.return_land_group() {
                     let eligible = |object| {
                         additional_costs::land_return_candidate(
                             self,
                             goal.actor,
                             object,
-                            require_snow,
+                            land_filter,
                         )
                     };
                     if !group.iter().copied().all(eligible) {
                         return false;
                     }
                     let amount = amount as usize;
-                    return require_snow
+                    return land_filter == crate::cards::LandReturnFilter::Snow
                         || group.len() == amount
                         || (group.len() < amount
                             && self
@@ -1977,6 +1978,10 @@ impl<'g> FundingState<'g> {
                                 if ability_world::CharacteristicWorld::other_controlled_legendary_creature(self, self.reference(source.id), target.id) => {
                                     keywords = keywords.union(grant);
                                 }
+                            StaticAbilityFragment::ControlledMulticoloredCreatureKeywords(grant)
+                                if ability_world::CharacteristicWorld::controlled_multicolored_creature(self, self.reference(source.id), target.id) => {
+                                    keywords = keywords.union(grant);
+                                }
                             StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords {
                                 condition,
                                 keywords: grant,
@@ -2129,6 +2134,12 @@ impl<'g> FundingState<'g> {
             }
             ActivationGuard::SourceAttackedThisTurn | ActivationGuard::Boast => {
                 ability_evaluation::attacked(self.game, self.reference(source))
+            }
+            ActivationGuard::ControlTotalCreaturePowerAtLeast(minimum) => {
+                activations::controlled_total_creature_power(self, actor) >= i128::from(minimum)
+            }
+            ActivationGuard::DiscardedThisTurn => {
+                self.game.state.players[actor.index()].cards_discarded_this_turn > 0
             }
             ActivationGuard::ControlCreatureToughnessAtLeast(minimum) => {
                 activations::controls_tough_creature(self, actor, minimum)
@@ -3272,6 +3283,17 @@ impl<'g> FundingState<'g> {
                     emit(&self)
                 }
             }
+            Some((source, ManaFollowup::SacrificeWithoutCounter(kind), _)) => {
+                if self.reference(source.card) == source
+                    && self.object(source.card).controller == self.actor
+                    && self.counter_count(source.card, kind) == 0
+                    && !self.sacrifice_prohibited(source.card)
+                {
+                    self.cost_departures(&[source], Zone::Graveyard, emit)
+                } else {
+                    emit(&self)
+                }
+            }
             Some((source, ManaFollowup::RemoveTime, _)) => {
                 self.project_mana_time_removal(source);
                 emit(&self)
@@ -4165,6 +4187,7 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::CannotBeBlockedBySubtype(_)
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesOfColor(_)
                         | StaticAbilityFragment::OnlyBlockedByCreaturesOfSubtype(_)
+                        | StaticAbilityFragment::ForbiddenBlocker(_)
                         | StaticAbilityFragment::AttachedCreatureUnblockable
                         | StaticAbilityFragment::CanOnlyBlockOrBeBlockedBySubtype(_)
                         | StaticAbilityFragment::CanBlockOnlyFlying
@@ -4764,6 +4787,7 @@ impl<'g> FundingState<'g> {
                                     ability.mana_followup(),
                                     Some(
                                         ManaFollowup::Place { amount: 1.., .. }
+                                            | ManaFollowup::SacrificeWithoutCounter(_)
                                             | ManaFollowup::DamageController(_)
                                             | ManaFollowup::GainLife(_)
                                             | ManaFollowup::GainLifeIfControlsAny { .. }
@@ -6479,6 +6503,7 @@ impl Game {
                 EffectChoiceKind::TapPermanents(_)
                     | EffectChoiceKind::SacrificePermanents(_)
                     | EffectChoiceKind::ReturnSnowLands(_)
+                    | EffectChoiceKind::ReturnBasicLands(_)
                     | EffectChoiceKind::ReturnLands(_)
                     | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
                     | EffectChoiceKind::ExileGraveyardCards(_)
@@ -7105,6 +7130,12 @@ impl Game {
         // costs or start a filter. A payment uses the independent modes in
         // FundingState::moves and can never create another cost frame.
         if self.state.announcing.is_some() || self.state.mana_announcement_stack.is_some() {
+            return false;
+        }
+        if let (StackKind::ActivatedAbility { ability }, Some(source)) =
+            (packet.kind, packet.source)
+            && !self.packet_turn_limit_available(packet, ability, source)
+        {
             return false;
         }
         let candidate = self.payment_announcement(packet.clone(), counters, Some(production), None);

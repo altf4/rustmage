@@ -360,7 +360,7 @@ impl Game {
         let Some(source) = packet.source else {
             return false;
         };
-        if !self.packet_boast_available(packet, ability, source) {
+        if !self.packet_turn_limit_available(packet, ability, source) {
             return false;
         }
         let mut proposal =

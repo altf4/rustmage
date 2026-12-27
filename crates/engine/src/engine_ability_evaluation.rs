@@ -2236,6 +2236,12 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             }
             keywords
         }
+        StaticAbilityFragment::ControlledMulticoloredCreatureKeywords(keywords) => {
+            if !world.controlled_multicolored_creature(source, id) {
+                return None;
+            }
+            keywords
+        }
         StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords {
             condition,
             keywords,
@@ -2897,6 +2903,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ControlledTappedKeywords { .. } | StaticAbilityFragment::ControlledUntappedCreatureKeywords { .. }
                         | StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
                         | StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(_)
+                        | StaticAbilityFragment::ControlledMulticoloredCreatureKeywords(_)
                         | StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
                         | StaticAbilityFragment::ChosenPlaneswalkerHexproof
                         | StaticAbilityFragment::ControlledPlaneswalkerActivation(..)

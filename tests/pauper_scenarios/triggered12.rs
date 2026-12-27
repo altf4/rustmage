@@ -78,6 +78,7 @@ fn spider_rewards_blocking_flyers_at_end_of_combat() {
     ] {
         let mut g = scenario(P);
         let spider = put(&mut g, owner, "Frostweb Spider", Zone::Battlefield);
+        assert!(g.object_view(spider).snow);
         let rival = put(&mut g, owner.other(), other, Zone::Battlefield);
         let (attacker, blocker) = if owner == P {
             (spider, rival)

@@ -58,7 +58,7 @@ impl Game {
             let readiness = self.activation_readiness(actor, ability);
             if activations::pure_loyalty_placement_prohibited(self, actor, source, &readiness)
                 || !self.activation_guard_available(ability.guard, card, actor)
-                || !self.printed_boast_available(actor, source, object.card, index, ability)
+                || !self.printed_turn_limit_available(actor, source, object.card, index, ability)
                 || !Self::object_activation_available_with_kinds(
                     self,
                     card,
@@ -328,7 +328,7 @@ impl Game {
                         self, actor, source, &readiness,
                     )
                     || !recipient.grant_available(grantor, giver.card, index, None)
-                    || !self.granted_boast_available(actor, source, grantor, giver.card, index)
+                    || !self.granted_turn_limit_available(actor, source, grantor, giver.card, index)
                     || !self.activation_guard_available(ability.guard, card, actor)
                     || !Self::object_activation_available_with_kinds(
                         self,
@@ -511,7 +511,7 @@ impl Game {
                 actor,
                 recipient.card,
             ) || !source.grant_available(grantor, definition, slot, acquired_at)
-                || !self.granted_boast_available(actor, recipient, grantor, definition, slot)
+                || !self.granted_turn_limit_available(actor, recipient, grantor, definition, slot)
                 || (ability.mana_production().is_none()
                     && (self.nonmana_actions_prohibited()
                         || self.named_activation_prohibited(recipient.card)

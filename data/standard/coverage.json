@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "catalogue_version": "a6e80d75d2518718f77e30347738bfd284c2f755e94518fc618db825562ee6db",
+  "catalogue_version": "adb2834515516badbac3e0d623a9df2a6d5289c075bfafbb0f9a0f9a3b32d85a",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 15795,
-  "token_definitions": 437,
+  "implemented_total": 15873,
+  "token_definitions": 438,
   "emblem_definitions": 49,
   "adventure_definitions": 116,
   "omen_definitions": 13,
@@ -126542,6 +126542,630 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/pauper/recruitment_drive.rs",
       "set": "clb"
+    },
+    {
+      "name": "Fieldmist Borderpost",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/fieldmist_borderpost.rs",
+      "set": "arc"
+    },
+    {
+      "name": "Firewild Borderpost",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/firewild_borderpost.rs",
+      "set": "arb"
+    },
+    {
+      "name": "Lashknife",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/lashknife.rs",
+      "set": "nem"
+    },
+    {
+      "name": "Mistvein Borderpost",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/mistvein_borderpost.rs",
+      "set": "arc"
+    },
+    {
+      "name": "Veinfire Borderpost",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/veinfire_borderpost.rs",
+      "set": "arb"
+    },
+    {
+      "name": "Wildfield Borderpost",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/wildfield_borderpost.rs",
+      "set": "arb"
+    },
+    {
+      "name": "Circle of Protection: Black",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/circle_of_protection_black.rs",
+      "set": "9ed"
+    },
+    {
+      "name": "Circle of Protection: Blue",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/circle_of_protection_blue.rs",
+      "set": "8ed"
+    },
+    {
+      "name": "Circle of Protection: Green",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/circle_of_protection_green.rs",
+      "set": "8ed"
+    },
+    {
+      "name": "Circle of Protection: Red",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/circle_of_protection_red.rs",
+      "set": "9ed"
+    },
+    {
+      "name": "Circle of Protection: White",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/circle_of_protection_white.rs",
+      "set": "8ed"
+    },
+    {
+      "name": "Righteous Aura",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/righteous_aura.rs",
+      "set": "mmq"
+    },
+    {
+      "name": "Rune of Protection: Black",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/rune_of_protection_black.rs",
+      "set": "usg"
+    },
+    {
+      "name": "Rune of Protection: Blue",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/rune_of_protection_blue.rs",
+      "set": "usg"
+    },
+    {
+      "name": "Rune of Protection: Green",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/rune_of_protection_green.rs",
+      "set": "usg"
+    },
+    {
+      "name": "Rune of Protection: Red",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/rune_of_protection_red.rs",
+      "set": "usg"
+    },
+    {
+      "name": "Rune of Protection: White",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/rune_of_protection_white.rs",
+      "set": "usg"
+    },
+    {
+      "name": "Hickory Woodlot",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/hickory_woodlot.rs",
+      "set": "mmq"
+    },
+    {
+      "name": "Peat Bog",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/peat_bog.rs",
+      "set": "mmq"
+    },
+    {
+      "name": "Remote Farm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/remote_farm.rs",
+      "set": "mmq"
+    },
+    {
+      "name": "Sandstone Needle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/sandstone_needle.rs",
+      "set": "mmq"
+    },
+    {
+      "name": "Saprazzan Skerry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/saprazzan_skerry.rs",
+      "set": "mmq"
+    },
+    {
+      "name": "Fire-Belly Changeling",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/fire_belly_changeling.rs",
+      "set": "ddg"
+    },
+    {
+      "name": "Inner-Flame Igniter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/inner_flame_igniter.rs",
+      "set": "mm2"
+    },
+    {
+      "name": "Manaforge Cinder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/manaforge_cinder.rs",
+      "set": "shm"
+    },
+    {
+      "name": "Phyrexian Battleflies",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/phyrexian_battleflies.rs",
+      "set": "dde"
+    },
+    {
+      "name": "Pit Imp",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/pit_imp.rs",
+      "set": "tmp"
+    },
+    {
+      "name": "Roterothopter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/roterothopter.rs",
+      "set": "me2"
+    },
+    {
+      "name": "Sewer Rats",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/sewer_rats.rs",
+      "set": "mir"
+    },
+    {
+      "name": "Vampire Bats",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/vampire_bats.rs",
+      "set": "gvl"
+    },
+    {
+      "name": "Aven Farseer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/aven_farseer.rs",
+      "set": "scg"
+    },
+    {
+      "name": "Bonethorn Valesk",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/bonethorn_valesk.rs",
+      "set": "scg"
+    },
+    {
+      "name": "Disciple of Phenax",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/disciple_of_phenax.rs",
+      "set": "ths"
+    },
+    {
+      "name": "Elvish Pioneer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/elvish_pioneer.rs",
+      "set": "8ed"
+    },
+    {
+      "name": "Ghoulraiser",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/ghoulraiser.rs",
+      "set": "jmp"
+    },
+    {
+      "name": "Honorable Scout",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/honorable_scout.rs",
+      "set": "pls"
+    },
+    {
+      "name": "Horned Kavu",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/horned_kavu.rs",
+      "set": "pls"
+    },
+    {
+      "name": "Iceberg Cancrix",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/iceberg_cancrix.rs",
+      "set": "mh1"
+    },
+    {
+      "name": "Nadier's Nightblade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/nadier_s_nightblade.rs",
+      "set": "mh3"
+    },
+    {
+      "name": "Pygmy Kavu",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/pygmy_kavu.rs",
+      "set": "pls"
+    },
+    {
+      "name": "Silver Drake",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/silver_drake.rs",
+      "set": "pls"
+    },
+    {
+      "name": "Steel Leaf Paladin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/steel_leaf_paladin.rs",
+      "set": "pls"
+    },
+    {
+      "name": "Thieving Sprite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/thieving_sprite.rs",
+      "set": "mma"
+    },
+    {
+      "name": "Woodland Sleuth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/woodland_sleuth.rs",
+      "set": "isd"
+    },
+    {
+      "name": "Amrou Seekers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/amrou_seekers.rs",
+      "set": "tsr"
+    },
+    {
+      "name": "Dread Warlock",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/dread_warlock.rs",
+      "set": "m10"
+    },
+    {
+      "name": "Dust Corona",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/dust_corona.rs",
+      "set": "plc"
+    },
+    {
+      "name": "Field of Reality",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/field_of_reality.rs",
+      "set": "chk"
+    },
+    {
+      "name": "Invisibility",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/invisibility.rs",
+      "set": "m15"
+    },
+    {
+      "name": "Kor Castigator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/kor_castigator.rs",
+      "set": "bfz"
+    },
+    {
+      "name": "Maze Abomination",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/maze_abomination.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Maze Behemoth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/maze_behemoth.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Maze Glider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/maze_glider.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Maze Rusher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/maze_rusher.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Maze Sentinel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/maze_sentinel.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Noggle Bandit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/noggle_bandit.rs",
+      "set": "eve"
+    },
+    {
+      "name": "Prowling Nightstalker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/prowling_nightstalker.rs",
+      "set": "me4"
+    },
+    {
+      "name": "Seeker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/seeker.rs",
+      "set": "4ed"
+    },
+    {
+      "name": "Silhana Ledgewalker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/silhana_ledgewalker.rs",
+      "set": "otc"
+    },
+    {
+      "name": "Skirk Shaman",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/skirk_shaman.rs",
+      "set": "tsr"
+    },
+    {
+      "name": "Soul Kiss",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/soul_kiss.rs",
+      "set": "me2"
+    },
+    {
+      "name": "Treetop Bracers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/treetop_bracers.rs",
+      "set": "10e"
+    },
+    {
+      "name": "Treetop Rangers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/treetop_rangers.rs",
+      "set": "usg"
+    },
+    {
+      "name": "Treetop Scout",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/treetop_scout.rs",
+      "set": "scg"
+    },
+    {
+      "name": "Pippin's Bravery",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/pippin_s_bravery.rs",
+      "set": "ltr"
+    },
+    {
+      "name": "Strip Bare",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/strip_bare.rs",
+      "set": "shm"
+    },
+    {
+      "name": "Telekinesis",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/telekinesis.rs",
+      "set": "me1"
+    },
+    {
+      "name": "Virulent Wound",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/virulent_wound.rs",
+      "set": "mbs"
+    },
+    {
+      "name": "Amoeboid Changeling",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/amoeboid_changeling.rs",
+      "set": "lrw"
+    },
+    {
+      "name": "Atarka Beastbreaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/atarka_beastbreaker.rs",
+      "set": "dtk"
+    },
+    {
+      "name": "Gilt-Blade Prowler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/gilt_blade_prowler.rs",
+      "set": "mh2"
+    },
+    {
+      "name": "Glade Watcher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/glade_watcher.rs",
+      "set": "dtk"
+    },
+    {
+      "name": "Kavu Recluse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/kavu_recluse.rs",
+      "set": "pls"
+    },
+    {
+      "name": "Slimy Kavu",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/slimy_kavu.rs",
+      "set": "inv"
+    },
+    {
+      "name": "Tidal Warrior",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/tidal_warrior.rs",
+      "set": "ddt"
+    },
+    {
+      "name": "Aether Burst",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/aether_burst.rs",
+      "set": "ody"
+    },
+    {
+      "name": "Sound the Call",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/sound_the_call.rs",
+      "set": "csp"
+    },
+    {
+      "name": "Siege Smash",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/siege_smash.rs",
+      "set": "mh3"
     }
   ]
 }

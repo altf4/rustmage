@@ -1259,6 +1259,12 @@ impl Game {
             StatValue::ControllerLifeBelowStarting => {
                 STARTING_LIFE.saturating_sub(world.life(owner)).max(0)
             }
+            StatValue::CountWithColors { filter, mask } => objects()
+                .filter(|&(id, o)| {
+                    Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
+                        && colors(id) & mask != 0
+                })
+                .count() as i128,
             StatValue::HasColor { filter, color } => i128::from(objects().any(|(id, o)| {
                 Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
                     && colors(id) & (1u8 << color.index()) != 0

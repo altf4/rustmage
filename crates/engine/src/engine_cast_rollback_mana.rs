@@ -113,6 +113,8 @@ pub(super) struct ManaEvent {
     pub recolor: Option<u8>,
     /// The source actually lost a Time counter after this mana was produced.
     pub time_removal: Option<ObjectRef>,
+    /// The resolved mana ability attempted to sacrifice its source after production.
+    pub sacrifice_followup: bool,
     pub damage: Option<Box<legality_work::Rows<ManaDamageStep>>>,
     pub quality: Option<mana_lots::Quality>,
     pub spent_lots: legality_work::Rows<(mana_lots::Quality, Mana)>,
@@ -952,6 +954,17 @@ impl Game {
             .is_some_and(|source| !self.remove_mana_time_counter(source))
         {
             return false;
+        }
+        if event.sacrifice_followup {
+            // Retain the original decision to sacrifice and replay the frozen zone plan.
+            // Reversing a prior receipt can leave a different number of counters.
+            if self.object_ref(source.card) != source
+                || self.state.objects[source.card as usize].controller != event.actor
+                || ability_world::CharacteristicWorld::sacrifice_prohibited(self, source.card)
+            {
+                return false;
+            }
+            self.sacrifice_batch_caused(&[(event.actor, source.card)], Some(event.actor), false);
         }
         if event.gain_followup != 0 {
             // Retaining a mana ability retains its original condition and replacement order.

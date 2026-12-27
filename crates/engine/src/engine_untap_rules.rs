@@ -48,6 +48,10 @@ impl Game {
     }
 
     pub(super) fn prevent_next_controller_untaps(&mut self, recipients: Vec<CardId>) {
+        self.prevent_controller_untap_steps(recipients, 1);
+    }
+
+    pub(super) fn prevent_controller_untap_steps(&mut self, recipients: Vec<CardId>, steps: u8) {
         for id in recipients {
             if !self.on_battlefield(id) {
                 continue;
@@ -58,12 +62,17 @@ impl Game {
                 .roles
                 .get_or_insert_with(Default::default)
                 .next_controller_untap_locks;
-            // Repeated effects all apply to the same next step.
-            if let Err(index) = locks.binary_search(&recipient) {
+            // An additional effect covers only the steps beyond an existing lock.
+            let start = locks.partition_point(|&r| r < recipient);
+            let present = locks[start..]
+                .iter()
+                .take_while(|&&r| r == recipient)
+                .count();
+            for _ in present..usize::from(steps) {
                 locks
                     .try_reserve(1)
                     .capacity("untap restriction capacity exhausted");
-                locks.insert(index, recipient);
+                locks.insert(start, recipient);
             }
         }
     }
@@ -116,7 +125,7 @@ impl Game {
         let Some(roles) = &mut self.state.roles else {
             return;
         };
-        if let Ok(index) = roles.next_controller_untap_locks.binary_search(&recipient) {
+        while let Ok(index) = roles.next_controller_untap_locks.binary_search(&recipient) {
             roles.next_controller_untap_locks.remove(index);
         }
         for locks in &mut roles.next_players_untap_locks {
@@ -130,9 +139,12 @@ impl Game {
 
     fn expire_next_controller_untap_locks(&mut self, player: Player) {
         if let Some(roles) = &mut self.state.roles {
+            let mut last = None;
             roles.next_controller_untap_locks.retain(|recipient| {
                 let object = &self.state.objects[recipient.card as usize];
-                object.generation == recipient.generation && object.controller != player
+                let repeated = last.replace(*recipient) == Some(*recipient);
+                object.generation == recipient.generation
+                    && (object.controller != player || repeated)
             });
         }
     }

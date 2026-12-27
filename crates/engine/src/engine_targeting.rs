@@ -4231,6 +4231,35 @@ impl Game {
         });
     }
 
+    /// Blocking is not targeting. Use the live characteristic predicates
+    /// without testing shroud, hexproof, or other targeting prohibitions.
+    pub(super) fn forbidden_blocker_matches(
+        &self,
+        attacker: CardId,
+        blocker: CardId,
+        predicates: &'static [TargetPredicate],
+    ) -> bool {
+        let query = self.characteristic_query();
+        let greatest_power = OnceCell::new();
+        predicates.iter().all(|predicate| {
+            self.target_clause(
+                &query,
+                TargetRule::Filtered {
+                    base: &TargetRule::Any,
+                    predicate,
+                },
+                self.state.objects[attacker as usize].controller,
+                self.object_ref(attacker),
+                TargetCandidate {
+                    target: Target::Card(blocker),
+                    stack_item: None,
+                    greatest_power: &greatest_power,
+                },
+                None,
+            )
+        })
+    }
+
     fn target_clause<W: CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
@@ -6137,6 +6166,7 @@ impl Game {
                         | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
                         | EffectChoiceKind::ReturnToHand
                         | EffectChoiceKind::ReturnSnowLands(_)
+                        | EffectChoiceKind::ReturnBasicLands(_)
                         | EffectChoiceKind::ReturnLands(_)
                         | EffectChoiceKind::UntapCreatures(_)
                 ) || forage::is_forage_cost(spec)

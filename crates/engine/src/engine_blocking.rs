@@ -194,6 +194,9 @@ impl Game {
                             && ability_world::CharacteristicWorld::colors(self, blocker) & colors
                                 != 0
                     }
+                    StaticAbilityFragment::ForbiddenBlocker(predicates) => {
+                        active() && self.forbidden_blocker_matches(attacker, blocker, predicates)
+                    }
                     StaticAbilityFragment::OnlyBlockedByCreaturesOfSubtype(subtype) => {
                         active() && !self.has_subtype(blocker, subtype)
                     }
@@ -252,10 +255,13 @@ impl Game {
         })
     }
 
-    fn attachment_forbids_block(&self, attacker: CardId) -> bool {
+    fn attachment_forbids_block(&self, attacker: CardId, blocker: CardId) -> bool {
         let alone = matches!(self.state.attackers.as_slice(), [only] if only.card == attacker);
         let power = std::cell::OnceCell::new();
         self.live_attachments_with(self.object_ref(attacker), |fragment| match *fragment {
+            StaticAbilityFragment::AttachedForbiddenBlocker(predicates) => {
+                self.forbidden_blocker_matches(attacker, blocker, predicates)
+            }
             StaticAbilityFragment::AttachedCreatureUnblockable => true,
             StaticAbilityFragment::AttachedCreatureUnblockableWhileAttackingAlone => alone,
             StaticAbilityFragment::AttachedCreatureUnblockableWithPowerAtMost(maximum) => {
@@ -359,7 +365,7 @@ impl Game {
             || self.static_creature_block_forbidden(attacker, blocker)
             || self.blocker_subtype_excluded(attacker, blocker)
             || self.live_static_forbids_block(blocker, attacker)
-            || self.attachment_forbids_block(attacker)
+            || self.attachment_forbids_block(attacker, blocker)
             || self.blocker_power_forbidden(attacker, blocker)
             || self.blocker_color_forbidden(attacker, blocker)
             || self.state.combat_rules.as_ref().is_some_and(|rules| {

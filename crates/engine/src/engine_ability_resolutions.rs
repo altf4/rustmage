@@ -27,6 +27,7 @@ pub struct ActivationOrdinalView {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub origin: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    /// Grant identity for both boast and fixed per-turn limits.
     pub boast_grant: Option<boast::GrantOrigin>,
     pub ordinal: u64,
 }
@@ -48,8 +49,8 @@ impl Game {
             return;
         }
         let definition = item.trigger_definition();
-        let is_boast = definition.activation(ability).guard == ActivationGuard::Boast;
-        if !is_boast
+        let limited = boast::tracks_turn_limit(definition, ability, definition.activation(ability));
+        if !limited
             && !item.program().is_some_and(|(_, program)| {
                 program.iter().any(|instruction| {
                     matches!(instruction, Instruction::IfActivationOrdinalAtLeast { .. })
@@ -59,7 +60,7 @@ impl Game {
             return;
         }
         let origin = item.source_ability_origin;
-        let boast_grant = is_boast.then(|| item.boast_grant()).flatten();
+        let boast_grant = limited.then(|| item.boast_grant()).flatten();
         if let Some(boast::GrantOrigin::Static { provider, .. }) = boast_grant {
             self.remember_static_trigger_provider(provider);
         }

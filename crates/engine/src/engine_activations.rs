@@ -180,6 +180,26 @@ pub(super) fn graveyard_count_at_least<W: ability_world::CharacteristicWorld + ?
         .count()
         >= minimum
 }
+/// Include negative powers, even after reaching the threshold in a partial sum.
+pub(super) fn controlled_total_creature_power<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    actor: Player,
+) -> i128 {
+    let query = characteristic_query::CharacteristicQuery::in_world(world);
+    let n = world.game().state.objects.len();
+    legality_work::charge(n);
+    (0..n)
+        .map(|index| index as CardId)
+        .filter(|&id| {
+            let object = world.object(id);
+            object.zone == Zone::Battlefield
+                && object.controller == actor
+                && world.kinds(id) & 1 != 0
+        })
+        .map(|id| query.stats(id).power)
+        .try_fold(0i128, i128::checked_add)
+        .capacity("aggregate creature power exhausted")
+}
 /// Starting guard: a payment may later remove the witness without invalidating activation.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn controls_tough_creature<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -428,6 +448,12 @@ impl Game {
             ActivationGuard::SourceAttackedThisTurn | ActivationGuard::Boast => {
                 ability_evaluation::attacked(self, self.object_ref(source))
             }
+            ActivationGuard::ControlTotalCreaturePowerAtLeast(minimum) => {
+                activations::controlled_total_creature_power(self, actor) >= i128::from(minimum)
+            }
+            ActivationGuard::DiscardedThisTurn => {
+                self.state.players[actor.index()].cards_discarded_this_turn > 0
+            }
             ActivationGuard::ControlCreatureToughnessAtLeast(minimum) => {
                 activations::controls_tough_creature(self, actor, minimum)
             }
@@ -584,7 +610,7 @@ impl Game {
                         self, card,
                     )))
             && self.activation_guard_available(ability.guard, card, actor)
-            && self.printed_boast_available(
+            && self.printed_turn_limit_available(
                 actor,
                 self.object_ref(card),
                 self.state.objects[card as usize].card,
@@ -1587,6 +1613,13 @@ impl Game {
             return;
         };
         let definition = source.card.activation(ability);
+        // Mana abilities bypass stack insertion. Include retained mana receipts
+        // when replaying the costs of a rolled-back announcement.
+        if definition.mana_production().is_some()
+            && source.card.activation_turn_limit(ability).is_some()
+        {
+            self.record_activation_ordinal(item);
+        }
         if let Some(mode) = item.mode
             && let Some(key) = modal_history::key(item)
         {

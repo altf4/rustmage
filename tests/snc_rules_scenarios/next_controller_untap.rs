@@ -114,3 +114,43 @@ fn an_effect_can_untap_the_recipient_and_a_new_incarnation_drops_the_lock() {
     assert!(game.observe(player).next_controller_untap_locks.is_empty());
     assert!(!game.object_view(card).tapped);
 }
+
+#[test]
+fn multiple_steps_follow_the_controller_and_overlap_in_parallel() {
+    const LONG: CardRules = CardRules {
+        effect: Effect::Spell(
+            TARGET,
+            &[
+                Instruction::Tap,
+                Instruction::PreventControllerUntaps {
+                    subject: Subject::Targets,
+                    steps: 2,
+                },
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let freeze = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(freeze, &LONG), (Card::Shock, &LOCK)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let card = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    let object = g.object_ref(card);
+    for spell in [freeze, freeze, Card::Shock] {
+        cast_effect(&mut g, spell, card);
+    }
+    assert_eq!(g.observe(p).next_controller_untap_locks, [object, object]);
+    let mut blink = g.clone();
+    blink.move_object(card, Zone::Exile);
+    assert!(blink.observe(p).next_controller_untap_locks.is_empty());
+    next_turn(&mut g);
+    assert_eq!(g.observe(p).next_controller_untap_locks, [object]);
+    assert!(g.object_view(card).tapped);
+    g.record_control(object, p, None);
+    next_turn(&mut g);
+    assert!(g.observe(p).next_controller_untap_locks.is_empty());
+    assert!(g.object_view(card).tapped);
+    next_turn(&mut g);
+    next_turn(&mut g);
+    assert!(!g.object_view(card).tapped);
+}

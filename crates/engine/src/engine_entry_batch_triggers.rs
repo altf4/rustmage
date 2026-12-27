@@ -562,6 +562,7 @@ impl Game {
             EntryPredicate::NontokenEquipment => {
                 !entered.is_token() && entered.kinds & 16 != 0 && entered.has_subtype("Equipment")
             }
+            EntryPredicate::Snow => entered.snow,
             EntryPredicate::LegendaryCreature => entered.is_creature() && entered.is_legendary(),
             EntryPredicate::LegendarySubtype(subtype) => {
                 entered.is_legendary() && entered.has_subtype(subtype)

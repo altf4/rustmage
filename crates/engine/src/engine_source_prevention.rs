@@ -20,6 +20,8 @@ pub struct DamageSourceChoiceView {
     pub stack_objects: Vec<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub limit: Option<SourceDamageLimitView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub required_color: Option<crate::cards::ChoiceColor>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -43,6 +45,8 @@ pub struct ChosenSourceShieldView {
     pub combat_token: Option<Card>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub limit: Option<SourceDamageLimitView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub required_color: Option<crate::cards::ChoiceColor>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -309,7 +313,24 @@ impl Game {
             objects.extend(item.attachment_trigger.as_ref().map(|event| event.grantor));
         }
     }
-    fn chosen_source_objects(&self) -> (Vec<ObjectRef>, Vec<u64>) {
+    fn chosen_source_objects(
+        &self,
+        required_color: Option<crate::cards::ChoiceColor>,
+    ) -> (Vec<ObjectRef>, Vec<u64>) {
+        // An ability can refer to the exact source sacrificed to pay for it.
+        // Preserve its last known colors rather than inspecting a new object.
+        let mut matching_departures = linear::IdSet::default();
+        let mut collect_packet =
+            |item: &SpellView, objects: &mut Vec<ObjectRef>, stack: &mut Vec<u64>| {
+                packet_objects(item, objects, stack);
+                if let Some(color) = required_color
+                    && let Some(source) = item.source
+                    && source.facts.has_color(color)
+                    && self.object_ref(source.id) != source.object
+                {
+                    matching_departures.insert(linear::identity(Some(source.object)));
+                }
+            };
         let mut stack_objects = Vec::new();
         let mut objects = self
             .state
@@ -326,20 +347,20 @@ impl Game {
         // Objects referred to by spells/abilities currently on the stack.
         for item in &self.state.stack {
             self.packet_attached_sources(item, &mut objects);
-            packet_objects(item, &mut objects, &mut stack_objects);
+            collect_packet(item, &mut objects, &mut stack_objects);
         }
         // The resolving object remains on the stack until it finishes resolving.
         if let Some(resolving) = &self.state.resolving {
             self.packet_attached_sources(&resolving.item, &mut objects);
-            packet_objects(&resolving.item, &mut objects, &mut stack_objects);
+            collect_packet(&resolving.item, &mut objects, &mut stack_objects);
         }
         for item in self.delayed_spell_copy_view() {
             self.packet_attached_sources(&item, &mut objects);
-            packet_objects(&item, &mut objects, &mut stack_objects);
+            collect_packet(&item, &mut objects, &mut stack_objects);
         }
         if let Some(paradigm) = &self.state.paradigm {
             for item in paradigm.packets() {
-                packet_objects(item, &mut objects, &mut stack_objects);
+                collect_packet(item, &mut objects, &mut stack_objects);
             }
         }
         objects.extend(self.waiting_mana_copy_sources());
@@ -386,7 +407,7 @@ impl Game {
             )
         {
             self.packet_attached_sources(item, &mut objects);
-            packet_objects(item, &mut objects, &mut stack_objects);
+            collect_packet(item, &mut objects, &mut stack_objects);
         }
         if let Some(rows) = &self.state.delayed_target_events {
             for row in rows
@@ -394,12 +415,12 @@ impl Game {
                 .filter(|row| row.expires_turn.is_none_or(|turn| turn == self.state.turn))
             {
                 objects.push(row.subject);
-                packet_objects(&row.packet, &mut objects, &mut stack_objects);
+                collect_packet(&row.packet, &mut objects, &mut stack_objects);
             }
         }
         if let Some(rows) = &self.state.linked_choices {
             for row in &rows.delayed_steps {
-                packet_objects(&row.item, &mut objects, &mut stack_objects);
+                collect_packet(&row.item, &mut objects, &mut stack_objects);
             }
         }
         if let Some(rows) = &self.state.delayed_returns {
@@ -413,13 +434,13 @@ impl Game {
                         .flat_map(|rows| rows.iter())
                         .map(|r| r.object),
                 );
-                packet_objects(&row.item, &mut objects, &mut stack_objects);
+                collect_packet(&row.item, &mut objects, &mut stack_objects);
             }
         }
         if let Some(rows) = &self.state.earthbend_returns {
             for row in rows.iter() {
                 objects.push(row.subject);
-                packet_objects(&row.item, &mut objects, &mut stack_objects);
+                collect_packet(&row.item, &mut objects, &mut stack_objects);
             }
         }
         if let Some(rows) = &self.state.delayed_sacrifices {
@@ -437,11 +458,11 @@ impl Game {
             if let Some(rows) = &rules.begin_combat_this_turn {
                 for item in rows.iter() {
                     self.packet_attached_sources(item, &mut objects);
-                    packet_objects(item, &mut objects, &mut stack_objects);
+                    collect_packet(item, &mut objects, &mut stack_objects);
                 }
             }
             for row in &rules.turn_callbacks {
-                packet_objects(&row.item, &mut objects, &mut stack_objects);
+                collect_packet(&row.item, &mut objects, &mut stack_objects);
             }
         }
         if let Some(roles) = &self.state.roles {
@@ -477,12 +498,34 @@ impl Game {
         }
         linear::order(&mut objects, |&r| linear::identity(Some(r)));
         objects.dedup();
+        if let Some(color) = required_color {
+            // Ability objects are colorless, independent of their sources.
+            stack_objects.clear();
+            let query = self.characteristic_query();
+            objects.retain(|&object| {
+                if self.object_ref(object.card) != object {
+                    return matching_departures.contains(linear::identity(Some(object)));
+                }
+                let card = &self.state.objects[object.card as usize];
+                !matches!(card.zone, Zone::Hand | Zone::Library)
+                    && (card.zone == Zone::Battlefield || !self.is_face_down(object))
+                    && ability_world::CharacteristicWorld::colors(&query, object.card)
+                        & (1 << color.index())
+                        != 0
+            });
+        }
         linear::order(&mut stack_objects, |&id| u128::from(id));
         stack_objects.dedup();
         (objects, stack_objects)
     }
     pub(super) fn choose_source_prevention(&mut self, ability: u16) {
-        self.start_source_prevention_choice(Some(ability), None);
+        self.start_source_prevention_choice(Some(ability), None, None);
+    }
+    pub(super) fn choose_source_prevention_to_controller(
+        &mut self,
+        color: Option<crate::cards::ChoiceColor>,
+    ) -> bool {
+        self.start_source_prevention_choice(None, None, color)
     }
     pub(super) fn choose_capped_source_prevention(
         &mut self,
@@ -510,14 +553,15 @@ impl Game {
                 recipient,
                 remaining,
             }),
-        );
-        true
+            None,
+        )
     }
     fn start_source_prevention_choice(
         &mut self,
         ability: Option<u16>,
         limit: Option<SourceDamageLimitView>,
-    ) {
+        required_color: Option<crate::cards::ChoiceColor>,
+    ) -> bool {
         let player = self
             .state
             .resolving
@@ -525,8 +569,10 @@ impl Game {
             .or_rollback("resolving prevention")
             .item
             .controller;
-        let (candidates, stack_objects) = self.chosen_source_objects();
-        assert!(!candidates.is_empty(), "resolving object is a legal source");
+        let (candidates, stack_objects) = self.chosen_source_objects(required_color);
+        if candidates.is_empty() && stack_objects.is_empty() {
+            return false;
+        }
         self.state
             .roles
             .get_or_insert_with(Default::default)
@@ -538,10 +584,12 @@ impl Game {
                 candidates,
                 stack_objects,
                 limit,
+                required_color,
             },
             ability,
         ));
         self.state.pending = Pending::DamageSource { player };
+        true
     }
     pub(super) fn damage_source_choice(&self, viewer: Player) -> Option<DamageSourceChoiceView> {
         let (choice, _) = self
@@ -620,6 +668,7 @@ impl Game {
                 turn: self.state.turn,
                 combat_token: None,
                 limit: choice.limit,
+                required_color: choice.required_color,
             },
             item,
             ability,
@@ -651,6 +700,7 @@ impl Game {
                     turn: self.state.turn,
                     combat_token: Some(token),
                     limit: None,
+                    required_color: None,
                 },
                 item: item.clone(),
                 ability: None,
@@ -710,7 +760,13 @@ impl Game {
         }
     }
     fn source_shield_matches(&self, shield: &Shield, event: &DamageEvent) -> bool {
-        if shield.view.turn != self.state.turn
+        // CR 609.7b checks again at damage time. A temporary mismatch
+        // leaves the shield intact for a later qualifying hit.
+        if shield
+            .view
+            .required_color
+            .is_some_and(|color| !event.source.facts.has_color(color))
+            || shield.view.turn != self.state.turn
             || (shield.view.chosen != DamageSourceRef::Object(event.source.reference)
                 && shield.view.permanent != Some(event.source.reference))
         {
@@ -840,6 +896,9 @@ impl Game {
             return;
         }
         let shield = self.remove_source_shield(id);
+        let Some(ability) = shield.ability else {
+            return;
+        };
         let mut item = shield.item;
         item.damage_event = Some(DamageTriggerView {
             dealer: Some(event.source.reference),
@@ -851,11 +910,7 @@ impl Game {
         // The reflexive clause names the exact source, whose controller is
         // read when it resolves. The damage amount remains an event-time fact.
         let pending = self.state.pending_triggers.len();
-        self.queue_reflexive(
-            &item,
-            shield.ability.or_rollback("prevention followup"),
-            Some(event.source.reference),
-        );
+        self.queue_reflexive(&item, ability, Some(event.source.reference));
         if let Some(packet) = self.state.pending_triggers.get_mut(pending) {
             let object = packet.event_object.get_or_insert_with(|| {
                 Box::new(EventObjectView {

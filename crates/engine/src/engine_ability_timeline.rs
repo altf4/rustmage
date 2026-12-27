@@ -163,6 +163,7 @@ impl CardLayers for Card {
                             | StaticAbilityFragment::ControlledTappedKeywords { .. } | StaticAbilityFragment::ControlledUntappedCreatureKeywords { .. }
                             | StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
                             | StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(_)
+                            | StaticAbilityFragment::ControlledMulticoloredCreatureKeywords(_)
                             | StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
                             | StaticAbilityFragment::SourceMaxSpeedActivation(..)
                             | StaticAbilityFragment::SourceEntryModeActivation { .. }

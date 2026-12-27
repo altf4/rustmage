@@ -1807,6 +1807,7 @@ impl Game {
                     | TriggerCondition::CreatureExploresYou
                     | TriggerCondition::SelfTurnedFaceUp
                     | TriggerCondition::PermanentYouControlTurnedFaceUp
+                    | TriggerCondition::AnyPermanentTurnedFaceUp
                     | TriggerCondition::SelfOrControlledCreatureTurnedFaceUp
                     | TriggerCondition::YouTurnPermanentFaceUp
                     | TriggerCondition::YouManifestDread
@@ -7055,6 +7056,7 @@ impl Game {
                     | Instruction::MayAttachControlledEquipmentUntilNextEndStep { .. }
                     | Instruction::MayDestroyAttachedEquipment { .. }
                     | Instruction::MayIfTargetIsEquipped { .. }
+                    | Instruction::DestroyAllAurasAndEquipmentAttachedToTarget { .. }
                     | Instruction::DestroyAllEquipmentAttachedToTarget { .. }
                     | Instruction::AttachTargetEquipmentToEntering
                     | Instruction::MayAttachSource { .. }
@@ -8488,6 +8490,11 @@ impl Game {
                                 },
                             );
                         }
+                    }
+                }
+                Instruction::PreventNextSourceDamageToController { color } => {
+                    if self.choose_source_prevention_to_controller(color) {
+                        return Ok(());
                     }
                 }
                 Instruction::PreventNextChosenSourceDamage { ability } => {
@@ -11111,7 +11118,10 @@ impl Game {
                     }
                 }
                 Instruction::ReturnRandomGraveyardCardToHand => {
-                    self.return_random_graveyard_card_to_hand(item.controller)
+                    self.return_random_graveyard_card_to_hand(item.controller, CastFilter::Any)
+                }
+                Instruction::ReturnRandomMatchingGraveyardCardToHand(filter) => {
+                    self.return_random_graveyard_card_to_hand(item.controller, filter)
                 }
                 Instruction::ChooseNonlegendaryGraveyardReturn {
                     chooser,
@@ -13315,6 +13325,20 @@ impl Game {
                     }
                     self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
                 }
+                Instruction::DestroyAllAurasAndEquipmentAttachedToTarget { group } => {
+                    let attachments: Vec<_> = item
+                        .targets
+                        .iter()
+                        .filter(|bound| bound.group == group && self.same_target_object(**bound))
+                        .filter_map(|bound| bound.object)
+                        .flat_map(|target| ability_evaluation::attached_objects(self, target))
+                        .filter(|&id| {
+                            self.has_subtype(id, "Equipment") || self.has_subtype(id, "Aura")
+                        })
+                        .map(|id| self.object_ref(id))
+                        .collect();
+                    self.destroy_objects_outcome(attachments);
+                }
                 Instruction::DestroyAllEquipmentAttachedToTarget { group } => {
                     let equipment: Vec<_> = self
                         .equipment_attached_to_target_group(&item, group)
@@ -14939,6 +14963,14 @@ impl Game {
                             1,
                             replacements::TokenCompletion::Counters { kind, amount },
                         );
+                    }
+                }
+                Instruction::SacrificeSourceWithoutCounter(kind) => {
+                    if item
+                        .source
+                        .is_some_and(|source| self.counter_count(source.id, kind) == 0)
+                    {
+                        self.sacrifice_exact_source(&item);
                     }
                 }
                 Instruction::SacrificeSourceIfNoPlaneswalker => {
@@ -18794,7 +18826,8 @@ impl Game {
                         } else {
                             effect_choices::HandEntryFollowUp::Sacrifice
                         };
-                    if self.start_filtered_hand_entry(&item, filter, u64::MAX, 0, follow_up) {
+                    if self.start_filtered_hand_entry(&item, filter, u64::MAX, 0, follow_up, false)
+                    {
                         return Ok(());
                     }
                 }
@@ -18805,6 +18838,7 @@ impl Game {
                         u64::MAX,
                         0,
                         effect_choices::HandEntryFollowUp::None,
+                        false,
                     ) {
                         self.state
                             .resolving
@@ -18821,13 +18855,15 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::PutHandFiltered { filter, skip } => {
+                Instruction::PutHandFiltered { filter, skip }
+                | Instruction::PutHandFilteredTapped { filter, skip } => {
                     if self.start_filtered_hand_entry(
                         &item,
                         filter,
                         u64::MAX,
                         skip,
                         effect_choices::HandEntryFollowUp::None,
+                        matches!(instruction, Instruction::PutHandFilteredTapped { .. }),
                     ) {
                         return Ok(());
                     }
@@ -18841,6 +18877,7 @@ impl Game {
                         maximum,
                         0,
                         effect_choices::HandEntryFollowUp::None,
+                        false,
                     ) {
                         return Ok(());
                     }
@@ -21323,6 +21360,9 @@ impl Game {
                 Instruction::GrantAllCreatureTypes(subject) => {
                     self.grant_all_creature_types(&item, subject)
                 }
+                Instruction::SetFixedBasicLandTypeUntilCleanup(kind) => {
+                    self.choose_target_basic_land_type_until_cleanup(kind, true);
+                }
                 Instruction::SetTargetBasicLandTypeUntilCleanup
                 | Instruction::AddTargetBasicLandTypeUntilCleanup => {
                     self.state.pending = Pending::ResolutionBasicLandType {
@@ -22985,6 +23025,12 @@ impl Game {
                     self.resolve_source_linked_effect(
                         &item,
                         SourceLinkedEffectKind::PreventControllerUntapWhileSourceControlled,
+                    );
+                }
+                Instruction::PreventControllerUntaps { subject, steps } => {
+                    self.prevent_controller_untap_steps(
+                        self.keyword_subjects(&item, subject),
+                        steps,
                     );
                 }
                 Instruction::PreventNextControllerUntap(subject) => {

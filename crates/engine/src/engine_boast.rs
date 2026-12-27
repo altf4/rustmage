@@ -1,7 +1,11 @@
-//! A boast's turn limit follows the activated ability on its battlefield incarnation.
+//! Boast and fixed turn limits both follow the exact ability on its battlefield incarnation.
 use super::*;
 use crate::cards::StaticAbilityFragment;
 use ability_world::CharacteristicWorld;
+
+pub(super) fn tracks_turn_limit(definition: Card, ability: u16, rules: &ActivatedAbility) -> bool {
+    rules.guard == ActivationGuard::Boast || definition.activation_turn_limit(ability).is_some()
+}
 
 /// Independent grants can refer to the same printed definition and slot.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -75,7 +79,7 @@ pub(super) fn generic_discount<W: CharacteristicWorld + ?Sized>(world: &W, actor
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    fn boast_available(
+    fn turn_limit_available(
         &self,
         actor: Player,
         source: ObjectRef,
@@ -84,7 +88,11 @@ impl Game {
         origin: Option<u64>,
         grant: Option<GrantOrigin>,
     ) -> bool {
-        match self.activation_use_count(source, definition, ability, origin, grant) {
+        let uses = self.activation_use_count(source, definition, ability, origin, grant);
+        if let Some(limit) = definition.activation_turn_limit(ability) {
+            return uses < u64::from(limit);
+        }
+        match uses {
             0 => true,
             1 if self.state.active == actor
                 && self.state.objects[source.card as usize].controller == actor
@@ -103,7 +111,7 @@ impl Game {
         }
     }
 
-    pub(super) fn printed_boast_available(
+    pub(super) fn printed_turn_limit_available(
         &self,
         actor: Player,
         source: ObjectRef,
@@ -111,8 +119,8 @@ impl Game {
         ability: u16,
         rules: &ActivatedAbility,
     ) -> bool {
-        rules.guard != ActivationGuard::Boast
-            || self.boast_available(
+        !tracks_turn_limit(definition, ability, rules)
+            || self.turn_limit_available(
                 actor,
                 source,
                 definition,
@@ -124,7 +132,7 @@ impl Game {
 
     // Actions identify a provider and template. Equivalent fragments are chosen in
     // layer order, so that spending one use never consumes a second identical grant.
-    fn available_static_boast(
+    fn available_static_activation(
         &self,
         actor: Player,
         source: ObjectRef,
@@ -146,7 +154,7 @@ impl Game {
                 }
                 let (line, fragment) = grant.fragment?;
                 let timestamp = origin.unwrap_or(grant.timestamp);
-                self.boast_available(
+                self.turn_limit_available(
                     actor,
                     source,
                     definition,
@@ -168,7 +176,7 @@ impl Game {
             })
     }
 
-    pub(super) fn granted_boast_available(
+    pub(super) fn granted_turn_limit_available(
         &self,
         actor: Player,
         source: ObjectRef,
@@ -176,9 +184,9 @@ impl Game {
         definition: Card,
         ability: u16,
     ) -> bool {
-        definition.activation(ability).guard != ActivationGuard::Boast
+        !tracks_turn_limit(definition, ability, definition.activation(ability))
             || self
-                .available_static_boast(actor, source, grantor, definition, ability)
+                .available_static_activation(actor, source, grantor, definition, ability)
                 .is_some()
     }
 
@@ -191,16 +199,16 @@ impl Game {
         ability: u16,
     ) {
         item.set_source_definition(definition);
-        let static_origin =
-            (definition.activation(ability).guard == ActivationGuard::Boast).then(|| {
-                self.available_static_boast(
+        let static_origin = tracks_turn_limit(definition, ability, definition.activation(ability))
+            .then(|| {
+                self.available_static_activation(
                     item.controller,
                     recipient,
                     grantor,
                     definition,
                     ability,
                 )
-                .or_rollback("legally selected boast grant")
+                .or_rollback("legally selected limited activation grant")
             });
         item.source_ability_origin = static_origin
             .map(|origin| origin.timestamp)
@@ -216,14 +224,14 @@ impl Game {
         }));
     }
 
-    pub(super) fn packet_boast_available(
+    pub(super) fn packet_turn_limit_available(
         &self,
         item: &SpellView,
         ability: u16,
         source: StackSourceView,
     ) -> bool {
-        source.card.activation(ability).guard != ActivationGuard::Boast
-            || self.boast_available(
+        !tracks_turn_limit(source.card, ability, source.card.activation(ability))
+            || self.turn_limit_available(
                 item.controller,
                 source.object,
                 source.card,

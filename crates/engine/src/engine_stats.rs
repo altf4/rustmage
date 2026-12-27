@@ -625,6 +625,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockable
                             | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockableWhileAttackingAlone
                             | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockableWithPowerAtMost(_)
+                            | crate::cards::StaticAbilityFragment::AttachedForbiddenBlocker(_)
                             | crate::cards::StaticAbilityFragment::AttackControllerTax { .. }
                             | crate::cards::StaticAbilityFragment::AttackControllerOrPlaneswalkerTax { .. }
                             | crate::cards::StaticAbilityFragment::BlockTaxWhileAttacking(_)
@@ -757,6 +758,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedBySubtype(_)
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesOfColor(_)
                             | crate::cards::StaticAbilityFragment::OnlyBlockedByCreaturesOfSubtype(_)
+                            | crate::cards::StaticAbilityFragment::ForbiddenBlocker(_)
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeCannotBeBlockedByKeyword { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypesBlockedOnlyByGroup(_)
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeCannotBeBlockedBySubtype { .. }
@@ -890,6 +892,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledTappedKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledUntappedCreatureKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
                             | crate::cards::StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(_)
+                            | crate::cards::StaticAbilityFragment::ControlledMulticoloredCreatureKeywords(_)
                             | crate::cards::StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | crate::cards::StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }

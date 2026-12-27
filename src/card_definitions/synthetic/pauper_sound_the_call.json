@@ -1,0 +1,13 @@
+{
+  "name": "@token/pauper-sound-the-call",
+  "catalogue_id": 16946,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "653729c836dde3de775fe37a4dc52bd886c8341deee03ab139ba643ca3185ec1",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/SoundTheCallToken.java",
+  "java_sha256": "90a8f0333c53d63129f3545df70ddcadbe0b79dbff4fac5602a2b513685db769",
+  "xmage_dependencies": [],
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/echoes.rs::wolf_bonuses_follow_identically_named_cards_in_both_graveyards"
+}

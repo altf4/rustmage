@@ -492,6 +492,51 @@ fn two_land_return_cost_reserves_exact_objects_and_pays_with_the_same_lands() {
     assert_eq!(game.object_view(source).zone, Zone::Hand);
 }
 
+#[test]
+fn returning_a_basic_land_uses_control_not_ownership_and_allows_tapping_it_first() {
+    const ABILITY: ActivatedAbility = RETURN_FOR_LANDS.activated[0];
+    const BASIC: CardRules = CardRules {
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                colored: [0; 6],
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::ReturnBasicLands(1),
+                    filter: ABILITY.cost.additional.unwrap().filter,
+                }),
+                ..ABILITY.cost
+            },
+            ..ABILITY
+        }],
+        ..RETURN_FOR_LANDS
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &BASIC)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let source = put(&mut g, p, "Hill Giant", Zone::Graveyard);
+    let nonbasic = put(&mut g, p, "Evolving Wilds", Zone::Battlefield);
+    let borrowed = put(&mut g, p.other(), "Island", Zone::Battlefield);
+    let announce = Action::AnnounceActivate {
+        card: source,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    reject(&mut g, announce.clone());
+    let object = g.object_ref(borrowed);
+    g.change_controller(object, p);
+    g.state.players[p.index()].mana = [0; 6];
+    act(&mut g, announce);
+    let wrong = g.object_ref(nonbasic);
+    reject(&mut g, Action::ChooseAdditionalCost { object: wrong });
+    act(&mut g, Action::ChooseAdditionalCost { object });
+    act(&mut g, Action::TapMana { card: borrowed });
+    pay(&mut g);
+    assert_eq!(g.object_view(borrowed).zone, Zone::Hand);
+    assert_eq!(g.object_view(borrowed).owner, p.other());
+    assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+    settle(&mut g);
+    assert_eq!(g.object_view(source).zone, Zone::Hand);
+}
+
 const TIMED_MANA_SAGA: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[

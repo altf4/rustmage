@@ -352708,6 +352708,2480 @@
         },
         "oracle_text_sha256": "38f874758e14dec9f4a69d8cc1b6a8458294171ec7d1327c20765f0053345e4c"
       }
+    },
+    {
+      "facts_sha256": "48604585cccbf7d1c33035bd6f648cf4471cd7df796fdd13dc7b6c7194cf5f2b",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "a292ca5b-2472-4b02-a26b-d1b5b717a34b",
+        "name": "Fieldmist Borderpost",
+        "layout": "normal",
+        "mana_cost": "{1}{W}{U}",
+        "cmc": 3.0,
+        "type_line": "Artifact",
+        "colors": [
+          "U",
+          "W"
+        ],
+        "color_identity": [
+          "U",
+          "W"
+        ],
+        "keywords": [],
+        "produced_mana": [
+          "U",
+          "W"
+        ],
+        "reference_printing": {
+          "id": "bd652205-192c-4cad-a7c9-2433d5a4febb",
+          "set": "arc",
+          "collector_number": "85",
+          "released_at": "2010-06-18"
+        },
+        "oracle_text_sha256": "09d41d3227c3295fb3112589e6332a84ea63b3c9e1132367de2cc8913c9c2051"
+      }
+    },
+    {
+      "facts_sha256": "a84a1dc6f5b76db6bced8ae2c3c75d7d13991eba13d1a9cfe72a7c64998a2aef",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "312a5a75-9b68-4e4b-97fe-3ab644e3e493",
+        "name": "Firewild Borderpost",
+        "layout": "normal",
+        "mana_cost": "{1}{R}{G}",
+        "cmc": 3.0,
+        "type_line": "Artifact",
+        "colors": [
+          "G",
+          "R"
+        ],
+        "color_identity": [
+          "G",
+          "R"
+        ],
+        "keywords": [],
+        "produced_mana": [
+          "G",
+          "R"
+        ],
+        "reference_printing": {
+          "id": "eb37a8bd-6b6c-47f3-b7a0-5a20fa2d507c",
+          "set": "arb",
+          "collector_number": "54",
+          "released_at": "2009-04-30"
+        },
+        "oracle_text_sha256": "7de9aa18537eedcd9ba9466dd4a42c675e2c862ccc5efe0314941f0f6616a85c"
+      }
+    },
+    {
+      "facts_sha256": "c01ac34a0f20026c8076ff42f5741daaa394864bfabc6f5b3b940602f92dbd66",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "98d790c0-985f-44a4-b247-0951beea7637",
+        "name": "Lashknife",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Enchantment — Aura",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Enchant"
+        ],
+        "reference_printing": {
+          "id": "fd7451cc-4126-4518-a103-2558fa81323f",
+          "set": "nem",
+          "collector_number": "9",
+          "released_at": "2000-02-14"
+        },
+        "oracle_text_sha256": "01638c9f4ade5c966c89b1d1aa37a05b5e0a9e4ae5400767742f1ccbef2cc490"
+      }
+    },
+    {
+      "facts_sha256": "1a1aab627eb7bf99ea460bc056c3332f6d83020f8aa60149860be8ec6edc3110",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "1499af11-274f-4f8d-b0b6-20e1693ebab7",
+        "name": "Mistvein Borderpost",
+        "layout": "normal",
+        "mana_cost": "{1}{U}{B}",
+        "cmc": 3.0,
+        "type_line": "Artifact",
+        "colors": [
+          "B",
+          "U"
+        ],
+        "color_identity": [
+          "B",
+          "U"
+        ],
+        "keywords": [],
+        "produced_mana": [
+          "B",
+          "U"
+        ],
+        "reference_printing": {
+          "id": "5d0588a8-6039-42d6-98ee-8fea16f63e88",
+          "set": "arc",
+          "collector_number": "90",
+          "released_at": "2010-06-18"
+        },
+        "oracle_text_sha256": "91cb45789cb934765e02fbe7910680b54ac7d9861f8a6dba8b4a970754c9b6a5"
+      }
+    },
+    {
+      "facts_sha256": "455928061e3141e11b0e679419c4df046f0d77fa9f23c860083365e9247e3f8c",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "3f65d1f8-3e46-4e3d-b087-5496a4106e4e",
+        "name": "Veinfire Borderpost",
+        "layout": "normal",
+        "mana_cost": "{1}{B}{R}",
+        "cmc": 3.0,
+        "type_line": "Artifact",
+        "colors": [
+          "B",
+          "R"
+        ],
+        "color_identity": [
+          "B",
+          "R"
+        ],
+        "keywords": [],
+        "produced_mana": [
+          "B",
+          "R"
+        ],
+        "reference_printing": {
+          "id": "75ad0cc1-66bd-43c3-a296-c36cf9a64e85",
+          "set": "arb",
+          "collector_number": "48",
+          "released_at": "2009-04-30"
+        },
+        "oracle_text_sha256": "7261407b39b14297ce9f68cfad0523fcc2e661f4f1b3504d023d21fadc12548b"
+      }
+    },
+    {
+      "facts_sha256": "30cc384ee8f633fe713a8891fbcdaf3788d28c984f7536924112582b8046c346",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "b8141489-00fa-4aba-85d0-4c883196fece",
+        "name": "Wildfield Borderpost",
+        "layout": "normal",
+        "mana_cost": "{1}{G}{W}",
+        "cmc": 3.0,
+        "type_line": "Artifact",
+        "colors": [
+          "G",
+          "W"
+        ],
+        "color_identity": [
+          "G",
+          "W"
+        ],
+        "keywords": [],
+        "produced_mana": [
+          "G",
+          "W"
+        ],
+        "reference_printing": {
+          "id": "90a788e7-f3c8-41cc-9f1a-2e9f58aabc0e",
+          "set": "arb",
+          "collector_number": "80",
+          "released_at": "2009-04-30"
+        },
+        "oracle_text_sha256": "06261af5ca3050284d01698f2dac35e0fb996818631945faa6e4a933b96b688c"
+      }
+    },
+    {
+      "facts_sha256": "f2a2f7141b33323a803dc4b509857950bb85d07f9e4170ed18c840d6840bb074",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "7a5a8414-4da4-4dd0-93ae-210d50f4d6f6",
+        "name": "Circle of Protection: Black",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "edab2933-5970-4a17-ac00-abcd2c048fdc",
+          "set": "9ed",
+          "collector_number": "10",
+          "released_at": "2005-07-29"
+        },
+        "oracle_text_sha256": "1baa66f223a6f7f219c8ced907e27cecb833293a1d977ebbdba252d39c4dd791"
+      }
+    },
+    {
+      "facts_sha256": "16c85f7a4fe6077bd5bf0aea29bc45f274229c025a727335acb5464349c747cc",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "d7572f17-f85d-45c0-ac64-43aac760eafe",
+        "name": "Circle of Protection: Blue",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "5ced2118-dfb3-4f29-ad6b-454c0a8a094b",
+          "set": "8ed",
+          "collector_number": "11",
+          "released_at": "2003-07-28"
+        },
+        "oracle_text_sha256": "f374cca5775cd066f50e282cff58db57d7057518bd319648ef3242f4071e8eee"
+      }
+    },
+    {
+      "facts_sha256": "aadf8dbb8bb9076bb4bb6c8c6a1e8e11257a0990923c6c8fc350974f0d66fd03",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "41b0f347-1398-4778-bf3f-4007d8a77162",
+        "name": "Circle of Protection: Green",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "eecc0e7d-a15b-4930-93d1-832c4fed733b",
+          "set": "8ed",
+          "collector_number": "12",
+          "released_at": "2003-07-28"
+        },
+        "oracle_text_sha256": "7744aa580408ce898d62a7d26dd738ee02352b9af38f7fa350823ee6f38aa884"
+      }
+    },
+    {
+      "facts_sha256": "807268f362d9bbf9cb7b09e075033b95011915876e55fe58fabfd85a53a57ecf",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "df2738fe-9cd1-4347-8808-105fcfde1190",
+        "name": "Circle of Protection: Red",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "d7920b6d-ff71-4802-9589-e1df0c58b9ff",
+          "set": "9ed",
+          "collector_number": "11",
+          "released_at": "2005-07-29"
+        },
+        "oracle_text_sha256": "3e0663eea6be51f454226bc714ada47a05571ef8845ee04ce172a49207e41404"
+      }
+    },
+    {
+      "facts_sha256": "9b332977548e255f181a86481fe1dc847da4a50db2e4077b8029f61f5d9af349",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "5f46f86a-9779-4ed3-99cb-76a03d380598",
+        "name": "Circle of Protection: White",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "2e64f2cc-67bd-482a-938b-8dca1a1c6ac1",
+          "set": "8ed",
+          "collector_number": "14",
+          "released_at": "2003-07-28"
+        },
+        "oracle_text_sha256": "b6a7fd067636574ec97dd2c878cd42d5d044cca48617e1ff6032a9bfaea25693"
+      }
+    },
+    {
+      "facts_sha256": "8047afc7787c34b5b5c6244177c3af8f02345dfab8b37b43644c664f00b5d956",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "5bf93d4f-be59-4aa7-83d5-7c35d1f07fae",
+        "name": "Righteous Aura",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "66d3bcb4-6cbd-4144-a95d-f61e68c10296",
+          "set": "mmq",
+          "collector_number": "45",
+          "released_at": "1999-10-04"
+        },
+        "oracle_text_sha256": "b380dcb4074108d15f48355284c763b3cdd82831de81a05439c33044848caf11"
+      }
+    },
+    {
+      "facts_sha256": "7ec29fa0b601444729ec7fa0f00d77073964a55d3e4501423b253bc2dc1096d8",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "b027302f-80c2-441d-a9fd-bbe64bf5cf8a",
+        "name": "Rune of Protection: Black",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Cycling"
+        ],
+        "reference_printing": {
+          "id": "3f69050b-c54d-43f2-8348-2801c365dc4c",
+          "set": "usg",
+          "collector_number": "36",
+          "released_at": "1998-10-12"
+        },
+        "oracle_text_sha256": "9856a3185cb44bccd6a37c52da419adbb5a8b7a8d0f164b3e2dec37bda3ebe6a"
+      }
+    },
+    {
+      "facts_sha256": "e68b4b2c408fa6dd8c98cf2a2929cde8af5cc6aedbba8c88392a6ccacafcbc64",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "092dd5be-da62-4198-b7fa-0813f075047c",
+        "name": "Rune of Protection: Blue",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Cycling"
+        ],
+        "reference_printing": {
+          "id": "85f4ed3a-1851-49b1-baac-fdc8c00b6b71",
+          "set": "usg",
+          "collector_number": "37",
+          "released_at": "1998-10-12"
+        },
+        "oracle_text_sha256": "71ccc22f01fb7dcad8e6bd8800b1090e3e3738ded8831f1740033c91648dd21e"
+      }
+    },
+    {
+      "facts_sha256": "f2bd0969afc219d1f3e3b70b468e2efab4f1afe6a54ce462f96ee7ef796728f1",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "c7fca3f3-b48e-4ac5-be31-ce7ae3c7432c",
+        "name": "Rune of Protection: Green",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Cycling"
+        ],
+        "reference_printing": {
+          "id": "905712b2-3177-4935-bca1-6990439b8d78",
+          "set": "usg",
+          "collector_number": "38",
+          "released_at": "1998-10-12"
+        },
+        "oracle_text_sha256": "00c7aa9386226730506d1c49be8b39b6fd33091201cd446b94fa4312b4480aad"
+      }
+    },
+    {
+      "facts_sha256": "dc9cee9f18a356383c10770c91a8a6de1c7176c308c042b139e7a16e94a4178b",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "9b3f6b29-675a-4153-9582-03318851b20e",
+        "name": "Rune of Protection: Red",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Cycling"
+        ],
+        "reference_printing": {
+          "id": "2916023b-cf67-443f-9ac7-f03313f9d3b7",
+          "set": "usg",
+          "collector_number": "40",
+          "released_at": "1998-10-12"
+        },
+        "oracle_text_sha256": "9b049e4be1daeaf929827d7d2aa53bb7c1051e878fbb71c83b7c7fc65d872f2b"
+      }
+    },
+    {
+      "facts_sha256": "a6e442296cf02abd1d311f8c364ca04bc6791b3b68fa0ac51d673f293bace8f2",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "6f214a42-e38f-4923-8afc-832efdde7975",
+        "name": "Rune of Protection: White",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Cycling"
+        ],
+        "reference_printing": {
+          "id": "6408417e-aca3-43f3-9eea-fed5a402d8ab",
+          "set": "usg",
+          "collector_number": "41",
+          "released_at": "1998-10-12"
+        },
+        "oracle_text_sha256": "6f654b4cb497020f3efd3bb914049725151bf7f24fc28089c6dcd9c21652e1ed"
+      }
+    },
+    {
+      "facts_sha256": "0824d6a3e5089463ab260a16629197741e483780aedae440ad9b4ef6ae617ae9",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "26259c65-8f4e-42a6-b8a7-f65c36d35c4d",
+        "name": "Hickory Woodlot",
+        "layout": "normal",
+        "mana_cost": "",
+        "cmc": 0.0,
+        "type_line": "Land",
+        "colors": [],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "produced_mana": [
+          "G"
+        ],
+        "reference_printing": {
+          "id": "af7aafb7-6870-4d09-a191-70786766c459",
+          "set": "mmq",
+          "collector_number": "319",
+          "released_at": "1999-10-04"
+        },
+        "oracle_text_sha256": "0bd36bf38880c3f1cb19c2591e324de009517aa94fdecd67852bd283d887f6ed"
+      }
+    },
+    {
+      "facts_sha256": "aaad802235a144e98c9487109ca9c734e4a7eee08b5c0cfb640439a5f8e2ba97",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "a176924c-78fc-4151-b2b5-1547b1114a40",
+        "name": "Peat Bog",
+        "layout": "normal",
+        "mana_cost": "",
+        "cmc": 0.0,
+        "type_line": "Land",
+        "colors": [],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "produced_mana": [
+          "B"
+        ],
+        "reference_printing": {
+          "id": "bcc9d1e0-c8f4-4bac-90d4-8167f7a1515a",
+          "set": "mmq",
+          "collector_number": "322",
+          "released_at": "1999-10-04"
+        },
+        "oracle_text_sha256": "ef8ec849d5dc6c77574e1ea5c594fd24b53b55658e89ce9853a0332be55c34ee"
+      }
+    },
+    {
+      "facts_sha256": "124998ffcfdf591e50ac8b99a298915e373c47d861d3c4e155bdae23aad63983",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "2c38f4c7-1b3f-42b4-a175-edab7acd6cc6",
+        "name": "Remote Farm",
+        "layout": "normal",
+        "mana_cost": "",
+        "cmc": 0.0,
+        "type_line": "Land",
+        "colors": [],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "produced_mana": [
+          "W"
+        ],
+        "reference_printing": {
+          "id": "115cab84-60d7-4bf2-9beb-b4ed7b5ceaf4",
+          "set": "mmq",
+          "collector_number": "323",
+          "released_at": "1999-10-04"
+        },
+        "oracle_text_sha256": "7b2d15680318da4d2d14f948e17b865425bf391414b9460c8abe3f6cdc06d9ea"
+      }
+    },
+    {
+      "facts_sha256": "663ed80d1ddc79b2815cd1aa96688c35c4e9d9fd1482798231f5e1f0edc3cadd",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "c8e0a1a5-8188-4677-9d8a-a18eb593343a",
+        "name": "Sandstone Needle",
+        "layout": "normal",
+        "mana_cost": "",
+        "cmc": 0.0,
+        "type_line": "Land",
+        "colors": [],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "produced_mana": [
+          "R"
+        ],
+        "reference_printing": {
+          "id": "82bc7c6b-2e3d-42d1-b2bb-b37b6f34d33b",
+          "set": "mmq",
+          "collector_number": "326",
+          "released_at": "1999-10-04"
+        },
+        "oracle_text_sha256": "e1b08be8e5ff57e2c2440dc0047f0f0b13891f9d48448c69a2dbe623bf2bbfc4"
+      }
+    },
+    {
+      "facts_sha256": "61657bc78f24dc7de1d0cb22069ea1c6f50ed71d5316df53d8ce3e8812b3ef11",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "e4e6e796-39ce-4a63-8c61-c7c956d75d78",
+        "name": "Saprazzan Skerry",
+        "layout": "normal",
+        "mana_cost": "",
+        "cmc": 0.0,
+        "type_line": "Land",
+        "colors": [],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "produced_mana": [
+          "U"
+        ],
+        "reference_printing": {
+          "id": "006871fd-2641-42cb-a2ac-a33d05fc5a35",
+          "set": "mmq",
+          "collector_number": "328",
+          "released_at": "1999-10-04"
+        },
+        "oracle_text_sha256": "8cccd25d6bf63c613acae2d6e338d43b018f9c6aaf90c36d5380ca42382aa530"
+      }
+    },
+    {
+      "facts_sha256": "b577382f92dc44d7317b34aa0eefa707b2171af42afaa9a8c19784f53c9546a2",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "65c1cac7-87d1-4687-86ba-f7c63c4f8549",
+        "name": "Fire-Belly Changeling",
+        "layout": "normal",
+        "mana_cost": "{1}{R}",
+        "cmc": 2.0,
+        "type_line": "Creature — Shapeshifter",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Changeling"
+        ],
+        "reference_printing": {
+          "id": "803f388a-0f92-4984-ace5-02fbeaa0cf28",
+          "set": "ddg",
+          "collector_number": "51",
+          "released_at": "2011-04-01"
+        },
+        "oracle_text_sha256": "8d252f98853f1d857f420833901008232eea80c059882803f2dd3970422d1a43"
+      }
+    },
+    {
+      "facts_sha256": "ee510a3e72767fa842a1c865e49fd4382d907460f6b47a716082159bba47deec",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "059788eb-2c55-4da2-bf54-aa2fa7954169",
+        "name": "Inner-Flame Igniter",
+        "layout": "normal",
+        "mana_cost": "{2}{R}",
+        "cmc": 3.0,
+        "type_line": "Creature — Elemental Warrior",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "107b3dbc-fc02-4548-90cf-844da42db13f",
+          "set": "mm2",
+          "collector_number": "120",
+          "released_at": "2015-05-22"
+        },
+        "oracle_text_sha256": "d78f67f92c6fca685ed9e76a700516945470e15719347703db9f25aebb6b86e8"
+      }
+    },
+    {
+      "facts_sha256": "92915ddadb63376ea21a30fd1d88a9d7132089b70e32554332f686fae0f066e7",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "3c9535a2-7995-42de-a56f-0a445f2dd697",
+        "name": "Manaforge Cinder",
+        "layout": "normal",
+        "mana_cost": "{B/R}",
+        "cmc": 1.0,
+        "type_line": "Creature — Elemental Shaman",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "B",
+          "R"
+        ],
+        "color_identity": [
+          "B",
+          "R"
+        ],
+        "keywords": [],
+        "produced_mana": [
+          "B",
+          "R"
+        ],
+        "reference_printing": {
+          "id": "812f4eb6-06bb-4bc9-83da-0141f7ee4730",
+          "set": "shm",
+          "collector_number": "191",
+          "released_at": "2008-05-02"
+        },
+        "oracle_text_sha256": "b9fa0f976a71f9890b32ad7a764e214cc3995f0860689e8be7f813c3090127c9"
+      }
+    },
+    {
+      "facts_sha256": "0189f096301c31e93de8de6b8ec61d8273542a51f8f0327bf0897767fb17efbf",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "58ed1294-ba7d-43a1-b988-8d78d9fa0e3e",
+        "name": "Phyrexian Battleflies",
+        "layout": "normal",
+        "mana_cost": "{B}",
+        "cmc": 1.0,
+        "type_line": "Creature — Phyrexian Insect",
+        "power": "0",
+        "toughness": "1",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "reference_printing": {
+          "id": "6aceeffd-f6d9-46ff-97f8-8accad49ff8d",
+          "set": "dde",
+          "collector_number": "3",
+          "released_at": "2010-03-19"
+        },
+        "oracle_text_sha256": "2e1ab0998e9621498bc1dd758bac2eb7c8680e5665f6023b5f5f2d9eea30102f"
+      }
+    },
+    {
+      "facts_sha256": "0d4cb20cb51f4d52ef8f6fce0943df84151783d7d36571e608fe03ac922c3ec9",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "3decbc45-3e79-455f-9d62-878ee31b458d",
+        "name": "Pit Imp",
+        "layout": "normal",
+        "mana_cost": "{B}",
+        "cmc": 1.0,
+        "type_line": "Creature — Imp",
+        "power": "0",
+        "toughness": "1",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "reference_printing": {
+          "id": "24c7acfe-b5b2-426f-a5a1-1ff8ef7ebf72",
+          "set": "tmp",
+          "collector_number": "148",
+          "released_at": "1997-10-14"
+        },
+        "oracle_text_sha256": "2e1ab0998e9621498bc1dd758bac2eb7c8680e5665f6023b5f5f2d9eea30102f"
+      }
+    },
+    {
+      "facts_sha256": "b53c0412c1901eaa6c95d7b5770a51174fa9e169d219a5bfb8dbb18f25e9cf00",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "69c69d69-3565-4d9c-82c0-a96d0fb80513",
+        "name": "Roterothopter",
+        "layout": "normal",
+        "mana_cost": "{1}",
+        "cmc": 1.0,
+        "type_line": "Artifact Creature — Thopter",
+        "power": "0",
+        "toughness": "2",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [
+          "Flying"
+        ],
+        "reference_printing": {
+          "id": "87504dd5-3f2f-411a-b966-c523b0ea1f9c",
+          "set": "me2",
+          "collector_number": "218",
+          "released_at": "2008-09-22"
+        },
+        "oracle_text_sha256": "743a2a3cf3efc0394b2dcc0d0395162c2b3e1b1758f22e2909c7ee0fed8fcbba"
+      }
+    },
+    {
+      "facts_sha256": "e6f3db8731519122ddec5d7203ab98005a8b963a6a7c88cff33610d6738b17ff",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "bf526a0d-65cc-445f-b2b8-19a2cfdd836b",
+        "name": "Sewer Rats",
+        "layout": "normal",
+        "mana_cost": "{B}",
+        "cmc": 1.0,
+        "type_line": "Creature — Rat",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "42fe08c3-5024-486c-ba03-19d371ceccb0",
+          "set": "mir",
+          "collector_number": "139",
+          "released_at": "1996-10-08"
+        },
+        "oracle_text_sha256": "2b2ab46bdbbd156b4b40dfb74a8bd40b470274d976d25a96779eab92143bd0ce"
+      }
+    },
+    {
+      "facts_sha256": "8b7ded0e0520fb76e2c8c3bbc7f8673e2d3ddb96c5480c67393905607ebbeb38",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "da66f1db-0fde-4112-ae8e-0e63fc686835",
+        "name": "Vampire Bats",
+        "layout": "normal",
+        "mana_cost": "{B}",
+        "cmc": 1.0,
+        "type_line": "Creature — Bat",
+        "power": "0",
+        "toughness": "1",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "reference_printing": {
+          "id": "573c35a4-543b-47fe-80b4-d6462abfb82f",
+          "set": "gvl",
+          "collector_number": "35",
+          "released_at": "2014-12-05"
+        },
+        "oracle_text_sha256": "8421d3982c7d513cc938916a49dee012d947a39400bb414af2e8f1f82d476719"
+      }
+    },
+    {
+      "facts_sha256": "925d683cd6424a01dd7bbf539e2cc1d55419dfec9ce72ba37d3b39f6c988daf4",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "4591e1e5-5cac-4812-80e0-67c1237862d3",
+        "name": "Aven Farseer",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Creature — Bird Soldier",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "reference_printing": {
+          "id": "47854e89-4d22-4eb6-a77d-6f04407bd2e5",
+          "set": "scg",
+          "collector_number": "3",
+          "released_at": "2003-05-26"
+        },
+        "oracle_text_sha256": "11a7d2cd0d341cff366b44b4473d5d6752a139ebe5e4ab302eab0579b91f6ba1"
+      }
+    },
+    {
+      "facts_sha256": "204192cb2d28236ad9c69e50ed3d5d8d0ae519ff1d2869551d400cf4609276ba",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "32bb6d53-3b9e-4f13-a17e-46b564afd366",
+        "name": "Bonethorn Valesk",
+        "layout": "normal",
+        "mana_cost": "{4}{R}",
+        "cmc": 5.0,
+        "type_line": "Creature — Beast",
+        "power": "4",
+        "toughness": "2",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "297d7326-ad03-464d-97e2-443042d48f92",
+          "set": "scg",
+          "collector_number": "82",
+          "released_at": "2003-05-26"
+        },
+        "oracle_text_sha256": "93a0894ac5c04851a800301029269d7e13a3a64aed9f3697729c25dea969ab5f"
+      }
+    },
+    {
+      "facts_sha256": "3cc6002e90d2a2d10c97cba6ee0400841395662a5e860318d3fcaa661fcc4c6c",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "d7cbe54b-f217-45f5-8583-c254a1c80bb8",
+        "name": "Disciple of Phenax",
+        "layout": "normal",
+        "mana_cost": "{2}{B}{B}",
+        "cmc": 4.0,
+        "type_line": "Creature — Human Cleric",
+        "power": "1",
+        "toughness": "3",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "81c1137c-1cbd-4918-9d1c-a9d2bd88562e",
+          "set": "ths",
+          "collector_number": "84",
+          "released_at": "2013-09-27"
+        },
+        "oracle_text_sha256": "d9a43e1edba4779962aaa395f84708233882b3cb9af5f7fd0fef71fc129309b7"
+      }
+    },
+    {
+      "facts_sha256": "bb54856db892aba9cf0c08a5103d9765f7b8846c6605d9fab50eb12125e3b829",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "5f4138e9-5471-467f-a15e-89e9e7929f0c",
+        "name": "Elvish Pioneer",
+        "layout": "normal",
+        "mana_cost": "{G}",
+        "cmc": 1.0,
+        "type_line": "Creature — Elf Druid",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "88244522-1cf3-40a6-9ff7-bb78f2151b60",
+          "set": "8ed",
+          "collector_number": "243",
+          "released_at": "2003-07-28"
+        },
+        "oracle_text_sha256": "0642da966f801c12cd8cba976623e3df0c4a044f6cab76c3bbb680bdbef9cedd"
+      }
+    },
+    {
+      "facts_sha256": "0b2675d13dfe250dc74d2d857ef786306c51a697ef6b0e1ca2d498d7369db225",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "614f748b-5d31-440d-a7c0-3ba12dc63c24",
+        "name": "Ghoulraiser",
+        "layout": "normal",
+        "mana_cost": "{1}{B}{B}",
+        "cmc": 3.0,
+        "type_line": "Creature — Zombie",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "850ccdcb-2cd7-4f27-aa9b-917a62a5e94d",
+          "set": "jmp",
+          "collector_number": "238",
+          "released_at": "2020-07-17"
+        },
+        "oracle_text_sha256": "14cb19d2c71a894afaa3e2a5e619b876069d0df92248bb1382c7f74f61bf9a2e"
+      }
+    },
+    {
+      "facts_sha256": "3e69ba9f17d31cf6292114a3dbadd35ecb8404e0def0b9234c6243058cd6df0d",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "16345f75-f33e-4a31-adb1-d3563358fcec",
+        "name": "Honorable Scout",
+        "layout": "normal",
+        "mana_cost": "{W}",
+        "cmc": 1.0,
+        "type_line": "Creature — Human Soldier Scout",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "bd311758-0352-4b7d-a24f-7f3f2b5d7b0f",
+          "set": "pls",
+          "collector_number": "8",
+          "released_at": "2001-02-05"
+        },
+        "oracle_text_sha256": "9570fb87bdee9b30cc78f49f60206c3cd0eb6cb6a68eba7591c4b70bd2e105fb"
+      }
+    },
+    {
+      "facts_sha256": "3819ea224f4cb0a8958cdf15c8b04054cacc6e9a9534286514179970fb1c1dc8",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "14817050-9f2d-453f-b36b-e6429fa29165",
+        "name": "Horned Kavu",
+        "layout": "normal",
+        "mana_cost": "{R}{G}",
+        "cmc": 2.0,
+        "type_line": "Creature — Kavu",
+        "power": "3",
+        "toughness": "4",
+        "colors": [
+          "G",
+          "R"
+        ],
+        "color_identity": [
+          "G",
+          "R"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "ecd79fbf-626d-4549-917b-435f16b973d9",
+          "set": "pls",
+          "collector_number": "110",
+          "released_at": "2001-02-05"
+        },
+        "oracle_text_sha256": "c70e415fe2e6861c5177149ebd74755eb2a0284bd8c031f49459070978702970"
+      }
+    },
+    {
+      "facts_sha256": "5ab3dde482c00a2f34f3249cc47b3bebdd34208c992b43fa80cc0eb3fb9a5b8c",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "9e00188a-0743-4a39-9229-977a0a115659",
+        "name": "Iceberg Cancrix",
+        "layout": "normal",
+        "mana_cost": "{1}{U}",
+        "cmc": 2.0,
+        "type_line": "Snow Creature — Crab",
+        "power": "0",
+        "toughness": "4",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Mill"
+        ],
+        "reference_printing": {
+          "id": "d84b1444-a609-4c23-935d-fa25aef16179",
+          "set": "mh1",
+          "collector_number": "54",
+          "released_at": "2019-06-14"
+        },
+        "oracle_text_sha256": "721c8c3d607cc050d9e72caf2a10bae6da0424bac7394285405cc1519348604b"
+      }
+    },
+    {
+      "facts_sha256": "335fb6a7b2fc550fe7a333f0cc10b95549c21cc354868fd8e388820bb59d6a51",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "391978f6-0bbc-41e8-9246-f7d0e21c7900",
+        "name": "Nadier's Nightblade",
+        "layout": "normal",
+        "mana_cost": "{2}{B}",
+        "cmc": 3.0,
+        "type_line": "Creature — Elf Warrior",
+        "power": "1",
+        "toughness": "3",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "bc9926d7-91b7-4067-b590-a0430bf68d16",
+          "set": "mh3",
+          "collector_number": "275",
+          "released_at": "2024-06-14"
+        },
+        "oracle_text_sha256": "727ed68d88d3b3998b95fc3e00b3ea6a5c92f39291a7866ef819135c38ab23a2"
+      }
+    },
+    {
+      "facts_sha256": "f7bde994fc6b518d8a9433ed8ad9c22e277c9f24ed910b1d997a6b63a989a16c",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "17407b73-0dbe-4a71-84ec-3aaca9651f5b",
+        "name": "Pygmy Kavu",
+        "layout": "normal",
+        "mana_cost": "{3}{G}",
+        "cmc": 4.0,
+        "type_line": "Creature — Kavu",
+        "power": "1",
+        "toughness": "2",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "b31c69ec-feb5-430a-a3e9-3a6f3fb8ee1c",
+          "set": "pls",
+          "collector_number": "88",
+          "released_at": "2001-02-05"
+        },
+        "oracle_text_sha256": "1d03e4471814a72a6574738ed370637037dd7d59c526b2027daa9340f112724d"
+      }
+    },
+    {
+      "facts_sha256": "f66b84dfc09b896c7e09069e71d213517f2cb4c77b85bc2a6d00442e387f2b95",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "ec7eb7d8-92b2-4442-856e-a9790301c3b3",
+        "name": "Silver Drake",
+        "layout": "normal",
+        "mana_cost": "{1}{W}{U}",
+        "cmc": 3.0,
+        "type_line": "Creature — Drake",
+        "power": "3",
+        "toughness": "3",
+        "colors": [
+          "U",
+          "W"
+        ],
+        "color_identity": [
+          "U",
+          "W"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "reference_printing": {
+          "id": "ac35ee86-96b2-47aa-a1ba-2988737f11ee",
+          "set": "pls",
+          "collector_number": "125",
+          "released_at": "2001-02-05"
+        },
+        "oracle_text_sha256": "d37752ebff528adc17a2eab92abba6adfcf0439c254cc2be97257078233d38f0"
+      }
+    },
+    {
+      "facts_sha256": "27d287578d5dece2a62734a44c2239d17d02abe16e98835800c05da44f743052",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "15e0250e-a23b-499a-a8d2-24fc13084c28",
+        "name": "Steel Leaf Paladin",
+        "layout": "normal",
+        "mana_cost": "{4}{G}{W}",
+        "cmc": 6.0,
+        "type_line": "Creature — Elf Knight",
+        "power": "4",
+        "toughness": "4",
+        "colors": [
+          "G",
+          "W"
+        ],
+        "color_identity": [
+          "G",
+          "W"
+        ],
+        "keywords": [
+          "First strike"
+        ],
+        "reference_printing": {
+          "id": "28e8697f-fdf3-4a1a-a84d-dd29b17336c2",
+          "set": "pls",
+          "collector_number": "127",
+          "released_at": "2001-02-05"
+        },
+        "oracle_text_sha256": "bc10a888cdf0564886c27576e31af2bda3dd085b02665fb17a38102708239ae7"
+      }
+    },
+    {
+      "facts_sha256": "146f4bf061f16729fae8b2a46e4648582d7154b23e624cc9494da9a2fb241c8a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "4c5b2be9-5d48-4e62-ae67-d61f3708bb4f",
+        "name": "Thieving Sprite",
+        "layout": "normal",
+        "mana_cost": "{2}{B}",
+        "cmc": 3.0,
+        "type_line": "Creature — Faerie Rogue",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "reference_printing": {
+          "id": "244d864d-fc74-4147-aca6-d0498691b1a9",
+          "set": "mma",
+          "collector_number": "101",
+          "released_at": "2013-06-07"
+        },
+        "oracle_text_sha256": "fca8c87b2d2569031b9306c7f5cbb128afac629290b631535465848152611d54"
+      }
+    },
+    {
+      "facts_sha256": "a8aa4d05a46a1ef4f3e6ddb82f638bd118905f54e20e396800f80a30226f72f5",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "8bca5627-27c2-4d10-85c5-2451daa94c5d",
+        "name": "Woodland Sleuth",
+        "layout": "normal",
+        "mana_cost": "{3}{G}",
+        "cmc": 4.0,
+        "type_line": "Creature — Human Scout",
+        "power": "2",
+        "toughness": "3",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Morbid"
+        ],
+        "reference_printing": {
+          "id": "3088a924-58c6-4ab7-baf0-842d6688fcec",
+          "set": "isd",
+          "collector_number": "210",
+          "released_at": "2011-09-30"
+        },
+        "oracle_text_sha256": "3982abea96b4bbedcc20eb713751b7a30233a1a62f0e0c264163cd5e5bf89278"
+      }
+    },
+    {
+      "facts_sha256": "cf8cf041373a7cc59dc5ed3c14e77228c17d1b167648ef729037ab75903dba78",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "396efb56-7a54-4d91-b2ce-7f3c62c3238b",
+        "name": "Amrou Seekers",
+        "layout": "normal",
+        "mana_cost": "{2}{W}",
+        "cmc": 3.0,
+        "type_line": "Creature — Kithkin Rebel",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "379c3c08-a91d-48cc-8837-993614b6a32e",
+          "set": "tsr",
+          "collector_number": "2",
+          "released_at": "2021-03-19"
+        },
+        "oracle_text_sha256": "5548ae8d58b844243c90e8a142a974924424a2bd6a451c697d90fc5009a96832"
+      }
+    },
+    {
+      "facts_sha256": "ba919127e663f01668b984c0250efc17960c35a8648fb26d35dc7acb88fa0c30",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "5791710d-c718-4f64-9c14-3668154716f1",
+        "name": "Dread Warlock",
+        "layout": "normal",
+        "mana_cost": "{1}{B}{B}",
+        "cmc": 3.0,
+        "type_line": "Creature — Human Wizard Warlock",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "4f964660-c2db-4995-bb16-65383362cf19",
+          "set": "m10",
+          "collector_number": "94",
+          "released_at": "2009-07-17"
+        },
+        "oracle_text_sha256": "4bc95f6d93a18951f3955219dd931054e2ae94ef6fa969864fcfe2428d837714"
+      }
+    },
+    {
+      "facts_sha256": "d10a233af81c8fb3645d315987770e86e4de3a3b1f7923cc807462af7b577eab",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "3f9ab49b-81fc-487e-8613-e30afcae164d",
+        "name": "Dust Corona",
+        "layout": "normal",
+        "mana_cost": "{R}",
+        "cmc": 1.0,
+        "type_line": "Enchantment — Aura",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Enchant"
+        ],
+        "reference_printing": {
+          "id": "bb554768-d908-474d-832d-d4e36d293712",
+          "set": "plc",
+          "collector_number": "97",
+          "released_at": "2007-02-02"
+        },
+        "oracle_text_sha256": "580422dce9089c8d9e61e2f62f355e7339cddd63bdc5891ba9105df82d56dd9d"
+      }
+    },
+    {
+      "facts_sha256": "00885cf2656fa18497694d2421c22b1d9144f8ba19615e206e667fee7e5275f0",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "4e16f537-8c36-4bd5-9ae6-0877ccfd983e",
+        "name": "Field of Reality",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Enchantment — Aura",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Enchant"
+        ],
+        "reference_printing": {
+          "id": "2ff7c6fc-324b-4cff-9109-6d817767865f",
+          "set": "chk",
+          "collector_number": "60",
+          "released_at": "2004-10-01"
+        },
+        "oracle_text_sha256": "2b1921d601733393dba1ce3d29379e774b86de61d708240a588ff774bd2c55fd"
+      }
+    },
+    {
+      "facts_sha256": "f4a6d940336d3c2d6a42ab9d003964816fafd0c3d8c0f5fb52c444c821510880",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "de26b0c6-dfb7-45a8-9d7f-f8d45522d675",
+        "name": "Invisibility",
+        "layout": "normal",
+        "mana_cost": "{U}{U}",
+        "cmc": 2.0,
+        "type_line": "Enchantment — Aura",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Enchant"
+        ],
+        "reference_printing": {
+          "id": "348d6493-681a-4ea9-9154-ea09f2648e8a",
+          "set": "m15",
+          "collector_number": "61",
+          "released_at": "2014-07-18"
+        },
+        "oracle_text_sha256": "4d545a0a7b3ef2776a89d39bdf678089ab1092804d32926ec891f25005c283ae"
+      }
+    },
+    {
+      "facts_sha256": "f8e512fd3c0daa53dd5fe6110a21fe31cd20694a980755fbd3694f6c4ecdb56e",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "fbb9dafa-b1aa-401a-b26c-c0c7e8b7222f",
+        "name": "Kor Castigator",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Creature — Kor Wizard Ally",
+        "power": "3",
+        "toughness": "1",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "f4db2f0e-d7d4-417b-9b94-5ade727907e9",
+          "set": "bfz",
+          "collector_number": "35",
+          "released_at": "2015-10-02"
+        },
+        "oracle_text_sha256": "7f6f74bc7c2299030c378e3c2b52fbf46b91820cce5ae2546f57598de5bcd714"
+      }
+    },
+    {
+      "facts_sha256": "bdcc9fc020279fd7acbc04827ead069da49b34dc544df9a9a79d41e004f8ac4d",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "eaa72823-413e-474e-a926-aebb0a78ff31",
+        "name": "Maze Abomination",
+        "layout": "normal",
+        "mana_cost": "{5}{B}",
+        "cmc": 6.0,
+        "type_line": "Creature — Elemental",
+        "power": "4",
+        "toughness": "5",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Deathtouch"
+        ],
+        "reference_printing": {
+          "id": "dd84659f-4209-42a2-800a-61706470ce54",
+          "set": "dgm",
+          "collector_number": "26",
+          "released_at": "2013-05-03"
+        },
+        "oracle_text_sha256": "3a592169131fc47a9b092834720ecc2e1acdd0081bf73719f3a40b9d4237fc60"
+      }
+    },
+    {
+      "facts_sha256": "36a161042537066db8d6317d391ff3602529a4ef00b699068a9f4481b49987ac",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "d54c258f-1914-449a-857d-11f9478bff63",
+        "name": "Maze Behemoth",
+        "layout": "normal",
+        "mana_cost": "{5}{G}",
+        "cmc": 6.0,
+        "type_line": "Creature — Elemental",
+        "power": "5",
+        "toughness": "4",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Trample"
+        ],
+        "reference_printing": {
+          "id": "0a7c9678-dea7-4219-bac0-9e1cef531f54",
+          "set": "dgm",
+          "collector_number": "43",
+          "released_at": "2013-05-03"
+        },
+        "oracle_text_sha256": "2cce74b48f4c0a203eece67add1243df441ae0cf1ce9c91aa8bc643b1d2bae1b"
+      }
+    },
+    {
+      "facts_sha256": "2fdc3272dfa6f4c3fbd9357af659fccfd5bd8e683da539cd343c0bac912fb74f",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "2388a064-ae84-4eac-b1d9-819a40052d12",
+        "name": "Maze Glider",
+        "layout": "normal",
+        "mana_cost": "{5}{U}",
+        "cmc": 6.0,
+        "type_line": "Creature — Elemental",
+        "power": "3",
+        "toughness": "5",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "reference_printing": {
+          "id": "d1d20281-49c0-4fd0-91f2-390506ac33f6",
+          "set": "dgm",
+          "collector_number": "13",
+          "released_at": "2013-05-03"
+        },
+        "oracle_text_sha256": "6356cf05c9d2e907aaf5b7eb3786cb8a329817f91784d9c3fc40b5bc5d1ccf8d"
+      }
+    },
+    {
+      "facts_sha256": "8cb77be032a366356474d37edcb61d80af094891a552706d238f0397d3079e89",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "f6ef6ac6-bf1f-41ed-bd3f-a3806a76a336",
+        "name": "Maze Rusher",
+        "layout": "normal",
+        "mana_cost": "{5}{R}",
+        "cmc": 6.0,
+        "type_line": "Creature — Elemental",
+        "power": "6",
+        "toughness": "3",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Haste"
+        ],
+        "reference_printing": {
+          "id": "864d2eb8-e27f-4f84-9725-d2ae6446e217",
+          "set": "dgm",
+          "collector_number": "33",
+          "released_at": "2013-05-03"
+        },
+        "oracle_text_sha256": "e2f3af9c284fe8a6d20b4beba85265fc19355a1eb053d4274e22277c59629f6a"
+      }
+    },
+    {
+      "facts_sha256": "03083373afde699f4012c8208ea7e4a2eeae590d691114e99a019ac67f224e0b",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "635360cd-0114-47d1-8a98-e6a3678652a8",
+        "name": "Maze Sentinel",
+        "layout": "normal",
+        "mana_cost": "{5}{W}",
+        "cmc": 6.0,
+        "type_line": "Creature — Elemental",
+        "power": "3",
+        "toughness": "6",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Vigilance"
+        ],
+        "reference_printing": {
+          "id": "7a977e2d-a2bc-42d1-be7d-36a822c6a66e",
+          "set": "dgm",
+          "collector_number": "4",
+          "released_at": "2013-05-03"
+        },
+        "oracle_text_sha256": "f1469d9358b7159e64dfc0490bfedc6a5f14fdeb9ecf4304fa846c3aba3263aa"
+      }
+    },
+    {
+      "facts_sha256": "007694def46675764084dab46f25f124a0b53f0bd31ebfc6e50ff06fdd001810",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "3e7707df-54e3-4307-9695-2de4e3edcf89",
+        "name": "Noggle Bandit",
+        "layout": "normal",
+        "mana_cost": "{1}{U/R}{U/R}",
+        "cmc": 3.0,
+        "type_line": "Creature — Noggle Rogue",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "R",
+          "U"
+        ],
+        "color_identity": [
+          "R",
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "552c9c66-8023-41ef-8d4f-3b0dc30743f3",
+          "set": "eve",
+          "collector_number": "106",
+          "released_at": "2008-07-25"
+        },
+        "oracle_text_sha256": "b927a4da8bf8df7e65e0653442304e3d2666687a9f5a60d660a9364e08c1d82f"
+      }
+    },
+    {
+      "facts_sha256": "073832b852eb18d9112f2516f94843f0613ba38babef68847904c4835800d27e",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "6279078a-5c77-4a9e-8e9b-e99310363b6f",
+        "name": "Prowling Nightstalker",
+        "layout": "normal",
+        "mana_cost": "{3}{B}",
+        "cmc": 4.0,
+        "type_line": "Creature — Nightstalker",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "c17d83ad-d078-4c72-9ff2-d068fc6fcdd3",
+          "set": "me4",
+          "collector_number": "93",
+          "released_at": "2011-01-10"
+        },
+        "oracle_text_sha256": "4bc95f6d93a18951f3955219dd931054e2ae94ef6fa969864fcfe2428d837714"
+      }
+    },
+    {
+      "facts_sha256": "006a0b2d82a27c27c93e5483d33ec62c87e0e90176ec2bd1302a6ac4b5720c3c",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "ca00eb17-e5c3-42c8-a665-431f5f95b67f",
+        "name": "Seeker",
+        "layout": "normal",
+        "mana_cost": "{2}{W}{W}",
+        "cmc": 4.0,
+        "type_line": "Enchantment — Aura",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Enchant"
+        ],
+        "reference_printing": {
+          "id": "7052825f-d9fc-4820-b8c4-dbc204730b7c",
+          "set": "4ed",
+          "collector_number": "49",
+          "released_at": "1995-04-01"
+        },
+        "oracle_text_sha256": "16cca205419143bcf44b74d682224b2b968828c28341f2bb3a209006fb365b0c"
+      }
+    },
+    {
+      "facts_sha256": "7df27167866f1bad5a1df733ce85c1a15787f6daffcff93a42be77ba32a15b8a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "5b15dcac-38dc-4957-bc01-40153ea07559",
+        "name": "Silhana Ledgewalker",
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "cmc": 2.0,
+        "type_line": "Creature — Elf Rogue",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Hexproof"
+        ],
+        "reference_printing": {
+          "id": "21a2d11e-48b7-4e9a-a574-838cc26c2b17",
+          "set": "otc",
+          "collector_number": "206",
+          "released_at": "2024-04-19"
+        },
+        "oracle_text_sha256": "b31cc05dc84e1170e3c842107e06fe640b9b186cb7f93407b7df8b33a9970ea8"
+      }
+    },
+    {
+      "facts_sha256": "c74bcb422fa04595d30146a2f7dd6fb0e90468534de4550e3a1858b5c6d3ffa7",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "78d5ce34-f160-4925-a4ce-25a3546d97c7",
+        "name": "Skirk Shaman",
+        "layout": "normal",
+        "mana_cost": "{1}{R}{R}",
+        "cmc": 3.0,
+        "type_line": "Creature — Goblin Shaman",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "59b675da-f709-4aa3-8967-c9771234f9d8",
+          "set": "tsr",
+          "collector_number": "191",
+          "released_at": "2021-03-19"
+        },
+        "oracle_text_sha256": "56af9d85e91d4401ae925ecfa6a398e9004984e96f48d0efac7a252ee3e695cd"
+      }
+    },
+    {
+      "facts_sha256": "ea716f5946aabfc0ca16f9e3620f5004a590e7a4af6b9e768a3f7c7517d3fc1b",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "8ea941aa-ee0c-4830-912a-0c672546aa0c",
+        "name": "Soul Kiss",
+        "layout": "normal",
+        "mana_cost": "{2}{B}",
+        "cmc": 3.0,
+        "type_line": "Enchantment — Aura",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Enchant"
+        ],
+        "reference_printing": {
+          "id": "0fe92f08-5748-4b5c-b74b-d6ef73fbd3fa",
+          "set": "me2",
+          "collector_number": "112",
+          "released_at": "2008-09-22"
+        },
+        "oracle_text_sha256": "39e0917d25c13ba98c2a423e78ee8f500c66010cdcfa47b3f277a627707a701b"
+      }
+    },
+    {
+      "facts_sha256": "e18faf2c77245a73bc85e4e6ce562455ee846b67654f40d35759685d0e053ded",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "ba71eb8a-f9f8-4608-88d8-963a1770d8d4",
+        "name": "Treetop Bracers",
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "cmc": 2.0,
+        "type_line": "Enchantment — Aura",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Enchant"
+        ],
+        "reference_printing": {
+          "id": "b84185d8-c058-4fe7-b46e-f5ca90e70f12",
+          "set": "10e",
+          "collector_number": "304",
+          "released_at": "2007-07-13"
+        },
+        "oracle_text_sha256": "a9cb6411e55a0806fa4cc0a71b3ee4132b0fe76c504aa85c08a9c6f108b1d8ec"
+      }
+    },
+    {
+      "facts_sha256": "038e3bbf96f0d0b4bfee72ad78542f58832051af70a5dc42875cc5c9f0f9092b",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "e4606bc2-faaa-4dd8-9109-55ce3440cf5b",
+        "name": "Treetop Rangers",
+        "layout": "normal",
+        "mana_cost": "{2}{G}",
+        "cmc": 3.0,
+        "type_line": "Creature — Elf Ranger",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "33f1a343-250b-4a30-a3b5-296282a70446",
+          "set": "usg",
+          "collector_number": "279",
+          "released_at": "1998-10-12"
+        },
+        "oracle_text_sha256": "c298718befd5ca8bae397644cfae1cef4240429c806e6c429db2b3987b9c9b15"
+      }
+    },
+    {
+      "facts_sha256": "42aba84386242adccd38d80543fc54bbe3420a51e9ae226536d21701cca835f5",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "f62d4910-4547-43f6-909c-fc6a86ecc922",
+        "name": "Treetop Scout",
+        "layout": "normal",
+        "mana_cost": "{G}",
+        "cmc": 1.0,
+        "type_line": "Creature — Elf Scout",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "2fa39646-a609-4b37-b8de-97893ae43c49",
+          "set": "scg",
+          "collector_number": "130",
+          "released_at": "2003-05-26"
+        },
+        "oracle_text_sha256": "c298718befd5ca8bae397644cfae1cef4240429c806e6c429db2b3987b9c9b15"
+      }
+    },
+    {
+      "facts_sha256": "b14cb1ffcb76bff35b2756a5e5f7d69dbaa8ed35e2d5f021cdcbfd6274830abc",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "c7ec52b1-295a-4daa-86fd-dcbe6fb412d7",
+        "name": "Pippin's Bravery",
+        "layout": "normal",
+        "mana_cost": "{G}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "bc60dc65-6813-4d57-877b-df195ed00d00",
+          "set": "ltr",
+          "collector_number": "182",
+          "released_at": "2023-06-23"
+        },
+        "oracle_text_sha256": "6eecb353c8561da608ab9b35e6d58560c9b556f1ee391556012ef372805cfd62"
+      }
+    },
+    {
+      "facts_sha256": "6586c1c87dc84e5e0fa2113a033d7e5852b5f1feeba821f88aecdd5605be6a2c",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "957e8ded-90e7-4bc6-98c1-eb6af1fd0ce5",
+        "name": "Strip Bare",
+        "layout": "normal",
+        "mana_cost": "{W}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "51173fa1-7cd4-4093-982a-db0d46564a8a",
+          "set": "shm",
+          "collector_number": "24",
+          "released_at": "2008-05-02"
+        },
+        "oracle_text_sha256": "49631a30affed7a746d6b4fc9cb7f90db85a44ef69562b5298b47e44add4c4be"
+      }
+    },
+    {
+      "facts_sha256": "f971697596fd721f8aae985b8d95ed965c6d9d72acd7464f2b34caad053493bc",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "1b9dd2b6-d14d-4c1e-9885-00ab2c0bf8da",
+        "name": "Telekinesis",
+        "layout": "normal",
+        "mana_cost": "{U}{U}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "d63f7944-5738-4a13-8f84-6813c188ac3a",
+          "set": "me1",
+          "collector_number": "52",
+          "released_at": "2007-09-10"
+        },
+        "oracle_text_sha256": "007f2ec8912305bfcb2c5754111fc5bc48b82fd23d137c4e1c0206c5c26ae72b"
+      }
+    },
+    {
+      "facts_sha256": "c07c20d7ffcf4bd931cf5fe601558aa11daca63fe990ef6a63e96a201f92e315",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "6a555c10-4dc2-455d-87b4-c7fdbf3d29a6",
+        "name": "Virulent Wound",
+        "layout": "normal",
+        "mana_cost": "{B}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "all_parts": [
+          {
+            "id": "470618f6-f67f-44c6-a086-285632508915",
+            "component": "combo_piece",
+            "name": "Poison Counter",
+            "type_line": "Card"
+          },
+          {
+            "id": "7ae09e1a-c257-45e9-88c8-7b1a7a6d714b",
+            "component": "combo_piece",
+            "name": "Virulent Wound",
+            "type_line": "Instant"
+          }
+        ],
+        "reference_printing": {
+          "id": "7ae09e1a-c257-45e9-88c8-7b1a7a6d714b",
+          "set": "mbs",
+          "collector_number": "57",
+          "released_at": "2011-02-04"
+        },
+        "oracle_text_sha256": "a7cf74002494d1cc52cc75fec19ea25683e934b789a0a4f577f016e570e0348f"
+      }
+    },
+    {
+      "facts_sha256": "4bad3fa2c51b4ca8f73214e05f22b8a99289df1c0ddea3e2bac37015932b9f8b",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "68865793-daeb-4c55-80cb-12853f9f96c4",
+        "name": "Amoeboid Changeling",
+        "layout": "normal",
+        "mana_cost": "{1}{U}",
+        "cmc": 2.0,
+        "type_line": "Creature — Shapeshifter",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Changeling"
+        ],
+        "reference_printing": {
+          "id": "068518d2-f061-4061-b208-158e991156b6",
+          "set": "lrw",
+          "collector_number": "51",
+          "released_at": "2007-10-12"
+        },
+        "oracle_text_sha256": "88e5809be84177966ea615388a7d3790c4ddd00f3182c9ec9347429f305d450b"
+      }
+    },
+    {
+      "facts_sha256": "e9ca06edab2c80e4a545d53889c3f8f5b2a1f721fff9a13f77c959f5d8442d31",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "fdd4ef61-607a-4090-9380-dabbbb448519",
+        "name": "Atarka Beastbreaker",
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "cmc": 2.0,
+        "type_line": "Creature — Human Warrior",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Formidable"
+        ],
+        "reference_printing": {
+          "id": "c8ef9a03-3044-4e90-9409-c330972fcafb",
+          "set": "dtk",
+          "collector_number": "174",
+          "released_at": "2015-03-27"
+        },
+        "oracle_text_sha256": "554957cfdc5c53814028f9f859a906b845e0e46d00baa4808862dd7ecfd22173"
+      }
+    },
+    {
+      "facts_sha256": "eafa6a17768a881ece93543bb307f2ec403d0d06d385da7a40d12950a97aa5d0",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "63e86054-5e9c-48fe-92a1-b71aeb6ee57f",
+        "name": "Gilt-Blade Prowler",
+        "layout": "normal",
+        "mana_cost": "{2}{B}",
+        "cmc": 3.0,
+        "type_line": "Creature — Human Rogue",
+        "power": "2",
+        "toughness": "3",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "32a8cf47-cfe4-4a11-a57d-bebeb2fae437",
+          "set": "mh2",
+          "collector_number": "86",
+          "released_at": "2021-06-18"
+        },
+        "oracle_text_sha256": "0edff9648aca2282af7c07db08494eb2f167e248de12d58129601efb19023790"
+      }
+    },
+    {
+      "facts_sha256": "37785058fd8516e10df065471f5184501da309a8f81ebdf8d78b59cb868cc335",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "f696b727-083e-4825-80d9-4bac35289958",
+        "name": "Glade Watcher",
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "cmc": 2.0,
+        "type_line": "Creature — Elemental",
+        "power": "3",
+        "toughness": "3",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Formidable",
+          "Defender"
+        ],
+        "reference_printing": {
+          "id": "02c9c6d9-e715-4b70-a10e-8bc5a4e9e938",
+          "set": "dtk",
+          "collector_number": "188",
+          "released_at": "2015-03-27"
+        },
+        "oracle_text_sha256": "ed6813487bfd0d107323adea60ab2a9a9ee7a090afe0a80b6ef4c1c292a5ca73"
+      }
+    },
+    {
+      "facts_sha256": "031499d400415b68f86ce2f0c39541f2317c9ec54d108215c0376efc269287e8",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "d44ff432-7485-448f-a08d-8417e18b8820",
+        "name": "Kavu Recluse",
+        "layout": "normal",
+        "mana_cost": "{2}{R}",
+        "cmc": 3.0,
+        "type_line": "Creature — Kavu",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "6f04ac02-3eff-4a66-8320-ee7b4357522f",
+          "set": "pls",
+          "collector_number": "64",
+          "released_at": "2001-02-05"
+        },
+        "oracle_text_sha256": "b5fa85aceb87b23c18232edc3ff5d05a0492a0efb89cebd10a5d28dbba04683d"
+      }
+    },
+    {
+      "facts_sha256": "9f831b45a098eeea3f213c7c5d772e3c96b1a0e5a637c9a95c424ddd0a4a6ca6",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "95625072-c457-4224-b509-5feaa35e9ca6",
+        "name": "Slimy Kavu",
+        "layout": "normal",
+        "mana_cost": "{2}{R}",
+        "cmc": 3.0,
+        "type_line": "Creature — Kavu",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "8e82044d-88cd-4ee4-8ec9-e71a0a85ed46",
+          "set": "inv",
+          "collector_number": "170",
+          "released_at": "2000-10-02"
+        },
+        "oracle_text_sha256": "baca16f534287908253d7979038e304629366b8bc08c39e11c73684b5e4d3eb1"
+      }
+    },
+    {
+      "facts_sha256": "098840ec9e35b31d2041b9aef0bf0d592a194108664aed94db85efabdfe1f3d9",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "9a1bc869-08a1-4a70-9c9f-2e02e47cd95b",
+        "name": "Tidal Warrior",
+        "layout": "normal",
+        "mana_cost": "{U}",
+        "cmc": 1.0,
+        "type_line": "Creature — Merfolk Warrior",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "24a16bf4-de91-49b0-bc6e-ab1d38a484e9",
+          "set": "ddt",
+          "collector_number": "20",
+          "released_at": "2017-10-24"
+        },
+        "oracle_text_sha256": "d2a08646f203de1a637429a726a77395a8e5a7968d76f72f3bbbafe7e3486575"
+      }
+    },
+    {
+      "facts_sha256": "ff7bed3fad306b8487204cd2475971ec886e4ad770bd9d0bbee46c83bbe2da0e",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "1e33f39b-a61a-4a09-a541-16cc1bd53d02",
+        "name": "Aether Burst",
+        "layout": "normal",
+        "mana_cost": "{1}{U}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "3d09ea4a-0d3a-40b8-be0f-a31693099c4f",
+          "set": "ody",
+          "collector_number": "60",
+          "released_at": "2001-10-01"
+        },
+        "oracle_text_sha256": "ee663f058f7570d30df9480364e07110857532401ff1cdf58e045a4a1bc95c7c"
+      }
+    },
+    {
+      "facts_sha256": "12f7b60fbdb8558a50b5d78f9609245abca461c60f68c84ad9d660880370ddb8",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "8f0ab2fb-297a-4824-8d2c-0120eec09e5e",
+        "name": "Sound the Call",
+        "layout": "normal",
+        "mana_cost": "{2}{G}",
+        "cmc": 3.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "ae586221-c13c-4f4e-83ae-9b1ab0aeae61",
+          "set": "csp",
+          "collector_number": "123",
+          "released_at": "2006-07-21"
+        },
+        "oracle_text_sha256": "48747a19dbc9519b6d998e05245c37c35e99011422254b1d9decb228b30da5f9"
+      }
+    },
+    {
+      "facts_sha256": "7ece30e994ff90754fb8843dcf07b6232ba910ebb73bac258616c2bb59e9abc8",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "4e07d30a-d29a-49bc-ab49-41ea4116a18c",
+        "name": "Siege Smash",
+        "layout": "normal",
+        "mana_cost": "{1}{R}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Split second"
+        ],
+        "reference_printing": {
+          "id": "f33e3b25-76f5-4263-a309-9ea97f2d8248",
+          "set": "mh3",
+          "collector_number": "136",
+          "released_at": "2024-06-14"
+        },
+        "oracle_text_sha256": "a20cbd9b2a08dac99038c5a92e2999b412f1f78f8b8a0d71a723683c094f5d55"
+      }
     }
   ]
 }

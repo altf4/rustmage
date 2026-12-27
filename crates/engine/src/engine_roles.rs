@@ -90,6 +90,7 @@ pub(super) struct RoleState {
     /// Exact source durations indexed by the permanent or player that cannot receive counters.
     pub counter_prohibitions: Option<std::sync::Arc<source_linked_effects::CounterProhibitions>>,
     pub phase_in_holds: Option<SharedVec<phasing::PhaseInHold>>,
+    /// Sorted by object, with one entry per remaining untap step.
     pub next_controller_untap_locks: legality_work::Rows<ObjectRef>,
     /// Seat of the next actual untap step, then card slot of the exact locked permanent.
     pub next_players_untap_locks: [legality_work::Rows<Option<ObjectRef>>; 2],

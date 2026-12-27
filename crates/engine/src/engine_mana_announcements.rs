@@ -123,6 +123,19 @@ impl Game {
                             self.gain_life_from_mana_ability(item.controller, i128::from(amount));
                         }
                     }
+                    ManaFollowup::SacrificeWithoutCounter(kind) => {
+                        if self.counter_count(source.id, kind) == 0
+                            && self.exact_source_can_sacrifice(item)
+                        {
+                            // The ability itself causes this sacrifice, even inside another payment.
+                            self.record_cast_mana_sacrifice();
+                            self.sacrifice_batch_caused(
+                                &[(item.controller, source.id)],
+                                Some(item.controller),
+                                false,
+                            );
+                        }
+                    }
                     ManaFollowup::RemoveTime => {
                         if self.remove_mana_time_counter(source.object) {
                             self.record_cast_mana_time_removal(source.object);

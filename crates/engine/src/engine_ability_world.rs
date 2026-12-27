@@ -1793,6 +1793,13 @@ pub(super) trait CharacteristicWorld {
             _ => None,
         }
     }
+    fn controlled_multicolored_creature(&self, source: ObjectRef, id: CardId) -> bool {
+        let target = self.object(id);
+        target.zone == Zone::Battlefield
+            && target.controller == self.object(source.card).controller
+            && self.kinds(id) & 1 != 0
+            && self.colors(id).count_ones() >= 2
+    }
     fn other_controlled_legendary_creature(&self, source: ObjectRef, id: CardId) -> bool {
         let target = self.object(id);
         target.zone == Zone::Battlefield

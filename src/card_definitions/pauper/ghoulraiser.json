@@ -1,0 +1,69 @@
+{
+  "name": "Ghoulraiser",
+  "catalogue_id": 16981,
+  "oracle_id": "614f748b-5d31-440d-a7c0-3ba12dc63c24",
+  "facts_sha256": "0b2675d13dfe250dc74d2d857ef786306c51a697ef6b0e1ca2d498d7369db225",
+  "physical_metadata_sha256": "d31ed0eb7849479512b32ef8a117c2972b4cbdc07441c2cb24a79d1204b19308",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/Ghoulraiser.java",
+  "java_sha256": "cd28e6f2df48511a607f11575a4b0ff191231c263493af735ab83204b4331c2f",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardAtRandomEffect.java",
+      "sha256": "ee605021f872ea418e9eb71f420f0235b229f5634a76b492a7370300a896f1ef"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "850ccdcb-2cd7-4f27-aa9b-917a62a5e94d",
+    "set": "jmp",
+    "collector_number": "238",
+    "uri": "https://scryfall.com/card/jmp/238/ghoulraiser?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/850ccdcb-2cd7-4f27-aa9b-917a62a5e94d",
+    "type_line": "Creature — Zombie",
+    "oracle_text_sha256": "14cb19d2c71a894afaa3e2a5e619b876069d0df92248bb1382c7f74f61bf9a2e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered17.rs::random_returns_are_filtered_and_sleuth_checks_morbid"
+}

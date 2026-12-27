@@ -830,6 +830,8 @@ pub enum StaticAbilityFragment {
         keywords: Keywords,
     },
     OtherControlledLegendaryCreatureKeywords(Keywords),
+    /// Continuous layer-six grant using each recipient's current colors.
+    ControlledMulticoloredCreatureKeywords(Keywords),
     /// Live grant to other tapped legendary creatures while the provider qualifies.
     ControlledOtherTappedLegendaryCreatureKeywords {
         condition: StatValue,
@@ -1178,6 +1180,8 @@ pub enum StaticAbilityFragment {
     AttachedCreatureUnblockableWhileAttackingAlone,
     /// No creature can block the equipped attacker while its current power is at most this amount.
     AttachedCreatureUnblockableWithPowerAtMost(i128),
+    /// The bearer can't be blocked by creatures matching all these characteristics.
+    AttachedForbiddenBlocker(&'static [TargetPredicate]),
     AttachmentRule(Keywords),
     /// Choose the grant by the attachment controller's turn.
     AttachmentTurnChoiceKeywords {
@@ -1547,6 +1551,8 @@ pub enum StaticAbilityFragment {
     CannotBeBlockedByCreaturesWithKeyword(Keywords),
     CannotBeBlockedByCreaturesOfColor(u8),
     OnlyBlockedByCreaturesOfSubtype(&'static str),
+    /// This attacker can't be blocked by creatures matching all these characteristics.
+    ForbiddenBlocker(&'static [TargetPredicate]),
     /// This permanent can block only attacking creatures with flying.
     CanBlockOnlyFlying,
     /// Controlled creatures meeting either live stat bound cannot be blocked.

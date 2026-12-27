@@ -371,6 +371,29 @@ impl CardRules {
             !matches!(self.effect, Effect::Unsupported),
             "complete authored card lacks behavior"
         );
+        let mut limit_index = 0;
+        while limit_index < self.extras.activation_turn_limits.len() {
+            let (slot, limit) = self.extras.activation_turn_limits[limit_index];
+            assert!(
+                (slot as usize) < self.activated.len(),
+                "turn limit lacks activated slot"
+            );
+            assert!(limit > 1, "use once_per_turn for a single activation");
+            let rules = self.activated[slot as usize];
+            assert!(
+                !rules.once_per_turn && !matches!(rules.guard, ActivationGuard::Boast),
+                "conflicting activation limits"
+            );
+            let mut previous = 0;
+            while previous < limit_index {
+                assert!(
+                    self.extras.activation_turn_limits[previous].0 != slot,
+                    "duplicate activation turn limit"
+                );
+                previous += 1;
+            }
+            limit_index += 1;
+        }
         let mut power_up_index = 0;
         while power_up_index < self.extras.power_up_abilities.len() {
             let slot = self.extras.power_up_abilities[power_up_index] as usize;
@@ -608,6 +631,8 @@ pub struct CardExtras {
     /// Other equivalents of the printed mana cost, for hybrid reduction choices.
     /// These are not alternative casting costs.
     pub power_up_mana_cost_alternatives: &'static [ManaCost],
+    /// Printed slot and its fixed maximum activations per turn (two or more).
+    pub activation_turn_limits: &'static [(u16, u8)],
     pub activation_target_reductions: &'static [(u16, TargetActivationReduction)],
     /// Generic cost reduced by the chosen target's counters of this kind.
     pub activation_target_counter_discounts: &'static [(u16, CounterKind)],
@@ -838,6 +863,7 @@ impl CardExtras {
         power_up_additional_uses: 0,
         power_up_other_creature_reduction: 0,
         power_up_mana_cost_alternatives: &[],
+        activation_turn_limits: &[],
         activation_target_reductions: &[],
         activation_target_counter_discounts: &[],
         activation_target_color_discounts: &[],

@@ -135,3 +135,28 @@ fn entry_can_exclude_or_include_the_source_independently_of_the_reveal() {
     turn_up(&mut game, hidden);
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
 }
+
+#[test]
+fn either_players_permanent_can_trigger_the_turn_up_observer() {
+    const WATCHER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::AnyPermanentTurnedFaceUp,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        }],
+        ..CardRules::EMPTY
+    };
+    let observer = named("Authority of the Consuls");
+    let _rules = fixture_rules::activate(&[(observer, &WATCHER)]);
+    let p = Player::P0;
+    for controller in [p, p.other()] {
+        let mut game = scenario(p);
+        spawn(&mut game, controller, observer, Zone::Battlefield);
+        let hidden = cloak(&mut game, p, named("Bear Cub"));
+        assert!(game.state.pending_triggers.is_empty());
+        turn_up(&mut game, hidden);
+        assert_eq!(game.state.players[controller.index()].life, 21);
+        assert_eq!(game.state.players[controller.other().index()].life, 20);
+    }
+}
