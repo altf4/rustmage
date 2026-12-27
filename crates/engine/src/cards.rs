@@ -9460,6 +9460,9 @@ pub enum Instruction {
     RemoveTargetCountersForCount(CountFilter),
     RemoveUpToTargetCounters(u16),
     RemoveAnyTargetCounters,
+    /// Optionally remove this counter kind from any number of controlled creatures.
+    /// Saves the actual total for later instructions in the same resolution.
+    RemoveControlledCreatureCounters(CounterKind),
     /// Optional non-targeted source-counter removal; an actual removal queues the named reflexive trigger.
     MayRemoveAnySourceCounterReflexive(u16),
     CreateTokensWithCounters {
@@ -10120,6 +10123,8 @@ pub enum AmountValue {
     CounterPlacementAmount,
     /// Quantity actually removed in the triggering counter event.
     CounterRemovalAmount,
+    /// Actual counter quantity removed by the resolution's distributed choice.
+    ResolutionRemovedCounters,
     /// Actual +1/+1 counters the controller put on their own creatures this turn.
     PlusOneCountersPutOnControlledCreaturesThisTurn,
     /// Mana actually produced by the exact resolved mana ability.

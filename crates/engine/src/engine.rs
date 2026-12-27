@@ -757,7 +757,8 @@ pub use source_prevention::{ChosenSourceShieldView, DamageSourceChoiceView, Dama
 pub mod counter_removal;
 use counter_removal::TargetCounterRemoval;
 pub use counter_removal::{
-    CounterRemovalDomain, PlayerCounterRemovalDomain, TargetPlayerCounterRemovalView,
+    CounterRemovalDomain, DistributedCounterRemovalView, PlayerCounterRemovalDomain,
+    TargetPlayerCounterRemovalView,
 };
 #[doc(hidden)]
 #[path = "engine_entry_batch_triggers.rs"]
@@ -4431,6 +4432,8 @@ pub struct Observation {
     pub target_counter_removal: Option<TargetCounterRemovalView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub target_player_counter_removal: Option<TargetPlayerCounterRemovalView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub distributed_counter_removal: Option<DistributedCounterRemovalView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub entry_batch_copy: Vec<EntryBatchCopyView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -6524,7 +6527,7 @@ impl Game {
                     .iter()
                     .any(|row| emit(Action::ChooseEntryBatchCopy { object: row.object }));
             }
-            Pending::TargetCounterRemoval { .. } => {
+            Pending::TargetCounterRemoval { player } => {
                 let choice = s
                     .active_resolution()
                     .target_counter_removal
@@ -6534,6 +6537,9 @@ impl Game {
                     TargetCounterRemoval::Permanent(choice) => choice,
                     TargetCounterRemoval::Player(choice) => {
                         return self.visit_player_counter_removal(choice, emit);
+                    }
+                    TargetCounterRemoval::Distributed(choice) => {
+                        return self.visit_distributed_counter_removal(player, choice, emit);
                     }
                 };
                 if choice.selected.total() >= u128::from(choice.minimum)
@@ -12227,6 +12233,11 @@ impl Game {
                 );
                 self.try_run_program().map_err(Error::InvalidState)?;
             }
+            Action::ChooseEffectObject { object }
+                if matches!(self.state.pending, Pending::TargetCounterRemoval { .. }) =>
+            {
+                self.select_distributed_counter_donor(object)?;
+            }
             Action::PutHandCreature { object }
             | Action::PutHandPermanent { object }
             | Action::PutHandLand { object }
@@ -12400,12 +12411,7 @@ impl Game {
                 self.choose_effect_object(player, object);
             }
             Action::ChooseCounterRemoval { counters } => {
-                let TargetCounterRemoval::Permanent(choice) = self.target_counter_removal_mut()?
-                else {
-                    return Err(Error::InvalidState("permanent counter removal"));
-                };
-                choice.selected = counters;
-                self.finish_target_counter_removal();
+                self.choose_permanent_counter_removal(counters)?;
             }
             Action::SelectTargetCounter { counter } => {
                 let TargetCounterRemoval::Permanent(choice) = self.target_counter_removal_mut()?
@@ -16386,6 +16392,10 @@ impl Game {
             },
             target_player_counter_removal: match self.visible_target_counter_removal(owns_choice) {
                 Some(TargetCounterRemoval::Player(choice)) => Some(*choice),
+                _ => None,
+            },
+            distributed_counter_removal: match self.visible_target_counter_removal(owns_choice) {
+                Some(TargetCounterRemoval::Distributed(choice)) => Some(choice.clone()),
                 _ => None,
             },
             face_down_permanents: self.face_down_views(viewer),

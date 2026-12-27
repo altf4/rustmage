@@ -308,6 +308,12 @@ check_record!(
 );
 
 check_record!(
+    DistributedCounterRemovalView,
+    switch [],
+    replay [kind, recipient, selected]
+);
+
+check_record!(
     TargetPlayerCounterRemovalView,
     switch [],
     replay [target, maximum, selected]
@@ -317,6 +323,16 @@ check_record!(
     TurnCallbackView,
     switch [],
     replay [event, once, names, expiry, item]
+);
+
+check_record!(
+    programs::ResolutionFacts,
+    switch [],
+    replay [
+        card_type, targets, copy_targets, damage, revealed_library_batch,
+        remembered_controller_counts, removed_counter_amount, sacrificed_card_types,
+        remembered_counter_distribution, resolution_x, die_roll
+    ]
 );
 
 check_record!(

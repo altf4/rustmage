@@ -778,3 +778,129 @@ fn entry_name_trigger_rechecks_the_exact_creature_and_its_last_battlefield_name(
         assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
     }
 }
+
+const COUNTER_COLLECTOR: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::RemoveControlledCreatureCounters(CounterKind::PlusOne),
+            Instruction::PutCountersScaled {
+                subject: Subject::Source,
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Multiple {
+                    value: &AmountValue::ResolutionRemovedCounters,
+                    factor: 2,
+                },
+            },
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn remove_counter_amount(amount: u64) -> Action {
+    Action::ChooseCounterRemoval {
+        counters: Counters::of(CounterKind::PlusOne, amount),
+    }
+}
+
+#[test]
+fn optional_counter_removal_spans_owned_creatures_before_awarding_twice_the_actual_total() {
+    let def = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(def, &COUNTER_COLLECTOR)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let donor = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let large_donor = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let opposing = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+        let noncreature = put(&mut game, player, "Springleaf Drum", Zone::Battlefield);
+        let receiver = spawn(&mut game, player, def, Zone::Hand);
+        for (object, amount) in [
+            (donor, 3),
+            (large_donor, 130),
+            (opposing, 4),
+            (noncreature, 4),
+        ] {
+            game.add_counter(object, CounterKind::PlusOne, amount);
+        }
+        game.add_counter(donor, CounterKind::Charge, 1);
+        cast(&mut game, receiver, None);
+        resolve_next(&mut game);
+        let triggered = game.snapshot();
+        resolve_next(&mut game);
+        assert_eq!(game.state.pending, Pending::TargetCounterRemoval { player });
+        let choosing = game.snapshot();
+
+        act(&mut game, Action::FinishTargetCounterRemoval);
+        assert_eq!(game.counter_count(donor, CounterKind::PlusOne), 3);
+        assert_eq!(game.counter_count(receiver, CounterKind::PlusOne), 0);
+
+        game.restore(&choosing).unwrap();
+        for ineligible in [opposing, noncreature, receiver] {
+            assert!(!game.legal_actions().contains(&Action::ChooseEffectObject {
+                object: game.object_ref(ineligible)
+            }));
+        }
+        let donor_ref = game.object_ref(donor);
+        let large_ref = game.object_ref(large_donor);
+        act(&mut game, Action::ChooseEffectObject { object: donor_ref });
+        act(&mut game, remove_counter_amount(0));
+        act(&mut game, Action::ChooseEffectObject { object: donor_ref });
+        let selected_donor = game.snapshot();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == remove_counter_amount(2))
+            .unwrap();
+        act(&mut game, remove_counter_amount(2));
+        let raw = game.snapshot();
+        game.restore(&selected_donor).unwrap();
+        game.apply_index(player, game.revision(), index).unwrap();
+        assert!(game.snapshot() == raw);
+        assert_eq!(
+            game.observe(player)
+                .distributed_counter_removal
+                .unwrap()
+                .selected,
+            [(donor_ref, 2)]
+        );
+        assert!(
+            game.observe(player.other())
+                .distributed_counter_removal
+                .is_none()
+        );
+        assert_eq!(game.counter_count(donor, CounterKind::PlusOne), 3);
+        assert!(
+            !game
+                .legal_actions()
+                .contains(&Action::ChooseEffectObject { object: donor_ref })
+        );
+
+        act(&mut game, Action::ChooseEffectObject { object: large_ref });
+        let before_invalid_amount = game.snapshot();
+        assert_eq!(
+            game.apply(player, remove_counter_amount(131)),
+            Err(Error::IllegalAction)
+        );
+        assert!(game.snapshot() == before_invalid_amount);
+        act(&mut game, remove_counter_amount(65));
+        assert_eq!(game.counter_count(large_donor, CounterKind::PlusOne), 130);
+        act(&mut game, Action::FinishTargetCounterRemoval);
+        assert_eq!(game.counter_count(receiver, CounterKind::PlusOne), 134);
+        assert_eq!(game.counter_count(donor, CounterKind::PlusOne), 1);
+        assert_eq!(game.counter_count(donor, CounterKind::Charge), 1);
+        assert_eq!(game.counter_count(large_donor, CounterKind::PlusOne), 65);
+        assert_eq!(game.counter_count(opposing, CounterKind::PlusOne), 4);
+        assert_eq!(game.counter_count(noncreature, CounterKind::PlusOne), 4);
+
+        game.restore(&triggered).unwrap();
+        game.move_object(receiver, Zone::Exile);
+        resolve_next(&mut game);
+        act(&mut game, Action::ChooseEffectObject { object: donor_ref });
+        act(&mut game, remove_counter_amount(1));
+        act(&mut game, Action::FinishTargetCounterRemoval);
+        assert_eq!(game.counter_count(donor, CounterKind::PlusOne), 2);
+        assert_eq!(game.counter_count(receiver, CounterKind::PlusOne), 0);
+    }
+}

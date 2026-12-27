@@ -1297,6 +1297,12 @@ impl Game {
                     _ => unreachable!("counter-placement amount requires its frozen event"),
                 }
             }
+            AmountValue::ResolutionRemovedCounters => self
+                .state
+                .active_resolution()
+                .facts
+                .as_ref()
+                .map_or(0, |facts| facts.removed_counter_amount),
             AmountValue::CounterRemovalAmount => {
                 match item.event_object.as_deref().map(|event| &event.facts) {
                     Some(EventObjectFacts::CountersRemoved { amount }) => u128::from(*amount),

@@ -77,6 +77,7 @@ pub(super) struct ResolutionFacts {
     pub damage: Option<RememberedDamage>,
     pub revealed_library_batch: Option<SharedVec<ObjectRef>>,
     pub remembered_controller_counts: [u64; 2],
+    pub removed_counter_amount: u128,
     pub sacrificed_card_types: Option<u16>,
     pub remembered_counter_distribution:
         Option<super::color_sequences::RememberedCounterDistribution>,
@@ -14491,6 +14492,11 @@ impl Game {
                                 selected: Counters::default(),
                             }),
                         );
+                        return Ok(());
+                    }
+                }
+                Instruction::RemoveControlledCreatureCounters(kind) => {
+                    if self.start_distributed_counter_removal(item.controller, kind) {
                         return Ok(());
                     }
                 }

@@ -29,11 +29,24 @@ pub struct TargetPlayerCounterRemovalView {
     pub selected: PlayerCounters,
 }
 
+/// An untargeted allocation that commits only after every donor and amount are chosen.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct DistributedCounterRemovalView {
+    pub kind: CounterKind,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recipient: Option<ObjectRef>,
+    /// Exact objects and requested amounts, sorted by object identity.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub selected: Vec<(ObjectRef, u64)>,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum TargetCounterRemoval {
     Permanent(TargetCounterRemovalView),
     Player(TargetPlayerCounterRemovalView),
+    Distributed(DistributedCounterRemovalView),
 }
 
 impl TargetCounterRemoval {
@@ -42,6 +55,7 @@ impl TargetCounterRemoval {
             + match self {
                 Self::Permanent(choice) => choice.selected.owned_bytes(),
                 Self::Player(_) => 0,
+                Self::Distributed(choice) => std::mem::size_of_val(choice.selected.as_slice()),
             }
     }
 }
@@ -131,23 +145,32 @@ impl Game {
         {
             return None;
         }
-        let TargetCounterRemoval::Permanent(choice) = self
-            .state
-            .resolving
-            .as_ref()?
-            .target_counter_removal
-            .as_deref()?
-        else {
-            return None;
-        };
-        (self.on_battlefield(choice.target.card)
-            && self.object_ref(choice.target.card) == choice.target)
-            .then(|| CounterRemovalDomain {
-                recipient: choice.target,
-                available: self.counter_amounts(choice.target.card).to_owned(),
-                minimum: choice.minimum,
-                maximum: choice.maximum,
-            })
+        let resolution = self.state.resolving.as_ref()?;
+        match resolution.target_counter_removal.as_deref()? {
+            TargetCounterRemoval::Permanent(choice) => (self.on_battlefield(choice.target.card)
+                && self.object_ref(choice.target.card) == choice.target)
+                .then(|| CounterRemovalDomain {
+                    recipient: choice.target,
+                    available: self.counter_amounts(choice.target.card).to_owned(),
+                    minimum: choice.minimum,
+                    maximum: choice.maximum,
+                }),
+            TargetCounterRemoval::Distributed(choice) => {
+                let recipient = choice.recipient?;
+                let count = self.available_distributed_counter_removal(
+                    resolution.item.controller,
+                    recipient,
+                    choice.kind,
+                );
+                Some(CounterRemovalDomain {
+                    recipient,
+                    available: Counters::of(choice.kind, count),
+                    minimum: 0,
+                    maximum: None,
+                })
+            }
+            TargetCounterRemoval::Player(_) => None,
+        }
     }
     pub fn player_counter_removal_domain(&self) -> Option<PlayerCounterRemovalDomain> {
         if self.state.outcome.is_some()
@@ -185,6 +208,130 @@ impl Game {
                     < self.state.players[choice.target.index()].player_counter(counter)
                     && emit(Action::SelectTargetPlayerCounter { counter })
             })
+    }
+
+    fn available_distributed_counter_removal(
+        &self,
+        player: Player,
+        object: ObjectRef,
+        kind: CounterKind,
+    ) -> u64 {
+        if self.on_battlefield(object.card)
+            && self.object_ref(object.card) == object
+            && self.state.objects[object.card as usize].controller == player
+        {
+            let count = self.counter_count(object.card, kind);
+            if count != 0 && self.is_creature(object.card) {
+                return count;
+            }
+        }
+        0
+    }
+
+    fn distributed_counter_donors(
+        &self,
+        player: Player,
+        kind: CounterKind,
+    ) -> impl Iterator<Item = ObjectRef> + '_ {
+        self.state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(move |(id, _)| {
+                let object = self.object_ref(id as CardId);
+                (self.available_distributed_counter_removal(player, object, kind) != 0)
+                    .then_some(object)
+            })
+    }
+
+    pub(super) fn start_distributed_counter_removal(
+        &mut self,
+        player: Player,
+        kind: CounterKind,
+    ) -> bool {
+        if let Some(facts) = &mut self.state.active_resolution_mut().facts {
+            facts.removed_counter_amount = 0;
+        }
+        if self
+            .distributed_counter_donors(player, kind)
+            .next()
+            .is_none()
+        {
+            return false;
+        }
+        self.start_target_counter_removal(
+            player,
+            TargetCounterRemoval::Distributed(DistributedCounterRemovalView {
+                kind,
+                recipient: None,
+                selected: Vec::new(),
+            }),
+        );
+        true
+    }
+
+    pub(super) fn visit_distributed_counter_removal(
+        &self,
+        player: Player,
+        choice: &DistributedCounterRemovalView,
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> bool {
+        if choice.recipient.is_some() {
+            return self
+                .read_counter_removal_domain()
+                .or_rollback("distributed counter removal domain")
+                .representatives(&mut |counters| emit(Action::ChooseCounterRemoval { counters }));
+        }
+        emit(Action::FinishTargetCounterRemoval)
+            || self
+                .distributed_counter_donors(player, choice.kind)
+                .any(|object| {
+                    choice
+                        .selected
+                        .binary_search_by_key(&object, |row| row.0)
+                        .is_err()
+                        && emit(Action::ChooseEffectObject { object })
+                })
+    }
+
+    pub(super) fn select_distributed_counter_donor(
+        &mut self,
+        object: ObjectRef,
+    ) -> Result<(), Error> {
+        let TargetCounterRemoval::Distributed(choice) = self.target_counter_removal_mut()? else {
+            return Err(Error::InvalidState("distributed counter removal"));
+        };
+        choice.recipient = Some(object);
+        Ok(())
+    }
+
+    pub(super) fn choose_permanent_counter_removal(
+        &mut self,
+        counters: Counters,
+    ) -> Result<(), Error> {
+        match self.target_counter_removal_mut()? {
+            TargetCounterRemoval::Permanent(choice) => choice.selected = counters,
+            TargetCounterRemoval::Distributed(choice) => {
+                let object = choice
+                    .recipient
+                    .take()
+                    .ok_or(Error::InvalidState("counter donor"))?;
+                let amount = counters.get(choice.kind);
+                if amount != 0 {
+                    let position = choice
+                        .selected
+                        .binary_search_by_key(&object, |row| row.0)
+                        .expect_err("each donor is allocated once");
+                    choice.selected.insert(position, (object, amount));
+                }
+                return Ok(());
+            }
+            TargetCounterRemoval::Player(_) => {
+                return Err(Error::InvalidState("permanent counter removal"));
+            }
+        }
+        self.finish_target_counter_removal();
+        Ok(())
     }
 
     pub(super) fn start_target_counter_removal(
@@ -232,6 +379,29 @@ impl Game {
             .take()
             .or_rollback("target counter removal");
         match *choice {
+            TargetCounterRemoval::Distributed(mut choice) => {
+                let player = self.state.active_resolution().item.controller;
+                // Freeze all removable amounts before changing any object.
+                for (object, amount) in &mut choice.selected {
+                    *amount = (*amount).min(self.available_distributed_counter_removal(
+                        player,
+                        *object,
+                        choice.kind,
+                    ));
+                }
+                let mut removed = 0;
+                for (object, amount) in choice.selected {
+                    self.pay_counters(object.card, &Counters::of(choice.kind, amount));
+                    removed += u128::from(amount);
+                }
+                if removed != 0 {
+                    self.state
+                        .active_resolution_mut()
+                        .facts
+                        .get_or_insert_default()
+                        .removed_counter_amount = removed;
+                }
+            }
             TargetCounterRemoval::Player(choice) => {
                 self.state.players[choice.target.index()].remove_player_counters(choice.selected)
             }

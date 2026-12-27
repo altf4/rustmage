@@ -1661,6 +1661,7 @@ impl Game {
             | AmountValue::UntapStepCount
             | AmountValue::CounterPlacementAmount
             | AmountValue::CounterRemovalAmount
+            | AmountValue::ResolutionRemovedCounters
             | AmountValue::PlusOneCountersPutOnControlledCreaturesThisTurn
             | AmountValue::ManaAbilityOutput
             | AmountValue::CreatureCombatDamageAmount
