@@ -3,9 +3,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::REACH,
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Graveyard,
-        guard: ActivationGuard::ControlledPlaneswalkerSubtypeLoyaltyAtLeast {
-            subtype: "Vivien",
-            minimum: 0,
+        guard: ActivationGuard::StatAtLeast {
+            value: StatValue::Count(CountFilter {
+                zone: CountZone::Battlefield,
+                relation: 0,
+                kind: 64,
+                exclude: 0,
+                subtype: Some("Vivien"),
+                basic: false,
+                other: false,
+                cards_only: false,
+            }),
+            minimum: 1,
         },
         cost: ActivationCost {
             generic: 2,

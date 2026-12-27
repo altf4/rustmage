@@ -48,15 +48,18 @@ fn colossal_majesty_checks_power_at_its_own_upkeep_and_again_at_resolution() {
     wrong_turn.state.active = opponent;
     wrong_turn.begin_step(Step::Upkeep);
     wrong_turn.give_priority();
+    wrong_turn.prepare_triggers();
     assert!(wrong_turn.state.stack.is_empty());
     let mut too_small = game.clone();
     too_small.move_object(qualifying, Zone::Graveyard);
     too_small.begin_step(Step::Upkeep);
     too_small.give_priority();
+    too_small.prepare_triggers();
     assert!(too_small.state.stack.is_empty());
 
     game.begin_step(Step::Upkeep);
     game.give_priority();
+    game.prepare_triggers();
     assert_eq!(game.state.stack.len(), 1);
     let mut interrupted = game.clone();
     interrupted.state.priority = opponent;
