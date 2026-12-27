@@ -376,16 +376,15 @@ impl Game {
     }
 
     pub(super) fn sba_required(&self) -> bool {
-        [Player::P0, Player::P1]
-            .into_iter()
-            .any(|player| self.needs_start_engines(player))
-            || self
-                .state
-                .objects
-                .iter()
-                .enumerate()
-                .any(|(id, object)| self.battle_protector_update(id as CardId, object).is_some())
-            || self.collect_sba_batch().changes_state()
+        ability_evaluation::during_visit(self, || {
+            [Player::P0, Player::P1]
+                .into_iter()
+                .any(|player| self.needs_start_engines(player))
+                || self.state.objects.iter().enumerate().any(|(id, object)| {
+                    self.battle_protector_update(id as CardId, object).is_some()
+                })
+                || self.collect_sba_batch().changes_state()
+        })
     }
     pub(super) fn state_based_actions(&mut self) {
         if matches!(self.state.step, Step::Pregame | Step::Untap)
@@ -407,13 +406,14 @@ impl Game {
                     self.state.players[player.index()].speed = 1;
                 }
             }
-            let protectors: Vec<_> = self
-                .state
-                .objects
-                .iter()
-                .enumerate()
-                .filter_map(|(id, object)| self.battle_protector_update(id as CardId, object))
-                .collect();
+            let protectors: Vec<_> = ability_evaluation::during_visit(self, || {
+                self.state
+                    .objects
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(id, object)| self.battle_protector_update(id as CardId, object))
+                    .collect()
+            });
             for (reference, player) in protectors {
                 self.set_battle_protector(reference, player);
             }
