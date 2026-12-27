@@ -152,6 +152,15 @@ impl Template {
         }
     }
 
+    fn is_mana(self) -> bool {
+        self.mana.is_some()
+            || self
+                .definition
+                .activation(self.ability)
+                .mana_production()
+                .is_some()
+    }
+
     fn is_loyalty(self) -> bool {
         self.mana.is_none()
             && self
@@ -424,7 +433,7 @@ pub(super) fn has_nonmana_activated_ability<W: CharacteristicWorld + ?Sized>(
             .any(|ability| ability.mana_production().is_none())
         || evaluation.has_nonmana_self_activation(world, id)
         || evaluation
-            .shared_borrowed_capabilities(world, id)
+            .shared_borrowed_capabilities(world, id, false)
             .any(|grant| grant.nonmana)
         || state.printed
             && borrowed_activations::local_abilities(world, id)
@@ -631,12 +640,14 @@ impl DonorInventory {
     }
 
     fn has_printed_activation(&self, state: &LayerSixObject, filter: AbilityFilter) -> bool {
-        state.printed
-            && (self
-                .printed
-                .iter()
-                .any(|template| filter.permits(*template))
-                || self.borrowed_activation(None, filter))
+        self.printed.iter().any(|template| {
+            filter.permits(*template)
+                && if template.is_mana() {
+                    state.printed_mana
+                } else {
+                    state.printed
+                }
+        }) || state.printed && self.borrowed_activation(None, filter)
     }
 
     // The set of enabled grants changes as effects start. Consult the
@@ -671,13 +682,28 @@ impl DonorInventory {
             }
         }
         let mut active_links = linear::IdSet::default();
-        (state.printed && self.printed.iter().copied().any(&mut emit))
+        let mut mana_links = linear::IdSet::default();
+        self.printed
+            .iter()
+            .copied()
+            .filter(|template| {
+                if template.is_mana() {
+                    state.printed_mana
+                } else {
+                    state.printed
+                }
+            })
+            .any(&mut emit)
             || state
                 .grants
                 .iter()
                 .filter_map(|grant| {
                     if grant.kind == GrantedAbilityKind::LinkedExileActivations {
                         active_links.insert(linear::identity(Some(grant.source)));
+                        return None;
+                    }
+                    if grant.kind == GrantedAbilityKind::LinkedExileManaActivations {
+                        mana_links.insert(linear::identity(Some(grant.source)));
                         return None;
                     }
                     let GrantedAbilityKind::ActivatedTemplate(ability) = grant.kind else {
@@ -729,7 +755,9 @@ impl DonorInventory {
                 .filter_map(|ability| {
                     legality_work::relation_reads(1);
                     let active = ability.grantor.map_or(state.printed, |source| {
-                        active_links.contains(linear::identity(Some(source)))
+                        let key = linear::identity(Some(source));
+                        active_links.contains(key)
+                            || ability.mana_production().is_some() && mana_links.contains(key)
                     });
                     active.then(|| {
                         Template::new(
@@ -825,7 +853,7 @@ impl DonorInventories {
     ) -> bool {
         let inventory = self.inventory(donor);
         let state = &objects[donor as usize];
-        let recipient = effect.recipients.contains(&donor);
+        let recipient = effect.recipients().contains(&donor);
         let grants_abilities = |rows: &[ability_order::LayerSixGrant]| {
             rows.iter().any(|row| {
                 row.recipient == donor
@@ -853,6 +881,9 @@ impl DonorInventories {
                         })
             }
             LayerSixAction::Remove => recipient && inventory.has_activation(state, filter),
+            LayerSixAction::RemoveLandNonmana(_) => {
+                recipient && inventory.has_activation(state, filter)
+            }
             LayerSixAction::RemoveAndGrant(rows) => {
                 recipient && inventory.has_activation(state, filter) || grants_abilities(rows)
             }

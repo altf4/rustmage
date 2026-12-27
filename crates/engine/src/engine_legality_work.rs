@@ -232,6 +232,7 @@ thread_local! {
 #[cfg(feature = "test-support")]
 thread_local! {
     static RELATION_READS: Cell<usize> = const { Cell::new(0) };
+    static LAND_NONMANA_ROWS: Cell<usize> = const { Cell::new(0) };
     // Separate menu construction, display and a single raw proposal.
     static CHOICE_CHECKS: Cell<usize> = const { Cell::new(0) };
     static CONTROL_ATTACHMENT_VISITS: Cell<usize> = const { Cell::new(0) };
@@ -266,6 +267,9 @@ impl Game {
         LIBRARY_BOTTOM_SLOT_MOVES.replace(0)
     }
 
+    pub fn take_land_nonmana_rows() -> usize {
+        LAND_NONMANA_ROWS.replace(0)
+    }
     pub fn take_relation_reads() -> usize {
         RELATION_READS.replace(0)
     }

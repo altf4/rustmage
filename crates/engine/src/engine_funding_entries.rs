@@ -242,6 +242,7 @@ impl EntryProjection {
                         F::RemoveAttachedAbilities
                             | F::RemoveLiveAbilities(_)
                             | F::BlankOpposingNamedLands
+                            | F::LandsLoseNonmanaAbilities
                             | F::LoyaltyPlaneswalkerCreature
                     )
                 })

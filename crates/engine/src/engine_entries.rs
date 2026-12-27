@@ -466,7 +466,10 @@ impl EntryMove {
             return;
         }
         let named = named.get_or_insert_with(|| ability_evaluation::named_land_effects(world));
-        if !basic_type_setter && !named.has_names(self.controller) {
+        if !basic_type_setter
+            && !named.has_names(self.controller)
+            && !named.has_land_nonmana_candidate()
+        {
             return;
         }
         let preview = preview_needed.then(|| preview(self)).flatten();
@@ -474,8 +477,10 @@ impl EntryMove {
             || (self.entry_kinds(), self.before.name),
             |entrant| (entrant.kinds, entrant.name),
         );
-        self.loses_printed_land_abilities =
-            kinds & 2 != 0 && (basic_type_setter || named.matches(self.controller, name));
+        self.loses_printed_land_abilities = kinds & 2 != 0
+            && (basic_type_setter
+                || named.matches(self.controller, name)
+                || named.lands_lose_nonmana_abilities(world));
     }
 
     pub(super) fn apply_impending_cost(&mut self, cast: Option<CastInfo>) {

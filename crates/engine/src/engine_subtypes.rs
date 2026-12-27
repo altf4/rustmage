@@ -1486,6 +1486,8 @@ pub(super) fn nonbasic_land_type_setters<W: ability_world::CharacteristicWorld +
 pub(super) struct NamedLandEffects {
     clear_times: [std::collections::BTreeMap<&'static str, Vec<u64>>; 2],
     other_removers: Vec<ObjectRef>,
+    land_nonmana_candidates: bool,
+    active_land_nonmana_removal: std::cell::OnceCell<bool>,
 }
 
 impl NamedLandEffects {
@@ -1507,6 +1509,10 @@ impl NamedLandEffects {
                     match fragment {
                         StaticAbilityFragment::BlankOpposingNamedLands => {
                             named |= entry_modes::group_enabled(world, source, group);
+                        }
+                        StaticAbilityFragment::LandsLoseNonmanaAbilities => {
+                            found.land_nonmana_candidates |=
+                                entry_modes::group_enabled(world, source, group);
                         }
                         StaticAbilityFragment::RemoveAttachedAbilities
                         | StaticAbilityFragment::RemoveLiveAbilities(_)
@@ -1540,7 +1546,25 @@ impl NamedLandEffects {
     }
 
     pub(super) fn any_removal(&self) -> bool {
-        !self.other_removers.is_empty() || self.clear_times.iter().any(|names| !names.is_empty())
+        self.land_nonmana_candidates
+            || !self.other_removers.is_empty()
+            || self.clear_times.iter().any(|names| !names.is_empty())
+    }
+
+    pub(super) fn has_land_nonmana_candidate(&self) -> bool {
+        self.land_nonmana_candidates
+    }
+
+    pub(super) fn lands_lose_nonmana_abilities<W: ability_world::CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+    ) -> bool {
+        self.land_nonmana_candidates
+            && *self.active_land_nonmana_removal.get_or_init(|| {
+                ability_evaluation::during_visit(world, || {
+                    ability_evaluation::evaluate_abilities(world).lands_lose_nonmana_abilities
+                })
+            })
     }
 
     pub(super) fn other_removers(&self) -> &[ObjectRef] {

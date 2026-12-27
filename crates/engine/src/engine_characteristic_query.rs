@@ -148,7 +148,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         mut visit: impl FnMut(ManaProduction),
     ) {
         if let Some(evaluation) = &self.evaluation {
-            for capabilities in evaluation.shared_borrowed_capabilities(self.world, id) {
+            for capabilities in evaluation.shared_borrowed_capabilities(self.world, id, true) {
                 capabilities.mana_recipes().for_each(&mut visit);
             }
         }
@@ -2055,22 +2055,29 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 })
         })
     }
-    pub(super) fn linked_exile_activation_grant_available(
+    pub(super) fn linked_exile_activation_grant_mana_only(
         &self,
         recipient: CardId,
         provider: ObjectRef,
         matches: impl Fn(&StaticAbilityFragment) -> bool,
-    ) -> bool {
+    ) -> Option<bool> {
+        use ability_order::GrantedAbilityKind;
         if let Some(evaluation) = &self.evaluation {
-            evaluation.result.objects[recipient as usize]
-                .grants
-                .iter()
-                .any(|grant| {
-                    grant.source == provider
-                        && grant.kind == ability_order::GrantedAbilityKind::LinkedExileActivations
-                })
+            let mut mana_only = None;
+            for grant in &evaluation.result.objects[recipient as usize].grants {
+                if grant.source != provider {
+                    continue;
+                }
+                match grant.kind {
+                    GrantedAbilityKind::LinkedExileActivations => return Some(false),
+                    GrantedAbilityKind::LinkedExileManaActivations => mana_only = Some(true),
+                    _ => {}
+                }
+            }
+            mana_only
         } else {
             self.continuous_fragment_available(provider.card, matches)
+                .then_some(false)
         }
     }
 
@@ -2101,7 +2108,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 .grants
                 .iter()
                 .filter(|grant| {
-                    grant.kind != ability_order::GrantedAbilityKind::LinkedExileActivations
+                    !matches!(grant.kind,
+                        ability_order::GrantedAbilityKind::LinkedExileActivations
+                            | ability_order::GrantedAbilityKind::LinkedExileManaActivations
+                    )
                 })
                 .map(|grant| GrantedAbilityView {
                     grantor: grant.source,
@@ -2467,6 +2477,13 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     }
     fn attacker_row(&self, id: CardId) -> Option<&Attacker> {
         ability_evaluation::query_attacker(self.game, id, &self.attackers)
+    }
+    fn printed_mana_abilities_available(&self, id: CardId) -> bool {
+        self.object(id).zone != Zone::Battlefield
+            || self
+                .evaluation
+                .as_ref()
+                .is_none_or(|v| v.result.objects[id as usize].printed_mana)
     }
     fn printed_abilities_available(&self, id: CardId) -> bool {
         self.object(id).zone != Zone::Battlefield

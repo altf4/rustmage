@@ -2234,7 +2234,9 @@ impl<'g> FundingState<'g> {
                             *index as u16,
                         )
                     } else {
-                        ability_world::CharacteristicWorld::printed_abilities_available(self, id)
+                        ability_world::CharacteristicWorld::printed_mana_abilities_available(
+                            self, id,
+                        )
                     }
             })
             .map(|(index, ability)| (index as u16, ability, None, None, None))

@@ -1028,6 +1028,8 @@ pub enum StaticAbilityFragment {
     /// Clear land subtypes in layer four and abilities in layer six from
     /// opposing lands whose current name matches this source's entry choice.
     BlankOpposingNamedLands,
+    /// All battlefield lands lose their nonmana abilities in layer six.
+    LandsLoseNonmanaAbilities,
     /// Layer six of a continuous effect whose layer-seven recipients use the same live clause.
     RemoveLiveAbilities(LiveStaticEffect),
     RemoveAttachedKeywords(Keywords),

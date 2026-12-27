@@ -162,12 +162,27 @@ impl ManaTapBonus {
                 })
                 .map(|fragment| (fragment, true));
             let copied = copied_triggers::tap_mana_triggers(world, source)
-                .filter(|_| query.printed_abilities_available(source))
+                .filter(|_| query.printed_mana_abilities_available(source))
                 .map(|fragment| (fragment, true));
             for (ordinal, (fragment, acquired)) in native.chain(acquired).chain(copied).enumerate()
             {
                 let available = || {
                     acquired
+                        || is_tap_mana_trigger(fragment)
+                            && query.printed_mana_abilities_available(source)
+                            && world.definition(source).static_ability_groups().iter().any(
+                                |group| {
+                                    group
+                                        .fragments
+                                        .iter()
+                                        .any(|candidate| std::ptr::eq(candidate, fragment))
+                                        && entry_modes::group_enabled(
+                                            world,
+                                            world.reference(source),
+                                            group,
+                                        )
+                                },
+                            )
                         || query.continuous_fragment_available(source, |candidate| {
                             std::ptr::eq(candidate, fragment)
                         })

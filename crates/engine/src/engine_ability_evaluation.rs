@@ -1325,6 +1325,7 @@ pub(super) struct EvaluatedAbilityGroup {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) struct AbilityEvaluation {
     pub result: LayerSixResult,
+    pub lands_lose_nonmana_abilities: bool,
     pub groups: legality_work::Rows<EvaluatedAbilityGroup>,
     // Groups are appended in printed order, contiguous for a given source.
     first_group: legality_work::Rows<usize>,
@@ -1382,13 +1383,16 @@ impl AbilityEvaluation {
         &'a self,
         world: &'a W,
         recipient: CardId,
+        mana: bool,
     ) -> impl Iterator<Item = &'a borrowed_activations::SharedBorrowedCapabilities> + 'a {
         let shared = &self.shared_borrowed;
         self.result.objects[recipient as usize]
             .grants
             .iter()
             .filter_map(move |grant| {
-                if grant.kind != GrantedAbilityKind::LinkedExileActivations {
+                if grant.kind != GrantedAbilityKind::LinkedExileActivations
+                    && !(mana && grant.kind == GrantedAbilityKind::LinkedExileManaActivations)
+                {
                     return None;
                 }
                 shared
@@ -2655,6 +2659,18 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
     let mut equipped_bonuses = Vec::new();
     let named_land_recipients =
         std::cell::LazyCell::new(|| subtypes::NamedLandRecipients::collect(world));
+    let effective_lands = std::cell::LazyCell::new(|| {
+        legality_work::charge(game.state.objects.len());
+        legality_work::land_nonmana_rows(game.state.objects.len());
+        Rc::new(
+            (0..game.state.objects.len())
+                .map(|id| id as CardId)
+                .filter(|&id| {
+                    world.object(id).zone == Zone::Battlefield && world.kinds(id) & 2 != 0
+                })
+                .collect(),
+        )
+    });
     let mut objects: Vec<_> = game
         .state
         .objects
@@ -2674,6 +2690,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             };
             LayerSixObject {
                 printed: true,
+                printed_mana: true,
                 printed_keywords: intrinsic,
                 granted_keywords: Keywords::NONE,
                 keywords: intrinsic.union(copied),
@@ -2768,6 +2785,9 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 .fragments
                 .iter()
                 .any(|fragment| matches!(fragment, StaticAbilityFragment::BlankOpposingNamedLands));
+            let removes_land_nonmana = origin.fragments.iter().any(|fragment| {
+                matches!(fragment, StaticAbilityFragment::LandsLoseNonmanaAbilities)
+            });
             let removes = removes_attachment
                 || removes_loyalty_creature
                 || live_removal.is_some()
@@ -2956,7 +2976,9 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             } else {
                 None
             };
-            let effect = if enabled && (removes || removes_keywords || provides) {
+            let effect = if enabled
+                && (removes || removes_land_nonmana || removes_keywords || provides)
+            {
                 let time = provider_time(source);
                 let recipients: Vec<_> = if removes_loyalty_creature {
                     (0..game.state.objects.len())
@@ -3072,6 +3094,8 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         } else {
                             LayerSixAction::Remove
                         }
+                    } else if removes_land_nonmana {
+                        LayerSixAction::RemoveLandNonmana(Rc::clone(&effective_lands))
                     } else if removes_keywords {
                         LayerSixAction::RemoveKeywordsAndGrant {
                             keywords: removed_keywords,
@@ -3405,7 +3429,15 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             }
         }
     }
+    let lands_lose_nonmana_abilities =
+        effects
+            .iter()
+            .zip(result.started.iter())
+            .any(|(effect, &started)| {
+                started && matches!(effect.action, LayerSixAction::RemoveLandNonmana(_))
+            });
     let mut evaluation = AbilityEvaluation {
+        lands_lose_nonmana_abilities,
         active_self_grants,
         nonmana_self_activations: OnceCell::new(),
         shared_borrowed: OnceCell::new(),

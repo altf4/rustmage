@@ -606,6 +606,7 @@ fn inventory_with_shared<W: CharacteristicWorld + ?Sized>(
         recipient,
         include_shared,
     ) {
+        let mut mana_only = false;
         let grantor = if link.shared {
             let provider = world.object(link.source.card);
             if provider.zone != Zone::Battlefield
@@ -625,14 +626,19 @@ fn inventory_with_shared<W: CharacteristicWorld + ?Sized>(
                 .iter()
                 .any(|g| g.fragments.iter().any(fragment))
                 || world.kinds(id) & 1 == 0
-                || check_available
-                    && !query
-                        .get_or_insert_with(|| {
-                            characteristic_query::CharacteristicQuery::in_world(world)
-                        })
-                        .linked_exile_activation_grant_available(id, link.source, fragment)
             {
                 continue;
+            }
+            if check_available {
+                let Some(only) = query
+                    .get_or_insert_with(|| {
+                        characteristic_query::CharacteristicQuery::in_world(world)
+                    })
+                    .linked_exile_activation_grant_mana_only(id, link.source, fragment)
+                else {
+                    continue;
+                };
+                mana_only = only;
             }
             Some(link.source)
         } else {
@@ -670,6 +676,12 @@ fn inventory_with_shared<W: CharacteristicWorld + ?Sized>(
             if card.card.legacy_subtype_mana_activation(index as u16)
                 || card.card.grants_activation(index as u16)
                 || card.card.self_granted_activation_template(index as u16)
+                || mana_only
+                    && card
+                        .card
+                        .activation(index as u16)
+                        .mana_production()
+                        .is_none()
             {
                 continue;
             }

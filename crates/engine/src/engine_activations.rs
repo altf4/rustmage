@@ -567,6 +567,8 @@ impl Game {
                     card,
                     index as u16,
                 )
+            } else if ability.mana_production().is_some() {
+                ability_world::CharacteristicWorld::printed_mana_abilities_available(self, card)
             } else {
                 self.printed_abilities_available(card)
             }
