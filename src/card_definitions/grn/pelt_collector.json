@@ -125,5 +125,6 @@
     "oracle_text_sha256": "0b65880aa6a36a17480502af39fcb63b0d47400fa817159775ee4fcfb005d837",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": "tests/grn_cards_guilds.rs::pelt_collector_counts_greater_enters_and_deaths_and_gains_trample_at_three"
 }

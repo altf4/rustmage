@@ -75,5 +75,6 @@
     "oracle_text_sha256": "6bae279a5a5efb8e0d26c1c588ee2a96d4c7e005ec380901db87cf21719197bb",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": "tests/grn_cards_guilds.rs::trostani_strengthens_other_creatures_and_restores_creature_owners"
 }

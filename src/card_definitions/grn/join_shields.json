@@ -65,5 +65,6 @@
     "oracle_text_sha256": "7b39eb06f4643a5eb71112bffc96a71df7b5185a9085bece7294ac7e3e1bf265",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": "tests/grn_cards_guilds.rs::emmara_triggers_from_convoke_and_join_shields_untaps_its_exact_cohort"
 }

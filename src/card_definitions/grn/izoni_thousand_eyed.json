@@ -100,5 +100,6 @@
     "oracle_text_sha256": "12a4c95bde3ec59094d658b6027d5102684e8954c493ac9555fc6498dd3971d5",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": "tests/grn_cards_guilds.rs::izoni_counts_creature_cards_and_sacrifices_another_creature"
 }

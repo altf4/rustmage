@@ -60,5 +60,6 @@
     "oracle_text_sha256": "3b629e50be2b07008c5c924bc35e690ecc0b7adb036c15f45bb7a89fb6c34489",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": "tests/grn_cards_guilds.rs::vivid_revival_returns_only_own_multicolored_cards_then_exiles_itself"
 }

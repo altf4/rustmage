@@ -70,5 +70,6 @@
     "oracle_text_sha256": "db773a30cae08ee199c0c438a729d51beebbe713e18d00a74f25cd4a551bf311",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": "tests/grn_cards_guilds.rs::glowspore_and_findbroker_offer_exact_graveyard_choices"
 }

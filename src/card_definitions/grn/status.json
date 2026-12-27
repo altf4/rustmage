@@ -90,5 +90,6 @@
     "index": 0,
     "sha256": "c975a1247b1583d1a02d115abbfe99141941495763e5a4703aeb55be613eb2ff"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": "tests/grn_cards_guilds.rs::status_changes_combat_and_statue_destroys_three_types"
 }

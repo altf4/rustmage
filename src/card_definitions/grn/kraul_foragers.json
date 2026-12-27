@@ -70,5 +70,6 @@
     "oracle_text_sha256": "c51e5bdad1e21a39b94fd1520029b5862f7fe466345d7668dfbe3984db8e1c5c",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": "tests/grn_cards_guilds.rs::undergrowth_entries_and_gain_count_actual_graveyard_creatures"
 }

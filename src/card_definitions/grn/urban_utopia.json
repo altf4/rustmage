@@ -105,5 +105,6 @@
     "oracle_text_sha256": "597ad7d9f13cf4be503d73ade44f8a63f0cb528431559412fa6f7bcf4b76a341",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": "tests/grn_cards_guilds.rs::urban_utopia_draws_and_grants_the_enchanted_lands_controller_mana"
 }

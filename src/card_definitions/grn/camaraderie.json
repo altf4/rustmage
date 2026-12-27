@@ -80,5 +80,6 @@
     "oracle_text_sha256": "d82220fb5f2b47bb0dd984d358a14ded188df175fe67aff9819eed5d3ea48a70",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": "tests/grn_cards_guilds.rs::peacemaker_and_camaraderie_apply_their_life_and_draw_effects"
 }

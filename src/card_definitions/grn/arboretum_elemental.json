@@ -55,5 +55,6 @@
     "oracle_text_sha256": "38e8566f417adb8d4e2815f536e2671a62ec4508e32251e34e144b52f67c631e",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": "tests/grn_cards_guilds.rs::convoke_creatures_pay_and_keep_their_printed_combat_abilities"
 }

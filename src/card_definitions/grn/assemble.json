@@ -85,5 +85,6 @@
     "index": 1,
     "sha256": "61f5e6e6a69989988495b4d21e5583ca5f0b9f9f681d36f4936d920901a6dd50"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": "tests/grn_cards_guilds.rs::assure_and_assemble_cast_with_their_own_costs_and_effects"
 }

@@ -65,5 +65,6 @@
     "oracle_text_sha256": "158f22c5f0c2a6912a833181bc8c556d16952d87e2a3ae795cd3f25d2be120d2",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": "tests/grn_cards_guilds.rs::march_and_colossus_use_the_declared_x"
 }

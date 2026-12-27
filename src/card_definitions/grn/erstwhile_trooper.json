@@ -95,5 +95,6 @@
     "oracle_text_sha256": "1d8f6d85b70faff4009c81276c91a3dcf6ef13c17c8c45ea54cfe2fffd0cbdc4",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": "tests/grn_cards_guilds.rs::trooper_and_charnel_troll_require_creature_cards"
 }

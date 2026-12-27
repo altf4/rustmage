@@ -55,5 +55,6 @@
     "oracle_text_sha256": "c581ed604a0504901e8a09c5b52618bd1ea6c85ce6b47750fbb8b578582678f5",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": "tests/grn_cards_guilds.rs::bounty_can_choose_the_same_creature_in_separate_target_groups"
 }

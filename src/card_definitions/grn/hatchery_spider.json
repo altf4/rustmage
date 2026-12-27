@@ -95,5 +95,6 @@
     "oracle_text_sha256": "dad8089841e05b8289812ba3df52e88325e46bf61f021a6457328c7b3ac0dc11",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": "tests/grn_cards_guilds.rs::hatchery_and_sumala_expose_their_different_library_choices"
 }
