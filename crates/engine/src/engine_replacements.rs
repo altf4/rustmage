@@ -1264,7 +1264,8 @@ pub(super) fn counters_prohibited<W: super::ability_world::CharacteristicWorld +
         return false;
     }
     targeted_counters_prohibited(world, object)
-        || global_counters_prohibited(world, world.kinds(object.card))
+        || (!world.static_sources().is_empty()
+            && global_counters_prohibited(world, world.kinds(object.card)))
 }
 fn targeted_counters_prohibited<W: super::ability_world::CharacteristicWorld + ?Sized>(
     world: &W,

@@ -158,6 +158,32 @@ check_record!(
     ]
 );
 
+// The copy blueprint and in-flight characteristics are reconstructed from
+// the chosen donor and current layer state before committing the entry batch.
+check_record!(
+    entries::EntryMove,
+    switch [],
+    replay [
+        token_creation, establishes_day, entry_emblem, exile_preparation, devour_preparation,
+        riot, copy_preparation, delayed_return_exile, exile_on_exit,
+        attach_to_controlled_creature, uses_next_enchantment_creature_counters, choice,
+        attachment_copy, gift, before, zone_plan, source_before, meld, craft_materials,
+        face_down, controller, opponent_controller_replaced, loses_printed_land_abilities,
+        battle_protector, destination, tapped, attachment, specified_attachment,
+        player_attachment, role_after, suspect_after, life_bonus, effect_counter,
+        effect_counter_kinds, type_entry_counters, effect_counters, post_entry_counters,
+        keywords_after, keywords_after_permanent, attack_trigger_after, equipment_after,
+        blank_with_haste_after, attach_equipment_to, return_modification, ghost_vacuum_after,
+        food_return, artifact_return, animation, enchantment_return, returned_aura, attacking,
+        sneak_paid, choose_attacking_defender, attacking_only_opponent_or_planeswalker,
+        attacking_entry_creature, skipped, reveal_hand, exile_free_until_end, public_origin,
+        played_land, life_paid, early_entry_choice, entry_replacement_selected, offspring_paid,
+        cast_payment, phyrexian_life, evoked, spectacle, cast_for_impending, linked_cast_exile,
+        cast_event, convokers, cast_added_creature_types, cast_origin, warp_controller,
+        blitz_paid, kicker_count, bargained, x, evidence_collected, counters
+    ]
+);
+
 check_record!(
     entries::AtomicCostCheckpoint,
     switch [before],
