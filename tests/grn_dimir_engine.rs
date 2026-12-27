@@ -719,3 +719,84 @@ fn the_graveyard_cast_selection_can_choose_its_own_surveilled_spell() {
     assert_eq!(game.object_view(selected).zone, Zone::Exile);
     assert_eq!(game.state.players[opponent.index()].life, 18);
 }
+
+const BORROW_OPPOSING_GRAVEYARD: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::ExileGraveyardRememberCards(PlayerSet::Opponent),
+            Instruction::ScheduleStepWithExiledResult {
+                step: TriggerStep::End,
+                relation: CastRelation::Any,
+                ability: 0,
+            },
+            Instruction::GrantExiledResultFlexibleCast,
+            Instruction::ExileResolvingSpell,
+        ],
+    ),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::DelayedStepIfAnyExiledCards,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ReturnDelayedExiledCardsToGraveyards],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn begin_end_step(game: &mut Game) {
+    game.begin_step(Step::End);
+    game.give_priority();
+    game.prepare_triggers();
+}
+
+#[test]
+fn graveyard_exile_casts_with_any_type_and_returns_only_its_retained_cohort() {
+    let _rules = fixture_rules::activate(&[(Card::Opt, &BORROW_OPPOSING_GRAVEYARD)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let stolen = put(&mut game, opponent, "Shock", Zone::Graveyard);
+    let land = put(&mut game, opponent, "Island", Zone::Graveyard);
+    let creature = put(&mut game, opponent, "Bear Cub", Zone::Graveyard);
+    let own = put(&mut game, player, "Island", Zone::Graveyard);
+    let unrelated = put(&mut game, opponent, "Forest", Zone::Exile);
+    let spell = spawn(&mut game, player, Card::Opt, Zone::Hand);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    for object in [stolen, land, creature, spell] {
+        assert_eq!(game.object_view(object).zone, Zone::Exile);
+    }
+    assert_eq!(game.object_view(own).zone, Zone::Graveyard);
+    reject(&mut game, Action::PlayLand { card: land });
+
+    let mut empty = game.clone();
+    for object in [stolen, land, creature] {
+        empty.move_object(object, Zone::Hand);
+        empty.move_object(object, Zone::Exile);
+    }
+    begin_end_step(&mut empty);
+    assert!(empty.state.stack.is_empty());
+
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 0, 1];
+    act(&mut game, Action::AnnounceExile { card: stolen });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(opponent),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.state.players[opponent.index()].life, 18);
+    assert_eq!(game.object_view(stolen).zone, Zone::Graveyard);
+    game.move_object(stolen, Zone::Exile);
+    begin_end_step(&mut game);
+    assert_eq!(game.state.stack.len(), 1);
+    settle(&mut game);
+    for object in [land, creature] {
+        assert_eq!(game.object_view(object).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(object).owner, opponent);
+    }
+    for object in [stolen, unrelated, spell] {
+        assert_eq!(game.object_view(object).zone, Zone::Exile);
+    }
+}

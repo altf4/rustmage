@@ -5034,6 +5034,8 @@ pub enum Instruction {
     /// Move the exact surviving delayed graveyard objects into their owners’ hands.
     ReturnDelayedGraveyardObjectsToHand,
     ReturnDelayedExiledObjectsToHand,
+    /// Return the still-exiled cards from this delayed cohort to their owners’ graveyards.
+    ReturnDelayedExiledCardsToGraveyards,
     /// Return the delayed packet's exact, still-exiled permanent cards under their owners' control.
     ReturnDelayedExiledPermanentsToOwners,
     /// Each returned card enters with the counters for all its matching prospective types.
@@ -12910,6 +12912,8 @@ pub enum TriggerCondition {
     },
     /// One packet for each controlled creature declared attacking or blocking.
     ControlledCreatureAttacksOrBlocks,
+    /// Schedule-only ability that triggers only while a card from its exact cohort remains exiled.
+    DelayedStepIfAnyExiledCards,
     /// The controller completed a positive scry or surveil instruction.
     ScryOrSurveil,
     /// The controller completed one positive surveil.

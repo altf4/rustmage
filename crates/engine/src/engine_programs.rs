@@ -1653,6 +1653,7 @@ impl Game {
                     TriggerCondition::EvidenceCollected
                     | TriggerCondition::YouRolledDice
                     | TriggerCondition::YouRolledNatural(_)
+                    | TriggerCondition::DelayedStepIfAnyExiledCards
                     | TriggerCondition::ScryOrSurveil
                     | TriggerCondition::Surveilled
                     | TriggerCondition::FirstSurveilThisTurn
@@ -9957,13 +9958,16 @@ impl Game {
                     );
                 }
                 Instruction::ReturnDelayedExiledObjectsToHand => {
-                    self.return_delayed_objects_to_hand(&item, Zone::Exile);
+                    self.move_delayed_objects(&item, Zone::Exile, Zone::Hand);
+                }
+                Instruction::ReturnDelayedExiledCardsToGraveyards => {
+                    self.move_delayed_objects(&item, Zone::Exile, Zone::Graveyard);
                 }
                 Instruction::ReturnDelayedGraveyardObjectsToHand => {
-                    self.return_delayed_objects_to_hand(&item, Zone::Graveyard);
+                    self.move_delayed_objects(&item, Zone::Graveyard, Zone::Hand);
                 }
                 Instruction::ReturnDelayedBattlefieldObjectsToHand => {
-                    self.return_delayed_objects_to_hand(&item, Zone::Battlefield);
+                    self.move_delayed_objects(&item, Zone::Battlefield, Zone::Hand);
                 }
                 Instruction::ReturnDelayedExiledPermanentsToOwners => {
                     self.return_delayed_exiled_permanents_to_owners(&item, &[]);
