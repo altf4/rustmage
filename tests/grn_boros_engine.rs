@@ -211,3 +211,70 @@ fn hand_play_restriction_follows_live_controller_and_preserves_top_library_route
     assert!(game.observe(P).known_library_top[P.index()].is_none());
     assert_eq!(game.object_view(graveyard_card).zone, Zone::Graveyard);
 }
+
+const EXTRA_TURN: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::GrantCreaturesForIncarnation {
+                filter: CreatureFilter {
+                    relation: 0,
+                    other: false,
+                    subtype: None,
+                    keyword: Keywords::NONE,
+                    attacking: false,
+                    tokens: None,
+                    artifact: false,
+                },
+                keywords: Keywords::INDESTRUCTIBLE,
+            },
+            Instruction::ExtraTurnWithEndTrigger(0),
+        ],
+    ),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::Reflexive,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::LoseGame(PlayerSet::Controller)],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn extra_turn_callback_preserves_prevention_and_grants_to_the_resolved_creature_cohort() {
+    let opt = definition("Opt");
+    let _rules = fixture_rules::activate(&[(opt, &EXTRA_TURN)]);
+    let mut game = scenario(P);
+    let survivor = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let returning = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    let enemy = put(&mut game, P.other(), "Grizzly Bears", Zone::Battlefield);
+    let spell = spawn(&mut game, P, opt, Zone::Hand);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+
+    assert!(game.keywords(survivor).contains(Keywords::INDESTRUCTIBLE));
+    assert!(game.keywords(returning).contains(Keywords::INDESTRUCTIBLE));
+    assert!(!game.keywords(enemy).contains(Keywords::INDESTRUCTIBLE));
+    let late = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    assert!(!game.keywords(late).contains(Keywords::INDESTRUCTIBLE));
+    let exact = game.object_ref(returning);
+    game.move_zone(returning, Zone::Exile);
+    game.move_zone(returning, Zone::Battlefield);
+    assert_ne!(game.object_ref(returning), exact);
+    assert!(!game.keywords(returning).contains(Keywords::INDESTRUCTIBLE));
+
+    game.state.step = Step::End;
+    game.give_priority();
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.active, P);
+    assert_eq!(game.outcome(), None);
+    assert!(!game.observe(P).damage_prevention_prohibited);
+    assert!(game.keywords(survivor).contains(Keywords::INDESTRUCTIBLE));
+
+    game.state.step = Step::Main2;
+    game.give_priority();
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    settle(&mut game);
+    assert_eq!(game.outcome(), Some(Outcome::Winner(P.other())));
+}

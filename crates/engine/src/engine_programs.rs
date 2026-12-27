@@ -14458,8 +14458,11 @@ impl Game {
                         DayNight::Night
                     });
                 }
+                Instruction::ExtraTurnWithEndTrigger(ability) => {
+                    self.add_extra_turn_with_rules(&item, Some(ability), false);
+                }
                 Instruction::ExtraTurnWithoutDamagePrevention { end_trigger } => {
-                    self.add_unpreventable_damage_turn(&item, end_trigger);
+                    self.add_extra_turn_with_rules(&item, end_trigger, true);
                 }
                 Instruction::TransformSource => self.transform_source(&item),
                 Instruction::TransformTarget => self.transform_target(&item),
@@ -20424,6 +20427,7 @@ impl Game {
                     );
                 }
                 Instruction::GrantCreatures { filter, keywords }
+                | Instruction::GrantCreaturesForIncarnation { filter, keywords }
                 | Instruction::GrantCreaturesRemembering { filter, keywords }
                 | Instruction::GrantCreatureKeywordAbilities { filter, keywords }
                 | Instruction::GrantCreaturesWithoutSubtype {
@@ -20471,13 +20475,14 @@ impl Game {
                             .ok_or("active resolution")?
                             .remembered_objects = Some(remembered);
                     }
-                    if matches!(
-                        instruction,
-                        Instruction::GrantCreatureKeywordAbilities { .. }
-                    ) {
-                        self.grant_keyword_abilities(&affected, source, keywords);
-                    } else {
-                        self.grant_keyword_effects(&affected, source, keywords);
+                    match instruction {
+                        Instruction::GrantCreatureKeywordAbilities { .. } => {
+                            self.grant_keyword_abilities(&affected, source, keywords);
+                        }
+                        Instruction::GrantCreaturesForIncarnation { .. } => {
+                            self.grant_keyword_effects_for_incarnation(&affected, source, keywords);
+                        }
+                        _ => self.grant_keyword_effects(&affected, source, keywords),
                     }
                 }
                 Instruction::GrantColoredCreatures {

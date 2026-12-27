@@ -6243,6 +6243,8 @@ pub enum Instruction {
     ExtraTurn {
         power_up_prohibited: bool,
     },
+    /// Queue a delayed trigger only if this extra turn reaches an end step.
+    ExtraTurnWithEndTrigger(u16),
     /// Damage cannot be prevented during this exact additional turn. A specified
     /// trigger fires only if that turn reaches the beginning of an end step.
     ExtraTurnWithoutDamagePrevention {
@@ -8842,6 +8844,11 @@ pub enum Instruction {
         keywords: Keywords,
     },
     GrantCreatures {
+        filter: CreatureFilter,
+        keywords: Keywords,
+    },
+    /// Grant to the current matching creatures for their current incarnations.
+    GrantCreaturesForIncarnation {
         filter: CreatureFilter,
         keywords: Keywords,
     },
