@@ -701,11 +701,19 @@ fn half_starting_life_changes_only_the_selected_player_through_ordinary_life_eve
             assert_eq!(state.life, if chosen { 10 } else { 20 });
             assert_eq!(
                 state.life_gained_this_turn,
-                if chosen { (10i128 - life).max(0) } else { 0 }
+                if chosen {
+                    u128::try_from((10i128 - life).max(0)).unwrap()
+                } else {
+                    0
+                }
             );
             assert_eq!(
                 state.life_lost_this_turn,
-                if chosen { (life - 10i128).max(0) } else { 0 }
+                if chosen {
+                    u128::try_from((life - 10i128).max(0)).unwrap()
+                } else {
+                    0
+                }
             );
         }
     }
