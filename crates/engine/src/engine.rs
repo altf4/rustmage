@@ -3371,6 +3371,7 @@ struct State {
     life_gain_prohibited: bool,
     #[allow(clippy::box_collection)]
     temporary_abilities: Option<Box<legality_work::Rows<TemporaryAbilityView>>>,
+    adapt_counter_overrides: Option<Box<legality_work::Rows<ObjectRef>>>,
     #[allow(clippy::box_collection)]
     self_granted_abilities: Option<Box<legality_work::Rows<self_granted::Row>>>,
     #[allow(clippy::box_collection)]
@@ -4577,6 +4578,9 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub exile_opposing_creature_deaths: Option<[bool; 2]>,
     pub temporary_abilities: Vec<TemporaryAbilityView>,
+    /// Exact battlefield objects whose next Adapt ignores counters until cleanup.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub adapt_counter_overrides: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub granted_exhaust_uses: Option<Vec<exhaust::GrantedExhaustUseView>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -5462,6 +5466,7 @@ impl Game {
                 suspend: None,
                 miracle: None,
                 temporary_abilities: None,
+                adapt_counter_overrides: None,
                 self_granted_abilities: None,
                 suspected: None,
                 solved_cases: None,
@@ -14300,6 +14305,7 @@ impl Game {
             self.capture_delayed_copy_source_departure(&before);
             self.capture_waiting_source_types(&before, false);
             self.forget_temporary_control(before.reference);
+            self.consume_adapt_counter_override(before.reference);
             self.forget_role(before.reference);
             self.forget_attachment_origin(before.reference);
             self.forget_base_stats(before.reference);
@@ -15348,6 +15354,7 @@ impl Game {
         }
         // Until-end-of-turn effects expire before any cleanup-induced SBA death.
         self.expire_cleanup_source_effects();
+        self.state.adapt_counter_overrides = None;
         self.expire_mana_color_retention();
         let expired_controls = self.expire_temporary_controls();
         if let Some(rows) = &mut self.state.self_granted_abilities {
@@ -16669,6 +16676,10 @@ impl Game {
                 .temporary_abilities
                 .as_ref()
                 .map_or_else(Vec::new, |grants| grants.to_vec()),
+            adapt_counter_overrides: s
+                .adapt_counter_overrides
+                .as_ref()
+                .map_or_else(Vec::new, |objects| objects.to_vec()),
             death_exile_replacements: s
                 .death_exile_replacements
                 .as_ref()
@@ -18081,6 +18092,10 @@ impl Game {
             + s.objects.len() * std::mem::size_of::<Object>()
             + s.linked_choices.as_ref().map_or(0, |c| c.bytes())
             + cast_entry_counters::owned_bytes(&s.cast_entry_counters)
+            + s.adapt_counter_overrides.as_ref().map_or(0, |objects| {
+                std::mem::size_of::<legality_work::Rows<ObjectRef>>()
+                    + objects.len() * std::mem::size_of::<ObjectRef>()
+            })
             + counter_placement_history::owned_bytes(&s.counter_placement_history)
             + s.first_counter_kind_events.as_ref().map_or(0, |rows| {
                 std::mem::size_of::<Vec<(ObjectRef, CounterKind)>>()

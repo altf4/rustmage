@@ -214,6 +214,19 @@ impl Game {
         moved
     }
 
+    pub(super) fn consume_adapt_counter_override(&mut self, object: ObjectRef) -> bool {
+        let Some(objects) = &mut self.state.adapt_counter_overrides else {
+            return false;
+        };
+        let before = objects.len();
+        objects.retain(|recipient| *recipient != object);
+        let consumed = before != objects.len();
+        if objects.is_empty() {
+            self.state.adapt_counter_overrides = None;
+        }
+        consumed
+    }
+
     pub(super) fn entering_subject(&self, item: &SpellView) -> Option<CardId> {
         item.entering_object
             .filter(|object| {
@@ -21155,6 +21168,33 @@ impl Game {
                         .map(|id| (self.object_ref(id), Counters::of(kind, 1)))
                         .collect();
                     self.effect_counters(placements, replacements::ResumeMode::Program);
+                }
+                Instruction::Adapt(amount) => {
+                    if let Some(source) = item.source.filter(|source| {
+                        self.on_battlefield(source.id)
+                            && self.object_ref(source.id) == source.object
+                    }) {
+                        let ignore_counters = self.consume_adapt_counter_override(source.object);
+                        if ignore_counters
+                            || self.counter_count(source.id, CounterKind::PlusOne) == 0
+                        {
+                            self.effect_counter(
+                                source.id,
+                                CounterKind::PlusOne,
+                                u64::from(amount),
+                                replacements::ResumeMode::Program,
+                            );
+                        }
+                    }
+                }
+                Instruction::GrantNextAdaptIgnoringCounters => {
+                    for recipient in self.keyword_subjects(&item, Subject::Targets) {
+                        let object = self.object_ref(recipient);
+                        let objects = self.state.adapt_counter_overrides.get_or_insert_default();
+                        if !objects.contains(&object) {
+                            objects.push(object);
+                        }
+                    }
                 }
                 Instruction::PutCounters { .. }
                 | Instruction::PutCountersThenScheduleEndStep { .. }

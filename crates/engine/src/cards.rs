@@ -4092,6 +4092,10 @@ impl BackupGrants {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Instruction {
+    /// Put this many +1/+1 counters on the exact source if it has none.
+    Adapt(u16),
+    /// The next Adapt of the legal target this turn ignores its +1/+1 counters.
+    GrantNextAdaptIgnoringCounters,
     /// Roll a simultaneous numerical group using owned game randomness.
     RollDice(DiceRollSpec),
     /// Branch on the highest retained, modified result of the current roll or its trigger.
