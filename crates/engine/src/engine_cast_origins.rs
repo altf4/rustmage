@@ -2451,9 +2451,12 @@ impl Game {
         } else {
             Vec::new()
         };
+        let mut hand_play_prohibited = None;
         for &object in self.resolution_cast_candidates(free).iter() {
             let origin = self.state.objects[object.card as usize].zone;
             if self.object_ref(object.card) != object
+                || (origin == Zone::Hand
+                    && *hand_play_prohibited.get_or_insert_with(|| self.hand_play_prohibited(player)))
                 || (!free.includes_origin(origin)
                     // CR 707.12: copies of the exact targets can occupy different public
                     // zones after replacements. The candidate list freezes their incarnations.

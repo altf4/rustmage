@@ -117,7 +117,11 @@ fn creature_substitution_keeps_mixed_batch_counts_and_tap_instructions() {
     for angel in angels {
         assert_eq!((angel.power, angel.toughness), (4, 4));
         assert!(angel.tapped);
-        assert!(angel.keywords.has(Keywords::FLYING | Keywords::VIGILANCE));
+        assert!(
+            angel
+                .keywords
+                .contains(Keywords::FLYING.union(Keywords::VIGILANCE))
+        );
     }
 
     let spell = put(&mut game, P, "Shock", Zone::Hand);
@@ -130,4 +134,80 @@ fn creature_substitution_keeps_mixed_batch_counts_and_tap_instructions() {
             .iter()
             .any(|token| token.card == ANGEL && !token.tapped)
     );
+}
+
+const HAND_PLAY_RESTRICTION: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[
+        StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::LookAtLibraryTop],
+        },
+        StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[
+                StaticAbilityFragment::PlayLandFromLibraryTop,
+                StaticAbilityFragment::CastFromLibraryTop(CastFilter::Any),
+            ],
+        },
+        StaticAbilityGroup {
+            line: 2,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::ControllerHandPlayProhibited],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn hand_play_restriction_follows_live_controller_and_preserves_top_library_routes() {
+    let bear = definition("Grizzly Bears");
+    let _rules = fixture_rules::activate(&[(bear, &HAND_PLAY_RESTRICTION)]);
+    let mut game = scenario(P);
+    let provider = spawn(&mut game, P.other(), bear, Zone::Battlefield);
+    let land = put(&mut game, P, "Island", Zone::Hand);
+    let shock = put(&mut game, P, "Shock", Zone::Hand);
+    let adventure = put(&mut game, P, "Questing Druid", Zone::Hand);
+    let split = put(&mut game, P, "Cease // Desist", Zone::Hand);
+    let graveyard_card = put(&mut game, P.other(), "Forest", Zone::Graveyard);
+    let top_spell = put(&mut game, P, "Opt", Zone::Library);
+    let top_land = put(&mut game, P, "Forest", Zone::Library);
+    let actions = [
+        Action::PlayLand { card: land },
+        Action::AnnounceCast { card: shock },
+        Action::AnnounceAdventure { card: adventure },
+        Action::AnnounceSplit {
+            card: split,
+            half: SplitHalf::Left,
+            method: CastMethod::Normal,
+            flash_surcharge: false,
+        },
+    ];
+    for action in &actions {
+        assert!(game.legal_actions().contains(action), "{action:?}");
+    }
+
+    game.record_control(game.object_ref(provider), P, None);
+    for action in &actions {
+        reject(&mut game, action.clone());
+    }
+    assert!(game.spell_origin_prohibited(P, shock, definition("Shock")));
+    assert!(game.observe(P).known_library_top[P.index()].is_some());
+    assert!(game.observe(P.other()).known_library_top[P.index()].is_none());
+    act(&mut game, Action::PlayLand { card: top_land });
+    assert!(game.legal_actions().iter().any(|action| matches!(
+        action,
+        Action::AnnounceLibraryTop { object, .. } if object.card == top_spell
+    )));
+
+    game.record_control(game.object_ref(provider), P.other(), None);
+    let legal = game.legal_actions();
+    for action in &actions[1..] {
+        assert!(legal.contains(action), "{action:?}");
+    }
+    assert!(!game.spell_origin_prohibited(P, shock, definition("Shock")));
+    assert!(game.observe(P).known_library_top[P.index()].is_none());
+    assert_eq!(game.object_view(graveyard_card).zone, Zone::Graveyard);
 }

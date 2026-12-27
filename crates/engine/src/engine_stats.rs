@@ -631,6 +631,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ExileUncastCreatureEntries
                             | crate::cards::StaticAbilityFragment::CastFromGraveyardOrLibraryProhibited
                             | crate::cards::StaticAbilityFragment::OpponentNonhandCastProhibited
+                            | crate::cards::StaticAbilityFragment::ControllerHandPlayProhibited
                             | crate::cards::StaticAbilityFragment::NoncreatureGraveyardOrExileCastsProhibited
                             | crate::cards::StaticAbilityFragment::ControllerCannotCastPermanentSpells
                             | crate::cards::StaticAbilityFragment::SpellCastLimitExceptCreatureType { .. }

@@ -7768,6 +7768,7 @@ impl Game {
                     return true;
                 }
                 let casting_prohibited = self.casting_prohibited_for(actor);
+                let mut hand_play_prohibited = None;
                 let nonhand_casting_prohibited =
                     casting_prohibited || self.nonhand_cast_prohibited(actor);
                 let opposing_graveyard_casts = !nonhand_casting_prohibited
@@ -8144,7 +8145,10 @@ impl Game {
                             return true;
                         }
                     }
-                    if obj.zone == Zone::Hand && self.hand_play_prohibited() {
+                    if obj.zone == Zone::Hand
+                        && *hand_play_prohibited
+                            .get_or_insert_with(|| self.hand_play_prohibited(actor))
+                    {
                         continue;
                     }
                     if obj.zone == Zone::Hand

@@ -310,6 +310,8 @@ pub enum StaticAbilityFragment {
     CastFromGraveyardOrLibraryProhibited,
     /// Opponents can cast only from their own hands. Playing lands is unaffected.
     OpponentNonhandCastProhibited,
+    /// This permanent’s controller cannot cast spells or play lands from hand.
+    ControllerHandPlayProhibited,
     /// Noncreature spells may not be cast from either named public zone.
     NoncreatureGraveyardOrExileCastsProhibited,
     /// Replace a controlled permanent's move to a graveyard with no move.
