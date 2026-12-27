@@ -81,7 +81,7 @@ impl GrnMechanics {
 
 impl Mechanics for GrnMechanics {
     fn preferred_action(&self, before: &Observation, actions: &[Action]) -> Option<usize> {
-        actions.iter().position(|action| match action {
+        let preferred = actions.iter().position(|action| match action {
             Action::ChooseOptional { accept: true } => {
                 before.surveil_increase.is_some()
                     || before.resolving.as_ref().is_some_and(|packet| {
@@ -112,7 +112,36 @@ impl Mechanics for GrnMechanics {
                     _ => false,
                 })
             }),
-        })
+        });
+        if preferred.is_some() || self.events.contains(ENLARGED_SURVEIL) {
+            return preferred;
+        }
+
+        // Keep the provider in play until it has increased a private look.
+        let defer_shuffle = |action: &Action| match action {
+            Action::Activate {
+                card, ability: 0, ..
+            }
+            | Action::BeginActivate {
+                card, ability: 0, ..
+            }
+            | Action::AnnounceActivate {
+                card, ability: 0, ..
+            } => object(before, *card)
+                .is_some_and(|source| source.card.name() == "Enhanced Surveillance"),
+            _ => false,
+        };
+        if !actions.iter().any(defer_shuffle) {
+            return None;
+        }
+        let (indices, candidates): (Vec<_>, Vec<_>) = actions
+            .iter()
+            .enumerate()
+            .filter(|(_, action)| !defer_shuffle(action))
+            .map(|(index, action)| (index, action.clone()))
+            .unzip();
+        assert!(!candidates.is_empty());
+        Some(indices[policy::smoke_index_from_observation(before, &candidates)])
     }
 
     fn record(
