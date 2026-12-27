@@ -345,10 +345,12 @@ fn triumph_and_honor_guard_share_one_inventory_of_aura_granted_legendaries() {
     const WIDTH: usize = 36;
     let mut game = scenario(P);
     put(&mut game, P, "Mirror Box", Zone::Battlefield);
-    for _ in 0..WIDTH {
-        let creature = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
-        let aura = put(&mut game, P, "On Serra's Wings", Zone::Battlefield);
-        game.state.objects[aura as usize].attached_to = Some(game.object_ref(creature));
+    for name in ["Grizzly Bears", "Knight of New Benalia"] {
+        for _ in 0..WIDTH / 2 {
+            let creature = put(&mut game, P, name, Zone::Battlefield);
+            let aura = put(&mut game, P, "On Serra's Wings", Zone::Battlefield);
+            game.state.objects[aura as usize].attached_to = Some(game.object_ref(creature));
+        }
     }
     let guard = put(&mut game, P, "Benalish Honor Guard", Zone::Battlefield);
     let saga = put(&mut game, P, "Triumph of Gerrard", Zone::Hand);
