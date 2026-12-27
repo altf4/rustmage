@@ -1,5 +1,5 @@
-//! Manual fixed-output mana activations which select one sacrifice after a
-//! payment has already been opened. The ordinary allocator cannot select it.
+//! Manual fixed-output mana activations which select one permanent subtype
+//! as a sacrifice after payment has opened. The allocator cannot select it.
 use super::*;
 
 // Whole-world checks have a constant allowance independent of the number of
@@ -16,6 +16,7 @@ fn selected_sacrifice(
         return None;
     };
     (spec.kind == EffectChoiceKind::Sacrifice
+        && spec.filter.subtype.is_some()
         && ability.origin == ActivationOrigin::Battlefield
         && ability.guard == ActivationGuard::Always
         && ability.targets == TargetPlan::NONE
