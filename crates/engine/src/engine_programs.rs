@@ -13047,10 +13047,13 @@ impl Game {
                     return Ok(());
                 }
                 Instruction::DestroyCreaturesWithPowerAtLeast(minimum) => {
-                    self.destroy_creatures_by_power(|power| power >= i128::from(minimum));
+                    self.destroy_creatures_by_stats(|stats| stats.power >= i128::from(minimum));
+                }
+                Instruction::DestroyCreaturesWithToughnessAtLeast(minimum) => {
+                    self.destroy_creatures_by_stats(|stats| stats.toughness >= i128::from(minimum));
                 }
                 Instruction::DestroyCreaturesWithPowerAtMost(maximum) => {
-                    self.destroy_creatures_by_power(|power| power <= i128::from(maximum));
+                    self.destroy_creatures_by_stats(|stats| stats.power <= i128::from(maximum));
                 }
                 Instruction::ChooseCardType => {
                     if let Some(facts) = self

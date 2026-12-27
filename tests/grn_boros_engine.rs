@@ -535,3 +535,39 @@ fn token_replacement_order_rechecks_changed_types_and_survives_owned_restore() {
             .any(|token| token.card == SPIRIT && !token.tapped)
     );
 }
+
+const DESTROY_LIVE_TOUGHNESS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::DestroyCreaturesWithToughnessAtLeast(4)],
+    ),
+    ..CardRules::EMPTY
+};
+const INDESTRUCTIBLE_THRESHOLD: CardRules = CardRules {
+    effect: Effect::Creature(3, 4),
+    keywords: Keywords::INDESTRUCTIBLE,
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_minimum_toughness_sweep_samples_the_live_creatures_on_both_sides() {
+    let spell = Card::from_name("Opt").unwrap();
+    let survivor = Card::from_name("Grizzly Bears").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (spell, &DESTROY_LIVE_TOUGHNESS),
+        (survivor, &INDESTRUCTIBLE_THRESHOLD),
+    ]);
+    let mut game = scenario(P);
+    let ours = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let theirs = put(&mut game, P.other(), "Wall of Runes", Zone::Battlefield);
+    let below = put(&mut game, P.other(), "Hill Giant", Zone::Battlefield);
+    let indestructible = spawn(&mut game, P, survivor, Zone::Battlefield);
+    let source = spawn(&mut game, P, spell, Zone::Hand);
+    cast(&mut game, source, None);
+    game.add_counter(ours, CounterKind::PlusOne, 2);
+    settle(&mut game);
+    assert_eq!(game.object_view(ours).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(theirs).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(below).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(indestructible).zone, Zone::Battlefield);
+}

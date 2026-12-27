@@ -4258,6 +4258,7 @@ pub enum Instruction {
         skip: usize,
     },
     DestroyCreaturesWithPowerAtLeast(u16),
+    DestroyCreaturesWithToughnessAtLeast(i32),
     DestroyCreaturesWithPowerAtMost(i32),
     /// Apply an exact layer-seven switch through cleanup.
     SwitchPowerToughnessUntilEndOfTurn(Subject),

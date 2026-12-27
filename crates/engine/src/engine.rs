@@ -12127,7 +12127,7 @@ impl Game {
                 }
             }
             Action::ChoosePowerThreshold { value } => {
-                self.destroy_creatures_by_power(|power| power >= i128::from(value));
+                self.destroy_creatures_by_stats(|stats| stats.power >= i128::from(value));
                 self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseBasicLandType { land_type } => {
