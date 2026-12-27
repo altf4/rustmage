@@ -8,6 +8,7 @@ struct SourceDamageHits {
     total: u128,
     creatures: BTreeSet<ObjectRef>,
     planeswalkers: BTreeMap<ObjectRef, u128>,
+    opponents: BTreeMap<(Player, bool), u128>,
 }
 
 #[derive(Default)]
@@ -205,6 +206,7 @@ impl Game {
                     condition,
                     TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
                         | TriggerCondition::SourceDealtDamageToPlaneswalker
+                        | TriggerCondition::SourceDealtDamageToOpponent
                 )
         });
         if self.state.damage_sources.is_empty() && granted.is_empty() {
@@ -219,7 +221,7 @@ impl Game {
             {
                 continue;
             }
-            let grants = granted
+            let mut grants = granted
                 .iter()
                 .filter(|(recipient, _, _)| recipient.reference == reference)
                 .map(|(_, grant, slot)| grant.granting_card.triggers()[*slot].condition.event());
@@ -241,11 +243,22 @@ impl Game {
                 )
             });
             let walker = TriggerCondition::SourceDealtDamageToPlaneswalker;
-            let wants_planeswalkers = grants.into_iter().any(|condition| condition == walker)
+            let wants_planeswalkers = grants.clone().any(|condition| condition == walker)
                 || self.has_trigger(reference.card, |ability| {
                     ability.condition.event() == walker
                 });
-            if !wants_total && !wants_creatures && !wants_planeswalkers {
+            let opponent_hit = if let Target::Player(player) = event.target
+                && player != event.source.controller
+                && (grants
+                    .any(|condition| condition == TriggerCondition::SourceDealtDamageToOpponent)
+                    || self.has_trigger(reference.card, |ability| {
+                        ability.condition.event() == TriggerCondition::SourceDealtDamageToOpponent
+                    })) {
+                Some(player)
+            } else {
+                None
+            };
+            if !wants_total && !wants_creatures && !wants_planeswalkers && opponent_hit.is_none() {
                 continue;
             }
             let hit = hits.entry(reference).or_default();
@@ -254,6 +267,12 @@ impl Game {
                     .total
                     .checked_add(event.amount as u128)
                     .capacity("damage dealt amount exhausted");
+            }
+            if let Some(player) = opponent_hit {
+                let amount = hit.opponents.entry((player, event.combat)).or_default();
+                *amount = amount
+                    .checked_add(event.amount as u128)
+                    .capacity("damage dealt to opponent exhausted");
             }
             if (wants_creatures || wants_planeswalkers)
                 && let Target::Card(id) = event.target
@@ -297,6 +316,23 @@ impl Game {
                             {
                                 self.state.pending_trigger_mut().refer_objects([recipient]);
                             }
+                        }
+                    }
+                    TriggerCondition::SourceDealtDamageToOpponent => {
+                        for (&(player, combat), &amount) in &hit.opponents {
+                            self.queue_damage_trigger(
+                                &source,
+                                index,
+                                grant,
+                                DamageTriggerView {
+                                    dealer: Some(reference),
+                                    player,
+                                    amount,
+                                    combat,
+                                },
+                                None,
+                                Vec::new(),
+                            );
                         }
                     }
                     TriggerCondition::SourceDealtDamageToPlaneswalker => {

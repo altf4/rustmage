@@ -423,6 +423,7 @@ impl Game {
                     | TriggerCondition::SourceDealtDamageAtLeast(_)
                     | TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
                     | TriggerCondition::SourceDealtDamageToPlaneswalker
+                    | TriggerCondition::SourceDealtDamageToOpponent
                     | TriggerCondition::SourceDealtCombatDamage
                     | TriggerCondition::SourceDealtCombatDamageToCreature
                     | TriggerCondition::AttachedDealtCombatDamage

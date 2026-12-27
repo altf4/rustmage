@@ -13292,6 +13292,8 @@ pub enum TriggerCondition {
     SourceDealtDamageToCreatureSubtype(&'static str),
     /// One event per exact planeswalker this source deals actual damage to.
     SourceDealtDamageToPlaneswalker,
+    /// One occurrence per opponent actually dealt damage by this exact source.
+    SourceDealtDamageToOpponent,
     SourceDealtCombatDamage,
     /// One event per creature this source dealt positive combat damage to.
     SourceDealtCombatDamageToCreature,
