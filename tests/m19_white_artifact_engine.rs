@@ -163,7 +163,7 @@ const PLAYER_TAX: TriggeredAbility = TriggeredAbility {
             colored: [0; 6],
             generic: 1,
         },
-        subject: CounterSubject::Related,
+        subject: CounterSubject::RelatedAbilityController,
         exile: false,
         unpaid_skip: 0,
     }],

@@ -123,8 +123,11 @@ fn independent_blocking_restrictions_distinguish_exact_subjects_and_live_control
     assert!(!game.can_block_pair(blocker, second));
     assert!(!game.can_block_pair(blocker, other));
 
-    game.begin_step(Step::Cleanup);
-    game.finish_cleanup();
+    for _ in 0..2 {
+        game.begin_step(Step::Cleanup);
+        game.finish_cleanup();
+    }
+    assert_eq!(game.state.active, player);
     for attacker in [first, second, other, late] {
         assert!(game.can_block_pair(blocker, attacker));
     }
@@ -568,7 +571,8 @@ fn a_fixed_seats_next_untap_lock_tracks_exact_creatures_including_already_tapped
         assert!(game.object_view(id).tapped);
     }
 
-    assert_eq!(game.untap_objects(&[creature], UntapCause::Effect), 1);
+    game.untap_objects(&[creature], UntapCause::Effect);
+    assert!(!game.object_view(creature).tapped);
     game.state.objects[creature as usize].tapped = true;
     game.add_counter(creature, CounterKind::Stun, 1);
     game.change_controller(game.object_ref(stolen), player);

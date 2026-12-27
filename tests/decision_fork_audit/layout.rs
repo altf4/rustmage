@@ -299,7 +299,7 @@ check_record!(
         prohibited_opponent_cast_values, prohibited_opponent_cast_names, attached,
         attachment_origins, base_stats, until_next_turn_stats, power_toughness_switches,
         live_static, stat_subjects, ability_timestamps, creature_types, basic_land_types,
-        animations, returned_auras, keyword_effects, source_linked_effects, phase_in_holds,
+        animations, returned_auras, attachment_copy_recipes, keyword_effects, source_linked_effects, counter_prohibitions, phase_in_holds,
         next_controller_untap_locks, next_players_untap_locks, next_untap_kind_locks, exile_grant_cast_history,
         resolved_ability_modifications, ability_removal_sources, characteristic_sources,
         control_change_sources, melded_permanents, merge_departure_orders, merged,

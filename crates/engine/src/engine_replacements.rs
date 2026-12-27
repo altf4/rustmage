@@ -1270,13 +1270,8 @@ fn targeted_counters_prohibited<W: super::ability_world::CharacteristicWorld + ?
     world: &W,
     object: ObjectRef,
 ) -> bool {
-    world.roles().is_some_and(|roles| {
-        legality_work::rows(&roles.source_linked_effects).iter().any(|row| {
-            row.recipient == object
-                && row.kind == SourceLinkedEffectKind::PreventPermanentCounters
-                && source_linked_effects::active(world, row)
-        })
-    }) || attached_counters_prohibited(world, object)
+    source_linked_effects::permanent_counters_prohibited(world, object)
+        || attached_counters_prohibited(world, object)
 }
 
 fn attached_counters_prohibited<W: super::ability_world::CharacteristicWorld + ?Sized>(
@@ -1801,12 +1796,7 @@ impl Game {
         kind: crate::cards::PlayerCounterKind,
     ) -> bool {
         let world = self.characteristic_query();
-        if self.state.roles.as_ref().is_some_and(|roles| {
-            legality_work::rows(&roles.source_linked_effects).iter().any(|row| {
-                row.kind == SourceLinkedEffectKind::PreventPlayerCounters(player)
-                    && source_linked_effects::active(&world, row)
-            })
-        }) {
+        if source_linked_effects::player_counters_prohibited(&world, player) {
             return true;
         }
         self.state.static_sources.iter().any(|&id| {

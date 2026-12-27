@@ -87,6 +87,8 @@ pub(super) struct RoleState {
     pub returned_auras: Option<SharedVec<returned_auras::Row>>,
     pub keyword_effects: legality_work::Rows<KeywordEffectView>,
     pub source_linked_effects: legality_work::Rows<SourceLinkedEffectView>,
+    /// Exact source durations indexed by the permanent or player that cannot receive counters.
+    pub counter_prohibitions: Option<Box<source_linked_effects::CounterProhibitions>>,
     pub phase_in_holds: Option<SharedVec<phasing::PhaseInHold>>,
     pub next_controller_untap_locks: legality_work::Rows<ObjectRef>,
     /// Seat of the next actual untap step, then card slot of the exact locked permanent.
@@ -193,6 +195,7 @@ impl RoleState {
             })
             + self.keyword_effects.len() * std::mem::size_of::<KeywordEffectView>()
             + self.source_linked_effects.len() * std::mem::size_of::<SourceLinkedEffectView>()
+            + self.counter_prohibitions.as_ref().map_or(0, |index| index.bytes())
             + self.phase_in_holds.as_ref().map_or(0, |rows| {
                 rows.iter().map(phasing::PhaseInHold::bytes).sum::<usize>()
             })

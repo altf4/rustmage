@@ -1,6 +1,7 @@
 //! Resolution-created continuous effects with exact, irreversible source durations.
 use super::ability_world::CharacteristicWorld;
 use super::*;
+use std::collections::BTreeMap;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
@@ -168,6 +169,84 @@ pub struct SourceLinkedEffectView {
     pub kind: SourceLinkedEffectKind,
     pub timestamp: u64,
 }
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(super) struct CounterProhibitions {
+    permanents: BTreeMap<ObjectRef, legality_work::Rows<SourceLinkedEffectView>>,
+    players: [legality_work::Rows<SourceLinkedEffectView>; 2],
+}
+
+impl CounterProhibitions {
+    fn insert(&mut self, row: SourceLinkedEffectView) {
+        match row.kind {
+            SourceLinkedEffectKind::PreventPermanentCounters => {
+                self.permanents.entry(row.recipient).or_default().push(row);
+            }
+            SourceLinkedEffectKind::PreventPlayerCounters(player) => {
+                self.players[player.index()].push(row);
+            }
+            _ => unreachable!("counter prohibition kind"),
+        }
+    }
+
+    fn forget_sources(&mut self, sources: &[ObjectRef]) {
+        for rows in &mut self.players {
+            rows.retain(|row| !sources.contains(&row.source));
+        }
+        self.permanents.retain(|_, rows| {
+            rows.retain(|row| !sources.contains(&row.source));
+            !rows.is_empty()
+        });
+    }
+
+    fn is_empty(&self) -> bool {
+        self.permanents.is_empty() && self.players.iter().all(|rows| rows.is_empty())
+    }
+
+    fn rows(&self) -> impl Iterator<Item = &SourceLinkedEffectView> {
+        self.permanents
+            .values()
+            .chain(&self.players)
+            .flat_map(|rows| rows.iter())
+    }
+
+    pub(super) fn bytes(&self) -> usize {
+        std::mem::size_of::<Self>()
+            + self.permanents.len()
+                * std::mem::size_of::<(ObjectRef, legality_work::Rows<SourceLinkedEffectView>)>()
+            + self.rows().count() * std::mem::size_of::<SourceLinkedEffectView>()
+    }
+}
+
+pub(super) fn permanent_counters_prohibited<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    recipient: ObjectRef,
+) -> bool {
+    world
+        .roles()
+        .and_then(|roles| roles.counter_prohibitions.as_ref())
+        .and_then(|prohibitions| prohibitions.permanents.get(&recipient))
+        .is_some_and(|rows| {
+            legality_work::rows(rows)
+                .iter()
+                .any(|row| active(world, row))
+        })
+}
+
+pub(super) fn player_counters_prohibited<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+) -> bool {
+    world
+        .roles()
+        .and_then(|roles| roles.counter_prohibitions.as_ref())
+        .is_some_and(|prohibitions| {
+            legality_work::rows(&prohibitions.players[player.index()])
+                .iter()
+                .any(|row| active(world, row))
+        })
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl roles::RoleState {
     pub(super) fn grant_returned_treasure(
@@ -344,20 +423,27 @@ impl Game {
             }
         }
         let timestamp = self.next_role_timestamp();
-        let rows = &mut self
-            .state
-            .roles
-            .as_mut()
-            .or_rollback("active roles")
-            .source_linked_effects;
+        let roles = self.state.roles.as_mut().or_rollback("active roles");
         for recipient in recipients {
-            rows.push(SourceLinkedEffectView {
+            let row = SourceLinkedEffectView {
                 source,
                 recipient,
                 controller,
                 kind,
                 timestamp,
-            });
+            };
+            if matches!(
+                kind,
+                SourceLinkedEffectKind::PreventPermanentCounters
+                    | SourceLinkedEffectKind::PreventPlayerCounters(_)
+            ) {
+                roles
+                    .counter_prohibitions
+                    .get_or_insert_default()
+                    .insert(row);
+            } else {
+                roles.source_linked_effects.push(row);
+            }
         }
         if kind.changes_control() {
             self.refresh_controllers();
@@ -659,6 +745,12 @@ impl Game {
     }
     pub(super) fn forget_phased_source_effects(&mut self, phased: &[ObjectRef]) {
         if let Some(state) = &mut self.state.roles {
+            if let Some(prohibitions) = &mut state.counter_prohibitions {
+                prohibitions.forget_sources(phased);
+                if prohibitions.is_empty() {
+                    state.counter_prohibitions = None;
+                }
+            }
             state.source_linked_effects.retain(|row| {
                 !(row.kind.while_source_tapped()
                     || row.kind.tracks_source_presence()
@@ -674,6 +766,13 @@ impl Game {
     }
     pub(super) fn forget_source_linked_effects(&mut self, reference: ObjectRef) {
         if let Some(state) = &mut self.state.roles {
+            if let Some(prohibitions) = &mut state.counter_prohibitions {
+                prohibitions.permanents.remove(&reference);
+                prohibitions.forget_sources(&[reference]);
+                if prohibitions.is_empty() {
+                    state.counter_prohibitions = None;
+                }
+            }
             state.source_linked_effects.retain(|row| {
                 (row.source != reference || row.kind.survives_source_departure())
                     && (row.recipient != reference
@@ -689,15 +788,17 @@ impl Game {
         }
     }
     pub(super) fn source_linked_effect_views(&self) -> Option<Vec<SourceLinkedEffectView>> {
-        let rows: Vec<_> = self
-            .state
-            .roles
-            .as_ref()?
+        let roles = self.state.roles.as_ref()?;
+        let mut rows: Vec<_> = roles
             .source_linked_effects
             .iter()
             .filter(|row| active(self, row))
             .copied()
             .collect();
+        if let Some(prohibitions) = &roles.counter_prohibitions {
+            rows.extend(prohibitions.rows().filter(|row| active(self, row)).copied());
+            rows.sort_by_key(|row| row.timestamp);
+        }
         (!rows.is_empty()).then_some(rows)
     }
 }
