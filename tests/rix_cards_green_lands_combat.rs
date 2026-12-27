@@ -195,10 +195,11 @@ fn polyraptor_copies_its_printed_characteristics_and_the_copy_has_enrage() {
     assert_eq!(game.object_view(copy).damage, 0);
     assert_eq!(game.counter_count(copy, CounterKind::PlusOne), 0);
 
+    let old_copy = game.object_ref(copy);
     cast(&mut game, second, Some(Target::Card(copy)));
     settle(&mut game);
     let replacement = polyraptor_copy(&game);
-    assert_ne!(replacement, copy);
+    assert_ne!(game.object_ref(replacement), old_copy);
     assert_eq!(stats(&game, replacement), (5, 5));
     assert_eq!(game.object_view(replacement).colors, 1 << 4);
 }
@@ -227,6 +228,9 @@ fn world_shaper_mills_on_attack_and_returns_only_its_graveyard_lands_tapped() {
         assert_eq!(game.object_view(card).zone, Zone::Graveyard);
     }
 
+    if game.actor() != Some(PLAYER) {
+        act(&mut game, Action::Pass);
+    }
     cast(&mut game, destroy, Some(Target::Card(shaper)));
     settle(&mut game);
     assert_eq!(game.object_view(shaper).zone, Zone::Graveyard);
