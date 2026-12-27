@@ -264,7 +264,9 @@ pub(super) fn seed_merged_activations<W: CharacteristicWorld + ?Sized>(
                 let ability = index as u16;
                 if !matches!(
                     activation.origin,
-                    ActivationOrigin::Battlefield | ActivationOrigin::BattlefieldAnyPlayer
+                    ActivationOrigin::Battlefield
+                        | ActivationOrigin::BattlefieldBottomLibrary
+                        | ActivationOrigin::BattlefieldAnyPlayer
                 ) || definition.grants_activation(ability)
                     || definition.self_granted_activation_template(ability)
                     || definition.legacy_subtype_mana_activation(ability)

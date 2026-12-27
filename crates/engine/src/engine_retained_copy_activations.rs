@@ -101,8 +101,10 @@ impl Game {
         };
         let rules = template.definition.activation(template.ability);
         assert!(
-            rules.origin == ActivationOrigin::Battlefield
-                && !rules.once_per_turn
+            matches!(
+                rules.origin,
+                ActivationOrigin::Battlefield | ActivationOrigin::BattlefieldBottomLibrary
+            ) && !rules.once_per_turn
                 && !rules.exhaust
                 && rules.mana_production().is_none(),
             "unsupported retained activation lifecycle"

@@ -239,9 +239,9 @@ const LIBRARY_EXTRA_TURN: CardRules = CardRules {
             generic: 2,
             mana_component: true,
             tap: true,
-            bottom_library: true,
             ..ActivationCost::ZERO
         },
+        origin: ActivationOrigin::BattlefieldBottomLibrary,
         program: &[Instruction::ExtraTurn {
             power_up_prohibited: false,
         }],

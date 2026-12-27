@@ -5200,7 +5200,9 @@ pub enum Instruction {
     ReturnDelayedBattlefieldObjectsToHand,
     /// Schedule a delayed ability referring to the physical cards produced by this death.
     /// Schedule an untargeted next-end-step packet retaining the exact legal targets.
-    ScheduleNextEndStepWithTargets { ability: u16 },
+    ScheduleNextEndStepWithTargets {
+        ability: u16,
+    },
     /// Sacrifice exact delayed battlefield objects you still control, testing mana value now.
     SacrificeDelayedBattlefieldObjectsAtMostManaValue(u64),
     ScheduleNextEndStepWithDeathCards {
@@ -14590,7 +14592,6 @@ pub struct ActivationCost {
     pub tap: bool,
     pub sacrifice: bool,
     pub exile_self: bool,
-    pub bottom_library: bool,
     pub discard: bool,
     pub life: u16,
     pub remove: Option<(Option<CounterKind>, u32)>,
@@ -14607,7 +14608,6 @@ impl ActivationCost {
         tap: false,
         sacrifice: false,
         exile_self: false,
-        bottom_library: false,
         discard: false,
         life: 0,
         remove: None,
@@ -14628,6 +14628,8 @@ impl ActivationCost {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ActivationOrigin {
     Battlefield,
+    /// A battlefield ability that puts its exact source on the bottom of its owner's library as a cost.
+    BattlefieldBottomLibrary,
     /// Any player may activate this battlefield ability using its usual timing.
     BattlefieldAnyPlayer,
     /// Only an opponent of the permanent's current controller, at sorcery timing.
@@ -14866,7 +14868,10 @@ impl ManaFollowup {
 impl ActivatedAbility {
     #[doc(hidden)]
     pub const fn puts_source_on_library_bottom(&self) -> bool {
-        self.cost.bottom_library || matches!(self.origin, ActivationOrigin::GraveyardBottomLibrary)
+        matches!(
+            self.origin,
+            ActivationOrigin::BattlefieldBottomLibrary | ActivationOrigin::GraveyardBottomLibrary
+        )
     }
 
     /// CR702.151a. The two sorcery-speed activations share a price, not targets

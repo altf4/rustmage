@@ -626,7 +626,9 @@ impl Game {
         let activator = match ability.origin {
             ActivationOrigin::BattlefieldAnyPlayer => actor,
             ActivationOrigin::OpponentBattlefieldAsSorcery => object.controller.other(),
-            ActivationOrigin::Battlefield | ActivationOrigin::Emblem => object.controller,
+            ActivationOrigin::Battlefield
+            | ActivationOrigin::BattlefieldBottomLibrary
+            | ActivationOrigin::Emblem => object.controller,
             ActivationOrigin::Hand
             | ActivationOrigin::Graveyard
             | ActivationOrigin::GraveyardBottomLibrary => object.owner,
