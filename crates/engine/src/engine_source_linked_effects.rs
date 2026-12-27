@@ -29,6 +29,9 @@ pub enum SourceLinkedEffectKind {
         colors: u8,
     },
     PreventDamageBy,
+    PreventPermanentCounters,
+    /// Uses the source as the permanent lifetime anchor for the player recipient.
+    PreventPlayerCounters(Player),
     PreventUntap,
     /// The recipient cannot phase in while the resolving controller controls the source.
     PreventPhaseIn,
@@ -124,6 +127,15 @@ impl SourceLinkedEffectKind {
                 | Self::ControlWhileSourceControlled
                 | Self::ControlAndCombatLockWhileControlled
                 | Self::CombatLockWhileSourceControlled
+        )
+    }
+
+    fn tracks_source_presence(self) -> bool {
+        matches!(
+            self,
+            Self::ControlWithoutAbilitiesOrCombat
+                | Self::PreventPermanentCounters
+                | Self::PreventPlayerCounters(_)
         )
     }
 
@@ -232,7 +244,7 @@ impl Game {
             return;
         };
         // CR 611.2b: an already-ended duration never starts.
-        if kind == SourceLinkedEffectKind::ControlWithoutAbilitiesOrCombat
+        if kind.tracks_source_presence()
             && item
                 .source_quantity_lki
                 .as_ref()
@@ -262,6 +274,16 @@ impl Game {
                         .is_some_and(|facts| facts.source_tap_duration_ended == Some(true))))
         {
             return;
+        }
+        if kind == SourceLinkedEffectKind::PreventPermanentCounters {
+            for player in self.program_players(PlayerSet::Targeted, item) {
+                self.install_source_linked_effects(
+                    source.object,
+                    item.controller,
+                    SourceLinkedEffectKind::PreventPlayerCounters(player),
+                    vec![source.object],
+                );
+            }
         }
         let recipients: Vec<_> = if kind == SourceLinkedEffectKind::CombatLockWhileSourceControlled
         {
@@ -639,11 +661,11 @@ impl Game {
         if let Some(state) = &mut self.state.roles {
             state.source_linked_effects.retain(|row| {
                 !(row.kind.while_source_tapped()
+                    || row.kind.tracks_source_presence()
                     || matches!(
                         row.kind,
                         SourceLinkedEffectKind::PreventPhaseIn
                             | SourceLinkedEffectKind::ControlWhileSourceControlled
-                            | SourceLinkedEffectKind::ControlWithoutAbilitiesOrCombat
                             | SourceLinkedEffectKind::CombatLockWhileSourceControlled
                     ))
                     || !phased.contains(&row.source)

@@ -121,7 +121,8 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::AnimateArtifactTargetsWhileSourceTapped { .. } => {
                 result.source_tapped = true
             }
-            Instruction::GainControlWithoutAbilitiesOrCombatUntilSourceLeaves => {
+            Instruction::GainControlWithoutAbilitiesOrCombatUntilSourceLeaves
+            | Instruction::PreventCountersOnTargetsWhileSourceRemains => {
                 result.source_presence = true;
             }
             Instruction::GainControlTargetsWhileSourceControlled

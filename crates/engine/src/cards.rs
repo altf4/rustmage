@@ -9548,6 +9548,8 @@ pub enum Instruction {
     /// Repeat this non-targeting counter event a frozen number of times.
     Proliferate(AmountValue),
     RemoveAllCounters,
+    RemoveAllPlayerCounters(PlayerSet),
+    PreventCountersOnTargetsWhileSourceRemains,
     RemoveAllCountersFrom(Subject),
     /// Remove one counter of this kind from each exact subject that has it.
     RemoveCounter {
@@ -10128,6 +10130,7 @@ pub enum LiveStatRecipients {
     AttachedOfColor(ChoiceColor),
     ControlledCreaturesWithCounter(CounterKind),
     ControlledCreatureTokens,
+    CreatureTokens,
     /// All creatures without the specified subtype, regardless of controller.
     CreaturesWithoutSubtype(&'static str),
     CreaturesWithoutSubtypeWithCounter {
@@ -13081,6 +13084,7 @@ pub enum TriggerCondition {
     /// One event for each distinct controlled permanent acquired as a target.
     OpponentTargetsControlledPermanent,
     /// Opposing stack object targets this controller or a different permanent they control.
+    OpponentTargetsController,
     OpponentTargetsControllerOrPermanents,
     OpponentTargetsControllerOrOtherPermanent,
     /// A completed cast used at least one mana unit from this exact permanent.

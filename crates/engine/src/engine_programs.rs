@@ -1694,6 +1694,7 @@ impl Game {
                     | TriggerCondition::OpponentTargetsControlledCreature
                     | TriggerCondition::OpponentSpellTargetsControlledCreatureWithCounter(_)
                     | TriggerCondition::OpponentTargetsControlledPermanent
+                    | TriggerCondition::OpponentTargetsController
                     | TriggerCondition::OpponentTargetsControllerOrPermanents
                     | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
                     | TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent
@@ -21788,6 +21789,18 @@ impl Game {
                 Instruction::Proliferate(amount) => {
                     let count = self.item_amount(amount, &item);
                     self.start_proliferate(item.controller, count);
+                }
+                Instruction::RemoveAllPlayerCounters(players) => {
+                    for player in self.program_players(players, &item) {
+                        let state = &mut self.state.players[player.index()];
+                        state.remove_player_counters(state.player_counters());
+                    }
+                }
+                Instruction::PreventCountersOnTargetsWhileSourceRemains => {
+                    self.resolve_source_linked_effect(
+                        &item,
+                        SourceLinkedEffectKind::PreventPermanentCounters,
+                    );
                 }
                 Instruction::RemoveAllCounters => {
                     for bound in &item.targets {
