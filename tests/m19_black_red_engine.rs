@@ -537,3 +537,100 @@ fn creature_spell_power_ranges_dispatch_one_trigger_at_each_committed_boundary()
         assert_eq!(game.object_view(allied_creature).damage, 0);
     }
 }
+
+#[test]
+fn graveyard_return_characteristics_are_additive_at_the_prospective_and_actual_entry() {
+    const BLACK_ZOMBIE: CharacteristicAddition = CharacteristicAddition {
+        card_types: 0,
+        creature_types: &["Zombie"],
+        colors: 1 << ChoiceColor::Black.index(),
+        duration: AnimationDuration::Permanent,
+    };
+    const RETURN: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+                zone: TargetZone::Graveyard,
+                kinds: 1,
+                relation: -1,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            })),
+            &[Instruction::ReturnGraveyardTargetsWithCharacteristics(
+                BLACK_ZOMBIE,
+            )],
+        ),
+        ..CardRules::EMPTY
+    };
+    const OBSERVER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[
+            TriggeredAbility {
+                condition: TriggerCondition::FilteredEntersYou(EntryPredicate::CreatureWithColor(
+                    ChoiceColor::Black,
+                )),
+                targets: TargetPlan::NONE,
+                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            },
+            TriggeredAbility {
+                condition: TriggerCondition::PermanentEntersYou {
+                    kinds: 1,
+                    subtype: Some("Zombie"),
+                    nontoken: false,
+                    include_source: false,
+                },
+                targets: TargetPlan::NONE,
+                program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            },
+        ],
+        ..CardRules::EMPTY
+    };
+    let player = Player::P0;
+    let observer = Card::from_name("Rest in Peace").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::Shock, &RETURN), (observer, &OBSERVER)]);
+    let mut game = scenario(player);
+    spawn(&mut game, player, observer, Zone::Battlefield);
+    let card = put(&mut game, player.other(), "Hill Giant", Zone::Graveyard);
+    let spell = put(&mut game, player, "Shock", Zone::Hand);
+
+    let mut proposal = game.entry_move(card, Zone::Battlefield, false);
+    proposal.controller = player;
+    proposal.return_modification = Some((
+        ReturnKind::Characteristics(BLACK_ZOMBIE),
+        game.object_ref(spell),
+    ));
+    let projected = game
+        .ghost_entry_preview(&proposal.replacement_preview())
+        .unwrap();
+    let expected_colors = (1 << ChoiceColor::Red.index()) | BLACK_ZOMBIE.colors;
+    assert_eq!(projected.colors, expected_colors);
+    assert!(projected.has_subtype("Giant"));
+    assert!(projected.has_subtype("Zombie"));
+
+    cast(&mut game, spell, Some(Target::Card(card)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    for _ in 0..2 {
+        if let Some(action) = game
+            .legal_actions()
+            .into_iter()
+            .find(|action| matches!(action, Action::PutTrigger { .. }))
+        {
+            act(&mut game, action);
+        }
+    }
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 23);
+    let returned = game.object_view(card);
+    assert_eq!(returned.colors, expected_colors);
+    assert_eq!(returned.controller, player);
+    assert_eq!(returned.owner, player.other());
+    assert!(returned.has_subtype("Giant") && returned.has_subtype("Zombie"));
+
+    game.move_object(card, Zone::Exile);
+    game.move_object(card, Zone::Battlefield);
+    assert!(!game.has_subtype(card, "Zombie"));
+    assert_eq!(game.object_view(card).colors, 1 << ChoiceColor::Red.index());
+}

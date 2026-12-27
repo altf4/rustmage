@@ -2014,8 +2014,8 @@ impl Game {
         if m.as_entry_skeleton_source().is_some() && m.before.kinds & CREATURE_OR_KINDRED != 0 {
             result.insert("Skeleton");
         }
-        if include_return_effect
-            && m.before.kinds & CREATURE_OR_KINDRED != 0
+        if (include_return_effect || m.entry_characteristic_addition().is_some())
+            && m.entry_kinds() & CREATURE_OR_KINDRED != 0
             && let Some((types, _)) = m
                 .return_modification
                 .and_then(|(kind, _)| return_links::modification(kind))

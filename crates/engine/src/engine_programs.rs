@@ -22317,6 +22317,9 @@ impl Game {
                         .collect();
                     self.stage_entries(moves, None);
                 }
+                Instruction::ReturnGraveyardTargetsWithCharacteristics(addition) => {
+                    self.return_graveyard_targets_with_characteristics(&item, addition);
+                }
                 Instruction::ReturnGraveyardTargetsWithCounterAndExileOnExit(kind) => {
                     self.return_graveyard_targets_with_counter_and_exile_on_exit(&item, kind);
                 }

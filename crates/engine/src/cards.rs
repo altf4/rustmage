@@ -9375,6 +9375,8 @@ pub enum Instruction {
     },
     /// Return legal graveyard targets under your control with additional creature types on entry.
     ReturnGraveyardTargetsWithCreatureTypes(&'static [&'static str]),
+    /// Apply these type and color additions as the exact graveyard targets enter.
+    ReturnGraveyardTargetsWithCharacteristics(CharacteristicAddition),
     ReturnGraveyardTargetsWithCreatureTypesAndCounter {
         types: &'static [&'static str],
         counter: CounterKind,
@@ -12935,6 +12937,7 @@ pub enum ReturnKind {
     Demon,
     Angel,
     AdditionalCreatureTypes(&'static [&'static str]),
+    Characteristics(CharacteristicAddition),
     Revival,
     HeroFinality,
     Persist,

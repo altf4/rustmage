@@ -622,6 +622,7 @@ impl EntryMove {
         self.cast_for_impending
             || self.ghost_vacuum_after.is_some()
             || self.animation.is_some()
+            || self.entry_characteristic_addition().is_some()
             || self.as_entry_skeleton_source().is_some()
             || self.returns_as_blank_aura()
             || self.as_entry_treasure_source().is_some()
@@ -663,10 +664,22 @@ impl EntryMove {
 
     pub(super) fn replacement_preview(&self) -> Self {
         let mut movement = self.clone();
-        if self.as_entry_skeleton_source().is_none() && self.as_entry_treasure_source().is_none() {
+        if self.as_entry_skeleton_source().is_none()
+            && self.as_entry_treasure_source().is_none()
+            && self.entry_characteristic_addition().is_none()
+        {
             movement.return_modification = None;
         }
         movement
+    }
+
+    pub(super) fn entry_characteristic_addition(
+        &self,
+    ) -> Option<crate::cards::CharacteristicAddition> {
+        match self.return_modification {
+            Some((ReturnKind::Characteristics(addition), _)) => Some(addition),
+            _ => None,
+        }
     }
 
     pub(super) fn choose_projected_battle_protector(&mut self, kinds: u16, siege: bool) {
@@ -700,6 +713,9 @@ impl EntryMove {
             self.before.kinds | 1 | (16 * u16::from(animation.artifact))
         } else {
             self.before.kinds
+                | self
+                    .entry_characteristic_addition()
+                    .map_or(0, |addition| addition.card_types)
         }
     }
     pub(super) fn from_view(before: ObjectView, destination: Zone, tapped: bool) -> Self {
