@@ -277,6 +277,9 @@ fn equipped_block_pair_preserves_departure_attachments_before_and_after_scheduli
         let sword = put(&mut game, player.other(), "Short Sword", Zone::Battlefield);
         let bounce = put(&mut game, player, "Disperse", Zone::Hand);
         let strike = put(&mut game, player.other(), "Resolute Strike", Zone::Hand);
+        let first_island = put(&mut game, player, "Island", Zone::Battlefield);
+        let second_island = put(&mut game, player, "Island", Zone::Battlefield);
+        let plains = put(&mut game, player.other(), "Plains", Zone::Battlefield);
         let bearer_ref = game.object_ref(bearer);
         let sword_ref = game.object_ref(sword);
         assert!(game.attach_equipment(sword_ref, bearer_ref));
@@ -288,6 +291,9 @@ fn equipped_block_pair_preserves_departure_attachments_before_and_after_scheduli
         if !depart_before_scheduling {
             pass_pair_dom(&mut game);
         }
+        for island in [first_island, second_island] {
+            act(&mut game, Action::TapMana { card: island });
+        }
         cast(&mut game, bounce, Some(Target::Card(bearer)));
         pass_pair_dom(&mut game);
         assert_eq!(game.object_view(bearer).zone, Zone::Hand);
@@ -296,6 +302,7 @@ fn equipped_block_pair_preserves_departure_attachments_before_and_after_scheduli
         if game.actor() == Some(player) {
             act(&mut game, Action::Pass);
         }
+        act(&mut game, Action::TapMana { card: plains });
         cast(&mut game, strike, Some(Target::Card(second)));
         pass_pair_dom(&mut game);
         act(
@@ -639,24 +646,13 @@ fn exact_mana_grants_survive_opposing_turn_and_expire_on_the_grantors_extra_turn
 fn return_land_funding_preserves_the_selected_prefix_without_reserving_other_lands() {
     const MANA: [u32; 6] = [0, 0, 0, 0, 1, 1];
     const SACRIFICE_FOR_MANA: CardRules = CardRules {
-        effect: Effect::Creature(2, 1),
+        effect: Effect::Land,
         activated: &[ActivatedAbility {
             origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::Always,
             cost: ActivationCost {
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::Sacrifice,
-                    filter: SacrificeFilter {
-                        kinds: 2,
-                        other: false,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        nonland: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: Some("Forest"),
-                    },
-                }),
+                tap: true,
+                sacrifice: true,
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
@@ -669,7 +665,7 @@ fn return_land_funding_preserves_the_selected_prefix_without_reserving_other_lan
         ..CardRules::EMPTY
     };
     let creature = Card::from_name("Hill Giant").unwrap();
-    let producer = Card::from_name("Goblin Piker").unwrap();
+    let producer = Card::from_name("Evolving Wilds").unwrap();
     let _rules = fixture_rules::activate(&[
         (creature, &RETURN_FOR_LANDS),
         (producer, &SACRIFICE_FOR_MANA),
@@ -677,8 +673,7 @@ fn return_land_funding_preserves_the_selected_prefix_without_reserving_other_lan
     let player = Player::P0;
     let mut game = scenario(player);
     let source = spawn(&mut game, player, creature, Zone::Graveyard);
-    let producer = spawn(&mut game, player, producer, Zone::Battlefield);
-    let first = put(&mut game, player, "Forest", Zone::Battlefield);
+    let first = spawn(&mut game, player, producer, Zone::Battlefield);
     let second = put(&mut game, player, "Mountain", Zone::Battlefield);
     let third = put(&mut game, player, "Swamp", Zone::Battlefield);
     game.state.players[player.index()].mana = [0; 6];
@@ -704,16 +699,14 @@ fn return_land_funding_preserves_the_selected_prefix_without_reserving_other_lan
     act(&mut game, third_choice);
     act(
         &mut game,
-        Action::AnnounceMana {
-            card: producer,
+        Action::ActivateMana {
+            card: first,
             ability: 0,
             counter_payment: Counters::default(),
+            payment: [0; 6],
             production: MANA,
         },
     );
-    let fuel = select(&game, first);
-    act(&mut game, fuel);
-    pay(&mut game);
     assert_eq!(game.object_view(first).zone, Zone::Graveyard);
     assert_eq!(game.object_view(second).zone, Zone::Battlefield);
     assert_eq!(game.object_view(third).zone, Zone::Battlefield);
