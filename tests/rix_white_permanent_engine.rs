@@ -100,6 +100,12 @@ fn live_global_restriction_only_removes_planeswalker_loyalty_activations() {
         assert!(game.legal_actions().contains(&activate(creature, 0)));
         game.move_object(artifact, Zone::Graveyard);
         assert!(game.legal_actions().contains(&activate(own_walker, 0)));
+        assert!(
+            game.observe(player)
+                .players
+                .iter()
+                .all(|seat| !seat.planeswalker_loyalty_prohibited)
+        );
     }
 }
 

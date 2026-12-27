@@ -439,7 +439,8 @@ pub(super) fn planeswalker_loyalty_blocked<W: CharacteristicWorld + ?Sized>(worl
             StaticAbilityFragment::PlaneswalkerLoyaltyActivationsProhibited
         )
     };
-    let query = characteristic_query::CharacteristicQuery::in_world(world);
+    let query =
+        std::cell::LazyCell::new(|| characteristic_query::CharacteristicQuery::in_world(world));
     let blocked = world.static_sources().iter().any(|&id| {
         world.object(id).zone == Zone::Battlefield
             && world

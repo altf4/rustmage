@@ -16643,7 +16643,6 @@ impl Game {
             Pending::EffectSearch { player } => Some(player),
             _ => None,
         };
-        let query = self.characteristic_query().with_stat_provider_index();
         // Keep observation indexes separate from the menu. The amount of work
         // available to a candidate must not depend on the viewer's knowledge.
         // Borrow the table once. Count physical cards in both hands as we
@@ -16652,8 +16651,9 @@ impl Game {
         let rows = s.objects.as_slice();
         let mut hand_counts = [0; 2];
         let mut show_turn_facts = self.turn_facts_public();
-        let (objects, borrowed_abilities, graveyard_borrowed_abilities, inherited_abilities) =
+        let (query, visible, planeswalker_loyalty_blocked) =
             ability_evaluation::during_visit(self, || {
+                let query = self.characteristic_query().with_stat_provider_index();
                 let known_hand =
                     (!s.known_hand.is_empty()).then(|| linear::IdSet::objects(&s.known_hand));
                 let viewers = self.information_mask(viewer);
@@ -16697,13 +16697,20 @@ impl Game {
                         object
                     })
                     .collect();
-                (
+                let visible = (
                     objects,
                     self.borrowed_ability_views(),
                     self.graveyard_borrowed_ability_views(),
                     self.inherited_ability_views(viewer),
+                );
+                (
+                    query,
+                    visible,
+                    ability_evaluation::planeswalker_loyalty_blocked(self),
                 )
             });
+        let (objects, borrowed_abilities, graveyard_borrowed_abilities, inherited_abilities) =
+            visible;
         let attack_payment = s
             .combat_payment
             .as_ref()
@@ -17657,7 +17664,7 @@ impl Game {
                     .then_some(s.players[i].mountain_mana_bonus),
                 jace_loyalty_anytime: s.players[i].jace_loyalty_anytime.then_some(true),
                 planeswalker_loyalty_prohibited: s.players[i].planeswalker_loyalty_prohibited
-                    || ability_evaluation::planeswalker_loyalty_blocked(self),
+                    || planeswalker_loyalty_blocked,
                 extra_land_plays_remaining: s.players[i].extra_land_plays_remaining,
                 no_maximum_hand_size: self.no_maximum_hand_size(if i == 0 {
                     Player::P0
