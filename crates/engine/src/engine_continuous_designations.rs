@@ -5,6 +5,8 @@ use super::*;
 use crate::cards::StaticAbilityFragment;
 use std::cell::LazyCell;
 
+pub(super) const CITYS_BLESSING_THRESHOLD: usize = 10;
+
 #[derive(Default)]
 pub(super) struct Acquisitions {
     pub(super) enduring_story: [bool; 2],
@@ -26,7 +28,7 @@ fn blessing_thresholds<W: CharacteristicWorld + ?Sized>(
     }
 
     let mut reached = [false; 2];
-    let mut counts = [0u8; 2];
+    let mut counts = [0; 2];
     let mut visited = 0;
     for (index, _) in world.game().state.objects.iter().enumerate() {
         visited = index + 1;
@@ -34,7 +36,7 @@ fn blessing_thresholds<W: CharacteristicWorld + ?Sized>(
         let seat = object.controller.index();
         if object.zone == Zone::Battlefield && players[seat] && !reached[seat] {
             counts[seat] += 1;
-            reached[seat] = counts[seat] == 10;
+            reached[seat] = counts[seat] == CITYS_BLESSING_THRESHOLD;
             if reached == players {
                 break;
             }
@@ -59,7 +61,10 @@ fn blessing_thresholds<W: CharacteristicWorld + ?Sized>(
 
 /// Find each controller's live providers once, then count the qualifying board
 /// for each designation. Unrelated boards never construct a layered query.
-pub(super) fn acquisitions<W: CharacteristicWorld + ?Sized>(world: &W) -> Acquisitions {
+pub(super) fn acquisitions<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    blessing_thresholds: impl FnOnce([bool; 2]) -> [bool; 2],
+) -> Acquisitions {
     let players = [Player::P0, Player::P1];
     let needs_story = players.map(|player| !world.has_enduring_story(player));
     let needs_blessing = players.map(|player| !world.has_citys_blessing(player));
@@ -132,14 +137,14 @@ pub(super) fn acquisitions<W: CharacteristicWorld + ?Sized>(world: &W) -> Acquis
                 .count()
                 == 3
     });
-    found.citys_blessing = blessing_thresholds(world, found.citys_blessing);
+    found.citys_blessing = blessing_thresholds(found.citys_blessing);
     found
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn refresh_continuous_designations(&mut self) {
-        let acquired = acquisitions(self);
+        let acquired = acquisitions(self, |players| blessing_thresholds(self, players));
         for (seat, player) in self.state.players.iter_mut().enumerate() {
             player.enduring_story |= acquired.enduring_story[seat];
             player.citys_blessing |= acquired.citys_blessing[seat];

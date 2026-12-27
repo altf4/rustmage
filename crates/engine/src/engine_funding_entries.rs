@@ -618,16 +618,21 @@ impl FundingState<'_> {
             } else {
                 o.card
             };
-            o.zone = m.destination;
-            o.generation = o
-                .generation
-                .checked_add(1)
-                .capacity("virtual generation exhausted");
-            o.controller = if m.destination == Zone::Battlefield {
+            let controller = if m.destination == Zone::Battlefield {
                 m.controller
             } else {
                 o.owner
             };
+            Self::set_projected_zone_and_controller(
+                &mut next.controlled_permanents,
+                o,
+                m.destination,
+                controller,
+            );
+            o.generation = o
+                .generation
+                .checked_add(1)
+                .capacity("virtual generation exhausted");
             o.summoning_sick = m.destination == Zone::Battlefield;
             o.flashback = false;
             o.entered_from_cast_spell =
@@ -1625,7 +1630,14 @@ impl<'g> FundingState<'g> {
         let departed = source.object.zone != next.object(source.id).zone;
         let destination = next.object(source.id).zone;
         if departed {
-            next.resources[step.resource].object.zone = source.object.zone;
+            let object = &mut next.resources[step.resource].object;
+            let controller = object.controller;
+            Self::set_projected_zone_and_controller(
+                &mut next.controlled_permanents,
+                object,
+                source.object.zone,
+                controller,
+            );
         }
         // The staged source remains present until a replacement plan commits.
         next.refresh_control_projection();

@@ -1593,7 +1593,13 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
         let object = &mut resource.object;
         let from = object.zone;
         let graveyard_arrival = from != Zone::Graveyard && primary == Zone::Graveyard;
-        object.zone = primary;
+        let owner = object.owner;
+        Self::set_projected_zone_and_controller(
+            &mut self.controlled_permanents,
+            object,
+            primary,
+            owner,
+        );
         object.generation = object
             .generation
             .checked_add(1)
@@ -1618,7 +1624,6 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
         object.growth = Stats::default();
         object.attached_to = None;
         object.attached_to_player = None;
-        object.controller = object.owner;
         object.summoning_sick = false;
         object.tapped = false;
         object.damage = 0;

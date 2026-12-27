@@ -132,8 +132,22 @@ impl FundingState<'_> {
         next.prepare_entry_projection();
         next.day_night = result.state.day_night;
         for r in &mut next.resources {
-            r.object = result.state.objects[r.id as usize].clone();
+            let object = &result.state.objects[r.id as usize];
+            if (r.object.zone, r.object.controller) != (object.zone, object.controller) {
+                Self::set_projected_zone_and_controller(
+                    &mut next.controlled_permanents,
+                    &mut r.object,
+                    object.zone,
+                    object.controller,
+                );
+            }
+            r.object = object.clone();
         }
+        next.citys_blessing = result
+            .state
+            .players
+            .each_ref()
+            .map(|player| player.citys_blessing);
 
         next.named_counters = result.state.named_counters.clone();
         next.plus_one_counter_recipients = result.plus_one_counter_recipients();

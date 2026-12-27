@@ -462,7 +462,13 @@ impl<'g> Search<'_, 'g> {
                 if material {
                     departing.push(next.reference(next.resources[m.source].id));
                 } else {
-                    object.zone = Zone::Outside;
+                    let controller = object.controller;
+                    FundingState::set_projected_zone_and_controller(
+                        &mut next.controlled_permanents,
+                        object,
+                        Zone::Outside,
+                        controller,
+                    );
                 }
             }
             next.life -= i128::from(m.life);

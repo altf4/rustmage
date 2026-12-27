@@ -230,6 +230,8 @@ pub(super) struct FundingState<'g> {
     damage_history: Option<Rc<funding_damage::DamageHistory>>,
     enduring_story: [bool; 2],
     citys_blessing: [bool; 2],
+    /// Updated only by battlefield zone and control changes in this projection.
+    controlled_permanents: [usize; 2],
     exhaust_activated: [bool; 2],
     artifact_activated: [bool; 2],
     permanent_left_battlefield: [bool; 2],
@@ -1407,6 +1409,7 @@ impl<'g> FundingState<'g> {
             attacking[attacker.card as usize] = true;
             unblocked[attacker.card as usize] = !attacker.blocked;
         }
+        let mut controlled_permanents = [0; 2];
         let resources: Vec<_> = game
             .state
             .objects
@@ -1426,10 +1429,15 @@ impl<'g> FundingState<'g> {
                             a.source_zone() == object.zone && a.mana_production().is_some()
                         })
             })
-            .map(|(id, object)| Resource {
-                id: id as CardId,
-                attacking: attacking[id],
-                object: object.clone(),
+            .map(|(id, object)| {
+                if object.zone == Zone::Battlefield {
+                    controlled_permanents[object.controller.index()] += 1;
+                }
+                Resource {
+                    id: id as CardId,
+                    attacking: attacking[id],
+                    object: object.clone(),
+                }
             })
             .collect();
         let mut resource_by_id = legality_work::table(usize::MAX, game.state.objects.len());
@@ -1442,6 +1450,7 @@ impl<'g> FundingState<'g> {
             prospective_entrant: None,
             enduring_story: game.state.players.each_ref().map(|p| p.enduring_story),
             citys_blessing: game.state.players.each_ref().map(|p| p.citys_blessing),
+            controlled_permanents,
             artifact_activated: [Player::P0, Player::P1].map(|player| {
                 game.artifact_activated_this_turn(player)
                     || (goal.actor == player
@@ -2771,8 +2780,30 @@ impl<'g> FundingState<'g> {
         }
         total >= u128::from(threshold) && emit(&selected)
     }
+    fn set_projected_zone_and_controller(
+        controlled_permanents: &mut [usize; 2],
+        object: &mut Object,
+        destination: Zone,
+        controller: Player,
+    ) {
+        if object.zone == Zone::Battlefield {
+            controlled_permanents[object.controller.index()] -= 1;
+        }
+        if destination == Zone::Battlefield {
+            controlled_permanents[controller.index()] += 1;
+        }
+        object.zone = destination;
+        object.controller = controller;
+    }
+
     fn refresh_designation_projection(&mut self) {
-        let acquired = continuous_designations::acquisitions(self);
+        let acquired = continuous_designations::acquisitions(self, |players| {
+            std::array::from_fn(|seat| {
+                players[seat]
+                    && self.controlled_permanents[seat]
+                        >= continuous_designations::CITYS_BLESSING_THRESHOLD
+            })
+        });
         for (current, acquired) in self.enduring_story.iter_mut().zip(acquired.enduring_story) {
             *current |= acquired;
         }
@@ -2788,7 +2819,13 @@ impl<'g> FundingState<'g> {
                 .get_mut(self.resource_by_id[row.object.card as usize])
                 && resource.object.controller != row.controller
             {
-                resource.object.controller = row.controller;
+                let zone = resource.object.zone;
+                Self::set_projected_zone_and_controller(
+                    &mut self.controlled_permanents,
+                    &mut resource.object,
+                    zone,
+                    row.controller,
+                );
                 resource.object.summoning_sick = true;
                 resource.attacking = false;
                 if let Some(projection) = &mut self.entry_projection {
@@ -3073,7 +3110,14 @@ impl<'g> FundingState<'g> {
                 self.watched_sources.push(output.instance.source);
             }
             if preserve_departure_counters {
-                self.resources[step.resource].object.zone = destination;
+                let object = &mut self.resources[step.resource].object;
+                let controller = object.controller;
+                Self::set_projected_zone_and_controller(
+                    &mut self.controlled_permanents,
+                    object,
+                    destination,
+                    controller,
+                );
             } else {
                 // The fast path has already ruled out replacements. Freeze
                 // the paid source before updating histories or normalizing it.
