@@ -1207,7 +1207,7 @@ impl Game {
         };
         if a.needs_cast_creature_type()
             && let Some((spec, base)) = a.cast_creature_type_target()
-            && let required = self.exact_x_targets(&a.item, 0).unwrap_or(spec.min)
+            && let required = self.exact_x_targets(&a.item, 0).unwrap_or(usize::from(spec.min))
             && required > 0
         {
             let counts = self.cast_creature_type_counts(&a.item, base);

@@ -364,7 +364,7 @@ fn exact_mana_value_graveyard_groups_skip_empty_values_and_enter_together() {
         let mut game = scenario(player);
         let anchor = put(&mut game, player, "Hill Giant", Zone::Battlefield);
         let first = put(&mut game, player, "Llanowar Elves", Zone::Graveyard);
-        let alternate = put(&mut game, player, "Elvish Mystic", Zone::Graveyard);
+        let alternate = put(&mut game, player, "Rustvine Cultivator", Zone::Graveyard);
         let other_owner = put(&mut game, player.other(), "Bear Cub", Zone::Graveyard);
         let noncreature = put(&mut game, player, "Negate", Zone::Graveyard);
         let mimic = put(

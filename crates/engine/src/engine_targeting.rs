@@ -1953,7 +1953,7 @@ impl Game {
             .or_rollback("creature-type target rule");
         let required = self
             .exact_x_targets(&announcement.item, 0)
-            .unwrap_or(spec.min);
+            .unwrap_or(usize::from(spec.min));
         let counts =
             (required > 0).then(|| self.cast_creature_type_counts(&announcement.item, base));
         let needs_target_payment =
