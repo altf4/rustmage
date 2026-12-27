@@ -2,7 +2,7 @@
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::{
-    cards::authored::{CardRules, one},
+    cards::authored::{CardExtras, CardRules, one},
     cards::*,
     engine::*,
 };
@@ -1040,5 +1040,104 @@ fn each_land_mana_provider_chooses_one_actual_type_without_the_base_restriction(
             game.available_mana(player, mana_lots::Purpose::Other),
             COLORLESS_BONUS
         );
+    }
+}
+
+const SACRIFICE_OR_LIFE: AdditionalCost = AdditionalCost {
+    kind: EffectChoiceKind::SacrificeOrLife(5),
+    filter: SacrificeFilter {
+        keywords: Keywords::NONE,
+        source_only: false,
+        kinds: 1 | 32,
+        nonland: false,
+        other: false,
+        tokens: None,
+        artifact_enchantment_or_token: false,
+        subtype: None,
+    },
+};
+
+const SACRIFICE_OR_LIFE_SPELL: CardRules = CardRules {
+    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Destroy]),
+    extras: &CardExtras {
+        additional_cost: Some(SACRIFICE_OR_LIFE),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn sacrifice_or_life_additional_cost_offers_only_exact_payable_routes() {
+    let _scope = fixture_rules::activate(&[(Card::Shock, &SACRIFICE_OR_LIFE_SPELL)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let spell = spawn(&mut game, player, Card::Shock, Zone::Hand);
+        let creature = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let enchantment = put(&mut game, player, "Glorious Anthem", Zone::Battlefield);
+        let artifact = put(&mut game, player, "Springleaf Drum", Zone::Battlefield);
+        let hand_card = put(&mut game, player, "Bear Cub", Zone::Hand);
+        let opposing = put(
+            &mut game,
+            player.other(),
+            "Grizzly Bears",
+            Zone::Battlefield,
+        );
+        let announce = Action::AnnounceCast { card: spell };
+        let target = Action::ChooseTarget {
+            target: Target::Card(opposing),
+        };
+        let mut blocked = game.clone();
+        blocked.state.players[player.index()].life = 4;
+        blocked.move_object(creature, Zone::Graveyard);
+        blocked.move_object(enchantment, Zone::Graveyard);
+        reject(&mut blocked, announce.clone());
+
+        let mut low_life = game.clone();
+        low_life.state.players[player.index()].life = 4;
+        act(&mut low_life, announce.clone());
+        act(&mut low_life, target.clone());
+        reject(&mut low_life, Action::ChooseAdditionalLife);
+        let sacrifice = |game: &Game, card| Action::ChooseAdditionalCost {
+            object: game.object_ref(card),
+        };
+        let enchantment_cost = sacrifice(&low_life, enchantment);
+        assert!(low_life.legal_actions().contains(&enchantment_cost));
+
+        act(&mut game, announce);
+        act(&mut game, target);
+        let menu = game.legal_actions();
+        assert!(menu.contains(&Action::ChooseAdditionalLife));
+        assert!(menu.contains(&sacrifice(&game, creature)));
+        let enchantment_cost = sacrifice(&game, enchantment);
+        assert!(menu.contains(&enchantment_cost));
+        for ineligible in [artifact, hand_card, opposing] {
+            let candidate = sacrifice(&game, ineligible);
+            reject(&mut game, candidate);
+        }
+        let saved = game.snapshot();
+        let index = menu
+            .iter()
+            .position(|action| action == &enchantment_cost)
+            .unwrap();
+        act(&mut game, enchantment_cost);
+        pay(&mut game);
+        let paid = game.snapshot();
+        assert_eq!(game.object_view(enchantment).zone, Zone::Graveyard);
+        assert_eq!(game.state.players[player.index()].life, 20);
+        assert_eq!(game.object_view(spell).zone, Zone::Stack);
+        game.restore(&saved).unwrap();
+        game.apply_index(player, game.revision(), index).unwrap();
+        pay(&mut game);
+        assert!(game.snapshot() == paid);
+        settle(&mut game);
+        assert_eq!(game.object_view(opposing).zone, Zone::Graveyard);
+
+        game.restore(&saved).unwrap();
+        act(&mut game, Action::ChooseAdditionalLife);
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].life, 15);
+        assert_eq!(game.object_view(enchantment).zone, Zone::Battlefield);
+        assert_eq!(game.object_view(opposing).zone, Zone::Graveyard);
     }
 }

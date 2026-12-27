@@ -3043,6 +3043,8 @@ pub enum EffectChoiceKind {
     DiscardHand,
     /// Choose one card to discard or pay the specified life.
     DiscardOrLife(u32),
+    /// Sacrifice one controlled permanent matching the filter or pay this life.
+    SacrificeOrLife(u32),
     /// Sacrifice a permanent matching the cost filter, discard any card, or pay life.
     SacrificeDiscardOrLife(u32),
     PayLife(u32),
@@ -3228,6 +3230,7 @@ impl EffectChoiceKind {
     pub fn additional_life_payment(self) -> Option<u32> {
         match self {
             Self::DiscardOrLife(amount)
+            | Self::SacrificeOrLife(amount)
             | Self::SacrificeDiscardOrLife(amount)
             | Self::PayLife(amount) => Some(amount),
             _ => None,
@@ -3238,6 +3241,7 @@ impl EffectChoiceKind {
     pub fn alternative_object_payment(self) -> Option<Self> {
         match self {
             Self::DiscardOrLife(_) => Some(Self::Discard),
+            Self::SacrificeOrLife(_) => Some(Self::Sacrifice),
             Self::SacrificeDiscardOrLife(_) => Some(Self::SacrificeOrDiscard { nonland: false }),
             _ => None,
         }
@@ -3514,6 +3518,9 @@ impl AdditionalCost {
             }
         }
         if self.kind.is_attached_sacrifice() && zone == Zone::Battlefield {
+            self.kind = EffectChoiceKind::Sacrifice;
+        }
+        if matches!(self.kind, EffectChoiceKind::SacrificeOrLife(_)) && zone == Zone::Battlefield {
             self.kind = EffectChoiceKind::Sacrifice;
         }
         if matches!(self.kind, EffectChoiceKind::DiscardOrLife(_)) && zone == Zone::Hand {

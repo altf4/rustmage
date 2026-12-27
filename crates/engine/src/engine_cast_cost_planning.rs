@@ -627,6 +627,9 @@ impl FundingState<'_> {
                 hand.saturating_add(self.game.state.exile_links.len()) >= count as usize
             }
             EffectChoiceKind::DiscardOrLife(life) => hand > 0 || self.life >= i128::from(life),
+            EffectChoiceKind::SacrificeOrLife(life) => {
+                battlefield > 0 || self.life >= i128::from(life)
+            }
             EffectChoiceKind::SacrificeDiscardOrLife(life) => {
                 battlefield > 0 || hand > 0 || self.life >= i128::from(life)
             }

@@ -2151,6 +2151,7 @@ impl Game {
             | EffectChoiceKind::ExileCraftMaterials(_)
             | EffectChoiceKind::ExilePermanentsForTargetManaValue { .. }
             | EffectChoiceKind::DiscardOrLife(_)
+            | EffectChoiceKind::SacrificeOrLife(_)
             | EffectChoiceKind::SacrificeDiscardOrLife(_)
             | EffectChoiceKind::PayLife(_)
             | EffectChoiceKind::SacrificeAttachedEquipment
