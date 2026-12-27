@@ -61,6 +61,7 @@ impl Game {
             cast: None,
             entering_object: None,
             entry_kicker_count: None,
+            entry_spectacle: false,
             entering_explorer: None,
             evidence_collected: false,
             id,

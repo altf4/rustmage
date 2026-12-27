@@ -1,0 +1,300 @@
+//! Rules fixtures for Rakdos spell payments and exact entry receipts.
+use crate::support::*;
+use rustmage as _;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::{cards::*, engine::*};
+
+const SOURCE: &str = "Appendage Amalgam";
+const BLACK: Mana = [0, 0, 1, 0, 0, 0];
+const LOW_COST: ManaCost = ManaCost {
+    colored: BLACK,
+    generic: 0,
+};
+const PRINTED_COST: ManaCost = ManaCost {
+    generic: 2,
+    ..LOW_COST
+};
+const DEARER_COST: ManaCost = ManaCost {
+    generic: 3,
+    ..LOW_COST
+};
+
+const RULES: CardRules = CardRules {
+    effect: Effect::Creature(3, 2),
+    extras: &CardExtras {
+        spectacle_cost: Some(LOW_COST),
+        ..CardExtras::EMPTY
+    },
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::IfSpectaclePaid {
+                paid: false,
+                skip: 1,
+            },
+            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::IfSpectaclePaid {
+                paid: true,
+                skip: 1,
+            },
+            Instruction::GainLife(PlayerSet::Controller, 3),
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+const EQUAL: CardRules = CardRules {
+    extras: &CardExtras {
+        spectacle_cost: Some(PRINTED_COST),
+        ..CardExtras::EMPTY
+    },
+    ..RULES
+};
+const DEARER: CardRules = CardRules {
+    extras: &CardExtras {
+        spectacle_cost: Some(DEARER_COST),
+        ..CardExtras::EMPTY
+    },
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfSpectacleEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+    }],
+    ..RULES
+};
+const ADDITIONAL: CardRules = CardRules {
+    extras: &CardExtras {
+        spectacle_cost: Some(LOW_COST),
+        additional_cost: Some(AdditionalCost {
+            kind: EffectChoiceKind::Discard,
+            filter: SacrificeFilter {
+                keywords: Keywords::NONE,
+                source_only: false,
+                kinds: 0,
+                nonland: false,
+                other: false,
+                tokens: None,
+                artifact_enchantment_or_token: false,
+                subtype: None,
+            },
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..RULES
+};
+
+fn cost_choice(game: &Game, player: Player, spectacle: bool) -> Action {
+    let route = game
+        .observe(player)
+        .cost_choices
+        .into_iter()
+        .find(|choice| choice.spectacle == spectacle)
+        .expect("eligible spell cost route");
+    Action::ChooseSpellCost { cost: route.index }
+}
+
+fn pick_cost(game: &mut Game, player: Player, spectacle: bool) {
+    let choice = cost_choice(game, player, spectacle);
+    act(game, choice);
+}
+
+fn cast_used_spectacle(game: &Game) -> bool {
+    game.state.stack.last().unwrap().cast.unwrap().spectacle
+}
+
+fn pass_pair(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+#[test]
+fn spectacle_uses_gross_opposing_life_loss_and_ordinary_timing_in_both_seats() {
+    let _fixture = fixture_rules::activate(&[(Card::from_name(SOURCE).unwrap(), &RULES)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let card = put(&mut game, player, SOURCE, Zone::Hand);
+        game.state.players[player.index()].mana = BLACK;
+        let announce = Action::AnnounceCast { card };
+        reject(&mut game, announce.clone());
+        game.lose_life(player, 1);
+        reject(&mut game, announce.clone());
+
+        let opponent = player.other();
+        game.pay_life(opponent, 2);
+        game.gain_life(opponent, 2);
+        assert_eq!(game.state.players[opponent.index()].life, 20);
+        let mut off_turn = game.clone();
+        off_turn.state.active = opponent;
+        reject(&mut off_turn, announce.clone());
+        let mut later = game.clone();
+        later.begin_turn();
+        later.begin_step(Step::Main1);
+        later.state.players[player.index()].mana = BLACK;
+        reject(&mut later, announce.clone());
+
+        act(&mut game, announce);
+        let choices = game.observe(player).cost_choices;
+        assert_eq!(choices.len(), 1);
+        assert!(choices[0].spectacle);
+        assert_eq!(choices[0].cost, LOW_COST);
+        pick_cost(&mut game, player, true);
+        pay(&mut game);
+        assert!(cast_used_spectacle(&game));
+        assert_eq!(game.state.stack.last().unwrap().mana_value(), 3);
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].life, 22);
+    }
+}
+
+#[test]
+fn spectacle_preserves_equal_prices_and_the_ordinary_route_on_owned_branches() {
+    let source = Card::from_name(SOURCE).unwrap();
+    for (rules, payoff) in [(&EQUAL, 1), (&DEARER, 0)] {
+        let _fixture = fixture_rules::activate(&[(source, rules)]);
+        let player = Player::P0;
+        let mut parent = scenario(player);
+        parent.lose_life(player.other(), 1);
+        let card = put(&mut parent, player, SOURCE, Zone::Hand);
+        act(&mut parent, Action::AnnounceCast { card });
+        let choices = parent.observe(player).cost_choices;
+        assert_eq!(choices.len(), 2);
+        assert_eq!(choices[0].cost, PRINTED_COST);
+        assert!(!choices[0].spectacle);
+        assert_eq!(Some(choices[1].cost), rules.extras.spectacle_cost);
+        assert!(choices[1].spectacle);
+        assert!(parent.observe(player.other()).cost_choices.is_empty());
+        reject(&mut parent, Action::ChooseSpellCost { cost: u16::MAX });
+        let action = cost_choice(&parent, player, true);
+        let index = parent
+            .legal_actions()
+            .iter()
+            .position(|candidate| *candidate == action)
+            .unwrap();
+        let saved = parent.snapshot();
+        let mut raw = parent.clone();
+        let mut indexed = parent.clone();
+        drop(parent);
+
+        act(&mut raw, action);
+        indexed
+            .apply_index(player, indexed.revision(), index)
+            .unwrap();
+        pay(&mut raw);
+        pay(&mut indexed);
+        assert!(cast_used_spectacle(&raw));
+        settle(&mut raw);
+        settle(&mut indexed);
+        assert_eq!(raw.snapshot(), indexed.snapshot());
+        assert_eq!(raw.state.players[player.index()].life, 23);
+
+        indexed.restore(&saved).unwrap();
+        pick_cost(&mut indexed, player, false);
+        pay(&mut indexed);
+        assert!(!cast_used_spectacle(&indexed));
+        settle(&mut indexed);
+        assert_eq!(indexed.state.players[player.index()].life, 20 + payoff);
+        assert_eq!(raw.state.players[player.index()].life, 23);
+    }
+}
+
+#[test]
+fn spectacle_supports_ordinary_paid_origins_and_keeps_required_additional_costs() {
+    let _fixture = fixture_rules::activate(&[(Card::from_name(SOURCE).unwrap(), &ADDITIONAL)]);
+    let player = Player::P0;
+    for origin in [Zone::Hand, Zone::Exile, Zone::Graveyard] {
+        let mut game = scenario(player);
+        game.lose_life(player.other(), 1);
+        game.state.players[player.index()].mana = BLACK;
+        let card = put(&mut game, player, SOURCE, origin);
+        let exact = game.object_ref(card);
+        if origin == Zone::Exile {
+            game.grant_exile_play_permission(player, exact, false);
+        }
+        if origin == Zone::Graveyard {
+            let marker = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+            let mut permission = game.activation_item(player, marker, 0);
+            permission.targets = vec![game.bind_target(Target::Card(card))];
+            game.grant_graveyard_cast(&permission, GraveyardCastKind::Cast);
+        }
+        let announce = if origin == Zone::Exile {
+            Action::AnnounceExile { card }
+        } else {
+            Action::AnnounceCast { card }
+        };
+        reject(&mut game, announce.clone());
+        let discard = put(&mut game, player, "Forest", Zone::Hand);
+        let object = game.object_ref(discard);
+        act(&mut game, announce);
+        pick_cost(&mut game, player, true);
+        act(&mut game, Action::ChooseAdditionalCost { object });
+        pay(&mut game);
+        assert!(cast_used_spectacle(&game));
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].life, 23);
+        assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
+    }
+
+    let mut free = scenario(player);
+    free.lose_life(player.other(), 1);
+    let card = put(&mut free, player, SOURCE, Zone::Exile);
+    let discard = put(&mut free, player, "Forest", Zone::Hand);
+    let object = free.object_ref(discard);
+    free.grant_exile_free_permission(player, free.object_ref(card));
+    act(
+        &mut free,
+        Action::AnnounceExileFree {
+            card,
+            face: CastFace::Normal,
+            flash_surcharge: false,
+        },
+    );
+    assert!(free.observe(player).cost_choices.is_empty());
+    act(&mut free, Action::ChooseAdditionalCost { object });
+    pay(&mut free);
+    assert!(!cast_used_spectacle(&free));
+    settle(&mut free);
+    assert_eq!(free.state.players[player.index()].life, 21);
+    assert_eq!(free.object_view(discard).zone, Zone::Graveyard);
+}
+
+#[test]
+fn spectacle_creature_spell_copy_inherits_selection_and_reentry_starts_fresh() {
+    let _fixture = fixture_rules::activate(&[(Card::from_name(SOURCE).unwrap(), &RULES)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let engine = put(&mut game, player, "Lithoform Engine", Zone::Battlefield);
+    let card = put(&mut game, player, SOURCE, Zone::Hand);
+    game.lose_life(player.other(), 1);
+    act(&mut game, Action::AnnounceCast { card });
+    pick_cost(&mut game, player, true);
+    pay(&mut game);
+    let original = game.state.stack.last().unwrap().id;
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: engine,
+            ability: 2,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Stack(original),
+        },
+    );
+    pay(&mut game);
+    pass_pair(&mut game);
+    assert!(game.state.stack.last().unwrap().is_copy);
+    assert!(cast_used_spectacle(&game));
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 26);
+
+    let paid = game.object_ref(card);
+    game.move_object(card, Zone::Exile);
+    game.move_object(card, Zone::Battlefield);
+    assert_ne!(game.object_ref(card), paid);
+    game.prepare_triggers();
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 27);
+}

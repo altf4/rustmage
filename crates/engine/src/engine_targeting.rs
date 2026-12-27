@@ -186,6 +186,7 @@ enum SpellAlternative {
     Phyrexian(u16),
     Evoke,
     Impending,
+    Spectacle,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -225,6 +226,8 @@ pub(super) struct Announcement {
     pub maximum_timing_x: Option<u32>,
     /// Fixed alternative mana base selected when the cast was announced.
     pub origin_alternative_cost: Option<ManaCost>,
+    /// The eligible printed Spectacle base, frozen before choosing spell costs.
+    pub spectacle_cost: Option<ManaCost>,
     pub item: SpellView,
     pub spec: TargetSpec,
     pub plan: TargetPlan,
@@ -1071,6 +1074,20 @@ impl Announcement {
                     )
                 })
         });
+        let spectacle = self.spectacle_cost.filter(|_| {
+            source_mana_alternative.is_none()
+                && self.waterbend_alternative().is_none()
+                && self.item.x.unwrap_or(0) == 0
+                && self.item.cast.is_some_and(|cast| {
+                    matches!(
+                        cast.method,
+                        CastMethod::Normal
+                            | CastMethod::GraveyardCounterCost
+                            | CastMethod::LinkedExileCounterCost
+                            | CastMethod::GraveyardAdditionalCosts
+                    )
+                })
+        });
         // Choose the printed base or its replacement before applying the
         // shared cost modifiers. A route identity survives equal mana totals.
         options
@@ -1094,6 +1111,13 @@ impl Announcement {
                 (cost, ActivationCostRoute::Printed, alternative)
             })
             .chain(impending)
+            .chain(spectacle.map(|cost| {
+                (
+                    cost,
+                    ActivationCostRoute::Printed,
+                    SpellAlternative::Spectacle,
+                )
+            }))
             .chain(self.phyrexian_spell().into_iter().flat_map(|card| {
                 let (colored, generic) = card.cost();
                 let base = if self.foretold_face.is_some() {
@@ -1356,6 +1380,7 @@ impl Announcement {
             cast.phyrexian_life = phyrexian_life;
             cast.evoked = choice.spell_alternative == SpellAlternative::Evoke;
             cast.impending = choice.spell_alternative == SpellAlternative::Impending;
+            cast.spectacle = choice.spell_alternative == SpellAlternative::Spectacle;
             cast.additional_cost_route = choice.additional_cost_route;
         }
         self.cost = Some(choice.cost);
@@ -1379,6 +1404,13 @@ impl Announcement {
             .cost_route_options()
             .nth(index)
             .is_some_and(|choice| choice.spell_alternative == SpellAlternative::Impending)
+    }
+    pub(super) fn spectacle_route_for_index(&self, index: usize) -> bool {
+        self.spectacle_cost.is_some()
+            && self
+                .cost_route_options()
+                .nth(index)
+                .is_some_and(|choice| choice.spell_alternative == SpellAlternative::Spectacle)
     }
     pub(super) fn raw_activation_choice(&self) -> ActivationCostChoice {
         self.activation_choice
@@ -5105,6 +5137,7 @@ impl Game {
                 exile_play_surcharge: 0,
                 evoked: false,
                 impending: false,
+                spectacle: false,
                 phyrexian_life: 0,
                 additional_cost_route: None,
                 beheld_type: None,
@@ -5134,6 +5167,7 @@ impl Game {
             related_stack: None,
             entering_object: None,
             entry_kicker_count: None,
+            entry_spectacle: false,
             entering_explorer: None,
             evidence_collected: false,
             damage_event: None,
@@ -5260,6 +5294,7 @@ impl Game {
             origin_counter_cost: None,
             origin_additional_cost: None,
             origin_alternative_cost: self.origin_alternative_cost_for(&item),
+            spectacle_cost: self.spectacle_cost_for(&item),
             item,
             spec: TargetSpec::NONE,
             plan,
@@ -5290,6 +5325,13 @@ impl Game {
         });
         self.continue_announcement_choices(needs_mode);
         true
+    }
+
+    pub(super) fn spectacle_cost_for(&self, item: &SpellView) -> Option<ManaCost> {
+        item.cast?;
+        let cost = item.source?.card.spectacle_cost()?;
+        (self.state.players[item.controller.other().index()].life_lost_this_turn > 0)
+            .then_some(cost)
     }
 
     pub(super) fn origin_alternative_cost_for(&self, item: &SpellView) -> Option<ManaCost> {
@@ -5501,6 +5543,7 @@ impl Game {
             origin_counter_cost,
             origin_additional_cost: None,
             origin_alternative_cost: self.origin_alternative_cost_for(&item),
+            spectacle_cost: self.spectacle_cost_for(&item),
             item,
             spec: TargetSpec::NONE,
             plan,

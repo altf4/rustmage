@@ -738,6 +738,8 @@ pub struct CardExtras {
     pub phyrexian_spell_symbols: &'static [PhyrexianSymbol],
     /// Printed evoke routes, also present among the ordinary alternative costs.
     pub evoke_costs: &'static [ManaCost],
+    /// Printed alternative mana cost available after an opponent lost life.
+    pub spectacle_cost: Option<ManaCost>,
     pub cost_alternative_guard: Option<StepGuard>,
     pub mana_alternative_replaces_additional: bool,
     /// Alternative mana cost of the source's own graveyard permission.
@@ -932,6 +934,7 @@ impl CardExtras {
         phyrexian_spell_symbol: None,
         phyrexian_spell_symbols: &[],
         evoke_costs: &[],
+        spectacle_cost: None,
         cost_alternative_guard: None,
         mana_alternative_replaces_additional: false,
         self_graveyard_alternative_mana: None,

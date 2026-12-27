@@ -341,6 +341,7 @@ impl SpellView {
         self.event_object = None;
         self.counter_placement = None;
         self.entering_object = None;
+        self.entry_spectacle = false;
         self.entering_explorer = None;
         self.source_move = None;
         self.reflexive_subject = None;

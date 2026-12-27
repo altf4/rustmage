@@ -342,6 +342,7 @@ impl Game {
                     was_cast: false,
                     cast_origin: None,
                     evoked: false,
+                    spectacle: false,
                     gift: None,
                     before,
                     after: self.object_ref(id),

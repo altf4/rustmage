@@ -124,6 +124,7 @@ pub(super) struct EntryMove {
     pub cast_payment: Option<Mana>,
     pub phyrexian_life: u16,
     pub evoked: bool,
+    pub spectacle: bool,
     pub cast_for_impending: bool,
     pub linked_cast_exile: legality_work::Rows<ObjectRef>,
     pub cast_event: Option<Box<CastPaymentEvent>>,
@@ -761,6 +762,7 @@ impl EntryMove {
             cast_payment: None,
             phyrexian_life: 0,
             evoked: false,
+            spectacle: false,
             cast_for_impending: false,
             linked_cast_exile: Default::default(),
             cast_event: None,
@@ -2222,6 +2224,7 @@ impl Game {
                 object.entered_from_cast_spell = event.was_cast;
             }
             event.evoked = movement.evoked;
+            event.spectacle = movement.spectacle;
             if event.moved
                 && event.destination == Zone::Battlefield
                 && !movement.linked_cast_exile.is_empty()

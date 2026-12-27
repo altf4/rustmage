@@ -263,7 +263,7 @@ check_record!(
         activation_began_as_artifact, is_copy, ninjutsu_defender, delayed_sacrifice,
         delayed_warp_exile, return_link, x, loyalty_x, modal_choice_limit,
         reflexive_target_limit, attachment_trigger, acquired_trigger_definition, cast,
-        entering_object, entry_kicker_count, entering_explorer, evidence_collected, id, kind,
+        entering_object, entry_kicker_count, entry_spectacle, entering_explorer, evidence_collected, id, kind,
         source_transform, split_second, source_keywords, source_tapped, mana_tap_bonus,
         source_attachment, source_attached_player, damage_event, damage_received,
         creature_combat_event, discard_event, draw_event, life_event, scried_to_bottom,
@@ -357,7 +357,7 @@ check_record!(
     targeting::Announcement,
     switch [],
     replay [
-        behold_required, maximum_timing_x, origin_alternative_cost, item, spec, plan, group,
+        behold_required, maximum_timing_x, origin_alternative_cost, spectacle_cost, item, spec, plan, group,
         trigger, payment, cost, equip_zero_available, exhaust_reuse_authorized,
         activation_cost_route, total_cost, activation_discount, activation_generic_increase,
         activation_choice, activation_reductions, spell_order_costs, foretold_face,

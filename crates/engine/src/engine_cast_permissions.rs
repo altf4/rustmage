@@ -1451,6 +1451,7 @@ impl Game {
             && cleave.is_none()
             && timing.maximum_x().is_none()
             && !definition.has_kicker()
+            && definition.spectacle_cost().is_none()
             && !waterbend_x
             && definition.explicit_additional_mana().is_none()
             && !self.has_defiler_offer(actor, card, definition)
@@ -1491,6 +1492,7 @@ impl Game {
             origin_alternative_cost: granted_warp
                 .or(mana_base)
                 .or_else(|| self.origin_alternative_cost_for(&item)),
+            spectacle_cost: self.spectacle_cost_for(&item),
             item,
             spec: TargetSpec::NONE,
             plan: TargetPlan::Single(TargetSpec::NONE),

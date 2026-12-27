@@ -1417,6 +1417,9 @@ pub struct CastInfo {
     /// The paid alternative-cost declaration; spell copies retain this fact.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub evoked: bool,
+    /// The alternative mana base was declared through Spectacle.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub spectacle: bool,
     /// A spell copy retains the alternative-cost decision of its original.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub impending: bool,
@@ -1765,6 +1768,9 @@ pub struct SpellView {
     /// Paid kicker count on this exact source's entry event.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub entry_kicker_count: Option<std::num::NonZeroU8>,
+    /// Spectacle choice carried by the spell that supplied this exact entrant.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub entry_spectacle: bool,
     /// Private latest battlefield facts for an exact entrant instructed to explore.
     #[serde(skip)]
     pub(crate) entering_explorer: Option<Box<ExplorerView>>,
@@ -3833,6 +3839,7 @@ pub struct ZoneChange {
     pub was_cast: bool,
     pub(super) cast_origin: Option<Zone>,
     pub evoked: bool,
+    pub(super) spectacle: bool,
     pub before: ObjectView,
     pub after: ObjectRef,
     pub destination: Zone,
@@ -4081,6 +4088,8 @@ pub struct SpellCostChoiceView {
     pub phyrexian_life: Option<u32>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub impending: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub spectacle: bool,
 }
 
 /// Legal modes of the currently announced modal spell.
@@ -8525,6 +8534,7 @@ impl Game {
                     if obj.card.behold_cast().is_some()
                         || !sorcery && obj.card.as_though_flash_maximum_x().is_some()
                         || obj.card.has_phyrexian_spell_cost()
+                        || obj.card.spectacle_cost().is_some()
                         || obj.card.spell_nonmana_x()
                         || obj.card.waterbend_additional().is_some()
                         || obj.card.explicit_additional_mana().is_some()
@@ -13941,6 +13951,7 @@ impl Game {
                 was_cast: false,
                 cast_origin: None,
                 evoked: false,
+                spectacle: false,
                 gift: None,
                 after: before.reference,
                 destination: before.zone,
@@ -14004,6 +14015,7 @@ impl Game {
                 was_cast: false,
                 cast_origin: None,
                 evoked: false,
+                spectacle: false,
                 gift: None,
                 after: before.reference,
                 destination: before.zone,
@@ -14042,6 +14054,7 @@ impl Game {
                 was_cast: false,
                 cast_origin: None,
                 evoked: false,
+                spectacle: false,
                 gift: None,
                 after: before.reference,
                 destination,
@@ -14818,6 +14831,7 @@ impl Game {
             was_cast: false,
             cast_origin: None,
             evoked: false,
+            spectacle: false,
             gift: None,
             before,
             after,
@@ -17681,6 +17695,7 @@ impl Game {
                         additional_cost_route: a.additional_cost_route_for_index(index),
                         phyrexian_life: a.phyrexian_spell_life_for_index(index),
                         impending: a.impending_route_for_index(index),
+                        spectacle: a.spectacle_route_for_index(index),
                     })
                     .collect()
             } else {

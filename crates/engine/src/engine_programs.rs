@@ -1452,6 +1452,7 @@ impl Game {
                             .is_some_and(|cast| cast.web_slinging_return_mana_value.is_some())
                     }
                     TriggerCondition::SelfEvokedEnters => same && event.evoked,
+                    TriggerCondition::SelfSpectacleEnters => same && event.spectacle,
                     TriggerCondition::SelfEntersSameColorManaSpent(minimum) => {
                         same && event
                             .cast_event
@@ -2002,6 +2003,7 @@ impl Game {
                     }
                     let packet = self.state.pending_trigger_mut();
                     packet.entering_object = Some(event.after);
+                    packet.entry_spectacle = same && event.spectacle;
                     if (event.before.zone == Zone::Library
                         || event.was_cast && event.cast_origin == Some(Zone::Library))
                         && linear::instructions(ability.program).any(|instruction| {
@@ -2554,6 +2556,7 @@ impl Game {
             related_stack: None,
             entering_object: None,
             entry_kicker_count: None,
+            entry_spectacle: false,
             entering_explorer: None,
             evidence_collected: false,
             damage_event: None,
@@ -5506,6 +5509,7 @@ impl Game {
                         movement.gift = item.gift_context().map(Box::new);
                         movement.warp_controller = item.delayed_warp_controller();
                         movement.apply_impending_cost(item.cast);
+                        movement.spectacle = item.cast.is_some_and(|cast| cast.spectacle);
                         self.stage_entries(vec![movement], None);
                         self.give_priority();
                         return;
@@ -5562,6 +5566,7 @@ impl Game {
                                 || c.bargain == Some(true)
                                 || c.evidence == Some(true)
                                 || c.impending
+                                || c.spectacle
                                 || c.phyrexian_life != 0
                                 || matches!(c.gift, Some(GiftDeclaration::Promised { .. }))
                                 || matches!(
@@ -5631,6 +5636,7 @@ impl Game {
                             movement.cast_origin =
                                 item.cast.filter(|_| !item.is_copy).map(|c| c.origin);
                             movement.evoked = item.cast.is_some_and(|c| c.evoked);
+                            movement.spectacle = item.cast.is_some_and(|c| c.spectacle);
                             movement.apply_impending_cost(item.cast);
                             movement.linked_cast_exile = linked_cast_exile.into();
                             movement.offspring_paid =
@@ -8624,6 +8630,13 @@ impl Game {
                 }
                 Instruction::IfKicked { skip } => {
                     if !item.cast.is_some_and(|c| c.kicker == Some(true)) {
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
+                    }
+                }
+                Instruction::IfSpectaclePaid { paid, skip } => {
+                    let spectacle =
+                        item.entry_spectacle || item.cast.is_some_and(|cast| cast.spectacle);
+                    if paid != spectacle {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }

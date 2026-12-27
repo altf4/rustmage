@@ -94,6 +94,7 @@ pub(super) fn exercise(audit: &mut Audit) {
 
     rooms(audit);
     library(audit);
+    spectacle(audit);
     crew(audit);
     {
         let name = "Basilica Stalker";
@@ -179,6 +180,37 @@ fn library(audit: &mut Audit) {
     });
     t.act(Action::ChooseLibraryCastPermission { with_counter: true });
 }
+fn spectacle(audit: &mut Audit) {
+    const SOURCE: &str = "Appendage Amalgam";
+    const LOSS: CardRules = spell(&[Instruction::LoseLife(PlayerSet::Opponent, 1)]);
+    const CREATURE: CardRules = CardRules {
+        effect: Effect::Creature(3, 2),
+        extras: &CardExtras {
+            spectacle_cost: Some(ManaCost {
+                colored: [0, 0, 1, 0, 0, 0],
+                generic: 2,
+            }),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&[SOURCE, "Opt"])
+        .rules("Opt", &LOSS)
+        .rules(SOURCE, &CREATURE)
+        .start(audit);
+    t.resolve("Opt");
+    t.announce(SOURCE);
+    assert_eq!(t.kind(), K::SpellCost);
+    let routes = t.game().observe(P0).cost_choices;
+    assert_eq!(routes.len(), 2);
+    assert_eq!(routes[0].cost, routes[1].cost);
+    let paid = routes.iter().find(|route| route.spectacle).unwrap();
+    t.act(Action::ChooseSpellCost { cost: paid.index });
+    t.pay();
+    assert!(t.game().state.stack.last().unwrap().cast.unwrap().spectacle);
+    t.pass();
+}
+
 fn crew(audit: &mut Audit) {
     const BODY: CardRules = opener(4, 4);
     for (name, i) in [("Trained Arynx", 0), ("War Balloon", 1)] {

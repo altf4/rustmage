@@ -6583,6 +6583,11 @@ pub enum Instruction {
     IfKicked {
         skip: usize,
     },
+    /// Compare the Spectacle choice on this spell or its own entry event.
+    IfSpectaclePaid {
+        paid: bool,
+        skip: usize,
+    },
     IfBargained {
         skip: usize,
     },
@@ -12906,6 +12911,8 @@ pub enum TriggerCondition {
     SelfEntersFromOrCastFromYourGraveyard,
     SelfEntersWithWebSlinging,
     SelfEvokedEnters,
+    /// The selected alternative cost belongs to this exact spell or spell copy.
+    SelfSpectacleEnters,
     /// One event for qualifying actual colored mana, independent of symbols in the cost.
     SelfEntersSameColorManaSpent(u32),
     SelfEntersManaSpent {
@@ -16307,6 +16314,9 @@ impl Card {
     #[doc(hidden)]
     pub fn evoke_costs(self) -> &'static [ManaCost] {
         authored::rules(self).map_or(&[], |r| r.extras.evoke_costs)
+    }
+    pub fn spectacle_cost(self) -> Option<ManaCost> {
+        authored::extras(self).spectacle_cost
     }
     pub fn collect_evidence_cost(self) -> Option<u16> {
         generated::collect_evidence(self).map(|v| v.0)
