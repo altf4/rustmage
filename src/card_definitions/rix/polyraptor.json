@@ -1,0 +1,64 @@
+{
+  "name": "Polyraptor",
+  "catalogue_id": 12297,
+  "oracle_id": "e47e3a40-f51f-41ed-8e7c-06200a2abc22",
+  "facts_sha256": "2de5baec875f661b3ad2a89a5b89f685869464e9839b7ff1eec969fde3147a77",
+  "physical_metadata_sha256": "daccc9994ebcff0d980886d8d4b0b8a520f8acb77634dac18f1f64c5cd455e93",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/Polyraptor.java",
+  "java_sha256": "c48e70f4c06da922618878d0bf358a58cfc590925ed7310fbc32c8e71d2cc5a7",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DealtDamageToSourceTriggeredAbility.java",
+      "sha256": "97485da3564c3e9e3b6355947a03b4480cd40bd32fc00a0f3b4e6c8d5e166b79"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/CreateTokenCopySourceEffect.java",
+      "sha256": "2c081d0cb3aef02e9b1ace8fef235d3d711cae391a1005743ea3ed4d5b7fdf25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/rivals-ixalan-release-notes-2018-01-05",
+  "scryfall_reference": {
+    "scryfall_id": "f8965a3a-93fe-4021-a665-b6013bdc86f7",
+    "set": "rix",
+    "collector_number": "144",
+    "uri": "https://scryfall.com/card/rix/144/polyraptor?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f8965a3a-93fe-4021-a665-b6013bdc86f7",
+    "type_line": "Creature — Dinosaur",
+    "oracle_text_sha256": "26bec7f91ed6727a633f345a46bee412a68fc466a340d8492647d8f0238d21cd",
+    "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
+  },
+  "complete": false
+}

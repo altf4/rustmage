@@ -1,0 +1,59 @@
+{
+  "name": "Jadecraft Artisan",
+  "catalogue_id": 12290,
+  "oracle_id": "9290f549-3e5d-4e39-a20e-8be6b674abc7",
+  "facts_sha256": "8986b925ffc3bc03c46f4146ac669f969d66a18119d000c3dbc36cc9d02d3ae2",
+  "physical_metadata_sha256": "edd6480efd7138f8048b1bf70dde122a8aa76f9ef515dfce531f7113f4fe1fb7",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/j/JadecraftArtisan.java",
+  "java_sha256": "6b8951800a26c0e3e67a82f6ae07003b20ced3500a227ee9024e154c92297813",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/rivals-ixalan-release-notes-2018-01-05",
+  "scryfall_reference": {
+    "scryfall_id": "2b745934-c1fe-49f5-bda4-b0eafa1408e1",
+    "set": "rix",
+    "collector_number": "135",
+    "uri": "https://scryfall.com/card/rix/135/jadecraft-artisan?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2b745934-c1fe-49f5-bda4-b0eafa1408e1",
+    "type_line": "Creature — Merfolk Shaman",
+    "oracle_text_sha256": "214c73d4f89caea148e7f22491b6d1a87e0cd0ab3207e47928d15b456e43f6a8",
+    "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
+  },
+  "complete": false
+}

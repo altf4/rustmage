@@ -1,0 +1,94 @@
+{
+  "name": "Timestream Navigator",
+  "catalogue_id": 12212,
+  "oracle_id": "d0896996-ee31-402e-b642-4e7cca4929fe",
+  "facts_sha256": "bb691a361183c896aee146ca9021241d042f92f0843cb41f9ac5e1556330b87a",
+  "physical_metadata_sha256": "72ac9f2d1eda62be5fa8e6e5c980ed42700be0515ef7966917d3ffcb602377a2",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TimestreamNavigator.java",
+  "java_sha256": "91972f2173fc67c2b08ae7ff4e4a9264e6da3a9e9f0809f5f9eb8b77128423b9",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/ActivateIfConditionActivatedAbility.java",
+      "sha256": "9f9d45f4e624eaa78c99f720c00a3302f6936e7b5246bf76ae15f9e75ba327b0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/CitysBlessingCondition.java",
+      "sha256": "a366c10b326aa2354b0afb87b64462e352aca20e0af1b201e13b1725319f2380"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/PutSourceOnBottomOwnerLibraryCost.java",
+      "sha256": "cf2a6d020e487f11d9ef9455fbccb38da0d0d79377286cab0b1c8bfc40224db0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/TapSourceCost.java",
+      "sha256": "41b33f6e584b5116680537101b6fb839541ff884bab7d029e570f076ba77d93b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/turn/AddExtraTurnControllerEffect.java",
+      "sha256": "aa00be1d559a93aaaf8b77bb7047455c84fc74c603b6c6cbe9916edc29f8c28e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/CitysBlessingHint.java",
+      "sha256": "3b40b228b6685b703dcc06e68d5ec44b33201702db298f86ab84c4007bf1c3dd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AscendAbility.java",
+      "sha256": "d4a1a399c10b0abc10c50d3be596d57c27b015c4209a038551a0b7e1ab26d907"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/rivals-ixalan-release-notes-2018-01-05",
+  "scryfall_reference": {
+    "scryfall_id": "14770537-209a-4260-88a4-30f4e2b5ede0",
+    "set": "rix",
+    "collector_number": "59",
+    "uri": "https://scryfall.com/card/rix/59/timestream-navigator?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/14770537-209a-4260-88a4-30f4e2b5ede0",
+    "type_line": "Creature — Human Pirate Wizard",
+    "oracle_text_sha256": "630d265bdfd7b7f1d90cabd640648297ab7101d285622dd68d150dc06f977880",
+    "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
+  },
+  "complete": false
+}

@@ -1,0 +1,74 @@
+{
+  "name": "Pride of Conquerors",
+  "catalogue_id": 12143,
+  "oracle_id": "e45a1c99-a020-49ab-8971-35c6bcd096c8",
+  "facts_sha256": "18a223c7304b5d758b755c2d813e83ae98c59626709d727310abd6b74b2fd885",
+  "physical_metadata_sha256": "a5000bce72a495987bfcfa0c28d1f4929f3c0c18fb8b00d5c95cfb24c441e85b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PrideOfConquerors.java",
+  "java_sha256": "34c50db249be999ddb5fbbdc86fe0ca24b10451baee849feb1eeca633debe8c9",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/CitysBlessingCondition.java",
+      "sha256": "a366c10b326aa2354b0afb87b64462e352aca20e0af1b201e13b1725319f2380"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalContinuousEffect.java",
+      "sha256": "2de3c487481a015d0c657215a34d675e5c74d6acf25594afa66f92df53d4b578"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/AscendEffect.java",
+      "sha256": "cb81519d409778838bd63d3904bf7369a73d9f17306eba3b16ef3ffcf17c49be"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/CitysBlessingHint.java",
+      "sha256": "3b40b228b6685b703dcc06e68d5ec44b33201702db298f86ab84c4007bf1c3dd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/PermanentsYouControlHint.java",
+      "sha256": "9f3b2354d506f21a3c83c7d72c8b49cba6dae3ee54f35782117a1fee2851dd78"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/rivals-ixalan-release-notes-2018-01-05",
+  "scryfall_reference": {
+    "scryfall_id": "ff0a769c-6602-4f6f-a388-f5aa15fb3c90",
+    "set": "rix",
+    "collector_number": "17",
+    "uri": "https://scryfall.com/card/rix/17/pride-of-conquerors?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ff0a769c-6602-4f6f-a388-f5aa15fb3c90",
+    "type_line": "Instant",
+    "oracle_text_sha256": "ad139234ac88bf3f092025496307ac38bba9d5893a58e0cd62dc88131390ee48",
+    "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
+  },
+  "complete": false
+}

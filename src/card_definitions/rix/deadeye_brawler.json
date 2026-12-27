@@ -1,0 +1,79 @@
+{
+  "name": "Deadeye Brawler",
+  "catalogue_id": 12168,
+  "oracle_id": "a7c36b66-4f58-41af-b1c5-704ff0d9eac8",
+  "facts_sha256": "2c086a895c55da99c80f967188e07a289bdf48d07b324bad25f7393fe4a19156",
+  "physical_metadata_sha256": "934b8d3de554dd840476e4225fe7c2ea52ddc3e667a41aba14b738b9832d0aee",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DeadeyeBrawler.java",
+  "java_sha256": "b6a92b9dafa66cc88f2331f357b28cf38ada37530350ab318373f61e6915a58d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DealsCombatDamageToAPlayerTriggeredAbility.java",
+      "sha256": "4826a26f14f7c32de8ceb0871e12f257bee129e617692a51866243e43865eb11"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/CitysBlessingCondition.java",
+      "sha256": "a366c10b326aa2354b0afb87b64462e352aca20e0af1b201e13b1725319f2380"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/CitysBlessingHint.java",
+      "sha256": "3b40b228b6685b703dcc06e68d5ec44b33201702db298f86ab84c4007bf1c3dd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AscendAbility.java",
+      "sha256": "d4a1a399c10b0abc10c50d3be596d57c27b015c4209a038551a0b7e1ab26d907"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DeathtouchAbility.java",
+      "sha256": "91bcdfd332027572587c22810e00d6b86f80e5a336abb17687586c3ffedbe902"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/rivals-ixalan-release-notes-2018-01-05",
+  "scryfall_reference": {
+    "scryfall_id": "acb1ab66-f2ce-4094-b2dd-1fc63d78eea2",
+    "set": "rix",
+    "collector_number": "155",
+    "uri": "https://scryfall.com/card/rix/155/deadeye-brawler?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/acb1ab66-f2ce-4094-b2dd-1fc63d78eea2",
+    "type_line": "Creature — Human Pirate",
+    "oracle_text_sha256": "67bdc8899bc46f64c8e9c9a60a51268d71485c6aa82e208d9f0485cab9721b88",
+    "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
+  },
+  "complete": false
+}

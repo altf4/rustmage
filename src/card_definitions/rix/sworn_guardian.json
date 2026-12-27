@@ -1,0 +1,50 @@
+{
+  "name": "Sworn Guardian",
+  "catalogue_id": 12211,
+  "oracle_id": "9f63ab29-b86e-4337-b9dd-2b35c8415f90",
+  "facts_sha256": "53e23f12f084384bb059058c2e8c1acfd3a44be91440d9c92f6b2b74208f73a6",
+  "physical_metadata_sha256": "5ab5de23edbacbf9b23bcf79f4fa0da0ee75cbca6c2f8143dc6afeb8e33af5d2",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SwornGuardian.java",
+  "java_sha256": "b0b20beb9e81a5f8ec3bdfc1eb1594a0f1826bd2e8f856193360e704cdaf952d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/rivals-ixalan-release-notes-2018-01-05",
+  "scryfall_reference": {
+    "scryfall_id": "6452ba94-6bb0-409c-99f7-71e6457c3f2a",
+    "set": "rix",
+    "collector_number": "58",
+    "uri": "https://scryfall.com/card/rix/58/sworn-guardian?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6452ba94-6bb0-409c-99f7-71e6457c3f2a",
+    "type_line": "Creature — Merfolk Warrior",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
+  },
+  "has_rules_abilities": false,
+  "complete": false
+}

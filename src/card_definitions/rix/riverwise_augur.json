@@ -1,0 +1,59 @@
+{
+  "name": "Riverwise Augur",
+  "catalogue_id": 12197,
+  "oracle_id": "eac79f15-3b63-457a-b6a8-f9237439c93c",
+  "facts_sha256": "bc7dc02f10f357bfe7b37f4e25a8abf94764931c3524ffcb8c93bf7b5f9d6d88",
+  "physical_metadata_sha256": "8a9f87aedbc0bcc3e607f8131f713dccab68917a8281b784925a5655dbb26ee3",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RiverwiseAugur.java",
+  "java_sha256": "df8d994df1d3b7920e24f5ca0959e7231adf0ef1d089c1504e35331f05e65c8c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/BrainstormEffect.java",
+      "sha256": "f67ad9d0b8dbac6772005a09bdc75181f011b1f404e95188bb64b3d185cde2bd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/rivals-ixalan-release-notes-2018-01-05",
+  "scryfall_reference": {
+    "scryfall_id": "3ea5ac8f-f83d-47ca-a20e-3d129afb34d2",
+    "set": "rix",
+    "collector_number": "48",
+    "uri": "https://scryfall.com/card/rix/48/riverwise-augur?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3ea5ac8f-f83d-47ca-a20e-3d129afb34d2",
+    "type_line": "Creature — Merfolk Wizard",
+    "oracle_text_sha256": "f1295ac4c4b920d0f8161b56a52fa3df3cd291f1a93f14c3d77eaf30dce396be",
+    "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
+  },
+  "complete": false
+}

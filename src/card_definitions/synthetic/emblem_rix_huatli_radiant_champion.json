@@ -1,0 +1,54 @@
+{
+  "name": "@emblem/rix-huatli-radiant-champion",
+  "catalogue_id": 12306,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "4c083a646b9a53a92342587a5d79c8f618977ccb6673a8c84e494c54c01e918c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/command/emblems/HuatliRadiantChampionEmblem.java",
+  "java_sha256": "5d607668eb16f4b95bf5fcd8d147dd24464d378fc13ce600f124c8e7ba2ceffd",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldControlledTriggeredAbility.java",
+      "sha256": "febb133cfc64c8de3ed6f341e228fd6b1f73c96a43a8fac22d378d279dad6065"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/command/Emblem.java",
+      "sha256": "a3e808f23d208af21a3e3312599b2481555f49fe330a533878931e69dbc2189d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/rivals-ixalan-release-notes-2018-01-05",
+  "scryfall_reference": {
+    "scryfall_id": "859f645b-24e0-4c34-ae82-ba0ae9854377",
+    "set": "trix",
+    "collector_number": "5",
+    "uri": "https://scryfall.com/card/trix/5/huatli-radiant-champion-emblem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/859f645b-24e0-4c34-ae82-ba0ae9854377",
+    "type_line": "Emblem — Huatli",
+    "oracle_text_sha256": "34b2a761b315ed371be0c66c5167ddde314a5ffc012093aaeff9633547fd890a",
+    "response_sha256": "af22f904a82492657afe64b1163af0922cdc2bc98c44dd54cfaa8c0d9d321295"
+  },
+  "complete": false
+}

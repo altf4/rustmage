@@ -1,0 +1,50 @@
+{
+  "name": "Orazca Raptor",
+  "catalogue_id": 12245,
+  "oracle_id": "507ffc26-6c45-4167-9e0d-3c88b065720a",
+  "facts_sha256": "a8192360dc0469a5ae3d7888814b88ee345d75aa411e915802d93ab53dc8c307",
+  "physical_metadata_sha256": "418df5e21efde27de24b6cc8242ef90c525b8f73c6aaff34e6f26642661a341e",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/OrazcaRaptor.java",
+  "java_sha256": "0facf4558c571d631e383ee6b684efa80bfbff0c2fe20c59d212ea7e8a378117",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/rivals-ixalan-release-notes-2018-01-05",
+  "scryfall_reference": {
+    "scryfall_id": "b7080f86-0a9f-4471-a52b-0d44d19e6e59",
+    "set": "rix",
+    "collector_number": "108",
+    "uri": "https://scryfall.com/card/rix/108/orazca-raptor?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b7080f86-0a9f-4471-a52b-0d44d19e6e59",
+    "type_line": "Creature — Dinosaur",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
+  },
+  "has_rules_abilities": false,
+  "complete": false
+}

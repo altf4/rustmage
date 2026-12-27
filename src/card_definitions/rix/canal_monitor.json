@@ -1,0 +1,50 @@
+{
+  "name": "Canal Monitor",
+  "catalogue_id": 12220,
+  "oracle_id": "9dadeecc-1d4b-4799-9ac9-4ca492006e46",
+  "facts_sha256": "cf3b999ffa5d96d49ab279b5b3ec284eb2f3638e724125bf0bb7b56bf73f1b02",
+  "physical_metadata_sha256": "4e00a9db0730d26ce704a8ceae957c27b1e78551802aae0892c30711d65015ac",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CanalMonitor.java",
+  "java_sha256": "68bbf0648537d0559db9b542e695918921698312012d7a963612dec9b9739716",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/rivals-ixalan-release-notes-2018-01-05",
+  "scryfall_reference": {
+    "scryfall_id": "78226edc-87dd-4c38-987c-52aefe0f9531",
+    "set": "rix",
+    "collector_number": "63",
+    "uri": "https://scryfall.com/card/rix/63/canal-monitor?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/78226edc-87dd-4c38-987c-52aefe0f9531",
+    "type_line": "Creature — Lizard",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
+  },
+  "has_rules_abilities": false,
+  "complete": false
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Storm Fleet Sprinter",
+  "catalogue_id": 12208,
+  "oracle_id": "8d244f4a-1d62-4697-81c7-fbc4de874add",
+  "facts_sha256": "ab1299e60637da9014f8c5536b1164f5b7d4f899c63ad03864987ba39c657be0",
+  "physical_metadata_sha256": "24ea661a80dbddfc4664d23aad1ec783185574b462b7c3512711124f70ce79b3",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/StormFleetSprinter.java",
+  "java_sha256": "490fd9e85fbf7c713ec1c5bf7d01ccfe8789bb86eba325df62f102bd6e004658",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CantBeBlockedSourceAbility.java",
+      "sha256": "db5a7fc24b93fadd2bb8e9fd2e03c5ac39dc413d3e35d1a532fcc53aa08fadcb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
+      "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/rivals-ixalan-release-notes-2018-01-05",
+  "scryfall_reference": {
+    "scryfall_id": "41ad8525-7618-4c2b-8037-46f53dd42ee0",
+    "set": "rix",
+    "collector_number": "172",
+    "uri": "https://scryfall.com/card/rix/172/storm-fleet-sprinter?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/41ad8525-7618-4c2b-8037-46f53dd42ee0",
+    "type_line": "Creature — Human Pirate",
+    "oracle_text_sha256": "08e584f64b6c548075fe79141e00b3d1c6d329086dedea90d3fe106e0a2bc71e",
+    "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
+  },
+  "complete": false
+}

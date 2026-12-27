@@ -1,0 +1,64 @@
+{
+  "name": "Martyr of Dusk",
+  "catalogue_id": 12140,
+  "oracle_id": "794aaf8a-6d8e-41fb-acbe-a2b73d65d9d9",
+  "facts_sha256": "40e4c6c3fd486bb18455708201ac98f63c21db73dd227c0db02ef9988e0cc787",
+  "physical_metadata_sha256": "93d252bf5a67a50caae0f279b9381b2b53b27d8ef7b396189499424aa888474c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MartyrOfDusk.java",
+  "java_sha256": "887c731627598c2ee24401843eb9797b59e52178690bfb5fbd3412811f2f527c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/IxalanVampireToken.java",
+      "sha256": "a3c154ba470f1e394f0bc8f6ee38c458f9f20a34d21a6d07323f4d01794a9999"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/rivals-ixalan-release-notes-2018-01-05",
+  "scryfall_reference": {
+    "scryfall_id": "04134be2-5e40-4732-832c-f616009eceff",
+    "set": "rix",
+    "collector_number": "14",
+    "uri": "https://scryfall.com/card/rix/14/martyr-of-dusk?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/04134be2-5e40-4732-832c-f616009eceff",
+    "type_line": "Creature — Vampire Soldier",
+    "oracle_text_sha256": "230f82ff7529c7a9d70e55e80ad6aabbd454f5c40aa1bf338aaa119bee331739",
+    "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
+  },
+  "complete": false
+}

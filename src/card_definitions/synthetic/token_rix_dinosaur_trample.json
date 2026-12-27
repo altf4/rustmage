@@ -1,0 +1,44 @@
+{
+  "name": "@token/rix-dinosaur-trample",
+  "catalogue_id": 12307,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "762ea304769cc85dba73d5ff6b106fd0949a0baec45f8bd09b5765258c81b34b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/DinosaurToken.java",
+  "java_sha256": "a87012110bbd554441e459d26741004800358d245abe031a3158ecd7d69a0e2f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/rivals-ixalan-release-notes-2018-01-05",
+  "scryfall_reference": {
+    "scryfall_id": "20f22bef-e00f-461b-a75b-c5ad49865044",
+    "set": "trex",
+    "collector_number": "1",
+    "uri": "https://scryfall.com/card/trex/1/dinosaur?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/20f22bef-e00f-461b-a75b-c5ad49865044",
+    "type_line": "Token Creature — Dinosaur",
+    "oracle_text_sha256": "25612a13b0af23dc726fb197810b666ef5c64cf679cc04ef481891c37c25171f",
+    "response_sha256": "63b1cab3e8b4d222caa7cdda170b391bee2abdfd43b3f968020705a4779feacd"
+  },
+  "complete": false
+}
