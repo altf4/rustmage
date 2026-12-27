@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "catalogue_version": "1d3f6bd72e69795c30ee3f4009cb647949f3d1e17d86174d6d4ae2bd4b579fbe",
+  "catalogue_version": "d057f457785bd17ec67adbfd86a333e7568b79520fd4d8420bc8ff4cc3605458",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
   "implemented_total": 11040,
-  "token_definitions": 400,
-  "emblem_definitions": 48,
+  "token_definitions": 403,
+  "emblem_definitions": 49,
   "adventure_definitions": 105,
   "omen_definitions": 13,
   "definition_ownership": {
@@ -88502,6 +88502,1374 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/dom/zhalfirin_void.rs",
       "set": "dom"
+    },
+    {
+      "name": "Awakened Amalgam",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/awakened_amalgam.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Baffling End",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/baffling_end.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Bishop of Binding",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/bishop_of_binding.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Blazing Hope",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/blazing_hope.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Captain's Hook",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/captain_s_hook.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Cleansing Ray",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/cleansing_ray.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Divine Verdict",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/divine_verdict.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Everdawn Champion",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/everdawn_champion.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Exultant Skymarcher",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/exultant_skymarcher.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Famished Paladin",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/famished_paladin.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Forerunner of the Legion",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/forerunner_of_the_legion.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Imperial Ceratops",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/imperial_ceratops.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Legion Conquistador",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/legion_conquistador.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Majestic Heliopterus",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/majestic_heliopterus.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Martyr of Dusk",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/martyr_of_dusk.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Orazca Relic",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/orazca_relic.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Paladin of Atonement",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/paladin_of_atonement.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Pride of Conquerors",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/pride_of_conquerors.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Radiant Destiny",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/radiant_destiny.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Raptor Companion",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/raptor_companion.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Sanguine Glorifier",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/sanguine_glorifier.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Silent Gravestone",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/silent_gravestone.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Skymarcher Aspirant",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/skymarcher_aspirant.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Slaughter the Strong",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/slaughter_the_strong.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Snubhorn Sentry",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/snubhorn_sentry.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Sphinx's Decree",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/sphinx_s_decree.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Squire's Devotion",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/squire_s_devotion.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Strider Harness",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/strider_harness.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Sun-Crested Pterodon",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/sun_crested_pterodon.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Temple Altisaur",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/temple_altisaur.rs",
+      "set": "rix"
+    },
+    {
+      "name": "The Immortal Sun",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/the_immortal_sun.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Trapjaw Tyrant",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/trapjaw_tyrant.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Admiral's Order",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/admiral_s_order.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Angrath's Fury",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/angrath_s_fury.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Angrath, Minotaur Pirate",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/angrath_minotaur_pirate.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Angrath, the Flame-Chained",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/angrath_the_flame_chained.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Aquatic Incursion",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/aquatic_incursion.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Atzocan Seer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/atzocan_seer.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Azor, the Lawbringer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/azor_the_lawbringer.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Crafty Cutpurse",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/crafty_cutpurse.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Crashing Tide",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/crashing_tide.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Curious Obsession",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/curious_obsession.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Deadeye Brawler",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/deadeye_brawler.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Deadeye Rig-Hauler",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/deadeye_rig_hauler.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Dire Fleet Neckbreaker",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/dire_fleet_neckbreaker.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Elenda, the Dusk Rose",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/elenda_the_dusk_rose.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Expel from Orazca",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/expel_from_orazca.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Flood of Recollection",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/flood_of_recollection.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Hadana's Climb // Winged Temple of Orazca",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/hadana_s_climb_winged_temple_of_orazca.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Hornswoggle",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/hornswoggle.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Huatli, Radiant Champion",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/huatli_radiant_champion.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Induced Amnesia",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/induced_amnesia.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Journey to Eternity // Atzal, Cave of Eternity",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/journey_to_eternity_atzal_cave_of_eternity.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Jungle Creeper",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/jungle_creeper.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Kumena's Awakening",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/kumena_s_awakening.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Kumena, Tyrant of Orazca",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/kumena_tyrant_of_orazca.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Legion Lieutenant",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/legion_lieutenant.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Merfolk Mistbinder",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/merfolk_mistbinder.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Nezahal, Primal Tide",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/nezahal_primal_tide.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Path of Mettle // Metzali, Tower of Triumph",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/path_of_mettle_metzali_tower_of_triumph.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Profane Procession // Tomb of the Dusk Rose",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/profane_procession_tomb_of_the_dusk_rose.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Protean Raider",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/protean_raider.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Raging Regisaur",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/raging_regisaur.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Release to the Wind",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/release_to_the_wind.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Relentless Raptor",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/relentless_raptor.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Resplendent Griffin",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/resplendent_griffin.rs",
+      "set": "rix"
+    },
+    {
+      "name": "River Darter",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/river_darter.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Riverwise Augur",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/riverwise_augur.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Sailor of Means",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/sailor_of_means.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Sea Legs",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/sea_legs.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Seafloor Oracle",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/seafloor_oracle.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Secrets of the Golden City",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/secrets_of_the_golden_city.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Siegehorn Ceratops",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/siegehorn_ceratops.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Silvergill Adept",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/silvergill_adept.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Siren Reaver",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/siren_reaver.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Slippery Scoundrel",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/slippery_scoundrel.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Soul of the Rapids",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/soul_of_the_rapids.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Spire Winder",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/spire_winder.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Storm Fleet Sprinter",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/storm_fleet_sprinter.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Storm the Vault // Vault of Catlacan",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/storm_the_vault_vault_of_catlacan.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Sworn Guardian",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/sworn_guardian.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Timestream Navigator",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/timestream_navigator.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Warkite Marauder",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/warkite_marauder.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Zacama, Primal Calamity",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/zacama_primal_calamity.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Angrath's Ambusher",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/angrath_s_ambusher.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Arterial Flow",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/arterial_flow.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Blood Sun",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/blood_sun.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Brazen Freebooter",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/brazen_freebooter.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Buccaneer's Bravado",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/buccaneer_s_bravado.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Canal Monitor",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/canal_monitor.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Champion of Dusk",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/champion_of_dusk.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Charging Tuskodon",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/charging_tuskodon.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Daring Buccaneer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/daring_buccaneer.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Dark Inquiry",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/dark_inquiry.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Dead Man's Chest",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/dead_man_s_chest.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Dinosaur Hunter",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/dinosaur_hunter.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Dire Fleet Daredevil",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/dire_fleet_daredevil.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Dire Fleet Poisoner",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/dire_fleet_poisoner.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Dusk Charger",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/dusk_charger.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Dusk Legion Zealot",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/dusk_legion_zealot.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Fathom Fleet Boarder",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/fathom_fleet_boarder.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Forerunner of the Coalition",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/forerunner_of_the_coalition.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Forerunner of the Empire",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/forerunner_of_the_empire.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Form of the Dinosaur",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/form_of_the_dinosaur.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Frilled Deathspitter",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/frilled_deathspitter.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Goblin Trailblazer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/goblin_trailblazer.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Golden Demise",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/golden_demise.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Gruesome Fate",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/gruesome_fate.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Impale",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/impale.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Mastermind's Acquisition",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/mastermind_s_acquisition.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Mausoleum Harpy",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/mausoleum_harpy.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Mutiny",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/mutiny.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Needletooth Raptor",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/needletooth_raptor.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Oathsworn Vampire",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/oathsworn_vampire.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Orazca Raptor",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/orazca_raptor.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Pirate's Pillage",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/pirate_s_pillage.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Pitiless Plunderer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/pitiless_plunderer.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Ravenous Chupacabra",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/ravenous_chupacabra.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Reaver Ambush",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/reaver_ambush.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Reckless Rage",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/reckless_rage.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Recover",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/recover.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Rekindling Phoenix",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/rekindling_phoenix.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Sadistic Skymarcher",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/sadistic_skymarcher.rs",
+      "set": "rix"
+    },
+    {
+      "name": "See Red",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/see_red.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Shake the Foundations",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/shake_the_foundations.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Shatter",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/shatter.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Silverclad Ferocidons",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/silverclad_ferocidons.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Stampeding Horncrest",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/stampeding_horncrest.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Storm Fleet Swashbuckler",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/storm_fleet_swashbuckler.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Sun-Collared Raptor",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/sun_collared_raptor.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Swaggering Corsair",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/swaggering_corsair.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Tetzimoc, Primal Death",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/tetzimoc_primal_death.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Tilonalli's Crown",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/tilonalli_s_crown.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Tilonalli's Summoner",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/tilonalli_s_summoner.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Tomb Robber",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/tomb_robber.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Twilight Prophet",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/twilight_prophet.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Vampire Champion",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/vampire_champion.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Vampire Revenant",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/vampire_revenant.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Vona's Hunger",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/vona_s_hunger.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Voracious Vampire",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/voracious_vampire.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Vraska's Conquistador",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/vraska_s_conquistador.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Vraska's Scorn",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/vraska_s_scorn.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Vraska, Scheming Gorgon",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/vraska_scheming_gorgon.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Aggressive Urge",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/aggressive_urge.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Arch of Orazca",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/arch_of_orazca.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Azor's Gateway // Sanctum of the Sun",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/azor_s_gateway_sanctum_of_the_sun.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Cacophodon",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/cacophodon.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Cherished Hatchling",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/cherished_hatchling.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Crested Herdcaller",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/crested_herdcaller.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Deeproot Elite",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/deeproot_elite.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Enter the Unknown",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/enter_the_unknown.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Forerunner of the Heralds",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/forerunner_of_the_heralds.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Giltgrove Stalker",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/giltgrove_stalker.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Golden Guardian // Gold-Forge Garrison",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/golden_guardian_gold_forge_garrison.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Hardy Veteran",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/hardy_veteran.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Hunt the Weak",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/hunt_the_weak.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Jade Bearer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/jade_bearer.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Jadecraft Artisan",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/jadecraft_artisan.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Jadelight Ranger",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/jadelight_ranger.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Jungleborn Pioneer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/jungleborn_pioneer.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Knight of the Stampede",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/knight_of_the_stampede.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Orazca Frillback",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/orazca_frillback.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Overgrown Armasaur",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/overgrown_armasaur.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Path of Discovery",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/path_of_discovery.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Polyraptor",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/polyraptor.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Strength of the Pack",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/strength_of_the_pack.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Swift Warden",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/swift_warden.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Tendershoot Dryad",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/tendershoot_dryad.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Thunderherd Migration",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/thunderherd_migration.rs",
+      "set": "rix"
+    },
+    {
+      "name": "Wayward Swordtooth",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/wayward_swordtooth.rs",
+      "set": "rix"
+    },
+    {
+      "name": "World Shaper",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/rix/world_shaper.rs",
+      "set": "rix"
     }
   ]
 }
