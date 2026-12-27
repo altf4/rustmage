@@ -253,8 +253,10 @@ pub(super) fn seed_merged_activations<W: CharacteristicWorld + ?Sized>(
         for (component, &definition) in groups[(group.get() - 1) as usize].iter().enumerate() {
             for (index, activation) in definition.activations().iter().enumerate() {
                 let ability = index as u16;
-                if activation.origin != crate::cards::ActivationOrigin::Battlefield
-                    || definition.grants_activation(ability)
+                if !matches!(
+                    activation.origin,
+                    ActivationOrigin::Battlefield | ActivationOrigin::BattlefieldAnyPlayer
+                ) || definition.grants_activation(ability)
                     || definition.self_granted_activation_template(ability)
                     || definition.legacy_subtype_mana_activation(ability)
                 {

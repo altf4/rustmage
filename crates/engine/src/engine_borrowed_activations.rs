@@ -479,6 +479,22 @@ pub(super) fn has_shared_links<W: CharacteristicWorld + ?Sized>(world: &W) -> bo
     links.iter().any(|link| live_shared(game, link))
 }
 
+pub(super) fn has_shared_any_player_activation(game: &Game) -> bool {
+    game.state
+        .borrowed_links
+        .as_deref()
+        .into_iter()
+        .flatten()
+        .any(|link| {
+            live_shared(game, link)
+                && game.state.objects[link.exiled.card as usize]
+                    .card
+                    .activations()
+                    .iter()
+                    .any(|ability| ability.origin == ActivationOrigin::BattlefieldAnyPlayer)
+        })
+}
+
 fn source_ids<W: CharacteristicWorld + ?Sized>(world: &W, include_graveyard: bool) -> Vec<CardId> {
     if has_shared_links(world) {
         return (0..world.game().state.objects.len())
@@ -1293,6 +1309,11 @@ impl Game {
                 continue;
             }
             let ability = descriptor.rules();
+            if object.controller != actor
+                && ability.origin != ActivationOrigin::BattlefieldAnyPlayer
+            {
+                continue;
+            }
             let mut proof = descriptor.graveyard_tap_key().map(|key| taps.entry(key));
             if let Some(result) = &mut proof {
                 match result {

@@ -906,3 +906,175 @@ fn each_affected_player_chooses_in_apnap_order_before_the_batch_returns() {
         assert_eq!(game.object_view(card).zone, Zone::Graveyard);
     }
 }
+
+#[test]
+fn an_opponent_can_pay_for_an_any_player_ability_granted_by_soul_cauldron() {
+    const DONOR: CardRules = CardRules {
+        activated: &[
+            UNRESTRICTED_ABILITY_SOURCE.activated[0],
+            ActivatedAbility {
+                origin: ActivationOrigin::Battlefield,
+                ..UNRESTRICTED_ABILITY_SOURCE.activated[0]
+            },
+        ],
+        ..UNRESTRICTED_ABILITY_SOURCE
+    };
+    const RECIPIENT: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        keywords: Keywords::HEXPROOF,
+        ..CardRules::EMPTY
+    };
+    let giant = Card::from_name("Hill Giant").unwrap();
+    let bears = Card::from_name("Grizzly Bears").unwrap();
+    let _rules = fixture_rules::activate(&[(giant, &DONOR), (bears, &RECIPIENT)]);
+    let controller = Player::P0;
+    let actor = controller.other();
+    let mut game = scenario(controller);
+    let cauldron = put(
+        &mut game,
+        controller,
+        "Agatha's Soul Cauldron",
+        Zone::Battlefield,
+    );
+    let donor = spawn(&mut game, controller, giant, Zone::Graveyard);
+    let borrower = spawn(&mut game, controller, bears, Zone::Battlefield);
+    let unmarked = spawn(&mut game, controller, bears, Zone::Battlefield);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: cauldron,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(donor),
+        },
+    );
+    pay(&mut game);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(borrower),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(donor).zone, Zone::Exile);
+    assert_eq!(game.counter_count(borrower, CounterKind::PlusOne), 1);
+
+    let exiled = game.object_ref(donor);
+    let announce = |card, ability| Action::AnnounceBorrowedAbility {
+        card,
+        exiled,
+        ability,
+        counter_payment: Counters::default(),
+    };
+    assert!(game.legal_actions().contains(&announce(borrower, 1)));
+    game.state.step = Step::Upkeep;
+    game.state.priority = actor;
+    game.state.players[actor.index()].mana = [0; 6];
+    let first_land = put(&mut game, actor, "Forest", Zone::Battlefield);
+    assert!(!game.legal_actions().contains(&announce(borrower, 0)));
+    let second_land = put(&mut game, actor, "Forest", Zone::Battlefield);
+    assert!(game.legal_actions().contains(&announce(borrower, 0)));
+    assert!(!game.legal_actions().contains(&announce(borrower, 1)));
+    assert!(!game.legal_actions().contains(&announce(unmarked, 0)));
+
+    let controller_mana = game.state.players[controller.index()].mana;
+    let source = game.object_ref(borrower);
+    let action = announce(borrower, 0);
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|choice| *choice == action)
+        .unwrap();
+    let saved = game.snapshot();
+    act(&mut game, action);
+    let announced = game.snapshot();
+    game.restore(&saved).unwrap();
+    game.apply_index(actor, game.revision(), index).unwrap();
+    assert_eq!(game.snapshot(), announced);
+    for card in [first_land, second_land] {
+        act(&mut game, Action::TapMana { card });
+    }
+    pay(&mut game);
+    let packet = game.state.stack.last().unwrap();
+    assert_eq!(packet.controller, actor);
+    assert_eq!(packet.source_identity(), Some((source, giant)));
+    assert_eq!(game.state.players[actor.index()].mana, [0; 6]);
+    assert_eq!(game.state.players[controller.index()].mana, controller_mana);
+    settle(&mut game);
+    assert!(
+        !game
+            .object_view(borrower)
+            .keywords
+            .contains(Keywords::HEXPROOF)
+    );
+    assert!(
+        game.object_view(unmarked)
+            .keywords
+            .contains(Keywords::HEXPROOF)
+    );
+    assert_eq!(game.counter_count(borrower, CounterKind::PlusOne), 1);
+    assert!(game.observe(actor).borrowed_abilities.is_empty());
+}
+
+#[test]
+fn a_mutation_component_keeps_its_any_player_activation_below_the_top_card() {
+    let giant = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(giant, &UNRESTRICTED_ABILITY_SOURCE)]);
+    let controller = Player::P0;
+    let actor = controller.other();
+    let mut game = scenario(controller);
+    let source = spawn(&mut game, controller, giant, Zone::Battlefield);
+    let parcelbeast = put(&mut game, controller, "Parcelbeast", Zone::Hand);
+    let mutation = game
+        .legal_actions()
+        .into_iter()
+        .find(
+            |action| matches!(action, Action::AnnounceMutate { card, .. } if *card == parcelbeast),
+        )
+        .unwrap();
+    act(&mut game, mutation);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(source),
+        },
+    );
+    pay(&mut game);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::ChooseMutationPlacement { on_top: true });
+    settle(&mut game);
+    assert_eq!(game.object_view(source).name, "Parcelbeast");
+    assert!(
+        game.object_view(source)
+            .keywords
+            .contains(Keywords::HEXPROOF)
+    );
+
+    game.state.priority = actor;
+    let exact = game.object_ref(source);
+    let inherited = game.legal_actions().into_iter().find(|action| {
+        matches!(action, Action::AnnounceInheritedAbility { source, .. } if *source == exact)
+    }).unwrap();
+    act(&mut game, inherited);
+    pay(&mut game);
+    assert_eq!(game.state.stack.last().unwrap().controller, actor);
+    assert_eq!(
+        game.state.stack.last().unwrap().source_identity(),
+        Some((exact, giant))
+    );
+    settle(&mut game);
+    assert!(
+        !game
+            .object_view(source)
+            .keywords
+            .contains(Keywords::HEXPROOF)
+    );
+}

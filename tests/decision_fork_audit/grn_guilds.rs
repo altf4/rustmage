@@ -1,6 +1,7 @@
 use super::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
+    opposing_linked_activation(audit);
     greatest_mana_value_return(audit);
     opposite_side_activation(audit);
     graveyard_forms(audit);
@@ -195,4 +196,76 @@ fn greatest_mana_value_return(audit: &mut Audit) {
     assert_eq!(t.kind(), K::EffectDiscard);
     t.act(Action::Discard { card: bear });
     assert_eq!(t.game().object_view(bear).zone, Zone::Graveyard);
+}
+
+fn opposing_linked_activation(audit: &mut Audit) {
+    const DONOR: CardRules = CardRules {
+        activated: &[ActivatedAbility {
+            origin: ActivationOrigin::BattlefieldAnyPlayer,
+            cost: ActivationCost {
+                generic: 2,
+                mana_component: true,
+                ..ActivationCost::ZERO
+            },
+            ..ability(&[Instruction::RemoveAbilities {
+                subject: Subject::Source,
+                duration: AnimationDuration::EndOfTurn,
+            }])
+        }],
+        ..opener(6, 6)
+    };
+    const BORROWER: CardRules = CardRules {
+        keywords: Keywords::HEXPROOF,
+        ..opener(2, 2)
+    };
+    const OPPOSING_MANA: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                tap: true,
+                ..ActivationCost::ZERO
+            },
+            ..ability(&[Instruction::AddMana(ManaProduction::Fixed([
+                0, 0, 0, 0, 2, 0,
+            ]))])
+        }],
+        ..opener(0, 1)
+    };
+    const MILL: CardRules = spell(&[Instruction::Mill(
+        PlayerSet::Controller,
+        MillAmount::Fixed(1),
+    )]);
+    let mut t = Deal::new(&["Agatha's Soul Cauldron", "Grizzly Bears", "Opt"])
+        .other(&["Springleaf Drum"])
+        .top(&["Hill Giant"])
+        .rules("Hill Giant", &DONOR)
+        .rules("Grizzly Bears", &BORROWER)
+        .rules("Springleaf Drum", &OPPOSING_MANA)
+        .rules("Opt", &MILL)
+        .start(audit);
+    t.resolve("Opt");
+    t.resolve("Agatha's Soul Cauldron");
+    t.announce_ability("Agatha's Soul Cauldron", 0);
+    t.target_card("Hill Giant");
+    t.finish_payment();
+    t.pass();
+    t.target_card("Grizzly Bears");
+    t.pass();
+    let borrower = t.id("Grizzly Bears");
+    assert_eq!(t.game().counter_count(borrower, CounterKind::PlusOne), 1);
+
+    t.act(Action::Pass);
+    assert_eq!(t.game().actor(), Some(P1));
+    t.pick(|action| matches!(action, Action::AnnounceBorrowedAbility { card, .. } if *card == borrower));
+    let mana_source = t.id("Springleaf Drum");
+    t.pick(|action| matches!(action, Action::ActivateMana { card, .. } if *card == mana_source));
+    t.pay();
+    assert_eq!(t.game().state.stack.last().unwrap().controller, P1);
+    t.pass();
+    assert!(
+        !t.game()
+            .object_view(borrower)
+            .keywords
+            .contains(Keywords::HEXPROOF)
+    );
 }
