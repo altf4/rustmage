@@ -305,33 +305,61 @@ fn a_projected_mana_payment_can_unblank_ascend_and_read_the_new_blessing() {
     let announcement = Action::AnnounceCast { card: spell };
     let mut below_threshold = game.clone();
     below_threshold.move_object(required, Zone::Hand);
+    for (branch, qualifies) in [(&mut game, true), (&mut below_threshold, false)] {
+        let goal = funding::FundingGoal {
+            actor: player,
+            required: [0, 0, 0, 0, 1, 0],
+            generic: 1,
+            reserve: None,
+            source: None,
+        };
+        let before = branch.snapshot();
+        let sacrifice = branch.object_ref(suppression);
+        let world = funding::FundingState::from_game(branch, &goal);
+        assert!(
+            world.cost_departures(&[sacrifice], Zone::Graveyard, &mut |paid| {
+                assert_eq!(paid.citys_blessing[player.index()], qualifies);
+                assert_eq!(
+                    branch.stat_value_in_world(
+                        paid,
+                        StatValue::HasCitysBlessing,
+                        sacrifice,
+                        player
+                    ),
+                    i128::from(qualifies),
+                );
+                true
+            })
+        );
+        assert!(!controlled_blessing(branch, player));
+        assert_eq!(branch.snapshot(), before);
+
+        // The initial supply includes zero mana from this ability. Its
+        // normal priority activation calculates production after the sacrifice.
+        choose(branch, |action| {
+            matches!(
+                action,
+                Action::ActivateMana { card, .. } | Action::AnnounceMana { card, .. }
+                    if *card == suppression
+            )
+        });
+        if branch.object_view(suppression).zone == Zone::Battlefield {
+            pay(branch);
+        }
+        assert_eq!(branch.object_view(suppression).zone, Zone::Graveyard);
+        assert_eq!(controlled_blessing(branch, player), qualifies);
+        let production = [0, 0, 0, 0, u32::from(qualifies), 0];
+        let output = Action::ChooseMana { production };
+        if branch.legal_actions().contains(&output) {
+            act(branch, output);
+        }
+        assert_eq!(
+            branch.state.players[player.index()].mana,
+            [0, 0, 0, 0, u32::from(qualifies), 1]
+        );
+    }
     reject(&mut below_threshold, announcement.clone());
-
-    let before = game.snapshot();
-    assert!(game.legal_actions().contains(&announcement));
-    assert!(!controlled_blessing(&game, player));
-    assert_eq!(game.snapshot(), before);
-
     act(&mut game, announcement);
-    choose(&mut game, |action| {
-        matches!(
-            action,
-            Action::ActivateMana { card, .. } | Action::AnnounceMana { card, .. }
-                if *card == suppression
-        )
-    });
-    if game.object_view(suppression).zone == Zone::Battlefield {
-        pay(&mut game);
-    }
-    assert_eq!(game.object_view(suppression).zone, Zone::Graveyard);
-    assert!(controlled_blessing(&game, player));
-    let green = Action::ChooseMana {
-        production: [0, 0, 0, 0, 1, 0],
-    };
-    if game.legal_actions().contains(&green) {
-        act(&mut game, green);
-    }
-    assert_eq!(game.state.players[player.index()].mana, [0, 0, 0, 0, 1, 1]);
     pay(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(spell).zone, Zone::Battlefield);
