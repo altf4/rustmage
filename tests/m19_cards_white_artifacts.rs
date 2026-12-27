@@ -37,12 +37,22 @@ fn target(id: CardId) -> Action {
 }
 
 fn activate(game: &mut Game, id: CardId, ability: u16, target: Option<Target>) {
+    activate_paying_counters(game, id, ability, target, Counters::default());
+}
+
+fn activate_paying_counters(
+    game: &mut Game,
+    id: CardId,
+    ability: u16,
+    target: Option<Target>,
+    counter_payment: Counters,
+) {
     act(
         game,
         Action::AnnounceActivate {
             card: id,
             ability,
-            counter_payment: Counters::default(),
+            counter_payment,
         },
     );
     if let Some(target) = target {
@@ -153,6 +163,7 @@ fn white_creature_arrivals_count_and_strengthen_actual_recipients() {
 
     let mut life = scenario(P);
     play(&mut life, P, "Ajani's Welcome", None);
+    assert_eq!(life.state.players[P.index()].life, 20);
     play(&mut life, P, "Grizzly Bears", None);
     assert_eq!(life.state.players[P.index()].life, 21);
     play(&mut life, P, "Dwarven Priest", None);
@@ -169,7 +180,7 @@ fn aethershield_target_needs_both_types_and_keeps_the_exact_recipient() {
     let opposing = put(&mut game, P.other(), "Field Creeper", Zone::Battlefield);
     put(&mut game, P, "Aethershield Artificer", Zone::Battlefield);
     game.begin_step(Step::BeginCombat);
-    game.give_priority();
+    game.prepare_triggers();
     for id in [creature, artifact, opposing] {
         reject(&mut game, target(id));
     }
@@ -191,7 +202,7 @@ fn artifact_costs_use_the_actual_source_and_counter_kind() {
         let id = play(&mut game, P, name, None);
         if name == "Fountain of Renewal" {
             game.begin_step(Step::Upkeep);
-            game.give_priority();
+            game.prepare_triggers();
             settle_white(&mut game);
             assert_eq!(game.state.players[P.index()].life, 21);
         } else if name == "Pendulum of Patterns" {
@@ -243,7 +254,13 @@ fn artifact_costs_use_the_actual_source_and_counter_kind() {
     );
     assert!(mana.object_view(hoard).tapped);
     assert_eq!(mana.counter_count(hoard, CounterKind::Gold), 1);
-    activate(&mut game, hoard, 0, None);
+    activate_paying_counters(
+        &mut game,
+        hoard,
+        0,
+        None,
+        Counters::of(CounterKind::Gold, 1),
+    );
     settle_white(&mut game);
     assert_eq!(game.counter_count(hoard, CounterKind::Gold), 0);
     assert_eq!(game.counter_count(hoard, CounterKind::Charge), 1);
@@ -512,7 +529,13 @@ fn nova_modes_and_transmogrifying_wand_apply_exact_destroy_and_tokens() {
     let creature = put(&mut game, P.other(), "Grizzly Bears", Zone::Battlefield);
     game.state.objects[creature as usize].gained_keywords = Keywords::INDESTRUCTIBLE;
     assert_eq!(game.counter_count(source, CounterKind::Charge), 3);
-    activate(&mut game, source, 0, Some(Target::Card(creature)));
+    activate_paying_counters(
+        &mut game,
+        source,
+        0,
+        Some(Target::Card(creature)),
+        Counters::of(CounterKind::Charge, 1),
+    );
     settle_white(&mut game);
     assert_eq!(game.object_view(creature).zone, Zone::Battlefield);
     assert_eq!(factory_count(&game, P.other(), 11893), 1);
@@ -787,11 +810,17 @@ fn manalith_funds_any_color_and_scepter_spends_three_charge_counters_for_a_turn(
     let extra = Action::AnnounceActivate {
         card: scepter,
         ability: 1,
-        counter_payment: Counters::default(),
+        counter_payment: Counters::of(CounterKind::Charge, 3),
     };
     reject(&mut game, extra);
     game.add_counter(scepter, CounterKind::Charge, 2);
-    activate(&mut game, scepter, 1, None);
+    activate_paying_counters(
+        &mut game,
+        scepter,
+        1,
+        None,
+        Counters::of(CounterKind::Charge, 3),
+    );
     settle_white(&mut game);
     assert_eq!(game.counter_count(scepter, CounterKind::Charge), 0);
     assert!(game.observe(P).turn_schedule.is_some());

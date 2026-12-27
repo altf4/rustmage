@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kinds: 1,
             nontoken: false,
             subtype: None,
-            include_source: true,
+            include_source: false,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::GainLife(PlayerSet::Controller, 1)],

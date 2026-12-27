@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "0e47b471f17e49343aca18e42929a58a3f00eaf63600fe329128bc44934d0106",
+  "catalogue_version": "e638612bbd6c8613c0e9a75ba355a48867bc44dbc96163f1659bfdbd37625d0a",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 10777,
+  "implemented_total": 10819,
   "token_definitions": 394,
   "emblem_definitions": 46,
   "adventure_definitions": 105,
@@ -85522,8 +85522,8 @@
     {
       "name": "Aerial Engineer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/aerial_engineer.rs",
       "set": "m19"
     },
@@ -85562,24 +85562,24 @@
     {
       "name": "Brawl-Bash Ogre",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/brawl_bash_ogre.rs",
       "set": "m19"
     },
     {
       "name": "Chromium, the Mutable",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/chromium_the_mutable.rs",
       "set": "m19"
     },
     {
       "name": "Departed Deckhand",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/departed_deckhand.rs",
       "set": "m19"
     },
@@ -85594,16 +85594,16 @@
     {
       "name": "Djinn of Wishes",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/djinn_of_wishes.rs",
       "set": "m19"
     },
     {
       "name": "Draconic Disciple",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/draconic_disciple.rs",
       "set": "m19"
     },
@@ -85618,8 +85618,8 @@
     {
       "name": "Gearsmith Prodigy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/gearsmith_prodigy.rs",
       "set": "m19"
     },
@@ -85674,16 +85674,16 @@
     {
       "name": "Nexus of Fate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/nexus_of_fate.rs",
       "set": "m19"
     },
     {
       "name": "Nicol Bolas, the Ravager // Nicol Bolas, the Arisen",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/nicol_bolas_the_ravager_nicol_bolas_the_arisen.rs",
       "set": "m19"
     },
@@ -85698,16 +85698,16 @@
     {
       "name": "One with the Machine",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/one_with_the_machine.rs",
       "set": "m19"
     },
     {
       "name": "Palladia-Mors, the Ruiner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/palladia_mors_the_ruiner.rs",
       "set": "m19"
     },
@@ -85754,32 +85754,32 @@
     {
       "name": "Sai, Master Thopterist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/sai_master_thopterist.rs",
       "set": "m19"
     },
     {
       "name": "Salvager of Secrets",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/salvager_of_secrets.rs",
       "set": "m19"
     },
     {
       "name": "Satyr Enchanter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/satyr_enchanter.rs",
       "set": "m19"
     },
     {
       "name": "Scholar of Stars",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/scholar_of_stars.rs",
       "set": "m19"
     },
@@ -85794,16 +85794,16 @@
     {
       "name": "Skilled Animator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/skilled_animator.rs",
       "set": "m19"
     },
     {
       "name": "Skyrider Patrol",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/skyrider_patrol.rs",
       "set": "m19"
     },
@@ -85818,16 +85818,16 @@
     {
       "name": "Supreme Phantom",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/supreme_phantom.rs",
       "set": "m19"
     },
     {
       "name": "Surge Mare",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/surge_mare.rs",
       "set": "m19"
     },
@@ -85842,16 +85842,16 @@
     {
       "name": "Tezzeret, Artifice Master",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/tezzeret_artifice_master.rs",
       "set": "m19"
     },
     {
       "name": "Tezzeret, Cruel Machinist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/tezzeret_cruel_machinist.rs",
       "set": "m19"
     },
@@ -85874,8 +85874,8 @@
     {
       "name": "Vaevictis Asmadi, the Dire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/vaevictis_asmadi_the_dire.rs",
       "set": "m19"
     },
@@ -85914,16 +85914,16 @@
     {
       "name": "Apex of Power",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/apex_of_power.rs",
       "set": "m19"
     },
     {
       "name": "Arisen Gorgon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/arisen_gorgon.rs",
       "set": "m19"
     },
@@ -86114,24 +86114,24 @@
     {
       "name": "Infernal Reckoning",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/infernal_reckoning.rs",
       "set": "m19"
     },
     {
       "name": "Inferno Hellion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/inferno_hellion.rs",
       "set": "m19"
     },
     {
       "name": "Isareth the Awakener",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/isareth_the_awakener.rs",
       "set": "m19"
     },
@@ -86154,48 +86154,48 @@
     {
       "name": "Lightning Mare",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/lightning_mare.rs",
       "set": "m19"
     },
     {
       "name": "Liliana's Contract",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/liliana_s_contract.rs",
       "set": "m19"
     },
     {
       "name": "Liliana's Spoils",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/liliana_s_spoils.rs",
       "set": "m19"
     },
     {
       "name": "Liliana, Untouched by Death",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/liliana_untouched_by_death.rs",
       "set": "m19"
     },
     {
       "name": "Liliana, the Necromancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/liliana_the_necromancer.rs",
       "set": "m19"
     },
     {
       "name": "Nightmare's Thirst",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/nightmare_s_thirst.rs",
       "set": "m19"
     },
@@ -86210,16 +86210,16 @@
     {
       "name": "Phylactery Lich",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/phylactery_lich.rs",
       "set": "m19"
     },
     {
       "name": "Plague Mare",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/plague_mare.rs",
       "set": "m19"
     },
@@ -86242,48 +86242,48 @@
     {
       "name": "Rise from the Grave",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/rise_from_the_grave.rs",
       "set": "m19"
     },
     {
       "name": "Sarkhan's Dragonfire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/sarkhan_s_dragonfire.rs",
       "set": "m19"
     },
     {
       "name": "Sarkhan's Unsealing",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/sarkhan_s_unsealing.rs",
       "set": "m19"
     },
     {
       "name": "Sarkhan's Whelp",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/sarkhan_s_whelp.rs",
       "set": "m19"
     },
     {
       "name": "Sarkhan, Dragonsoul",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/sarkhan_dragonsoul.rs",
       "set": "m19"
     },
     {
       "name": "Sarkhan, Fireblood",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/sarkhan_fireblood.rs",
       "set": "m19"
     },
@@ -86370,8 +86370,8 @@
     {
       "name": "Trumpet Blast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/trumpet_blast.rs",
       "set": "m19"
     },

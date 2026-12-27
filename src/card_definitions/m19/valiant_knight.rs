@@ -35,16 +35,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrantCreatures {
-            filter: CreatureFilter {
+        program: &[Instruction::GrantPermanentGroupKeywords {
+            filters: &[BattlefieldFilter {
+                kinds: 0,
                 relation: 0,
-                other: false,
+                nonland: false,
+                tapped: None,
+                without: Keywords::NONE,
                 subtype: Some("Knight"),
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
+                max_mana: u32::MAX,
+            }],
             keywords: Keywords::DOUBLE_STRIKE,
         }],
         guard: ActivationGuard::Always,

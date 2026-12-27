@@ -8,6 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             keywords: Keywords::VIGILANCE,
         }),
+        attached_subtype: Some("Knight"),
         ..CardExtras::EMPTY
     },
     static_groups: &[StaticAbilityGroup {
