@@ -858,6 +858,7 @@ pub enum TargetPredicate {
     PowerAtLeast(i32),
     PowerAtMost(i32),
     PowerAtMostStat(StatValue),
+    PowerAtLeastStat(StatValue),
     /// A creature you control tied for the greatest current signed power among your creatures.
     GreatestPowerYouControl,
     ToughnessAtLeast(i32),
@@ -13033,6 +13034,8 @@ pub enum StepGuard {
     ScriedOrSurveilledThisTurn,
     LoyaltyAbilityActivatedThisTurn,
     OpponentNoncombatDamageLastTurn,
+    /// The controller lost positive life during the immediately preceding turn.
+    LostLifeLastTurn,
     /// The controller has taken no combat damage since their last completed turn.
     NoCombatDamageSinceLastOwnTurn,
     /// The controller had any actual positive gain or loss during the current turn.

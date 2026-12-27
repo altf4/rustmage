@@ -4719,6 +4719,10 @@ impl Game {
                                 .get_or_init(|| self.greatest_power_targets(world, controller))
                                 .contains(id)
                     }
+                    TargetPredicate::PowerAtLeastStat(value) => {
+                        world.power(id)
+                            >= self.stat_value_in_world(world, value, source, controller)
+                    }
                     TargetPredicate::PowerAtMostStat(value) => {
                         world.power(id)
                             <= self.stat_value_in_world(world, value, source, controller)

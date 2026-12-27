@@ -1248,6 +1248,7 @@ struct PlayerState {
     life_gain_events_this_turn: u64,
     life_gained_this_turn: u128,
     life_lost_this_turn: u128,
+    lost_life_last_turn: bool,
     attacked_this_turn: bool,
     /// Provider-independent history, not a once-per-source trigger-use flag.
     greatest_declared_attack_power_this_turn: Option<i128>,
@@ -4055,6 +4056,8 @@ pub struct PlayerView {
     pub life_gain_events_this_turn: u64,
     pub life_gained_this_turn: u128,
     pub life_lost_this_turn: u128,
+    #[serde(skip_serializing_if = "is_false")]
+    pub lost_life_last_turn: bool,
     pub attacked_this_turn: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub cannot_attack_this_turn: bool,
@@ -5377,6 +5380,7 @@ impl Game {
             life_gain_events_this_turn: 0,
             life_gained_this_turn: 0,
             life_lost_this_turn: 0,
+            lost_life_last_turn: false,
             attacked_this_turn: false,
             greatest_declared_attack_power_this_turn: None,
             life: STARTING_LIFE,
@@ -15441,6 +15445,7 @@ impl Game {
             player.controlled_creatures_exiled_this_turn = 0;
             player.life_gain_events_this_turn = 0;
             player.life_gained_this_turn = 0;
+            player.lost_life_last_turn = player.life_lost_this_turn != 0;
             player.life_lost_this_turn = 0;
             player.speed_triggered_this_turn = false;
             player.attacked_this_turn = false;
@@ -17681,6 +17686,7 @@ impl Game {
                 life_gain_events_this_turn: s.players[i].life_gain_events_this_turn,
                 life_gained_this_turn: s.players[i].life_gained_this_turn,
                 life_lost_this_turn: s.players[i].life_lost_this_turn,
+                lost_life_last_turn: s.players[i].lost_life_last_turn,
                 attacked_this_turn: s.players[i].attacked_this_turn,
                 cannot_attack_this_turn: s
                     .combat_rules

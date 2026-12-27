@@ -1088,6 +1088,7 @@ impl Game {
                         .all(|divisor| lands % divisor != 0);
             }
             StepGuard::GainedLife => return p.life_gained_this_turn > 0,
+            StepGuard::LostLifeLastTurn => return p.lost_life_last_turn,
             StepGuard::ScriedOrSurveilledThisTurn => return p.scried_or_surveilled_this_turn,
             StepGuard::LoyaltyAbilityActivatedThisTurn => {
                 return p.loyalty_ability_activated_this_turn;

@@ -294,7 +294,7 @@ check_record!(
         cards_left_graveyard_this_turn, food_sacrificed_this_turn,
         controlled_creature_died_this_turn, controlled_creatures_died_this_turn,
         controlled_creature_departures_this_turn, controlled_creatures_exiled_this_turn,
-        life_gain_events_this_turn, life_gained_this_turn, life_lost_this_turn,
+        life_gain_events_this_turn, life_gained_this_turn, life_lost_this_turn, lost_life_last_turn,
         attacked_this_turn, greatest_declared_attack_power_this_turn, life, poison_counters,
         poison_counters_prohibited_until_cleanup, other_player_counters, mana, library,
         mulligans, kept, attempted_empty_draw, combat_red_mana
