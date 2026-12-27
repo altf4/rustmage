@@ -2007,6 +2007,7 @@ impl Game {
             | EffectChoiceKind::SacrificeBlockingEventAttacker
             | EffectChoiceKind::SacrificeSelection
             | EffectChoiceKind::SacrificeAndCount
+            | EffectChoiceKind::SacrificeElseDiscard
             | EffectChoiceKind::SacrificeSelectionForPower
             | EffectChoiceKind::SacrificeExceptAttackingAttachment
             | EffectChoiceKind::SacrificeExceptSourceAttachment
@@ -2049,6 +2050,7 @@ impl Game {
             | EffectChoiceKind::CopyExiledTriggerCreature
             | EffectChoiceKind::CopyOtherControlledCastTarget
             | EffectChoiceKind::CopyCastSpellToOtherCreature
+            | EffectChoiceKind::GrantChosenGraveyardSpellCast
             | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
             | EffectChoiceKind::CopyRememberedExileCastFree { .. }
             | EffectChoiceKind::ReturnRememberedExileToLibrary
