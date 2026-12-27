@@ -574,9 +574,7 @@ impl Game {
         selected: &BlockSelections,
     ) -> Option<usize> {
         let other = available.iter().filter(|candidate| candidate.id != blocker);
-        if other.clone().next().is_none() {
-            return None;
-        }
+        other.clone().next()?;
         let mut best = None;
         let mut queries = 0;
         for (i, attack) in self.state.attackers.iter().enumerate() {
