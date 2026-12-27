@@ -2688,7 +2688,7 @@ struct DamageChoice {
     remaining: i128,
     reserved: i128,
     trample: bool,
-    shared_blocker: bool,
+    tracks_other_damage: bool,
     prior_blockers_lethal: bool,
     as_unblocked_available: bool,
 }
@@ -5774,11 +5774,14 @@ impl Game {
             Pending::UntapStepChoice(_) | Pending::Attackers | Pending::Discard => {
                 Some(self.state.active)
             }
-            Pending::Damage => self
-                .state
-                .damage_choices
-                .last()
-                .map(|choice| choice.source.controller),
+            // Keep the phase's actor even if a corrupt checkpoint lost its
+            // choice. The shared action visitor must report the missing data.
+            Pending::Damage => Some(
+                self.state
+                    .damage_choices
+                    .last()
+                    .map_or(self.state.active, |choice| choice.source.controller),
+            ),
             Pending::Blockers => Some(self.state.active.other()),
             Pending::Terminal => None,
         }
@@ -11996,15 +11999,16 @@ impl Game {
                     let choice = self
                         .state
                         .damage_choices
-                        .pop()
+                        .pop_last()
                         .ok_or(Error::InvalidState("damage choices"))?;
                     if let Some(target) = self.combat_defender_target(choice.defender) {
                         self.queue_hit(choice.source, target, choice.remaining, true);
                     }
                 } else {
+                    let current = self.state.damage_choices.len() - 1;
                     self.state
                         .damage_choices
-                        .last_mut()
+                        .get_mut(current)
                         .ok_or(Error::InvalidState("damage choices"))?
                         .as_unblocked_available = false;
                 }
@@ -16141,6 +16145,12 @@ impl Game {
             }
         }
         let mut lethal = linear::IdMap::default();
+        let mut attacked_walkers = linear::IdSet::default();
+        for attacker in &attackers {
+            if let Some(CombatDefender::Planeswalker(reference)) = attacker.defender {
+                attacked_walkers.insert(reference.card);
+            }
+        }
         // Choices are consumed from the end. The turn player must finish
         // assigning before the other player makes any allocations (CR 510.1).
         for &blocker in self.state.blocking.iter().rev() {
@@ -16161,7 +16171,7 @@ impl Game {
                     remaining: amount,
                     reserved: 0,
                     trample: false,
-                    shared_blocker: false,
+                    tracks_other_damage: false,
                     prior_blockers_lethal: true,
                     as_unblocked_available: false,
                 });
@@ -16216,7 +16226,10 @@ impl Game {
                         remaining: power,
                         reserved: 0,
                         trample,
-                        shared_blocker,
+                        tracks_other_damage: shared_blocker
+                            || blockers
+                                .iter()
+                                .any(|&blocker| attacked_walkers.contains(u128::from(blocker))),
                         prior_blockers_lethal: true,
                         as_unblocked_available,
                     });
@@ -16227,7 +16240,9 @@ impl Game {
     }
 
     fn advance_damage_choices(&mut self) {
-        while let Some(choice) = self.state.damage_choices.last_mut() {
+        let mut index = None;
+        while let Some(current) = self.state.damage_choices.len().checked_sub(1) {
+            let choice = &mut self.state.damage_choices[current];
             if choice.as_unblocked_available && choice.reserved == 0 {
                 self.state.pending = Pending::Damage;
                 return;
@@ -16236,11 +16251,11 @@ impl Game {
             // The only way to assign when every blocker has left is an optional
             // as-unblocked choice, or trample (already handled during preparation).
             if choice.next_recipient == choice.recipients.len() {
-                self.state.damage_choices.pop();
+                self.state.damage_choices.pop_last();
                 continue;
             }
             let range = self
-                .combat_damage_range()
+                .combat_damage_range_with_index(&mut index)
                 .or_rollback("damage assignment range");
             if range.minimum != range.maximum {
                 self.state.pending = Pending::Damage;

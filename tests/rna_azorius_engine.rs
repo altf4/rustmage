@@ -2069,3 +2069,152 @@ fn multiple_shared_blockers_reserve_from_one_future_trampler_budget() {
     assert_eq!(game.object_view(a).zone, Zone::Graveyard);
     assert_eq!(game.object_view(b).zone, Zone::Graveyard);
 }
+
+#[test]
+fn forced_shared_trample_assignments_consume_linear_work() {
+    const ONE_POWER: CardRules = CardRules {
+        effect: Effect::Creature(1, 2),
+        ..TRAMPLE_ATTACKER
+    };
+    const WALL: CardRules = CardRules {
+        effect: Effect::Creature(0, 20),
+        ..TWO_BLOCKS
+    };
+    let trampler = named("Hill Giant");
+    let blocker = named("Grizzly Bears");
+    let _rules = fixture_rules::activate(&[(trampler, &ONE_POWER), (blocker, &WALL)]);
+    let attacker = Player::P0;
+    let defender = attacker.other();
+    for pair_count in [32, 256] {
+        let mut game = scenario(attacker);
+        let defending = put(&mut game, defender, "Bear Cub", Zone::Battlefield);
+        let left = spawn(&mut game, attacker, trampler, Zone::Battlefield);
+        let right = spawn(&mut game, attacker, trampler, Zone::Battlefield);
+        let recipient = |card, lethal| DamageRecipient {
+            card,
+            lethal,
+            minimum: 0,
+        };
+        // Leave one real choice at the end so the work count covers the owned
+        // continuation rather than damage processing or subsequent effects.
+        game.state.damage_choices.push(DamageChoice {
+            source: game.damage_source(defending),
+            defender: None,
+            recipients: vec![recipient(left, 2), recipient(right, 2)].into(),
+            next_recipient: 0,
+            remaining: 2,
+            reserved: 0,
+            trample: false,
+            tracks_other_damage: false,
+            prior_blockers_lethal: true,
+            as_unblocked_available: false,
+        });
+        for _ in 0..pair_count {
+            let creature = spawn(&mut game, defender, blocker, Zone::Battlefield);
+            for _ in 0..2 {
+                let source = spawn(&mut game, attacker, trampler, Zone::Battlefield);
+                game.state.damage_choices.push(DamageChoice {
+                    source: game.damage_source(source),
+                    defender: Some(CombatDefender::Player(defender)),
+                    recipients: vec![recipient(creature, 20)].into(),
+                    next_recipient: 0,
+                    remaining: 1,
+                    reserved: 0,
+                    trample: true,
+                    tracks_other_damage: true,
+                    prior_blockers_lethal: true,
+                    as_unblocked_available: false,
+                });
+            }
+        }
+        let meter = game.clone();
+        Game::limit_next_legality_check(128 * pair_count);
+        assert_eq!(meter.check_work(|| game.advance_damage_choices()), Some(()));
+        assert_eq!(game.state.hits.len(), 2 * pair_count);
+        assert_eq!(game.state.damage_choices.len(), 1);
+        assert_eq!(game.actor(), Some(defender));
+    }
+}
+
+#[test]
+fn a_planeswalker_blocker_counts_forced_damage_from_an_unblocked_attacker() {
+    const BASE: BaseStatSetter = BaseStatSetter {
+        power: Some(1),
+        toughness: Some(3),
+        own_turn: false,
+        condition: None,
+    };
+    const WALKER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        extras: &CardExtras {
+            base_stat_setter: Some(BASE),
+            ..CardExtras::EMPTY
+        },
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Type,
+            fragments: &[
+                StaticAbilityFragment::SourceCounterCreature {
+                    own_turn: false,
+                    kind: CounterKind::Loyalty,
+                    minimum: 1,
+                    form: SourceCreatureForm::AddCreature,
+                    subtypes: &[],
+                    keywords: Keywords::NONE,
+                },
+                StaticAbilityFragment::BaseStatSetter(0, BASE),
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let walker = named("Jace, Wielder of Mysteries");
+    let trample = named("Hill Giant");
+    let direct = named("Goblin Piker");
+    let _rules = fixture_rules::activate(&[
+        (walker, &WALKER),
+        (trample, &TRAMPLE_ATTACKER),
+        (direct, &ORDINARY_ATTACKER),
+    ]);
+    let attacker = Player::P0;
+    let defender = attacker.other();
+    let mut game = scenario(attacker);
+    let blocker = spawn(&mut game, defender, walker, Zone::Battlefield);
+    game.add_counter(blocker, CounterKind::Loyalty, 6);
+    assert_eq!(game.stats(blocker).toughness, 3);
+    let exact_walker = game.object_ref(blocker);
+    let spill = spawn(&mut game, attacker, trample, Zone::Battlefield);
+    let other = spawn(&mut game, attacker, direct, Zone::Battlefield);
+
+    start_attack_declaration(&mut game);
+    act(&mut game, Action::Attack { card: spill });
+    act(
+        &mut game,
+        Action::AttackPlaneswalker {
+            card: other,
+            defender: exact_walker,
+        },
+    );
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::Block {
+            blocker,
+            attacker: spill,
+        },
+    );
+    act(&mut game, Action::FinishBlockers);
+    pass_pair(&mut game);
+
+    let range = game.damage_assignment_range().unwrap();
+    assert_eq!(range.target, Target::Card(blocker));
+    assert_eq!((range.minimum, range.maximum), (0, 4));
+    act(
+        &mut game,
+        Action::AssignDamage {
+            target: range.target,
+            amount: 0,
+        },
+    );
+    assert_eq!(game.state.players[defender.index()].life, 16);
+}

@@ -60,6 +60,21 @@ check_record!(
 );
 
 check_record!(
+    DamageChoice,
+    switch [],
+    replay [
+        source, defender, recipients, next_recipient, remaining, reserved, trample,
+        tracks_other_damage, prior_blockers_lethal, as_unblocked_available
+    ]
+);
+
+check_record!(
+    DamageRecipient,
+    switch [],
+    replay [card, lethal, minimum]
+);
+
+check_record!(
     cast_rollback::CastRollback,
     switch [before, replay, capture],
     replay [
