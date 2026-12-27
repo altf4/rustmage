@@ -90,5 +90,6 @@
     "oracle_text_sha256": "d10d0f89a9fcbfd3b324c97a02c7a3f742ebae77414ee5cd808e52f82510c915",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands.rs::marwyn_observes_other_own_elf_entries_and_uses_live_power"
 }

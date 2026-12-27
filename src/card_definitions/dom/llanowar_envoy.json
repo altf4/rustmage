@@ -60,5 +60,6 @@
     "oracle_text_sha256": "2a135e9dcd09b25dc3ee58030ec44645e3a142448e8772a7f6464821f3bb4e46",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands.rs::llanowar_envoy_filters_colored_mana_without_tapping"
 }

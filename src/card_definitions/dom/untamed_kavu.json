@@ -85,5 +85,6 @@
     "oracle_text_sha256": "972938083a495ac1267977f7e27a372390357eb7ad7294b6c463aa2b958e2bf3",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands.rs::kicked_creatures_enter_with_only_their_printed_counters"
 }

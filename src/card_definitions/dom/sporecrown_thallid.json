@@ -75,5 +75,6 @@
     "oracle_text_sha256": "b06a285758093c5303ad9e11727a083c3dbf67a0aa0e4a6aad6c3377b0e89bba",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands.rs::sporecrown_thallid_buffs_the_union_of_other_controlled_fungi_and_saprolings"
 }

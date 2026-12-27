@@ -100,5 +100,6 @@
     "oracle_text_sha256": "71f7c7e8cb06026969f16699c0098b7ca57964784b17f109739d6f0e71ed5ff6",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands.rs::song_of_freyalise_grants_current_creatures_mana_then_counters_and_keywords"
 }

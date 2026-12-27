@@ -45,5 +45,6 @@
     "oracle_text_sha256": "3cbd743e48a58ff370cf4447d17d21ec6ab266c6ed4cc16811106f87c46c34a9",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands.rs::saproling_migration_and_spore_swarm_create_only_the_printed_token_quantities"
 }

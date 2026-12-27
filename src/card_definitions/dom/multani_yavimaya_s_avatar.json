@@ -110,5 +110,6 @@
     "oracle_text_sha256": "bd810d25a0314dba1a4acaa8594070e41f1fd82aa2de9c5082ea7ece1234ceff",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands.rs::multani_counts_controlled_and_owned_lands_and_pays_an_exact_return_cost"
 }

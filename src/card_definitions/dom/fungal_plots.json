@@ -95,5 +95,6 @@
     "oracle_text_sha256": "3c5a42494e85502a71a2bab7e762c34e4e6b203eebd58df08e2186a4baeac798",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands.rs::fungal_plots_exiles_one_creature_card_and_sacrifices_only_own_saprolings"
 }
