@@ -856,7 +856,7 @@ impl DonorInventories {
     ) -> bool {
         let inventory = self.inventory(donor);
         let state = &objects[donor as usize];
-        let recipient = effect.recipients().contains(&donor);
+        let recipient = effect.contains_recipient(donor);
         let grants_abilities = |rows: &[ability_order::LayerSixGrant]| {
             rows.iter().any(|row| {
                 row.recipient == donor

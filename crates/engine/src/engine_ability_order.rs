@@ -239,6 +239,13 @@ impl LayerSixEffect {
         }
     }
 
+    pub(super) fn contains_recipient(&self, id: CardId) -> bool {
+        if let LayerSixAction::RemoveLandNonmana(lands) = &self.action {
+            legality_work::land_nonmana_rows(lands.len());
+        }
+        self.recipients().contains(&id)
+    }
+
     fn grants(&self) -> &[LayerSixGrant] {
         match &self.action {
             LayerSixAction::GrantEach(rows)
@@ -260,7 +267,7 @@ impl LayerSixEffect {
     ) -> bool {
         let before = object.keywords;
         let mut after = before;
-        if self.recipients().contains(&id) {
+        if self.contains_recipient(id) {
             match self.action {
                 LayerSixAction::Remove
                 | LayerSixAction::RemoveLandNonmana(_)
@@ -291,7 +298,7 @@ impl LayerSixEffect {
         id: CardId,
         object: &LayerSixObject,
     ) -> bool {
-        let recipient = self.recipients().contains(&id);
+        let recipient = self.contains_recipient(id);
         let removes = recipient
             && matches!(
                 self.action,
@@ -647,7 +654,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                         legality_work::charge(effect.grants().len());
                         legality_work::product(other_width, probes);
                         let source_dependency = !effect.started_earlier
-                            && other.recipients().contains(&source)
+                            && other.contains_recipient(source)
                             && match other.action {
                                 LayerSixAction::Remove
                                 | LayerSixAction::RemoveLandNonmana(_)

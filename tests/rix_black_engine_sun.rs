@@ -135,6 +135,56 @@ fn redundant_land_nonmana_removers_share_effective_land_rows_in_the_menu() {
 }
 
 #[test]
+fn mixed_layer_land_nonmana_removal_stays_bounded_with_kwende() {
+    let definition = Card::from_name("Impact Tremors").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &SUN)]);
+    let player = Player::P0;
+    for (providers, width) in [(12, 48), (4, 48), (12, 96)] {
+        let mut game = scenario(player);
+        for _ in 1..providers {
+            spawn(&mut game, player, definition, Zone::Battlefield);
+        }
+        let last = spawn(&mut game, player, definition, Zone::Hand);
+        cast(&mut game, last, None);
+        settle(&mut game);
+        let danitha = put(
+            &mut game,
+            player,
+            "Danitha Capashen, Paragon",
+            Zone::Battlefield,
+        );
+        put(
+            &mut game,
+            player,
+            "Kwende, Pride of Femeref",
+            Zone::Battlefield,
+        );
+        let lands: Vec<_> = (0..width)
+            .map(|_| put(&mut game, player, "Forest", Zone::Battlefield))
+            .collect();
+
+        Game::take_land_nonmana_rows();
+        let actions = game.legal_actions();
+        let work = Game::take_land_nonmana_rows();
+        assert!(game.keywords(danitha).contains(Keywords::DOUBLE_STRIKE));
+        let mana: Vec<_> = actions
+            .into_iter()
+            .filter_map(|action| match action {
+                Action::TapMana { card } => Some(card),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(mana, lands);
+
+        let bound = 12 * (width + providers);
+        assert!(
+            (1..bound).contains(&work),
+            "{providers} sources and {width} lands visited {work} rows, expected fewer than {bound}"
+        );
+    }
+}
+
+#[test]
 fn simultaneous_sun_does_not_remove_the_entering_lands_own_replacement_but_prevents_its_trigger() {
     let definition = Card::from_name("Impact Tremors").unwrap();
     let _rules = fixture_rules::activate(&[(definition, &SUN)]);
