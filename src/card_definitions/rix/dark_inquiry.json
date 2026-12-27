@@ -1,0 +1,57 @@
+{
+  "name": "Dark Inquiry",
+  "catalogue_id": 12224,
+  "oracle_id": "fa04f161-4141-491b-ad6f-a16f69c862f3",
+  "facts_sha256": "c2238bedb1487c8ee5c117bcdb5dfe4da599f149d0d75502cb718e955eac8064",
+  "physical_metadata_sha256": "19ad8c885a3d446ae6b6cffec7a282ae45852b06045b96586faca42652624a52",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DarkInquiry.java",
+  "java_sha256": "0908282a2a9ee33d65b8d8f2cdfa3552e1cdd9d97ec2fa39f7fc752b83e1b2cc",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardCardYouChooseTargetEffect.java",
+      "sha256": "ee3872ce6e44f3605b5b71fa77669461c11e8312bd1fbb0a486c5730c463de3d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetOpponent.java",
+      "sha256": "7adc313a31365110b54db2054eba79059f3af8a5145f34591bb0272d9f1e304a"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/rivals-ixalan-release-notes-2018-01-05",
+  "scryfall_reference": {
+    "scryfall_id": "42eaa634-0add-4e3d-9eee-5712598dda3f",
+    "set": "rix",
+    "collector_number": "65",
+    "uri": "https://scryfall.com/card/rix/65/dark-inquiry?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/42eaa634-0add-4e3d-9eee-5712598dda3f",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "daed12d3769f725a8a9bbf9c97b1378198645e001fc39c4cda66a374cfc13584",
+    "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
+  },
+  "complete": true,
+  "rules_tests": [
+    "tests/rix_cards_black_red_basics.rs::dark_inquiry_publicly_reveals_and_forces_a_nonland_selection"
+  ]
+}

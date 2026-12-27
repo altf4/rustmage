@@ -62,25 +62,49 @@ impl Game {
                 }
             }
         }
+        let expires_turn = (!matches!(
+            event,
+            DelayedTargetEvent::LeavesBattlefieldOnce
+                | DelayedTargetEvent::FirstRememberedEntrantLeaves
+        ))
+        .then_some(self.state.turn);
         for subject in subjects {
-            let mut packet = self.delayed_target_packet(item, ability);
-            packet.refer_objects([subject]);
-            self.state
-                .delayed_target_events
-                .get_or_insert_default()
-                .push(DelayedTargetTriggerView {
-                    subject,
-                    event,
-                    expires_turn: (!matches!(
-                        event,
-                        DelayedTargetEvent::LeavesBattlefieldOnce
-                            | DelayedTargetEvent::FirstRememberedEntrantLeaves
-                    ))
-                    .then_some(self.state.turn),
-                    packet,
-                });
+            self.delay_subject_event(item, event, ability, subject, expires_turn);
         }
     }
+
+    pub(super) fn delay_source_dies_this_turn(&mut self, item: &SpellView, ability: u16) {
+        let Some(subject) = item.source.map(|source| source.object).filter(|source| {
+            self.on_battlefield(source.card) && self.object_ref(source.card) == *source
+        }) else {
+            return;
+        };
+        let event = DelayedTargetEvent::DiesOnce;
+        Self::check_delayed_target_template(item, event, ability);
+        self.delay_subject_event(item, event, ability, subject, Some(self.state.turn));
+    }
+
+    fn delay_subject_event(
+        &mut self,
+        item: &SpellView,
+        event: DelayedTargetEvent,
+        ability: u16,
+        subject: ObjectRef,
+        expires_turn: Option<u32>,
+    ) {
+        let mut packet = self.delayed_target_packet(item, ability);
+        packet.refer_objects([subject]);
+        self.state
+            .delayed_target_events
+            .get_or_insert_default()
+            .push(DelayedTargetTriggerView {
+                subject,
+                event,
+                expires_turn,
+                packet,
+            });
+    }
+
     pub(super) fn watch_entered_creatures_dying(
         &mut self,
         item: &SpellView,
@@ -90,17 +114,7 @@ impl Game {
         let event = DelayedTargetEvent::DiesOnce;
         Self::check_delayed_target_template(item, event, ability);
         for subject in entrants {
-            let mut packet = self.delayed_target_packet(item, ability);
-            packet.refer_objects([subject]);
-            self.state
-                .delayed_target_events
-                .get_or_insert_default()
-                .push(DelayedTargetTriggerView {
-                    subject,
-                    event,
-                    expires_turn: None,
-                    packet,
-                });
+            self.delay_subject_event(item, event, ability, subject, None);
         }
     }
 
@@ -414,8 +428,16 @@ impl Game {
                 let mut packet = row.packet;
                 packet.id = self.next_stack_id();
                 packet.refer_zone_event(event);
-                if row.event == DelayedTargetEvent::DiesOnce && row.expires_turn.is_none() {
-                    packet.event_player = Some(event.before.owner);
+                if row.event == DelayedTargetEvent::DiesOnce {
+                    if row.expires_turn.is_none() {
+                        packet.event_player = Some(event.before.owner);
+                    }
+                    if packet
+                        .source
+                        .is_some_and(|source| source.object == event.before.reference)
+                    {
+                        packet.source_move = Some(Box::new(event.source_movement()));
+                    }
                 }
                 let program = packet.trigger_definition().triggers()[match packet.kind {
                     StackKind::TriggeredAbility { ability } => usize::from(ability),

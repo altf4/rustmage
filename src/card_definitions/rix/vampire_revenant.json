@@ -1,0 +1,57 @@
+{
+  "name": "Vampire Revenant",
+  "catalogue_id": 12268,
+  "oracle_id": "2f7305c1-51d2-4698-89d5-c64a57ecff80",
+  "facts_sha256": "08281d80e093ea0bae9e8f918d42c6fa2ac215fc83b90beed182a4bad767fc74",
+  "physical_metadata_sha256": "9cb8fa9a652740855864fde80a1741477d86cff639a016ad7fc474de4c43cb52",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VampireRevenant.java",
+  "java_sha256": "7bfd6aba682d7fcdcf5d22fff14d5707839fe82140f194f84ff990260dfb6c13",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/rivals-ixalan-release-notes-2018-01-05",
+  "scryfall_reference": {
+    "scryfall_id": "2bd3a6c6-33b8-4530-9d80-c488898afd6e",
+    "set": "rix",
+    "collector_number": "89",
+    "uri": "https://scryfall.com/card/rix/89/vampire-revenant?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2bd3a6c6-33b8-4530-9d80-c488898afd6e",
+    "type_line": "Creature — Vampire Spirit",
+    "oracle_text_sha256": "75a4c2fe3b9e4d3cd2bd3d7787c7c138adf405fad5c27011227787947baf9b14",
+    "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
+  },
+  "complete": true,
+  "rules_tests": [
+    "tests/rix_cards_black_red_basics.rs::rix_vanilla_body_and_printed_combat_keywords"
+  ]
+}

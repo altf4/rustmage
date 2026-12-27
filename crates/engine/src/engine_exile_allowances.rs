@@ -8,6 +8,7 @@ pub(super) enum AllowedUse {
     InstantSorcery,
     Play,
     CastThenExile,
+    AnyTypeCastThenExile,
     FreeCreature,
 }
 
@@ -34,6 +35,9 @@ pub struct PaidExileAllowance {
     /// The spell announced through this particular allowance is exiled instead of going to graveyard.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub cast_then_exile: bool,
+    /// Allow eligible mana to pay for any type of mana on this exact cast route.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub spend_any_mana: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -130,7 +134,11 @@ impl Game {
                     life_instead_of_mana,
                     free_creature: allowed_use == AllowedUse::FreeCreature,
                     allow_all_card_types: allowed_use == AllowedUse::Play,
-                    cast_then_exile: allowed_use == AllowedUse::CastThenExile,
+                    cast_then_exile: matches!(
+                        allowed_use,
+                        AllowedUse::CastThenExile | AllowedUse::AnyTypeCastThenExile
+                    ),
+                    spend_any_mana: allowed_use == AllowedUse::AnyTypeCastThenExile,
                 },
                 linked: None,
             });
@@ -159,6 +167,7 @@ impl Game {
                     free_creature: true,
                     allow_all_card_types: false,
                     cast_then_exile: false,
+                    spend_any_mana: false,
                 },
                 linked: Some(LinkedCohort {
                     ability_origin: item.source_ability_origin,
@@ -287,7 +296,7 @@ impl Game {
             source: grant.source,
             entry_counter: None,
             grants_flash: false,
-            spend_any_mana: false,
+            spend_any_mana: grant.spend_any_mana,
             life_instead_of_mana: grant.life_instead_of_mana,
             free: grant.free_creature,
             exile_on_graveyard: grant.cast_then_exile,

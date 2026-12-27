@@ -327,6 +327,21 @@ impl Game {
         }
     }
 
+    pub(super) fn return_departed_source_transformed_under_control(&mut self, item: &SpellView) {
+        let Some(movement) = item.source_move.as_deref() else {
+            return;
+        };
+        if !matches!(movement.destination, Zone::Graveyard | Zone::Exile) {
+            return;
+        }
+        let entries: Vec<_> = self
+            .departed_source_entries(item, movement.destination, true, Some(item.controller))
+            .collect();
+        if !entries.is_empty() {
+            self.stage_entries(entries, None);
+        }
+    }
+
     fn exile_for_source_return(
         &mut self,
         object: ObjectRef,

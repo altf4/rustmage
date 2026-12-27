@@ -1,0 +1,75 @@
+{
+  "name": "Kumena's Awakening",
+  "catalogue_id": 12182,
+  "oracle_id": "f7a8066e-f8a4-4202-8825-0327d11e58c3",
+  "facts_sha256": "2b16cdacf57a724ca071e284290c93c00c97e583528da09da313beb8364492ca",
+  "physical_metadata_sha256": "361611a95ffcbf1e32b3806874c54ca928efea428e49a1660182b98340fe86b7",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/k/KumenasAwakening.java",
+  "java_sha256": "3dd17c4061585c332f6831c6103179ba3fc3dc7f9adec41130542166269e74ff",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/CitysBlessingCondition.java",
+      "sha256": "a366c10b326aa2354b0afb87b64462e352aca20e0af1b201e13b1725319f2380"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalOneShotEffect.java",
+      "sha256": "f2c65781fd6b4afa9420ae66cad6d37dfa52e0bcfd6fb0ae6ad91ae6f3929c7c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardAllEffect.java",
+      "sha256": "5b3765dc9312d604f2b036c5b80187c272e517741b529941c4fadbd862ae60fa"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/CitysBlessingHint.java",
+      "sha256": "3b40b228b6685b703dcc06e68d5ec44b33201702db298f86ab84c4007bf1c3dd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AscendAbility.java",
+      "sha256": "d4a1a399c10b0abc10c50d3be596d57c27b015c4209a038551a0b7e1ab26d907"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfUpkeepTriggeredAbility.java",
+      "sha256": "19d54f1b78cb52ba734fba0b70e19280b8b342d8bfa9a8e49aaeb96edccd8732"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/rivals-ixalan-release-notes-2018-01-05",
+  "scryfall_reference": {
+    "scryfall_id": "3a86f499-a2d4-47f1-9fc1-b543e5ad5c82",
+    "set": "rix",
+    "collector_number": "42",
+    "uri": "https://scryfall.com/card/rix/42/kumenas-awakening?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3a86f499-a2d4-47f1-9fc1-b543e5ad5c82",
+    "type_line": "Enchantment",
+    "oracle_text_sha256": "370a8ceec73617a8867397fd2ffb31f98453860d4f9a0c887b9e8bd3fb560e74",
+    "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
+  },
+  "complete": true,
+  "rules_tests": "tests/rix_cards_blue_gold.rs::ascend_permanents_update_immediately_and_blessing_survives_departure"
+}

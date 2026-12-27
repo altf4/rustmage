@@ -5,6 +5,7 @@ use std::num::NonZeroU32;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) enum Beneficiary {
     Controller,
+    OwnerFreeCast,
     Owner {
         opponent_surcharge: Option<NonZeroU32>,
     },
@@ -103,6 +104,11 @@ impl Game {
                 for exiled in event.objects_after() {
                     let (player, surcharge) = match beneficiary {
                         Beneficiary::Controller => (item.controller, None),
+                        Beneficiary::OwnerFreeCast => {
+                            let owner = self.state.objects[exiled.card as usize].owner;
+                            self.grant_exile_free_permission(owner, exiled);
+                            continue;
+                        }
                         Beneficiary::Owner { opponent_surcharge } => {
                             let owner = self.state.objects[exiled.card as usize].owner;
                             (

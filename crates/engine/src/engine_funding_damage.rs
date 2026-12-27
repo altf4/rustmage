@@ -113,6 +113,7 @@ impl FundingState<'_> {
             state.cards_left_graveyard_this_turn = self.graveyard_left[player.index()];
             state.food_sacrificed_this_turn = self.food_sacrificed[player.index()];
             state.enduring_story = self.enduring_story[player.index()];
+            state.citys_blessing = self.citys_blessing[player.index()];
             state.turn_facts.exhaust_activated_this_turn = self.exhaust_activated[player.index()];
             state.turn_facts.artifact_activated_this_turn = self.artifact_activated[player.index()];
             state.turn_facts.permanent_left_battlefield =
@@ -131,8 +132,22 @@ impl FundingState<'_> {
         next.prepare_entry_projection();
         next.day_night = result.state.day_night;
         for r in &mut next.resources {
-            r.object = result.state.objects[r.id as usize].clone();
+            let object = &result.state.objects[r.id as usize];
+            if (r.object.zone, r.object.controller) != (object.zone, object.controller) {
+                Self::set_projected_zone_and_controller(
+                    &mut next.controlled_permanents,
+                    &mut r.object,
+                    object.zone,
+                    object.controller,
+                );
+            }
+            r.object = object.clone();
         }
+        next.citys_blessing = result
+            .state
+            .players
+            .each_ref()
+            .map(|player| player.citys_blessing);
 
         next.named_counters = result.state.named_counters.clone();
         next.plus_one_counter_recipients = result.plus_one_counter_recipients();

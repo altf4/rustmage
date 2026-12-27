@@ -625,6 +625,7 @@ impl Game {
             }
             StatValue::Fixed(n) => i128::from(n),
             StatValue::HasEnduringStory => i128::from(world.has_enduring_story(owner)),
+            StatValue::HasCitysBlessing => i128::from(world.has_citys_blessing(owner)),
             StatValue::SourceTotalCounters => objects()
                 .find(|(id, object)| *id == source.card && object.generation == source.generation)
                 .map_or(0, |_| {
@@ -1310,12 +1311,14 @@ impl Game {
                 } else {
                     0
                 };
-                let share = filter.zone == CountZone::Battlefield && filter.basic && !filter.other;
+                // With no source exclusion, the full filter and controller
+                // determine this count within one immutable world visit.
+                let share = filter.zone == CountZone::Battlefield && !filter.other;
                 let count = || {
                     #[cfg(feature = "test-support")]
                     record_count_walk(filter, self.state.objects.len());
                     #[cfg(feature = "test-support")]
-                    if share {
+                    if share && filter.basic {
                         BASIC_LAND_COUNT_ROWS
                             .set(BASIC_LAND_COUNT_ROWS.get() + self.state.objects.len());
                     }
@@ -1440,6 +1443,7 @@ impl Game {
                 names.len() as i128
             }
             StatValue::DistinctNames(filter) => {
+                legality_work::relation_reads(self.state.objects.len());
                 let names: std::collections::BTreeSet<_> = objects()
                     .filter(|&(id, o)| {
                         Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)

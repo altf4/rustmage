@@ -44,6 +44,12 @@ pub struct PlayerCastGrantsView {
     /// Neither player may cast these spell kinds until cleanup on the establishing player's turn.
     #[serde(skip_serializing_if = "is_zero_u16")]
     pub spell_kinds_prohibited_this_turn: u16,
+    /// This player will be prohibited from casting these spell kinds on their next own turn.
+    #[serde(skip_serializing_if = "is_zero_u16")]
+    pub own_spell_kinds_prohibited_next_turn: u16,
+    /// This player is prohibited from casting these spell kinds through this cleanup.
+    #[serde(skip_serializing_if = "is_zero_u16")]
+    pub own_spell_kinds_prohibited_this_turn: u16,
     #[serde(skip_serializing_if = "is_zero_u64")]
     pub next_noncreature_artifact_affinity: u64,
     #[serde(skip_serializing_if = "is_false")]
@@ -81,6 +87,7 @@ pub(super) struct PlayerTurnCastGrants {
     colored: legality_work::Rows<ColoredSpellReductionView>,
     kinds: legality_work::Rows<KindSpellReductionView>,
     next_subtypes: legality_work::Rows<NextSubtypeSpellReductionView>,
+    flash_subtypes: legality_work::Rows<&'static str>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -94,6 +101,7 @@ pub(super) fn owned_bytes(rows: &Option<Box<[PlayerTurnCastGrants; 2]>>) -> usiz
                         + row.kinds.len() * std::mem::size_of::<KindSpellReductionView>()
                         + row.next_subtypes.len()
                             * std::mem::size_of::<NextSubtypeSpellReductionView>()
+                        + row.flash_subtypes.len() * std::mem::size_of::<&'static str>()
                 })
                 .sum::<usize>()
     })
@@ -207,6 +215,24 @@ impl Game {
         *mask |= if kinds == 0 { u16::MAX } else { kinds };
     }
 
+    pub(super) fn grant_subtype_cast_as_though_flash_this_turn(
+        &mut self,
+        player: Player,
+        subtype: &'static str,
+    ) {
+        let subtypes = &mut self.player_turn_cast_grants_mut(player).flash_subtypes;
+        if !subtypes.contains(&subtype) {
+            subtypes.push(subtype);
+        }
+    }
+
+    pub(super) fn temporary_flash_subtypes(&self, index: usize) -> &[&'static str] {
+        self.state
+            .turn_cast_grants
+            .as_ref()
+            .map_or(&[], |rows| rows[index].flash_subtypes.as_slice())
+    }
+
     pub(super) fn temporary_flash_allows(&self, actor: Player, chosen: Card) -> bool {
         if chosen.is_land() {
             return false;
@@ -239,13 +265,26 @@ impl Game {
         }
     }
 
-    pub(super) fn prohibited_spell_kinds(&self) -> u16 {
+    pub(super) fn prohibit_spell_kinds_on_next_own_turn(&mut self, player: Player, kinds: u16) {
+        if kinds != 0 {
+            self.player_turn_cast_grants_mut(player)
+                .ordinary
+                .own_spell_kinds_prohibited_next_turn |= kinds;
+        }
+    }
+
+    pub(super) fn prohibited_spell_kinds(&self, actor: Player) -> u16 {
         self.state.turn_cast_grants.as_ref().map_or(0, |rows| {
-            rows.iter().fold(0, |kinds, row| {
-                kinds
-                    | row.ordinary.spell_kinds_prohibited_until_end_of_next_turn
-                    | row.ordinary.spell_kinds_prohibited_this_turn
-            })
+            rows.iter().fold(
+                rows[actor.index()]
+                    .ordinary
+                    .own_spell_kinds_prohibited_this_turn,
+                |kinds, row| {
+                    kinds
+                        | row.ordinary.spell_kinds_prohibited_until_end_of_next_turn
+                        | row.ordinary.spell_kinds_prohibited_this_turn
+                },
+            )
         })
     }
 
@@ -254,6 +293,8 @@ impl Game {
             let row = &mut rows[player.index()];
             let grants = &mut row.ordinary;
             grants.flash_until_next_turn = 0;
+            grants.own_spell_kinds_prohibited_this_turn =
+                std::mem::take(&mut grants.own_spell_kinds_prohibited_next_turn);
             grants.spell_kinds_prohibited_this_turn |=
                 std::mem::take(&mut grants.spell_kinds_prohibited_until_end_of_next_turn);
             if rows
@@ -271,6 +312,9 @@ impl Game {
                 *row = PlayerTurnCastGrants {
                     ordinary: PlayerCastGrantsView {
                         flash_until_next_turn: row.ordinary.flash_until_next_turn,
+                        own_spell_kinds_prohibited_next_turn: row
+                            .ordinary
+                            .own_spell_kinds_prohibited_next_turn,
                         spell_kinds_prohibited_until_end_of_next_turn: row
                             .ordinary
                             .spell_kinds_prohibited_until_end_of_next_turn,

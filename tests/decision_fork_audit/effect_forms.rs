@@ -657,7 +657,7 @@ fn simultaneous_survivors(audit: &mut Audit) {
     );
     t.act(Action::ChooseEffectObject { object: second });
     assert_eq!(t.kind(), K::Priority);
-    assert_eq!(t.game().prohibited_spell_kinds(), 1 | PLANESWALKER_KIND);
+    assert_eq!(t.game().prohibited_spell_kinds(P0), 1 | PLANESWALKER_KIND);
     t.act(Action::Pass);
 }
 

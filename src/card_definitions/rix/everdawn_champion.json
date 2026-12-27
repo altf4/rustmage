@@ -1,0 +1,65 @@
+{
+  "name": "Everdawn Champion",
+  "catalogue_id": 12133,
+  "oracle_id": "964e065f-380d-491b-9225-244c5f9edda7",
+  "facts_sha256": "26737378550443cd0c428117d62325f315f924c85e6fa362416a904571dedc9c",
+  "physical_metadata_sha256": "8540a698cd2c5ecb5575782d417417dd4b749628a4fdc612fd1750509588fa41",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/EverdawnChampion.java",
+  "java_sha256": "70aea2d44f395a21bea8af817ac7cf4ff3b3a451bb2bc166aa124bb62779c91f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventCombatDamageToSourceEffect.java",
+      "sha256": "925c1fafdbf5daa422b6f69768e8f612cde69c3cd1c8bf1f0ed730a9395dd8c3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/rivals-ixalan-release-notes-2018-01-05",
+  "scryfall_reference": {
+    "scryfall_id": "84a74fa9-1338-40ea-95d9-0f4e78b85f60",
+    "set": "rix",
+    "collector_number": "6",
+    "uri": "https://scryfall.com/card/rix/6/everdawn-champion?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/84a74fa9-1338-40ea-95d9-0f4e78b85f60",
+    "type_line": "Creature — Human Soldier",
+    "oracle_text_sha256": "a2455d2e9e23b5c7d8fd353e3b9736d7a52318f3de44864c90f39860d6b1fa53",
+    "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
+  },
+  "complete": true,
+  "rules_tests": "tests/rix_cards_white_basics.rs::champion_prevents_combat_and_ceratops_gains_life_even_from_lethal_damage"
+}

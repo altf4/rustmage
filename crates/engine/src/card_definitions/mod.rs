@@ -438,10 +438,7 @@ impl CardRules {
         let mut index = 0;
         while index < self.activated.len() {
             let cost = &self.activated[index].cost;
-            if matches!(
-                self.activated[index].origin,
-                ActivationOrigin::GraveyardBottomLibrary
-            ) {
+            if self.activated[index].puts_source_on_library_bottom() {
                 assert!(
                     !cost.sacrifice && !cost.exile_self && !cost.discard,
                     "library-bottom source cost cannot have another source departure"

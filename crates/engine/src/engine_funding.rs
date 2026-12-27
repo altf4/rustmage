@@ -171,11 +171,12 @@ impl FundingGoal {
 }
 fn requires_source(ability: &ActivatedAbility) -> bool {
     ability.exerts()
+        || ability.reveals_hand_source_as_cost()
         || ability.cost.tap
         || ability.cost.sacrifice
         || ability.cost.discard
         || ability.cost.exile_self
-        || ability.origin == ActivationOrigin::GraveyardBottomLibrary
+        || ability.puts_source_on_library_bottom()
         || ability.cost.remove.is_some()
         || ability.source_counter_cost().is_some()
         || ability.all_source_counter_cost().is_some()
@@ -228,6 +229,9 @@ pub(super) struct FundingState<'g> {
     life_lost: [u128; 2],
     damage_history: Option<Rc<funding_damage::DamageHistory>>,
     enduring_story: [bool; 2],
+    citys_blessing: [bool; 2],
+    /// Updated only by battlefield zone and control changes in this projection.
+    controlled_permanents: [usize; 2],
     exhaust_activated: [bool; 2],
     artifact_activated: [bool; 2],
     permanent_left_battlefield: [bool; 2],
@@ -364,6 +368,9 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
     }
     fn has_enduring_story(&self, player: Player) -> bool {
         self.enduring_story[player.index()]
+    }
+    fn has_citys_blessing(&self, player: Player) -> bool {
+        self.citys_blessing[player.index()]
     }
     fn ability_origin(&self, id: CardId) -> Option<u64> {
         if self.object(id).zone != Zone::Battlefield {
@@ -854,10 +861,9 @@ fn source_exile_payable<W: ability_world::CharacteristicWorld + ?Sized>(
     goal.source
         .as_ref()
         .is_none_or(|(source, index, _, definition, ..)| {
-            (!definition.activation(*index).cost.exile_self
-                || !world.graveyard_exile_prohibited(source.card))
-                && (definition.activation(*index).origin
-                    != ActivationOrigin::GraveyardBottomLibrary
+            let ability = definition.activation(*index);
+            (!ability.cost.exile_self || !world.graveyard_exile_prohibited(source.card))
+                && (!ability.puts_source_on_library_bottom()
                     || !world.zone_move_prevented(*source, Zone::Library))
         })
 }
@@ -1403,6 +1409,7 @@ impl<'g> FundingState<'g> {
             attacking[attacker.card as usize] = true;
             unblocked[attacker.card as usize] = !attacker.blocked;
         }
+        let mut controlled_permanents = [0; 2];
         let resources: Vec<_> = game
             .state
             .objects
@@ -1422,10 +1429,15 @@ impl<'g> FundingState<'g> {
                             a.source_zone() == object.zone && a.mana_production().is_some()
                         })
             })
-            .map(|(id, object)| Resource {
-                id: id as CardId,
-                attacking: attacking[id],
-                object: object.clone(),
+            .map(|(id, object)| {
+                if object.zone == Zone::Battlefield {
+                    controlled_permanents[object.controller.index()] += 1;
+                }
+                Resource {
+                    id: id as CardId,
+                    attacking: attacking[id],
+                    object: object.clone(),
+                }
             })
             .collect();
         let mut resource_by_id = legality_work::table(usize::MAX, game.state.objects.len());
@@ -1437,6 +1449,8 @@ impl<'g> FundingState<'g> {
             unblocked: unblocked.into(),
             prospective_entrant: None,
             enduring_story: game.state.players.each_ref().map(|p| p.enduring_story),
+            citys_blessing: game.state.players.each_ref().map(|p| p.citys_blessing),
+            controlled_permanents,
             artifact_activated: [Player::P0, Player::P1].map(|player| {
                 game.artifact_activated_this_turn(player)
                     || (goal.actor == player
@@ -2229,7 +2243,9 @@ impl<'g> FundingState<'g> {
                             *index as u16,
                         )
                     } else {
-                        ability_world::CharacteristicWorld::printed_abilities_available(self, id)
+                        ability_world::CharacteristicWorld::printed_mana_abilities_available(
+                            self, id,
+                        )
                     }
             })
             .map(|(index, ability)| (index as u16, ability, None, None, None))
@@ -2372,7 +2388,7 @@ impl<'g> FundingState<'g> {
             let source = self.reference(id);
             let origin = self.ability_origin(id);
             let definition = object.card;
-            let printed = query.printed_abilities_available(id);
+            let printed = query.printed_mana_abilities_available(id);
             let tap_ready = !object.tapped
                 && !goal.reserves_source_tap(source)
                 && (!object.summoning_sick
@@ -2764,9 +2780,34 @@ impl<'g> FundingState<'g> {
         }
         total >= u128::from(threshold) && emit(&selected)
     }
-    fn refresh_enduring_projection(&mut self) {
-        let acquired = storied::acquisitions(self);
-        for (current, acquired) in self.enduring_story.iter_mut().zip(acquired) {
+    fn set_projected_zone_and_controller(
+        controlled_permanents: &mut [usize; 2],
+        object: &mut Object,
+        destination: Zone,
+        controller: Player,
+    ) {
+        if object.zone == Zone::Battlefield {
+            controlled_permanents[object.controller.index()] -= 1;
+        }
+        if destination == Zone::Battlefield {
+            controlled_permanents[controller.index()] += 1;
+        }
+        object.zone = destination;
+        object.controller = controller;
+    }
+
+    fn refresh_designation_projection(&mut self) {
+        let acquired = continuous_designations::acquisitions(self, |players| {
+            std::array::from_fn(|seat| {
+                players[seat]
+                    && self.controlled_permanents[seat]
+                        >= continuous_designations::CITYS_BLESSING_THRESHOLD
+            })
+        });
+        for (current, acquired) in self.enduring_story.iter_mut().zip(acquired.enduring_story) {
+            *current |= acquired;
+        }
+        for (current, acquired) in self.citys_blessing.iter_mut().zip(acquired.citys_blessing) {
             *current |= acquired;
         }
     }
@@ -2778,7 +2819,13 @@ impl<'g> FundingState<'g> {
                 .get_mut(self.resource_by_id[row.object.card as usize])
                 && resource.object.controller != row.controller
             {
-                resource.object.controller = row.controller;
+                let zone = resource.object.zone;
+                Self::set_projected_zone_and_controller(
+                    &mut self.controlled_permanents,
+                    &mut resource.object,
+                    zone,
+                    row.controller,
+                );
                 resource.object.summoning_sick = true;
                 resource.attacking = false;
                 if let Some(projection) = &mut self.entry_projection {
@@ -3053,7 +3100,7 @@ impl<'g> FundingState<'g> {
         // Tap/counter costs are real prior states, even when the departure below
         // still needs replacement planning. Do not award from a tentative raw
         // destination in the preserve-departure path.
-        self.refresh_enduring_projection();
+        self.refresh_designation_projection();
         if let Some(destination) = departure {
             self.freeze_projected_entry_copy_model(id);
             if let Some(output) = &step.output
@@ -3063,7 +3110,14 @@ impl<'g> FundingState<'g> {
                 self.watched_sources.push(output.instance.source);
             }
             if preserve_departure_counters {
-                self.resources[step.resource].object.zone = destination;
+                let object = &mut self.resources[step.resource].object;
+                let controller = object.controller;
+                Self::set_projected_zone_and_controller(
+                    &mut self.controlled_permanents,
+                    object,
+                    destination,
+                    controller,
+                );
             } else {
                 // The fast path has already ruled out replacements. Freeze
                 // the paid source before updating histories or normalizing it.
@@ -3122,7 +3176,7 @@ impl<'g> FundingState<'g> {
         if !preserve_departure_counters {
             self.refresh_control_projection();
             self.prune_source_linked_projection();
-            self.refresh_enduring_projection();
+            self.refresh_designation_projection();
         }
         (tap_bonus, tap_source)
     }
@@ -4099,6 +4153,7 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::CannotBeBlockedAfterHistoricCast
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithLessPower
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtLeast(_)
+                        | StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtMost(_)
                         | StaticAbilityFragment::AttachedCannotBeBlockedByPowerAtLeast(_)
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithKeyword(_)
                         | StaticAbilityFragment::CannotBeBlockedByNamelessCreatures
@@ -4387,7 +4442,9 @@ impl<'g> FundingState<'g> {
                 // The route audit above uses all printed templates. In
                 // this fixed world a removed printed ability cannot return.
                 if (cost.tap && object.tapped)
-                    || !ability_world::CharacteristicWorld::printed_abilities_available(self, id)
+                    || !ability_world::CharacteristicWorld::printed_mana_abilities_available(
+                        self, id,
+                    )
                 {
                     continue;
                 }

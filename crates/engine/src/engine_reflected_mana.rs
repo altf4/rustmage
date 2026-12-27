@@ -388,7 +388,7 @@ fn collect_types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player)
                 land_types |= facts.production_mask(world, controller, id, base);
             }
         };
-        if query.printed_abilities_available(id) {
+        if query.printed_mana_abilities_available(id) {
             for (index, ability) in legality_work::rows(card.activations()).iter().enumerate() {
                 let index = index as u16;
                 if ability.origin == ActivationOrigin::Battlefield

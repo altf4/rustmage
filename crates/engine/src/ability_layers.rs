@@ -205,6 +205,8 @@ pub enum StaticAbilityFragment {
     NamedActivationGenericIncrease(u32),
     /// Increase loyalty activation costs on opposing planeswalkers.
     OpponentPlaneswalkerLoyaltyActivationTax(u32),
+    /// Prohibit loyalty abilities of permanents that are currently planeswalkers.
+    PlaneswalkerLoyaltyActivationsProhibited,
     /// Each mana ability of the source costs this much additional life.
     SourceManaActivationAdditionalLife(u16),
     /// Generic increase for nonmana activations of sources with the chosen name.
@@ -361,6 +363,8 @@ pub enum StaticAbilityFragment {
 
     /// Grants its controller the permanent enduring-story designation at threshold.
     Storied,
+    /// Grants its current controller the city's blessing at ten permanents.
+    Ascend,
     /// This source continuously acquires activations from matching cards in its controller graveyard.
     BorrowGraveyardActivations(&'static str),
     BorrowAllGraveyardLandActivations,
@@ -755,6 +759,8 @@ pub enum StaticAbilityFragment {
     ProtectionExceptChosenManaValue,
     /// Grant keywords to creatures of the source's chosen creature type.
     ChosenTypeKeywords(Keywords),
+    /// Grant keywords to the chosen creature type while the source controller is blessed.
+    ChosenTypeKeywordsWithCitysBlessing(Keywords),
     /// Sample an earlier-layer quantity for each controlled creature's modifier.
     ControlledCreatureScaling {
         subtype: Option<&'static str>,
@@ -1024,6 +1030,8 @@ pub enum StaticAbilityFragment {
     /// Clear land subtypes in layer four and abilities in layer six from
     /// opposing lands whose current name matches this source's entry choice.
     BlankOpposingNamedLands,
+    /// All battlefield lands lose their nonmana abilities in layer six.
+    LandsLoseNonmanaAbilities,
     /// Layer six of a continuous effect whose layer-seven recipients use the same live clause.
     RemoveLiveAbilities(LiveStaticEffect),
     RemoveAttachedKeywords(Keywords),
@@ -1522,6 +1530,7 @@ pub enum StaticAbilityFragment {
     CannotBeBlockedByNamelessCreatures,
     CannotBeBlockedByEnchantedOrEnchantmentCreatures,
     CannotBeBlockedByCreaturesWithPowerAtLeast(i128),
+    CannotBeBlockedByCreaturesWithPowerAtMost(i128),
     /// Block restriction supplied by this attachment; the bearer need not retain abilities.
     AttachedCannotBeBlockedByPowerAtLeast(i128),
     /// This attachment prevents all combat damage dealt by its bearer.

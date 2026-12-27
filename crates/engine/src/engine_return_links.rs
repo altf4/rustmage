@@ -833,11 +833,11 @@ impl Game {
         );
     }
 
-    pub(super) fn blink_source_until_end_step(&mut self, item: &SpellView) {
+    pub(super) fn blink_source_until_end_step(&mut self, item: &SpellView, tapped: bool) {
         if let Some(source) = item.source.filter(|source| {
             self.on_battlefield(source.id) && self.object_ref(source.id) == source.object
         }) {
-            self.blink_battlefield_until_end_step(item, &[source.id], true, false, true, None);
+            self.blink_battlefield_until_end_step(item, &[source.id], true, tapped, true, None);
         }
     }
 

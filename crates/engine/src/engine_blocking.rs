@@ -430,11 +430,15 @@ impl Game {
         }) || self.live_attachments_with(self.object_ref(attacker), |fragment| {
             matches!(fragment, StaticAbilityFragment::AttachedCannotBeBlockedByPowerAtLeast(minimum) if self.stats(blocker).power >= *minimum)
         }).next().is_some() || self.active_rule_fragment(attacker, |fragment| {
-            matches!(
-                fragment,
-                StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtLeast(minimum)
-                    if self.stats(blocker).power >= *minimum
-            )
+            match *fragment {
+                StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtLeast(minimum) => {
+                    self.stats(blocker).power >= minimum
+                }
+                StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtMost(maximum) => {
+                    self.stats(blocker).power <= maximum
+                }
+                _ => false,
+            }
         })
     }
 

@@ -42,6 +42,7 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     source_terms: RefCell<linear::IdMap<Vec<(StatValue, i128)>>>,
     stat_providers: Option<StatProviderIndex>,
     legendary_creature_counts: [OnceCell<i128>; 2],
+    distinct_name_counts: RefCell<Vec<(Player, CountFilter, i128)>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<W: CharacteristicWorld + ?Sized> std::ops::Deref for CharacteristicQuery<'_, W> {
@@ -71,6 +72,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             source_terms: Default::default(),
             stat_providers: None,
             legendary_creature_counts: Default::default(),
+            distinct_name_counts: Default::default(),
         }
     }
 
@@ -85,25 +87,36 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let mut index: Option<StatProviderIndex> = None;
         for (slot, &source) in legality_work::rows(sources).iter().enumerate() {
             let card = self.world.object(source).card;
+            let fragments = || {
+                card.static_ability_groups()
+                    .iter()
+                    .flat_map(|group| group.fragments)
+            };
             let scaling = card.scaling_modifiers();
-            let source_only = !scaling.is_empty()
+            let no_group_modifiers =
+                card.static_modifiers().is_empty() && card.enchanted_modifiers().is_empty();
+            let source_only = no_group_modifiers
+                && !scaling.is_empty()
                 && scaling
                     .iter()
                     .all(|modifier| modifier.subject == Subject::Source)
-                && card.static_modifiers().is_empty()
-                && card.enchanted_modifiers().is_empty()
-                && card
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|group| group.fragments)
+                && fragments()
                     .all(|fragment| matches!(fragment, StaticAbilityFragment::ScalingModifier(..)));
-            if source_only {
+            // A CDA already supplied this object's layer-seven base stats. It cannot add a modifier here.
+            let cda_only = no_group_modifiers
+                && scaling.is_empty()
+                && card.dynamic_stats().is_some()
+                && fragments()
+                    .all(|fragment| matches!(fragment, StaticAbilityFragment::DynamicStats(..)));
+            if source_only || cda_only {
                 let index = index.get_or_insert_with(|| StatProviderIndex {
                     shared: sources[..slot].to_vec(),
                     ..StatProviderIndex::default()
                 });
-                let key = linear::identity(Some(self.world.reference(source)));
-                *index.local_positions.entry(key) = index.shared.len();
+                if source_only {
+                    let key = linear::identity(Some(self.world.reference(source)));
+                    *index.local_positions.entry(key) = index.shared.len();
+                }
             } else if let Some(index) = &mut index {
                 index.shared.push(source);
             }
@@ -148,7 +161,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         mut visit: impl FnMut(ManaProduction),
     ) {
         if let Some(evaluation) = &self.evaluation {
-            for capabilities in evaluation.shared_borrowed_capabilities(self.world, id) {
+            for capabilities in evaluation.shared_borrowed_capabilities(self.world, id, true) {
                 capabilities.mana_recipes().for_each(&mut visit);
             }
         }
@@ -289,6 +302,26 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 };
             return count - i128::from(excludes_source);
         }
+        // With no source exclusion, all copies on a seat can use the same live name inventory.
+        if let StatValue::DistinctNames(filter) = value
+            && filter.zone == CountZone::Battlefield
+            && !filter.other
+        {
+            let cached = {
+                let counts = self.distinct_name_counts.borrow();
+                legality_work::charge(counts.len());
+                counts.iter().find_map(|&(player, prior, count)| {
+                    (player == owner && prior == filter).then_some(count)
+                })
+            };
+            return cached.unwrap_or_else(|| {
+                let count = evaluate();
+                self.distinct_name_counts
+                    .borrow_mut()
+                    .push((owner, filter, count));
+                count
+            });
+        }
         if self.stat_providers.is_some() && value == StatValue::LegendaryCreaturesYouControl {
             *self.legendary_creature_counts[owner.index()].get_or_init(evaluate)
         } else {
@@ -306,7 +339,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             }
             // Direct player fields and absent histories cost less than a cache probe.
             let direct = match term {
-                StatValue::ControllerSpeed | StatValue::HasEnduringStory => true,
+                StatValue::ControllerSpeed
+                | StatValue::HasEnduringStory
+                | StatValue::HasCitysBlessing => true,
                 StatValue::CreatureEntriesThisTurn { .. } => {
                     self.state.creature_entry_history.is_none()
                 }
@@ -2053,22 +2088,29 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 })
         })
     }
-    pub(super) fn linked_exile_activation_grant_available(
+    pub(super) fn linked_exile_activation_grant_mana_only(
         &self,
         recipient: CardId,
         provider: ObjectRef,
         matches: impl Fn(&StaticAbilityFragment) -> bool,
-    ) -> bool {
+    ) -> Option<bool> {
+        use ability_order::GrantedAbilityKind;
         if let Some(evaluation) = &self.evaluation {
-            evaluation.result.objects[recipient as usize]
-                .grants
-                .iter()
-                .any(|grant| {
-                    grant.source == provider
-                        && grant.kind == ability_order::GrantedAbilityKind::LinkedExileActivations
-                })
+            let mut mana_only = None;
+            for grant in &evaluation.result.objects[recipient as usize].grants {
+                if grant.source != provider {
+                    continue;
+                }
+                match grant.kind {
+                    GrantedAbilityKind::LinkedExileActivations => return Some(false),
+                    GrantedAbilityKind::LinkedExileManaActivations => mana_only = Some(true),
+                    _ => {}
+                }
+            }
+            mana_only
         } else {
             self.continuous_fragment_available(provider.card, matches)
+                .then_some(false)
         }
     }
 
@@ -2099,7 +2141,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 .grants
                 .iter()
                 .filter(|grant| {
-                    grant.kind != ability_order::GrantedAbilityKind::LinkedExileActivations
+                    !matches!(grant.kind,
+                        ability_order::GrantedAbilityKind::LinkedExileActivations
+                            | ability_order::GrantedAbilityKind::LinkedExileManaActivations
+                    )
                 })
                 .map(|grant| GrantedAbilityView {
                     grantor: grant.source,
@@ -2375,6 +2420,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn has_enduring_story(&self, player: Player) -> bool {
         self.world.has_enduring_story(player)
     }
+    fn has_citys_blessing(&self, player: Player) -> bool {
+        self.world.has_citys_blessing(player)
+    }
     fn creatures_died(&self) -> u64 {
         self.world.creatures_died()
     }
@@ -2462,6 +2510,13 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     }
     fn attacker_row(&self, id: CardId) -> Option<&Attacker> {
         ability_evaluation::query_attacker(self.game, id, &self.attackers)
+    }
+    fn printed_mana_abilities_available(&self, id: CardId) -> bool {
+        self.object(id).zone != Zone::Battlefield
+            || self
+                .evaluation
+                .as_ref()
+                .is_none_or(|v| v.result.objects[id as usize].printed_mana)
     }
     fn printed_abilities_available(&self, id: CardId) -> bool {
         self.object(id).zone != Zone::Battlefield

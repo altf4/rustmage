@@ -349,8 +349,9 @@ impl FundingState<'_> {
             .as_ref()
             .is_some_and(|(object, index, _, card, ..)| {
                 *object == source && {
-                    let cost = card.activation(*index).cost;
-                    cost.sacrifice || cost.exile_self
+                    let ability = card.activation(*index);
+                    let cost = ability.cost;
+                    cost.sacrifice || cost.exile_self || ability.puts_source_on_library_bottom()
                 }
             })
         {
@@ -1471,7 +1472,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
         }
         n.refresh_control_projection();
         n.prune_source_linked_projection();
-        n.refresh_enduring_projection();
+        n.refresh_designation_projection();
         n.visit_projected_life_gains(&gains, &mut |next| next.visit_linked_returns(emit))
     }
     pub(super) fn project_nonbattlefield_move(
@@ -1592,7 +1593,13 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
         let object = &mut resource.object;
         let from = object.zone;
         let graveyard_arrival = from != Zone::Graveyard && primary == Zone::Graveyard;
-        object.zone = primary;
+        let owner = object.owner;
+        Self::set_projected_zone_and_controller(
+            &mut self.controlled_permanents,
+            object,
+            primary,
+            owner,
+        );
         object.generation = object
             .generation
             .checked_add(1)
@@ -1617,7 +1624,6 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
         object.growth = Stats::default();
         object.attached_to = None;
         object.attached_to_player = None;
-        object.controller = object.owner;
         object.summoning_sick = false;
         object.tapped = false;
         object.damage = 0;

@@ -1,0 +1,55 @@
+{
+  "name": "Giltgrove Stalker",
+  "catalogue_id": 12284,
+  "oracle_id": "2be3969b-a427-47be-a49c-47b98e3d6b5f",
+  "facts_sha256": "79e6d90f2fcd1ac3500b0c322a67f89d2fe44a9dab132972ce31b5451d8c9903",
+  "physical_metadata_sha256": "084c148afca011be05b1a66ed24914e320fb7073fa85a28010f54cd430ef211b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GiltgroveStalker.java",
+  "java_sha256": "9ee020dced4c7fc2bf6e9b0334780a926029708c026d5b15d3ae09a170451c75",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DauntAbility.java",
+      "sha256": "c993aad0af01a2479b23a8752136b1fda361fc28da3e1b921be9d6d945906a02"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/rivals-ixalan-release-notes-2018-01-05",
+  "scryfall_reference": {
+    "scryfall_id": "47963f87-d5c2-4e5b-8dff-b25735182841",
+    "set": "rix",
+    "collector_number": "131",
+    "uri": "https://scryfall.com/card/rix/131/giltgrove-stalker?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/47963f87-d5c2-4e5b-8dff-b25735182841",
+    "type_line": "Creature — Merfolk Warrior",
+    "oracle_text_sha256": "14f667d2371fd0f82039d2af8ff9fe204e006b8f2ab1d0e9c0b81f991f4ee0e9",
+    "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
+  },
+  "complete": true,
+  "rules_tests": "tests/rix_cards_green_lands_combat.rs::giltgrove_stalker_checks_each_blockers_current_power"
+}

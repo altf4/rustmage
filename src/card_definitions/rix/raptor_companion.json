@@ -1,0 +1,51 @@
+{
+  "name": "Raptor Companion",
+  "catalogue_id": 12145,
+  "oracle_id": "20e65887-c68c-4dc0-b74b-9ce093f40b06",
+  "facts_sha256": "17c89de43e6e5f210d8fb1255c6e5a82db4fa8015fb92046305e1246e7707147",
+  "physical_metadata_sha256": "defd08fb8ed80f100b573b60b52c47ac9fe696ed3f224bc488378bb884306026",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RaptorCompanion.java",
+  "java_sha256": "5a67fc5c7915be349bbb7c0a660fdd4537ca1df4f00f296d84f8e6b3b98bfc58",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/rivals-ixalan-release-notes-2018-01-05",
+  "scryfall_reference": {
+    "scryfall_id": "e16f2ffb-2780-47d2-bcdf-9cef82716b20",
+    "set": "rix",
+    "collector_number": "19",
+    "uri": "https://scryfall.com/card/rix/19/raptor-companion?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e16f2ffb-2780-47d2-bcdf-9cef82716b20",
+    "type_line": "Creature — Dinosaur",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/rix_cards_white_basics.rs::the_small_dinosaurs_and_vampires_match_their_printed_bodies_and_death_token"
+}

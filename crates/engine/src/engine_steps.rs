@@ -1088,6 +1088,7 @@ impl Game {
                         .all(|divisor| lands % divisor != 0);
             }
             StepGuard::GainedLife => return p.life_gained_this_turn > 0,
+            StepGuard::LostLifeLastTurn => return p.lost_life_last_turn,
             StepGuard::ScriedOrSurveilledThisTurn => return p.scried_or_surveilled_this_turn,
             StepGuard::LoyaltyAbilityActivatedThisTurn => {
                 return p.loyalty_ability_activated_this_turn;
@@ -1105,6 +1106,7 @@ impl Game {
                 return p.life_gained_this_turn > 0 && p.life_lost_this_turn > 0;
             }
             StepGuard::Attacked => return p.attacked_this_turn,
+            StepGuard::DidNotAttackThisTurn => return !p.attacked_this_turn,
             StepGuard::CreatureDied => return self.state.creatures_died_this_turn > 0,
             StepGuard::AnyPlayerDiscardedThisTurn => return self.any_player_discarded_this_turn(),
             StepGuard::OpponentControlledCreatureDied => {

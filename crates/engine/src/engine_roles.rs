@@ -113,6 +113,7 @@ pub(super) struct RoleState {
     pub damage_doublers: legality_work::Rows<DamageDoublerView>,
     pub creature_damage_redirections: Option<SharedVec<CreatureDamageRedirectionView>>,
     pub token_doublers: legality_work::Rows<TokenDoublerView>,
+    pub token_redirections: legality_work::Rows<TokenRedirectionView>,
     pub noncombat_damage_increases: legality_work::Rows<NoncombatDamageIncreaseView>,
     pub color_damage_increases: Option<legality_work::Rows<ColorDamageIncreaseView>>,
     pub player_or_battle_damage_increases: legality_work::Rows<PlayerOrBattleDamageIncreaseView>,
@@ -219,6 +220,7 @@ impl RoleState {
                         + rows.len() * std::mem::size_of::<CreatureDamageRedirectionView>()
                 })
             + self.token_doublers.len() * std::mem::size_of::<TokenDoublerView>()
+            + self.token_redirections.len() * std::mem::size_of::<TokenRedirectionView>()
             + self.noncombat_damage_increases.len()
                 * std::mem::size_of::<NoncombatDamageIncreaseView>()
             + self.color_damage_increases.as_ref().map_or(0, |rows| {

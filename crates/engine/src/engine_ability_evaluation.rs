@@ -2,9 +2,9 @@
 //! Static candidates stay registered while blank, so leaving the removal source
 //! restores them without a zone change or mutable derived cache.
 use super::ability_order::{
-    GrantCondition, GrantedAbilityKey, GrantedAbilityKind, GrantedManaAbility, LayerSixAction,
-    LayerSixEffect, LayerSixGrant, LayerSixObject, LayerSixResult, ManaGrantOrigin,
-    apply_layer_six,
+    GrantCondition, GrantedAbilityKey, GrantedAbilityKind, GrantedManaAbility,
+    LandAbilityRecipients, LayerSixAction, LayerSixEffect, LayerSixGrant, LayerSixObject,
+    LayerSixResult, ManaGrantOrigin, apply_layer_six,
 };
 use super::ability_world::CharacteristicWorld;
 use super::*;
@@ -55,6 +55,7 @@ struct Layers {
     noncreature_cast_limits: [Option<cast_permissions::NoncreatureCastLimit>; 2],
     legendary_cast_enablers: [Option<bool>; 2],
     controlled_planeswalker_loyalty_twice: [Option<bool>; 2],
+    planeswalker_loyalty_blocked: Option<bool>,
     legendary_grants: Option<linear::IdSet>,
     mox_color_facts: Option<MoxColorFacts>,
     return_linked_exile_counts: Option<linear::IdMap<u64>>,
@@ -140,6 +141,7 @@ pub(super) fn during_visit<T>(
             noncreature_cast_limits: [None; 2],
             legendary_cast_enablers: [None; 2],
             controlled_planeswalker_loyalty_twice: [None; 2],
+            planeswalker_loyalty_blocked: None,
             legendary_grants: None,
             mox_color_facts: None,
             return_linked_exile_counts: None,
@@ -424,6 +426,34 @@ pub(super) fn controlled_planeswalker_loyalty_twice<W: CharacteristicWorld + ?Si
         layers.controlled_planeswalker_loyalty_twice[seat] = Some(present);
     });
     present
+}
+
+/// A global loyalty restriction is shared across both seats in this world.
+pub(super) fn planeswalker_loyalty_blocked<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
+    if let Some(blocked) = current(world, |layers| layers.planeswalker_loyalty_blocked).flatten() {
+        return blocked;
+    }
+    let restriction = |fragment: &StaticAbilityFragment| {
+        matches!(
+            fragment,
+            StaticAbilityFragment::PlaneswalkerLoyaltyActivationsProhibited
+        )
+    };
+    let query =
+        std::cell::LazyCell::new(|| characteristic_query::CharacteristicQuery::in_world(world));
+    let blocked = world.static_sources().iter().any(|&id| {
+        world.object(id).zone == Zone::Battlefield
+            && world
+                .definition(id)
+                .static_ability_groups()
+                .iter()
+                .any(|group| group.fragments.iter().any(restriction))
+            && query.continuous_fragment_available(id, restriction)
+    });
+    current(world, |layers| {
+        layers.planeswalker_loyalty_blocked = Some(blocked)
+    });
+    blocked
 }
 
 /// The grant set belongs only to this borrowed characteristic world.
@@ -1296,6 +1326,7 @@ pub(super) struct EvaluatedAbilityGroup {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) struct AbilityEvaluation {
     pub result: LayerSixResult,
+    pub lands_lose_nonmana_abilities: bool,
     pub groups: legality_work::Rows<EvaluatedAbilityGroup>,
     // Groups are appended in printed order, contiguous for a given source.
     first_group: legality_work::Rows<usize>,
@@ -1353,13 +1384,16 @@ impl AbilityEvaluation {
         &'a self,
         world: &'a W,
         recipient: CardId,
+        mana: bool,
     ) -> impl Iterator<Item = &'a borrowed_activations::SharedBorrowedCapabilities> + 'a {
         let shared = &self.shared_borrowed;
         self.result.objects[recipient as usize]
             .grants
             .iter()
             .filter_map(move |grant| {
-                if grant.kind != GrantedAbilityKind::LinkedExileActivations {
+                if grant.kind != GrantedAbilityKind::LinkedExileActivations
+                    && !(mana && grant.kind == GrantedAbilityKind::LinkedExileManaActivations)
+                {
                     return None;
                 }
                 shared
@@ -2349,7 +2383,15 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             }
             grant.keywords
         }
-        StaticAbilityFragment::ChosenTypeKeywords(keywords) => {
+        StaticAbilityFragment::ChosenTypeKeywords(keywords)
+        | StaticAbilityFragment::ChosenTypeKeywordsWithCitysBlessing(keywords) => {
+            if matches!(
+                fragment,
+                StaticAbilityFragment::ChosenTypeKeywordsWithCitysBlessing(_)
+            ) && !world.has_citys_blessing(provider.controller)
+            {
+                return None;
+            }
             let Some(EntryChoiceValue::CreatureType(creature_type)) = world.entry_value(source)
             else {
                 return None;
@@ -2460,7 +2502,8 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
                 || source.zone == Zone::Command && source.card.is_emblem())
                 && source.card.static_ability_groups().iter().any(|group| {
                     group.fragments.iter().any(|fragment| {
-                        matches!(fragment, StaticAbilityFragment::ChosenTypeKeywords(_) | StaticAbilityFragment::EntryChosenPermanentKeywords(_) | StaticAbilityFragment::ProtectionFromChosenManaValueParity | StaticAbilityFragment::OtherControlledSubtypeToxic { .. } | StaticAbilityFragment::AttachmentToxic(_) | StaticAbilityFragment::AttachmentProtectionFromSubtype(_) | StaticAbilityFragment::OtherControlledSubtypeProtection { .. } | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. })
+                        (matches!(fragment, StaticAbilityFragment::ChosenTypeKeywordsWithCitysBlessing(_))
+                            && world.has_citys_blessing(source.controller)) || matches!(fragment, StaticAbilityFragment::ChosenTypeKeywords(_) | StaticAbilityFragment::EntryChosenPermanentKeywords(_) | StaticAbilityFragment::ProtectionFromChosenManaValueParity | StaticAbilityFragment::OtherControlledSubtypeToxic { .. } | StaticAbilityFragment::AttachmentToxic(_) | StaticAbilityFragment::AttachmentProtectionFromSubtype(_) | StaticAbilityFragment::OtherControlledSubtypeProtection { .. } | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. })
                     })
                 })
         })
@@ -2626,6 +2669,19 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
     let mut equipped_bonuses = Vec::new();
     let named_land_recipients =
         std::cell::LazyCell::new(|| subtypes::NamedLandRecipients::collect(world));
+    let effective_lands = std::cell::LazyCell::new(|| {
+        legality_work::charge(game.state.objects.len());
+        legality_work::land_nonmana_rows(game.state.objects.len());
+        Rc::new(LandAbilityRecipients::new(
+            game.state.objects.len(),
+            (0..game.state.objects.len())
+                .map(|id| id as CardId)
+                .filter(|&id| {
+                    world.object(id).zone == Zone::Battlefield && world.kinds(id) & 2 != 0
+                })
+                .collect(),
+        ))
+    });
     let mut objects: Vec<_> = game
         .state
         .objects
@@ -2645,6 +2701,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             };
             LayerSixObject {
                 printed: true,
+                printed_mana: true,
                 printed_keywords: intrinsic,
                 granted_keywords: Keywords::NONE,
                 keywords: intrinsic.union(copied),
@@ -2739,6 +2796,9 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 .fragments
                 .iter()
                 .any(|fragment| matches!(fragment, StaticAbilityFragment::BlankOpposingNamedLands));
+            let removes_land_nonmana = origin.fragments.iter().any(|fragment| {
+                matches!(fragment, StaticAbilityFragment::LandsLoseNonmanaAbilities)
+            });
             let removes = removes_attachment
                 || removes_loyalty_creature
                 || live_removal.is_some()
@@ -2824,6 +2884,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::DeathBaronLord
                         | StaticAbilityFragment::KeywordGrant(..)
                         | StaticAbilityFragment::ChosenTypeKeywords(..)
+                        | StaticAbilityFragment::ChosenTypeKeywordsWithCitysBlessing(..)
                         | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
                         | StaticAbilityFragment::ProtectionFromChosenManaValueParity
                         | StaticAbilityFragment::ControlledPermanentKeywords { .. }
@@ -2927,7 +2988,9 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             } else {
                 None
             };
-            let effect = if enabled && (removes || removes_keywords || provides) {
+            let effect = if enabled
+                && (removes || removes_land_nonmana || removes_keywords || provides)
+            {
                 let time = provider_time(source);
                 let recipients: Vec<_> = if removes_loyalty_creature {
                     (0..game.state.objects.len())
@@ -3043,6 +3106,8 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         } else {
                             LayerSixAction::Remove
                         }
+                    } else if removes_land_nonmana {
+                        LayerSixAction::RemoveLandNonmana(Rc::clone(&effective_lands))
                     } else if removes_keywords {
                         LayerSixAction::RemoveKeywordsAndGrant {
                             keywords: removed_keywords,
@@ -3376,7 +3441,15 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             }
         }
     }
+    let lands_lose_nonmana_abilities =
+        effects
+            .iter()
+            .zip(result.started.iter())
+            .any(|(effect, &started)| {
+                started && matches!(effect.action, LayerSixAction::RemoveLandNonmana(_))
+            });
     let mut evaluation = AbilityEvaluation {
+        lands_lose_nonmana_abilities,
         active_self_grants,
         nonmana_self_activations: OnceCell::new(),
         shared_borrowed: OnceCell::new(),

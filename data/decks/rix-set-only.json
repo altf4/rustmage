@@ -1,0 +1,675 @@
+{
+  "decks": [
+    {
+      "id": "ug_merfolk",
+      "name": "Simic Merfolk",
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 11
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 8
+        },
+        {
+          "name": "Woodland Stream",
+          "oracle_id": "e887fb3f-d4c9-4022-8f75-1de6ec94af96",
+          "count": 4
+        },
+        {
+          "name": "Jade Bearer",
+          "oracle_id": "72ddbc9b-f584-433f-9d2d-6e4c374129c4",
+          "count": 4
+        },
+        {
+          "name": "Mist-Cloaked Herald",
+          "oracle_id": "74255add-2894-4c31-81c1-d38873fa325f",
+          "count": 4
+        },
+        {
+          "name": "Deeproot Elite",
+          "oracle_id": "764e8e6e-0ace-4fc8-8ca5-468a10ae3b73",
+          "count": 4
+        },
+        {
+          "name": "Merfolk Mistbinder",
+          "oracle_id": "be56dfea-1ece-4f06-b1cc-d7425b5018b4",
+          "count": 4
+        },
+        {
+          "name": "Silvergill Adept",
+          "oracle_id": "cb66c5ec-e7a4-4bd2-b825-6c9b846ba40d",
+          "count": 4
+        },
+        {
+          "name": "Jadelight Ranger",
+          "oracle_id": "0b5d174c-7d4d-4c31-a582-8169d3bc932a",
+          "count": 3
+        },
+        {
+          "name": "Jungleborn Pioneer",
+          "oracle_id": "60662463-6050-46c6-84ab-64e203b67b4d",
+          "count": 3
+        },
+        {
+          "name": "Hadana's Climb // Winged Temple of Orazca",
+          "oracle_id": "93b91d18-6acf-42e5-9a31-bc6e01f90c1f",
+          "count": 3
+        },
+        {
+          "name": "Kumena, Tyrant of Orazca",
+          "oracle_id": "e7125493-febc-4e8e-abdc-5fc4f94a281c",
+          "count": 2
+        },
+        {
+          "name": "Swift Warden",
+          "oracle_id": "0928ddda-20ea-462e-9f00-6c10ef1cfb4b",
+          "count": 2
+        },
+        {
+          "name": "Crashing Tide",
+          "oracle_id": "4c3f87d7-a632-4b8c-9052-b4055ea88771",
+          "count": 2
+        },
+        {
+          "name": "Enter the Unknown",
+          "oracle_id": "4b031bb3-4bbc-4158-8485-b3fc42c6bd50",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "bw_vampires",
+      "name": "Orzhov Vampires",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 12
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 8
+        },
+        {
+          "name": "Forsaken Sanctuary",
+          "oracle_id": "941b0dd1-0df2-48ee-8829-615e9c3177a7",
+          "count": 4
+        },
+        {
+          "name": "Skymarcher Aspirant",
+          "oracle_id": "0b6db929-1b6a-4372-8146-aa047258b552",
+          "count": 4
+        },
+        {
+          "name": "Martyr of Dusk",
+          "oracle_id": "794aaf8a-6d8e-41fb-acbe-a2b73d65d9d9",
+          "count": 4
+        },
+        {
+          "name": "Legion Lieutenant",
+          "oracle_id": "5fa1b2f0-3ba4-49db-9cb5-b6130e4c255e",
+          "count": 4
+        },
+        {
+          "name": "Legion Conquistador",
+          "oracle_id": "b20671e6-d740-4ef6-b408-bf8a0465c0da",
+          "count": 4
+        },
+        {
+          "name": "Dusk Legion Zealot",
+          "oracle_id": "ea2dce18-195e-4681-a687-f9819edaf9fc",
+          "count": 4
+        },
+        {
+          "name": "Squire's Devotion",
+          "oracle_id": "4770ad4a-a346-4108-8f61-a077155d4bd1",
+          "count": 4
+        },
+        {
+          "name": "Radiant Destiny",
+          "oracle_id": "068cbbe3-43c3-425e-80ec-d1ce5c02ea9b",
+          "count": 3
+        },
+        {
+          "name": "Elenda, the Dusk Rose",
+          "oracle_id": "ce35f262-b93f-4409-8b33-26a7ed7abac8",
+          "count": 2
+        },
+        {
+          "name": "Moment of Craving",
+          "oracle_id": "1489551f-5714-471b-a0e6-f40bc3085afc",
+          "count": 3
+        },
+        {
+          "name": "Oathsworn Vampire",
+          "oracle_id": "e1fb696f-1df8-4571-9710-0d79001326d3",
+          "count": 2
+        },
+        {
+          "name": "Baffling End",
+          "oracle_id": "03c35670-84ac-4825-b395-cefb76ceb89a",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "rw_mettle",
+      "name": "Boros Mettle",
+      "cards": [
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Stone Quarry",
+          "oracle_id": "90bccf66-58ec-445d-ac96-c6013054a1b4",
+          "count": 4
+        },
+        {
+          "name": "Fanatical Firebrand",
+          "oracle_id": "d36e11f1-6ab3-4273-8114-a8fbbe21c1c3",
+          "count": 4
+        },
+        {
+          "name": "Sun Sentinel",
+          "oracle_id": "4db00a5e-7dbe-4387-90e9-c21ec1daa448",
+          "count": 4
+        },
+        {
+          "name": "Relentless Raptor",
+          "oracle_id": "4727db28-98e9-453d-90c3-2d51365d32fc",
+          "count": 4
+        },
+        {
+          "name": "Path of Mettle // Metzali, Tower of Triumph",
+          "oracle_id": "db9ea3f9-c723-422f-98cc-a3ef7ca2c290",
+          "count": 4
+        },
+        {
+          "name": "Frilled Deathspitter",
+          "oracle_id": "a65c1fcc-61d1-43d9-a62c-65f156f98bce",
+          "count": 4
+        },
+        {
+          "name": "Reckless Rage",
+          "oracle_id": "d7e2b2ba-cb5e-41f1-ad33-baf56c0b72ed",
+          "count": 4
+        },
+        {
+          "name": "Tilonalli's Summoner",
+          "oracle_id": "830d3450-18e7-4bac-b330-3906ef5e4514",
+          "count": 3
+        },
+        {
+          "name": "Tilonalli's Crown",
+          "oracle_id": "fbc2f469-09a5-4641-b990-b483d5d15c0d",
+          "count": 3
+        },
+        {
+          "name": "Squire's Devotion",
+          "oracle_id": "4770ad4a-a346-4108-8f61-a077155d4bd1",
+          "count": 2
+        },
+        {
+          "name": "Baffling End",
+          "oracle_id": "03c35670-84ac-4825-b395-cefb76ceb89a",
+          "count": 2
+        },
+        {
+          "name": "Imperial Ceratops",
+          "oracle_id": "86cee7f0-0aac-46f1-8e4e-062fc398477e",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "ur_vault",
+      "name": "Izzet Vault",
+      "cards": [
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 11
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 9
+        },
+        {
+          "name": "Highland Lake",
+          "oracle_id": "c643365a-4255-4d23-adb9-0f8b456f0838",
+          "count": 4
+        },
+        {
+          "name": "Mist-Cloaked Herald",
+          "oracle_id": "74255add-2894-4c31-81c1-d38873fa325f",
+          "count": 4
+        },
+        {
+          "name": "Warkite Marauder",
+          "oracle_id": "8b566757-e5e4-4d47-b5ef-80ed7d853679",
+          "count": 4
+        },
+        {
+          "name": "Gleaming Barrier",
+          "oracle_id": "1eb9e401-8975-447b-839d-f7cd23897465",
+          "count": 4
+        },
+        {
+          "name": "Storm Fleet Sprinter",
+          "oracle_id": "8d244f4a-1d62-4697-81c7-fbc4de874add",
+          "count": 4
+        },
+        {
+          "name": "Sailor of Means",
+          "oracle_id": "c4efae03-99de-4439-925b-504602623bfd",
+          "count": 4
+        },
+        {
+          "name": "Siren Reaver",
+          "oracle_id": "bc1c9ca8-2f00-4761-bd85-1329287ae7ac",
+          "count": 4
+        },
+        {
+          "name": "Storm the Vault // Vault of Catlacan",
+          "oracle_id": "72205fac-a94a-45cc-94c6-40ece2fdce0e",
+          "count": 3
+        },
+        {
+          "name": "Captain's Hook",
+          "oracle_id": "25143290-2dd5-4def-a857-a1db6d3ed2eb",
+          "count": 2
+        },
+        {
+          "name": "Orazca Relic",
+          "oracle_id": "48b84b58-1a06-4bb4-be1f-ad3ca69e66dc",
+          "count": 2
+        },
+        {
+          "name": "Crashing Tide",
+          "oracle_id": "4c3f87d7-a632-4b8c-9052-b4055ea88771",
+          "count": 3
+        },
+        {
+          "name": "Induced Amnesia",
+          "oracle_id": "6f01c124-0518-428c-9efe-7f3741f3c109",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "rg_dinosaurs",
+      "name": "Gruul Dinosaurs",
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 13
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 8
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 4
+        },
+        {
+          "name": "Reckless Rage",
+          "oracle_id": "d7e2b2ba-cb5e-41f1-ad33-baf56c0b72ed",
+          "count": 4
+        },
+        {
+          "name": "Thunderherd Migration",
+          "oracle_id": "006bbd8b-2007-419d-8b84-9ff73f2f95b7",
+          "count": 4
+        },
+        {
+          "name": "Cherished Hatchling",
+          "oracle_id": "bd7111bc-9b8f-4c4b-b61c-7841a857ce6b",
+          "count": 4
+        },
+        {
+          "name": "Orazca Frillback",
+          "oracle_id": "2da32ec3-f42f-4edc-b5b3-e5f39fcf370c",
+          "count": 4
+        },
+        {
+          "name": "Knight of the Stampede",
+          "oracle_id": "801d60c1-40b1-48b6-8800-afe1a21386f3",
+          "count": 4
+        },
+        {
+          "name": "Raging Regisaur",
+          "oracle_id": "3d563149-7d4e-43e5-b701-28e3212051ec",
+          "count": 4
+        },
+        {
+          "name": "Crested Herdcaller",
+          "oracle_id": "86c0ddaa-6926-450d-949a-6c89f43c71c2",
+          "count": 3
+        },
+        {
+          "name": "Frilled Deathspitter",
+          "oracle_id": "a65c1fcc-61d1-43d9-a62c-65f156f98bce",
+          "count": 3
+        },
+        {
+          "name": "Ghalta, Primal Hunger",
+          "oracle_id": "b0b6be0c-41cf-4757-9f0e-87227b6ba6b3",
+          "count": 2
+        },
+        {
+          "name": "Overgrown Armasaur",
+          "oracle_id": "9e104718-1f74-4414-977a-82def93b5a8e",
+          "count": 2
+        },
+        {
+          "name": "Etali, Primal Storm",
+          "oracle_id": "078def07-ae5d-4591-8db6-d156834aab97",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "bg_journey",
+      "name": "Golgari Journey",
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Foul Orchard",
+          "oracle_id": "ad6a2776-801f-4743-8268-6d654122171e",
+          "count": 4
+        },
+        {
+          "name": "Dusk Legion Zealot",
+          "oracle_id": "ea2dce18-195e-4681-a687-f9819edaf9fc",
+          "count": 4
+        },
+        {
+          "name": "Jungleborn Pioneer",
+          "oracle_id": "60662463-6050-46c6-84ab-64e203b67b4d",
+          "count": 4
+        },
+        {
+          "name": "Journey to Eternity // Atzal, Cave of Eternity",
+          "oracle_id": "7d6ccd0b-df16-40b2-930b-bcde0b6ef73f",
+          "count": 4
+        },
+        {
+          "name": "Moment of Craving",
+          "oracle_id": "1489551f-5714-471b-a0e6-f40bc3085afc",
+          "count": 4
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "oracle_id": "a784481f-eccb-4112-bb38-04a659319660",
+          "count": 4
+        },
+        {
+          "name": "Jungle Creeper",
+          "oracle_id": "acc091c0-3891-41b9-b5f6-7537fe9493fe",
+          "count": 3
+        },
+        {
+          "name": "World Shaper",
+          "oracle_id": "3c075bb6-1831-4521-bd8d-4ed2825ae796",
+          "count": 3
+        },
+        {
+          "name": "Ravenous Chupacabra",
+          "oracle_id": "7b459306-149b-4f43-abc1-2dd70c748c0e",
+          "count": 3
+        },
+        {
+          "name": "Tendershoot Dryad",
+          "oracle_id": "a336c10a-b5bd-47ff-ba2d-31e27af1e15a",
+          "count": 3
+        },
+        {
+          "name": "Tetzimoc, Primal Death",
+          "oracle_id": "7565c101-a479-4812-9d18-63918084bfca",
+          "count": 2
+        },
+        {
+          "name": "Recover",
+          "oracle_id": "f4361602-63da-430b-adbb-36d74e987aa6",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "ug_merfolk",
+      "p1": "bw_vampires",
+      "runs": [
+        {
+          "seed": 20180119,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20180119,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20180123,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20180123,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ug_merfolk",
+      "p1": "rg_dinosaurs",
+      "runs": [
+        {
+          "seed": 20180129,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20180129,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20180131,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20180131,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ug_merfolk",
+      "p1": "bg_journey",
+      "runs": [
+        {
+          "seed": 20180203,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20180203,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20180207,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20180207,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "rw_mettle",
+      "p1": "ur_vault",
+      "runs": [
+        {
+          "seed": 20180209,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20180209,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20180211,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20180211,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "rw_mettle",
+      "p1": "rg_dinosaurs",
+      "runs": [
+        {
+          "seed": 20180213,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20180213,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20180217,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20180217,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ur_vault",
+      "p1": "bg_journey",
+      "runs": [
+        {
+          "seed": 20180219,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20180219,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20180223,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20180223,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "bg_journey",
+      "p1": "bw_vampires",
+      "runs": [
+        {
+          "seed": 20180227,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20180227,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20180301,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20180301,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ur_vault",
+      "p1": "ur_vault",
+      "runs": [
+        {
+          "seed": 20180303,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20180303,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20180307,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20180307,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

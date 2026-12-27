@@ -279,7 +279,7 @@ impl Game {
             preview.state.selected_attackers = attackers.to_vec().into();
         }
         preview.tap_selected_attackers();
-        preview.refresh_enduring_stories();
+        preview.refresh_continuous_designations();
         f(&preview)
     }
     pub(super) fn projected_attack_tax(&self) -> u32 {

@@ -1,0 +1,52 @@
+{
+  "name": "Shatter",
+  "catalogue_id": 12256,
+  "oracle_id": "84d32e68-72b9-432d-a023-7bc6a26b8ad0",
+  "facts_sha256": "d50774959cfb05970604aaa3a6ab88aaf05f7ef756ab2c478354a2d343855164",
+  "physical_metadata_sha256": "8f4d610767491d19de13eea39ba7bda82c1f5b612dfd961f9359d0cd38e7422f",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/Shatter.java",
+  "java_sha256": "e994cfdf25819d903627d5bc733bdd0328e7ffa1b1956e0e72e9e192e2a42ffd",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetArtifactPermanent.java",
+      "sha256": "7cbfb4763fc203a4f36b4b779bad8102d058066579a47e323b1ba1dc02153d53"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/rivals-ixalan-release-notes-2018-01-05",
+  "scryfall_reference": {
+    "scryfall_id": "929a41f7-f52d-4190-a80c-5ceb3e368a31",
+    "set": "rix",
+    "collector_number": "114",
+    "uri": "https://scryfall.com/card/rix/114/shatter?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/929a41f7-f52d-4190-a80c-5ceb3e368a31",
+    "type_line": "Instant",
+    "oracle_text_sha256": "0e70d1cb13e4dac4028d88de06de11273bfca593a52a7f1725299ba8c1516749",
+    "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
+  },
+  "complete": true,
+  "rules_tests": [
+    "tests/rix_cards_black_red_combat.rs::shatter_destroys_an_artifact_even_if_it_is_yours"
+  ]
+}

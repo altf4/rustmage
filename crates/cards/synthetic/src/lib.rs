@@ -3749,9 +3749,37 @@ use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/emblem_dom_teferi_hero_of_dominaria.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
 }
+pub(super) mod card_12304 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_rix_phoenix_elemental.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_12305 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_rix_gold_forge_golem.rs"));
+const _: () = assert!(matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_12306 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/emblem_rix_huatli_radiant_champion.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_12307 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_rix_dinosaur_trample.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
 }
 #[rustfmt::skip]
-pub static ENTRIES: [CatalogueEntry; 534] = [
+pub static ENTRIES: [CatalogueEntry; 538] = [
 CatalogueEntry { definition: Definition { info: CardInfo { name: "Meager Meal", oracle_id: Some("0296d57e-e5b9-456f-bb21-eb584adefb4c"), mana_cost: "{B}", type_line: "Sorcery — Adventure", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_5183::RULES.keywords, deck_limit: authored::card_5183::RULES.deck_limit }, effect: authored::card_5183::RULES.checked_effect(), triggers: authored::card_5183::RULES.triggers, activated: authored::card_5183::RULES.activated, enters: authored::card_5183::RULES.enters, entry: authored::card_5183::RULES.entry, kind: 4, basic: false, mana_color: None, colored: [0, 0, 1, 0, 0, 0], generic: 0 }, rules: &authored::card_5183::RULES },
 CatalogueEntry { definition: Definition { info: CardInfo { name: "Seek Thrills", oracle_id: Some("06374e6d-62fa-4833-81cd-b4d0a35e7365"), mana_cost: "{2}{G}{U}{R}", type_line: "Instant — Adventure", oracle_keywords: &["Mill"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_5184::RULES.keywords, deck_limit: authored::card_5184::RULES.deck_limit }, effect: authored::card_5184::RULES.checked_effect(), triggers: authored::card_5184::RULES.triggers, activated: authored::card_5184::RULES.activated, enters: authored::card_5184::RULES.enters, entry: authored::card_5184::RULES.entry, kind: 8, basic: false, mana_color: None, colored: [0, 1, 0, 1, 1, 0], generic: 2 }, rules: &authored::card_5184::RULES },
 CatalogueEntry { definition: Definition { info: CardInfo { name: "Twice the Rage", oracle_id: Some("0f222f3d-f02b-42b9-aedf-fb7ed92d4889"), mana_cost: "{1}{R}", type_line: "Instant — Adventure", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_5185::RULES.keywords, deck_limit: authored::card_5185::RULES.deck_limit }, effect: authored::card_5185::RULES.checked_effect(), triggers: authored::card_5185::RULES.triggers, activated: authored::card_5185::RULES.activated, enters: authored::card_5185::RULES.enters, entry: authored::card_5185::RULES.entry, kind: 8, basic: false, mana_color: None, colored: [0, 0, 0, 1, 0, 0], generic: 1 }, rules: &authored::card_5185::RULES },
@@ -4286,6 +4314,10 @@ CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/dom-ele
 CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/dom-karox-bladewing", oracle_id: None, mana_cost: "", type_line: "Legendary Creature — Dragon", oracle_keywords: &["Flying"], standard_legal: false, legendary: true, implemented: true, keywords: authored::card_12123::RULES.keywords, deck_limit: authored::card_12123::RULES.deck_limit }, effect: authored::card_12123::RULES.checked_effect(), triggers: authored::card_12123::RULES.triggers, activated: authored::card_12123::RULES.activated, enters: authored::card_12123::RULES.enters, entry: authored::card_12123::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_12123::RULES },
 CatalogueEntry { definition: Definition { info: CardInfo { name: "@emblem/dom-jaya-ballard", oracle_id: None, mana_cost: "", type_line: "", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_12124::RULES.keywords, deck_limit: authored::card_12124::RULES.deck_limit }, effect: authored::card_12124::RULES.checked_effect(), triggers: authored::card_12124::RULES.triggers, activated: authored::card_12124::RULES.activated, enters: authored::card_12124::RULES.enters, entry: authored::card_12124::RULES.entry, kind: 0, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_12124::RULES },
 CatalogueEntry { definition: Definition { info: CardInfo { name: "@emblem/dom-teferi-hero-of-dominaria", oracle_id: None, mana_cost: "", type_line: "", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_12125::RULES.keywords, deck_limit: authored::card_12125::RULES.deck_limit }, effect: authored::card_12125::RULES.checked_effect(), triggers: authored::card_12125::RULES.triggers, activated: authored::card_12125::RULES.activated, enters: authored::card_12125::RULES.enters, entry: authored::card_12125::RULES.entry, kind: 0, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_12125::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/rix-phoenix-elemental", oracle_id: None, mana_cost: "", type_line: "Creature — Elemental", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_12304::RULES.keywords, deck_limit: authored::card_12304::RULES.deck_limit }, effect: authored::card_12304::RULES.checked_effect(), triggers: authored::card_12304::RULES.triggers, activated: authored::card_12304::RULES.activated, enters: authored::card_12304::RULES.enters, entry: authored::card_12304::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_12304::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/rix-gold-forge-golem", oracle_id: None, mana_cost: "", type_line: "Artifact Creature — Golem", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_12305::RULES.keywords, deck_limit: authored::card_12305::RULES.deck_limit }, effect: authored::card_12305::RULES.checked_effect(), triggers: authored::card_12305::RULES.triggers, activated: authored::card_12305::RULES.activated, enters: authored::card_12305::RULES.enters, entry: authored::card_12305::RULES.entry, kind: 17, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_12305::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@emblem/rix-huatli-radiant-champion", oracle_id: None, mana_cost: "", type_line: "", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_12306::RULES.keywords, deck_limit: authored::card_12306::RULES.deck_limit }, effect: authored::card_12306::RULES.checked_effect(), triggers: authored::card_12306::RULES.triggers, activated: authored::card_12306::RULES.activated, enters: authored::card_12306::RULES.enters, entry: authored::card_12306::RULES.entry, kind: 0, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_12306::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/rix-dinosaur-trample", oracle_id: None, mana_cost: "", type_line: "Creature — Dinosaur", oracle_keywords: &["Trample"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_12307::RULES.keywords, deck_limit: authored::card_12307::RULES.deck_limit }, effect: authored::card_12307::RULES.checked_effect(), triggers: authored::card_12307::RULES.triggers, activated: authored::card_12307::RULES.activated, enters: authored::card_12307::RULES.enters, entry: authored::card_12307::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_12307::RULES },
 ];
 }
 pub use cards::ENTRIES;

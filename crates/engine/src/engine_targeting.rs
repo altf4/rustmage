@@ -4607,6 +4607,9 @@ impl Game {
                                     .is_some_and(|value| world.mana_value(id) < value)
                         }),
                     TargetPredicate::OtherThanSource => self.object_ref(id) != source,
+                    TargetPredicate::Name(name) => {
+                        crate::card_names::same_name(world.name(id), name)
+                    }
                     TargetPredicate::WithoutName(excluded) => {
                         !crate::card_names::same_name(world.name(id), excluded)
                     }
@@ -4718,6 +4721,10 @@ impl Game {
                             && greatest_power
                                 .get_or_init(|| self.greatest_power_targets(world, controller))
                                 .contains(id)
+                    }
+                    TargetPredicate::PowerAtLeastStat(value) => {
+                        world.power(id)
+                            >= self.stat_value_in_world(world, value, source, controller)
                     }
                     TargetPredicate::PowerAtMostStat(value) => {
                         world.power(id)

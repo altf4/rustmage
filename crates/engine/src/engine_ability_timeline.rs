@@ -107,6 +107,7 @@ impl CardLayers for Card {
                         | StaticAbilityFragment::AttachedLinkedExileKeywords(_)
                             | StaticAbilityFragment::RemoveAttachedAbilities | StaticAbilityFragment::RemoveLiveAbilities(_)
                             | StaticAbilityFragment::BlankOpposingNamedLands
+                            | StaticAbilityFragment::LandsLoseNonmanaAbilities
                             | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
                             | StaticAbilityFragment::RemoveAttachedKeywords(_)
                             | StaticAbilityFragment::RemoveAttachedKeywordsIf { .. }
@@ -137,6 +138,7 @@ impl CardLayers for Card {
                             | StaticAbilityFragment::PlusOnePlacedKeywords { .. }
                             | StaticAbilityFragment::ChosenCreatureType
                             | StaticAbilityFragment::ChosenTypeKeywords(..)
+                            | StaticAbilityFragment::ChosenTypeKeywordsWithCitysBlessing(..)
                             | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
                             | StaticAbilityFragment::ProtectionFromChosenManaValueParity
                             | StaticAbilityFragment::ProtectionExceptChosenManaValue
@@ -275,6 +277,7 @@ impl Game {
                         StaticAbilityFragment::RemoveAttachedAbilities
                             | StaticAbilityFragment::RemoveLiveAbilities(_)
                             | StaticAbilityFragment::BlankOpposingNamedLands
+                            | StaticAbilityFragment::LandsLoseNonmanaAbilities
                             | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
                     )
                 })

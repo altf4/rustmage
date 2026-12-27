@@ -185,6 +185,9 @@ pub(super) trait CharacteristicWorld {
     fn has_enduring_story(&self, player: Player) -> bool {
         self.game().state.players[player.index()].enduring_story
     }
+    fn has_citys_blessing(&self, player: Player) -> bool {
+        self.game().state.players[player.index()].citys_blessing
+    }
     fn static_sources(&self) -> &[CardId] {
         legality_work::rows(&self.game().state.static_sources)
     }
@@ -1026,7 +1029,7 @@ pub(super) trait CharacteristicWorld {
                 &fresh
             };
             let state = &evaluation.result.objects[id as usize];
-            if !card.is_land() && state.printed && card.mana_color().is_some() {
+            if !card.is_land() && state.printed_mana && card.mana_color().is_some() {
                 return card.mana_color();
             }
             if let Some(color) = state
@@ -1040,7 +1043,7 @@ pub(super) trait CharacteristicWorld {
             {
                 return Some(color);
             }
-            return if state.printed
+            return if state.printed_mana
                 && !(card.is_land() && card.printed_intrinsic_mana_colors().next().is_some())
             {
                 card.mana_color()
@@ -2071,6 +2074,9 @@ pub(super) trait CharacteristicWorld {
             && named.matches(object.controller, self.name(id))
             && self.kinds(id) & 2 != 0;
         let removable = opposing_name
+            || object.zone == Zone::Battlefield
+                && named.has_land_nonmana_candidate()
+                && self.kinds(id) & 2 != 0
             || named.other_removers().iter().any(|&source| {
                 self.attachment_link(source, recipient)
                     || self
@@ -2085,6 +2091,14 @@ pub(super) trait CharacteristicWorld {
             });
         !removable
             || ability_evaluation::evaluate_abilities(self).result.objects[id as usize].printed
+    }
+
+    fn printed_mana_abilities_available(&self, id: CardId) -> bool {
+        ability_evaluation::during_visit(self, || {
+            self.printed_abilities_available(id)
+                || ability_evaluation::evaluate_abilities(self).result.objects[id as usize]
+                    .printed_mana
+        })
     }
 
     fn reference(&self, id: CardId) -> ObjectRef {
@@ -2520,10 +2534,10 @@ pub(super) trait CharacteristicWorld {
                 &fresh
             };
             let mut result = evaluation.result.objects[id as usize].mana.to_vec();
-            if evaluation.result.objects[id as usize].printed
+            if evaluation.result.objects[id as usize].printed_mana
                 && self.kinds(id) & 2 != 0
                 && !(!self.definition(id).is_land()
-                    && evaluation.result.objects[id as usize].printed
+                    && evaluation.result.objects[id as usize].printed_mana
                     && self.definition(id).mana_color().is_some())
                 && let Some(first) = self.intrinsic_mana_color_with_layers(id, Some(evaluation))
             {
@@ -3504,6 +3518,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     }
     fn has_enduring_story(&self, player: Player) -> bool {
         self.parent.has_enduring_story(player)
+    }
+    fn has_citys_blessing(&self, player: Player) -> bool {
+        self.parent.has_citys_blessing(player)
     }
     fn life_gained_amount(&self, p: Player) -> u128 {
         self.parent.life_gained_amount(p)

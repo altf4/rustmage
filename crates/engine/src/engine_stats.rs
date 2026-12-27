@@ -328,6 +328,7 @@ impl Game {
                     | TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(_)
                     | TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(_)
                     | TriggerCondition::ControlledCreatureWithKeywordAttackDeclarationAtLeast { .. }
+            | TriggerCondition::ControlledCreatureWithAnyKeywordAttackDeclarationAtLeast { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
                     | TriggerCondition::ControlledCreatureAttacksPlayerAlone
                     | TriggerCondition::OpponentCreatureBlocksSmall
@@ -477,6 +478,7 @@ impl Game {
                     | TriggerCondition::SelfNontokenDies
                     | TriggerCondition::SelfCreatureDies
                     | TriggerCondition::SelfLeaves
+                    | TriggerCondition::SelfBecomesUnattachedFromPermanent
                     | TriggerCondition::PermanentLeaves(_)
                     | TriggerCondition::BattlefieldDeparture(_)
                     | TriggerCondition::BattlefieldDepartureBatch(_)
@@ -580,6 +582,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpponentNoncreatureSpellManaValueLimitedByLands
                             | crate::cards::StaticAbilityFragment::ControllerCannotCastNoncreatureSpells
                             | crate::cards::StaticAbilityFragment::Storied
+                            | crate::cards::StaticAbilityFragment::Ascend
                             | crate::cards::StaticAbilityFragment::StartYourEngines
                             | crate::cards::StaticAbilityFragment::ReuseExhaustBeforeFirstActivationOwnTurn
                             | crate::cards::StaticAbilityFragment::NinjutsuActivationReduction(_) | crate::cards::StaticAbilityFragment::OtherControlledExhaustGenericReduction(_)
@@ -672,6 +675,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ChosenCardTypeSpellTax(_)
                             | crate::cards::StaticAbilityFragment::NamedActivationGenericIncrease(_)
                             | crate::cards::StaticAbilityFragment::OpponentPlaneswalkerLoyaltyActivationTax(_)
+                            | crate::cards::StaticAbilityFragment::PlaneswalkerLoyaltyActivationsProhibited
                             | crate::cards::StaticAbilityFragment::SourceManaActivationAdditionalLife(_)
                             | crate::cards::StaticAbilityFragment::NamedNonmanaActivationGenericIncrease(_)
                             | crate::cards::StaticAbilityFragment::OpponentNonmanaActivationTaxDuringOwnTurn(_)
@@ -763,6 +767,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedAfterHistoricCast
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesWithLessPower
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtLeast(_)
+                            | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtMost(_)
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesWithKeyword(_)
                             | crate::cards::StaticAbilityFragment::ControlledCreaturesCannotBeBlockedIfPowerOrToughnessAtMost(_)
                             | crate::cards::StaticAbilityFragment::ControlledCreaturesWithPowerAtLeastMaxOneBlocker(_)
@@ -838,6 +843,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpponentFaceUpProhibitedOnOwnTurn
                             | crate::cards::StaticAbilityFragment::ChosenModifier(..)
                             | crate::cards::StaticAbilityFragment::ChosenTypeKeywords(..)
+                            | crate::cards::StaticAbilityFragment::ChosenTypeKeywordsWithCitysBlessing(..)
                             | crate::cards::StaticAbilityFragment::EntryChosenPermanentBonus(_)
                             | crate::cards::StaticAbilityFragment::EntryChosenPermanentKeywords(_)
                             | crate::cards::StaticAbilityFragment::ProtectionFromChosenManaValueParity

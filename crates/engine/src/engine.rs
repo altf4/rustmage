@@ -178,8 +178,8 @@ pub use life_loss::{DamageLifeFloorView, LifeLossChoice, LifeLossEffect, LifeLos
 pub mod zone_replacements;
 pub use emblems::EntryEmblemLink;
 pub use linked_choices::{
-    BattlefieldPile, BattlefieldPilesView, KeepTypesView, LibraryPile, LibraryPilesView,
-    LinkedCardName, LinkedExileView,
+    AbilityExileLinkView, BattlefieldPile, BattlefieldPilesView, KeepTypesView, LibraryPile,
+    LibraryPilesView, LinkedCardName, LinkedExileView,
 };
 pub use zone_replacements::{
     ZoneReplacementChoiceView, ZoneReplacementKind, ZoneReplacementPickView, ZoneRevealView,
@@ -429,7 +429,7 @@ pub use replacements::{
     DamagePreventionView, DamageSourceCounterView, NoncombatDamageIncreaseView,
     PermanentCounterIncreaseView, PlayerCounterPlacementView, PlayerOrBattleDamageIncreaseView,
     ProliferateReplacementView, ReplacementChoiceView, ReplacementEffectView,
-    SelfPlayerCounterReplacement, TokenDoublerView, TokenGroupView,
+    SelfPlayerCounterReplacement, TokenDoublerView, TokenGroupView, TokenRedirectionView,
 };
 
 use crate::shared_vec::SharedVec;
@@ -581,11 +581,11 @@ pub mod harmonize;
 pub mod improvise;
 pub use delve::DelveChoiceView;
 #[doc(hidden)]
+#[path = "engine_continuous_designations.rs"]
+pub mod continuous_designations;
+#[doc(hidden)]
 #[path = "engine_proliferate.rs"]
 pub mod proliferate;
-#[doc(hidden)]
-#[path = "engine_storied.rs"]
-pub mod storied;
 #[doc(hidden)]
 #[path = "engine_trigger_multiplicity.rs"]
 pub mod trigger_multiplicity;
@@ -1192,6 +1192,8 @@ struct PlayerState {
     has_begun_extra_turn_this_game: bool,
     /// Persistent public designation; never reset by turn or zone changes.
     enduring_story: bool,
+    /// Public designation retained for the rest of the game.
+    citys_blessing: bool,
     cannot_gain_life_for_game: bool,
     cannot_gain_life_until_cleanup: bool,
     speed: u8,
@@ -1248,6 +1250,7 @@ struct PlayerState {
     life_gain_events_this_turn: u64,
     life_gained_this_turn: u128,
     life_lost_this_turn: u128,
+    lost_life_last_turn: bool,
     attacked_this_turn: bool,
     /// Provider-independent history, not a once-per-source trigger-use flag.
     greatest_declared_attack_power_this_turn: Option<i128>,
@@ -3953,6 +3956,7 @@ pub struct PlayerView {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub commander: Option<Card>,
     pub enduring_story: bool,
+    pub citys_blessing: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub cannot_gain_life_for_game: bool,
     #[serde(skip_serializing_if = "is_false")]
@@ -3979,6 +3983,8 @@ pub struct PlayerView {
     pub kind_spell_reductions: Vec<KindSpellReductionView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub next_subtype_spell_reductions: Vec<NextSubtypeSpellReductionView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub flash_subtypes_until_cleanup: Vec<&'static str>,
     pub hexproof_until_end_turn: bool,
     /// Colors of opposing sources from which this player has temporary hexproof.
     #[serde(skip_serializing_if = "is_zero_u8")]
@@ -4055,6 +4061,8 @@ pub struct PlayerView {
     pub life_gain_events_this_turn: u64,
     pub life_gained_this_turn: u128,
     pub life_lost_this_turn: u128,
+    #[serde(skip_serializing_if = "is_false")]
+    pub lost_life_last_turn: bool,
     pub attacked_this_turn: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub cannot_attack_this_turn: bool,
@@ -4542,6 +4550,8 @@ pub struct Observation {
     pub keep_types: Option<KeepTypesView>,
     pub linked_exile: Vec<LinkedExileView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub ability_exile_links: Vec<AbilityExileLinkView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub linked_card_names: Vec<LinkedCardName>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub entry_emblems: Vec<EntryEmblemLink>,
@@ -4895,6 +4905,8 @@ pub struct Observation {
     pub creature_damage_redirections: Vec<CreatureDamageRedirectionView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub token_doublers: Vec<TokenDoublerView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub token_redirections: Vec<TokenRedirectionView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub noncombat_damage_increases: Vec<NoncombatDamageIncreaseView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -5323,6 +5335,7 @@ impl Game {
             turns_started: 0,
             has_begun_extra_turn_this_game: false,
             enduring_story: false,
+            citys_blessing: false,
             cannot_gain_life_for_game: false,
             cannot_gain_life_until_cleanup: false,
             speed: 0,
@@ -5377,6 +5390,7 @@ impl Game {
             life_gain_events_this_turn: 0,
             life_gained_this_turn: 0,
             life_lost_this_turn: 0,
+            lost_life_last_turn: false,
             attacked_this_turn: false,
             greatest_declared_attack_power_this_turn: None,
             life: STARTING_LIFE,
@@ -6986,7 +7000,7 @@ impl Game {
                     .or_rollback("entry batch")
                     .moves[index];
                 if proposed.is_none_or(|a| matches!(a, Action::ChooseEntryCopy { object: None }))
-                    && entry_copies::needs_copy(movement)
+                    && entry_copies::needs_copy(self, movement)
                     && movement
                         .before
                         .card
@@ -12976,7 +12990,7 @@ impl Game {
     /// Move an object to a zone, placing cards on top by default in the library.
     /// The returned event is owned so later trigger processing can retain LKI.
     fn move_object(&mut self, id: CardId, destination: Zone) -> ZoneChange {
-        self.refresh_enduring_stories();
+        self.refresh_continuous_designations();
         let sources = if self.state.objects[id as usize].zone == Zone::Battlefield
             && destination == Zone::Graveyard
         {
@@ -12990,7 +13004,7 @@ impl Game {
     }
 
     fn move_object_to_library_at(&mut self, id: CardId, index: Option<usize>) -> ZoneChange {
-        self.refresh_enduring_stories();
+        self.refresh_continuous_designations();
         let before = self.object_view(id);
         let control_watch = self.freeze_control_watch();
         let event = self.transition_object_configured(
@@ -13008,7 +13022,7 @@ impl Game {
     }
 
     fn move_object_as_exile_cost(&mut self, id: CardId, payer: Player) -> ZoneChange {
-        self.refresh_enduring_stories();
+        self.refresh_continuous_designations();
         let before = self.object_view(id);
         let control_watch = self.freeze_control_watch();
         let event = self.transition_object_configured(
@@ -13363,7 +13377,7 @@ impl Game {
         sacrifices: &[(Player, CardId)],
         from_white_spell: bool,
     ) -> Option<Vec<ZoneChange>> {
-        self.refresh_enduring_stories();
+        self.refresh_continuous_designations();
         if sacrifices.iter().enumerate().any(|(i, &(actor, id))| {
             let object = &self.state.objects[id as usize];
             object.zone != Zone::Battlefield
@@ -13413,9 +13427,9 @@ impl Game {
                 event.granted_departure_mana_value = mana_value;
             }
         }
+        self.refresh_controllers_after(Some(control_watch));
         self.capture_reflexive_zone_action(&events, roles::ReflexiveAction::Sacrifice);
         self.food_sacrifice_triggers(&events, &sources);
-        self.refresh_controllers_after(Some(control_watch));
         self.record_own_sacrifices(&events);
         self.finish_zone_events_caused_by(&events, &sources, None, from_white_spell);
         Some(events)
@@ -13487,7 +13501,7 @@ impl Game {
         positions: Option<(Player, &[CardId], &[CardId])>,
         cause: BatchMoveCause,
     ) -> Vec<ZoneChange> {
-        self.refresh_enduring_stories();
+        self.refresh_continuous_designations();
         let returned_hand_observers =
             if destination == Zone::Hand && ids.iter().any(|&id| self.on_battlefield(id)) {
                 self.freeze_returned_hand_observers()
@@ -13714,7 +13728,7 @@ impl Game {
         if positions.is_none() {
             if plain_prefix_exile {
                 self.refresh_copy_grant_availability();
-                self.refresh_enduring_stories();
+                self.refresh_continuous_designations();
             } else {
                 self.refresh_controllers_after(control_watch);
             }
@@ -13916,7 +13930,7 @@ impl Game {
         destination: Zone,
         tapped: bool,
     ) -> ZoneChange {
-        self.refresh_enduring_stories();
+        self.refresh_continuous_designations();
         assert!(
             destination != Zone::Battlefield
                 || !matches!(
@@ -15441,6 +15455,7 @@ impl Game {
             player.controlled_creatures_exiled_this_turn = 0;
             player.life_gain_events_this_turn = 0;
             player.life_gained_this_turn = 0;
+            player.lost_life_last_turn = player.life_lost_this_turn != 0;
             player.life_lost_this_turn = 0;
             player.speed_triggered_this_turn = false;
             player.attacked_this_turn = false;
@@ -15664,6 +15679,7 @@ impl Game {
             roles.power_toughness_switches = None;
             roles.damage_life_floors.clear();
             roles.token_doublers.clear();
+            roles.token_redirections.clear();
             roles.noncombat_damage_increases.clear();
             roles.color_damage_increases = None;
             roles.player_or_battle_damage_increases.clear();
@@ -16627,7 +16643,6 @@ impl Game {
             Pending::EffectSearch { player } => Some(player),
             _ => None,
         };
-        let query = self.characteristic_query().with_stat_provider_index();
         // Keep observation indexes separate from the menu. The amount of work
         // available to a candidate must not depend on the viewer's knowledge.
         // Borrow the table once. Count physical cards in both hands as we
@@ -16636,8 +16651,9 @@ impl Game {
         let rows = s.objects.as_slice();
         let mut hand_counts = [0; 2];
         let mut show_turn_facts = self.turn_facts_public();
-        let (objects, borrowed_abilities, graveyard_borrowed_abilities, inherited_abilities) =
+        let (query, visible, planeswalker_loyalty_blocked) =
             ability_evaluation::during_visit(self, || {
+                let query = self.characteristic_query().with_stat_provider_index();
                 let known_hand =
                     (!s.known_hand.is_empty()).then(|| linear::IdSet::objects(&s.known_hand));
                 let viewers = self.information_mask(viewer);
@@ -16681,13 +16697,20 @@ impl Game {
                         object
                     })
                     .collect();
-                (
+                let visible = (
                     objects,
                     self.borrowed_ability_views(),
                     self.graveyard_borrowed_ability_views(),
                     self.inherited_ability_views(viewer),
+                );
+                (
+                    query,
+                    visible,
+                    ability_evaluation::planeswalker_loyalty_blocked(self),
                 )
             });
+        let (objects, borrowed_abilities, graveyard_borrowed_abilities, inherited_abilities) =
+            visible;
         let attack_payment = s
             .combat_payment
             .as_ref()
@@ -16848,6 +16871,14 @@ impl Game {
                 .linked_choices
                 .as_ref()
                 .map_or_else(Vec::new, |c| c.card_names.to_vec()),
+            ability_exile_links: s.linked_choices.as_ref().map_or_else(Vec::new, |state| {
+                state
+                    .ability_exile_links
+                    .iter()
+                    .copied()
+                    .filter(|row| self.can_view_hideaway(viewer, row.exile.exiled))
+                    .collect()
+            }),
             linked_exile: s.linked_choices.as_ref().map_or_else(Vec::new, |c| {
                 c.links
                     .iter()
@@ -17583,6 +17614,7 @@ impl Game {
             },
             players: std::array::from_fn(|i| PlayerView {
                 enduring_story: s.players[i].enduring_story,
+                citys_blessing: s.players[i].citys_blessing,
                 cannot_gain_life_for_game: s.players[i].cannot_gain_life_for_game,
                 cannot_gain_life_until_cleanup: s.players[i].cannot_gain_life_until_cleanup,
                 speed: s.players[i].speed,
@@ -17609,6 +17641,7 @@ impl Game {
                 colored_spell_reductions: self.colored_spell_reductions_view(i),
                 kind_spell_reductions: self.kind_spell_reductions_view(i),
                 next_subtype_spell_reductions: self.next_subtype_spell_reductions_view(i),
+                flash_subtypes_until_cleanup: self.temporary_flash_subtypes(i).to_vec(),
                 turns_to_skip: s.turn_skips.as_ref().map_or(0, |v| v[i]),
                 untap_steps_to_skip: s.untap_skips.as_ref().map_or(0, |v| v[i]),
                 turns_started: s.players[i].turns_started,
@@ -17630,7 +17663,8 @@ impl Game {
                 mountain_mana_bonus: (s.players[i].mountain_mana_bonus > 0)
                     .then_some(s.players[i].mountain_mana_bonus),
                 jace_loyalty_anytime: s.players[i].jace_loyalty_anytime.then_some(true),
-                planeswalker_loyalty_prohibited: s.players[i].planeswalker_loyalty_prohibited,
+                planeswalker_loyalty_prohibited: s.players[i].planeswalker_loyalty_prohibited
+                    || planeswalker_loyalty_blocked,
                 extra_land_plays_remaining: s.players[i].extra_land_plays_remaining,
                 no_maximum_hand_size: self.no_maximum_hand_size(if i == 0 {
                     Player::P0
@@ -17681,6 +17715,7 @@ impl Game {
                 life_gain_events_this_turn: s.players[i].life_gain_events_this_turn,
                 life_gained_this_turn: s.players[i].life_gained_this_turn,
                 life_lost_this_turn: s.players[i].life_lost_this_turn,
+                lost_life_last_turn: s.players[i].lost_life_last_turn,
                 attacked_this_turn: s.players[i].attacked_this_turn,
                 cannot_attack_this_turn: s
                     .combat_rules
@@ -17987,6 +18022,10 @@ impl Game {
                 .roles
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.creature_damage_shields.to_vec()),
+            token_redirections: s
+                .roles
+                .as_ref()
+                .map_or_else(Vec::new, |roles| roles.token_redirections.to_vec()),
             token_doublers: s
                 .roles
                 .as_ref()
@@ -18867,6 +18906,13 @@ impl Game {
                         + resolution.facts.as_deref().map_or(0, |facts| {
                             std::mem::size_of_val(facts)
                                 + std::mem::size_of_val(facts.targets.as_slice())
+                                + facts
+                                    .creature_destruction_power
+                                    .as_ref()
+                                    .map_or(0, |capture| {
+                                        std::mem::size_of::<programs::CreatureDestructionPower>()
+                                            + std::mem::size_of_val(capture.cohort.as_slice())
+                                    })
                                 + facts.remembered_counter_distribution.as_ref().map_or(
                                     0,
                                     color_sequences::RememberedCounterDistribution::owned_bytes,

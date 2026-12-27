@@ -251,7 +251,7 @@ check_record!(
 check_record!(
     turn_cast_grants::PlayerTurnCastGrants,
     switch [],
-    replay [ordinary, colored, kinds, next_subtypes]
+    replay [ordinary, colored, kinds, next_subtypes, flash_subtypes]
 );
 
 check_record!(
@@ -264,6 +264,7 @@ check_record!(
         controlled_spells_uncounterable, cast_spell_uncounterable_kinds, sorcery_flash,
         flash_until_cleanup, flash_until_next_turn, spell_kinds_prohibited_until_end_of_next_turn,
         spell_kinds_prohibited_this_turn,
+        own_spell_kinds_prohibited_next_turn, own_spell_kinds_prohibited_this_turn,
         next_noncreature_artifact_affinity,
         graveyard_spells_and_exile_cards, controlled_planeswalker_loyalty_twice
     ]
@@ -273,7 +274,7 @@ check_record!(
     PlayerState,
     switch [],
     replay [
-        commander, turns_started, has_begun_extra_turn_this_game, enduring_story,
+        commander, turns_started, has_begun_extra_turn_this_game, enduring_story, citys_blessing,
         cannot_gain_life_for_game, cannot_gain_life_until_cleanup, speed,
         speed_triggered_this_turn, turn_facts, hexproof_until_end_turn, hexproof_colors_until_end_turn, ignore_opposing_player_and_creature_hexproof,
         token_creation_attempted_this_turn, mountain_mana_bonus, jace_loyalty_anytime,
@@ -293,7 +294,7 @@ check_record!(
         cards_left_graveyard_this_turn, food_sacrificed_this_turn,
         controlled_creature_died_this_turn, controlled_creatures_died_this_turn,
         controlled_creature_departures_this_turn, controlled_creatures_exiled_this_turn,
-        life_gain_events_this_turn, life_gained_this_turn, life_lost_this_turn,
+        life_gain_events_this_turn, life_gained_this_turn, life_lost_this_turn, lost_life_last_turn,
         attacked_this_turn, greatest_declared_attack_power_this_turn, life, poison_counters,
         poison_counters_prohibited_until_cleanup, other_player_counters, mana, library,
         mulligans, kept, attempted_empty_draw, combat_red_mana
@@ -332,7 +333,7 @@ check_record!(
         control_change_sources, melded_permanents, merge_departure_orders, merged,
         merge_activations, meld_departure_orders, harnessed, source_prevention, damage_life_floors,
         player_damage_shields, creature_damage_shields, damage_doublers,
-        creature_damage_redirections, token_doublers, noncombat_damage_increases,
+        creature_damage_redirections, token_doublers, token_redirections, noncombat_damage_increases,
         color_damage_increases,
         player_or_battle_damage_increases, creature_counter_increases, permanent_counter_increases,
         chosen_creature_links
@@ -435,11 +436,13 @@ check_record!(
     programs::ResolutionFacts,
     switch [],
     replay [
-        card_type, targets, copy_targets, damage, revealed_library_batch,
+        card_type, targets, copy_targets, damage, creature_destruction_power, revealed_library_batch,
         remembered_controller_counts, removed_counter_amount, sacrificed_card_types,
         remembered_counter_distribution, resolution_x, die_roll
     ]
 );
+
+check_record!(programs::CreatureDestructionPower, switch [], replay [player, cohort]);
 
 check_record!(
     programs::Resolution,
@@ -513,7 +516,7 @@ check_record!(
     switch [],
     replay [
         hand, hand_library_search, zone_search, library_cast, deployment, piles, keep_types,
-        sacrifice, links, card_names, entry_emblems, evidence_links, craft_links,
+        sacrifice, links, ability_exile_links, card_names, entry_emblems, evidence_links, craft_links,
         free_cast_uses, free_cast_approvals, exile_zero_uses, graveyard_paid_permissions,
         ordinary_graveyard_plays,
         paid_exile_allowances, collected_exiles, linked_exile_mode, linked_exile_selected,
@@ -601,4 +604,23 @@ check_record!(
     SourceDamageLimitView,
     switch [],
     replay [recipient, remaining]
+);
+
+check_record!(
+    replacements::TokenBatch,
+    switch [],
+    replay [first_this_turn, optional, recipes, player, original_player, groups, effect, used, completion]
+);
+
+check_record!(
+    PaidExileAllowance,
+    switch [],
+    replay [id, resolution, source, player, objects, expiry, remaining,
+        life_instead_of_mana, free_creature, allow_all_card_types, cast_then_exile, spend_any_mana]
+);
+
+check_record!(
+    event_objects::DepartureQuantities,
+    switch [],
+    replay [creature, owner, counters, mana_value, sacrificed, arrival, graveyard_companion, merged_arrivals]
 );

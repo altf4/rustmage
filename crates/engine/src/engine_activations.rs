@@ -132,6 +132,7 @@ fn simple_loyalty_placement_prohibited<W: ability_world::CharacteristicWorld + ?
         && !ability.cost.tap
         && !ability.cost.sacrifice
         && !ability.cost.exile_self
+        && !ability.puts_source_on_library_bottom()
         && !ability.cost.discard
         && ability.cost.life == 0
         && ability.cost.remove.is_none()
@@ -552,7 +553,7 @@ impl Game {
         }
         !pure_loyalty_placement_prohibited(self, actor, self.object_ref(card), &readiness)
             && !ability_world::CharacteristicWorld::activation_prohibited(self, actor, card)
-            && (ability.origin != ActivationOrigin::GraveyardBottomLibrary
+            && (!ability.puts_source_on_library_bottom()
                 || !ability_world::CharacteristicWorld::zone_move_prevented(
                     self,
                     self.object_ref(card),
@@ -567,6 +568,8 @@ impl Game {
                     card,
                     index as u16,
                 )
+            } else if ability.mana_production().is_some() {
+                ability_world::CharacteristicWorld::printed_mana_abilities_available(self, card)
             } else {
                 self.printed_abilities_available(card)
             }
@@ -623,7 +626,9 @@ impl Game {
         let activator = match ability.origin {
             ActivationOrigin::BattlefieldAnyPlayer => actor,
             ActivationOrigin::OpponentBattlefieldAsSorcery => object.controller.other(),
-            ActivationOrigin::Battlefield | ActivationOrigin::Emblem => object.controller,
+            ActivationOrigin::Battlefield
+            | ActivationOrigin::BattlefieldBottomLibrary
+            | ActivationOrigin::Emblem => object.controller,
             ActivationOrigin::Hand
             | ActivationOrigin::Graveyard
             | ActivationOrigin::GraveyardBottomLibrary => object.owner,
@@ -653,7 +658,8 @@ impl Game {
         if let Some(change) = ability.cost.loyalty
             && (!sorcery
                 || (kinds & 64 != 0
-                    && world.game().state.players[actor.index()].planeswalker_loyalty_prohibited)
+                    && (world.game().state.players[actor.index()].planeswalker_loyalty_prohibited
+                        || ability_evaluation::planeswalker_loyalty_blocked(world)))
                 || !world
                     .source_loyalty_usage(card, world.kinds(card))
                     .can_activate(actor)
@@ -1453,6 +1459,18 @@ impl Game {
             .source
             .or_rollback("activated ability has an object source");
         let cost: ActivationCost = definition.cost;
+        if definition.reveals_hand_source_as_cost() {
+            let card = &self.state.objects[source.id as usize];
+            assert!(
+                self.object_ref(source.id) == source.object
+                    && card.zone == Zone::Hand
+                    && card.owner == item.controller,
+                "the revealed activation source must still be in its owner's hand"
+            );
+            // The announcement already made the card public (CR 602.2a);
+            // the printed cost still requires this exact card in hand now.
+            self.reveal_hand_activation_source(item);
+        }
         debug_assert!(life_loss::activation_payment_allowed(
             self,
             definition,
@@ -1498,7 +1516,7 @@ impl Game {
                     && !cost.sacrifice
                     && !cost.discard
                     && !cost.exile_self
-                    && definition.origin != ActivationOrigin::GraveyardBottomLibrary
+                    && !definition.puts_source_on_library_bottom()
                     && cost.remove.is_none()
                     && definition.all_source_counter_cost().is_none()
                     && cost.loyalty.is_none()
@@ -1697,9 +1715,9 @@ impl Game {
         self.refresh_local_source_quantities(item);
         // Costs and real mana activations may briefly reach the threshold before
         // the same payment sacrifices its source. Speculative planning never does.
-        self.refresh_enduring_stories();
+        self.refresh_continuous_designations();
         if cost.exile_self
-            || definition.origin == ActivationOrigin::GraveyardBottomLibrary
+            || definition.puts_source_on_library_bottom()
             || cost.discard
             || cost.sacrifice
         {
@@ -1715,9 +1733,9 @@ impl Game {
             item.source_attachment = source.attached_to;
             item.source_attached_player = source.attached_to_player;
         }
-        if definition.origin == ActivationOrigin::GraveyardBottomLibrary {
-            self.move_object_to_library_position(source.object, LibraryDestination::Bottom)
-                .or_rollback("legal graveyard-to-library source cost must move its exact card");
+        if definition.puts_source_on_library_bottom() {
+            // A replacement can modify a legal cost action without undoing its payment (CR 118.11).
+            self.request_object_library_move(source.object, LibraryDestination::Bottom);
         } else if cost.exile_self {
             let event = self.move_object_as_exile_cost(source.id, item.controller);
             if definition.program.iter().any(|instruction| {

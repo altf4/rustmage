@@ -1,0 +1,60 @@
+{
+  "name": "Enter the Unknown",
+  "catalogue_id": 12282,
+  "oracle_id": "4b031bb3-4bbc-4158-8485-b3fc42c6bd50",
+  "facts_sha256": "8147ee2819683491536de73d177f1516afbb2a468484a86255e65c1e8430f465",
+  "physical_metadata_sha256": "4a576e8cea8ca1e3e9930abf0b00620261d3532e707951f4b3784c798cff8097",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/EnterTheUnknown.java",
+  "java_sha256": "9d5397d0b19e3da49b5601ee413640dd0cc36a8b6228c78dfaef262db4aded24",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/PlayAdditionalLandsControllerEffect.java",
+      "sha256": "a7b2413a24959fbde172621336f4f48cb1ef76bc4254b922b272bfe2bef30664"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ExploreTargetEffect.java",
+      "sha256": "341217e7c17ad4a5921695f9ec242245be91395b6e49e6bc4494521f59beb9ba"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetControlledCreaturePermanent.java",
+      "sha256": "7e4049282d7c129ce96024a1b6dc9a5b9eb0c79192307b3f53e791dc90fb719e"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/rivals-ixalan-release-notes-2018-01-05",
+  "scryfall_reference": {
+    "scryfall_id": "96acf94b-75bb-4f0e-92be-978ce5920710",
+    "set": "rix",
+    "collector_number": "128",
+    "uri": "https://scryfall.com/card/rix/128/enter-the-unknown?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/96acf94b-75bb-4f0e-92be-978ce5920710",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "bb419a938a5d9ccece64f556015da7ff949082afd73191a6b9715827ca5df4c3",
+    "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
+  },
+  "complete": true,
+  "rules_tests": "tests/rix_cards_green_lands.rs::enter_the_unknown_explores_before_granting_an_additional_land"
+}

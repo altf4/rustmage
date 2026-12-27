@@ -7,6 +7,7 @@ impl ActivatedAbility {
     pub fn source_zone(&self) -> Zone {
         match self.origin {
             ActivationOrigin::Battlefield
+            | ActivationOrigin::BattlefieldBottomLibrary
             | ActivationOrigin::BattlefieldAnyPlayer
             | ActivationOrigin::OpponentBattlefieldAsSorcery => Zone::Battlefield,
             ActivationOrigin::Hand => Zone::Hand,

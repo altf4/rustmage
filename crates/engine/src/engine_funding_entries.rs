@@ -242,6 +242,7 @@ impl EntryProjection {
                         F::RemoveAttachedAbilities
                             | F::RemoveLiveAbilities(_)
                             | F::BlankOpposingNamedLands
+                            | F::LandsLoseNonmanaAbilities
                             | F::LoyaltyPlaneswalkerCreature
                     )
                 })
@@ -617,16 +618,21 @@ impl FundingState<'_> {
             } else {
                 o.card
             };
-            o.zone = m.destination;
-            o.generation = o
-                .generation
-                .checked_add(1)
-                .capacity("virtual generation exhausted");
-            o.controller = if m.destination == Zone::Battlefield {
+            let controller = if m.destination == Zone::Battlefield {
                 m.controller
             } else {
                 o.owner
             };
+            Self::set_projected_zone_and_controller(
+                &mut next.controlled_permanents,
+                o,
+                m.destination,
+                controller,
+            );
+            o.generation = o
+                .generation
+                .checked_add(1)
+                .capacity("virtual generation exhausted");
             o.summoning_sick = m.destination == Zone::Battlefield;
             o.flashback = false;
             o.entered_from_cast_spell =
@@ -1109,7 +1115,7 @@ impl FundingState<'_> {
         }
         next.refresh_control_projection();
         next.prune_source_linked_projection();
-        next.refresh_enduring_projection();
+        next.refresh_designation_projection();
         for m in &moves {
             if m.skipped || m.destination != Zone::Battlefield {
                 continue;
@@ -1153,7 +1159,7 @@ impl FundingState<'_> {
             p.hand_size.assign(source);
         }
         next.refresh_control_projection();
-        next.refresh_enduring_projection();
+        next.refresh_designation_projection();
         for m in &moves {
             if m.skipped || m.destination != Zone::Battlefield {
                 continue;
@@ -1452,7 +1458,7 @@ impl<'g> FundingState<'g> {
                     );
                 }
                 next.refresh_control_projection();
-                next.refresh_enduring_projection();
+                next.refresh_designation_projection();
                 emit(&next)
             },
         )
@@ -1624,12 +1630,19 @@ impl<'g> FundingState<'g> {
         let departed = source.object.zone != next.object(source.id).zone;
         let destination = next.object(source.id).zone;
         if departed {
-            next.resources[step.resource].object.zone = source.object.zone;
+            let object = &mut next.resources[step.resource].object;
+            let controller = object.controller;
+            Self::set_projected_zone_and_controller(
+                &mut next.controlled_permanents,
+                object,
+                source.object.zone,
+                controller,
+            );
         }
         // The staged source remains present until a replacement plan commits.
         next.refresh_control_projection();
         next.prune_source_linked_projection();
-        next.refresh_enduring_projection();
+        next.refresh_designation_projection();
         // A returned card or an object spent by another cost cannot substitute
         // for an exact selected incarnation.
         if external.is_some_and(|(cost, _)| {

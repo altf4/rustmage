@@ -5,7 +5,7 @@ use crate::cards::{SourceCharacteristicFilter, StaticAbilityFragment};
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum LinkedExileMode {
-    ReturnCreature { plus_one: u64 },
+    ReturnCreature { plus_one: u64, link: Option<u16> },
     AssimilateCreature,
     CopyMutant,
     CopyCreatureUntilEndOfTurn,
@@ -50,6 +50,30 @@ impl Game {
             .reduce(|common, kinds| common & kinds)
             .unwrap_or(u16::MAX)
             != 0
+    }
+
+    pub(super) fn linked_exile_distinct_mana_values_at_least(
+        &self,
+        item: &SpellView,
+        minimum: u16,
+    ) -> bool {
+        if minimum == 0 {
+            return true;
+        }
+        let Some(source) = item.source else {
+            return false;
+        };
+        let mut distinct = std::collections::BTreeSet::new();
+        self.iter_linked_exile_for_cohort(
+            source.object,
+            item.source_ability_origin,
+            item.linked_activation_cohort(),
+        )
+        .filter(|object| self.state.objects[object.card as usize].is_card())
+        .any(|object| {
+            distinct.insert(self.object_mana_value(object.card));
+            distinct.len() == usize::from(minimum)
+        })
     }
 
     pub(super) fn link_exile_to_ability(
@@ -261,6 +285,33 @@ impl Game {
         ids: &[CardId],
         face_down_viewers: Option<u8>,
     ) {
+        let events = self.move_objects_linked_to_exile(item, ids, face_down_viewers);
+        self.finish_zone_events(&events, &[]);
+    }
+
+    pub(super) fn exile_target_hand_face_down_linked(&mut self, item: &SpellView) {
+        let ids: Vec<_> = self
+            .program_players(PlayerSet::Targeted, item)
+            .flat_map(|player| self.exact_hand(player))
+            .map(|object| object.card)
+            .collect();
+        let events = self.move_objects_linked_to_exile(item, &ids, Some(0));
+        let count = events
+            .iter()
+            .filter(|event| event.was_card && event.moved && event.destination == Zone::Exile)
+            .flat_map(ZoneChange::objects_after)
+            .count();
+        self.state.active_resolution_mut().moved_count =
+            Some(u64::try_from(count).capacity("exiled card count exhausted"));
+        self.finish_zone_events(&events, &[]);
+    }
+
+    fn move_objects_linked_to_exile(
+        &mut self,
+        item: &SpellView,
+        ids: &[CardId],
+        face_down_viewers: Option<u8>,
+    ) -> Vec<ZoneChange> {
         let events = self.move_objects_raw(ids, Zone::Exile);
         if let Some(viewers) = face_down_viewers {
             for event in &events {
@@ -276,7 +327,7 @@ impl Game {
             }
         }
         self.remember_linked_exile_events(item, &events);
-        self.finish_zone_events(&events, &[]);
+        events
     }
 
     pub(super) fn exile_grave_targets_linked(
@@ -349,6 +400,90 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
 
+    pub(super) fn exile_targets_linked_to_ability(&mut self, item: &SpellView, link: u16) {
+        if item.source.is_none() {
+            return;
+        }
+        let ids = self.linked_exile_target_ids(item);
+        let events = self.move_objects_raw(&ids, Zone::Exile);
+        self.remember_ability_linked_exile_events(item, link, &events);
+        self.finish_zone_events(&events, &[]);
+    }
+
+    pub(super) fn remember_ability_linked_exile_events(
+        &mut self,
+        item: &SpellView,
+        link: u16,
+        events: &[ZoneChange],
+    ) {
+        let Some(source) = item.source else {
+            return;
+        };
+        let turn = self.state.turn;
+        let cohort = item.linked_activation_cohort();
+        let links = &mut self
+            .state
+            .linked_choices
+            .get_or_insert_default()
+            .ability_exile_links;
+        for exiled in events
+            .iter()
+            .filter(|event| event.was_card && event.moved && event.destination == Zone::Exile)
+            .flat_map(ZoneChange::objects_after)
+        {
+            links.push(AbilityExileLinkView {
+                link,
+                exile: LinkedExileView {
+                    exiled_turn: turn,
+                    source: source.object,
+                    exiled,
+                    ability_origin: item.source_ability_origin,
+                    acquired_link_cohort: cohort,
+                },
+            });
+        }
+    }
+
+    pub(super) fn ability_linked_exiles<'a>(
+        &'a self,
+        item: &'a SpellView,
+        link: u16,
+    ) -> impl Iterator<Item = ObjectRef> + 'a {
+        let source = item.source.map(|source| source.object);
+        let origin = item.source_ability_origin;
+        let cohort = item.linked_activation_cohort();
+        self.state
+            .linked_choices
+            .iter()
+            .flat_map(|state| legality_work::rows(&state.ability_exile_links))
+            .filter_map(move |row| {
+                let object = row.exile.exiled;
+                (row.link == link
+                    && Some(row.exile.source) == source
+                    && row.exile.ability_origin == origin
+                    && row.exile.acquired_link_cohort == cohort
+                    && self.is_exact_face_up_exile_card(object))
+                .then_some(object)
+            })
+    }
+
+    pub(super) fn modify_targets_by_linked_exiled_power(&mut self, item: &SpellView, link: u16) {
+        let query = self.characteristic_query().with_stat_provider_index();
+        let power = self
+            .ability_linked_exiles(item, link)
+            .map(|object| query.stats(object.card).power)
+            .try_fold(0i128, i128::checked_add)
+            .capacity("linked exiled power exhausted");
+        if power != 0 {
+            for id in self.keyword_subjects(item, Subject::Targets) {
+                self.state.objects[id as usize].growth += Stats {
+                    power,
+                    toughness: power,
+                };
+            }
+        }
+    }
+
     pub(super) fn exile_targets_linked(&mut self, item: &SpellView, capture_mutant: bool) {
         let ids = self.linked_exile_target_ids(item);
         if capture_mutant && let Some(&id) = ids.first() {
@@ -369,14 +504,22 @@ impl Game {
             .as_ref()
             .and_then(|state| state.linked_exile_mode)
         {
-            Some(LinkedExileMode::ReturnCreature { .. }) => self
-                .linked_exile_for_item(&resolution.item)
-                .into_iter()
-                .filter(|object| {
-                    let card = &self.state.objects[object.card as usize];
-                    card.is_card() && card.card.is_creature()
-                })
-                .collect(),
+            Some(LinkedExileMode::ReturnCreature { link, .. }) => {
+                let exiles = if let Some(link) = link {
+                    self.ability_linked_exiles(&resolution.item, link).collect()
+                } else {
+                    self.linked_exile_for_item(&resolution.item)
+                };
+                exiles
+                    .into_iter()
+                    .filter(|object| {
+                        let card = &self.state.objects[object.card as usize];
+                        card.is_card()
+                            && card.card.is_creature()
+                            && (link.is_none() || !self.exiled_face_down(*object))
+                    })
+                    .collect()
+            }
             Some(LinkedExileMode::AssimilateCreature) => self
                 .linked_exile_for_item(&resolution.item)
                 .into_iter()
@@ -500,7 +643,7 @@ impl Game {
             LinkedExileMode::AssimilateCreature => {
                 self.stage_assimilated_entry(object, player);
             }
-            LinkedExileMode::ReturnCreature { plus_one } => {
+            LinkedExileMode::ReturnCreature { plus_one, .. } => {
                 self.state
                     .linked_choices
                     .as_mut()

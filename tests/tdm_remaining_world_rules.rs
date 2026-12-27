@@ -2108,7 +2108,7 @@ fn source_world_completion_mass_copy_never_awards_a_story_from_a_transient_recip
         if preexisting {
             put(&mut g, p, "Short Bow", Zone::Battlefield);
         }
-        g.refresh_enduring_stories();
+        g.refresh_continuous_designations();
         assert_eq!(g.state.players[p.index()].enduring_story, preexisting);
         let spell = put(&mut g, p, "Opt", Zone::Hand);
         cast(&mut g, spell, Some(Target::Card(blueprint)));

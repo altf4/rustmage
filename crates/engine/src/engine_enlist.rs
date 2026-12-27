@@ -64,7 +64,7 @@ impl Game {
         // cost declarations and all resulting packets with the same checkpoint.
         self.begin_combat_rollback(player);
         self.tap_selected_attackers();
-        self.refresh_enduring_stories();
+        self.refresh_continuous_designations();
 
         if may_enlist {
             let slots: Vec<_> = self

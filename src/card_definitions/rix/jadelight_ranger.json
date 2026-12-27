@@ -1,0 +1,60 @@
+{
+  "name": "Jadelight Ranger",
+  "catalogue_id": 12291,
+  "oracle_id": "0b5d174c-7d4d-4c31-a582-8169d3bc932a",
+  "facts_sha256": "0eb36e31a31f2e123538aab029a971c584903cf9abfa8faba5b3ecfcb5f37a89",
+  "physical_metadata_sha256": "71d438aa54be4f6ed7e55c7ee58398533263f5dc155649fabdd0e5c02888a331",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/j/JadelightRanger.java",
+  "java_sha256": "1aa05126fba56608642317ff95f871e97dbe5bd77b6fd42290d4740e86179548",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ExploreSourceEffect.java",
+      "sha256": "bea53262d78910213aa3abece1783af6344516a7840fc5623ea5f06033feafc4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/rivals-ixalan-release-notes-2018-01-05",
+  "scryfall_reference": {
+    "scryfall_id": "9fe5c719-f20d-4469-9750-fb689d5f3fc8",
+    "set": "rix",
+    "collector_number": "136",
+    "uri": "https://scryfall.com/card/rix/136/jadelight-ranger?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9fe5c719-f20d-4469-9750-fb689d5f3fc8",
+    "type_line": "Creature — Merfolk Scout Ranger",
+    "oracle_text_sha256": "040b41f68f7c7c4c2daf8a0267cb77bfbeb837122fdd480f7f6015df56353e5b",
+    "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
+  },
+  "complete": true,
+  "rules_tests": "tests/rix_cards_green_lands_merfolk.rs::jadelight_ranger_explores_the_top_card_again_if_kept"
+}

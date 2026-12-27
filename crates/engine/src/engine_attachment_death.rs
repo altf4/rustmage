@@ -15,6 +15,7 @@ fn follows_first_public_source_move(item: &SpellView) -> bool {
                         instruction,
                         Instruction::ReturnSourceFromFirstPublicZoneToHand
                             | Instruction::ReturnDepartedSourceTransformedAttachedToTargetPlayer
+                            | Instruction::ReturnDepartedSourceTransformedUnderControl
                     )
                 })
             }),

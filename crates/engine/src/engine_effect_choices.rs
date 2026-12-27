@@ -76,7 +76,7 @@ impl EffectChoice {
 /// Per-decision index of previous, exact incarnations. Candidates are
 /// always emitted in object order, independent of their index keys.
 #[derive(Default)]
-struct EffectPicks {
+struct EffectPicks<'a> {
     selected: linear::IdSet,
     cohort: linear::IdSet,
     names: std::collections::BTreeSet<&'static str>,
@@ -86,8 +86,9 @@ struct EffectPicks {
     graveyard_exile_allowed: bool,
     spent: u64,
     power: i128,
+    ordered_power_query: Option<Box<characteristic_query::CharacteristicQuery<'a>>>,
 }
-impl EffectPicks {
+impl EffectPicks<'_> {
     fn contains(&self, object: ObjectRef) -> bool {
         self.selected.contains(linear::identity(Some(object)))
     }
@@ -276,12 +277,14 @@ impl Game {
         )
     }
 
-    fn effect_picks(&self, choice: &EffectChoice, player: Player) -> EffectPicks {
+    fn effect_picks(&self, choice: &EffectChoice, player: Player) -> EffectPicks<'_> {
         use EffectChoiceKind as K;
         let chosen = &choice.selected[player.index()];
         let mut picks = EffectPicks {
             selected: linear::IdSet::objects(chosen),
             power: choice.negative_power_totals[player.index()],
+            ordered_power_query: matches!(choice.kind, K::KeepCreaturesWithinTotalPower(_))
+                .then(|| Box::new(self.characteristic_query().with_stat_provider_index())),
             graveyard_exile_allowed: choice.kind == K::ExileFromHandGraveyardOrControlledPermanent
                 && !self.graveyard_exiles_prohibited(),
             ..EffectPicks::default()
@@ -292,9 +295,13 @@ impl Game {
             picks.controllers[o.controller.index()] += 1;
             match choice.kind {
                 K::KeepCreaturesWithinTotalPower(_) => {
+                    let query = picks
+                        .ordered_power_query
+                        .as_deref()
+                        .or_rollback("creature power choice query");
                     picks.power = picks
                         .power
-                        .checked_add(self.stats(r.card).power.max(0))
+                        .checked_add(query.stats(r.card).power.max(0))
                         .capacity("combined creature power exhausted")
                 }
                 K::CopyDifferentNamedPermanents | K::ReturnDifferentNamedPermanents => picks
@@ -488,7 +495,7 @@ impl Game {
         player: Player,
         object: ObjectRef,
         enforce_sacrifice_prohibition: bool,
-        picks: &EffectPicks,
+        picks: &EffectPicks<'_>,
     ) -> bool {
         if discard_events::is_discard_or_sacrifice(choice.kind)
             && self.resolution_discard_or_sacrifice_prohibited(player)
@@ -3593,7 +3600,7 @@ impl Game {
     fn prepare_ordered_permanent_choices(&self, choice: &mut EffectChoice, controller: Player) {
         match choice.kind {
             EffectChoiceKind::KeepCreaturesWithinTotalPower(_) => {
-                let query = self.characteristic_query();
+                let query = self.characteristic_query().with_stat_provider_index();
                 for (index, object) in self.state.objects.iter().enumerate() {
                     let id = index as CardId;
                     if object.zone == Zone::Battlefield && query.kinds(id) & 1 != 0 {
@@ -3627,7 +3634,7 @@ impl Game {
         choice: &EffectChoice,
         player: Player,
         object: ObjectRef,
-        picks: &EffectPicks,
+        picks: &EffectPicks<'_>,
     ) -> bool {
         let candidate = &self.state.objects[object.card as usize];
         if candidate.zone != Zone::Battlefield
@@ -3638,12 +3645,15 @@ impl Game {
         }
         match choice.kind {
             EffectChoiceKind::KeepCreaturesWithinTotalPower(maximum) => {
-                if candidate.controller != player || !self.is_creature(object.card) {
+                let query = picks
+                    .ordered_power_query
+                    .as_deref()
+                    .or_rollback("creature power choice query");
+                if candidate.controller != player || query.kinds(object.card) & 1 == 0 {
                     return false;
                 }
                 // Every negative-power creature remains available when finding
                 // a feasible completion. A positive prefix can exceed the cap.
-                let query = self.characteristic_query();
                 picks
                     .power
                     .checked_add(query.stats(object.card).power.max(0))
@@ -3671,7 +3681,7 @@ impl Game {
     ) -> bool {
         match choice.kind {
             EffectChoiceKind::KeepCreaturesWithinTotalPower(maximum) => {
-                let query = self.characteristic_query();
+                let query = self.characteristic_query().with_stat_provider_index();
                 choice.selected[player.index()]
                     .iter()
                     .map(|reference| query.stats(reference.card).power)
@@ -3701,7 +3711,7 @@ impl Game {
     fn apply_ordered_permanent_choices(&mut self, choice: EffectChoice) {
         match choice.kind {
             EffectChoiceKind::KeepCreaturesWithinTotalPower(_) => {
-                let query = self.characteristic_query();
+                let query = self.characteristic_query().with_stat_provider_index();
                 let sacrifices = self
                     .state
                     .objects

@@ -232,11 +232,19 @@ thread_local! {
 #[cfg(feature = "test-support")]
 thread_local! {
     static RELATION_READS: Cell<usize> = const { Cell::new(0) };
+    static LAND_NONMANA_ROWS: Cell<usize> = const { Cell::new(0) };
     // Separate menu construction, display and a single raw proposal.
     static CHOICE_CHECKS: Cell<usize> = const { Cell::new(0) };
     static CONTROL_ATTACHMENT_VISITS: Cell<usize> = const { Cell::new(0) };
+    static DEPARTURE_OBSERVER_ROWS: Cell<usize> = const { Cell::new(0) };
     static LIBRARY_BOTTOM_SLOT_MOVES: Cell<usize> = const { Cell::new(0) };
 }
+#[inline]
+pub(super) fn departure_observer_rows(_rows: usize) {
+    #[cfg(feature = "test-support")]
+    DEPARTURE_OBSERVER_ROWS.set(DEPARTURE_OBSERVER_ROWS.get().saturating_add(_rows));
+}
+
 #[inline]
 pub(super) fn relation_reads(_rows: usize) {
     #[cfg(feature = "test-support")]
@@ -258,6 +266,10 @@ pub(super) fn library_bottom_slot_moves(slots: usize) {
 
 #[cfg(feature = "test-support")]
 impl Game {
+    pub fn take_departure_observer_rows() -> usize {
+        DEPARTURE_OBSERVER_ROWS.replace(0)
+    }
+
     pub fn take_control_attachment_visits() -> usize {
         CONTROL_ATTACHMENT_VISITS.replace(0)
     }
@@ -266,6 +278,9 @@ impl Game {
         LIBRARY_BOTTOM_SLOT_MOVES.replace(0)
     }
 
+    pub fn take_land_nonmana_rows() -> usize {
+        LAND_NONMANA_ROWS.replace(0)
+    }
     pub fn take_relation_reads() -> usize {
         RELATION_READS.replace(0)
     }
@@ -284,6 +299,11 @@ impl Game {
 
 // Work accounting is on the hot path for every point read. Borrow the
 // thread's counter once per debit, even when a query needs many reads.
+#[inline]
+pub(super) fn land_nonmana_rows(_count: usize) {
+    #[cfg(feature = "test-support")]
+    LAND_NONMANA_ROWS.set(LAND_NONMANA_ROWS.get().saturating_add(_count));
+}
 #[inline]
 pub(crate) fn charge(amount: usize) {
     if amount == 0 {

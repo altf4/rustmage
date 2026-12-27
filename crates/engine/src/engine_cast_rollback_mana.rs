@@ -750,7 +750,7 @@ impl Game {
                     || cost.sacrifice
                     || cost.discard
                     || cost.exile_self
-                    || definition.origin == ActivationOrigin::GraveyardBottomLibrary
+                    || definition.puts_source_on_library_bottom()
                     || cost.remove.is_some()
                     || definition.all_source_counter_cost().is_some()
                     || cost.loyalty.is_some()

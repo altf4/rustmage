@@ -44,6 +44,7 @@ impl SpellView {
                     | TriggerCondition::AttackPlayerOrPlaneswalkerWithPowerAtMost(_)
                     | TriggerCondition::ControlledCounteredCreaturesAttackDeclaration
                     | TriggerCondition::ControlledCreatureWithKeywordAttackDeclarationAtLeast { .. }
+                    | TriggerCondition::ControlledCreatureWithAnyKeywordAttackDeclarationAtLeast { .. }
             )
         ) {
             // The general declaration path records its exact qualifying
@@ -131,6 +132,9 @@ impl Game {
             | TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(_)
             | TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(_)
             | TriggerCondition::ControlledCreatureWithKeywordAttackDeclarationAtLeast { .. }
+            | TriggerCondition::ControlledCreatureWithAnyKeywordAttackDeclarationAtLeast {
+                ..
+            }
             | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
             | TriggerCondition::ControlledSubtypeAttacks { .. }
             | TriggerCondition::ControlledSubtypeAttacksAny(_)

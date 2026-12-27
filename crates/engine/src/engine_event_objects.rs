@@ -36,6 +36,7 @@ impl CreatureComparisonFacts {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct DepartureQuantities {
     pub(super) creature: CreatureComparisonFacts,
+    pub(super) owner: Player,
     pub(super) counters: Counters,
     pub(super) mana_value: u64,
     pub(super) sacrificed: bool,
