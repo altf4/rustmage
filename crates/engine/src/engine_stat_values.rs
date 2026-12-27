@@ -1441,6 +1441,7 @@ impl Game {
                 names.len() as i128
             }
             StatValue::DistinctNames(filter) => {
+                legality_work::relation_reads(self.state.objects.len());
                 let names: std::collections::BTreeSet<_> = objects()
                     .filter(|&(id, o)| {
                         Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)

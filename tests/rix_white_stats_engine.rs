@@ -178,3 +178,92 @@ fn signed_power_choice_shares_one_stat_provider_index_across_a_wide_menu() {
             .all(|&id| game.object_view(id).zone == Zone::Graveyard)
     );
 }
+
+const LAND_NAMES: StatExpr = StatExpr {
+    value: StatValue::DistinctNames(CountFilter {
+        zone: CountZone::Battlefield,
+        relation: 0,
+        kind: 2,
+        exclude: 0,
+        subtype: None,
+        basic: false,
+        other: false,
+        cards_only: false,
+    }),
+    multiplier: 1,
+    offset: 0,
+};
+const LAND_CDA: DynamicStats = DynamicStats {
+    power: Some(LAND_NAMES),
+    toughness: Some(LAND_NAMES),
+};
+const NAME_SCALING_ARTIFACT: CardRules = CardRules {
+    effect: Effect::Creature(0, 0),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Cda,
+        fragments: &[StaticAbilityFragment::DynamicStats(0, LAND_CDA)],
+    }],
+    extras: &rustmage_core::cards::authored::CardExtras {
+        dynamic_stats: Some(LAND_CDA),
+        ..rustmage_core::cards::authored::CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn distinct_controlled_land_names_are_live_and_shared_across_all_zone_cdas() {
+    let artifact = Card::from_name("Meteor Golem").unwrap();
+    let _rules = fixture_rules::activate(&[(artifact, &NAME_SCALING_ARTIFACT)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    for name in ["Forest", "Forest", "Zhalfirin Void", "Memorial to Folly"] {
+        put(&mut game, player, name, Zone::Battlefield);
+    }
+    let enemy = put(&mut game, player.other(), "Island", Zone::Battlefield);
+    let forest = put(&mut game, player, "Forest", Zone::Graveyard);
+    let copyland = put(&mut game, player, "Echoing Deeps", Zone::Hand);
+    let hand = spawn(&mut game, player, artifact, Zone::Hand);
+    let graveyard = spawn(&mut game, player.other(), artifact, Zone::Graveyard);
+    let copies: Vec<_> = (0..48)
+        .map(|_| spawn(&mut game, player, artifact, Zone::Battlefield))
+        .collect();
+
+    assert_eq!(game.stats(hand), Stats::from(3));
+    assert_eq!(game.stats(graveyard), Stats::from(1));
+    act(&mut game, Action::PlayLand { card: copyland });
+    let mut original_name = game.clone();
+    act(&mut original_name, Action::ChooseEntryCopy { object: None });
+    assert_eq!(original_name.stats(hand), Stats::from(4));
+    let copied = game.object_ref(forest);
+    act(
+        &mut game,
+        Action::ChooseEntryCopy {
+            object: Some(copied),
+        },
+    );
+    assert_eq!(game.object_view(copyland).name, "Forest");
+    assert_eq!(game.stats(hand), Stats::from(3));
+    game.record_control(game.object_ref(enemy), player, None);
+    game.refresh_controllers_after(None);
+
+    let arena = game.state.objects.len();
+    let _ = Game::take_relation_reads();
+    let _ = Game::take_layered_stat_work();
+    let query = game.characteristic_query().with_stat_provider_index();
+    for id in copies.iter().copied().chain([hand]) {
+        assert_eq!(query.stats(id), Stats::from(4));
+    }
+    assert_eq!(query.stats(graveyard), Stats::from(0));
+    let reads = Game::take_relation_reads();
+    let (providers, _) = Game::take_layered_stat_work();
+    assert!(
+        reads <= arena * 3,
+        "visited {reads} arena rows with {arena} objects"
+    );
+    assert!(
+        providers <= copies.len() * 4,
+        "visited {providers} stat providers for {} copies",
+        copies.len()
+    );
+}
