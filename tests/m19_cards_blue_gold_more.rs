@@ -650,3 +650,186 @@ fn bolas_transforms_and_each_back_face_loyalty_uses_its_exact_target() {
     assert_eq!(game.object_view(top).zone, Zone::Exile);
     assert_eq!(game.object_view(dragon).name(), "Nicol Bolas, the Ravager");
 }
+
+#[test]
+fn reprinted_flyers_and_wall_admit_the_exact_bodies_and_clean_combat_rules() {
+    let mut game = scenario(P);
+    let ground = put(&mut game, O, "Hill Giant", Zone::Battlefield);
+    let reach = put(&mut game, O, "Giant Spider", Zone::Battlefield);
+    for (name, size) in [("Air Elemental", (4, 4)), ("Snapping Drake", (3, 2))] {
+        let flyer = play(&mut game, name);
+        assert_eq!(stats(&game, flyer), size);
+        assert!(game.keywords(flyer).contains(Keywords::FLYING));
+        assert!(!game.can_block_pair(ground, flyer));
+        assert!(game.can_block_pair(reach, flyer));
+    }
+    let wall = play(&mut game, "Wall of Mist");
+    assert_eq!(stats(&game, wall), (0, 5));
+    assert!(game.keywords(wall).contains(Keywords::DEFENDER));
+    let mut serpent = scenario(P);
+    let source = put(&mut serpent, P, "Frilled Sea Serpent", Zone::Battlefield);
+    let blocker = put(&mut serpent, O, "Hill Giant", Zone::Battlefield);
+    activate(&mut serpent, source, 0, None, &[]);
+    settle(&mut serpent);
+    let loss = put(&mut serpent, P, "Kasmina's Transmutation", Zone::Hand);
+    cast(&mut serpent, loss, Some(Target::Card(source)));
+    settle(&mut serpent);
+    assert_eq!(stats(&serpent, source), (1, 1));
+    assert!(!serpent.can_block_pair(blocker, source));
+    for _ in 0..2 {
+        step(&mut serpent, Step::Cleanup);
+        serpent.finish_cleanup();
+    }
+    assert!(serpent.can_block_pair(blocker, source));
+}
+
+#[test]
+fn reprinted_card_selection_and_draw_programs_are_exact() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "Anticipate", Zone::Hand);
+    let cards = ["Island", "Mountain", "Forest"].map(|name| put(&mut game, P, name, Zone::Library));
+    cast(&mut game, spell, None);
+    passes(&mut game);
+    let look = game.observe(P).library_selection.unwrap();
+    assert_eq!(look.remaining.len(), 3);
+    assert!(game.observe(O).library_selection.is_none());
+    act(&mut game, Action::SelectLibrary { card: cards[1] });
+    act(&mut game, Action::FinishLibrarySelection);
+    for card in [cards[0], cards[2]] {
+        act(&mut game, Action::OrderLibraryBottom { card });
+    }
+    assert_eq!(game.object_view(cards[1]).zone, Zone::Hand);
+    assert_eq!(
+        &game.state.players[P.index()].library[..2],
+        &[cards[2], cards[0]]
+    );
+    let divination = play(&mut game, "Divination");
+    assert_eq!(game.object_view(divination).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 2);
+    let mut activation = scenario(P);
+    let archaeologist = play(&mut activation, "Mystic Archaeologist");
+    activate(&mut activation, archaeologist, 0, None, &[]);
+    settle(&mut activation);
+    assert_eq!(activation.state.players[P.index()].cards_drawn_this_turn, 2);
+}
+
+#[test]
+fn reprinted_counters_check_stack_kinds_and_bone_to_ash_draws() {
+    for (name, count, any_spell) in [
+        ("Bone to Ash", 1, false),
+        ("Cancel", 0, true),
+        ("Essence Scatter", 0, false),
+    ] {
+        let mut game = scenario(O);
+        let creature = put(&mut game, O, "Grizzly Bears", Zone::Hand);
+        let interrupt = put(&mut game, P, name, Zone::Hand);
+        cast(&mut game, creature, None);
+        let stack = game.state.stack.last().unwrap().id;
+        act(&mut game, Action::Pass);
+        cast(&mut game, interrupt, Some(Target::Stack(stack)));
+        settle(&mut game);
+        assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
+        assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, count);
+        let mut creature_only = scenario(O);
+        let noncreature = put(&mut creature_only, O, "Divination", Zone::Hand);
+        let interrupt = put(&mut creature_only, P, name, Zone::Hand);
+        cast(&mut creature_only, noncreature, None);
+        act(&mut creature_only, Action::Pass);
+        assert_eq!(
+            creature_only
+                .legal_actions()
+                .contains(&Action::AnnounceCast { card: interrupt }),
+            any_spell
+        );
+    }
+    let mut game = scenario(P);
+    let creature = put(&mut game, O, "Hill Giant", Zone::Battlefield);
+    let spell = put(&mut game, P, "Befuddle", Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(creature)));
+    settle(&mut game);
+    assert_eq!(stats(&game, creature), (-1, 3));
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 1);
+}
+
+#[test]
+fn reprinted_bounce_creatures_and_topdeck_spell_respect_exact_owners() {
+    for (name, optional) in [("Exclusion Mage", false), ("Riddlemaster Sphinx", true)] {
+        let mut game = scenario(P);
+        let source = put(&mut game, P, name, Zone::Hand);
+        let ally = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+        let target = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+        game.change_controller(game.object_ref(target), O);
+        cast(&mut game, source, None);
+        passes(&mut game);
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(ally),
+            },
+        );
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(target),
+            },
+        );
+        if optional {
+            passes(&mut game);
+            let mut declined = game.clone();
+            act(&mut declined, Action::ChooseOptional { accept: false });
+            assert_eq!(declined.object_view(target).zone, Zone::Battlefield);
+            act(&mut game, Action::ChooseOptional { accept: true });
+        }
+        settle(&mut game);
+        assert_eq!(game.object_view(target).zone, Zone::Hand);
+        assert_eq!(game.object_view(target).owner, P);
+    }
+    let mut game = scenario(P);
+    let target = put(&mut game, O, "Grizzly Bears", Zone::Battlefield);
+    game.change_controller(game.object_ref(target), P);
+    let spell = put(&mut game, P, "Totally Lost", Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(target)));
+    settle(&mut game);
+    assert_eq!(game.top_library_card(O), Some(target));
+}
+
+#[test]
+fn reprinted_drake_reinforcements_and_omniscience_keep_their_live_clauses() {
+    let mut game = scenario(P);
+    let drake = put(&mut game, P, "Enigma Drake", Zone::Hand);
+    let spell = put(&mut game, P, "Shock", Zone::Graveyard);
+    put(&mut game, P, "Divination", Zone::Graveyard);
+    put(&mut game, O, "Cancel", Zone::Graveyard);
+    assert_eq!(stats(&game, drake), (2, 4));
+    cast(&mut game, drake, None);
+    settle(&mut game);
+    game.move_object(spell, Zone::Exile);
+    assert_eq!(stats(&game, drake), (1, 4));
+    play(&mut game, "Heroic Reinforcements");
+    assert_eq!(stats(&game, drake), (3, 5));
+    let cohort = tokens(&game);
+    assert_eq!(cohort.len(), 2);
+    for soldier in cohort {
+        assert!(soldier.has_subtype("Soldier"));
+        assert!(soldier.keywords.contains(Keywords::HASTE));
+        assert_eq!(stats(&game, soldier.id), (2, 2));
+    }
+    let mut free = scenario(P);
+    play(&mut free, "Omniscience");
+    free.state.players[P.index()].mana = [0; 6];
+    let creature = put(&mut free, P, "Air Elemental", Zone::Hand);
+    act(
+        &mut free,
+        Action::AnnounceFree {
+            card: creature,
+            face: CastFace::Normal,
+            flash_surcharge: false,
+        },
+    );
+    if free.state.announcing.is_some() {
+        pay(&mut free);
+    }
+    settle(&mut free);
+    assert_eq!(free.object_view(creature).zone, Zone::Battlefield);
+    assert_eq!(free.state.players[P.index()].mana, [0; 6]);
+}
