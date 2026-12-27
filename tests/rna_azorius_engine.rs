@@ -1719,10 +1719,124 @@ fn matching_nonland_exile_uses_the_live_target_name_controller_and_exact_source(
             assert_eq!(game.object_view(card).zone, Zone::Battlefield);
         }
         game.move_object(source, Zone::Graveyard);
+        game.advance_entries();
         for (card, owner) in [(target, opponent), (borrowed, player)] {
             assert_eq!(game.object_view(card).zone, Zone::Battlefield);
             assert_eq!(game.object_view(card).controller, owner);
         }
         assert_eq!(game.object_view(token).zone, Zone::Outside);
     }
+}
+
+const EXILED_SIZE: ScalingModifier = ScalingModifier {
+    subject: Subject::Source,
+    value: StatValue::ReturnLinkedExileCardCount,
+    stats: Stats {
+        power: 2,
+        toughness: 2,
+    },
+};
+
+const EXILE_OWN_SUBSET: CardRules = CardRules {
+    effect: Effect::Creature(4, 5),
+    extras: &CardExtras {
+        scaling_modifiers: &[EXILED_SIZE],
+        ..CardExtras::EMPTY
+    },
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Modify,
+        fragments: &[StaticAbilityFragment::ScalingModifier(0, EXILED_SIZE)],
+    }],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ChooseObjects {
+            kind: EffectChoiceKind::ExileControlledUntilSourceLeaves {
+                excluded_subtype: None,
+            },
+            players: PlayerSet::Controller,
+            filter: SacrificeFilter {
+                keywords: Keywords::NONE,
+                source_only: false,
+                kinds: 1,
+                nonland: false,
+                other: true,
+                tokens: Some(false),
+                artifact_enchantment_or_token: false,
+                subtype: None,
+            },
+            amount: 0,
+            optional_skip: None,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn exiling_a_controlled_nontoken_subset_counts_only_live_return_linked_cards() {
+    let battlement = named("Serra Angel");
+    let _rules = fixture_rules::activate(&[(battlement, &EXILE_OWN_SUBSET)]);
+    let player = Player::P0;
+    let other = player.other();
+    let mut game = scenario(player);
+    let own = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    game.state.objects[own as usize].gained_keywords = Keywords::HEXPROOF;
+    let borrowed = put(&mut game, other, "Hill Giant", Zone::Battlefield);
+    game.change_controller(game.object_ref(borrowed), player);
+    let unrelated = put(&mut game, other, "Divination", Zone::Exile);
+    let enemy = put(&mut game, other, "Bear Cub", Zone::Battlefield);
+    let generate = put(&mut game, player, "Dragon Fodder", Zone::Hand);
+    cast(&mut game, generate, None);
+    settle(&mut game);
+    let token = game
+        .observe(player)
+        .objects
+        .into_iter()
+        .find(|object| object.zone == Zone::Battlefield && object.is_token())
+        .unwrap()
+        .id;
+    let source = spawn(&mut game, player, battlement, Zone::Hand);
+    let same_definition = spawn(&mut game, player, battlement, Zone::Battlefield);
+    cast(&mut game, source, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    let choose = |g: &Game, card| Action::ChooseEffectObject {
+        object: g.object_ref(card),
+    };
+    for invalid in [source, enemy, token] {
+        let action = choose(&game, invalid);
+        reject(&mut game, action);
+    }
+
+    let mut empty = game.clone();
+    act(&mut empty, Action::FinishEffectChoice);
+    assert_eq!(stats(&empty, source), (4, 5));
+    for card in [own, borrowed] {
+        let action = choose(&game, card);
+        act(&mut game, action);
+    }
+    act(&mut game, Action::FinishEffectChoice);
+    settle(&mut game);
+    assert_eq!(stats(&game, source), (8, 9));
+    assert_eq!(stats(&game, same_definition), (4, 5));
+    assert_eq!(game.object_view(unrelated).zone, Zone::Exile);
+
+    game.phase_out_batch(&[source]);
+    assert_eq!(game.object_view(borrowed).zone, Zone::Exile);
+    game.phase_in_for_untap(player);
+    assert_eq!(stats(&game, source), (8, 9));
+    game.change_controller(game.object_ref(source), other);
+    assert_eq!(stats(&game, source), (8, 9));
+    let original = game.object_ref(own);
+    game.move_object(own, Zone::Graveyard);
+    game.move_object(own, Zone::Exile);
+    assert_ne!(game.object_ref(own), original);
+    assert_eq!(stats(&game, source), (6, 7));
+
+    game.move_object(source, Zone::Graveyard);
+    game.advance_entries();
+    assert_eq!(game.object_view(own).zone, Zone::Exile);
+    assert_eq!(game.object_view(borrowed).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(borrowed).controller, other);
 }

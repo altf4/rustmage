@@ -10601,6 +10601,8 @@ pub enum StatValue {
     OpponentLostLifeThisTurn,
     LinkedExileCardTypes,
     LinkedExileCardCount,
+    /// Physical cards still exiled by the source's exact leave-and-return link.
+    ReturnLinkedExileCardCount,
     CreaturesDiedThisTurn,
     NontokenCreaturesDiedThisTurn,
     LifeGainedThisTurn,

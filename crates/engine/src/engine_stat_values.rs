@@ -1089,6 +1089,9 @@ impl Game {
                 }
                 i128::from(mask.count_ones())
             }
+            StatValue::ReturnLinkedExileCardCount => {
+                i128::from(ability_evaluation::return_linked_exile_count(world, source))
+            }
             StatValue::LinkedExileCardCount => {
                 if world.reference(source.card) != source
                     || world.object(source.card).zone != Zone::Battlefield

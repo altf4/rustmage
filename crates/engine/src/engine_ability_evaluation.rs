@@ -38,6 +38,7 @@ struct Layers {
     controlled_subtypes: Vec<(Player, &'static [&'static str], bool)>,
     controlled_land_mana_types: [Option<[u8; 2]>; 2],
     noncreature_cast_limits: [Option<cast_permissions::NoncreatureCastLimit>; 2],
+    return_linked_exile_counts: Option<linear::IdMap<u64>>,
     attackers: Option<Vec<usize>>,
     blockers: Option<Vec<usize>>,
     block_pairs: Option<linear::IdSet>,
@@ -109,6 +110,7 @@ pub(super) fn during_visit<T>(world: &impl CharacteristicWorld, visit: impl FnOn
             controlled_subtypes: Vec::new(),
             controlled_land_mana_types: [None; 2],
             noncreature_cast_limits: [None; 2],
+            return_linked_exile_counts: None,
             attackers: None,
             blockers: None,
             block_pairs: None,
@@ -189,6 +191,63 @@ pub(super) fn noncreature_cast_limit(
         scope.noncreature_cast_limits[actor.index()] = Some(limit)
     });
     limit
+}
+
+pub(super) fn return_linked_exile_count<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    source: ObjectRef,
+) -> u64 {
+    let rows = &world.game().state.exile_links;
+    if rows.is_empty()
+        || world.reference(source.card) != source
+        || world.object(source.card).zone != Zone::Battlefield
+    {
+        return 0;
+    }
+    let key = linear::identity(Some(source));
+    if let Some(count) = current(world, |layers| {
+        layers
+            .return_linked_exile_counts
+            .as_ref()
+            .map(|rows| rows.get(key).copied().unwrap_or(0))
+    })
+    .flatten()
+    {
+        return count;
+    }
+    let exiled_card = |row: &ExileLink| {
+        let object = world.object(row.exiled.card);
+        object.zone == Zone::Exile
+            && object.is_card()
+            && world.reference(row.exiled.card) == row.exiled
+    };
+    if current(world, |_| ()).is_none() {
+        let origin = world.ability_origin(source.card);
+        let count = legality_work::rows(rows)
+            .iter()
+            .filter(|row| row.source == source && row.ability_origin == origin && exiled_card(row))
+            .count();
+        return u64::try_from(count).capacity("linked exile card count");
+    }
+
+    // A large board can have many independent cohorts, each with many cards.
+    // Index live counts once per borrowed world, including funding overlays.
+    let mut counts = linear::IdMap::<u64>::default();
+    for row in legality_work::rows(rows) {
+        if world.reference(row.source.card) == row.source
+            && world.object(row.source.card).zone == Zone::Battlefield
+            && world.ability_origin(row.source.card) == row.ability_origin
+            && exiled_card(row)
+        {
+            let count = counts.entry(linear::identity(Some(row.source)));
+            *count = count.checked_add(1).capacity("linked exile card count");
+        }
+    }
+    let count = counts.get(key).copied().unwrap_or(0);
+    current(world, |layers| {
+        layers.return_linked_exile_counts = Some(counts)
+    });
+    count
 }
 
 /// Index by physical card once per immutable visit. Overlays that do not
