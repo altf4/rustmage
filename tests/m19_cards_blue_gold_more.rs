@@ -158,6 +158,16 @@ fn chromium_pays_a_discard_to_change_form_without_losing_its_evasion() {
     game.state.active = P;
     game.give_priority();
     game.add_counter(dragon, CounterKind::PlusOne, 1);
+    let mut empty = game.clone();
+    empty.move_object(discard, Zone::Exile);
+    reject(
+        &mut empty,
+        Action::AnnounceActivate {
+            card: dragon,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
     activate(&mut game, dragon, 0, None, &[discard]);
     settle(&mut game);
     assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
