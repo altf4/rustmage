@@ -1648,7 +1648,9 @@ fn nonmana_land_targets_budget_unrelated_activation_grants_for_raw_and_indexed_p
         cast(&mut game, source, None);
         resolve_next(&mut game);
         act(&mut game, Action::ChooseEntryRiot { counter: false });
-        let budget = 2_048 + 96 * total;
+        // Whole-target planning includes the public target pool and one
+        // layer evaluation. An extra grant scan per land exceeds the large bound.
+        let budget = 2_048 + 384 * total;
         let destroy = Action::ChooseMode { mode: 2 };
         Game::limit_next_legality_check(budget);
         assert_eq!(
@@ -1699,90 +1701,96 @@ fn nonmana_land_targets_budget_unrelated_activation_grants_for_raw_and_indexed_p
 
 #[test]
 fn land_targets_and_mana_types_share_exact_cauldron_donor_capabilities() {
-    const TOTAL: usize = 192;
     let definition = Card::from_name("Hill Giant").unwrap();
     let _rules = fixture_rules::activate(&[(definition, &ENTRY_LAND_OR_FIGHT)]);
     let p = Player::P0;
-    let mut game = scenario(p);
-    let cauldron = put(
-        &mut game,
-        p.other(),
-        "Agatha's Soul Cauldron",
-        Zone::Battlefield,
-    );
-    let packet = game.activation_packet(p.other(), cauldron, 0);
-    put(
-        &mut game,
-        p.other(),
-        "Ashaya, Soul of the Wild",
-        Zone::Battlefield,
-    );
-    let mut creatures = Vec::new();
-    let mut plain = Vec::new();
-    for _ in 0..TOTAL {
-        let elf = put(&mut game, p.other(), "Llanowar Elves", Zone::Exile);
-        game.remember_borrowed_exile(&packet, game.object_ref(elf), true);
-        let land = put(&mut game, p.other(), "Forest", Zone::Battlefield);
-        plain.push(land);
-        let bear = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
-        creatures.push(bear);
-        game.add_counter(bear, CounterKind::PlusOne, 1);
-    }
-    game.add_counter(plain[0], CounterKind::PlusOne, 1);
-    let source = spawn(&mut game, p, definition, Zone::Hand);
-    cast(&mut game, source, None);
-    resolve_next(&mut game);
-    act(&mut game, Action::ChooseEntryRiot { counter: false });
-    let budget = 2_048 + 128 * TOTAL;
-    let destroy = Action::ChooseMode { mode: 2 };
-    Game::limit_next_legality_check(budget);
-    assert_eq!(
-        game.check_work(|| game.visit_requested_actions(Some(&destroy), |action| action == destroy)),
-        Some(false),
-    );
-    let characterize = |game: &Game, id| {
-        let query = game.characteristic_query();
-        let mut recipes = Vec::new();
-        query.visit_shared_mana_recipes(id, |recipe| recipes.push(recipe));
-        recipes
-    };
-    assert_eq!(
-        characterize(&game, creatures[0]),
-        [ManaProduction::Fixed([0, 0, 0, 0, 1, 0])]
-    );
-    assert!(characterize(&game, plain[0]).is_empty());
-    assert!(borrowed_activations::local_abilities(&game, creatures[0]).is_empty());
+    for total in [32, 192] {
+        let mut game = scenario(p);
+        let cauldron = put(
+            &mut game,
+            p.other(),
+            "Agatha's Soul Cauldron",
+            Zone::Battlefield,
+        );
+        let packet = game.activation_packet(p.other(), cauldron, 0);
+        put(
+            &mut game,
+            p.other(),
+            "Ashaya, Soul of the Wild",
+            Zone::Battlefield,
+        );
+        let mut creatures = Vec::new();
+        let mut plain = Vec::new();
+        for _ in 0..total {
+            let elf = put(&mut game, p.other(), "Llanowar Elves", Zone::Exile);
+            game.remember_borrowed_exile(&packet, game.object_ref(elf), true);
+            let land = put(&mut game, p.other(), "Forest", Zone::Battlefield);
+            plain.push(land);
+            let bear = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+            creatures.push(bear);
+            game.add_counter(bear, CounterKind::PlusOne, 1);
+        }
+        game.add_counter(plain[0], CounterKind::PlusOne, 1);
+        let source = spawn(&mut game, p, definition, Zone::Hand);
+        cast(&mut game, source, None);
+        resolve_next(&mut game);
+        act(&mut game, Action::ChooseEntryRiot { counter: false });
+        // Each record adds a donor, a plain land and a creature land. This
+        // bound leaves room for the layer work, but not a link scan per target.
+        let budget = 4_096 + 1_024 * total;
+        let destroy = Action::ChooseMode { mode: 2 };
+        Game::limit_next_legality_check(budget);
+        assert_eq!(
+            game.check_work(
+                || game.visit_requested_actions(Some(&destroy), |action| action == destroy)
+            ),
+            Some(false),
+            "{total} linked donors and land pairs",
+        );
+        let characterize = |game: &Game, id| {
+            let query = game.characteristic_query();
+            let mut recipes = Vec::new();
+            query.visit_shared_mana_recipes(id, |recipe| recipes.push(recipe));
+            recipes
+        };
+        assert_eq!(
+            characterize(&game, creatures[0]),
+            [ManaProduction::Fixed([0, 0, 0, 0, 1, 0])]
+        );
+        assert!(characterize(&game, plain[0]).is_empty());
+        assert!(borrowed_activations::local_abilities(&game, creatures[0]).is_empty());
 
-    let witness = put(&mut game, p.other(), "Unholy Officiant", Zone::Exile);
-    game.remember_borrowed_exile(&packet, game.object_ref(witness), true);
-    act(&mut game, destroy);
-    Game::limit_next_legality_check(budget);
-    let menu = game.legal_action_space();
-    assert!(!menu.manual_actions);
-    let mut expected = vec![Action::Concede];
-    expected.extend(creatures.iter().map(|&card| Action::ChooseTarget {
-        target: Target::Card(card),
-    }));
-    assert_eq!(menu.choices, expected);
-    let mut gone = game.clone();
-    gone.move_object(witness, Zone::Graveyard);
-    let last = menu.choices.last().unwrap().clone();
-    Game::limit_next_legality_check(budget);
-    assert_eq!(
-        gone.check_work(|| gone.visit_requested_actions(Some(&last), |action| action == last)),
-        Some(false)
-    );
-    let mut raw = game.clone();
-    act(&mut raw, last);
-    Game::limit_next_legality_check(budget);
-    game.apply_index(p, game.revision(), menu.choices.len() - 1)
-        .unwrap();
-    assert!(game.snapshot() == raw.snapshot());
-    settle(&mut game);
-    assert_eq!(
-        game.object_view(*creatures.last().unwrap()).zone,
-        Zone::Graveyard
-    );
+        let witness = put(&mut game, p.other(), "Unholy Officiant", Zone::Exile);
+        game.remember_borrowed_exile(&packet, game.object_ref(witness), true);
+        act(&mut game, destroy);
+        Game::limit_next_legality_check(budget);
+        let menu = game.legal_action_space();
+        assert!(!menu.manual_actions);
+        let mut expected = vec![Action::Concede];
+        expected.extend(creatures.iter().map(|&card| Action::ChooseTarget {
+            target: Target::Card(card),
+        }));
+        assert_eq!(menu.choices, expected);
+        let mut gone = game.clone();
+        gone.move_object(witness, Zone::Graveyard);
+        let last = menu.choices.last().unwrap().clone();
+        Game::limit_next_legality_check(budget);
+        assert_eq!(
+            gone.check_work(|| gone.visit_requested_actions(Some(&last), |action| action == last)),
+            Some(false)
+        );
+        let mut raw = game.clone();
+        act(&mut raw, last);
+        Game::limit_next_legality_check(budget);
+        game.apply_index(p, game.revision(), menu.choices.len() - 1)
+            .unwrap();
+        assert!(game.snapshot() == raw.snapshot());
+        settle(&mut game);
+        assert_eq!(
+            game.object_view(*creatures.last().unwrap()).zone,
+            Zone::Graveyard
+        );
+    }
 }
 
 const COUNTERED_COMPANY: CardRules = CardRules {
