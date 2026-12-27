@@ -562,6 +562,23 @@ fn counter_rules_for_other_recipients_do_not_multiply_board_query_work() {
         under_fixed_budget(&game),
         "unrelated prohibitions spent the fixed 256-unit query budget"
     );
+
+    let budget_world = game.clone();
+    Game::limit_next_legality_check(256);
+    let cleaned = budget_world.check_work(|| {
+        for &id in &probed {
+            game.forget_source_linked_effects(game.object_ref(id));
+        }
+    });
+    assert_eq!(
+        cleaned,
+        Some(()),
+        "unrelated departures rescanned all prohibitions"
+    );
+    assert_eq!(
+        game.observe(player).source_linked_effects.unwrap().len(),
+        96
+    );
 }
 
 #[test]
