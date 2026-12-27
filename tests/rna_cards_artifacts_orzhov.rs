@@ -853,3 +853,126 @@ fn locket_and_guildmage_use_exact_mana_options_and_target_categories() {
     settle(&mut game);
     assert_eq!(game.state.players[1].life, 18);
 }
+
+#[test]
+fn gate_reprints_use_the_current_controller_for_their_joint_rules() {
+    let mut game = scenario(P);
+    let colossus = put(&mut game, P, "Gate Colossus", Zone::Graveyard);
+    let sneak = put(&mut game, P, "Gateway Sneak", Zone::Battlefield);
+    let angel = put(&mut game, P, "Archway Angel", Zone::Hand);
+    let gate = put(&mut game, P, "Azorius Guildgate", Zone::Hand);
+    put(&mut game, Q, "Rakdos Guildgate", Zone::Battlefield);
+    let small = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let large = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+
+    act(&mut game, Action::PlayLand { card: gate });
+    for _ in 0..16 {
+        if game.state.stack.is_empty()
+            && game.state.resolving.is_none()
+            && game.state.pending == Pending::Priority
+        {
+            break;
+        }
+        choose(&mut game, |action| {
+            matches!(
+                action,
+                Action::Pass | Action::PutTrigger { .. } | Action::ChooseOptional { accept: true }
+            )
+        });
+    }
+    assert_eq!(game.top_library_card(P), Some(colossus));
+    assert!(game.keywords(sneak).contains(Keywords::CANT_BE_BLOCKED));
+    cast(&mut game, angel, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[0].life, 22);
+
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(&mut game, Action::Attack { card: sneak });
+    act(&mut game, Action::FinishAttackers);
+    for _ in 0..18 {
+        if game.hand_count(P) == 1 {
+            break;
+        }
+        choose(&mut game, |action| {
+            matches!(action, Action::Pass | Action::FinishBlockers)
+        });
+    }
+    assert_eq!(game.state.players[1].life, 19);
+    assert_eq!(game.object_view(colossus).zone, Zone::Hand);
+
+    game.state.step = Step::Main2;
+    game.state.priority = P;
+    game.state.players[0].mana = [0, 0, 0, 0, 0, 7];
+    let mut without_gate = game.clone();
+    without_gate.move_object(gate, Zone::Graveyard);
+    reject(&mut without_gate, Action::AnnounceCast { card: colossus });
+    cast(&mut game, colossus, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[0].mana, [0; 6]);
+    assert!(!game.can_block_pair(small, colossus));
+    assert!(game.can_block_pair(large, colossus));
+}
+
+#[test]
+fn azorius_printings_reuse_their_canonical_rules_including_land_entry_and_mana() {
+    for (name, identity) in [
+        ("Archway Angel", 217),
+        ("Azorius Guildgate", 295),
+        ("Concordia Pegasus", 9612),
+        ("Essence Capture", 7566),
+        ("Gate Colossus", 1694),
+        ("Gateway Sneak", 1696),
+        ("Haazda Officer", 10758),
+        ("Hallowed Fountain", 1931),
+        ("Impassioned Orator", 10768),
+        ("Island", 1),
+        ("Plains", 0),
+        ("Prowling Caracal", 10824),
+    ] {
+        assert_eq!(
+            Card::from_name(name),
+            Some(Card::from_catalogue_id(identity)),
+            "{name}"
+        );
+    }
+
+    for (name, color) in [("Plains", 0), ("Island", 1)] {
+        let mut game = scenario(P);
+        game.state.players[0].mana = [0; 6];
+        let land = put(&mut game, P, name, Zone::Hand);
+        act(&mut game, Action::PlayLand { card: land });
+        act(&mut game, Action::TapMana { card: land });
+        let mut expected = [0; 6];
+        expected[color] = 1;
+        assert_eq!(game.state.players[0].mana, expected);
+    }
+    for name in ["Azorius Guildgate", "Hallowed Fountain"] {
+        let mut game = scenario(P);
+        let land = put(&mut game, P, name, Zone::Hand);
+        act(&mut game, Action::PlayLand { card: land });
+        if name == "Hallowed Fountain" {
+            let mut declined = game.clone();
+            act(&mut declined, Action::ChooseEntryLife { pay: false });
+            assert!(declined.object_view(land).tapped);
+            act(&mut game, Action::ChooseEntryLife { pay: true });
+            assert!(!game.object_view(land).tapped);
+            assert_eq!(game.state.players[0].life, 18);
+        } else {
+            assert!(game.object_view(land).tapped);
+            game.untap_objects(&[land], untap_rules::UntapCause::Effect);
+        }
+        for index in 0..2 {
+            let mut branch = game.clone();
+            branch.state.players[0].mana = [0; 6];
+            let mut expected = [0; 6];
+            expected[index] = 1;
+            choose(&mut branch, |action| {
+                matches!(action,
+                    Action::ActivateMana { card, production, .. } if *card == land && *production == expected
+                )
+            });
+            assert_eq!(branch.state.players[0].mana, expected);
+        }
+    }
+}
