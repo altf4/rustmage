@@ -45,5 +45,6 @@
     "oracle_text_sha256": "3e4012c412e9b2fce492c456a98dc9e2d96d8fd197c41c16c8cdfc9219095133",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold_more.rs::artifact_thresholds_drive_static_bonuses_and_actual_draws"
 }

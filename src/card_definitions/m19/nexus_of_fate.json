@@ -50,5 +50,6 @@
     "oracle_text_sha256": "bd540500bfbe52131c4d021212e47e29e185b412e8f4c787b4dcde6ee614610d",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold_more.rs::nexus_queues_an_extra_turn_and_reveals_when_shuffled_from_anywhere"
 }

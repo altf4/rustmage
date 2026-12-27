@@ -75,5 +75,6 @@
     "oracle_text_sha256": "e257b5b715309504c03c0bbf9d9cb7773a1c7f69890d6cb3ebcc8572bf4610fe",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold_more.rs::supreme_phantom_buffs_other_controlled_spirits_only"
 }

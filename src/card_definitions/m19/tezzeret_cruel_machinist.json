@@ -120,5 +120,6 @@
     "oracle_text_sha256": "582f84bc0dfcc3f4fc14ecc6eb41e13abf33a2d1bdeea8b862b212863d74fd6c",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold_more.rs::cruel_machinist_animates_and_privately_deploys_the_selected_hand_batch"
 }

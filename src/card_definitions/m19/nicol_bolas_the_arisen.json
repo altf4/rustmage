@@ -135,5 +135,6 @@
     "index": 1,
     "sha256": "866ded933ad7bde1b98c55a627a7d37bd46f962bfdbf2fe30b4b93adf8dca878"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold_more.rs::bolas_transforms_and_each_back_face_loyalty_uses_its_exact_target"
 }

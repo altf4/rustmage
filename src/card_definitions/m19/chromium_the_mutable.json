@@ -105,5 +105,6 @@
     "oracle_text_sha256": "aaf5bea81c581c7385bd29c22e31f0a52bb4ebf1c4666b535cc4fae634647bdf",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold_more.rs::chromium_pays_a_discard_to_change_form_without_losing_its_evasion"
 }

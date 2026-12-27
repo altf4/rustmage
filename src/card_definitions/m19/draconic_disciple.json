@@ -85,5 +85,6 @@
     "oracle_text_sha256": "8c4337b81d348ffb514bd82446376e08d8ee5a9924063f7702147034dafc45ed",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold_more.rs::disciple_has_five_mana_outputs_and_pays_its_dragon_cost"
 }

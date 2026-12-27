@@ -105,5 +105,6 @@
     "oracle_text_sha256": "78c06037d9c1ce379cb1521fb9695a637e8a81cd90fd228da0884976a28e0ee5",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold_more.rs::surge_mare_checks_green_blockers_opponent_damage_and_its_pump"
 }

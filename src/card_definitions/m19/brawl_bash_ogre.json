@@ -85,5 +85,6 @@
     "oracle_text_sha256": "0de7bc6a38d0eaec37832e831426162215cefe3dc910ffe34b5022f4e04c8886",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold_more.rs::brawl_bash_ogre_sacrifices_another_creature_only_if_chosen"
 }

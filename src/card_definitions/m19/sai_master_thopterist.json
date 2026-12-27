@@ -110,5 +110,6 @@
     "oracle_text_sha256": "32de849cc26eeb9128519635739bb739a2194132a35bca44b783744e7f76b2fe",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold_more.rs::sai_and_satyr_check_cast_types_and_sai_pays_two_artifacts"
 }

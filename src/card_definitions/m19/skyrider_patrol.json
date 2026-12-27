@@ -100,5 +100,6 @@
     "oracle_text_sha256": "ccfa1dcbfe27dd0e46d17e945338f946b14b458ef693c704ca61d1f2a8de5f5b",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_blue_gold_more.rs::patrol_pays_before_it_targets_another_creature"
 }
