@@ -1879,6 +1879,48 @@ fn nested_mana_sacrifice_keeps_raw_choices_available_beyond_the_bounded_menu_pre
     assert_eq!(game.state.players[actor.other().index()].life, 18);
 }
 
+#[test]
+fn nested_sacrifice_mana_keeps_the_parent_payable_when_one_candidate_supplies_its_other_color() {
+    const BLUE: Mana = [0, 1, 0, 0, 0, 0];
+    const BOTH_MANA_ABILITIES: CardRules = CardRules {
+        activated: &[
+            GOBLIN_MANA.activated[0],
+            ActivatedAbility {
+                cost: ActivationCost {
+                    tap: true,
+                    ..ActivationCost::ZERO
+                },
+                program: &[Instruction::AddMana(ManaProduction::Fixed(BLUE))],
+                ..GOBLIN_MANA.activated[0]
+            },
+        ],
+        ..GOBLIN_MANA
+    };
+    let goblin = Card::from_name("Goblin Motivator").unwrap();
+    let _rules = fixture_rules::activate(&[(goblin, &BOTH_MANA_ABILITIES)]);
+    let actor = Player::P0;
+    let mut game = scenario(actor);
+    game.state.players[actor.index()].mana = [0; 6];
+    let source = spawn(&mut game, actor, goblin, Zone::Battlefield);
+    let fodder = put(&mut game, actor, "Goblin Instigator", Zone::Battlefield);
+    let mountain = put(&mut game, actor, "Mountain", Zone::Battlefield);
+    let spell = put(&mut game, actor, "Goblin Electromancer", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    announce_goblin_mana(&mut game, source);
+    let object = game.object_ref(source);
+    reject(&mut game, Action::ChooseAdditionalCost { object });
+    pay_goblin_mana(&mut game, fodder);
+    assert_eq!(game.object_view(fodder).zone, Zone::Graveyard);
+    choose(
+        &mut game,
+        |action| matches!(action, Action::ActivateMana { card, ability: 1, production: BLUE, .. } if *card == source),
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Battlefield);
+    assert!(!game.object_view(mountain).tapped);
+}
+
 const KICKED_DIVISION: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
