@@ -129,3 +129,52 @@ fn upkeep_checks_last_turns_gross_life_loss_for_the_source_controller() {
         );
     }
 }
+
+#[test]
+fn signed_power_choice_shares_one_stat_provider_index_across_a_wide_menu() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Destined Confrontation", Zone::Hand);
+    let giant = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let bear = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let negative = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let enemy = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    game.state.objects[negative as usize].growth.power = -4;
+    let rats: Vec<_> = (0..48)
+        .map(|_| put(&mut game, player, "Rat Colony", Zone::Battlefield))
+        .collect();
+    cast(&mut game, spell, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let pick = |game: &Game, id| Action::ChooseEffectObject {
+        object: game.object_ref(id),
+    };
+    let _ = Game::take_layered_stat_work();
+    let actions = game.legal_actions();
+    let (providers, _) = Game::take_layered_stat_work();
+    assert!(
+        providers <= rats.len() * 6,
+        "visited {providers} stat providers for {} Rats",
+        rats.len()
+    );
+    assert!(rats.iter().all(|&rat| !actions.contains(&pick(&game, rat))));
+    for selected in [giant, bear] {
+        let action = pick(&game, selected);
+        act(&mut game, action);
+    }
+    reject(&mut game, Action::FinishEffectChoice);
+    let action = pick(&game, negative);
+    act(&mut game, action);
+    act(&mut game, Action::FinishEffectChoice);
+    assert_eq!(game.actor(), Some(player.other()));
+    assert_eq!(game.object_view(rats[0]).zone, Zone::Battlefield);
+    act(&mut game, Action::FinishEffectChoice);
+    for id in [giant, bear, negative] {
+        assert_eq!(game.object_view(id).zone, Zone::Battlefield);
+    }
+    assert_eq!(game.object_view(enemy).zone, Zone::Graveyard);
+    assert!(
+        rats.iter()
+            .all(|&id| game.object_view(id).zone == Zone::Graveyard)
+    );
+}
