@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "37c6898440ba7ce64347a77d274e636cd00ddf68b2252a7189d455dbc51e7bc3",
+  "catalogue_version": "f926abd8f46a71f79053838f3d745e6428cc425dd1a2516d7660eba1a02f7fd2",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 10435,
+  "implemented_total": 10552,
   "token_definitions": 391,
   "emblem_definitions": 44,
   "adventure_definitions": 105,
@@ -83234,24 +83234,24 @@
     {
       "name": "Arclight Phoenix",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/arclight_phoenix.rs",
       "set": "grn"
     },
     {
       "name": "Aurelia, Exemplar of Justice",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/aurelia_exemplar_of_justice.rs",
       "set": "grn"
     },
     {
       "name": "Barging Sergeant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/barging_sergeant.rs",
       "set": "grn"
     },
@@ -83266,16 +83266,16 @@
     {
       "name": "Book Devourer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/book_devourer.rs",
       "set": "grn"
     },
     {
       "name": "Boros Challenger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/boros_challenger.rs",
       "set": "grn"
     },
@@ -83298,16 +83298,16 @@
     {
       "name": "Chance for Glory",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/chance_for_glory.rs",
       "set": "grn"
     },
     {
       "name": "Citywide Bust",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/citywide_bust.rs",
       "set": "grn"
     },
@@ -83322,8 +83322,8 @@
     {
       "name": "Command the Storm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/command_the_storm.rs",
       "set": "grn"
     },
@@ -83338,8 +83338,8 @@
     {
       "name": "Cosmotronic Wave",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/cosmotronic_wave.rs",
       "set": "grn"
     },
@@ -83362,8 +83362,8 @@
     {
       "name": "Deafening Clarion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/deafening_clarion.rs",
       "set": "grn"
     },
@@ -83378,8 +83378,8 @@
     {
       "name": "Direct Current",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/direct_current.rs",
       "set": "grn"
     },
@@ -83394,32 +83394,32 @@
     {
       "name": "Electrostatic Field",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/electrostatic_field.rs",
       "set": "grn"
     },
     {
       "name": "Erratic Cyclops",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/erratic_cyclops.rs",
       "set": "grn"
     },
     {
       "name": "Experimental Frenzy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/experimental_frenzy.rs",
       "set": "grn"
     },
     {
       "name": "Fire Urchin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/fire_urchin.rs",
       "set": "grn"
     },
@@ -83434,16 +83434,16 @@
     {
       "name": "Fresh-Faced Recruit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/fresh_faced_recruit.rs",
       "set": "grn"
     },
     {
       "name": "Garrison Sergeant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/garrison_sergeant.rs",
       "set": "grn"
     },
@@ -83458,32 +83458,32 @@
     {
       "name": "Goblin Banneret",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/goblin_banneret.rs",
       "set": "grn"
     },
     {
       "name": "Goblin Cratermaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/goblin_cratermaker.rs",
       "set": "grn"
     },
     {
       "name": "Goblin Locksmith",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/goblin_locksmith.rs",
       "set": "grn"
     },
     {
       "name": "Gravitic Punch",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/gravitic_punch.rs",
       "set": "grn"
     },
@@ -83498,16 +83498,16 @@
     {
       "name": "Hammer Dropper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/hammer_dropper.rs",
       "set": "grn"
     },
     {
       "name": "Hellkite Whelp",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/hellkite_whelp.rs",
       "set": "grn"
     },
@@ -83522,8 +83522,8 @@
     {
       "name": "Inescapable Blaze",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/inescapable_blaze.rs",
       "set": "grn"
     },
@@ -83538,8 +83538,8 @@
     {
       "name": "Integrity // Intervention",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/integrity_intervention.rs",
       "set": "grn"
     },
@@ -83554,16 +83554,16 @@
     {
       "name": "Justice Strike",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/justice_strike.rs",
       "set": "grn"
     },
     {
       "name": "Lava Coil",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/lava_coil.rs",
       "set": "grn"
     },
@@ -83578,16 +83578,16 @@
     {
       "name": "Legion Guildmage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/legion_guildmage.rs",
       "set": "grn"
     },
     {
       "name": "Legion Warboss",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/legion_warboss.rs",
       "set": "grn"
     },
@@ -83618,16 +83618,16 @@
     {
       "name": "Maximize Velocity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/maximize_velocity.rs",
       "set": "grn"
     },
     {
       "name": "Ornery Goblin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/ornery_goblin.rs",
       "set": "grn"
     },
@@ -83642,16 +83642,16 @@
     {
       "name": "Precision Bolt",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/precision_bolt.rs",
       "set": "grn"
     },
     {
       "name": "Response // Resurgence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/response_resurgence.rs",
       "set": "grn"
     },
@@ -83666,8 +83666,8 @@
     {
       "name": "Risk Factor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/risk_factor.rs",
       "set": "grn"
     },
@@ -83682,24 +83682,24 @@
     {
       "name": "Rubblebelt Boar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/rubblebelt_boar.rs",
       "set": "grn"
     },
     {
       "name": "Runaway Steam-Kin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/runaway_steam_kin.rs",
       "set": "grn"
     },
     {
       "name": "Skyknight Legionnaire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/skyknight_legionnaire.rs",
       "set": "grn"
     },
@@ -83714,16 +83714,16 @@
     {
       "name": "Smelt-Ward Minotaur",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/smelt_ward_minotaur.rs",
       "set": "grn"
     },
     {
       "name": "Street Riot",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/street_riot.rs",
       "set": "grn"
     },
@@ -83738,8 +83738,8 @@
     {
       "name": "Swathcutter Giant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/swathcutter_giant.rs",
       "set": "grn"
     },
@@ -83754,8 +83754,8 @@
     {
       "name": "Tajic, Legion's Edge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/tajic_legion_s_edge.rs",
       "set": "grn"
     },
@@ -83778,16 +83778,16 @@
     {
       "name": "Torch Courier",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/torch_courier.rs",
       "set": "grn"
     },
     {
       "name": "Truefire Captain",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/truefire_captain.rs",
       "set": "grn"
     },
@@ -83802,32 +83802,32 @@
     {
       "name": "Wojek Bodyguard",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/wojek_bodyguard.rs",
       "set": "grn"
     },
     {
       "name": "Artful Takedown",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/artful_takedown.rs",
       "set": "grn"
     },
     {
       "name": "Beacon Bolt",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/beacon_bolt.rs",
       "set": "grn"
     },
     {
       "name": "Beamsplitter Mage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/beamsplitter_mage.rs",
       "set": "grn"
     },
@@ -83850,24 +83850,24 @@
     {
       "name": "Connive // Concoct",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/connive_concoct.rs",
       "set": "grn"
     },
     {
       "name": "Crackling Drake",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/crackling_drake.rs",
       "set": "grn"
     },
     {
       "name": "Darkblade Agent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/darkblade_agent.rs",
       "set": "grn"
     },
@@ -83890,24 +83890,24 @@
     {
       "name": "Dimir Spybug",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/dimir_spybug.rs",
       "set": "grn"
     },
     {
       "name": "Discovery // Dispersal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/discovery_dispersal.rs",
       "set": "grn"
     },
     {
       "name": "Disinformation Campaign",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/disinformation_campaign.rs",
       "set": "grn"
     },
@@ -83938,32 +83938,32 @@
     {
       "name": "Etrata, the Silencer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/etrata_the_silencer.rs",
       "set": "grn"
     },
     {
       "name": "Expansion // Explosion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/expansion_explosion.rs",
       "set": "grn"
     },
     {
       "name": "Firemind's Research",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/firemind_s_research.rs",
       "set": "grn"
     },
     {
       "name": "Goblin Electromancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/goblin_electromancer.rs",
       "set": "grn"
     },
@@ -83978,48 +83978,48 @@
     {
       "name": "House Guildmage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/house_guildmage.rs",
       "set": "grn"
     },
     {
       "name": "Hypothesizzle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/hypothesizzle.rs",
       "set": "grn"
     },
     {
       "name": "Invert // Invent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/invert_invent.rs",
       "set": "grn"
     },
     {
       "name": "Ionize",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/ionize.rs",
       "set": "grn"
     },
     {
       "name": "Lazav, the Multifarious",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/lazav_the_multifarious.rs",
       "set": "grn"
     },
     {
       "name": "League Guildmage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/league_guildmage.rs",
       "set": "grn"
     },
@@ -84050,8 +84050,8 @@
     {
       "name": "Mnemonic Betrayal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/mnemonic_betrayal.rs",
       "set": "grn"
     },
@@ -84082,8 +84082,8 @@
     {
       "name": "Nightveil Predator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/nightveil_predator.rs",
       "set": "grn"
     },
@@ -84098,16 +84098,16 @@
     {
       "name": "Niv-Mizzet, Parun",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/niv_mizzet_parun.rs",
       "set": "grn"
     },
     {
       "name": "Notion Rain",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/notion_rain.rs",
       "set": "grn"
     },
@@ -84130,8 +84130,8 @@
     {
       "name": "Piston-Fist Cyclops",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/piston_fist_cyclops.rs",
       "set": "grn"
     },
@@ -84154,32 +84154,32 @@
     {
       "name": "Ral's Dispersal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/ral_s_dispersal.rs",
       "set": "grn"
     },
     {
       "name": "Ral's Staticaster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/ral_s_staticaster.rs",
       "set": "grn"
     },
     {
       "name": "Ral, Caller of Storms",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/ral_caller_of_storms.rs",
       "set": "grn"
     },
     {
       "name": "Ral, Izzet Viceroy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/ral_izzet_viceroy.rs",
       "set": "grn"
     },
@@ -84202,24 +84202,24 @@
     {
       "name": "Sonic Assault",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/sonic_assault.rs",
       "set": "grn"
     },
     {
       "name": "Thief of Sanity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/thief_of_sanity.rs",
       "set": "grn"
     },
     {
       "name": "Thought Erasure",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/thought_erasure.rs",
       "set": "grn"
     },
@@ -84242,8 +84242,8 @@
     {
       "name": "Unmoored Ego",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/unmoored_ego.rs",
       "set": "grn"
     },
@@ -84274,16 +84274,16 @@
     {
       "name": "Wee Dragonauts",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/wee_dragonauts.rs",
       "set": "grn"
     },
     {
       "name": "Whisper Agent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/whisper_agent.rs",
       "set": "grn"
     },
@@ -84770,312 +84770,312 @@
     {
       "name": "Barrier of Bones",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/barrier_of_bones.rs",
       "set": "grn"
     },
     {
       "name": "Blood Operative",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/blood_operative.rs",
       "set": "grn"
     },
     {
       "name": "Boros Locket",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/boros_locket.rs",
       "set": "grn"
     },
     {
       "name": "Chamber Sentry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/chamber_sentry.rs",
       "set": "grn"
     },
     {
       "name": "Child of Night",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/child_of_night.rs",
       "set": "grn"
     },
     {
       "name": "Chromatic Lantern",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/chromatic_lantern.rs",
       "set": "grn"
     },
     {
       "name": "Creeping Chill",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/creeping_chill.rs",
       "set": "grn"
     },
     {
       "name": "Deadly Visit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/deadly_visit.rs",
       "set": "grn"
     },
     {
       "name": "Dimir Locket",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/dimir_locket.rs",
       "set": "grn"
     },
     {
       "name": "Doom Whisperer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/doom_whisperer.rs",
       "set": "grn"
     },
     {
       "name": "Douser of Lights",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/douser_of_lights.rs",
       "set": "grn"
     },
     {
       "name": "Gatekeeper Gargoyle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/gatekeeper_gargoyle.rs",
       "set": "grn"
     },
     {
       "name": "Glaive of the Guildpact",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/glaive_of_the_guildpact.rs",
       "set": "grn"
     },
     {
       "name": "Golgari Locket",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/golgari_locket.rs",
       "set": "grn"
     },
     {
       "name": "Gruesome Menagerie",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/gruesome_menagerie.rs",
       "set": "grn"
     },
     {
       "name": "Guildmages' Forum",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/guildmages_forum.rs",
       "set": "grn"
     },
     {
       "name": "Hired Poisoner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/hired_poisoner.rs",
       "set": "grn"
     },
     {
       "name": "Izzet Locket",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/izzet_locket.rs",
       "set": "grn"
     },
     {
       "name": "Kraul Raider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/kraul_raider.rs",
       "set": "grn"
     },
     {
       "name": "Kraul Swarm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/kraul_swarm.rs",
       "set": "grn"
     },
     {
       "name": "Lotleth Giant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/lotleth_giant.rs",
       "set": "grn"
     },
     {
       "name": "Mausoleum Secrets",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/mausoleum_secrets.rs",
       "set": "grn"
     },
     {
       "name": "Mephitic Vapors",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/mephitic_vapors.rs",
       "set": "grn"
     },
     {
       "name": "Moodmark Painter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/moodmark_painter.rs",
       "set": "grn"
     },
     {
       "name": "Necrotic Wound",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/necrotic_wound.rs",
       "set": "grn"
     },
     {
       "name": "Never Happened",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/never_happened.rs",
       "set": "grn"
     },
     {
       "name": "Pilfering Imp",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/pilfering_imp.rs",
       "set": "grn"
     },
     {
       "name": "Plaguecrafter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/plaguecrafter.rs",
       "set": "grn"
     },
     {
       "name": "Price of Fame",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/price_of_fame.rs",
       "set": "grn"
     },
     {
       "name": "Rampaging Monument",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/rampaging_monument.rs",
       "set": "grn"
     },
     {
       "name": "Ritual of Soot",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/ritual_of_soot.rs",
       "set": "grn"
     },
     {
       "name": "Selesnya Locket",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/selesnya_locket.rs",
       "set": "grn"
     },
     {
       "name": "Severed Strands",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/severed_strands.rs",
       "set": "grn"
     },
     {
       "name": "Spinal Centipede",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/spinal_centipede.rs",
       "set": "grn"
     },
     {
       "name": "Undercity Necrolisk",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/undercity_necrolisk.rs",
       "set": "grn"
     },
     {
       "name": "Veiled Shade",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/veiled_shade.rs",
       "set": "grn"
     },
     {
       "name": "Vicious Rumors",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/vicious_rumors.rs",
       "set": "grn"
     },
     {
       "name": "Wand of Vertebrae",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/wand_of_vertebrae.rs",
       "set": "grn"
     },
     {
       "name": "Whispering Snitch",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/whispering_snitch.rs",
       "set": "grn"
     }

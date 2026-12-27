@@ -555,3 +555,7 @@ path = "tests/suite_rna_scenarios.rs"
 [[test]]
 name = "grn_scenarios"
 path = "tests/suite_grn_scenarios.rs"
+
+[[test]]
+name = "grn_complete_games"
+path = "tests/grn_complete_games.rs"
