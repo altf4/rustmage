@@ -78,6 +78,14 @@ check_record!(
 check_record!(miracle::DrawLook, switch [], replay [player, cards]);
 
 check_record!(
+    programs::LibraryChoice,
+    switch [],
+    replay [operation, increase, remaining, top, bottom, graveyard]
+);
+
+check_record!(programs::SurveilIncrease, switch [], replay [look, offers]);
+
+check_record!(
     DamageChoice,
     switch [],
     replay [

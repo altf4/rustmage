@@ -25,6 +25,7 @@ mod entry_forms;
 mod fixture;
 mod funding;
 mod grn_black;
+mod grn_dimir;
 mod grn_guilds;
 mod hands;
 mod interruptions;
@@ -145,6 +146,7 @@ families! {
         ZoneReplacement,
     ],
     effect_forms: [EffectChoice],
+    grn_dimir: [SurveilIncrease],
     departures: [
         SneakReturnCost,
         WebSlingingReturnCost,
