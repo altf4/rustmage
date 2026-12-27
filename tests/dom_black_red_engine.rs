@@ -1696,3 +1696,232 @@ fn committed_blocker_count_lowers_power_until_the_second_exact_blocker_leaves() 
             .any(|a| a.card == card && a.blocked)
     );
 }
+
+const GOBLIN_MANA: CardRules = CardRules {
+    effect: Effect::Creature(1, 1),
+    activated: &[ActivatedAbility {
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cycling: false,
+        exhaust: false,
+        once_per_turn: false,
+        sorcery: false,
+        cost: ActivationCost {
+            additional: Some(AdditionalCost {
+                kind: EffectChoiceKind::SacrificePermanents(1),
+                filter: SacrificeFilter {
+                    keywords: Keywords::NONE,
+                    source_only: false,
+                    kinds: 0,
+                    nonland: false,
+                    other: false,
+                    tokens: None,
+                    artifact_enchantment_or_token: false,
+                    subtype: Some("Goblin"),
+                },
+            }),
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::AddMana(ManaProduction::Fixed([
+            0, 0, 0, 1, 0, 0,
+        ]))],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn announce_goblin_mana(game: &mut Game, source: CardId) {
+    choose(
+        game,
+        |action| matches!(action, Action::AnnounceMana { card, ability:0, .. } if *card == source),
+    );
+}
+
+fn pay_goblin_mana(game: &mut Game, goblin: CardId) {
+    let object = game.object_ref(goblin);
+    act(game, Action::ChooseAdditionalCost { object });
+    if matches!(game.state.pending, Pending::PayCosts { .. })
+        && game
+            .state
+            .announcing
+            .as_ref()
+            .is_some_and(|a| matches!(a.item.kind, StackKind::ActivatedAbility { .. }))
+    {
+        pay(game);
+    }
+}
+
+#[test]
+fn filtered_mana_sacrifice_uses_exact_goblins_in_priority_and_nested_payment() {
+    let goblin = Card::from_name("Goblin Motivator").unwrap();
+    let _rules = fixture_rules::activate(&[(goblin, &GOBLIN_MANA)]);
+    let actor = Player::P1;
+    let opponent = actor.other();
+    let mut game = scenario(actor);
+    game.state.players[actor.index()].mana = [0; 6];
+    let source = spawn(&mut game, actor, goblin, Zone::Battlefield);
+    game.state.objects[source as usize].summoning_sick = true;
+    let fodder = put(&mut game, actor, "Goblin Instigator", Zone::Battlefield);
+    let foreign = put(&mut game, opponent, "Goblin Instigator", Zone::Battlefield);
+    let wrong_type = put(&mut game, actor, "Bear Cub", Zone::Battlefield);
+    let spell = spawn(&mut game, actor, Card::Shock, Zone::Hand);
+
+    let mut priority = game.clone();
+    announce_goblin_mana(&mut priority, source);
+    for invalid in [foreign, wrong_type] {
+        let object = priority.object_ref(invalid);
+        reject(&mut priority, Action::ChooseAdditionalCost { object });
+    }
+    pay_goblin_mana(&mut priority, fodder);
+    assert!(priority.state.stack.is_empty());
+    assert_eq!(priority.state.players[actor.index()].mana[3], 1);
+    announce_goblin_mana(&mut priority, source);
+    let spent = game.object_ref(fodder);
+    reject(
+        &mut priority,
+        Action::ChooseAdditionalCost { object: spent },
+    );
+    pay_goblin_mana(&mut priority, source);
+    assert!(priority.state.stack.is_empty());
+    assert_eq!(priority.state.players[actor.index()].mana[3], 2);
+    assert_eq!(priority.object_view(source).zone, Zone::Graveyard);
+
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(opponent),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    announce_goblin_mana(&mut game, source);
+    pay_goblin_mana(&mut game, source);
+    assert!(game.state.stack.is_empty());
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(fodder).zone, Zone::Battlefield);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.state.players[opponent.index()].life, 18);
+}
+
+const KICKED_DIVISION: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        &[
+            Instruction::IfKicked { skip: 3 },
+            Instruction::SelectGroup(1),
+            Instruction::DamageDivided { total: 10 },
+            Instruction::Skip(1),
+            Instruction::Damage(5),
+        ],
+    ),
+    extras: &rustmage_core::cards::authored::CardExtras {
+        kicker_cost: Some(ManaCost {
+            colored: [0, 0, 0, 1, 0, 0],
+            generic: 5,
+        }),
+        kicked_targets: Some(TargetPlan::Groups(&[
+            TargetSpec::NONE,
+            TargetSpec {
+                max: 10,
+                ..TargetSpec::one(TargetRule::Any)
+            },
+        ])),
+        ..rustmage_core::cards::authored::CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn paid_kicker_division_owns_a_separate_target_group_and_retains_exact_shares() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &KICKED_DIVISION)]);
+    let actor = Player::P0;
+    let opponent = actor.other();
+    let mut root = scenario(actor);
+    let spell = spawn(&mut root, actor, Card::Shock, Zone::Hand);
+    let creature = put(&mut root, opponent, "Colossal Dreadmaw", Zone::Battlefield);
+
+    let mut ordinary = root.clone();
+    act(&mut ordinary, Action::AnnounceCast { card: spell });
+    act(&mut ordinary, Action::ChooseKicker { pay: false });
+    reject(
+        &mut ordinary,
+        Action::ChooseTarget {
+            target: Target::Player(opponent),
+        },
+    );
+    act(
+        &mut ordinary,
+        Action::ChooseTarget {
+            target: Target::Card(creature),
+        },
+    );
+    if ordinary.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut ordinary, Action::FinishTargets);
+    }
+    assert!(matches!(ordinary.state.pending, Pending::PayCosts { .. }));
+    pay(&mut ordinary);
+    assert!(
+        ordinary
+            .state
+            .stack
+            .last()
+            .unwrap()
+            .target_allocations
+            .is_none()
+    );
+    settle(&mut ordinary);
+    assert_eq!(ordinary.object_view(creature).damage, 5);
+
+    let mut no_creature = root.clone();
+    no_creature.move_object(creature, Zone::Exile);
+    act(&mut no_creature, Action::AnnounceCast { card: spell });
+    reject(&mut no_creature, Action::ChooseKicker { pay: false });
+    act(&mut no_creature, Action::ChooseKicker { pay: true });
+    act(
+        &mut no_creature,
+        Action::ChooseTarget {
+            target: Target::Player(opponent),
+        },
+    );
+    act(&mut no_creature, Action::FinishTargets);
+    act(
+        &mut no_creature,
+        Action::AllocateTargetAmount { amount: 10 },
+    );
+    pay(&mut no_creature);
+    settle(&mut no_creature);
+    assert_eq!(no_creature.state.players[opponent.index()].life, 10);
+
+    act(&mut root, Action::AnnounceCast { card: spell });
+    act(&mut root, Action::ChooseKicker { pay: true });
+    act(
+        &mut root,
+        Action::ChooseTarget {
+            target: Target::Player(opponent),
+        },
+    );
+    act(
+        &mut root,
+        Action::ChooseTarget {
+            target: Target::Card(creature),
+        },
+    );
+    act(&mut root, Action::FinishTargets);
+    reject(&mut root, Action::AllocateTargetAmount { amount: 0 });
+    reject(&mut root, Action::AllocateTargetAmount { amount: 10 });
+    act(&mut root, Action::AllocateTargetAmount { amount: 6 });
+    act(&mut root, Action::AllocateTargetAmount { amount: 4 });
+    pay(&mut root);
+    let mut stale = root.clone();
+    stale.move_object(creature, Zone::Exile);
+    stale.move_object(creature, Zone::Battlefield);
+    settle(&mut stale);
+    assert_eq!(stale.state.players[opponent.index()].life, 14);
+    assert_eq!(stale.object_view(creature).damage, 0);
+    settle(&mut root);
+    assert_eq!(root.state.players[opponent.index()].life, 14);
+    assert_eq!(root.object_view(creature).damage, 4);
+}
