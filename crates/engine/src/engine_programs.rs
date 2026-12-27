@@ -10408,7 +10408,10 @@ impl Game {
                     self.destroy_creatures_recording_graveyard(None, true, Some(item.controller));
                 }
                 Instruction::DestroyCreaturesRememberControllers => {
-                    self.destroy_creatures_recording_controllers();
+                    self.destroy_kinds_recording_controllers(1);
+                }
+                Instruction::DestroyKindsRememberControllers(kinds) => {
+                    self.destroy_kinds_recording_controllers(kinds);
                 }
                 Instruction::ExileTargetsRememberControllers => {
                     self.exile_targets_remember_controllers(&item);

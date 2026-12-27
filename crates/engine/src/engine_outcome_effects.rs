@@ -359,19 +359,19 @@ impl Game {
         self.finish_zone_events(&events, &observers);
     }
 
-    pub(super) fn destroy_creatures_recording_controllers(&mut self) {
-        let creatures = self
+    pub(super) fn destroy_kinds_recording_controllers(&mut self, kinds: u16) {
+        let permanents = self
             .state
             .objects
             .iter()
             .enumerate()
             .filter_map(|(index, object)| {
                 let id = index as CardId;
-                (object.zone == Zone::Battlefield && self.is_creature(id))
+                (object.zone == Zone::Battlefield && self.current_kinds(id) & kinds != 0)
                     .then(|| self.object_ref(id))
             })
             .collect::<Vec<_>>();
-        let (events, observers) = self.destroy_objects_batch(creatures);
+        let (events, observers) = self.destroy_objects_batch(permanents);
         let mut counts = [0u64; 2];
         for event in events
             .iter()

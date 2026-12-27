@@ -854,6 +854,14 @@ impl Game {
                 })
                 .count() as u128,
             AmountValue::MovedCount | AmountValue::RememberedCount => moved_count(),
+            AmountValue::RememberedControllerCount => self
+                .state
+                .resolving
+                .as_ref()
+                .and_then(|resolution| resolution.facts.as_ref())
+                .map_or(0, |facts| {
+                    u128::from(facts.remembered_controller_counts[item.controller.index()])
+                }),
             AmountValue::MovedCountShortfall(target) => {
                 u128::from(target).saturating_sub(moved_count())
             }

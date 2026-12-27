@@ -6774,6 +6774,9 @@ pub enum Instruction {
     DestroyAllCreaturesRememberOwned,
     /// Record each successful destruction by the creature's last controller.
     DestroyCreaturesRememberControllers,
+    /// Destroy the current matching permanents together and record each actual
+    /// destruction by its controller before it left the battlefield.
+    DestroyKindsRememberControllers(u16),
     /// Give each player one token per recorded destruction of a creature they controlled.
     CreateTokensForDestroyedCreatures(Card),
     /// Record each legal target by its current controller, then destroy them simultaneously.
@@ -10198,6 +10201,8 @@ pub enum AmountValue {
     EventObjectCount,
     /// Actual result of the preceding remembered zone-move instruction.
     MovedCount,
+    /// Successful moves recorded for the resolving controller before they occurred.
+    RememberedControllerCount,
     /// Count cards of the given kinds still in exile with the resolving ability's exact source.
     LinkedExileCardsOfKinds(u16),
     /// Positive difference between this threshold and the saved move count.
