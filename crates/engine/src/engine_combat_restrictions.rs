@@ -89,10 +89,25 @@ fn attack_matching_score_and_count(edges: &[(usize, Vec<usize>)], slots: usize) 
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn tax_attacks_until_next_turn(&mut self, defender: Player, amount: u32) {
+        let total = &mut self
+            .state
+            .combat_rules
+            .get_or_insert_with(Default::default)
+            .attack_taxes_until_next_turn[defender.index()];
+        *total = total.checked_add(amount).capacity("attack tax exhausted");
+    }
+
+    fn temporary_attack_tax(&self, defender: Player) -> u32 {
+        self.state.combat_rules.as_ref().map_or(0, |rules| {
+            rules.attack_taxes_until_next_turn[defender.index()]
+        })
+    }
+
     /// The generic costs of attacking this player and of attacking their planeswalkers.
     fn attack_controller_taxes(&self, defender: Player) -> (u32, u32) {
-        let mut player_cost = 0u32;
-        let mut walker_cost = 0u32;
+        let mut player_cost = self.temporary_attack_tax(defender);
+        let mut walker_cost = player_cost;
         for &source in &self.state.static_sources {
             let object = &self.state.objects[source as usize];
             if object.zone != Zone::Battlefield || object.controller != defender {
@@ -247,15 +262,16 @@ impl Game {
     }
     /// A printed provider may become active as a result of tapping attackers.
     pub(super) fn has_attack_tax_provider(&self) -> bool {
-        self.state.static_sources.iter().any(|&id| {
-            self.on_battlefield(id)
-                && self.state.objects[id as usize]
-                    .card
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|group| group.fragments.iter())
-                    .any(|fragment| attack_tax(fragment).is_some())
-        })
+        self.temporary_attack_tax(self.state.active.other()) != 0
+            || self.state.static_sources.iter().any(|&id| {
+                self.on_battlefield(id)
+                    && self.state.objects[id as usize]
+                        .card
+                        .static_ability_groups()
+                        .iter()
+                        .flat_map(|group| group.fragments.iter())
+                        .any(|fragment| attack_tax(fragment).is_some())
+            })
     }
     fn after_attacker_taps<T>(&self, attackers: &[Attacker], f: impl FnOnce(&Game) -> T) -> T {
         let mut preview = self.clone();

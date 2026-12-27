@@ -9508,6 +9508,9 @@ pub enum Instruction {
     /// Creatures currently controlled by opponents must attack if able each combat
     /// until the resolving controller's next turn.
     RequireOpposingAttacksUntilNextTurn,
+    /// Charge this much for each attacker at the resolving controller or their planeswalkers
+    /// until that player's next actual turn.
+    TaxAttacksAgainstControllerUntilNextTurn(u32),
     /// The specified players can't attack this ability's controller or their planeswalkers this turn.
     ProhibitAttacksOnControllerOrPlaneswalkersThisTurn(PlayerSet),
     /// The specified players cannot declare attackers at all this turn.

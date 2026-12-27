@@ -4566,6 +4566,9 @@ pub struct Observation {
     /// Resolving-controller counts applying to current creatures of their opponents.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub require_opposing_attack_until_next_turn: Option<[usize; 2]>,
+    /// Per-attacker generic costs by defender seat, expiring on each defender's next turn.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub attack_taxes_until_next_turn: Option<[u32; 2]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cannot_block_this_turn: Option<[bool; 2]>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -16858,6 +16861,10 @@ impl Game {
             require_opposing_attack_until_next_turn: s.combat_rules.as_ref().and_then(|rules| {
                 (rules.require_opposing_attack_until_next_turn != [0; 2])
                     .then_some(rules.require_opposing_attack_until_next_turn)
+            }),
+            attack_taxes_until_next_turn: s.combat_rules.as_ref().and_then(|rules| {
+                (rules.attack_taxes_until_next_turn != [0; 2])
+                    .then_some(rules.attack_taxes_until_next_turn)
             }),
             cannot_block_this_turn: s.combat_rules.as_ref().and_then(|rules| {
                 (rules.cannot_block_this_turn != [false; 2]).then_some(rules.cannot_block_this_turn)

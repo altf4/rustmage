@@ -14392,6 +14392,9 @@ impl Game {
                 Instruction::RequireOpposingAttacksUntilNextTurn => {
                     self.require_opposing_attacks_until_next_turn(item.controller);
                 }
+                Instruction::TaxAttacksAgainstControllerUntilNextTurn(amount) => {
+                    self.tax_attacks_until_next_turn(item.controller, amount);
+                }
                 Instruction::ProhibitAttacksOnControllerOrPlaneswalkersThisTurn(players) => {
                     self.prohibit_attacks_on_controller_or_planeswalkers_this_turn(&item, players);
                 }

@@ -922,3 +922,149 @@ fn opposing_nonmana_activations_pay_each_own_turn_tax_and_mana_abilities_are_exe
         assert!(game.legal_actions().contains(&activate));
     }
 }
+
+const PROTECT_DEFENDER_SEAT: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::TaxAttacksAgainstControllerUntilNextTurn(2)],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn start_attack_declaration(game: &mut Game) {
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+}
+
+#[test]
+fn temporary_attack_taxes_protect_the_resolving_seat_and_its_walkers_until_its_turn() {
+    let spirit = named("Hill Giant");
+    let _rules = fixture_rules::activate(&[(spirit, &PROTECT_DEFENDER_SEAT)]);
+    for defender in [Player::P0, Player::P1] {
+        let attacker = defender.other();
+        let mut game = scenario(defender);
+        let first = spawn(&mut game, defender, spirit, Zone::Hand);
+        cast(&mut game, first, None);
+        settle(&mut game);
+        game.move_object(first, Zone::Graveyard);
+
+        let second = spawn(&mut game, defender, spirit, Zone::Hand);
+        cast(&mut game, second, None);
+        pass_pair(&mut game);
+        assert!(matches!(
+            game.state.stack.last().unwrap().kind,
+            StackKind::TriggeredAbility { .. }
+        ));
+        game.change_controller(game.object_ref(second), attacker);
+        settle(&mut game);
+
+        let creature = put(&mut game, attacker, "Bear Cub", Zone::Battlefield);
+        let walker_attacker = put(&mut game, attacker, "Grizzly Bears", Zone::Battlefield);
+        let battle_attacker = put(&mut game, attacker, "Goblin Piker", Zone::Battlefield);
+        let walker = put(
+            &mut game,
+            defender,
+            "Oko, the Ringleader",
+            Zone::Battlefield,
+        );
+        game.add_counter(walker, CounterKind::Loyalty, 5);
+        let walker = game.object_ref(walker);
+        let battle = spawn(
+            &mut game,
+            attacker,
+            named("@fixture/siege-front"),
+            Zone::Battlefield,
+        );
+        game.add_counter(battle, CounterKind::Defense, 9);
+        let battle = game.object_ref(battle);
+        game.set_battle_protector(battle, defender);
+
+        approach_next_turn(&mut game);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.state.active, attacker);
+        let mut taxes = [0; 2];
+        taxes[defender.index()] = 4;
+        assert_eq!(
+            game.observe(attacker).attack_taxes_until_next_turn,
+            Some(taxes)
+        );
+
+        let attack_player = Action::Attack { card: creature };
+        let attack_walker = Action::AttackPlaneswalker {
+            card: walker_attacker,
+            defender: walker,
+        };
+        let attack_battle = Action::AttackBattle {
+            card: battle_attacker,
+            defender: battle,
+        };
+        start_attack_declaration(&mut game);
+        let mut battle_only = game.clone();
+        act(&mut battle_only, attack_battle.clone());
+        act(&mut battle_only, Action::FinishAttackers);
+        assert!(battle_only.observe(attacker).attack_payment.is_none());
+
+        game.state.players[attacker.index()].mana = [0, 0, 0, 0, 8, 0];
+        act(&mut game, attack_player.clone());
+        act(&mut game, attack_walker);
+        act(&mut game, attack_battle);
+        let selected = game.state.selected_attackers.clone();
+        act(&mut game, Action::FinishAttackers);
+        assert_eq!(game.observe(attacker).attack_payment.unwrap().generic, 8);
+        let paying = game.snapshot();
+        let mut aborted = game.clone();
+        act(&mut aborted, Action::AbortAttackPayment);
+        assert_eq!(aborted.state.pending, Pending::Attackers);
+        assert_eq!(aborted.state.selected_attackers, selected);
+        assert_eq!(
+            aborted.observe(attacker).attack_taxes_until_next_turn,
+            Some(taxes)
+        );
+        for card in [creature, walker_attacker, battle_attacker] {
+            assert!(!aborted.object_view(card).tapped);
+        }
+
+        reject(
+            &mut game,
+            Action::PayAttackCost {
+                payment: [0, 0, 0, 0, 7, 0],
+            },
+        );
+        let pay_full = Action::PayAttackCost {
+            payment: [0, 0, 0, 0, 8, 0],
+        };
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == pay_full)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed
+            .apply_index(attacker, game.revision(), index)
+            .unwrap();
+        act(&mut game, pay_full.clone());
+        assert!(indexed.snapshot() == game.snapshot());
+        indexed.restore(&paying).unwrap();
+        act(&mut indexed, pay_full);
+        assert!(indexed.snapshot() == game.snapshot());
+        assert_eq!(game.observe(defender).attackers.len(), 3);
+
+        approach_next_turn(&mut game);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.state.active, defender);
+        assert!(
+            game.observe(attacker)
+                .attack_taxes_until_next_turn
+                .is_none()
+        );
+        approach_next_turn(&mut game);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.state.active, attacker);
+        start_attack_declaration(&mut game);
+        act(&mut game, attack_player);
+        act(&mut game, Action::FinishAttackers);
+        assert!(game.observe(attacker).attack_payment.is_none());
+    }
+}
