@@ -363,7 +363,8 @@ fn attack_and_block_requirements_and_warkite_apply_to_exact_combat_objects() {
             .keywords
             .contains(Keywords::FLYING)
     );
-    step(&mut game, Step::Cleanup);
+    game.begin_step(Step::Cleanup);
+    game.finish_cleanup();
     assert_eq!(stats(&game, defender), (5, 5));
     assert!(
         game.object_view(defender)
