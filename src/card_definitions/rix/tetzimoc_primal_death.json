@@ -100,5 +100,8 @@
     "oracle_text_sha256": "65c921d352655aa19c87ad4742d8513aca1f23469139b0385fbddd6de8fbe1b3",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rix_cards_black_red_legendary.rs::tetzimoc_reveals_the_hand_source_and_destroys_only_marked_opposition"
+  ]
 }

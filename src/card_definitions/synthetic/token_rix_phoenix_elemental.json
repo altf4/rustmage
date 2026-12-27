@@ -70,5 +70,8 @@
     "oracle_text_sha256": "7d3c06cd7c796e35971275152acca35753644c8b700641ef2c3abb8924019fd3",
     "response_sha256": "af22f904a82492657afe64b1163af0922cdc2bc98c44dd54cfaa8c0d9d321295"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rix_cards_black_red_legendary.rs::rekindling_phoenix_makes_a_token_with_an_exact_upkeep_reanimation"
+  ]
 }

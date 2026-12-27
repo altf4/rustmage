@@ -130,5 +130,8 @@
     "oracle_text_sha256": "090190a8569866abb1bd2b286d6805ea1c7cc0875db869d1596757caa396fa1e",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rix_cards_black_red_legendary.rs::tilonallis_summoner_pays_red_plus_x_then_checks_blessing_at_cleanup"
+  ]
 }

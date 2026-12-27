@@ -80,5 +80,8 @@
     "oracle_text_sha256": "b68991e16e7df87da790717452a1e68f8dec3d313f480f5d63a7c306e1e90af0",
     "response_sha256": "c9e5e9628afa4028d94a6a01408fb20e8a14dcf4b63dbba13575ac703f83a200"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rix_cards_black_red_legendary.rs::angraths_ambusher_uses_the_live_angrath_planeswalker_type"
+  ]
 }
