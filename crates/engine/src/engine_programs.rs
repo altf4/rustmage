@@ -19465,9 +19465,16 @@ impl Game {
                     let recipients = self.battlefield_group(&item, filters);
                     self.tap_objects_as(item.controller, &recipients);
                 }
-                Instruction::UntapPermanentGroup(filters) => {
+                Instruction::UntapPermanentGroup(filters)
+                | Instruction::UntapPermanentGroupAndGrantKeywords { filters, .. } => {
                     let recipients = self.battlefield_group(&item, filters);
                     self.untap_objects(&recipients, untap_rules::UntapCause::Effect);
+                    if let Instruction::UntapPermanentGroupAndGrantKeywords { keywords, .. } =
+                        instruction
+                    {
+                        let source = item.source.ok_or("untap grant has an object source")?;
+                        self.grant_keyword_effects(&recipients, source.object, keywords);
+                    }
                 }
                 Instruction::UntapSubtype {
                     players,
@@ -22517,6 +22524,15 @@ impl Game {
                 }
                 Instruction::DestroySource => {
                     self.destroy_objects_outcome(item.source.map(|source| source.object));
+                }
+                Instruction::DestroyTargetGainLifeEqualToughness => {
+                    if let Some(target) = Self::destruction_targets(&item.targets).find(|object| {
+                        self.on_battlefield(object.card) && self.object_ref(object.card) == *object
+                    }) {
+                        let toughness = self.stats(target.card).toughness.max(0);
+                        self.destroy_objects_outcome([target]);
+                        self.gain_life(item.controller, toughness);
+                    }
                 }
                 Instruction::Exile
                 | Instruction::Destroy

@@ -8603,6 +8603,11 @@ pub enum Instruction {
     TapNonlandsAndSkipNextUntap(PlayerSet),
     /// Untap the current deduplicated non-targeted battlefield recipient union.
     UntapPermanentGroup(&'static [BattlefieldFilter]),
+    /// Untap and grant through cleanup to the same exact non-targeted group.
+    UntapPermanentGroupAndGrantKeywords {
+        filters: &'static [BattlefieldFilter],
+        keywords: Keywords,
+    },
     /// Freeze controlled creatures with any kind of counter, then grant through cleanup.
     GrantCounterBearingCreatures(Keywords),
     /// Remove only these keyword abilities from a frozen union through cleanup.
@@ -9288,6 +9293,8 @@ pub enum Instruction {
     ReturnSourceTappedAttackingWithCounter(CounterKind),
     ReturnTargetAttackingWithCounter(CounterKind),
     Destroy,
+    /// Attempt to destroy a live target and gain life from its pre-destruction toughness.
+    DestroyTargetGainLifeEqualToughness,
     /// Destroy this exact permanent without targeting it.
     DestroySource,
     DestroyCounted {

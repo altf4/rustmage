@@ -466,3 +466,163 @@ fn required_upkeep_exile_cannot_pay_with_a_noncreature_or_an_opponents_card() {
     assert_eq!(game.object_view(land).zone, Zone::Graveyard);
     assert_eq!(game.object_view(other).zone, Zone::Graveyard);
 }
+
+const DESTRUCTION_LIFE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        &[Instruction::DestroyTargetGainLifeEqualToughness],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn destruction_life_uses_resolution_toughness_even_when_destruction_is_prevented() {
+    let shock = Card::from_name("Shock").unwrap();
+    let _rules = fixture_rules::activate(&[(shock, &DESTRUCTION_LIFE)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let victim = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    let spell = spawn(&mut game, p, shock, Zone::Hand);
+    let life = game.state.players[p.index()].life;
+    cast(&mut game, spell, Some(Target::Card(victim)));
+    let saved = game.snapshot();
+
+    for indestructible in [false, true] {
+        game.restore(&saved).unwrap();
+        game.add_counter(victim, CounterKind::PlusOne, 2);
+        if indestructible {
+            game.state.objects[victim as usize].gained_keywords = Keywords::INDESTRUCTIBLE;
+        }
+        settle(&mut game);
+        assert_eq!(game.state.players[p.index()].life, life + 5);
+        assert_eq!(
+            game.object_view(victim).zone,
+            if indestructible {
+                Zone::Battlefield
+            } else {
+                Zone::Graveyard
+            }
+        );
+    }
+    game.restore(&saved).unwrap();
+    game.move_object(victim, Zone::Exile);
+    game.move_object(victim, Zone::Battlefield);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, life);
+    assert_eq!(game.object_view(victim).zone, Zone::Battlefield);
+}
+
+const PROTECTED_UNTAP_KEYWORDS: Keywords = Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE);
+const PROTECTED_UNTAP: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::UntapPermanentGroupAndGrantKeywords {
+            filters: &[BattlefieldFilter {
+                kinds: 1,
+                relation: 0,
+                nonland: false,
+                tapped: None,
+                without: Keywords::NONE,
+                subtype: None,
+                max_mana: u32::MAX,
+            }],
+            keywords: PROTECTED_UNTAP_KEYWORDS,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+const ARTIFACT_CREATURE_ANIMATOR: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    activated: &[ActivatedAbility {
+        origin: ActivationOrigin::Battlefield,
+        guard: ActivationGuard::Always,
+        cost: ActivationCost {
+            tap: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+            zone: TargetZone::Battlefield,
+            kinds: 16,
+            relation: 0,
+            other: true,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        })),
+        program: &[Instruction::AnimateArtifactTargetsWhileSourceTapped { base: (4, 4) }],
+        sorcery: false,
+        once_per_turn: false,
+        cycling: false,
+        exhaust: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn untap_and_keyword_grant_keep_the_same_creature_group_through_the_untap() {
+    let opt = Card::from_name("Opt").unwrap();
+    let bear = Card::from_name("Bear Cub").unwrap();
+    let _rules =
+        fixture_rules::activate(&[(opt, &PROTECTED_UNTAP), (bear, &ARTIFACT_CREATURE_ANIMATOR)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let animator = spawn(&mut game, p, bear, Zone::Battlefield);
+    let quiet = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let stunned = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    let other = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    let animated = put(&mut game, p, "Springleaf Drum", Zone::Battlefield);
+    let ordinary = put(&mut game, p, "Springleaf Drum", Zone::Battlefield);
+
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: animator,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(animated),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    settle(&mut game);
+    assert!(game.object_view(animator).tapped);
+    assert!(game.object_view(animated).is_creature());
+    game.state.objects[stunned as usize].tapped = true;
+    game.add_counter(stunned, CounterKind::Stun, 1);
+    game.state.objects[animated as usize].tapped = true;
+
+    let spell = spawn(&mut game, p, opt, Zone::Hand);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    assert!(!game.object_view(animator).tapped);
+    assert!(!game.object_view(animated).tapped);
+    assert!(!game.object_view(animated).is_creature());
+    assert!(game.object_view(stunned).tapped);
+    assert_eq!(game.counter_count(stunned, CounterKind::Stun), 0);
+    for card in [animator, quiet, stunned, animated] {
+        assert!(
+            game.object_view(card)
+                .keywords
+                .contains(PROTECTED_UNTAP_KEYWORDS)
+        );
+    }
+    for card in [other, ordinary] {
+        assert!(
+            !game
+                .object_view(card)
+                .keywords
+                .contains(PROTECTED_UNTAP_KEYWORDS)
+        );
+    }
+}
