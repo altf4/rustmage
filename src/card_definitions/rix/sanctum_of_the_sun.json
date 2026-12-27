@@ -165,5 +165,6 @@
     "index": 1,
     "sha256": "b2a609a45f9b920f957a1559c457bdbb172c0fff0d015749577f7e36339bd6c1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_green_lands_transforms.rs::azors_gateway_transforms_after_five_distinct_exiles_and_its_land_reads_life"
 }
