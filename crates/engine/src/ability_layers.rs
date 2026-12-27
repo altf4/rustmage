@@ -67,6 +67,8 @@ pub enum AdditionalTriggerScope {
     ControlledLandEntry,
     /// A land or this subtype entering caused a controlled permanent's trigger.
     ControlledLandOrSubtypeEntry(&'static str),
+    /// A controlled permanent of this subtype caused a controlled permanent's trigger.
+    ControlledSubtypeEntry(&'static str),
     /// Any permanent entering caused a controlled permanent's ability to trigger.
     ControlledPermanentEntry,
     /// A creature dying causes the triggered ability of a permanent you control.
@@ -826,6 +828,8 @@ pub enum StaticAbilityFragment {
     SourcePlaneswalkerAttackLimit,
     /// Its controller may activate loyalty abilities of this permanent twice each turn.
     SourceLoyaltyTwice,
+    /// This permanent's controller may activate each controlled planeswalker's loyalty abilities twice.
+    ControlledPlaneswalkerLoyaltyTwice,
     /// Its controller may activate this permanent's loyalty abilities at instant speed.
     SourceLoyaltyAtInstantSpeed,
     /// Effective on this exact permanent from its most recent entry until the end of that turn.

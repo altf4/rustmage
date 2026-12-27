@@ -2009,7 +2009,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         };
         let kinds = self.current_kinds(id);
         let entry_controller_this_turn = self.entry_controller_this_turn(self.object_ref(id));
-        let loyalty_usage = self.source_loyalty_usage(id);
+        let loyalty_usage = self.source_loyalty_usage(id, kinds);
         let (enchanted_or_equipped, modifying_attachment) =
             self.attachment_status(self.reference(id));
         let counters = self.counter_amounts(id);

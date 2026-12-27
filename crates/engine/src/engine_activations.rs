@@ -654,7 +654,9 @@ impl Game {
             && (!sorcery
                 || (kinds & 64 != 0
                     && world.game().state.players[actor.index()].planeswalker_loyalty_prohibited)
-                || !world.source_loyalty_usage(card).can_activate(actor)
+                || !world
+                    .source_loyalty_usage(card, world.kinds(card))
+                    .can_activate(actor)
                 || (change < 0 && object.counters.loyalty < u64::from(change.unsigned_abs())))
         {
             return false;

@@ -1172,15 +1172,21 @@ pub(super) trait CharacteristicWorld {
             keywords
         }
     }
-    fn source_loyalty_usage(&self, id: CardId) -> LoyaltyUsage {
+    fn source_loyalty_usage(&self, id: CardId, kinds: u16) -> LoyaltyUsage {
         let object = self.object(id);
         let mut usage = object.loyalty_usage;
         if object.zone == Zone::Battlefield {
-            if self
-                .game()
-                .player_cast_grants_view(object.controller.index())
-                .is_some_and(|grants| grants.controlled_planeswalker_loyalty_twice)
-                && self.kinds(id) & 64 != 0
+            if kinds & crate::cards::PLANESWALKER_KIND != 0
+                && (self
+                    .game()
+                    .player_cast_grants_view(object.controller.index())
+                    .is_some_and(|grants| grants.controlled_planeswalker_loyalty_twice)
+                    || cast_origins::has_fragment(self, object.controller, |fragment| {
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::ControlledPlaneswalkerLoyaltyTwice
+                        )
+                    }))
             {
                 usage.enable_two(object.controller);
             }

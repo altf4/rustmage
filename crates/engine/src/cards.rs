@@ -4121,6 +4121,8 @@ pub enum TurnCallbackEvent {
     /// One event for each creature actually declared as a blocker.
     AnyCreatureBlocks,
     SpellCast,
+    /// The controller's committed instant and sorcery casts through the current turn.
+    InstantSorceryCastThisTurn,
     SpellCastManaValueAtLeast(u64),
     /// The first cast this turn matching any name remembered by the linked ability.
     FirstCastWithLinkedName,
@@ -8015,6 +8017,12 @@ pub enum Instruction {
     },
     /// A resolving effect divides this quantity between two distinct colors.
     AddManaSplitScaled {
+        first: ChoiceColor,
+        second: ChoiceColor,
+        amount: AmountValue,
+    },
+    /// Divide this quantity and keep only the produced mana through this turn.
+    AddTurnRetainedManaSplitScaled {
         first: ChoiceColor,
         second: ChoiceColor,
         amount: AmountValue,

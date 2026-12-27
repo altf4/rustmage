@@ -7495,6 +7495,7 @@ impl Game {
                             | TurnCallbackEvent::ControlledCreatureCombatDamagePlayerPowerAtMost(_)
                             | TurnCallbackEvent::OpponentCreatureDealtDamage
                             | TurnCallbackEvent::SpellCastManaValueAtLeast(_)
+                            | TurnCallbackEvent::InstantSorceryCastThisTurn
                     )
                     .then_some(TurnCallbackExpiry::EndOfTurn(self.state.turn));
                     self.schedule_turn_callback(&item, event, ability, once, expiry);
@@ -15568,6 +15569,11 @@ impl Game {
                     first,
                     second,
                     amount,
+                }
+                | Instruction::AddTurnRetainedManaSplitScaled {
+                    first,
+                    second,
+                    amount,
                 } => {
                     let total = u64::try_from(self.item_amount(amount, &item))
                         .capacity("split mana quantity exhausted");
@@ -15577,7 +15583,15 @@ impl Game {
                             second,
                             total,
                         });
-                        let quality = self.item_mana_quality(&item, production);
+                        let mut quality = self.item_mana_quality(&item, production);
+                        if matches!(
+                            instruction,
+                            Instruction::AddTurnRetainedManaSplitScaled { .. }
+                        ) {
+                            quality
+                                .get_or_insert(mana_lots::Quality::ORDINARY)
+                                .retention = crate::cards::ManaRetention::Turn;
+                        }
                         self.offer_effect_mana(
                             item.controller,
                             production,
