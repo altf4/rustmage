@@ -7411,6 +7411,8 @@ pub enum Instruction {
     /// Privately choose any number of the resolving controller's hand permanents,
     /// then put the exact chosen cards onto the battlefield simultaneously.
     DeployHandPermanents,
+    /// Privately choose any number of hand cards to enter as face-down 5/5 artifact creatures.
+    DeployHandFaceDownArtifacts,
     /// Privately choose up to a fixed number of matching hand permanents and
     /// put them onto the battlefield as one batch.
     DeployFilteredHandPermanents {

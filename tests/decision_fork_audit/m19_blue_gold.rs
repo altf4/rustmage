@@ -3,6 +3,7 @@ use super::*;
 pub(super) fn exercise(audit: &mut Audit) {
     revealed_exact_library_play(audit);
     resolved_entry_replacement_source(audit);
+    private_hand_artifact_deployment(audit);
 }
 
 fn revealed_exact_library_play(audit: &mut Audit) {
@@ -75,4 +76,28 @@ fn resolved_entry_replacement_source(audit: &mut Audit) {
             if *provider == source)
     });
     assert_eq!(t.game().object_view(devour).zone, Zone::Exile);
+}
+
+fn private_hand_artifact_deployment(audit: &mut Audit) {
+    const DEPLOY: CardRules = spell(&[Instruction::DeployHandFaceDownArtifacts]);
+    let mut t = Deal::new(&["Opt", "Shock", "Bear Cub"])
+        .rules("Opt", &DEPLOY)
+        .start(audit);
+    t.resolve("Opt");
+    let shock = t.game().object_ref(t.id("Shock"));
+    let creature = t.game().object_ref(t.id("Bear Cub"));
+    for object in [shock, creature] {
+        assert_eq!(
+            t.game().observe(P0).hand_choice.unwrap().kind,
+            HandChoiceKind::DeployFaceDownArtifacts
+        );
+        assert!(t.game().observe(P1).hand_choice.is_none());
+        t.act(Action::ChooseHandCard {
+            object: Some(object),
+        });
+    }
+    t.act(Action::ChooseHandCard { object: None });
+    let public = t.game().observe(P1).face_down_permanents;
+    assert_eq!(public.len(), 2);
+    assert!(public.iter().all(|row| row.underlying.is_none()));
 }

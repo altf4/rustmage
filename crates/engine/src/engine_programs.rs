@@ -12269,6 +12269,10 @@ impl Game {
                     self.start_controller_hand_permanent_deployment(&item, None, SearchFilter::Any);
                     return Ok(());
                 }
+                Instruction::DeployHandFaceDownArtifacts => {
+                    self.start_hand_artifact_deployment(item.controller);
+                    return Ok(());
+                }
                 Instruction::DeployFilteredHandPermanents { maximum, filter } => {
                     if maximum != 0 {
                         self.start_controller_hand_permanent_deployment(

@@ -25,6 +25,7 @@ pub enum HandChoiceKind {
     },
     DeployCreatures,
     DeployPermanents,
+    DeployFaceDownArtifacts,
     RevealSubset,
     RevealSubsetForControlledCast,
     ExileRevealedForControlledCast,
@@ -878,7 +879,9 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
             | HandChoiceKind::RevealSubtypeReflexive { subtype, .. } => {
                 in_hand && self.has_subtype(reference.card, subtype)
             }
-            HandChoiceKind::DeployCreatures | HandChoiceKind::DeployPermanents => unreachable!(),
+            HandChoiceKind::DeployCreatures
+            | HandChoiceKind::DeployPermanents
+            | HandChoiceKind::DeployFaceDownArtifacts => unreachable!(),
             HandChoiceKind::LookDiscardNonland
             | HandChoiceKind::LookMayExileNonlandWithPlaySurcharge(_)
             | HandChoiceKind::LookMayExileNonlandThenVictimDraw => {
@@ -1326,7 +1329,8 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                 | HandChoiceKind::RevealSubtypeReflexive { .. }
                 | HandChoiceKind::DiscardAnyReflexive { .. }
                 | HandChoiceKind::DeployCreatures
-                | HandChoiceKind::DeployPermanents => unreachable!(),
+                | HandChoiceKind::DeployPermanents
+                | HandChoiceKind::DeployFaceDownArtifacts => unreachable!(),
             }
         }
         if object.is_none() && interaction.kind == HandChoiceKind::DiscardRevealedNonlandOrMoveExile

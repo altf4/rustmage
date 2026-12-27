@@ -496,3 +496,103 @@ fn only_players_who_actually_sacrifice_reveal_and_deploy_their_top_card() {
         );
     }
 }
+
+const DEPLOY_FACE_DOWN: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::DeployHandFaceDownArtifacts],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn hand_artifacts_enter_face_down_together_and_preserve_private_identities() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &DEPLOY_FACE_DOWN)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let deployment = spawn(&mut game, player, Card::Shock, Zone::Hand);
+    let instant = put(&mut game, player, "Cancel", Zone::Hand);
+    let land = put(&mut game, player, "Island", Zone::Hand);
+    let kept = put(&mut game, player, "Bear Cub", Zone::Hand);
+    let original_refs = [game.object_ref(instant), game.object_ref(land)];
+    cast(&mut game, deployment, None);
+    pass_pair(&mut game);
+
+    let finish = Action::ChooseHandCard { object: None };
+    let mut choose_none = game.clone();
+    act(&mut choose_none, finish.clone());
+    assert!(choose_none.observe(player).face_down_permanents.is_empty());
+    for object in original_refs {
+        let action = Action::ChooseHandCard {
+            object: Some(object),
+        };
+        act(&mut game, action.clone());
+        reject(&mut game, action);
+        assert!(game.observe(opponent).hand_choice.is_none());
+        assert!(game.observe(opponent).face_down_permanents.is_empty());
+    }
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == finish)
+        .unwrap();
+    let revision = game.revision();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, revision, index).unwrap();
+    act(&mut game, finish);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+
+    let private = game.observe(player).face_down_permanents;
+    let public = game.observe(opponent).face_down_permanents;
+    assert_eq!(private.len(), 2);
+    assert_eq!(public.len(), 2);
+    assert_eq!(game.object_view(kept).zone, Zone::Hand);
+    for (row, visible) in private.iter().zip(&public) {
+        let exact = row.object;
+        assert!(
+            !original_refs
+                .iter()
+                .any(|original| original.card == exact.card)
+        );
+        assert_eq!(row.cause, FaceDownCause::ArtifactCreature);
+        assert_eq!(visible.object, exact);
+        assert!(visible.underlying.is_none());
+        let artifact = game.object_view(exact.card);
+        assert_eq!(artifact.zone, Zone::Battlefield);
+        assert_eq!(artifact.kinds, 17);
+        assert_eq!(artifact.name, "");
+        assert_eq!(stats(&game, exact.card), (5, 5));
+        assert!(!game.legal_actions().iter().any(|action| {
+            matches!(action, Action::BeginFaceUp { object, .. } if *object == exact)
+        }));
+    }
+    let concealed_instant = private
+        .iter()
+        .find(|row| row.underlying.is_some_and(|card| card.name() == "Cancel"))
+        .unwrap()
+        .object;
+    let copy = put(&mut game, player, "Quasiduplicate", Zone::Hand);
+    cast(&mut game, copy, Some(Target::Card(concealed_instant.card)));
+    settle(&mut game);
+    let token = game
+        .observe(opponent)
+        .objects
+        .into_iter()
+        .find(|row| row.is_token())
+        .unwrap();
+    assert_eq!(token.kinds, 17);
+    assert_eq!(stats(&game, token.id), (5, 5));
+    assert!(!game.is_face_down(token.reference));
+
+    game.move_object(concealed_instant.card, Zone::Graveyard);
+    let revealed = game
+        .observe(opponent)
+        .objects
+        .into_iter()
+        .find(|row| row.id == concealed_instant.card)
+        .unwrap();
+    assert_eq!(revealed.zone, Zone::Graveyard);
+    assert_eq!(revealed.card.name(), "Cancel");
+    assert!(!game.is_face_down(revealed.reference));
+}

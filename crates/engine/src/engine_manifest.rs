@@ -64,6 +64,7 @@ pub enum FaceDownCause {
     Manifest,
     Cloak,
     OtherEffect,
+    ArtifactCreature,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -72,6 +73,7 @@ impl FaceDownCause {
         let identity = match self {
             Self::Disguise | Self::Cloak => "@face-down/disguise",
             Self::Manifest | Self::OtherEffect => "@face-down/manifest",
+            Self::ArtifactCreature => "@face-down/artifact-5-5",
         };
         Card::from_name(identity).or_rollback("pinned face-down definition")
     }
@@ -1185,14 +1187,17 @@ impl Game {
         let view = &mut movement.before;
         view.card = cause.definition();
         view.name = "";
-        view.kinds = 1;
+        view.kinds = view.card.kind_mask();
         view.colors = 0;
         view.effective_legendary = None;
         view.granted_subtypes = GrantedSubtypes::default();
         view.entry_choice = None;
         view.abilities = None;
-        view.power = 2;
-        view.toughness = 2;
+        let Effect::Creature(power, toughness) = view.card.effect() else {
+            unreachable!("face-down permanent must have creature characteristics");
+        };
+        view.power = i128::from(power);
+        view.toughness = i128::from(toughness);
         view.power_above_base = false;
         view.keywords = view.card.keywords();
         view.face = None;

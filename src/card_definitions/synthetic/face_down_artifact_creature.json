@@ -1,0 +1,12 @@
+{
+  "name": "",
+  "catalogue_id": 11683,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "complete": false,
+  "physical_metadata_sha256": "7dc9d033e4267654a017b706ca6ae423090100e3af243f200e0b41d62fc8adc3",
+  "notes": "Copiable face-down characteristics from Tezzeret, Cruel Machinist. The underlying card is held privately and this definition is neither a card in a deck nor a token.",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TezzeretCruelMachinist.java",
+  "java_sha256": "e8b643dbdfd8959e213cd50cb85c4424b9f95793dbc9047c0245eceec5713a75"
+}
