@@ -1838,6 +1838,7 @@ impl Game {
                     | TriggerCondition::ControlledPermanentOfSubtypeBecomesTapped(_)
                     | TriggerCondition::ControlledCreatureFirstTapOwnTurn
                     | TriggerCondition::OpponentCreatureTappedByYou { .. }
+                    | TriggerCondition::OpponentCreatureTappedOutsideDeclaration
                     | TriggerCondition::SelfCast
                     | TriggerCondition::SelfCastKicked
                     | TriggerCondition::SelfCastAfterRangedSacrifice
@@ -3736,13 +3737,32 @@ impl Game {
     /// Apply one simultaneous tap event, then collect source-owned triggers.
     /// Entry status and virtual mana funding never use this transition.
     pub(super) fn tap_objects_as(&mut self, actor: Player, ids: &[CardId]) {
+        self.tap_objects_as_with_cause(actor, ids, false);
+    }
+
+    pub(super) fn tap_attackers_as(&mut self, actor: Player, ids: &[CardId]) {
+        self.tap_objects_as_with_cause(actor, ids, true);
+    }
+
+    fn tap_objects_as_with_cause(
+        &mut self,
+        actor: Player,
+        ids: &[CardId],
+        attack_declaration: bool,
+    ) {
         // Keep the ordinary single-source mana tap allocation-free.
         if let &[id] = ids {
             if self.tap_permanent(id) {
-                self.finish_tap_event(&[(actor, id)]);
+                self.finish_tap_event(&[(actor, id)], attack_declaration);
             }
         } else {
-            self.tap_objects_by(ids.iter().map(|&id| (actor, id)));
+            let changed: Vec<_> = ids
+                .iter()
+                .copied()
+                .filter(|&id| self.tap_permanent(id))
+                .map(|id| (actor, id))
+                .collect();
+            self.finish_tap_event(&changed, attack_declaration);
         }
     }
 
@@ -3761,7 +3781,7 @@ impl Game {
             .into_iter()
             .filter(|&(_, id)| self.tap_permanent(id))
             .collect();
-        self.finish_tap_event(&changed);
+        self.finish_tap_event(&changed, false);
         changed.len()
     }
 
@@ -3774,7 +3794,7 @@ impl Game {
         true
     }
 
-    fn finish_tap_event(&mut self, changed: &[(Player, CardId)]) {
+    fn finish_tap_event(&mut self, changed: &[(Player, CardId)], attack_declaration: bool) {
         // Every observer sees the complete simultaneous tapped result. No queued
         // effect resolves until the surrounding action or instruction completes.
         for &(_, id) in changed {
@@ -3784,10 +3804,10 @@ impl Game {
             self.tapped_triggers(id);
             self.temporary_self_tap_triggers(self.object_ref(id));
         }
-        self.tapped_batch_triggers(changed);
+        self.tapped_batch_triggers(changed, attack_declaration);
     }
 
-    fn tapped_batch_triggers(&mut self, changed: &[(Player, CardId)]) {
+    fn tapped_batch_triggers(&mut self, changed: &[(Player, CardId)], attack_declaration: bool) {
         if changed.is_empty() || self.state.tap_sources.is_empty() {
             return;
         }
@@ -3866,6 +3886,19 @@ impl Game {
                                 && self.queue_trigger(&source, index)
                             {
                                 self.state.pending_trigger_mut().entering_object = Some(reference);
+                            }
+                        }
+                    }
+                    TriggerCondition::OpponentCreatureTappedOutsideDeclaration
+                        if !attack_declaration =>
+                    {
+                        for &(_, id) in changed {
+                            if self.state.objects[id as usize].controller != source.controller
+                                && self.is_creature(id)
+                                && self.queue_trigger(&source, index)
+                            {
+                                let tapped = self.object_ref(id);
+                                self.state.pending_trigger_mut().refer_objects([tapped]);
                             }
                         }
                     }
@@ -7693,14 +7726,26 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::CounterAndDrawForController { amount } => {
+                Instruction::CounterAndDrawForController { amount }
+                | Instruction::CounterAndMillForController { amount } => {
                     for bound in &item.targets {
                         if let Some((id, controller)) = self
                             .bound_stack_item(bound)
                             .map(|victim| (victim.id, victim.controller))
                         {
                             self.counter_stack_item(id, false);
-                            self.draw_many(controller, u128::from(amount));
+                            if matches!(
+                                instruction,
+                                Instruction::CounterAndMillForController { .. }
+                            ) {
+                                self.mill_batch(
+                                    &[controller],
+                                    MillAmount::Fixed(amount),
+                                    item.controller,
+                                );
+                            } else {
+                                self.draw_many(controller, u128::from(amount));
+                            }
                         }
                     }
                 }
@@ -20303,6 +20348,7 @@ impl Game {
                     );
                 }
                 Instruction::GrantCreatures { filter, keywords }
+                | Instruction::GrantCreaturesRemembering { filter, keywords }
                 | Instruction::GrantCreatureKeywordAbilities { filter, keywords }
                 | Instruction::GrantCreaturesWithoutSubtype {
                     filter, keywords, ..
@@ -20341,6 +20387,14 @@ impl Game {
                         .source
                         .ok_or("instruction requires an object source")?
                         .object;
+                    if matches!(instruction, Instruction::GrantCreaturesRemembering { .. }) {
+                        let remembered = affected.iter().map(|&id| self.object_ref(id)).collect();
+                        self.state
+                            .resolving
+                            .as_mut()
+                            .ok_or("active resolution")?
+                            .remembered_objects = Some(remembered);
+                    }
                     if matches!(
                         instruction,
                         Instruction::GrantCreatureKeywordAbilities { .. }

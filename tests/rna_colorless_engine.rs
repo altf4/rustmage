@@ -307,3 +307,218 @@ fn a_damage_life_floor_can_be_ordered_with_an_opposing_life_loss_doubler() {
     act(&mut game, floor_first);
     assert_eq!(game.state.players[player.index()].life, -4);
 }
+
+#[test]
+fn the_main_phase_keyword_grant_places_counters_only_on_its_exact_creatures() {
+    const FORMATION: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::GrantCreaturesRemembering {
+                    filter: CreatureFilter {
+                        relation: 0,
+                        other: false,
+                        subtype: None,
+                        keyword: Keywords::NONE,
+                        attacking: false,
+                        tokens: None,
+                        artifact: false,
+                    },
+                    keywords: Keywords::INDESTRUCTIBLE,
+                },
+                Instruction::IfCastDuringYourMainPhase { skip: 2 },
+                Instruction::PutRememberedPermanentCounters {
+                    kind: CounterKind::PlusOne,
+                    amount: 1,
+                },
+                Instruction::GrantRememberedCreatures(Keywords::VIGILANCE),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let card = Card::from_name("Opt").unwrap();
+    let _scope = fixture_rules::activate(&[(card, &FORMATION)]);
+    for main_phase in [true, false] {
+        let player = Player::P0;
+        let mut game = scenario(player);
+        if !main_phase {
+            game.state.step = Step::Upkeep;
+        }
+        let ally = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let other = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+        put(&mut game, player, "Doubling Season", Zone::Battlefield);
+        let spell = spawn(&mut game, player, card, Zone::Hand);
+        cast(&mut game, spell, None);
+        settle(&mut game);
+        assert!(game.keywords(ally).contains(Keywords::INDESTRUCTIBLE));
+        assert_eq!(
+            game.keywords(ally).contains(Keywords::VIGILANCE),
+            main_phase
+        );
+        assert_eq!(
+            game.counter_count(ally, CounterKind::PlusOne),
+            if main_phase { 2 } else { 0 }
+        );
+        assert!(!game.keywords(other).contains(Keywords::INDESTRUCTIBLE));
+        assert_eq!(game.counter_count(other, CounterKind::PlusOne), 0);
+        let late = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        assert!(!game.keywords(late).contains(Keywords::INDESTRUCTIBLE));
+    }
+}
+
+#[test]
+fn counter_then_mill_uses_the_stack_controller_even_if_the_spell_is_uncounterable() {
+    const COLLAPSE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            &[Instruction::CounterAndMillForController { amount: 3 }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let collapse = Card::from_name("Negate").unwrap();
+    let _scope = fixture_rules::activate(&[(collapse, &COLLAPSE)]);
+    let player = Player::P0;
+    let victim = player.other();
+    for uncounterable in [false, true] {
+        let mut game = scenario(victim);
+        let target = put(
+            &mut game,
+            victim,
+            if uncounterable { "Void Rend" } else { "Murder" },
+            Zone::Hand,
+        );
+        let bear = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let spell = spawn(&mut game, player, collapse, Zone::Hand);
+        cast(&mut game, target, Some(Target::Card(bear)));
+        act(&mut game, Action::Pass);
+        cast(&mut game, spell, Some(Target::Spell(target)));
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.library_card_count(victim), 5);
+        assert_eq!(game.library_card_count(player), 8);
+        assert_eq!(
+            game.object_view(target).zone,
+            if uncounterable {
+                Zone::Stack
+            } else {
+                Zone::Graveyard
+            }
+        );
+    }
+}
+
+#[test]
+fn opposing_creature_tap_triggers_exclude_only_the_attack_declaration_tap() {
+    const OBSERVER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::OpponentCreatureTappedOutsideDeclaration,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        }],
+        ..CardRules::EMPTY
+    };
+    let observer = Card::from_name("Howling Mine").unwrap();
+    let _scope = fixture_rules::activate(&[(observer, &OBSERVER)]);
+    let player = Player::P0;
+    let other = player.other();
+    let mut game = scenario(other);
+    spawn(&mut game, player, observer, Zone::Battlefield);
+    let attacker = put(&mut game, other, "Bear Cub", Zone::Battlefield);
+    let controlled = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let mana_creature = put(&mut game, other, "Llanowar Elves", Zone::Battlefield);
+    let land = put(&mut game, other, "Forest", Zone::Battlefield);
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    choose(
+        &mut game,
+        |action| matches!(action, Action::Attack { card } if *card == attacker),
+    );
+    act(&mut game, Action::FinishAttackers);
+    assert!(game.object_view(attacker).tapped);
+    assert!(game.state.pending_triggers.is_empty());
+    assert!(game.state.stack.is_empty());
+    game.tap_objects_as(other, &[controlled, land, mana_creature, attacker]);
+    assert_eq!(game.state.pending_triggers.len(), 1);
+    game.prepare_triggers();
+    settle(&mut game);
+    assert_eq!(game.library_card_count(player), 7);
+}
+
+#[test]
+fn each_controlled_combat_hit_on_a_player_awards_loyalty_to_the_exact_source() {
+    const CALLBACK: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[
+            TriggeredAbility {
+                condition: TriggerCondition::SelfEnters,
+                targets: TargetPlan::NONE,
+                program: &[Instruction::ScheduleTurnTrigger {
+                    event: TurnCallbackEvent::ControlledCreatureCombatDamageAnyPlayer,
+                    ability: 1,
+                    once: false,
+                }],
+            },
+            TriggeredAbility {
+                condition: TriggerCondition::Reflexive,
+                targets: TargetPlan::NONE,
+                program: &[Instruction::PutCounters {
+                    subject: Subject::Source,
+                    kind: CounterKind::Loyalty,
+                    amount: 1,
+                }],
+            },
+        ],
+        ..CardRules::EMPTY
+    };
+    let callback = Card::from_name("Grizzly Bears").unwrap();
+    let _scope = fixture_rules::activate(&[(callback, &CALLBACK)]);
+    let player = Player::P0;
+    let other = player.other();
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, callback, Zone::Hand);
+    let ally = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let enemy = put(&mut game, other, "Bear Cub", Zone::Battlefield);
+    let walker = put(
+        &mut game,
+        other,
+        "Kasmina, Enigmatic Mentor",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 5);
+    cast(&mut game, source, None);
+    settle(&mut game);
+
+    let events = [
+        (ally, Target::Player(other), true),
+        (ally, Target::Card(walker), true),
+        (second, Target::Player(other), true),
+        (enemy, Target::Player(player), true),
+        (second, Target::Player(other), false),
+    ]
+    .map(|(from, target, combat)| DamageEvent {
+        source: game.damage_source(from),
+        target,
+        amount: 1,
+        combat,
+        preventable: true,
+    });
+    game.apply_damage_batch(&events);
+    game.prepare_triggers();
+    while let Some(action) = game
+        .legal_actions()
+        .into_iter()
+        .find(|action| matches!(action, Action::PutTrigger { .. }))
+    {
+        act(&mut game, action);
+    }
+    settle(&mut game);
+    assert_eq!(game.counter_count(source, CounterKind::Loyalty), 2);
+    game.apply_damage_batch(&events[..1]);
+    game.prepare_triggers();
+    game.move_object(source, Zone::Graveyard);
+    game.move_object(source, Zone::Battlefield);
+    settle(&mut game);
+    assert_eq!(game.counter_count(source, CounterKind::Loyalty), 0);
+}

@@ -14947,7 +14947,7 @@ impl Game {
         }
         self.state.attackers.extend(declared.iter().cloned());
         if !pre_tapped {
-            self.tap_objects_as(actor, &to_tap);
+            self.tap_attackers_as(actor, &to_tap);
         }
         let power_event = self.record_attack_turn_facts(actor, &declared);
         let first_attack_trigger = self.state.pending_triggers.len();

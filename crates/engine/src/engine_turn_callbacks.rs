@@ -110,7 +110,8 @@ impl Game {
                 TurnCallbackEvent::ControlledCreatureCombatDamagePlayerCohort(_) => {
                     player_cohorts = true;
                 }
-                TurnCallbackEvent::ControlledCreatureCombatDamagePlayer(_) => {
+                TurnCallbackEvent::ControlledCreatureCombatDamagePlayer(_)
+                | TurnCallbackEvent::ControlledCreatureCombatDamageAnyPlayer => {
                     player_targeted = true;
                 }
                 TurnCallbackEvent::ControlledCreatureCombatDamagePlayerPowerAtMost(_) => {
@@ -174,6 +175,9 @@ impl Game {
                 }
                 TurnCallbackEvent::NamedCreatureCombatDamagePlayer(chosen) => {
                     name.is_some_and(|name| chosen.matches(name))
+                }
+                TurnCallbackEvent::ControlledCreatureCombatDamageAnyPlayer => {
+                    row.item.controller == controller && matches!(recipient, Target::Player(_))
                 }
                 TurnCallbackEvent::ControlledCreatureCombatDamagePlayer(player) => {
                     row.item.controller == controller && recipient == Target::Player(player)

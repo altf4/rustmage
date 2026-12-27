@@ -4042,6 +4042,8 @@ pub enum TurnCallbackEvent {
     /// Once per damaged player and simultaneous batch of controlled creatures with these keywords.
     ControlledCreatureCombatDamagePlayerCohort(Keywords),
     NamedCreatureCombatDamagePlayer(crate::CardName),
+    /// Each controlled creature dealing positive combat damage to any actual player.
+    ControlledCreatureCombatDamageAnyPlayer,
     ControlledCreatureCombatDamagePlayer(crate::engine::Player),
     /// Each positive combat hit on a player by a controlled creature at or below this power.
     ControlledCreatureCombatDamagePlayerPowerAtMost(i32),
@@ -4127,6 +4129,9 @@ pub enum Instruction {
     /// Counter the unpaid spells and abilities as a single event.
     CounterOpponentsUnlessPayEach(u32),
     CounterAndDrawForController {
+        amount: u16,
+    },
+    CounterAndMillForController {
         amount: u16,
     },
     ReturnToHandCounted,
@@ -8822,6 +8827,11 @@ pub enum Instruction {
     GrantCreaturesWithPowerAtMost {
         filter: CreatureFilter,
         maximum: i32,
+        keywords: Keywords,
+    },
+    /// Keep the exact recipients of an until-cleanup grant for later instructions.
+    GrantCreaturesRemembering {
+        filter: CreatureFilter,
         keywords: Keywords,
     },
     /// Grant keywords to the remembered exact creature recipients until cleanup.
@@ -13650,6 +13660,8 @@ pub enum TriggerCondition {
     OpponentCreatureTappedByYou {
         one_or_more: bool,
     },
+    /// Each actual opposing creature tap unless declaring it as an attacker caused the tap.
+    OpponentCreatureTappedOutsideDeclaration,
     AttachedBecomesUntapped,
     AttachedCreatureBecomesTapped,
     /// Player event: the literal "Whenever you attack" clause.

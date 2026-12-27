@@ -250,6 +250,7 @@ impl Game {
                     | TriggerCondition::ControlledPermanentsOfSubtypeTapped { .. }
                     | TriggerCondition::ControlledCreatureFirstTapOwnTurn
                     | TriggerCondition::OpponentCreatureTappedByYou { .. }
+                    | TriggerCondition::OpponentCreatureTappedOutsideDeclaration
             )
         }) || card.static_ability_groups().iter().any(|group| {
             group.fragments.iter().any(|fragment| matches!(fragment,
