@@ -28,6 +28,8 @@ pub(super) fn exercise(audit: &mut Audit) {
         .start(audit);
     trial.resolve("Llanowar Elves");
     trial.resolve(legend);
+    // Resolve the first Ludevic's entry trigger before the next sorcery cast.
+    trial.pass();
     trial.resolve("Opt");
     assert!(!trial.game().observe(P0).players[P0.index()].citys_blessing);
     trial.resolve(legend);
