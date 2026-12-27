@@ -384,7 +384,7 @@ fn arrange(game: &mut Game, card: CardId, destination: LibraryDestination) {
 fn first_surveil_is_global_for_this_player_and_ignores_scry_and_reentry() {
     let _rules = fixture_rules::activate(&[
         (Card::Shock, &SCRY),
-        (Card::Opt, &SURVEIL),
+        (Card::from_name("Opt").unwrap(), &SURVEIL),
         (Card::GrizzlyBears, &FIRST_SURVEIL),
     ]);
     let player = Player::P0;
@@ -400,7 +400,12 @@ fn first_surveil_is_global_for_this_player_and_ignores_scry_and_reentry() {
     assert!(after_scry.players[player.index()].scried_or_surveilled_this_turn);
     assert!(!after_scry.players[player.index()].surveilled_this_turn);
 
-    let first = spawn(&mut game, player, Card::Opt, Zone::Hand);
+    let first = spawn(
+        &mut game,
+        player,
+        Card::from_name("Opt").unwrap(),
+        Zone::Hand,
+    );
     cast(&mut game, first, None);
     pass_pair(&mut game);
     arrange(&mut game, top, LibraryDestination::Top);
@@ -413,7 +418,12 @@ fn first_surveil_is_global_for_this_player_and_ignores_scry_and_reentry() {
     game.move_object(watcher, Zone::Exile);
     game.move_object(watcher, Zone::Battlefield);
     game.change_controller(game.object_ref(watcher), player);
-    let second = spawn(&mut game, player, Card::Opt, Zone::Hand);
+    let second = spawn(
+        &mut game,
+        player,
+        Card::from_name("Opt").unwrap(),
+        Zone::Hand,
+    );
     cast(&mut game, second, None);
     pass_pair(&mut game);
     arrange(&mut game, top, LibraryDestination::Top);
@@ -429,7 +439,12 @@ fn first_surveil_is_global_for_this_player_and_ignores_scry_and_reentry() {
     while let Some(library_card) = game.top_library_card(player) {
         game.move_object(library_card, Zone::Exile);
     }
-    let empty_look = spawn(&mut game, player, Card::Opt, Zone::Hand);
+    let empty_look = spawn(
+        &mut game,
+        player,
+        Card::from_name("Opt").unwrap(),
+        Zone::Hand,
+    );
     game.state.players[player.index()].mana = [8; 6];
     cast(&mut game, empty_look, None);
     settle(&mut game);
@@ -440,13 +455,18 @@ fn first_surveil_is_global_for_this_player_and_ignores_scry_and_reentry() {
 #[test]
 fn surveil_from_graveyard_observes_its_own_arrival_and_checks_its_incarnation() {
     let _rules = fixture_rules::activate(&[
-        (Card::Opt, &SURVEIL),
+        (Card::from_name("Opt").unwrap(), &SURVEIL),
         (Card::GrizzlyBears, &GRAVEYARD_SURVEIL),
     ]);
     let player = Player::P0;
     let mut game = scenario(player);
     let watcher = spawn(&mut game, player, Card::GrizzlyBears, Zone::Library);
-    let spell = spawn(&mut game, player, Card::Opt, Zone::Hand);
+    let spell = spawn(
+        &mut game,
+        player,
+        Card::from_name("Opt").unwrap(),
+        Zone::Hand,
+    );
     cast(&mut game, spell, None);
     pass_pair(&mut game);
     arrange(&mut game, watcher, LibraryDestination::Graveyard);
@@ -468,7 +488,12 @@ fn surveil_from_graveyard_observes_its_own_arrival_and_checks_its_incarnation() 
     act(&mut decline, Action::DeclineResolutionLife);
     assert_eq!(decline.state.players[player.index()].life, 20);
     assert_eq!(decline.object_view(watcher).zone, Zone::Graveyard);
-    let spell = spawn(&mut decline, player, Card::Opt, Zone::Hand);
+    let spell = spawn(
+        &mut decline,
+        player,
+        Card::from_name("Opt").unwrap(),
+        Zone::Hand,
+    );
     let top = decline.top_library_card(player).unwrap();
     cast(&mut decline, spell, None);
     pass_pair(&mut decline);
@@ -481,8 +506,10 @@ fn surveil_from_graveyard_observes_its_own_arrival_and_checks_its_incarnation() 
 
 #[test]
 fn a_live_surveil_condition_tracks_control_and_only_player_combat_damage() {
-    let _rules =
-        fixture_rules::activate(&[(Card::Opt, &SURVEIL), (Card::GrizzlyBears, &SURVEIL_COMBAT)]);
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Opt").unwrap(), &SURVEIL),
+        (Card::GrizzlyBears, &SURVEIL_COMBAT),
+    ]);
     let player = Player::P0;
     let opponent = player.other();
     let mut game = scenario(player);
@@ -493,7 +520,12 @@ fn a_live_surveil_condition_tracks_control_and_only_player_combat_damage() {
         "Liliana of the Veil",
         Zone::Battlefield,
     );
-    let spell = spawn(&mut game, player, Card::Opt, Zone::Hand);
+    let spell = spawn(
+        &mut game,
+        player,
+        Card::from_name("Opt").unwrap(),
+        Zone::Hand,
+    );
     assert!(
         !game
             .object_view(source)
@@ -569,7 +601,7 @@ const SURVEIL_PROVIDER: CardRules = CardRules {
 fn optional_surveillance_stacks_before_one_private_look() {
     let _rules = fixture_rules::activate(&[
         (Card::Shock, &SCRY),
-        (Card::Opt, &SURVEIL),
+        (Card::from_name("Opt").unwrap(), &SURVEIL),
         (Card::GrizzlyBears, &SURVEIL_PROVIDER),
         (Card::HillGiant, &FIRST_SURVEIL),
     ]);
@@ -583,7 +615,12 @@ fn optional_surveillance_stacks_before_one_private_look() {
     game.move_object(gone, Zone::Exile);
     spawn(&mut game, player, Card::HillGiant, Zone::Battlefield);
     let scry = spawn(&mut game, player, Card::Shock, Zone::Hand);
-    let spell = spawn(&mut game, player, Card::Opt, Zone::Hand);
+    let spell = spawn(
+        &mut game,
+        player,
+        Card::from_name("Opt").unwrap(),
+        Zone::Hand,
+    );
     let top = put(&mut game, player, "Mountain", Zone::Library);
     cast(&mut game, scry, None);
     pass_pair(&mut game);
@@ -664,7 +701,8 @@ const SELECT_GRAVEYARD_CAST: CardRules = CardRules {
 
 #[test]
 fn the_graveyard_cast_selection_can_choose_its_own_surveilled_spell() {
-    let _rules = fixture_rules::activate(&[(Card::Opt, &SELECT_GRAVEYARD_CAST)]);
+    let _rules =
+        fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &SELECT_GRAVEYARD_CAST)]);
     let player = Player::P0;
     let opponent = player.other();
     let mut game = scenario(player);
@@ -672,7 +710,12 @@ fn the_graveyard_cast_selection_can_choose_its_own_surveilled_spell() {
     let foreign = put(&mut game, opponent, "Shock", Zone::Graveyard);
     let creature = put(&mut game, player, "Bear Cub", Zone::Graveyard);
     let other = put(&mut game, player, "Divination", Zone::Graveyard);
-    let selection = spawn(&mut game, player, Card::Opt, Zone::Hand);
+    let selection = spawn(
+        &mut game,
+        player,
+        Card::from_name("Opt").unwrap(),
+        Zone::Hand,
+    );
     cast(&mut game, selection, None);
     pass_pair(&mut game);
     arrange(&mut game, selected, LibraryDestination::Graveyard);
@@ -750,7 +793,8 @@ fn begin_end_step(game: &mut Game) {
 
 #[test]
 fn graveyard_exile_casts_with_any_type_and_returns_only_its_retained_cohort() {
-    let _rules = fixture_rules::activate(&[(Card::Opt, &BORROW_OPPOSING_GRAVEYARD)]);
+    let _rules =
+        fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &BORROW_OPPOSING_GRAVEYARD)]);
     let player = Player::P0;
     let opponent = player.other();
     let mut game = scenario(player);
@@ -759,7 +803,12 @@ fn graveyard_exile_casts_with_any_type_and_returns_only_its_retained_cohort() {
     let creature = put(&mut game, opponent, "Bear Cub", Zone::Graveyard);
     let own = put(&mut game, player, "Island", Zone::Graveyard);
     let unrelated = put(&mut game, opponent, "Forest", Zone::Exile);
-    let spell = spawn(&mut game, player, Card::Opt, Zone::Hand);
+    let spell = spawn(
+        &mut game,
+        player,
+        Card::from_name("Opt").unwrap(),
+        Zone::Hand,
+    );
     cast(&mut game, spell, None);
     settle(&mut game);
     for object in [stolen, land, creature, spell] {

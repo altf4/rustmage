@@ -15,7 +15,9 @@ macro_rules! check_record {
     };
 }
 
-// Resolving the earlier effect reconstructs combat_rules, including frozen power ceilings.
+// Resolving the earlier effect reconstructs combat_rules, including frozen power
+// ceilings and temporary blocker keyword prohibitions. CastInfo's chosen creature
+// type is reconstructed by the corresponding declaration, including on spell copies.
 check_record!(
     State,
     switch [rng, search_chance, cast_rollback, entry_batch, transform_choices, zone_rules],

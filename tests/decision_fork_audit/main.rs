@@ -27,6 +27,7 @@ mod funding;
 mod grn_black;
 mod grn_dimir;
 mod grn_guilds;
+mod grn_izzet;
 mod hands;
 mod interruptions;
 mod layout;
@@ -147,6 +148,7 @@ families! {
     ],
     effect_forms: [EffectChoice],
     grn_dimir: [SurveilIncrease],
+    grn_izzet: [CastCreatureTypeChoice],
     departures: [
         SneakReturnCost,
         WebSlingingReturnCost,
