@@ -1483,38 +1483,138 @@ pub(super) fn nonbasic_land_type_setters<W: ability_world::CharacteristicWorld +
         .map(|(_, timestamp, kind)| (timestamp, kind))
 }
 
-pub(super) fn opposing_named_land_blankers<W: ability_world::CharacteristicWorld + ?Sized>(
-    world: &W,
-    controller: Player,
-) -> impl Iterator<Item = (ObjectRef, crate::CardName)> {
-    world
-        .roles()
-        .into_iter()
-        .flat_map(|roles| &roles.ability_removal_sources)
-        .copied()
-        .filter_map(move |source| {
+/// Chosen names come from the fixed card-name catalogue. Lookup depth is
+/// bounded by that catalogue, independent of the number of objects in play.
+#[derive(Default)]
+pub(super) struct NamedLandEffects {
+    clear_times: [std::collections::BTreeMap<&'static str, Vec<u64>>; 2],
+    other_removers: Vec<ObjectRef>,
+}
+
+impl NamedLandEffects {
+    pub(super) fn collect<W: ability_world::CharacteristicWorld + ?Sized>(world: &W) -> Self {
+        let mut found = Self::default();
+        let Some(roles) = world.roles() else {
+            return found;
+        };
+        for &source in &roles.ability_removal_sources {
             characteristic_layers::type_reads(1);
-            let provider = world.object(source.card);
-            if provider.zone != Zone::Battlefield
-                || world.reference(source.card) != source
-                || provider.controller == controller
-                || !world
-                    .definition(source.card)
-                    .static_ability_groups()
-                    .iter()
-                    .any(|group| {
-                        group.fragments.iter().any(|fragment| {
-                            matches!(fragment, StaticAbilityFragment::BlankOpposingNamedLands)
-                        }) && entry_modes::group_enabled(world, source, group)
-                    })
-            {
-                return None;
+            let object = world.object(source.card);
+            if object.zone != Zone::Battlefield || world.reference(source.card) != source {
+                continue;
             }
-            let Some(EntryChoiceValue::CardName(name)) = world.entry_value(source) else {
-                return None;
-            };
-            Some((source, name))
-        })
+            let mut named = false;
+            let mut other = false;
+            for group in world.definition(source.card).static_ability_groups() {
+                for fragment in group.fragments {
+                    match fragment {
+                        StaticAbilityFragment::BlankOpposingNamedLands => {
+                            named |= entry_modes::group_enabled(world, source, group);
+                        }
+                        StaticAbilityFragment::RemoveAttachedAbilities
+                        | StaticAbilityFragment::RemoveLiveAbilities(_)
+                        | StaticAbilityFragment::LoyaltyPlaneswalkerCreature => other = true,
+                        _ => {}
+                    }
+                }
+            }
+            if other {
+                found.other_removers.push(source);
+            }
+            if named
+                && let Some(EntryChoiceValue::CardName(name)) = world.entry_value(source)
+                && let Some(time) = ability_evaluation::provider_time(world, source)
+            {
+                let names = &mut found.clear_times[object.controller.other().index()];
+                for key in linear::name_keys(name.as_str()) {
+                    names.entry(key).or_default().push(time);
+                }
+            }
+        }
+        found
+    }
+
+    pub(super) fn has_names(&self, controller: Player) -> bool {
+        !self.clear_times[controller.index()].is_empty()
+    }
+
+    pub(super) fn matches(&self, controller: Player, name: &'static str) -> bool {
+        linear::name_keys(name).any(|key| self.clear_times[controller.index()].contains_key(key))
+    }
+
+    pub(super) fn any_removal(&self) -> bool {
+        !self.other_removers.is_empty() || self.clear_times.iter().any(|names| !names.is_empty())
+    }
+
+    pub(super) fn other_removers(&self) -> &[ObjectRef] {
+        legality_work::rows(&self.other_removers)
+    }
+
+    fn clear_times(&self, controller: Player, name: &'static str) -> Vec<u64> {
+        let names = &self.clear_times[controller.index()];
+        let mut times: Vec<_> = linear::name_keys(name)
+            .filter_map(|key| names.get(key))
+            .flat_map(|times| legality_work::rows(times).iter().copied())
+            .collect();
+        // A combined current name can match two entries for the same source.
+        linear::order(&mut times, |&time| u128::from(time));
+        times.dedup();
+        times
+    }
+}
+
+#[derive(Default)]
+pub(super) struct NamedLandRecipients {
+    by_name: [std::collections::BTreeMap<&'static str, Vec<CardId>>; 2],
+}
+
+impl NamedLandRecipients {
+    pub(super) fn collect<W: ability_world::CharacteristicWorld + ?Sized>(world: &W) -> Self {
+        let mut found = Self::default();
+        let effects = ability_evaluation::named_land_effects(world);
+        if effects.clear_times.iter().all(|names| names.is_empty()) {
+            return found;
+        }
+        let count = world.game().state.objects.len();
+        legality_work::charge(count);
+        characteristic_layers::type_reads(count);
+        for id in (0..count).map(|index| index as CardId) {
+            let object = world.object(id);
+            if object.zone != Zone::Battlefield || !effects.has_names(object.controller) {
+                continue;
+            }
+            let names = &effects.clear_times[object.controller.index()];
+            let keys = linear::name_keys(world.name(id)).filter(|key| names.contains_key(key));
+            let mut matching = keys.peekable();
+            if matching.peek().is_some() && world.kinds(id) & 2 != 0 {
+                for key in matching {
+                    found.by_name[object.controller.index()]
+                        .entry(key)
+                        .or_default()
+                        .push(id);
+                }
+            }
+        }
+        found
+    }
+
+    pub(super) fn for_source<W: ability_world::CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        source: ObjectRef,
+    ) -> Vec<CardId> {
+        let Some(EntryChoiceValue::CardName(chosen)) = world.entry_value(source) else {
+            return Vec::new();
+        };
+        let names = &self.by_name[world.object(source.card).controller.other().index()];
+        let mut recipients = linear::name_keys(chosen.as_str())
+            .filter_map(|key| names.get(key))
+            .flat_map(|ids| legality_work::rows(ids).iter().copied())
+            .collect::<Vec<_>>();
+        linear::order(&mut recipients, |&id| u128::from(id));
+        recipients.dedup();
+        recipients
+    }
 }
 
 pub(super) fn is_nonbasic_land<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -1618,13 +1718,21 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
             .map(|row| ((row.timestamp, row.timestamp), Event::Clear)),
     );
     if land_since.is_some() {
-        let name = std::cell::LazyCell::new(|| world.name(id));
-        events.extend(
-            opposing_named_land_blankers(world, object.controller)
-                .filter(|(_, choice)| choice.matches(*name))
-                .filter_map(|(source, _)| ability_evaluation::provider_time(world, source))
-                .map(|time| (land_effect_order(time), Event::Clear)),
-        );
+        if object.zone == Zone::Battlefield
+            && world
+                .roles()
+                .is_some_and(|roles| !roles.ability_removal_sources.is_empty())
+        {
+            let named = ability_evaluation::named_land_effects(world);
+            if named.has_names(object.controller) {
+                events.extend(
+                    named
+                        .clear_times(object.controller, world.name(id))
+                        .into_iter()
+                        .map(|time| (land_effect_order(time), Event::Clear)),
+                );
+            }
+        }
         let clears_land_subtypes = |fragment: &StaticAbilityFragment| {
             matches!(fragment, StaticAbilityFragment::ClearAttachedLandSubtypes)
         };

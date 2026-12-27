@@ -37,6 +37,7 @@ struct Layers {
     inherited: Option<Rc<AbilityEvaluation>>,
     controlled_subtypes: Vec<(Player, &'static [&'static str], bool)>,
     cross_zone_creature_subtypes: [Option<(bool, subtypes::CreatureTypeSet)>; 2],
+    named_land_effects: Option<Rc<subtypes::NamedLandEffects>>,
     controlled_land_mana_types: [Option<[u8; 2]>; 2],
     noncreature_cast_limits: [Option<cast_permissions::NoncreatureCastLimit>; 2],
     return_linked_exile_counts: Option<linear::IdMap<u64>>,
@@ -113,6 +114,7 @@ pub(super) fn during_visit<T>(
             inherited: None,
             controlled_subtypes: Vec::new(),
             cross_zone_creature_subtypes: [None; 2],
+            named_land_effects: None,
             controlled_land_mana_types: [None; 2],
             noncreature_cast_limits: [None; 2],
             return_linked_exile_counts: None,
@@ -161,6 +163,19 @@ fn current<W: CharacteristicWorld + ?Sized, T>(
             .filter(|view| view.owner == owner)
             .map(use_layers)
     })
+}
+
+pub(super) fn named_land_effects<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> Rc<subtypes::NamedLandEffects> {
+    if let Some(found) = current(world, |layers| layers.named_land_effects.clone()).flatten() {
+        return found;
+    }
+    let found = Rc::new(subtypes::NamedLandEffects::collect(world));
+    current(world, |layers| {
+        layers.named_land_effects = Some(Rc::clone(&found))
+    });
+    found
 }
 
 pub(super) fn cross_zone_creature_subtypes<W: CharacteristicWorld + ?Sized>(
@@ -892,7 +907,9 @@ fn shared_layers<W: CharacteristicWorld + ?Sized>(
     }
     // Standalone layer queries also need a single index of combat rows.
     // Projections share the underlying combat list but evaluate their own objects.
-    let set = during_visit(world.game(), || Rc::new(evaluate(world, inherited)));
+    let set = during_visit(world.game(), || {
+        during_visit(world, || Rc::new(evaluate(world, inherited)))
+    });
     current(world, |view| *slot(view, inherited) = Some(Rc::clone(&set)));
     set
 }
@@ -2298,6 +2315,8 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             .or_rollback("layer6 static provider has a shared entry/attachment timestamp")
     };
     let mut equipped_bonuses = Vec::new();
+    let named_land_recipients =
+        std::cell::LazyCell::new(|| subtypes::NamedLandRecipients::collect(world));
     let mut objects: Vec<_> = game
         .state
         .objects
@@ -2615,14 +2634,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         .filter(|&id| world.live_applies(source, effect, id))
                         .collect()
                 } else if removes_named_lands {
-                    characteristic_layers::type_reads(game.state.objects.len());
-                    (0..game.state.objects.len())
-                        .map(|id| id as CardId)
-                        .filter(|&id| {
-                            world.chosen_opposing_land_name_matches(source, id)
-                                && world.kinds(id) & 2 != 0
-                        })
-                        .collect()
+                    named_land_recipients.for_source(world, source)
                 } else if removes_attachment || removes_keywords {
                     object
                         .attached_to
@@ -2632,6 +2644,19 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 } else {
                     Vec::new()
                 };
+                let named_only = removes_named_lands
+                    && origin.fragments.iter().all(|fragment| {
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::EntryMode(_)
+                                | StaticAbilityFragment::BlankOpposingNamedLands
+                                | StaticAbilityFragment::LandMana {
+                                    recipients:
+                                        crate::cards::LandManaRecipients::OpposingSourceChosenName,
+                                    ..
+                                }
+                        )
+                    });
                 let mut rows = Vec::new();
                 if provides {
                     // Keep the original fragment numbers and recipient order.
@@ -2649,17 +2674,25 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     let self_only = origin.fragments.iter().all(|fragment| {
                         matches!(fragment, StaticAbilityFragment::KeywordGrant(_, grant) if grant.source_only)
                     });
-                    let targets = if self_only {
-                        i..i + 1
+                    let target_count = if named_only {
+                        recipients.len()
+                    } else if self_only {
+                        1
                     } else {
-                        0..game.state.objects.len()
+                        game.state.objects.len()
                     };
-                    for target in targets {
+                    for target in 0..target_count {
+                        let id = if named_only {
+                            recipients[target]
+                        } else if self_only {
+                            i as CardId
+                        } else {
+                            target as CardId
+                        };
                         legality_work::charge(1);
                         if removes_named_lands {
                             characteristic_layers::type_reads(1);
                         }
-                        let id = target as CardId;
                         let subtypes = std::cell::LazyCell::new(|| world.subtypes(id));
                         for (index, fragment) in origin.fragments.iter().enumerate() {
                             if disabled.as_ref().is_some_and(|flags| flags[index]) {
@@ -2692,29 +2725,34 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         }
                     }
                 }
-                let action = if removes {
-                    if provides {
-                        LayerSixAction::RemoveAndGrant(rows)
-                    } else {
-                        LayerSixAction::Remove
-                    }
-                } else if removes_keywords {
-                    LayerSixAction::RemoveKeywordsAndGrant {
-                        keywords: removed_keywords,
-                        grants: rows,
-                    }
+                if named_only && recipients.is_empty() && origin.first_layer < AbilityLayer::Ability
+                {
+                    None
                 } else {
-                    LayerSixAction::GrantEach(rows)
-                };
-                let index = effects.len();
-                effects.push(LayerSixEffect {
-                    provider: Some(id),
-                    started_earlier: origin.first_layer < AbilityLayer::Ability,
-                    timestamp: time,
-                    recipients,
-                    action,
-                });
-                Some(index)
+                    let action = if removes {
+                        if provides {
+                            LayerSixAction::RemoveAndGrant(rows)
+                        } else {
+                            LayerSixAction::Remove
+                        }
+                    } else if removes_keywords {
+                        LayerSixAction::RemoveKeywordsAndGrant {
+                            keywords: removed_keywords,
+                            grants: rows,
+                        }
+                    } else {
+                        LayerSixAction::GrantEach(rows)
+                    };
+                    let index = effects.len();
+                    effects.push(LayerSixEffect {
+                        provider: Some(id),
+                        started_earlier: origin.first_layer < AbilityLayer::Ability,
+                        timestamp: time,
+                        recipients,
+                        action,
+                    });
+                    Some(index)
+                }
             } else {
                 None
             };

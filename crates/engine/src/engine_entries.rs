@@ -445,28 +445,37 @@ impl EntryMove {
     pub(super) fn refresh_printed_land_abilities<W: ability_world::CharacteristicWorld + ?Sized>(
         &mut self,
         world: &W,
+        named: &mut Option<std::rc::Rc<subtypes::NamedLandEffects>>,
         preview: impl FnOnce(&Self) -> Option<ObjectView>,
     ) {
         self.loses_printed_land_abilities = false;
         if self.destination != Zone::Battlefield || self.face_down.is_some() {
             return;
         }
-        let basic_type_setter = !self.before.card.is_basic_land()
-            && subtypes::nonbasic_land_type_setters(world).next().is_some();
-        let mut named = subtypes::opposing_named_land_blankers(world, self.controller).peekable();
-        if !basic_type_setter && named.peek().is_none() {
+        let Some(roles) = world.roles() else { return };
+        if roles.characteristic_sources.is_empty() && roles.ability_removal_sources.is_empty() {
             return;
         }
-        let preview = self
-            .requires_characteristic_preview(world)
-            .then(|| preview(self))
-            .flatten();
+        let preview_needed = self.requires_characteristic_preview(world);
+        if self.entry_kinds() & 2 == 0 && !preview_needed {
+            return;
+        }
+        let basic_type_setter = !self.before.card.is_basic_land()
+            && subtypes::nonbasic_land_type_setters(world).next().is_some();
+        if !basic_type_setter && roles.ability_removal_sources.is_empty() {
+            return;
+        }
+        let named = named.get_or_insert_with(|| ability_evaluation::named_land_effects(world));
+        if !basic_type_setter && !named.has_names(self.controller) {
+            return;
+        }
+        let preview = preview_needed.then(|| preview(self)).flatten();
         let (kinds, name) = preview.as_ref().map_or_else(
             || (self.entry_kinds(), self.before.name),
             |entrant| (entrant.kinds, entrant.name),
         );
         self.loses_printed_land_abilities =
-            kinds & 2 != 0 && (basic_type_setter || named.any(|(_, chosen)| chosen.matches(name)));
+            kinds & 2 != 0 && (basic_type_setter || named.matches(self.controller, name));
     }
 
     pub(super) fn apply_impending_cost(&mut self, cast: Option<CastInfo>) {
@@ -1318,9 +1327,10 @@ impl Game {
             self.state.entry_batch.is_none(),
             "one entry transaction at a time"
         );
+        let mut named_land_effects = None;
         for movement in &mut moves {
             movement.apply_entry_prohibitions(self);
-            movement.refresh_printed_land_abilities(self, |m| {
+            movement.refresh_printed_land_abilities(self, &mut named_land_effects, |m| {
                 self.ghost_entry_preview(&m.replacement_preview())
             });
             self.replace_entry_controller(movement);
@@ -1434,6 +1444,7 @@ impl Game {
     fn initialize_entry_batch(&mut self, mut batch: EntryBatch) {
         let mut moves = std::mem::take(&mut batch.moves);
         // Freeze counter quantities before any entry payment or tap decision.
+        let mut named_land_effects = None;
         for movement in &mut moves {
             movement.apply_daybound_entry(
                 self.state.day_night,
@@ -1444,7 +1455,7 @@ impl Game {
                 },
             );
             if Self::can_replace_entry_controller(movement) {
-                movement.refresh_printed_land_abilities(self, |m| {
+                movement.refresh_printed_land_abilities(self, &mut named_land_effects, |m| {
                     self.ghost_entry_preview(&m.replacement_preview())
                 });
                 self.replace_entry_controller(movement);
@@ -1454,7 +1465,7 @@ impl Game {
             if movement.skipped {
                 continue;
             }
-            movement.refresh_printed_land_abilities(self, |m| {
+            movement.refresh_printed_land_abilities(self, &mut named_land_effects, |m| {
                 self.ghost_entry_preview(&m.replacement_preview())
             });
             movement.choose_battle_protector();
@@ -1470,6 +1481,7 @@ impl Game {
                         movement.controller,
                         per_kick * usize::from(movement.kicker_count),
                     );
+                    named_land_effects = None;
                 }
             }
             movement.qualify_effect_counter(self, |m| {

@@ -106,6 +106,7 @@ impl CardLayers for Card {
                             | StaticAbilityFragment::LinkedExileKeywords(_)
                         | StaticAbilityFragment::AttachedLinkedExileKeywords(_)
                             | StaticAbilityFragment::RemoveAttachedAbilities | StaticAbilityFragment::RemoveLiveAbilities(_)
+                            | StaticAbilityFragment::BlankOpposingNamedLands
                             | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
                             | StaticAbilityFragment::RemoveAttachedKeywords(_)
                             | StaticAbilityFragment::RemoveAttachedKeywordsIf { .. }
@@ -142,7 +143,6 @@ impl CardLayers for Card {
                             | StaticAbilityFragment::ChosenBasicLandType
                             | StaticAbilityFragment::ChosenBasicLandTypeInAddition
                             | StaticAbilityFragment::ControlledLandsAllBasicTypes
-                            | StaticAbilityFragment::BlankOpposingNamedLands
                             | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
                             | StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
                             | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
@@ -301,7 +301,6 @@ impl Game {
                             | StaticAbilityFragment::ControlledArtifactFood(_)
                             | StaticAbilityFragment::OtherCreaturesFood(_)
                             | StaticAbilityFragment::ControlledLandsAllBasicTypes
-                            | StaticAbilityFragment::BlankOpposingNamedLands
                             | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
                             | StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
                             | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts

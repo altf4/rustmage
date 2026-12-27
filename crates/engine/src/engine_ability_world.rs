@@ -1822,10 +1822,8 @@ pub(super) trait CharacteristicWorld {
                         .basic_land_types
                         .iter()
                         .any(|row| row.replaces_printed(self))
-                    || state.ability_removal_sources.iter().any(|&source| {
-                        self.object(source.card).zone == Zone::Battlefield
-                            && self.reference(source.card) == source
-                    })
+                    || !state.ability_removal_sources.is_empty()
+                        && ability_evaluation::named_land_effects(self).any_removal()
             })
     }
     #[cfg(feature = "test-support")]
@@ -2027,19 +2025,34 @@ pub(super) trait CharacteristicWorld {
         }
         // Unrelated removal sources need no whole-world layer-six evaluation.
         // Keep the evaluator for attachments: a competing effect may blank them.
+        if self
+            .roles()
+            .is_none_or(|state| state.ability_removal_sources.is_empty())
+        {
+            return true;
+        }
         let recipient = self.reference(id);
-        !self.roles().is_some_and(|state| {
-            state
-                .ability_removal_sources
-                .iter()
-                .any(|&source| self.attachment_link(source, recipient) ||
-                    self.definition(source.card).static_ability_groups().iter().flat_map(|group|group.fragments).any(|fragment|
-                        matches!(fragment, StaticAbilityFragment::RemoveLiveAbilities(effect) if self.live_applies(source,effect,id))
-                            || matches!(fragment, StaticAbilityFragment::BlankOpposingNamedLands)
-                                && self.chosen_opposing_land_name_matches(source, id)
-                                && self.kinds(id) & 2 != 0
-                    ))
-        }) || ability_evaluation::evaluate_abilities(self).result.objects[id as usize].printed
+        let named = ability_evaluation::named_land_effects(self);
+        let object = self.object(id);
+        let opposing_name = object.zone == Zone::Battlefield
+            && named.has_names(object.controller)
+            && named.matches(object.controller, self.name(id))
+            && self.kinds(id) & 2 != 0;
+        let removable = opposing_name
+            || named.other_removers().iter().any(|&source| {
+                self.attachment_link(source, recipient)
+                    || self
+                        .definition(source.card)
+                        .static_ability_groups()
+                        .iter()
+                        .flat_map(|group| group.fragments)
+                        .any(|fragment| {
+                            matches!(fragment, StaticAbilityFragment::RemoveLiveAbilities(effect)
+                            if self.live_applies(source, effect, id))
+                        })
+            });
+        !removable
+            || ability_evaluation::evaluate_abilities(self).result.objects[id as usize].printed
     }
 
     fn reference(&self, id: CardId) -> ObjectRef {
