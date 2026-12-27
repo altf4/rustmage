@@ -274,8 +274,9 @@ fn rix_maadi_reveler_has_an_independent_ordinary_and_spectacle_entry_branch() {
         announce_with_price(&mut game, card, spectacle, &[]);
         pass_pair(&mut game);
         pass_pair(&mut game);
-        if !spectacle {
-            act(&mut game, Action::Discard { card: discard });
+        act(&mut game, Action::Discard { card: discard });
+        if spectacle {
+            act(&mut game, Action::Discard { card: other });
         }
         settle(&mut game);
         assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
