@@ -6909,6 +6909,11 @@ pub enum Instruction {
         keyword: Keywords,
         amount: AmountValue,
     },
+    DamagePlayerCreaturesWithKeyword {
+        players: PlayerSet,
+        keyword: Keywords,
+        amount: AmountValue,
+    },
     /// Deal damage to the selected targets and a battlefield group in one event.
     DamageBattlefieldAndTargets {
         filters: &'static [BattlefieldFilter],

@@ -10704,11 +10704,25 @@ impl Game {
                 Instruction::DamageOtherCreaturesOfTargetController { group, amount } => {
                     self.damage_other_creatures_of_target_controller(&item, group, amount);
                 }
-                Instruction::DamageCreaturesWithKeyword { keyword, amount } => {
+                Instruction::DamageCreaturesWithKeyword { keyword, amount }
+                | Instruction::DamagePlayerCreaturesWithKeyword {
+                    keyword, amount, ..
+                } => {
                     let amount = i128::try_from(self.item_amount(amount, &item))
                         .capacity("damage amount exhausted");
-                    self.damage_permanents_matching(&item, amount, |game, id, _| {
-                        game.is_creature(id) && game.keywords(id).contains(keyword)
+                    let mut affected = [true; 2];
+                    if let Instruction::DamagePlayerCreaturesWithKeyword { players, .. } =
+                        instruction
+                    {
+                        affected = [false; 2];
+                        for player in self.program_players(players, &item) {
+                            affected[player.index()] = true;
+                        }
+                    }
+                    self.damage_permanents_matching(&item, amount, |game, id, object| {
+                        affected[object.controller.index()]
+                            && game.is_creature(id)
+                            && game.keywords(id).contains(keyword)
                     });
                 }
                 Instruction::DamageBattlefieldScaled { filters, amount } => {

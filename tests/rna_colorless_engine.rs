@@ -738,3 +738,42 @@ fn temporary_stats_and_haste_apply_to_only_the_actual_reanimated_incarnation() {
     assert!(!game.keywords(creature).contains(Keywords::HASTE));
     assert_eq!(game.object_view(creature).controller, other);
 }
+
+#[test]
+fn a_keyword_damage_cohort_includes_only_the_selected_players_current_creatures() {
+    const VOLLEY: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            &[
+                Instruction::Destroy,
+                Instruction::DamagePlayerCreaturesWithKeyword {
+                    players: PlayerSet::Opponent,
+                    keyword: Keywords::FLYING,
+                    amount: AmountValue::Fixed(1),
+                },
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let volley = Card::from_name("Opt").unwrap();
+    let _scope = fixture_rules::activate(&[(volley, &VOLLEY)]);
+    for player in [Player::P0, Player::P1] {
+        let other = player.other();
+        let mut game = scenario(player);
+        let target = put(&mut game, player, "Healer's Hawk", Zone::Battlefield);
+        let ally = put(&mut game, player, "Healer's Hawk", Zone::Battlefield);
+        let ground = put(&mut game, other, "Bear Cub", Zone::Battlefield);
+        let first = put(&mut game, other, "Healer's Hawk", Zone::Battlefield);
+        let second = put(&mut game, other, "Healer's Hawk", Zone::Battlefield);
+        let spell = spawn(&mut game, player, volley, Zone::Hand);
+        cast(&mut game, spell, Some(Target::Card(target)));
+        settle(&mut game);
+        for id in [target, first, second] {
+            assert_eq!(game.object_view(id).zone, Zone::Graveyard);
+        }
+        for id in [ally, ground] {
+            assert_eq!(game.object_view(id).zone, Zone::Battlefield);
+            assert_eq!(game.object_view(id).damage, 0);
+        }
+    }
+}
