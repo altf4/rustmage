@@ -474,3 +474,65 @@ fn an_exiled_token_does_not_count_and_a_stale_sole_target_cancels_the_shuffle() 
     assert_eq!(game.counter_count(victim, CounterKind::Hit), 0);
     assert_eq!(game.object_view(source).zone, Zone::Library);
 }
+
+#[test]
+fn expansion_target_menu_checks_irrelevant_price_providers_once() {
+    let mut game = scenario(P);
+    game.state.players[P.index()].mana = [0, 64, 0, 0, 0, 0];
+    let candidates = (0..48)
+        .map(|_| {
+            let spell = put(&mut game, P, "Opt", Zone::Hand);
+            cast(&mut game, spell, None);
+            Action::ChooseTarget {
+                target: Target::Spell(spell),
+            }
+        })
+        .collect::<Vec<_>>();
+    let expansion = put(&mut game, P, "Expansion // Explosion", Zone::Hand);
+    act(
+        &mut game,
+        Action::AnnounceSplit {
+            card: expansion,
+            half: SplitHalf::Left,
+            method: CastMethod::Normal,
+            flash_surcharge: false,
+        },
+    );
+    if matches!(game.state.pending, Pending::SpellCost { .. }) {
+        choose(&mut game, |action| {
+            matches!(action, Action::ChooseSpellCost { .. })
+        });
+    }
+    assert_eq!(game.state.pending, Pending::Targets { player: P });
+    let expected = game.legal_actions();
+    assert!(candidates.iter().all(|action| expected.contains(action)));
+
+    // Isolate the cost of additional static providers from the existing
+    // stack traversal. The full baseline must fit at the measured boundary.
+    let (mut low, mut high) = (0, 1 << 20);
+    while low < high {
+        let middle = low + (high - low) / 2;
+        Game::limit_next_legality_check(middle);
+        if game.legal_actions() == expected {
+            high = middle;
+        } else {
+            low = middle + 1;
+        }
+    }
+    Game::limit_next_legality_check(low);
+    assert_eq!(game.legal_actions(), expected);
+
+    let providers = 128;
+    for index in 0..providers {
+        let (controller, name) = if index % 2 == 0 {
+            (P, "Glorious Anthem")
+        } else {
+            (P.other(), "One with the Multiverse")
+        };
+        put(&mut game, controller, name, Zone::Battlefield);
+    }
+    // Allow a fixed number of additional reads per provider, independent of
+    // the number of legal spells in the target menu.
+    Game::limit_next_legality_check(low + 10 * providers);
+    assert_eq!(game.legal_actions(), expected);
+}
