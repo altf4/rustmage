@@ -55,4 +55,44 @@ pub(super) fn exercise(audit: &mut Audit) {
         assert_eq!(t.game().object_view(buried).zone, Zone::Graveyard);
         assert!(t.game().observe(P1).players[P0.index()].surveilled_this_turn);
     }
+    graveyard_cast_selection(audit);
+}
+
+fn graveyard_cast_selection(audit: &mut Audit) {
+    const LOOK: CardRules = spell(&[
+        Instruction::Surveil(1),
+        Instruction::ChooseInstantSorceryGraveyardCastThisTurn,
+    ]);
+    let mut t = Deal::new(&["Opt"])
+        .rules("Opt", &LOOK)
+        .top(&["Shock", "Island"])
+        .start(audit);
+    t.resolve("Opt");
+    let observation = t.game().observe(P0);
+    let buried = observation.library_choice.unwrap().remaining[0].id;
+    t.act(Action::ArrangeLibrary {
+        card: buried,
+        destination: LibraryDestination::Graveyard,
+    });
+    assert_eq!(t.kind(), K::EffectChoice);
+    let object = t.game().object_ref(buried);
+    t.act(Action::ChooseEffectObject { object });
+    let observation = t.game().observe(P0);
+    let [permission] = observation.paid_graveyard_cast_permissions.as_slice() else {
+        panic!("expected one exact permission");
+    };
+    assert_eq!(permission.exact_card, Some(object));
+    t.act(Action::AnnounceGraveyardPaid {
+        object,
+        permission: permission.id,
+        face: CastFace::Normal,
+        method: CastMethod::Normal,
+        flash_surcharge: false,
+    });
+    t.act(Action::ChooseTarget {
+        target: Target::Player(P1),
+    });
+    t.pay();
+    t.pass();
+    assert_eq!(t.game().object_view(buried).zone, Zone::Exile);
 }
