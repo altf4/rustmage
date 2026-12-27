@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "c07c1075c35d6e448537a6e5d4ec064d2c5ccfaa199a0f87035a0d2ef7cb60ac",
+  "catalogue_version": "50df1b59f939ee3a77714beec1add3c98e2b3849e787d78982b007f41c88ec29",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 10612,
+  "implemented_total": 10683,
   "token_definitions": 394,
   "emblem_definitions": 46,
   "adventure_definitions": 105,
@@ -85530,32 +85530,32 @@
     {
       "name": "Aether Tunnel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/aether_tunnel.rs",
       "set": "m19"
     },
     {
       "name": "Arcades, the Strategist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/arcades_the_strategist.rs",
       "set": "m19"
     },
     {
       "name": "Aven Wind Mage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/aven_wind_mage.rs",
       "set": "m19"
     },
     {
       "name": "Aviation Pioneer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/aviation_pioneer.rs",
       "set": "m19"
     },
@@ -85586,8 +85586,8 @@
     {
       "name": "Disperse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/disperse.rs",
       "set": "m19"
     },
@@ -85610,8 +85610,8 @@
     {
       "name": "Dwindle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/dwindle.rs",
       "set": "m19"
     },
@@ -85626,48 +85626,48 @@
     {
       "name": "Ghostform",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/ghostform.rs",
       "set": "m19"
     },
     {
       "name": "Horizon Scholar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/horizon_scholar.rs",
       "set": "m19"
     },
     {
       "name": "Metamorphic Alteration",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/metamorphic_alteration.rs",
       "set": "m19"
     },
     {
       "name": "Mirror Image",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/mirror_image.rs",
       "set": "m19"
     },
     {
       "name": "Mist-Cloaked Herald",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/mist_cloaked_herald.rs",
       "set": "m19"
     },
     {
       "name": "Mistcaller",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/mistcaller.rs",
       "set": "m19"
     },
@@ -85690,8 +85690,8 @@
     {
       "name": "Omenspeaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/omenspeaker.rs",
       "set": "m19"
     },
@@ -85714,40 +85714,40 @@
     {
       "name": "Patient Rebuilding",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/patient_rebuilding.rs",
       "set": "m19"
     },
     {
       "name": "Poison-Tip Archer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/poison_tip_archer.rs",
       "set": "m19"
     },
     {
       "name": "Psychic Corrosion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/psychic_corrosion.rs",
       "set": "m19"
     },
     {
       "name": "Psychic Symbiont",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/psychic_symbiont.rs",
       "set": "m19"
     },
     {
       "name": "Regal Bloodlord",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/regal_bloodlord.rs",
       "set": "m19"
     },
@@ -85786,8 +85786,8 @@
     {
       "name": "Sift",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/sift.rs",
       "set": "m19"
     },
@@ -85810,8 +85810,8 @@
     {
       "name": "Sleep",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/sleep.rs",
       "set": "m19"
     },
@@ -85834,8 +85834,8 @@
     {
       "name": "Switcheroo",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/switcheroo.rs",
       "set": "m19"
     },
@@ -85858,16 +85858,16 @@
     {
       "name": "Tolarian Scholar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/tolarian_scholar.rs",
       "set": "m19"
     },
     {
       "name": "Uncomfortable Chill",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/uncomfortable_chill.rs",
       "set": "m19"
     },
@@ -85882,16 +85882,16 @@
     {
       "name": "Waterknot",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/waterknot.rs",
       "set": "m19"
     },
     {
       "name": "Windreader Sphinx",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/windreader_sphinx.rs",
       "set": "m19"
     },
@@ -85906,8 +85906,8 @@
     {
       "name": "Alpine Moon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/alpine_moon.rs",
       "set": "m19"
     },
@@ -85930,8 +85930,8 @@
     {
       "name": "Banefire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/banefire.rs",
       "set": "m19"
     },
@@ -85946,8 +85946,8 @@
     {
       "name": "Boggart Brute",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/boggart_brute.rs",
       "set": "m19"
     },
@@ -86018,8 +86018,8 @@
     {
       "name": "Electrify",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/electrify.rs",
       "set": "m19"
     },
@@ -86034,8 +86034,8 @@
     {
       "name": "Fiery Finish",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/fiery_finish.rs",
       "set": "m19"
     },
@@ -86058,8 +86058,8 @@
     {
       "name": "Goblin Motivator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/goblin_motivator.rs",
       "set": "m19"
     },
@@ -86090,24 +86090,24 @@
     {
       "name": "Havoc Devils",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/havoc_devils.rs",
       "set": "m19"
     },
     {
       "name": "Hired Blade",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/hired_blade.rs",
       "set": "m19"
     },
     {
       "name": "Infectious Horror",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/infectious_horror.rs",
       "set": "m19"
     },
@@ -86138,16 +86138,16 @@
     {
       "name": "Lava Axe",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/lava_axe.rs",
       "set": "m19"
     },
     {
       "name": "Lich's Caress",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/lich_s_caress.rs",
       "set": "m19"
     },
@@ -86226,8 +86226,8 @@
     {
       "name": "Radiating Lightning",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/radiating_lightning.rs",
       "set": "m19"
     },
@@ -86290,32 +86290,32 @@
     {
       "name": "Siegebreaker Giant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/siegebreaker_giant.rs",
       "set": "m19"
     },
     {
       "name": "Skymarch Bloodletter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/skymarch_bloodletter.rs",
       "set": "m19"
     },
     {
       "name": "Smelt",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/smelt.rs",
       "set": "m19"
     },
     {
       "name": "Sovereign's Bite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/sovereign_s_bite.rs",
       "set": "m19"
     },
@@ -86338,24 +86338,24 @@
     {
       "name": "Stitcher's Supplier",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/stitcher_s_supplier.rs",
       "set": "m19"
     },
     {
       "name": "Strangling Spores",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/strangling_spores.rs",
       "set": "m19"
     },
     {
       "name": "Tattered Mummy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/tattered_mummy.rs",
       "set": "m19"
     },
@@ -86378,24 +86378,24 @@
     {
       "name": "Two-Headed Zombie",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/two_headed_zombie.rs",
       "set": "m19"
     },
     {
       "name": "Vampire Sovereign",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/vampire_sovereign.rs",
       "set": "m19"
     },
     {
       "name": "Cinder Barrens",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/cinder_barrens.rs",
       "set": "m19"
     },
@@ -86410,24 +86410,24 @@
     {
       "name": "Daggerback Basilisk",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/daggerback_basilisk.rs",
       "set": "m19"
     },
     {
       "name": "Declare Dominance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/declare_dominance.rs",
       "set": "m19"
     },
     {
       "name": "Detection Tower",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/detection_tower.rs",
       "set": "m19"
     },
@@ -86466,48 +86466,48 @@
     {
       "name": "Forsaken Sanctuary",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/forsaken_sanctuary.rs",
       "set": "m19"
     },
     {
       "name": "Foul Orchard",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/foul_orchard.rs",
       "set": "m19"
     },
     {
       "name": "Ghastbark Twins",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/ghastbark_twins.rs",
       "set": "m19"
     },
     {
       "name": "Ghirapur Guide",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/ghirapur_guide.rs",
       "set": "m19"
     },
     {
       "name": "Giant Spider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/giant_spider.rs",
       "set": "m19"
     },
     {
       "name": "Goreclaw, Terror of Qal Sisma",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/goreclaw_terror_of_qal_sisma.rs",
       "set": "m19"
     },
@@ -86522,24 +86522,24 @@
     {
       "name": "Highland Lake",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/highland_lake.rs",
       "set": "m19"
     },
     {
       "name": "Hungering Hydra",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/hungering_hydra.rs",
       "set": "m19"
     },
     {
       "name": "Meandering River",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/meandering_river.rs",
       "set": "m19"
     },
@@ -86570,8 +86570,8 @@
     {
       "name": "Reliquary Tower",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/reliquary_tower.rs",
       "set": "m19"
     },
@@ -86594,8 +86594,8 @@
     {
       "name": "Rupture Spire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/rupture_spire.rs",
       "set": "m19"
     },
@@ -86618,16 +86618,16 @@
     {
       "name": "Stone Quarry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/stone_quarry.rs",
       "set": "m19"
     },
     {
       "name": "Submerged Boneyard",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/submerged_boneyard.rs",
       "set": "m19"
     },
@@ -86650,48 +86650,48 @@
     {
       "name": "Thornhide Wolves",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/thornhide_wolves.rs",
       "set": "m19"
     },
     {
       "name": "Timber Gorge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/timber_gorge.rs",
       "set": "m19"
     },
     {
       "name": "Tranquil Expanse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/tranquil_expanse.rs",
       "set": "m19"
     },
     {
       "name": "Ursine Champion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/ursine_champion.rs",
       "set": "m19"
     },
     {
       "name": "Vigilant Baloth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/vigilant_baloth.rs",
       "set": "m19"
     },
     {
       "name": "Vine Mare",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/vine_mare.rs",
       "set": "m19"
     },
@@ -86722,16 +86722,16 @@
     {
       "name": "Wall of Vines",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/wall_of_vines.rs",
       "set": "m19"
     },
     {
       "name": "Woodland Stream",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/woodland_stream.rs",
       "set": "m19"
     }
