@@ -7,7 +7,7 @@ fn activate(game: &mut Game, source: CardId, ability: u16, target: Option<Target
         Action::AnnounceActivate {
             card: source,
             ability,
-            counter_payment: Counters::ZERO,
+            counter_payment: Counters::default(),
         },
     );
     if let Some(target) = target {
