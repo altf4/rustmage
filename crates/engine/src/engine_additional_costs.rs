@@ -2048,6 +2048,7 @@ impl Game {
             | EffectChoiceKind::ReturnCraftedCreatureAttacking
             | EffectChoiceKind::RememberPermanents { .. }
             | EffectChoiceKind::RememberPermanentsMatching(_)
+            | EffectChoiceKind::RememberOpposingPermanentsWithoutKinds(_)
             | EffectChoiceKind::RememberAnyPermanents
             | EffectChoiceKind::CoverUpGraveyardCard
             | EffectChoiceKind::CoverUpSearch { .. }

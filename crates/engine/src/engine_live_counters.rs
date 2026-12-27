@@ -90,6 +90,44 @@ impl<'a> Index<'a> {
     }
 }
 
+/// Visit exact current bearers in object order. Named counters need not scan
+/// unrelated objects or visit them once per rule that reads the counter.
+pub(super) fn permanents_with_counter<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    controller: Player,
+    kind: CounterKind,
+) -> impl Iterator<Item = ObjectRef> + '_ {
+    let named = kind.is_named().then(|| {
+        legality_work::rows(world.named_counter_rows())
+            .iter()
+            .filter_map(move |row| {
+                let reference = row.object();
+                let object = world.object(reference.card);
+                (object.zone == Zone::Battlefield
+                    && object.controller == controller
+                    && world.reference(reference.card) == reference
+                    && row.count(kind) != 0)
+                    .then_some(reference)
+            })
+    });
+    let hot = (!kind.is_named()).then(|| {
+        (0..world.game().state.objects.len()).filter_map(move |index| {
+            let id = index as CardId;
+            let object = world.object(id);
+            (object.zone == Zone::Battlefield
+                && object.controller == controller
+                && (CounterAmounts {
+                    hot: object.counters,
+                    named: None,
+                })
+                .get(kind)
+                    != 0)
+                .then(|| world.reference(id))
+        })
+    });
+    named.into_iter().flatten().chain(hot.into_iter().flatten())
+}
+
 /// A removal never creates a named counter row. Compact all affected
 /// rows together, preserving canonical order and exact incarnations.
 pub(super) fn apply_removals(rows: &mut Rows, updated: &mut [Option<(ObjectRef, Counters)>]) {

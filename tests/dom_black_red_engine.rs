@@ -336,3 +336,163 @@ fn private_search_split_commits_a_single_find_to_hand_without_a_distribution_pro
         assert!(game.state.players[player.index()].library.is_empty());
     }
 }
+
+const BOMBARDMENT_ENTRY: &[Instruction] = &[
+    Instruction::ChooseObjects {
+        kind: EffectChoiceKind::RememberOpposingPermanentsWithoutKinds(32),
+        players: PlayerSet::Controller,
+        filter: SacrificeFilter {
+            keywords: Keywords::NONE,
+            source_only: false,
+            kinds: 0,
+            nonland: false,
+            other: false,
+            tokens: None,
+            artifact_enchantment_or_token: false,
+            subtype: None,
+        },
+        amount: 4,
+        optional_skip: None,
+    },
+    Instruction::PutRememberedPermanentCounters {
+        kind: CounterKind::Aim,
+        amount: 1,
+    },
+];
+
+const BOMBARDMENT: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::NONE,
+            program: BOMBARDMENT_ENTRY,
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::AtStep {
+                step: TriggerStep::End,
+                relation: CastRelation::You,
+                guard: StepGuard::Expression {
+                    value: StatValue::OpposingPermanentsWithCounter(CounterKind::Aim),
+                    minimum: Some(2),
+                    maximum: None,
+                },
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::DestroyRandomOpposingPermanentWithCounter(
+                CounterKind::Aim,
+            )],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn aim_selection_is_required_distinct_nontargeted_and_bounded_by_eligible_permanents() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &BOMBARDMENT)]);
+    let kind = CounterKind::Aim;
+    let action = Action::ChooseTargetCounterKindToPut { counter: kind };
+    assert_eq!(
+        serde_json::from_value::<Action>(serde_json::to_value(&action).unwrap()).unwrap(),
+        action
+    );
+    let counters = Counters::of(kind, 1);
+    assert_eq!(
+        serde_json::to_value(&counters).unwrap()["named"],
+        serde_json::json!([["Aim", 1]])
+    );
+
+    let player = Player::P1;
+    for count in [2, 5] {
+        let mut game = scenario(player);
+        let opponent = player.other();
+        let available: Vec<_> = ["Bear Cub", "Mountain", "Forest", "Grizzly Bears", "Island"]
+            .into_iter()
+            .take(count)
+            .map(|name| put(&mut game, opponent, name, Zone::Battlefield))
+            .collect();
+        game.state.objects[available[0] as usize].gained_keywords = Keywords::HEXPROOF;
+        let enchantment = put(&mut game, opponent, "Leyline of Hope", Zone::Battlefield);
+        let own = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let source = spawn(&mut game, player, Card::HillGiant, Zone::Hand);
+        cast(&mut game, source, None);
+        for _ in 0..4 {
+            act(&mut game, Action::Pass);
+        }
+        let option = game.observe(player).effect_choice.unwrap();
+        assert_eq!(option.required[player.index()], count.min(4) as u32);
+        for id in [enchantment, own, source] {
+            let object = game.object_ref(id);
+            reject(&mut game, Action::ChooseEffectObject { object });
+        }
+        reject(&mut game, Action::DeclineEffectPayment);
+        let selections = available.iter().take(4);
+        for (index, &id) in selections.enumerate() {
+            let object = game.object_ref(id);
+            act(&mut game, Action::ChooseEffectObject { object });
+            if index + 1 < count.min(4) {
+                reject(&mut game, Action::ChooseEffectObject { object });
+                assert_eq!(game.counter_count(id, kind), 0);
+            }
+        }
+        for (index, &id) in available.iter().enumerate() {
+            assert_eq!(game.counter_count(id, kind), u64::from(index < 4));
+        }
+    }
+}
+
+#[test]
+fn random_counter_destruction_rechecks_the_threshold_and_draws_from_destructible_bearers() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &BOMBARDMENT)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, Card::HillGiant, Zone::Battlefield);
+    let protected = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let a = put(&mut game, opponent, "Mountain", Zone::Battlefield);
+    let b = put(&mut game, opponent, "Forest", Zone::Battlefield);
+    let own = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    game.state.objects[protected as usize].gained_keywords = Keywords::INDESTRUCTIBLE;
+    for id in [protected, a, b, own] {
+        game.add_counter(id, CounterKind::Aim, 1);
+    }
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    assert_eq!(game.state.stack.len(), 1);
+
+    let rng = game.state.rng;
+    let mut lost_threshold = game.clone();
+    lost_threshold.change_controller(lost_threshold.object_ref(a), player);
+    lost_threshold.change_controller(lost_threshold.object_ref(protected), player);
+    settle(&mut lost_threshold);
+    assert_eq!(lost_threshold.state.rng, rng);
+    assert_eq!(lost_threshold.object_view(b).zone, Zone::Battlefield);
+
+    let mut no_destructible = game.clone();
+    for id in [a, b] {
+        no_destructible.state.objects[id as usize].gained_keywords = Keywords::INDESTRUCTIBLE;
+    }
+    settle(&mut no_destructible);
+    assert_eq!(no_destructible.state.rng, rng);
+    assert_eq!(no_destructible.object_view(a).zone, Zone::Battlefield);
+    assert_eq!(no_destructible.object_view(b).zone, Zone::Battlefield);
+
+    let mut minimum = game.clone();
+    minimum.change_controller(minimum.object_ref(a), player);
+    settle(&mut minimum);
+    assert_eq!(minimum.object_view(protected).zone, Zone::Battlefield);
+    assert_eq!(minimum.object_view(a).zone, Zone::Battlefield);
+    assert_eq!(minimum.object_view(b).zone, Zone::Graveyard);
+
+    let mut expected_rng = rng;
+    let destroyed = [a, b][expected_rng.below(2) as usize];
+    let mut source_gone = game.clone();
+    source_gone.move_object(source, Zone::Graveyard);
+    for branch in [&mut game, &mut source_gone] {
+        settle(branch);
+        assert_eq!(branch.object_view(destroyed).zone, Zone::Graveyard);
+        assert_eq!(branch.object_view(protected).zone, Zone::Battlefield);
+        assert_eq!(branch.object_view(own).zone, Zone::Battlefield);
+        assert_eq!(branch.state.rng, expected_rng);
+    }
+}

@@ -31,6 +31,26 @@ impl Game {
         events
     }
 
+    pub(super) fn destroy_random_opposing_permanent_with_counter(
+        &mut self,
+        controller: Player,
+        kind: CounterKind,
+    ) {
+        let query = self.characteristic_query();
+        let eligible: Vec<_> =
+            live_counters::permanents_with_counter(self, controller.other(), kind)
+                .filter(|object| {
+                    !query
+                        .keywords(object.card)
+                        .contains(Keywords::INDESTRUCTIBLE)
+                })
+                .collect();
+        if !eligible.is_empty() {
+            let index = self.state.rng.below(eligible.len() as u64) as usize;
+            self.destroy_objects_outcome(std::iter::once(eligible[index]));
+        }
+    }
+
     pub(super) fn destroy_objects_batch(
         &mut self,
         objects: impl IntoIterator<Item = ObjectRef>,

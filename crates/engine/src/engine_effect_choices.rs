@@ -1446,6 +1446,13 @@ impl Game {
         {
             return false;
         }
+        if let EffectChoiceKind::RememberOpposingPermanentsWithoutKinds(excluded) = choice.kind {
+            return o.zone == Zone::Battlefield
+                && o.controller != player
+                && o.generation == object.generation
+                && !picks.contains(object)
+                && self.current_kinds(object.card) & excluded == 0;
+        }
         let entitled_player = if hand_choice { o.owner } else { o.controller };
         if (entitled_player != player && choice.kind != EffectChoiceKind::RememberAnyPermanents)
             || self.object_ref(object.card) != object
@@ -3114,6 +3121,7 @@ impl Game {
             kind,
             EffectChoiceKind::RememberPermanents { .. }
                 | EffectChoiceKind::RememberPermanentsMatching(_)
+                | EffectChoiceKind::RememberOpposingPermanentsWithoutKinds(_)
                 | EffectChoiceKind::RememberAnyPermanents
         ) {
             self.state.active_resolution_mut().remembered_objects = None;
@@ -4578,6 +4586,7 @@ impl Game {
             choice.kind,
             EffectChoiceKind::RememberPermanents { .. }
                 | EffectChoiceKind::RememberPermanentsMatching(_)
+                | EffectChoiceKind::RememberOpposingPermanentsWithoutKinds(_)
                 | EffectChoiceKind::RememberAnyPermanents
         ) {
             let mut selected: Vec<_> = choice.selected.into_iter().flatten().collect();

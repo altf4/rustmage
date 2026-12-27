@@ -7432,6 +7432,7 @@ impl Game {
                         | EffectChoiceKind::DeployAttachmentToSource
                         | EffectChoiceKind::RememberPermanents { .. }
                         | EffectChoiceKind::RememberPermanentsMatching(_)
+                        | EffectChoiceKind::RememberOpposingPermanentsWithoutKinds(_)
                         | EffectChoiceKind::RememberAnyPermanents
                         | EffectChoiceKind::TransferSuspectToEventCreature
                         | EffectChoiceKind::ExileFaceUpDisguiseCreatures

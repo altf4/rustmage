@@ -2988,6 +2988,8 @@ pub enum EffectChoiceKind {
     },
     /// Remember controlled permanents matching any of the listed live conditions.
     RememberPermanentsMatching(&'static [CostMatch]),
+    /// The resolving controller chooses opposing permanents with none of these types.
+    RememberOpposingPermanentsWithoutKinds(u16),
     /// Select matching permanents under any player’s control without targeting.
     RememberAnyPermanents,
     LandCards {
@@ -5633,6 +5635,8 @@ pub enum Instruction {
     /// Link actual face-up exile arrivals to this instance of the source ability.
     LinkRememberedExiledCards,
     /// Put counters on the exact remembered permanents in one event.
+    /// Choose uniformly among destructible opposing permanents with the named counter.
+    DestroyRandomOpposingPermanentWithCounter(CounterKind),
     PutRememberedPermanentCounters {
         kind: CounterKind,
         amount: u16,
@@ -10706,6 +10710,7 @@ pub enum StatValue {
     OtherControlledCreaturesWithCounter(CounterKind),
     ControlledLandsWithCounter(CounterKind),
     ControlledPermanentsWithCounter(CounterKind),
+    OpposingPermanentsWithCounter(CounterKind),
     /// Every requested type is present among controlled permanents, possibly on one object.
     ControlsEachPermanentType(u16),
     /// Total counters of this kind on the controller's lands.
@@ -11788,11 +11793,12 @@ pub enum CounterKind {
     Gold,
     Corpse,
     Phylactery,
+    Aim,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 99] = [
+    pub const ALL: [Self; 100] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -11892,6 +11898,7 @@ impl CounterKind {
         Self::Gold,
         Self::Corpse,
         Self::Phylactery,
+        Self::Aim,
     ];
     #[doc(hidden)]
     pub const fn history_bit(self) -> u128 {
@@ -11996,6 +12003,7 @@ impl CounterKind {
                 | Self::Gold
                 | Self::Corpse
                 | Self::Phylactery
+                | Self::Aim
         )
     }
 }

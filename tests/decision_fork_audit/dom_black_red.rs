@@ -3,6 +3,7 @@ use super::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
     life_loss_mixed_exile(audit);
+    choose_opposing_permanents_for_counters(audit);
 }
 
 fn life_loss_mixed_exile(audit: &mut Audit) {
@@ -86,4 +87,60 @@ pub(super) fn exercise_search(audit: &mut Audit) {
             .known_hand
             .contains(&t.game().object_ref(a))
     );
+}
+
+fn choose_opposing_permanents_for_counters(audit: &mut Audit) {
+    const BODY: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        extras: &CardExtras {
+            opening_hand_battlefield: true,
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    const SELECT: CardRules = spell(&[
+        Instruction::ChooseObjects {
+            kind: EffectChoiceKind::RememberOpposingPermanentsWithoutKinds(32),
+            players: PlayerSet::Controller,
+            filter: SacrificeFilter {
+                keywords: Keywords::NONE,
+                source_only: false,
+                kinds: 0,
+                nonland: false,
+                other: false,
+                tokens: None,
+                artifact_enchantment_or_token: false,
+                subtype: None,
+            },
+            amount: 4,
+            optional_skip: None,
+        },
+        Instruction::PutRememberedPermanentCounters {
+            kind: CounterKind::Aim,
+            amount: 1,
+        },
+    ]);
+    let mut t = Deal::new(&["Opt", "Grizzly Bears"])
+        .other(&["Bear Cub", "Hill Giant", "Leyline of Hope"])
+        .rules("Opt", &SELECT)
+        .rules("Grizzly Bears", &BODY)
+        .rules("Bear Cub", &BODY)
+        .rules("Hill Giant", &BODY)
+        .start(audit);
+    t.resolve("Opt");
+    assert_eq!(t.kind(), K::EffectChoice);
+    let first = t.game().object_ref(t.id("Bear Cub"));
+    let second = t.game().object_ref(t.id("Hill Giant"));
+    for viewer in [P0, P1] {
+        let choice = t.game().observe(viewer).effect_choice.unwrap();
+        assert_eq!(choice.required, [2, 0]);
+        assert!(!choice.optional);
+        assert_eq!(choice.candidates, vec![first, second]);
+    }
+    t.act(Action::ChooseEffectObject { object: second });
+    t.act(Action::ChooseEffectObject { object: first });
+    assert_eq!(t.kind(), K::Priority);
+    for card in [first.card, second.card] {
+        assert_eq!(t.game().counter_count(card, CounterKind::Aim), 1);
+    }
 }

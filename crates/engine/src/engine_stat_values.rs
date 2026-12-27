@@ -471,6 +471,9 @@ impl Game {
                     })
                     .count() as i128
             }
+            StatValue::OpposingPermanentsWithCounter(kind) => {
+                live_counters::permanents_with_counter(world, owner.other(), kind).count() as i128
+            }
             StatValue::ControlledCreaturesWithCounter(kind)
             | StatValue::OtherControlledCreaturesWithCounter(kind)
             | StatValue::ControlledLandsWithCounter(kind)

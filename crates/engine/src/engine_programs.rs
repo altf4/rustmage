@@ -14288,6 +14288,9 @@ impl Game {
                         self.apply_temporary_copy(source, recipe, CopyDeadline::EndOfTurn);
                     }
                 }
+                Instruction::DestroyRandomOpposingPermanentWithCounter(kind) => {
+                    self.destroy_random_opposing_permanent_with_counter(item.controller, kind);
+                }
                 Instruction::PutRememberedPermanentCounters { kind, amount } => {
                     self.put_remembered_counters(kind, u64::from(amount));
                 }
