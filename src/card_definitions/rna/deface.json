@@ -75,5 +75,6 @@
     "oracle_text_sha256": "1a142128d6099334b149f2b9d82098d24ac884a31e7a1cce76ded9140b431c63",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::deface_modes_distinguish_artifacts_from_creatures_with_defender"
 }

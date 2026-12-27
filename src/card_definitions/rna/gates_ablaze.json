@@ -70,5 +70,6 @@
     "oracle_text_sha256": "80fc340f31aa2155c18f5f100612036e42ab9beae7af1481e1eb9d2c9f53702d",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::gates_ablaze_counts_only_the_controllers_gates_and_hits_both_creature_boards"
 }

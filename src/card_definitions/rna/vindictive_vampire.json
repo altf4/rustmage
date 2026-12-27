@@ -130,5 +130,6 @@
     "oracle_text_sha256": "9fb48f52d7364e282f9bd0cc1711a318f774efb43f0828f9cca93a70560c1d82",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::vindictive_vampire_sees_another_creatures_death_even_if_it_dies_at_the_same_time"
 }

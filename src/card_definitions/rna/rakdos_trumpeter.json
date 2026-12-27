@@ -70,5 +70,6 @@
     "oracle_text_sha256": "f6c3527e49034a8dc610b604e060c12c1db08c9ba89a63d9625466c4488ff8f9",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::rakdos_trumpeter_pumps_power_without_changing_toughness_or_menace"
 }

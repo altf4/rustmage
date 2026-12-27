@@ -50,5 +50,6 @@
     "oracle_text_sha256": "ddafffd3fa0957e96fbf15a86619c54163269169e40aa664f31de3d73d83fb19",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::scorchmark_exiles_its_exact_creature_if_it_dies_later_in_the_turn"
 }

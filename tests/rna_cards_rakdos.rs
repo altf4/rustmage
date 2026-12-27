@@ -970,3 +970,382 @@ fn tin_street_dodger_can_be_blocked_only_by_a_creature_with_defender() {
         },
     );
 }
+
+#[test]
+fn carrion_imp_targets_first_then_offers_exile_and_life() {
+    for accept in [false, true] {
+        let mut game = scenario(P);
+        let imp = put(&mut game, P, "Carrion Imp", Zone::Hand);
+        let creature = put(&mut game, Q, "Bear Cub", Zone::Graveyard);
+        let noncreature = put(&mut game, P, "Shock", Zone::Graveyard);
+        cast(&mut game, imp, None);
+        pass_pair(&mut game);
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(noncreature),
+            },
+        );
+        target(&mut game, Target::Card(creature));
+        pass_pair(&mut game);
+        act(&mut game, Action::ChooseOptional { accept });
+        settle(&mut game);
+        assert!(game.keywords(imp).contains(Keywords::FLYING));
+        assert_eq!(game.state.players[0].life, 20 + 2 * i128::from(accept));
+        assert_eq!(
+            game.object_view(creature).zone,
+            if accept { Zone::Exile } else { Zone::Graveyard }
+        );
+    }
+}
+
+#[test]
+fn black_afterlife_creatures_create_the_printed_spirits_only_on_death() {
+    for (name, amount) in [
+        ("Debtors' Transport", 2),
+        ("Orzhov Enforcer", 1),
+        ("Orzhov Racketeers", 2),
+    ] {
+        let mut game = scenario(P);
+        let source = enter(&mut game, name);
+        if name == "Orzhov Enforcer" {
+            assert!(game.keywords(source).contains(Keywords::DEATHTOUCH));
+        }
+        let mut exiled = game.clone();
+        exiled.move_object(source, Zone::Exile);
+        assert_eq!(exiled.controlled_token_ids(P).count(), 0);
+        game.move_object(source, Zone::Graveyard);
+        game.prepare_triggers();
+        settle(&mut game);
+        let mut made = 0;
+        for id in game.controlled_token_ids(P) {
+            let spirit = game.object_view(id);
+            assert_eq!((spirit.power, spirit.toughness, spirit.colors), (1, 1, 5));
+            assert!(spirit.has_subtype("Spirit"));
+            assert!(spirit.keywords.contains(Keywords::FLYING));
+            made += 1;
+        }
+        assert_eq!(made, amount);
+    }
+}
+
+#[test]
+fn orzhov_racketeers_makes_the_combat_damaged_player_discard() {
+    let mut game = scenario(P);
+    let attacker = put(&mut game, P, "Orzhov Racketeers", Zone::Battlefield);
+    let card = put(&mut game, Q, "Forest", Zone::Hand);
+    let other = put(&mut game, Q, "Island", Zone::Hand);
+    attack(&mut game, attacker);
+    pass_pair(&mut game);
+    act(&mut game, Action::FinishBlockers);
+    pass_pair(&mut game);
+    assert_eq!(game.state.players[1].life, 17);
+    pass_pair(&mut game);
+    assert_eq!(game.actor(), Some(Q));
+    act(&mut game, Action::Discard { card });
+    settle(&mut game);
+    assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(other).zone, Zone::Hand);
+}
+
+#[test]
+fn deface_modes_distinguish_artifacts_from_creatures_with_defender() {
+    for mode in [0, 1] {
+        let mut game = scenario(P);
+        let spell = put(&mut game, P, "Deface", Zone::Hand);
+        let artifact = put(&mut game, Q, "Short Bow", Zone::Battlefield);
+        let wall = put(&mut game, Q, "Wall of Runes", Zone::Battlefield);
+        let ordinary = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+        act(&mut game, Action::AnnounceCast { card: spell });
+        act(&mut game, Action::ChooseMode { mode });
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(ordinary),
+            },
+        );
+        let victim = if mode == 0 { artifact } else { wall };
+        target(&mut game, Target::Card(victim));
+        pay_open(&mut game);
+        settle(&mut game);
+        assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
+fn footlight_fiend_can_be_paid_for_either_way_and_deals_damage_when_it_dies() {
+    for mana in [[0, 0, 1, 0, 0, 0], [0, 0, 0, 1, 0, 0]] {
+        let mut game = scenario(P);
+        game.state.players[0].mana = mana;
+        let fiend = enter(&mut game, "Footlight Fiend");
+        game.move_object(fiend, Zone::Graveyard);
+        game.prepare_triggers();
+        target(&mut game, Target::Player(Q));
+        settle(&mut game);
+        assert_eq!(game.state.players[1].life, 19);
+    }
+}
+
+#[test]
+fn gates_ablaze_counts_only_the_controllers_gates_and_hits_both_creature_boards() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "Gates Ablaze", Zone::Hand);
+    put(&mut game, P, "Rakdos Guildgate", Zone::Battlefield);
+    let second = put(&mut game, P, "Azorius Guildgate", Zone::Battlefield);
+    put(&mut game, Q, "Rakdos Guildgate", Zone::Battlefield);
+    let own = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let other = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    cast(&mut game, spell, None);
+    let mut fewer = game.clone();
+    fewer.move_object(second, Zone::Exile);
+    settle(&mut fewer);
+    assert_eq!(
+        (
+            fewer.object_view(own).damage,
+            fewer.object_view(other).damage
+        ),
+        (1, 1)
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(own).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(other).zone, Zone::Graveyard);
+}
+
+#[test]
+fn get_the_point_still_scries_after_attempting_to_destroy_an_indestructible_target() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "Get the Point", Zone::Hand);
+    let target_card = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    game.grant_keyword_effects(
+        &[target_card],
+        game.object_ref(target_card),
+        Keywords::INDESTRUCTIBLE,
+    );
+    cast(&mut game, spell, Some(Target::Card(target_card)));
+    pass_pair(&mut game);
+    assert!(game.on_battlefield(target_card));
+    assert!(
+        game.legal_actions()
+            .iter()
+            .any(|a| matches!(a, Action::ArrangeLibrary { .. }))
+    );
+    finish_scry(&mut game);
+}
+
+#[test]
+fn goblin_gathering_counts_only_same_named_cards_in_its_controllers_graveyard() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "Goblin Gathering", Zone::Hand);
+    let earlier = put(&mut game, P, "Goblin Gathering", Zone::Graveyard);
+    put(&mut game, P, "Goblin Gathering", Zone::Graveyard);
+    put(&mut game, Q, "Goblin Gathering", Zone::Graveyard);
+    cast(&mut game, spell, None);
+    game.move_object(earlier, Zone::Exile);
+    settle(&mut game);
+    let ids: Vec<_> = game.controlled_token_ids(P).collect();
+    assert_eq!(ids.len(), 3);
+    for id in ids {
+        let goblin = game.object_view(id);
+        assert_eq!((goblin.power, goblin.toughness, goblin.colors), (1, 1, 8));
+        assert!(goblin.has_subtype("Goblin"));
+    }
+}
+
+#[test]
+fn grotesque_demise_rechecks_the_targets_live_power() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "Grotesque Demise", Zone::Hand);
+    let borderline = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let oversized = put(&mut game, Q, "Colossal Dreadmaw", Zone::Battlefield);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(oversized),
+        },
+    );
+    target(&mut game, Target::Card(borderline));
+    pay_open(&mut game);
+    let mut grow = game.clone();
+    grow.add_counter(borderline, CounterKind::PlusOne, 1);
+    settle(&mut grow);
+    assert!(grow.on_battlefield(borderline));
+    settle(&mut game);
+    assert_eq!(game.object_view(borderline).zone, Zone::Exile);
+}
+
+#[test]
+fn ill_gotten_inheritance_drains_at_upkeep_and_pays_its_source_as_an_activation_cost() {
+    let mut game = scenario(P);
+    let card = enter(&mut game, "Ill-Gotten Inheritance");
+    upkeep(&mut game);
+    settle(&mut game);
+    assert_eq!(
+        (game.state.players[0].life, game.state.players[1].life),
+        (21, 19)
+    );
+    act(&mut game, activate(card, 0));
+    target(&mut game, Target::Player(Q));
+    pay_open(&mut game);
+    assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(
+        (game.state.players[0].life, game.state.players[1].life),
+        (25, 15)
+    );
+}
+
+#[test]
+fn judith_boosts_other_controlled_creatures_and_triggers_for_each_nontoken_death() {
+    let mut game = scenario(P);
+    let judith = enter(&mut game, "Judith, the Scourge Diva");
+    let ally = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let enemy = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let token =
+        game.create_token_batch_capture(P, Card::from_catalogue_id(5324), 1, false, None, true)[0];
+    assert_eq!(
+        (
+            game.stats(judith).power,
+            game.stats(ally).power,
+            game.stats(enemy).power
+        ),
+        (2, 3, 2)
+    );
+    let sources = game.death_trigger_sources();
+    let events = game.move_objects_raw(&[judith, ally, token.card], Zone::Graveyard);
+    game.finish_zone_events(&events, &sources);
+    game.prepare_triggers();
+    loop {
+        if matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+            choose(&mut game, |action| {
+                matches!(action, Action::PutTrigger { .. })
+            });
+        } else if game.legal_actions().contains(&Action::ChooseTarget {
+            target: Target::Player(Q),
+        }) {
+            target(&mut game, Target::Player(Q));
+        } else {
+            break;
+        }
+    }
+    assert_eq!(game.state.stack.len(), 2);
+    settle(&mut game);
+    assert_eq!(game.state.players[1].life, 18);
+}
+
+#[test]
+fn rakdos_firewheeler_can_omit_its_creature_target_and_keep_the_opponent_target() {
+    for choose_creature in [false, true] {
+        let mut game = scenario(P);
+        let card = put(&mut game, P, "Rakdos Firewheeler", Zone::Hand);
+        let creature = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+        cast(&mut game, card, None);
+        pass_pair(&mut game);
+        target(&mut game, Target::Player(Q));
+        if choose_creature {
+            target(&mut game, Target::Card(creature));
+        }
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        settle(&mut game);
+        assert_eq!(game.state.players[1].life, 18);
+        assert_eq!(game.on_battlefield(creature), !choose_creature);
+    }
+}
+
+#[test]
+fn rakdos_locket_produces_both_colors_and_uses_a_mixed_hybrid_draw_payment() {
+    let mut game = scenario(P);
+    let locket = enter(&mut game, "Rakdos Locket");
+    let mut available = game
+        .legal_actions()
+        .into_iter()
+        .filter_map(|a| match a {
+            Action::ActivateMana {
+                card, production, ..
+            } if card == locket => Some(production),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    available.sort();
+    assert_eq!(available, [[0, 0, 0, 1, 0, 0], [0, 0, 1, 0, 0, 0]]);
+    game.state.players[0].mana = [0, 0, 2, 2, 0, 0];
+    act(&mut game, activate(locket, 1));
+    if matches!(game.state.pending, Pending::ActivationCost { .. }) {
+        choose(&mut game, |action| {
+            matches!(action, Action::ChooseActivationCost { .. })
+        });
+    }
+    pay_open(&mut game);
+    assert_eq!(game.object_view(locket).zone, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(game.state.players[0].cards_drawn_this_turn, 2);
+}
+
+#[test]
+fn rakdos_trumpeter_pumps_power_without_changing_toughness_or_menace() {
+    let mut game = scenario(P);
+    let card = enter(&mut game, "Rakdos Trumpeter");
+    act(&mut game, activate(card, 0));
+    pay_open(&mut game);
+    settle(&mut game);
+    assert_eq!(
+        game.stats(card),
+        Stats {
+            power: 3,
+            toughness: 3
+        }
+    );
+    assert!(game.keywords(card).contains(Keywords::MENACE));
+}
+
+#[test]
+fn scorchmark_exiles_its_exact_creature_if_it_dies_later_in_the_turn() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "Scorchmark", Zone::Hand);
+    let victim = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    cast(&mut game, spell, Some(Target::Card(victim)));
+    settle(&mut game);
+    assert_eq!(game.object_view(victim).damage, 2);
+    let finisher = put(&mut game, P, "Shock", Zone::Hand);
+    cast(&mut game, finisher, Some(Target::Card(victim)));
+    settle(&mut game);
+    assert_eq!(game.object_view(victim).zone, Zone::Exile);
+}
+
+#[test]
+fn the_haunt_makes_the_defending_player_discard_and_counts_the_actual_arrival() {
+    let mut game = scenario(P);
+    let haunt = put(&mut game, P, "The Haunt of Hightower", Zone::Battlefield);
+    let first = put(&mut game, Q, "Shock", Zone::Hand);
+    let other = put(&mut game, Q, "Forest", Zone::Hand);
+    attack(&mut game, haunt);
+    pass_pair(&mut game);
+    act(&mut game, Action::Discard { card: first });
+    settle(&mut game);
+    assert_eq!(game.object_view(other).zone, Zone::Hand);
+    assert_eq!(game.counter_count(haunt, CounterKind::PlusOne), 1);
+    assert!(
+        game.keywords(haunt)
+            .contains(Keywords::FLYING.union(Keywords::LIFELINK))
+    );
+}
+
+#[test]
+fn vindictive_vampire_sees_another_creatures_death_even_if_it_dies_at_the_same_time() {
+    let mut game = scenario(P);
+    let vampire = enter(&mut game, "Vindictive Vampire");
+    let other = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let rival = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let sources = game.death_trigger_sources();
+    let events = game.move_objects_raw(&[vampire, other, rival], Zone::Graveyard);
+    game.finish_zone_events(&events, &sources);
+    game.prepare_triggers();
+    assert_eq!(game.state.stack.len(), 1);
+    settle(&mut game);
+    assert_eq!(
+        (game.state.players[0].life, game.state.players[1].life),
+        (21, 19)
+    );
+}

@@ -55,5 +55,6 @@
     "oracle_text_sha256": "52379a0f8bca118558d269150b194964719750291b2d39f3227dc7d5d678e286",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::black_afterlife_creatures_create_the_printed_spirits_only_on_death"
 }

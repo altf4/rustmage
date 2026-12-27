@@ -85,5 +85,6 @@
     "oracle_text_sha256": "85785df8e6067f016f83235d1f1eaa3d33cf940ad9b0d84c1e9c08a639d7fc1c",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::ill_gotten_inheritance_drains_at_upkeep_and_pays_its_source_as_an_activation_cost"
 }

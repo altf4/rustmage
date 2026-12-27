@@ -85,5 +85,6 @@
     "oracle_text_sha256": "9eb374288f84eaa729a5c106cbb8c8ef1cf2877e36872ca4f2214e644085e2d3",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::goblin_gathering_counts_only_same_named_cards_in_its_controllers_graveyard"
 }

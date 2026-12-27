@@ -80,5 +80,6 @@
     "oracle_text_sha256": "8d4b6832c2a72f665be7b5bd0b36b58d7c8dd33d19dec525ffbfe762084e1ea2",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::rakdos_locket_produces_both_colors_and_uses_a_mixed_hybrid_draw_payment"
 }

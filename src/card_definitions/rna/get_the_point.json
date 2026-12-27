@@ -50,5 +50,6 @@
     "oracle_text_sha256": "e7f8c82683f68244a707464566accbe0fbb33afe13f61230f664863483a592bb",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::get_the_point_still_scries_after_attempting_to_destroy_an_indestructible_target"
 }

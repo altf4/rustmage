@@ -80,5 +80,6 @@
     "oracle_text_sha256": "2f16048f4f11be401d625cd9bbbc548c1b1c763522b1e7a78abaed63e54a9ec8",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::carrion_imp_targets_first_then_offers_exile_and_life"
 }
