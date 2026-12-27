@@ -90,5 +90,6 @@
     "oracle_text_sha256": "c6139f84a6a1b536b3aab30a9efde99e464f5048256873b96eaa2d290f5e8b54",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_lands.rs::detection_tower_pays_separately_for_its_player_and_creature_hexproof_bypass"
 }

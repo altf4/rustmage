@@ -60,5 +60,6 @@
     "oracle_text_sha256": "ea9aa1b5e1bc530e54246e8bcfbcad9883ca80a5498cfd5470876bdcf19e3bf5",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_lands.rs::rupture_spire_enters_tapped_then_uses_the_stack_for_its_payment"
 }

@@ -50,5 +50,6 @@
     "oracle_text_sha256": "d4aec84051741d694f319bd940388d83dbb54675c13f59c1faf0a6af7199b714",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_green_lands_lands.rs::dual_lands_enter_tapped_and_produce_exactly_one_of_their_colors"
 }
