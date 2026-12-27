@@ -1,0 +1,70 @@
+{
+  "name": "Swathcutter Giant",
+  "catalogue_id": 11494,
+  "oracle_id": "fc16a2ce-a570-454f-8498-f9c604c0d68b",
+  "facts_sha256": "ed78e992596050a6b8f1f26d3300fc3c59165b435ebf71477f9bbd15f2139cc1",
+  "physical_metadata_sha256": "318e85c649eaf35aeb6361b03e46ad58138d359d224f21f684ddcbeec65f59bd",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SwathcutterGiant.java",
+  "java_sha256": "76711277a50ce2e54f5943452909bc82c7466db7e0777cf8d0e263c84b57c74b",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksTriggeredAbility.java",
+      "sha256": "b1c0703d44571516618d87d74855690f965709f078391ae7cdb7709ce9871cc3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageAllControlledTargetEffect.java",
+      "sha256": "30af88e8eae5f479b12e505d8abf3739404228f4a8779df43044b08ffaeb6534"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SetTargetPointer.java",
+      "sha256": "a8f2e34b69d3cf460248cf90b28dbea3bb31fa6c912d89a6fdb32b0fd46ad4e6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "700b38c5-3fd2-4566-8d27-9a09d5ab02b2",
+    "set": "grn",
+    "collector_number": "202",
+    "uri": "https://scryfall.com/card/grn/202/swathcutter-giant?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/700b38c5-3fd2-4566-8d27-9a09d5ab02b2",
+    "type_line": "Creature — Giant Soldier",
+    "oracle_text_sha256": "12e1aec809065409f5ad5dbb316a1f8c3694c5e2b0d2f72e5c69a77e5bb00f24",
+    "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
+  },
+  "rules_tests": "tests/grn_cards_boros.rs::boros_combat_rewards_own_attackers_and_the_defending_player",
+  "complete": true
+}

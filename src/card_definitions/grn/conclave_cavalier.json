@@ -1,0 +1,70 @@
+{
+  "name": "Conclave Cavalier",
+  "catalogue_id": 11581,
+  "oracle_id": "653de668-beb0-4be7-bb05-30de5f52a3f1",
+  "facts_sha256": "82c4bb48a679490f94c14e16338a82a79626e3c444f69c6c2ceb2f3505dd250e",
+  "physical_metadata_sha256": "801fb26475f24fe16b54608c815dfccf72006bdce56ed3c0f503a26f05433ca8",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ConclaveCavalier.java",
+  "java_sha256": "65e25b962db4037e61f42f95e9c0d3c531915240de51ea16f0d1580c3dbe4005",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/ElfKnightToken.java",
+      "sha256": "489a2561c04c438ae08b0cf21920461932b5e9de25d3b1fd8bd38c34fa19f4d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "b658a309-d14c-4e20-8c76-e7b3c5156bf2",
+    "set": "grn",
+    "collector_number": "161",
+    "uri": "https://scryfall.com/card/grn/161/conclave-cavalier?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b658a309-d14c-4e20-8c76-e7b3c5156bf2",
+    "type_line": "Creature — Centaur Knight",
+    "oracle_text_sha256": "6db8832e15295e60421d57e658185a2494a5141c9cb5b9661f29216fc19e1cc1",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "complete": true,
+  "rules_tests": "tests/grn_cards_guilds.rs::cavalier_and_guildmage_create_vigilant_elf_knights"
+}

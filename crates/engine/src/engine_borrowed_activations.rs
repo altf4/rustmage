@@ -479,6 +479,55 @@ pub(super) fn has_shared_links<W: CharacteristicWorld + ?Sized>(world: &W) -> bo
     links.iter().any(|link| live_shared(game, link))
 }
 
+pub(super) fn shared_any_player_activation_counters(
+    game: &Game,
+    controller: Player,
+) -> Vec<CounterKind> {
+    use crate::cards::StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter;
+
+    let mut kinds = Vec::new();
+    let mut seen = [false; CounterKind::ALL.len()];
+    let mut providers = linear::IdSet::default();
+    let query = std::cell::LazyCell::new(|| game.characteristic_query());
+    for link in game.state.borrowed_links.as_deref().into_iter().flatten() {
+        if !live_shared(game, link) {
+            continue;
+        }
+        let donor = &game.state.objects[link.exiled.card as usize];
+        if !donor.is_card()
+            || !donor.card.is_creature()
+            || !donor
+                .card
+                .activations()
+                .iter()
+                .any(|ability| ability.origin == ActivationOrigin::BattlefieldAnyPlayer)
+            || !game.on_battlefield(link.source.card)
+            || game.object_ref(link.source.card) != link.source
+            || game.copy_ability_origin(link.source) != link.origin
+        {
+            continue;
+        }
+        let provider = &game.state.objects[link.source.card as usize];
+        if provider.controller != controller
+            || !providers.insert(linear::identity(Some(link.source)))
+        {
+            continue;
+        }
+        for (index, group) in provider.card.static_ability_groups().iter().enumerate() {
+            for fragment in group.fragments {
+                if let GrantLinkedExileCreatureActivationsWithCounter(kind) = *fragment
+                    && !seen[kind as usize]
+                    && query.continuous_group_available(link.source, index, group)
+                {
+                    seen[kind as usize] = true;
+                    kinds.push(kind);
+                }
+            }
+        }
+    }
+    kinds
+}
+
 fn source_ids<W: CharacteristicWorld + ?Sized>(world: &W, include_graveyard: bool) -> Vec<CardId> {
     if has_shared_links(world) {
         return (0..world.game().state.objects.len())
@@ -1276,15 +1325,29 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        if (!self.state.objects[card as usize].card.borrows_activations()
-            && !inherited_activations::may_receive(self, card)
-            && !has_shared_links(self))
+        let object = &self.state.objects[card as usize];
+        let opposing = object.controller != actor;
+        let local_inheritance =
+            std::cell::LazyCell::new(|| inherited_activations::has_local_inheritance(self, card));
+        let may_inherit = || {
+            if opposing {
+                *local_inheritance
+            } else {
+                inherited_activations::may_receive(self, card)
+            }
+        };
+        if (!object.card.borrows_activations() && !may_inherit() && !has_shared_links(self))
             || CharacteristicWorld::activation_prohibited(self, actor, card)
         {
             return false;
         }
-        let object = &self.state.objects[card as usize];
-        let descriptors = abilities(self, card);
+        // Other permanents grant only loyalty abilities through the inherited
+        // path. An opposing actor needs a local inheritance source.
+        let descriptors = if opposing && !*local_inheritance {
+            inventory(self, card, InventoryStage::Live)
+        } else {
+            abilities(self, card)
+        };
         let mut ready_object = object.clone();
         ready_object.used_abilities = 0;
         let mut taps = linear::IdMap::<IntrinsicTap>::default();
@@ -1293,6 +1356,9 @@ impl Game {
                 continue;
             }
             let ability = descriptor.rules();
+            if opposing && ability.origin != ActivationOrigin::BattlefieldAnyPlayer {
+                continue;
+            }
             let mut proof = descriptor.graveyard_tap_key().map(|key| taps.entry(key));
             if let Some(result) = &mut proof {
                 match result {

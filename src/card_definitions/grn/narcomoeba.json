@@ -1,0 +1,65 @@
+{
+  "name": "Narcomoeba",
+  "catalogue_id": 11544,
+  "oracle_id": "dc65bb62-4ba2-4ec1-b3b9-9c51e64cbfc8",
+  "facts_sha256": "ee42ce519c55e79f505faaefa628da855d5a72356a9168f075fd761776570ff5",
+  "physical_metadata_sha256": "efc6f48dc108f4da159c8ccb7ada87e946217805c216c4c137631e6d07ab0d18",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/Narcomoeba.java",
+  "java_sha256": "9d4a3a9b493b71e496c1783d530141a07b268a270805dbdfff29d3848905e903",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/PutIntoGraveFromLibrarySourceTriggeredAbility.java",
+      "sha256": "a4b8bbbdede015a530d40728d87dd0c9916d16e35a67399de5bd9a867af4f153"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnSourceFromGraveyardToBattlefieldEffect.java",
+      "sha256": "16cae19ce2e7af02a635cb76afbd5f1139e792df2170daa35f5692a12412f54b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "a3e23275-2261-4d6d-88d8-124342334391",
+    "set": "grn",
+    "collector_number": "47",
+    "uri": "https://scryfall.com/card/grn/47/narcomoeba?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a3e23275-2261-4d6d-88d8-124342334391",
+    "type_line": "Creature — Illusion",
+    "oracle_text_sha256": "f52ad09e00abf350ce89d0b4d8e075e22b785e809dd03395ff3d3bcadf77c37a",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::narcomoeba_returns_only_its_milled_incarnation"
+}

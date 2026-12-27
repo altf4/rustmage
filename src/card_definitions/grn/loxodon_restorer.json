@@ -1,0 +1,65 @@
+{
+  "name": "Loxodon Restorer",
+  "catalogue_id": 11475,
+  "oracle_id": "77eb2374-44a0-4383-b229-edc116c7d835",
+  "facts_sha256": "f3208339f43e0f30bc34b074a142d4c4d1710b8d1a089e38e88c28ae089b3b1b",
+  "physical_metadata_sha256": "ffdac3b7ec322a6dba37e89b968f4d1291dc7fe0741efb37991c4abc0def6eb0",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LoxodonRestorer.java",
+  "java_sha256": "065f069822e166d8b068e8cf589d6e05904af624dbcb65dad1680f4a828b3b21",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ConvokeAbility.java",
+      "sha256": "207ace9818509f0db681504b423fb592693ab197c0e52decbefac3550c73abdf"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "1ead2166-a7ca-49cb-bf93-2f59c37b4cb9",
+    "set": "grn",
+    "collector_number": "20",
+    "uri": "https://scryfall.com/card/grn/20/loxodon-restorer?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1ead2166-a7ca-49cb-bf93-2f59c37b4cb9",
+    "type_line": "Creature — Elephant Cleric",
+    "oracle_text_sha256": "9162cdf4e3a562499f515e1b3dfe286b4a71f216bd0a627d675060ca55ac5858",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "rules_tests": "tests/grn_cards_boros.rs::white_convoke_uses_creature_payments_and_exact_entry_receipts",
+  "complete": true
+}

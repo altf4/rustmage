@@ -526,7 +526,7 @@ pub(super) enum TokenCompletion {
     None,
     /// Internal result of one owner's part of a simultaneous creation event.
     CollectSimultaneous,
-    AttackThisCombat,
+    AttackThisCombat(Option<(ObjectRef, Keywords)>),
     CounterOtherWizards,
     Suspect,
     RememberEntrants,
@@ -709,6 +709,17 @@ impl TokenBatch {
             group.token = token;
         }
         self.recipes.fill(None);
+    }
+
+    fn replace_matching_token_recipes(&mut self, kinds: u16, token: Card) {
+        for index in 0..self.groups.len() {
+            if self.group_matches_kinds(index, kinds) {
+                self.groups[index].token = token;
+                if let Some(recipe) = self.recipes.get_mut(index) {
+                    *recipe = None;
+                }
+            }
+        }
     }
 
     fn group_matches_kinds(&self, index: usize, kinds: u16) -> bool {
@@ -4267,6 +4278,7 @@ impl Game {
                         b.first_group_with_subtype(subtype).is_some()
                     }
                     ReplacementSpec::ReplaceTokens(_) => true,
+                    ReplacementSpec::ReplaceCreatureTokens(_) => b.has_matching_group(1),
                     ReplacementSpec::MayReplaceTokensWithOneOf(choices) => !choices.is_empty(),
                     ReplacementSpec::FirstTokensCopyAttached => {
                         b.first_this_turn == Some(true)
@@ -4364,14 +4376,10 @@ impl Game {
                 }
             }
             ReplacementSpec::ReplaceArtifactTokens(token) => {
-                for index in 0..b.groups.len() {
-                    if b.group_matches_kinds(index, 16) {
-                        b.groups[index].token = token;
-                        if let Some(recipe) = b.recipes.get_mut(index) {
-                            *recipe = None;
-                        }
-                    }
-                }
+                b.replace_matching_token_recipes(16, token);
+            }
+            ReplacementSpec::ReplaceCreatureTokens(token) => {
+                b.replace_matching_token_recipes(1, token);
             }
             ReplacementSpec::ReplaceTokens(token) => b.replace_token_recipes(token),
             _ => unreachable!(),
@@ -4764,8 +4772,11 @@ impl Game {
                             if *kinds == 0 || token.kind_mask() & *kinds != 0)
                             || matches!(s, ReplacementSpec::ReplaceArtifactTokens(_))
                                 && token.is_artifact()
-                            || matches!(s, ReplacementSpec::AddCreatureToken(_))
-                                && token.is_creature()
+                            || matches!(
+                                s,
+                                ReplacementSpec::AddCreatureToken(_)
+                                    | ReplacementSpec::ReplaceCreatureTokens(_)
+                            ) && token.is_creature()
                             || matches!(s, ReplacementSpec::AddTokenForSubtype { subtype, .. }
                                 if token.has_subtype(subtype))
                     })
@@ -5497,7 +5508,7 @@ impl Game {
                                         | TokenCompletion::RememberEntrants
                                         | TokenCompletion::LinkExilesToCopiedTrigger { .. }
                                         | TokenCompletion::RecordCreatedAura
-                                        | TokenCompletion::AttackThisCombat
+                                        | TokenCompletion::AttackThisCombat(_)
                                         | TokenCompletion::AnimateNoncreatures(_)
                                         | TokenCompletion::JobAttach(_)
                                         | TokenCompletion::OptionalAttachSource(_)
@@ -5680,7 +5691,11 @@ impl Game {
         if let TokenCompletion::AnimateNoncreatures(spec) = completion {
             self.animate_created_noncreatures(&created, spec);
         }
-        if matches!(completion, TokenCompletion::AttackThisCombat) {
+        if let TokenCompletion::AttackThisCombat(grant) = completion {
+            if let Some((source, keywords)) = grant {
+                let recipients: Vec<_> = created.iter().map(|object| object.card).collect();
+                self.grant_keyword_effects(&recipients, source, keywords);
+            }
             self.require_created_attacks_this_combat(&created);
         }
         if matches!(completion, TokenCompletion::CounterOtherWizards) {

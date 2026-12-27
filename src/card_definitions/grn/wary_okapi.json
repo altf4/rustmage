@@ -1,0 +1,55 @@
+{
+  "name": "Wary Okapi",
+  "catalogue_id": 11636,
+  "oracle_id": "46f01d1c-7ab6-4a58-97ce-57a4eb99843c",
+  "facts_sha256": "e8738f599283de6e91dab5bb8f02fbf7abb582011f6a40be1d01daa7d3eff152",
+  "physical_metadata_sha256": "cea6feb13e8a481e1a271862ebedce7e5dea0f88476d6ee114e5e263ca613139",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WaryOkapi.java",
+  "java_sha256": "316306c191f1a7e2ac5b887ed4d53f22ec529e8d2ab1239b4d20d9bfff6fc974",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "54f26697-0d4b-4af4-a644-3d0ae13f1d2e",
+    "set": "grn",
+    "collector_number": "149",
+    "uri": "https://scryfall.com/card/grn/149/wary-okapi?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/54f26697-0d4b-4af4-a644-3d0ae13f1d2e",
+    "type_line": "Creature — Antelope",
+    "oracle_text_sha256": "7b186aaf815451ab3e721bb76dd8520e11c31a6f4b35688c8ffdf1a560625a06",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "complete": true,
+  "rules_tests": "tests/grn_cards_guilds.rs::recluse_and_okapi_apply_their_combat_keywords"
+}

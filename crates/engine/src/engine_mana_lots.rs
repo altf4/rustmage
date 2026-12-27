@@ -74,6 +74,7 @@ pub enum ManaSpellBonusView {
     Uncounterable,
     CopyRedInstantSorcery,
     CreatureSpellRiot,
+    MulticoloredCreaturePlusOneCounter,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -163,6 +164,7 @@ pub(super) struct SpendOutcome {
     pub haste: bool,
     pub uncounterable: bool,
     pub riot_instances: u64,
+    pub plus_one_entry_counters: u64,
     #[allow(clippy::box_collection)]
     pub copies: Option<Box<Vec<(ManaCopySource, u64)>>>,
     pub provenance: Option<Box<SpellManaProvenance>>,
@@ -365,6 +367,9 @@ impl Quality {
                 ManaSpellBonus::DragonCreatureHaste => ManaSpellBonusView::DragonCreatureHaste,
                 ManaSpellBonus::CopyRedInstantSorcery => ManaSpellBonusView::CopyRedInstantSorcery,
                 ManaSpellBonus::CreatureSpellRiot => ManaSpellBonusView::CreatureSpellRiot,
+                ManaSpellBonus::MulticoloredCreaturePlusOneCounter => {
+                    ManaSpellBonusView::MulticoloredCreaturePlusOneCounter
+                }
             },
             retention: quality.retention,
             copy_source: (quality.spell_bonus == ManaSpellBonus::CopyRedInstantSorcery)
@@ -595,6 +600,9 @@ impl Quality {
             && matches!(purpose, Purpose::Spell(facts)
                 if facts.kinds & CREATURE_KIND != 0 && facts.has_subtype("Dragon"))
     }
+    fn grants_multicolored_entry_counter(self) -> bool {
+        self.spell_bonus == ManaSpellBonusView::MulticoloredCreaturePlusOneCounter
+    }
     fn grants_riot(self, purpose: Purpose) -> bool {
         self.spell_bonus == ManaSpellBonusView::CreatureSpellRiot
             && matches!(purpose, Purpose::Spell(facts) if facts.kinds & CREATURE_KIND != 0)
@@ -615,6 +623,31 @@ impl Purpose {
     #[cfg(feature = "test-support")]
     pub(super) fn opposing_ice_exile(self) -> bool {
         matches!(self, Self::Spell(source) if source.opposing_ice_exile)
+    }
+
+    pub(super) fn with_spell_source(self, source: Option<ObjectRef>) -> Self {
+        match self {
+            Self::Spell(mut spell) => {
+                spell.source_object = source;
+                Self::Spell(spell)
+            }
+            _ => self,
+        }
+    }
+
+    fn qualifying_for_paid_entry_counter(self, game: &Game) -> bool {
+        let Self::Spell(spell) = self else {
+            return false;
+        };
+        spell.kinds & CREATURE_KIND != 0
+            && spell
+                .source_object
+                .map_or_else(
+                    || spell.card.colors(),
+                    |object| characteristic_layers::stack_colors(game, object.card, spell.card),
+                )
+                .count_ones()
+                > 1
     }
 
     pub(super) fn treasure_only(self) -> bool {
@@ -677,8 +710,8 @@ pub(super) struct Source {
     pub treasure_mana_only: bool,
     pub color_payment_source: Option<CastColorPaymentSource>,
     pub linked_mana_source: Option<(ObjectRef, Option<u64>)>,
-    /// The live rules object for an activation's spending permissions.
-    pub activation_object: Option<ObjectRef>,
+    /// The live rules object for source-specific spending terms and bonuses.
+    pub source_object: Option<ObjectRef>,
     /// The exact acquired instance determines its scoped spending permission.
     pub activation_slot: Option<u64>,
     pub on_battlefield: bool,
@@ -720,7 +753,7 @@ impl Source {
             treasure_mana_only: false,
             color_payment_source: None,
             linked_mana_source: None,
-            activation_object: Some(world.reference(id)),
+            source_object: Some(world.reference(id)),
             activation_slot: None,
             on_battlefield: world.object(id).zone == Zone::Battlefield,
             equip: false,
@@ -750,7 +783,7 @@ impl Source {
             treasure_mana_only: false,
             color_payment_source: None,
             linked_mana_source: None,
-            activation_object: None,
+            source_object: None,
             activation_slot: None,
             on_battlefield: false,
             equip: false,
@@ -780,7 +813,7 @@ impl From<DamageFacts> for Source {
             treasure_mana_only: false,
             color_payment_source: None,
             linked_mana_source: None,
-            activation_object: None,
+            source_object: None,
             activation_slot: None,
             on_battlefield: facts.battlefield,
             equip: false,
@@ -1632,6 +1665,11 @@ impl Game {
             return Vec::new();
         };
         let request = &choice.request;
+        let qualifying_spell = request
+            .lots
+            .iter()
+            .any(|lot| lot.quality.grants_multicolored_entry_counter())
+            && request.purpose.qualifying_for_paid_entry_counter(self);
         let rank = |q: Quality| {
             let desired_producer = match treasure {
                 std::cmp::Ordering::Equal => false,
@@ -1640,6 +1678,7 @@ impl Game {
             };
             let bonus = q.grants_haste(request.purpose)
                 || q.grants_riot(request.purpose)
+                || (qualifying_spell && q.grants_multicolored_entry_counter())
                 || matches!(request.purpose, Purpose::Spell(_))
                     && q.spell_bonus == ManaSpellBonusView::Uncounterable
                 || matches!(request.purpose, Purpose::Spell(facts) if facts.kinds & (4 | 8) != 0 && facts.card.colors() & 8 != 0)
@@ -2090,6 +2129,10 @@ impl Game {
         let purpose = purpose.with_live_characteristics(self, actor);
         let lots =
             self.state.mana_lots.as_ref().or_rollback("mana lots").pools[actor.index()].clone();
+        let qualifying_spell = lots
+            .iter()
+            .any(|lot| lot.quality.grants_multicolored_entry_counter())
+            && purpose.qualifying_for_paid_entry_counter(self);
         let ordinary = payable_ordinary(pool, &lots, purpose);
         let available = available(pool, &lots, purpose);
         assert!(
@@ -2205,6 +2248,16 @@ impl Game {
             }
             if allocation != [0; 6] && original.quality.grants_haste(purpose) {
                 outcome.haste = true
+            }
+            if allocation != [0; 6]
+                && qualifying_spell
+                && original.quality.grants_multicolored_entry_counter()
+            {
+                let count = allocation.into_iter().map(u64::from).sum::<u64>();
+                outcome.plus_one_entry_counters = outcome
+                    .plus_one_entry_counters
+                    .checked_add(count)
+                    .capacity("paid entry counter count exhausted");
             }
             if allocation != [0; 6] && original.quality.grants_riot(purpose) {
                 let count = allocation.into_iter().map(u64::from).sum::<u64>();

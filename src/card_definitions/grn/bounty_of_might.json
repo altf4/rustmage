@@ -1,0 +1,60 @@
+{
+  "name": "Bounty of Might",
+  "catalogue_id": 11577,
+  "oracle_id": "6f067bfd-1c59-463f-99e1-61161b43b405",
+  "facts_sha256": "43870a15940aaf10091e0ee367ccf1d6006d42d1c5920b76891073ec2b6ae599",
+  "physical_metadata_sha256": "3d522de0d40c6603eced10d683a6cd89b2133a36355b827e57bbb7cb625d3ec7",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BountyOfMight.java",
+  "java_sha256": "6835d0b7a97a546cd620e19f2de60576fde0d1a1987856e7ab4ae52f01f25f13",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/targetpointer/SecondTargetPointer.java",
+      "sha256": "135cc53e0202fad251c5902855c6001ba5de1d05fb4dd4341c7f8a17ecec4ef2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/targetpointer/ThirdTargetPointer.java",
+      "sha256": "f22b0f0979f6266c72db9ffc011925cc0e672f12373712b3269887f9160dfa76"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "e9a950d8-e6e2-42d6-83d7-a60c15d2035d",
+    "set": "grn",
+    "collector_number": "124",
+    "uri": "https://scryfall.com/card/grn/124/bounty-of-might?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e9a950d8-e6e2-42d6-83d7-a60c15d2035d",
+    "type_line": "Instant",
+    "oracle_text_sha256": "c581ed604a0504901e8a09c5b52618bd1ea6c85ce6b47750fbb8b578582678f5",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "complete": true,
+  "rules_tests": "tests/grn_cards_guilds.rs::bounty_can_choose_the_same_creature_in_separate_target_groups"
+}

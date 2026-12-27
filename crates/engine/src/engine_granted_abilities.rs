@@ -219,6 +219,8 @@ impl Game {
                         a.condition.event(),
                         TriggerCondition::SelfCrewsOrSaddles
                             | TriggerCondition::ScryOrSurveil
+                            | TriggerCondition::Surveilled
+                            | TriggerCondition::FirstSurveilThisTurn
                             | TriggerCondition::ScryToBottom
                             | TriggerCondition::Proliferated(_)
                             | TriggerCondition::PermanentCardsEnterYourGraveyard

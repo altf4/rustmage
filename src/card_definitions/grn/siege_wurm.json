@@ -1,0 +1,60 @@
+{
+  "name": "Siege Wurm",
+  "catalogue_id": 11619,
+  "oracle_id": "8a802eae-abfb-47fd-8458-1689055531ef",
+  "facts_sha256": "86ed27b6e55cb96ae7428784783af9aac4bb0d5748f42d18c724472971b71aac",
+  "physical_metadata_sha256": "577a61d15cad61a82019db1a1598c37c3fe77555dae1f2b9306dea88182fd648",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SiegeWurm.java",
+  "java_sha256": "a87de739967becfef1747b85e693e7751fdb5ac457c136013e24b205d6d2e887",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ConvokeAbility.java",
+      "sha256": "207ace9818509f0db681504b423fb592693ab197c0e52decbefac3550c73abdf"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "2d1dfd96-8e17-4ba8-b786-a5cc0ae2ff2d",
+    "set": "grn",
+    "collector_number": "144",
+    "uri": "https://scryfall.com/card/grn/144/siege-wurm?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2d1dfd96-8e17-4ba8-b786-a5cc0ae2ff2d",
+    "type_line": "Creature — Wurm",
+    "oracle_text_sha256": "e8e9a355af3e41426bb571e1df06f33c5620a69af575c2f8b6260fb2042a2798",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "complete": true,
+  "rules_tests": "tests/grn_cards_guilds.rs::convoke_creatures_pay_and_keep_their_printed_combat_abilities"
+}

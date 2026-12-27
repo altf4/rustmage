@@ -1,0 +1,55 @@
+{
+  "name": "Gird for Battle",
+  "catalogue_id": 11454,
+  "oracle_id": "bc72d463-8818-4c19-bd5a-f47841d1adb0",
+  "facts_sha256": "91c79addf059f13128d615f71b0ec15374505f2608d662aa95c9c14dcc3c4062",
+  "physical_metadata_sha256": "45986dbdd6b5b2ba8e39a2bd9b3df9dd3fe4a995b3f96e904ac6e7f2fed25f31",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GirdForBattle.java",
+  "java_sha256": "9f4c118f5b8d1fb293e710f9b6424a2efddcec9571787ed9d638671bf63485dd",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCountersTargetEffect.java",
+      "sha256": "18b3e30b6245d685aa6e3915025590aa64647ce760831f93bffaa5129181c8a0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/counters/CounterType.java",
+      "sha256": "4fbb9e86cbb05606d932a4e961c1bd25ef4b1e92fb7ba9271d2ce53c3311bcd4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "f9f731df-eb40-44c8-a72d-f377c824584d",
+    "set": "grn",
+    "collector_number": "12",
+    "uri": "https://scryfall.com/card/grn/12/gird-for-battle?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f9f731df-eb40-44c8-a72d-f377c824584d",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "d81ce6c29d1c548f01e9f1384bce229b2f830059ff8c9f67c589f4851da8aa9d",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "rules_tests": "tests/grn_cards_boros.rs::white_targeted_spells_recheck_toughness_and_limit_counter_choices",
+  "complete": true
+}

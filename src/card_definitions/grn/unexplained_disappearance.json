@@ -1,0 +1,55 @@
+{
+  "name": "Unexplained Disappearance",
+  "catalogue_id": 11564,
+  "oracle_id": "18d16129-da25-4120-a343-64ce962abba2",
+  "facts_sha256": "f053aad08981a27e03a931e389f95bee5e60b6569f3ae6235ae4e4994708f90a",
+  "physical_metadata_sha256": "52987cfa3dac37b924eb06e81b8639aca914734986f2bdd2bef81b5bae93f0ab",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/UnexplainedDisappearance.java",
+  "java_sha256": "90db3f606c989fe7b90fabf456b53d9b8a00e76ea957a27a3d85728178d77e52",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/SurveilEffect.java",
+      "sha256": "9c03dc52b3cdc9493a32c2ecf56f4ecf48e1a6299bac040305e5277d60cdd7d1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "9c99b239-50d2-4393-80ec-94dbfaa6ae70",
+    "set": "grn",
+    "collector_number": "56",
+    "uri": "https://scryfall.com/card/grn/56/unexplained-disappearance?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9c99b239-50d2-4393-80ec-94dbfaa6ae70",
+    "type_line": "Instant",
+    "oracle_text_sha256": "82fb1bed5cbb5191f11940d1bf5ff66bfc525e3a1240f378da31d4574f7ec797",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::targeted_spells_preserve_their_surveil_and_other_effect"
+}

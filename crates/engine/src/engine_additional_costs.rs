@@ -2007,6 +2007,7 @@ impl Game {
             | EffectChoiceKind::SacrificeBlockingEventAttacker
             | EffectChoiceKind::SacrificeSelection
             | EffectChoiceKind::SacrificeAndCount
+            | EffectChoiceKind::SacrificeElseDiscard
             | EffectChoiceKind::SacrificeSelectionForPower
             | EffectChoiceKind::SacrificeExceptAttackingAttachment
             | EffectChoiceKind::SacrificeExceptSourceAttachment
@@ -2048,6 +2049,8 @@ impl Game {
             | EffectChoiceKind::NamedSearch { .. }
             | EffectChoiceKind::CopyExiledTriggerCreature
             | EffectChoiceKind::CopyOtherControlledCastTarget
+            | EffectChoiceKind::CopyCastSpellToOtherCreature
+            | EffectChoiceKind::GrantChosenGraveyardSpellCast
             | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
             | EffectChoiceKind::CopyRememberedExileCastFree { .. }
             | EffectChoiceKind::ReturnRememberedExileToLibrary
@@ -2115,6 +2118,7 @@ impl Game {
             | EffectChoiceKind::ReturnToHandCounting
             | EffectChoiceKind::ReturnUpToPermanentsToHand { .. }
             | EffectChoiceKind::ReturnTargetPlayersCreatures
+            | EffectChoiceKind::ReturnGreatestManaValueNonlandToHand
             | EffectChoiceKind::ExileTargetPlayersGreatestPowerCreature
             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
             | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
@@ -2122,10 +2126,12 @@ impl Game {
             | EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
             | EffectChoiceKind::DamageChosenPermanent(_)
             | EffectChoiceKind::MoveOwnedGraveyardCard { .. }
+            | EffectChoiceKind::PutOwnedGraveyardCardOnTop { .. }
             | EffectChoiceKind::ExileDiscardBatchForCast
             | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)
             | EffectChoiceKind::ReturnAttachmentRecipient { .. }
             | EffectChoiceKind::GraveyardCreatures { .. }
+            | EffectChoiceKind::GraveyardCreaturesOnePerManaValue { .. }
             | EffectChoiceKind::ControllerGraveyardNonlegendaryCreature { .. }
             | EffectChoiceKind::TargetGraveyardPermanentToBattlefield { .. }
             | EffectChoiceKind::ReturnGraveyardToHand { .. }

@@ -724,6 +724,8 @@ pub struct CardExtras {
     pub offspring_copy: Option<Card>,
     /// Mana and number of other graveyard cards exiled by the printed escape ability.
     pub escape_cost: Option<(ManaCost, u16)>,
+    /// This face can be cast from its owner's graveyard by discarding a card.
+    pub jump_start: bool,
     pub flashback_cost: Option<ManaCost>,
     /// A self-granted flashback cost active only in its owner's graveyard.
     pub flashback_condition: Option<StatValue>,
@@ -930,6 +932,7 @@ impl CardExtras {
         offspring_cost: None,
         offspring_copy: None,
         escape_cost: None,
+        jump_start: false,
         flashback_cost: None,
         flashback_condition: None,
         flashback_cost_alternatives: &[],

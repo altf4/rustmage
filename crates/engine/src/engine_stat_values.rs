@@ -1028,6 +1028,9 @@ impl Game {
             StatValue::DilemmasFacedThisTurn => {
                 i128::from(self.state.players[owner.index()].dilemmas_faced_this_turn)
             }
+            StatValue::SurveilledThisTurn => {
+                i128::from(self.state.players[owner.index()].surveilled_this_turn)
+            }
             StatValue::CommittedCrimeThisTurn => {
                 i128::from(self.state.players[owner.index()].committed_crime_this_turn)
             }

@@ -1,0 +1,55 @@
+{
+  "name": "Hammer Dropper",
+  "catalogue_id": 11460,
+  "oracle_id": "088c9fa7-65ec-48c6-90cc-9087bc9df43e",
+  "facts_sha256": "40fde73773c72405f551c13c1dfbdb11df47656a930d5cd0b2197df91312dc1e",
+  "physical_metadata_sha256": "fae04dc19e06cc6bb647095094e4ba19c806e1ac1e1a6015a69bf57007676769",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HammerDropper.java",
+  "java_sha256": "5611ce0f4a42c811671a47f8c964b517c6126fbf22d0042ed763df0be776794b",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MentorAbility.java",
+      "sha256": "cc828d903843dad3b0d4790586e64f0b2317ca05376dbb9ef493ff47e0a406d3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "9efac789-587b-45c1-b16e-616e9486b59b",
+    "set": "grn",
+    "collector_number": "176",
+    "uri": "https://scryfall.com/card/grn/176/hammer-dropper?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9efac789-587b-45c1-b16e-616e9486b59b",
+    "type_line": "Creature — Giant Soldier",
+    "oracle_text_sha256": "83d6cbd4da36019f1104b7b54f6ffaa1d6a1bb08fc959b900ec857bf5d15d626",
+    "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
+  },
+  "rules_tests": "tests/grn_cards_boros.rs::boros_combat_rewards_own_attackers_and_the_defending_player",
+  "complete": true
+}

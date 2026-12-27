@@ -1,0 +1,50 @@
+{
+  "name": "Radical Idea",
+  "catalogue_id": 11553,
+  "oracle_id": "fd51dce2-8e8a-4686-910e-1bbc2825d190",
+  "facts_sha256": "ca05308be0b21e7afe9350ac0873f601f48ff98e98a6860de52962c59c1fc247",
+  "physical_metadata_sha256": "44ced1e512add991e424b512dd9840b1d9574dee34842db7ec6352525be0aaed",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RadicalIdea.java",
+  "java_sha256": "a70f06781433bbaa93f61ee9653a14537586d88f38fa5b0a1638629883735bbf",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/JumpStartAbility.java",
+      "sha256": "a37b3872b8f823216833ec349377dc0b9f6e7f84a7fad27b27a38d3d27b6f4c0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "c9570734-5e9b-46ff-b606-9759b5195756",
+    "set": "grn",
+    "collector_number": "52",
+    "uri": "https://scryfall.com/card/grn/52/radical-idea?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c9570734-5e9b-46ff-b606-9759b5195756",
+    "type_line": "Instant",
+    "oracle_text_sha256": "20d8b348bd7123083956d84887f2d9cf0e0f63441f72f55912afcd95fbeb693f",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::printed_jump_start_pays_discard_and_exiles"
+}

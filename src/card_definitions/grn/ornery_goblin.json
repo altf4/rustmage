@@ -1,0 +1,60 @@
+{
+  "name": "Ornery Goblin",
+  "catalogue_id": 11478,
+  "oracle_id": "cbd4e160-9eb1-42de-aee8-6f1d1398f633",
+  "facts_sha256": "780c7db6716143baec303781681a9d8902369b996d0b8b7df49a5250489556e2",
+  "physical_metadata_sha256": "99615fb37a0bfb92c5deac0fabf2d22e53f6db640bde3b99a05638b441d40688",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/OrneryGoblin.java",
+  "java_sha256": "69305b580000e5d75a335dbec9291f30bb08ab69d1446b5e47df65f1de0dccc2",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/BlocksOrBlockedByCreatureSourceTriggeredAbility.java",
+      "sha256": "9164334a682f1c4db627c8aed8a861fbb0c5d48fdc2ef698cff3584982f78414"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "be1c1353-b315-4a0e-80b5-0d9a2962e35f",
+    "set": "grn",
+    "collector_number": "112",
+    "uri": "https://scryfall.com/card/grn/112/ornery-goblin?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/be1c1353-b315-4a0e-80b5-0d9a2962e35f",
+    "type_line": "Creature — Goblin Warrior",
+    "oracle_text_sha256": "268baec8da588ce0711c2018d984c31a7a56c41a9b6fc09dddd4819ea7bcc05a",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "rules_tests": "tests/grn_cards_boros.rs::red_combat_abilities_follow_the_actual_attacking_and_blocking_pair",
+  "complete": true
+}

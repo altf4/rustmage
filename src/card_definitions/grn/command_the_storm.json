@@ -1,0 +1,50 @@
+{
+  "name": "Command the Storm",
+  "catalogue_id": 11438,
+  "oracle_id": "1dc816b5-8918-4a0c-bb10-74abe579a98c",
+  "facts_sha256": "83e730a16af74b737f2a9379c58eab79a7c54c66e7381a45dda65b14084041ab",
+  "physical_metadata_sha256": "dc735c2348084d444c63bc639320251cc98581a4a718d952f828d89d0f4b3f7c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CommandTheStorm.java",
+  "java_sha256": "b32e799130efc96b69365ea68f472b0c4537c14b8b8a33a65304c4b4445c6a5c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "c4144e98-957e-43ac-b107-8ccf450748df",
+    "set": "grn",
+    "collector_number": "94",
+    "uri": "https://scryfall.com/card/grn/94/command-the-storm?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c4144e98-957e-43ac-b107-8ccf450748df",
+    "type_line": "Instant",
+    "oracle_text_sha256": "6c8d2a2e44346e2d7fb8edc7f077f5429d77a8600be17b62b06e3fe2b2a22386",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "rules_tests": "tests/grn_cards_boros.rs::red_damage_spells_respect_recipient_amount_and_uncounterability",
+  "complete": true
+}

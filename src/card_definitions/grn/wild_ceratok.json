@@ -1,0 +1,51 @@
+{
+  "name": "Wild Ceratok",
+  "catalogue_id": 11637,
+  "oracle_id": "4dc82a49-a063-448d-bd2c-a5b69381e27e",
+  "facts_sha256": "198a3a4e1e25ff324ef4756f018efa94f0da0033f3b2d0dee69d856ffc40ea83",
+  "physical_metadata_sha256": "dfc2822ae99790b46cf4fae7e9fd0c069f889439ad7544e535c330a7ec9e29c7",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WildCeratok.java",
+  "java_sha256": "618e3704026e9e437dba55299ca8320d6883e36da8e7541bcd57cd6d3047b617",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "4464e11a-c5b9-40ea-8be0-dab29d14e289",
+    "set": "grn",
+    "collector_number": "150",
+    "uri": "https://scryfall.com/card/grn/150/wild-ceratok?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4464e11a-c5b9-40ea-8be0-dab29d14e289",
+    "type_line": "Creature — Rhino",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/grn_cards_guilds.rs::ceratok_has_its_printed_cost_and_body"
+}

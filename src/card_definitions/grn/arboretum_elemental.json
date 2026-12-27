@@ -1,0 +1,60 @@
+{
+  "name": "Arboretum Elemental",
+  "catalogue_id": 11571,
+  "oracle_id": "1708d60d-30af-4184-bc95-2f7a7aed4a6e",
+  "facts_sha256": "aead0116de542b25409d3f3bdf60a6554527b902ed4c78f67f7ad6c5c60e9a77",
+  "physical_metadata_sha256": "f8f9db8168343282375e75b44ae87de0f0e500a396083cbe81c1dd16c6f0f166",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/ArboretumElemental.java",
+  "java_sha256": "8ab8ecf74c3b2bf81177aaf5e56a7b1f574b212208a757af20876d2fab95c9ab",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ConvokeAbility.java",
+      "sha256": "207ace9818509f0db681504b423fb592693ab197c0e52decbefac3550c73abdf"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HexproofAbility.java",
+      "sha256": "dd6ceb5e1dac42ece34947ba678be1057bf0f4ecc5e5eb24fc1995763954259a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "6f4400bf-134b-4011-985d-eed4e5ba1de8",
+    "set": "grn",
+    "collector_number": "122",
+    "uri": "https://scryfall.com/card/grn/122/arboretum-elemental?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6f4400bf-134b-4011-985d-eed4e5ba1de8",
+    "type_line": "Creature — Elemental",
+    "oracle_text_sha256": "38e8566f417adb8d4e2815f536e2671a62ec4508e32251e34e144b52f67c631e",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "complete": true,
+  "rules_tests": "tests/grn_cards_guilds.rs::convoke_creatures_pay_and_keep_their_printed_combat_abilities"
+}

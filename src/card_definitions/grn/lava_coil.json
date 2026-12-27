@@ -1,0 +1,55 @@
+{
+  "name": "Lava Coil",
+  "catalogue_id": 11470,
+  "oracle_id": "fa71db44-5181-4c51-8b24-7fbedf36e3ca",
+  "facts_sha256": "45f0544da489b4f13cc6c473aeede70fbc781506f88db972500ae6250b531fc3",
+  "physical_metadata_sha256": "e11070162271aa323dda0b4a13f9265f4f92f10d00734fa420ea6d4f8a3e8ca9",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LavaCoil.java",
+  "java_sha256": "515ee0d2efcf490b9dc44b3e891cc2056eacdbcb8bf562288423c02e9d8dc298",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetIfDiesEffect.java",
+      "sha256": "db2301f8fef9f5ce4777ebcc942f426194f6cd372156955efb846eeeed3b9c03"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "f6135cf4-50c2-4e44-b9b0-96e1187a2200",
+    "set": "grn",
+    "collector_number": "108",
+    "uri": "https://scryfall.com/card/grn/108/lava-coil?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f6135cf4-50c2-4e44-b9b0-96e1187a2200",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "c19986634b9e1171b26f495dafbf951e009c6bdebaae3d2ffd2ae9487ab71635",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "rules_tests": "tests/grn_cards_boros.rs::red_damage_spells_respect_recipient_amount_and_uncounterability",
+  "complete": true
+}

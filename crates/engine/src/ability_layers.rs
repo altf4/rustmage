@@ -166,6 +166,8 @@ pub enum StaticAbilityFragment {
     ReplaceDrawWithTopExilePlay(u16),
     /// Replace each individual draw by exiling the library top face down, linked to this exact source.
     ReplaceDrawWithLinkedFaceDownExile,
+    /// Replace each draw by looking at the top three, keeping one and putting the rest in the graveyard.
+    ReplaceDrawWithTopThreeChooseHandRestGraveyard,
     /// Replace a nonland cycling draw with a matching-type exile and optional free cast.
     ReplaceCyclingDrawWithSharedTypeCast,
     LinkedExileFreeCastBySubtypeUnion(&'static [&'static str]),
@@ -310,6 +312,8 @@ pub enum StaticAbilityFragment {
     CastFromGraveyardOrLibraryProhibited,
     /// Opponents can cast only from their own hands. Playing lands is unaffected.
     OpponentNonhandCastProhibited,
+    /// This permanent’s controller cannot cast spells or play lands from hand.
+    ControllerHandPlayProhibited,
     /// Noncreature spells may not be cast from either named public zone.
     NoncreatureGraveyardOrExileCastsProhibited,
     /// Replace a controlled permanent's move to a graveyard with no move.
@@ -588,6 +592,8 @@ pub enum StaticAbilityFragment {
     GrantManaCostMayhem,
     /// Matching instant and sorcery faces in your graveyard have jump-start.
     GrantGraveyardJumpStartForColorCount(u8),
+    /// An optional replacement adding cards to one positive surveil before any look.
+    OptionalAdditionalSurveilCards(u16),
     /// Nonland cards in your graveyard gain escape for their mana cost plus
     /// exile this many other cards in your graveyard.
     GrantGraveyardEscape(u16),

@@ -193,6 +193,9 @@ impl Game {
         self.apply_source_copy_retaining_activation(
             item,
             recipe,
+            CopyDeadline::WhileSource {
+                source: source.object,
+            },
             Some(temporary_copy::RetainedActivationOrigin {
                 ability_origin: item.source_ability_origin,
             }),
@@ -202,7 +205,7 @@ impl Game {
         &mut self,
         item: &SpellView,
         blueprint_group: u16,
-        keywords: Keywords,
+        overrides: CopyOverrides,
     ) {
         let Some(blueprint) = item.targets.iter().find_map(|bound| {
             (bound.group == blueprint_group && self.same_target_object(*bound))
@@ -220,18 +223,16 @@ impl Game {
             return;
         }
         let recipe = CopyRecipe {
-            overrides: Some(CopyOverrides {
-                keywords,
-                ..CopyOverrides::NONE
-            }),
+            overrides: Some(overrides),
             ..CopyRecipe::new(object.card)
         };
-        self.apply_source_copy_retaining_activation(item, recipe, None);
+        self.apply_source_copy_retaining_activation(item, recipe, CopyDeadline::Permanent, None);
     }
     fn apply_source_copy_retaining_activation(
         &mut self,
         item: &SpellView,
         recipe: CopyRecipe,
+        deadline: CopyDeadline,
         link_origin: Option<temporary_copy::RetainedActivationOrigin>,
     ) {
         let Some(source) = item.source else { return };
@@ -245,13 +246,7 @@ impl Game {
             }),
             ..CopyExceptions::NONE
         });
-        self.apply_temporary_copy(
-            source.object,
-            recipe,
-            CopyDeadline::WhileSource {
-                source: source.object,
-            },
-        );
+        self.apply_temporary_copy(source.object, recipe, deadline);
         if let Some(origin) = link_origin
             && let Some(row) = self
                 .state

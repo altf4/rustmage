@@ -1,0 +1,50 @@
+{
+  "name": "Chemister's Insight",
+  "catalogue_id": 11506,
+  "oracle_id": "a2cb30d7-c0a9-4f79-bc19-fc88c4986725",
+  "facts_sha256": "178df0743d83d5e27556c5415014e2729b92b6f8d2497f7843f56d653fc77b3f",
+  "physical_metadata_sha256": "012d193de7b9c19e944b5a8d04219c087e27fc3444cea281e26d099bc57e5e2a",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ChemistersInsight.java",
+  "java_sha256": "ff0de53c5b1db2aa880848db349e4f9a8aa3065b23dfc5afeadf217510c412bc",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/JumpStartAbility.java",
+      "sha256": "a37b3872b8f823216833ec349377dc0b9f6e7f84a7fad27b27a38d3d27b6f4c0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "0e13a295-0d51-4b56-8c58-0896eb41c567",
+    "set": "grn",
+    "collector_number": "32",
+    "uri": "https://scryfall.com/card/grn/32/chemisters-insight?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0e13a295-0d51-4b56-8c58-0896eb41c567",
+    "type_line": "Instant",
+    "oracle_text_sha256": "ce4b9792bb65ba06948ffef27cddb9230d9a81ebfe3f58467c100001dbf7d909",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::printed_jump_start_pays_discard_and_exiles"
+}

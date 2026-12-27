@@ -588,7 +588,7 @@ impl Game {
         let ceiling = definition.targets.chosen_x_target_ceiling();
         let fundable = |value: u32| {
             let mut probe = a.clone();
-            probe.item.x = Some(value);
+            probe.declare_x(value);
             if counted_objects || ceiling.is_some() {
                 probe.plan = self.target_spec(&probe.item);
                 if !self.item_targets_available(&probe.item, probe.plan) {
@@ -601,11 +601,15 @@ impl Game {
         };
         // Each contributor to a grouped tap or discard cost is a distinct object,
         // including cards that could enter during an intervening mana ability.
-        let upper = if counted_objects {
+        let mut upper = if counted_objects {
             u32::try_from(self.state.objects.len()).unwrap_or(u32::MAX)
         } else {
             u32::MAX
         };
+        if let Some(kind) = a.item.source_counter_mana_x() {
+            let available = self.counter_count(source.id, kind);
+            upper = upper.min(u32::try_from(available).unwrap_or(u32::MAX));
+        }
         if minimum > upper {
             return Vec::new();
         }

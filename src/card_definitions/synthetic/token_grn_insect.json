@@ -1,0 +1,41 @@
+{
+  "name": "@token/grn-insect",
+  "catalogue_id": 11679,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "50b3bd9129a1540d68b4233b60ab0c438d2bf7c7114571dbc4d1cabd8e836e08",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/IzoniInsectToken.java",
+  "java_sha256": "57a05f5b3e3cccb84da616fc17ab82adcb0145fd3a09289846c701e4c2819ad3",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "0436e71b-c1f9-4ca8-a29c-775da858a0cd",
+    "set": "tgrn",
+    "collector_number": "5",
+    "uri": "https://scryfall.com/card/tgrn/5/insect?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0436e71b-c1f9-4ca8-a29c-775da858a0cd",
+    "type_line": "Token Creature — Insect",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "00dfcc48b2f504caab25ce8bb3f4a6d88076b5dc14945b663698fb4e132438c9"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/grn_cards_black.rs::grn_factories_preserve_their_colors_keywords_and_command_triggers"
+}

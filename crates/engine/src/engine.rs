@@ -1216,6 +1216,7 @@ struct PlayerState {
     equip_activated_this_turn: bool,
     cards_drawn_this_turn: u64,
     scried_or_surveilled_this_turn: bool,
+    surveilled_this_turn: bool,
     committed_crime_this_turn: bool,
     loyalty_ability_activated_this_turn: bool,
     legend_rule_ignored_this_turn: bool,
@@ -1389,6 +1390,9 @@ pub struct CastInfo {
     /// A non-targeted promise, declared before targets; absent until chosen.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub gift: Option<GiftDeclaration>,
+    /// The creature type declared while choosing this spell's targets.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub chosen_creature_type: Option<crate::cards::CreatureType>,
     /// Chosen characteristics, independent of payment/permission method.
     pub face: CastFace,
     /// Canonical physical identity, distinct from the chosen inset definition.
@@ -1630,6 +1634,7 @@ pub(crate) struct TargetingLki {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct SourceTargetLki {
+    owner: Player,
     controller: Player,
     kinds: u16,
     colors: u8,
@@ -1906,6 +1911,7 @@ impl SpellView {
             && self.kind != StackKind::Spell
         {
             source.target_lki = Some(SourceTargetLki {
+                owner: before.owner,
                 controller: before.controller,
                 kinds: before.kinds,
                 colors: before.colors,
@@ -3214,10 +3220,16 @@ enum Pending {
     EffectLibrary {
         player: Player,
     },
+    SurveilIncrease {
+        player: Player,
+    },
     EffectSearch {
         player: Player,
     },
     CreatureTypeChoice {
+        player: Player,
+    },
+    CastCreatureTypeChoice {
         player: Player,
     },
     HandLibrarySearch {
@@ -3990,6 +4002,9 @@ pub struct PlayerView {
     pub cards_drawn_this_turn: u64,
     /// Whether this player completed a positive scry or surveil this turn.
     pub scried_or_surveilled_this_turn: bool,
+    /// Whether this player completed a positive surveil this turn.
+    #[serde(skip_serializing_if = "is_false")]
+    pub surveilled_this_turn: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub committed_crime_this_turn: bool,
     pub loyalty_ability_activated_this_turn: bool,
@@ -4122,6 +4137,14 @@ pub struct ModeChoiceView {
     pub text: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub additional_mana: Option<ManaCost>,
+}
+
+/// Public terms of an optional increase, offered before any cards are inspected.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct SurveilIncreaseView {
+    pub source: ObjectRef,
+    pub additional_cards: u16,
+    pub current_look: usize,
 }
 
 /// Private cards and partial order of a resolving scry/surveil choice.
@@ -4594,10 +4617,14 @@ pub struct Observation {
     pub blocker_power_ceiling_by_controller_this_turn: Option<[Option<u128>; 2]>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub nonflying_cannot_block_this_turn: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub blocker_keywords_prohibited_this_turn: Option<Keywords>,
     pub combat_damaged_players: Vec<combat_allocations::CombatDamagePlayerView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub player_combat_damage_this_turn: Option<PlayerCombatDamageView>,
     pub animations: Vec<AnimationView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub power_toughness_switches: Vec<ObjectRef>,
     pub temporary_controls: Vec<TemporaryControlView>,
     pub casting_prohibited: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -4889,6 +4916,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub optional_wheel_choices: Option<[Option<bool>; 2]>,
     pub library_choice: Option<LibraryChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub surveil_increase: Option<SurveilIncreaseView>,
     pub library_selection: Option<LibrarySelectionView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub resolution_card_type: Option<crate::cards::CardTypeChoice>,
@@ -5292,6 +5321,7 @@ impl Game {
             equip_activated_this_turn: false,
             cards_drawn_this_turn: 0,
             scried_or_surveilled_this_turn: false,
+            surveilled_this_turn: false,
             committed_crime_this_turn: false,
             loyalty_ability_activated_this_turn: false,
             legend_rule_ignored_this_turn: false,
@@ -5709,6 +5739,7 @@ impl Game {
             | Pending::EntryReplacement { player }
             | Pending::LinkedChoice { player }
             | Pending::CreatureTypeChoice { player }
+            | Pending::CastCreatureTypeChoice { player }
             | Pending::EntryValue { player }
             | Pending::EntryAttackingDefender { player }
             | Pending::EntryCopy { player }
@@ -5751,6 +5782,7 @@ impl Game {
             | Pending::EquipmentAttachment { player }
             | Pending::EffectLibrarySelection { player }
             | Pending::EffectLibrary { player }
+            | Pending::SurveilIncrease { player }
             | Pending::EffectMana { player, .. }
             | Pending::PayCosts { player }
             | Pending::Modes { player }
@@ -6574,6 +6606,9 @@ impl Game {
             Pending::CreatureTypeChoice { .. } => {
                 return self.visit_creature_type_tokens(&mut emit);
             }
+            Pending::CastCreatureTypeChoice { .. } => {
+                return self.visit_cast_creature_type_choices(proposed, &mut emit);
+            }
             Pending::HandLibrarySearch { .. } => {
                 return self.visit_hand_library_search(proposed, &mut emit);
             }
@@ -7296,6 +7331,7 @@ impl Game {
                             | EffectChoiceKind::MoveExiledAdventureToGraveyard { .. }
                             | EffectChoiceKind::DamageChosenPermanent(_)
                             | EffectChoiceKind::MoveOwnedGraveyardCard { .. }
+                            | EffectChoiceKind::PutOwnedGraveyardCardOnTop { .. }
                             | EffectChoiceKind::ExileDiscardBatchForCast
                             | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)
                             | EffectChoiceKind::ReturnGraveyardToHand { .. }
@@ -7403,9 +7439,13 @@ impl Game {
                         | EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
                         | EffectChoiceKind::DamageChosenPermanent(_)
                         | EffectChoiceKind::MoveOwnedGraveyardCard { .. }
+                        | EffectChoiceKind::PutOwnedGraveyardCardOnTop { .. }
                         | EffectChoiceKind::ExileDiscardBatchForCast
                         | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)
                         | EffectChoiceKind::CopyOtherControlledCastTarget
+                        | EffectChoiceKind::CopyCastSpellToOtherCreature
+                        | EffectChoiceKind::GrantChosenGraveyardSpellCast
+                        | EffectChoiceKind::GraveyardCreaturesOnePerManaValue { .. }
                         | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
                         | EffectChoiceKind::CopyRememberedExileCastFree { .. }
                         | EffectChoiceKind::ReturnRememberedExileToLibrary
@@ -7707,6 +7747,11 @@ impl Game {
                             return true;
                         }
                     }
+                    for source in order.look_sources {
+                        if emit(Action::ChooseDrawLookReplacement { source }) {
+                            return true;
+                        }
+                    }
                     for (source, kinds) in order.cycling_exile_sources {
                         if emit(Action::ChooseCyclingDrawExile { source, kinds }) {
                             return true;
@@ -7723,6 +7768,9 @@ impl Game {
                         }
                     }
                     return false;
+                }
+                if self.draw_look_pending() {
+                    return self.visit_draw_look_actions(&mut emit);
                 }
                 if self.first_draw_reveal_view(player).is_some() {
                     return emit(Action::RevealDrawnCard) || emit(Action::DeclineDrawnCardReveal);
@@ -7768,6 +7816,7 @@ impl Game {
                     return true;
                 }
                 let casting_prohibited = self.casting_prohibited_for(actor);
+                let mut hand_play_prohibited = None;
                 let nonhand_casting_prohibited =
                     casting_prohibited || self.nonhand_cast_prohibited(actor);
                 let opposing_graveyard_casts = !nonhand_casting_prohibited
@@ -7870,6 +7919,9 @@ impl Game {
                 // the physical top once, before consulting any hidden face.
                 let own_top = std::cell::OnceCell::new();
                 let foreign_top = std::cell::OnceCell::new();
+                let foreign_shared_activation_counters = std::cell::LazyCell::new(|| {
+                    borrowed_activations::shared_any_player_activation_counters(self, actor.other())
+                });
                 for (i, obj) in s.objects.iter().enumerate() {
                     let card = i as CardId;
                     if proposed.is_some() && requested != Some(card) {
@@ -7908,9 +7960,14 @@ impl Game {
                     if obj.zone == Zone::Battlefield
                         && obj.controller != actor
                         && (self.visit_attached_activations(card, actor, sorcery, &mut emit)
-                            || sorcery
-                                && obj.card.activations().iter().any(|ability| {
-                                    ability.origin == ActivationOrigin::OpponentBattlefieldAsSorcery
+                            || obj
+                                .card
+                                .activations()
+                                .iter()
+                                .any(|ability| match ability.origin {
+                                    ActivationOrigin::BattlefieldAnyPlayer => true,
+                                    ActivationOrigin::OpponentBattlefieldAsSorcery => sorcery,
+                                    _ => false,
                                 })
                                 && self
                                     .visit_activations(card, actor, sorcery, proposed, &mut emit))
@@ -8058,6 +8115,19 @@ impl Game {
                         _ => false,
                     };
                     if !authorized_origin {
+                        if obj.zone == Zone::Battlefield
+                            && (obj.card.borrows_activations()
+                                || inherited_activations::has_local_inheritance(self, card)
+                                || (foreign_shared_activation_counters
+                                    .iter()
+                                    .any(|&kind| self.counter_count(card, kind) != 0)
+                                    && self.is_creature(card)))
+                            && self.visit_borrowed_activations(
+                                card, actor, sorcery, proposed, &mut emit,
+                            )
+                        {
+                            return true;
+                        }
                         continue;
                     }
                     if obj.zone == Zone::Graveyard
@@ -8144,7 +8214,10 @@ impl Game {
                             return true;
                         }
                     }
-                    if obj.zone == Zone::Hand && self.hand_play_prohibited() {
+                    if obj.zone == Zone::Hand
+                        && *hand_play_prohibited
+                            .get_or_insert_with(|| self.hand_play_prohibited(actor))
+                    {
                         continue;
                     }
                     if obj.zone == Zone::Hand
@@ -9303,6 +9376,7 @@ impl Game {
                 }
                 let pairs = self.disjoint_announcement_pools(announcement);
                 let remaining_power = self.target_power_remaining(announcement);
+                let price_targets = self.prepare_target_pricing(announcement, None, None, None);
                 // The target plan supplies the minimum even for a positive division.
                 if requested.is_none()
                     && count >= usize::from(announcement.spec.min)
@@ -9311,7 +9385,8 @@ impl Game {
                         .exact_x_targets(&announcement.item, announcement.group)
                         .is_none_or(|required| count == required)
                     && pairs.iter().all(|pair| pair.fits(None))
-                    && self.announcement_target_fundable(announcement, None, None, None, None, true)
+                    && self.exact_x_targets_fundable(announcement, None, true)
+                    && price_targets(None, true)
                     && emit(Action::FinishTargets)
                 {
                     return true;
@@ -9337,14 +9412,7 @@ impl Game {
                             if let Some(mask) =
                                 self.target_slot_mask(announcement.spec.rule, target)
                             {
-                                if !self.price_announcement_targets(
-                                    announcement,
-                                    None,
-                                    None,
-                                    None,
-                                    Some(target),
-                                    false,
-                                ) {
+                                if !price_targets(Some(target), false) {
                                     return false;
                                 }
                                 let color_slots = announcement.spec.rule.group_constraint()
@@ -9371,14 +9439,8 @@ impl Game {
                                 }
                                 return false;
                             }
-                            self.price_announcement_targets(
-                                announcement,
-                                None,
-                                None,
-                                None,
-                                Some(target),
-                                false,
-                            ) && emit(Action::ChooseTarget { target })
+                            price_targets(Some(target), false)
+                                && emit(Action::ChooseTarget { target })
                         },
                     );
                 }
@@ -9564,7 +9626,7 @@ impl Game {
                 for &card in &choice.remaining {
                     for destination in [
                         LibraryDestination::Top,
-                        if choice.surveil {
+                        if choice.surveil() {
                             LibraryDestination::Graveyard
                         } else {
                             LibraryDestination::Bottom
@@ -9587,7 +9649,9 @@ impl Game {
                     }
                 }
             }
-            Pending::EffectOptional { .. } | Pending::UntapStepChoice(_) => {
+            Pending::EffectOptional { .. }
+            | Pending::SurveilIncrease { .. }
+            | Pending::UntapStepChoice(_) => {
                 if emit(Action::ChooseOptional { accept: true })
                     || emit(Action::ChooseOptional { accept: false })
                 {
@@ -9695,22 +9759,19 @@ impl Game {
             Action::ChooseMutationPlacement { on_top } => self.merge_mutating_spell(on_top),
             Action::ChooseDrawReplacement { source } => self.choose_draw_replacement(source),
             Action::ChooseDrawExileReplacement { source } => {
-                self.choose_draw_exile_replacement(miracle::DrawExileOffer::Next(source));
+                self.choose_draw_substitution(miracle::DrawSubstitution::Next(source));
             }
             Action::ChoosePersistentDrawExile { source, amount } => {
-                self.choose_draw_exile_replacement(miracle::DrawExileOffer::Each {
-                    source,
-                    amount,
-                });
+                self.choose_draw_substitution(miracle::DrawSubstitution::Each { source, amount });
             }
             Action::ChooseFaceDownDrawExile { source } => {
-                self.choose_draw_exile_replacement(miracle::DrawExileOffer::LinkedFaceDown(source));
+                self.choose_draw_substitution(miracle::DrawSubstitution::LinkedFaceDown(source));
+            }
+            Action::ChooseDrawLookReplacement { source } => {
+                self.choose_draw_substitution(miracle::DrawSubstitution::Look(source));
             }
             Action::ChooseCyclingDrawExile { source, kinds } => {
-                self.choose_draw_exile_replacement(miracle::DrawExileOffer::Cycling {
-                    source,
-                    kinds,
-                });
+                self.choose_draw_substitution(miracle::DrawSubstitution::Cycling { source, kinds });
             }
             Action::ChooseSkipEmptyDrawReplacement { .. } => {
                 self.choose_skip_empty_draw_replacement();
@@ -9943,6 +10004,18 @@ impl Game {
             }
             Action::ChooseBattlefieldPile { pile } => self.choose_linked_pile(pile.index()),
             Action::KeepPermanentType { object } => self.choose_kept_type(object),
+            Action::ChooseCreatureType { creature_type }
+                if matches!(self.state.pending, Pending::CastCreatureTypeChoice { .. }) =>
+            {
+                self.state
+                    .active_announcement_mut()
+                    .item
+                    .cast
+                    .as_mut()
+                    .ok_or(Error::InvalidState("cast record"))?
+                    .chosen_creature_type = Some(creature_type);
+                self.continue_announcement_choices(false);
+            }
             Action::ChooseCreatureType { creature_type } => {
                 self.choose_type_for_tokens(creature_type)
             }
@@ -11704,7 +11777,10 @@ impl Game {
                         .last()
                         .ok_or(Error::InvalidState("stack item"))?
                         .clone();
-                    let outcome = self.spend_mana_for(actor, payment, self.purpose_for_item(&item));
+                    let purpose = self
+                        .purpose_for_item(&item)
+                        .with_spell_source(item.source.map(|source| source.object));
+                    let outcome = self.spend_mana_for(actor, payment, purpose);
                     if outcome.haste {
                         self.grant_stack_keywords(
                             item.source
@@ -11716,6 +11792,7 @@ impl Game {
                         );
                     }
                     self.grant_cast_mana_riot(&mut item, outcome.riot_instances);
+                    self.record_paid_entry_counters(&item, outcome.plus_one_entry_counters);
                     let spell = self
                         .state
                         .stack
@@ -11837,8 +11914,7 @@ impl Game {
                     .announcing
                     .as_mut()
                     .ok_or(Error::InvalidState("active announcement"))?
-                    .item
-                    .x = Some(value);
+                    .declare_x(value);
                 let a = self
                     .state
                     .announcing
@@ -12040,7 +12116,7 @@ impl Game {
                 }
             }
             Action::ChoosePowerThreshold { value } => {
-                self.destroy_creatures_by_power(|power| power >= i128::from(value));
+                self.destroy_creatures_by_stats(|stats| stats.power >= i128::from(value));
                 self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseBasicLandType { land_type } => {
@@ -12478,7 +12554,13 @@ impl Game {
             Action::ChooseSearchDestination { destination } => {
                 self.choose_search_destination(actor, destination)
             }
-            Action::SelectLibrary { card } => self.choose_library_selection(card),
+            Action::SelectLibrary { card } => {
+                if self.draw_look_pending() {
+                    self.choose_draw_look_card(card);
+                } else {
+                    self.choose_library_selection(card);
+                }
+            }
             Action::ChooseEquipmentAttachment { equipment } => {
                 self.choose_equipment_attachment(actor, equipment)
             }
@@ -12548,6 +12630,11 @@ impl Game {
                 if matches!(self.state.pending, Pending::OptionalSearch(_)) =>
             {
                 self.choose_optional_search(actor, accept);
+            }
+            Action::ChooseOptional { accept }
+                if matches!(self.state.pending, Pending::SurveilIncrease { .. }) =>
+            {
+                self.choose_surveil_increase(actor, accept);
             }
             Action::ChooseOptional { accept } => {
                 if self.complete_dice_repeat(accept) {
@@ -15150,6 +15237,7 @@ impl Game {
             player.equip_activated_this_turn = false;
             player.cards_drawn_this_turn = 0;
             player.scried_or_surveilled_this_turn = false;
+            player.surveilled_this_turn = false;
             player.committed_crime_this_turn = false;
             player.loyalty_ability_activated_this_turn = false;
             player.noncombat_damage_last_turn = took_noncombat_damage;
@@ -15367,6 +15455,7 @@ impl Game {
             rules.cannot_block_this_turn = [false; 2];
             rules.blocker_power_ceiling_by_controller_this_turn = [None; 2];
             rules.nonflying_cannot_block_this_turn = false;
+            rules.blocker_keywords_prohibited_this_turn = None;
         }
         self.state.casting_prohibited = false;
         self.state.noncreature_casting_prohibited = false;
@@ -15384,6 +15473,7 @@ impl Game {
         self.expire_next_turn_callbacks();
         self.expire_phase_in_holds_at_cleanup();
         if let Some(roles) = &mut self.state.roles {
+            roles.power_toughness_switches = None;
             roles.damage_life_floors.clear();
             roles.token_doublers.clear();
             roles.noncombat_damage_increases.clear();
@@ -16813,6 +16903,14 @@ impl Game {
                 .roles
                 .as_ref()
                 .map_or_else(Vec::new, |r| r.animations.to_vec()),
+            power_toughness_switches: s
+                .roles
+                .as_ref()
+                .and_then(|roles| roles.power_toughness_switches.as_ref())
+                .into_iter()
+                .flat_map(|switches| switches.iter().flatten().copied())
+                .filter(|object| self.object_ref(object.card) == *object)
+                .collect(),
             cast_entry_counters: s
                 .cast_entry_counters
                 .as_ref()
@@ -16956,6 +17054,10 @@ impl Game {
                 .combat_rules
                 .as_ref()
                 .is_some_and(|rules| rules.nonflying_cannot_block_this_turn),
+            blocker_keywords_prohibited_this_turn: s
+                .combat_rules
+                .as_ref()
+                .and_then(|rules| rules.blocker_keywords_prohibited_this_turn),
             must_be_blocked: s
                 .combat_rules
                 .as_ref()
@@ -17065,6 +17167,7 @@ impl Game {
                 Pending::MiracleReveal { .. } if self.draw_replacement_view().is_some() => {
                     "draw_replacement"
                 }
+                Pending::MiracleReveal { .. } if self.draw_look_pending() => "library_selection",
                 Pending::MiracleReveal { .. } if self.first_draw_reveal_pending() => {
                     "first_draw_reveal"
                 }
@@ -17169,6 +17272,7 @@ impl Game {
                 Pending::Forage { .. } => "forage",
                 Pending::EffectMana { .. } => "mana_choice",
                 Pending::EffectLibrary { .. } => "library_choice",
+                Pending::SurveilIncrease { .. } => "surveil_increase",
                 Pending::EquipmentAttachment { .. } => "equipment_attachment",
                 Pending::EffectLibrarySelection { .. } => "library_selection",
                 Pending::HandCardChoice { .. } => "hand_card_choice",
@@ -17176,6 +17280,7 @@ impl Game {
                 Pending::RecoverMilled { .. } => "recover_milled",
                 Pending::MilledSelection { .. } => "milled_selection",
                 Pending::CreatureTypeChoice { .. } => "creature_type_choice",
+                Pending::CastCreatureTypeChoice { .. } => "cast_creature_type_choice",
                 Pending::HandLibrarySearch { .. } => "hand_library_search",
                 Pending::LibraryGraveyardSearch { .. } => "library_graveyard_search",
                 Pending::EffectSearch { .. } => {
@@ -17309,6 +17414,7 @@ impl Game {
                 dilemmas_faced_this_turn: s.players[i].dilemmas_faced_this_turn,
                 cards_drawn_this_turn: s.players[i].cards_drawn_this_turn,
                 scried_or_surveilled_this_turn: s.players[i].scried_or_surveilled_this_turn,
+                surveilled_this_turn: s.players[i].surveilled_this_turn,
                 committed_crime_this_turn: s.players[i].committed_crime_this_turn,
                 loyalty_ability_activated_this_turn: s.players[i]
                     .loyalty_ability_activated_this_turn,
@@ -17886,12 +17992,14 @@ impl Game {
                 .resolving
                 .as_ref()
                 .and_then(|r| r.optional_wheel.map(|w| w.choices)),
+            surveil_increase: self.surveil_increase_view(),
             library_choice: if owns_choice {
                 s.resolving
                     .as_ref()
                     .and_then(|r| r.library.as_ref())
+                    .filter(|choice| choice.increase.is_none())
                     .map(|choice| LibraryChoiceView {
-                        surveil: choice.surveil,
+                        surveil: choice.surveil(),
                         remaining: choice
                             .remaining
                             .iter()
@@ -18619,15 +18727,7 @@ impl Game {
                         + resolution
                             .library
                             .as_ref()
-                            .map(|choice| {
-                                std::mem::size_of::<programs::LibraryChoice>()
-                                    + (choice.remaining.len()
-                                        + choice.top.len()
-                                        + choice.bottom.len()
-                                        + choice.graveyard.len())
-                                        * std::mem::size_of::<CardId>()
-                            })
-                            .unwrap_or(0)
+                            .map_or(0, |choice| choice.owned_bytes())
                         + resolution.selection.as_ref().map_or(0, |f| f.bytes())
                         + resolution
                             .return_attachment

@@ -48,11 +48,17 @@ impl Game {
             self.state.triggered_this_turn.push(key);
         }
     }
-    pub(super) fn hand_play_prohibited(&self) -> bool {
+    pub(super) fn hand_play_prohibited(&self, player: Player) -> bool {
         self.state
             .hand_play_bans
             .as_ref()
             .is_some_and(|bans| !bans.is_empty())
+            || cast_origins::has_fragment(self, player, |fragment| {
+                matches!(
+                    fragment,
+                    crate::cards::StaticAbilityFragment::ControllerHandPlayProhibited
+                )
+            })
     }
     pub(super) fn resolve_memory_vessel(&mut self, item: &SpellView) {
         // A copy can resolve for a nonactive player. Both effects last until

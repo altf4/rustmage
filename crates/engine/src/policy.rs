@@ -234,6 +234,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::ChooseDrawExileReplacement { .. }
             | Action::ChoosePersistentDrawExile { .. }
             | Action::ChooseFaceDownDrawExile { .. }
+            | Action::ChooseDrawLookReplacement { .. }
             | Action::ChooseCyclingDrawExile { .. }
             | Action::ChooseSkipEmptyDrawReplacement { .. }
             | Action::ChooseWinEmptyDrawReplacement { .. }

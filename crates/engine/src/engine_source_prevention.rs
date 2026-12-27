@@ -100,6 +100,7 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         | Instruction::CreateCounteredCopyToken { subject, .. }
         | Instruction::IfSubject { subject, .. }
         | Instruction::IfSubjectSubtype { subject, .. }
+        | Instruction::IfSubjectColor { subject, .. }
         | Instruction::GainControl { subject, .. }
         | Instruction::Assimilate(subject)
         | Instruction::Connive { subject, .. }
@@ -107,6 +108,7 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         | Instruction::PutCountersScaled { subject, .. }
         | Instruction::AnimateSubject { subject, .. }
         | Instruction::AddCharacteristics { subject, .. }
+        | Instruction::SwitchPowerToughnessUntilEndOfTurn(subject)
         | Instruction::SetBaseStats { subject, .. }
         | Instruction::SetBaseStatsFromSource { subject }
         | Instruction::SetResolvedBaseStats { subject, .. }

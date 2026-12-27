@@ -350,21 +350,30 @@ fn bloodghast_foreign_land_or_stale_graveyard_incarnation_does_not_return() {
         for stale in [false, true] {
             let mut g = scenario(p);
             let source = put(&mut g, p, "Bloodghast", Zone::Graveyard);
+            let original = g.object_ref(source);
             let who = if stale { p } else { p.other() };
             let land = put(&mut g, who, "Forest", Zone::Hand);
             g.state.active = who;
             g.state.priority = who;
             act(&mut g, Action::PlayLand { card: land });
+            g.prepare_triggers();
+            let trigger_source = g
+                .state
+                .stack
+                .last()
+                .and_then(|trigger| trigger.source())
+                .map(|source| source.object);
+            assert_eq!(trigger_source, stale.then_some(original));
             if stale {
                 g.move_object(source, Zone::Exile);
                 g.move_object(source, Zone::Graveyard);
-                // The queued optional trigger remains, but accepting it cannot
-                // return a different graveyard incarnation.
-                reach(&mut g, |a| matches!(a, Action::ChooseOptional { .. }));
-                act(&mut g, Action::ChooseOptional { accept: true });
+                assert_ne!(g.object_ref(source), original);
             }
+            let remaining = g.object_ref(source);
+            // A stale trigger resolves without offering an impossible return.
             drain(&mut g);
             assert_eq!(g.object_view(source).zone, Zone::Graveyard);
+            assert_eq!(g.object_ref(source), remaining);
         }
     }
 }

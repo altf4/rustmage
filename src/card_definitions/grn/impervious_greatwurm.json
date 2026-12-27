@@ -1,0 +1,60 @@
+{
+  "name": "Impervious Greatwurm",
+  "catalogue_id": 11600,
+  "oracle_id": "65c0ab05-e740-4380-b39c-8bae9662f885",
+  "facts_sha256": "c6062ff8b28cd8dfd5b5085ce4b8844865bd479ff81928fcf7cf0c38297d8614",
+  "physical_metadata_sha256": "e23d3944a4a5a925e6e78d5e2ae59e7272b854a75159de84a85471fc69b3da1e",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/ImperviousGreatwurm.java",
+  "java_sha256": "1d1e2e7632a66382d251fda899b33feca90ea7df6025f4732efc9af3cd40501e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ConvokeAbility.java",
+      "sha256": "207ace9818509f0db681504b423fb592693ab197c0e52decbefac3550c73abdf"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/IndestructibleAbility.java",
+      "sha256": "a15d29ac3de3ff567bc597760c30e431b7f039f605ce7e462ede4e9f55790400"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "f5e6dc5f-fd83-4166-a5da-cd953722642a",
+    "set": "grn",
+    "collector_number": "273",
+    "uri": "https://scryfall.com/card/grn/273/impervious-greatwurm?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f5e6dc5f-fd83-4166-a5da-cd953722642a",
+    "type_line": "Creature — Wurm",
+    "oracle_text_sha256": "87466c7c78680a944f3c3e484fd061e320c69cd3323a47388910a4a158b37d95",
+    "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
+  },
+  "complete": true,
+  "rules_tests": "tests/grn_cards_guilds.rs::convoke_creatures_pay_and_keep_their_printed_combat_abilities"
+}

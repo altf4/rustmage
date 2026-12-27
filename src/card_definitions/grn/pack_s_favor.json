@@ -1,0 +1,60 @@
+{
+  "name": "Pack's Favor",
+  "catalogue_id": 11612,
+  "oracle_id": "072288da-5ba0-4176-b0e6-b3e43ecab2ec",
+  "facts_sha256": "c5d66cce6d32beff114ddd9ce1ae6ce14ed6912e3dfb91fffacfc97fe2f6812b",
+  "physical_metadata_sha256": "71f33876f051a964cab3feb5d7d747d8c2a4bf01b0f77494ddea265f98c8653d",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PacksFavor.java",
+  "java_sha256": "20ad22864ea0fcd1eb849b43965aa765baa3b1ec57913c87f19debb0adc1f6d8",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ConvokeAbility.java",
+      "sha256": "207ace9818509f0db681504b423fb592693ab197c0e52decbefac3550c73abdf"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "0f88c3aa-63e1-4617-bf1f-48f44988e7d6",
+    "set": "grn",
+    "collector_number": "139",
+    "uri": "https://scryfall.com/card/grn/139/packs-favor?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0f88c3aa-63e1-4617-bf1f-48f44988e7d6",
+    "type_line": "Instant",
+    "oracle_text_sha256": "70db2a26c9b9f828b11a6f4e84756fe5b84f71c938c7f39ed26cd46b4860328d",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "complete": true,
+  "rules_tests": "tests/grn_cards_guilds.rs::packs_favor_pumps_its_convoker_and_pause_only_prevents_combat"
+}

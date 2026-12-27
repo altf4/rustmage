@@ -1,0 +1,60 @@
+{
+  "name": "Barging Sergeant",
+  "catalogue_id": 11429,
+  "oracle_id": "af422a4b-087c-4753-9288-c31fb3457740",
+  "facts_sha256": "dc13b198acb0657a5c931532b4f8d272f3d2b98a5d44f975a9883a2111586223",
+  "physical_metadata_sha256": "a9274d8117d7951f8502ca63eb5453726a3c3c58c5fb3b9d8e6edd86ac7b2af7",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BargingSergeant.java",
+  "java_sha256": "ec751d46bc2da801cb933d00e274421db76f3b1245c5a970727056abd1e16093",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
+      "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MentorAbility.java",
+      "sha256": "cc828d903843dad3b0d4790586e64f0b2317ca05376dbb9ef493ff47e0a406d3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "52a54ebc-008a-4180-a023-2e1d5318780c",
+    "set": "grn",
+    "collector_number": "92",
+    "uri": "https://scryfall.com/card/grn/92/barging-sergeant?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/52a54ebc-008a-4180-a023-2e1d5318780c",
+    "type_line": "Creature — Minotaur Soldier",
+    "oracle_text_sha256": "b5cd889a56f96af61b5692a1d86b96d569466372c60e2e98a56c336b72f09dcd",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "rules_tests": "tests/grn_cards_boros.rs::red_mentor_pump_and_attack_requirements_use_declared_attackers",
+  "complete": true
+}

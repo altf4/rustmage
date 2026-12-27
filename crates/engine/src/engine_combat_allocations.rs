@@ -77,6 +77,7 @@ pub(super) struct CombatRulesState {
     /// Per controller seat, the highest frozen power ceiling that forbids declaration.
     pub blocker_power_ceiling_by_controller_this_turn: [Option<u128>; 2],
     pub nonflying_cannot_block_this_turn: bool,
+    pub blocker_keywords_prohibited_this_turn: Option<Keywords>,
     pub damaged_players: legality_work::Rows<CombatDamagePlayerView>,
     pub player_damage_this_turn: PlayerCombatDamageView,
     excess: Option<ExcessDamage>,

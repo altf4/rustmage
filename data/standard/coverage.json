@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "catalogue_version": "d04db2a511f28448bc59a6b0fcb5bbf0b25786102f25a094fc67a3f676d5c0bd",
+  "catalogue_version": "4c4904af5dd6c96cb70f8596c9c37303ca442e07331a629ff7b224d7b7aeddc9",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 10381,
-  "token_definitions": 388,
-  "emblem_definitions": 42,
+  "implemented_total": 10612,
+  "token_definitions": 391,
+  "emblem_definitions": 44,
   "adventure_definitions": 105,
   "omen_definitions": 13,
   "definition_ownership": {
@@ -83230,6 +83230,1854 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/tome_of_the_guildpact.rs",
       "set": "rna"
+    },
+    {
+      "name": "Arclight Phoenix",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/arclight_phoenix.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Aurelia, Exemplar of Justice",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/aurelia_exemplar_of_justice.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Barging Sergeant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/barging_sergeant.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Blade Instructor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/blade_instructor.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Book Devourer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/book_devourer.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Boros Challenger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/boros_challenger.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Bounty Agent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/bounty_agent.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Candlelight Vigil",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/candlelight_vigil.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Chance for Glory",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/chance_for_glory.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Citywide Bust",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/citywide_bust.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Collar the Culprit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/collar_the_culprit.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Command the Storm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/command_the_storm.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Conclave Tribunal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/conclave_tribunal.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Cosmotronic Wave",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/cosmotronic_wave.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Crush Contraband",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/crush_contraband.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Dawn of Hope",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/dawn_of_hope.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Deafening Clarion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/deafening_clarion.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Demotion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/demotion.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Direct Current",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/direct_current.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Divine Visitation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/divine_visitation.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Electrostatic Field",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/electrostatic_field.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Erratic Cyclops",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/erratic_cyclops.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Experimental Frenzy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/experimental_frenzy.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Fire Urchin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/fire_urchin.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Flight of Equenauts",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/flight_of_equenauts.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Fresh-Faced Recruit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/fresh_faced_recruit.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Garrison Sergeant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/garrison_sergeant.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Gird for Battle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/gird_for_battle.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Goblin Banneret",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/goblin_banneret.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Goblin Cratermaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/goblin_cratermaker.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Goblin Locksmith",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/goblin_locksmith.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Gravitic Punch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/gravitic_punch.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Haazda Marshal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/haazda_marshal.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Hammer Dropper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/hammer_dropper.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Hellkite Whelp",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/hellkite_whelp.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Hunted Witness",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/hunted_witness.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Inescapable Blaze",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/inescapable_blaze.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Inspiring Unicorn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/inspiring_unicorn.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Integrity // Intervention",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/integrity_intervention.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Intrusive Packbeast",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/intrusive_packbeast.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Justice Strike",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/justice_strike.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Lava Coil",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/lava_coil.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Ledev Guardian",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/ledev_guardian.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Legion Guildmage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/legion_guildmage.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Legion Warboss",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/legion_warboss.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Light of the Legion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/light_of_the_legion.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Loxodon Restorer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/loxodon_restorer.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Luminous Bonds",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/luminous_bonds.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Maximize Velocity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/maximize_velocity.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Ornery Goblin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/ornery_goblin.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Parhelion Patrol",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/parhelion_patrol.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Precision Bolt",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/precision_bolt.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Response // Resurgence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/response_resurgence.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Righteous Blow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/righteous_blow.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Risk Factor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/risk_factor.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Roc Charger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/roc_charger.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Rubblebelt Boar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/rubblebelt_boar.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Runaway Steam-Kin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/runaway_steam_kin.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Skyknight Legionnaire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/skyknight_legionnaire.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Skyline Scout",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/skyline_scout.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Smelt-Ward Minotaur",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/smelt_ward_minotaur.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Street Riot",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/street_riot.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Sunhome Stalwart",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/sunhome_stalwart.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Swathcutter Giant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/swathcutter_giant.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Sworn Companions",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/sworn_companions.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Tajic, Legion's Edge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/tajic_legion_s_edge.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Take Heart",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/take_heart.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Tenth District Guard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/tenth_district_guard.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Torch Courier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/torch_courier.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Truefire Captain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/truefire_captain.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Venerated Loxodon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/venerated_loxodon.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Wojek Bodyguard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/wojek_bodyguard.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Artful Takedown",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/artful_takedown.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Beacon Bolt",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/beacon_bolt.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Beamsplitter Mage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/beamsplitter_mage.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Chemister's Insight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/chemister_s_insight.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Citywatch Sphinx",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/citywatch_sphinx.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Connive // Concoct",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/connive_concoct.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Crackling Drake",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/crackling_drake.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Darkblade Agent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/darkblade_agent.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Dazzling Lights",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/dazzling_lights.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Dimir Informant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/dimir_informant.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Dimir Spybug",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/dimir_spybug.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Discovery // Dispersal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/discovery_dispersal.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Disinformation Campaign",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/disinformation_campaign.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Dream Eater",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/dream_eater.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Drowned Secrets",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/drowned_secrets.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Enhanced Surveillance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/enhanced_surveillance.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Etrata, the Silencer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/etrata_the_silencer.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Expansion // Explosion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/expansion_explosion.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Firemind's Research",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/firemind_s_research.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Goblin Electromancer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/goblin_electromancer.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Guild Summit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/guild_summit.rs",
+      "set": "grn"
+    },
+    {
+      "name": "House Guildmage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/house_guildmage.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Hypothesizzle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/hypothesizzle.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Invert // Invent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/invert_invent.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Ionize",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/ionize.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Lazav, the Multifarious",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/lazav_the_multifarious.rs",
+      "set": "grn"
+    },
+    {
+      "name": "League Guildmage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/league_guildmage.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Leapfrog",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/leapfrog.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Maximize Altitude",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/maximize_altitude.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Mission Briefing",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/mission_briefing.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Mnemonic Betrayal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/mnemonic_betrayal.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Murmuring Mystic",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/murmuring_mystic.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Muse Drake",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/muse_drake.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Narcomoeba",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/narcomoeba.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Nightveil Predator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/nightveil_predator.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Nightveil Sprite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/nightveil_sprite.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Niv-Mizzet, Parun",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/niv_mizzet_parun.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Notion Rain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/notion_rain.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Omnispell Adept",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/omnispell_adept.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Passwall Adept",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/passwall_adept.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Piston-Fist Cyclops",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/piston_fist_cyclops.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Quasiduplicate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/quasiduplicate.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Radical Idea",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/radical_idea.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Ral's Dispersal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/ral_s_dispersal.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Ral's Staticaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/ral_s_staticaster.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Ral, Caller of Storms",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/ral_caller_of_storms.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Ral, Izzet Viceroy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/ral_izzet_viceroy.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Selective Snare",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/selective_snare.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Sinister Sabotage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/sinister_sabotage.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Sonic Assault",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/sonic_assault.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Thief of Sanity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/thief_of_sanity.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Thought Erasure",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/thought_erasure.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Thoughtbound Phantasm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/thoughtbound_phantasm.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Unexplained Disappearance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/unexplained_disappearance.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Unmoored Ego",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/unmoored_ego.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Vedalken Mesmerist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/vedalken_mesmerist.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Wall of Mist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/wall_of_mist.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Watcher in the Mist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/watcher_in_the_mist.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Wee Dragonauts",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/wee_dragonauts.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Whisper Agent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/whisper_agent.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Arboretum Elemental",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/arboretum_elemental.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Assure // Assemble",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/assure_assemble.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Attendant of Vraska",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/attendant_of_vraska.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Beast Whisperer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/beast_whisperer.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Bounty of Might",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/bounty_of_might.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Camaraderie",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/camaraderie.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Centaur Peacemaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/centaur_peacemaker.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Charnel Troll",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/charnel_troll.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Conclave Cavalier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/conclave_cavalier.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Conclave Guildmage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/conclave_guildmage.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Devkarin Dissident",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/devkarin_dissident.rs",
+      "set": "grn"
+    },
+    {
+      "name": "District Guide",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/district_guide.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Emmara, Soul of the Accord",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/emmara_soul_of_the_accord.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Erstwhile Trooper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/erstwhile_trooper.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Find // Finality",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/find_finality.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Flower // Flourish",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/flower_flourish.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Generous Stray",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/generous_stray.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Glowspore Shaman",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/glowspore_shaman.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Golgari Findbroker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/golgari_findbroker.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Golgari Raiders",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/golgari_raiders.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Grappling Sundew",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/grappling_sundew.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Hatchery Spider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/hatchery_spider.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Hitchclaw Recluse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/hitchclaw_recluse.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Impervious Greatwurm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/impervious_greatwurm.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Ironshell Beetle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/ironshell_beetle.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Izoni, Thousand-Eyed",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/izoni_thousand_eyed.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Join Shields",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/join_shields.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Knight of Autumn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/knight_of_autumn.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Kraul Foragers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/kraul_foragers.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Kraul Harpooner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/kraul_harpooner.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Ledev Champion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/ledev_champion.rs",
+      "set": "grn"
+    },
+    {
+      "name": "March of the Multitudes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/march_of_the_multitudes.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Molderhulk",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/molderhulk.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Nullhide Ferox",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/nullhide_ferox.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Ochran Assassin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/ochran_assassin.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Pack's Favor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/pack_s_favor.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Pause for Reflection",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/pause_for_reflection.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Pelt Collector",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/pelt_collector.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Pitiless Gorgon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/pitiless_gorgon.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Prey Upon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/prey_upon.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Rhizome Lurcher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/rhizome_lurcher.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Rosemane Centaur",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/rosemane_centaur.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Siege Wurm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/siege_wurm.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Sprouting Renewal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/sprouting_renewal.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Status // Statue",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/status_statue.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Sumala Woodshaper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/sumala_woodshaper.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Swarm Guildmage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/swarm_guildmage.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Trostani Discordant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/trostani_discordant.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Undercity Uprising",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/undercity_uprising.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Underrealm Lich",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/underrealm_lich.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Urban Utopia",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/urban_utopia.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Vernadi Shieldmate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/vernadi_shieldmate.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Vigorspore Wurm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/vigorspore_wurm.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Vivid Revival",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/vivid_revival.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Vraska's Stoneglare",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/vraska_s_stoneglare.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Vraska, Golgari Queen",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/vraska_golgari_queen.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Vraska, Regal Gorgon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/vraska_regal_gorgon.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Wary Okapi",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/wary_okapi.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Wild Ceratok",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/wild_ceratok.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Worldsoul Colossus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/worldsoul_colossus.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Barrier of Bones",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/barrier_of_bones.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Blood Operative",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/blood_operative.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Boros Locket",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/boros_locket.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Chamber Sentry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/chamber_sentry.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Child of Night",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/child_of_night.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Chromatic Lantern",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/chromatic_lantern.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Creeping Chill",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/creeping_chill.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Deadly Visit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/deadly_visit.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Dimir Locket",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/dimir_locket.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Doom Whisperer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/doom_whisperer.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Douser of Lights",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/douser_of_lights.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Gatekeeper Gargoyle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/gatekeeper_gargoyle.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Glaive of the Guildpact",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/glaive_of_the_guildpact.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Golgari Locket",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/golgari_locket.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Gruesome Menagerie",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/gruesome_menagerie.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Guildmages' Forum",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/guildmages_forum.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Hired Poisoner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/hired_poisoner.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Izzet Locket",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/izzet_locket.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Kraul Raider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/kraul_raider.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Kraul Swarm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/kraul_swarm.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Lotleth Giant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/lotleth_giant.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Mausoleum Secrets",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/mausoleum_secrets.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Mephitic Vapors",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/mephitic_vapors.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Moodmark Painter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/moodmark_painter.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Necrotic Wound",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/necrotic_wound.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Never Happened",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/never_happened.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Pilfering Imp",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/pilfering_imp.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Plaguecrafter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/plaguecrafter.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Price of Fame",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/price_of_fame.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Rampaging Monument",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/rampaging_monument.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Ritual of Soot",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/ritual_of_soot.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Selesnya Locket",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/selesnya_locket.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Severed Strands",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/severed_strands.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Spinal Centipede",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/spinal_centipede.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Undercity Necrolisk",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/undercity_necrolisk.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Veiled Shade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/veiled_shade.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Vicious Rumors",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/vicious_rumors.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Wand of Vertebrae",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/wand_of_vertebrae.rs",
+      "set": "grn"
+    },
+    {
+      "name": "Whispering Snitch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/grn/whispering_snitch.rs",
+      "set": "grn"
     }
   ]
 }

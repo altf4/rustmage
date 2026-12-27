@@ -6,9 +6,9 @@ use crate::engine::Zone;
 impl ActivatedAbility {
     pub fn source_zone(&self) -> Zone {
         match self.origin {
-            ActivationOrigin::Battlefield | ActivationOrigin::OpponentBattlefieldAsSorcery => {
-                Zone::Battlefield
-            }
+            ActivationOrigin::Battlefield
+            | ActivationOrigin::BattlefieldAnyPlayer
+            | ActivationOrigin::OpponentBattlefieldAsSorcery => Zone::Battlefield,
             ActivationOrigin::Hand => Zone::Hand,
             ActivationOrigin::Emblem => Zone::Command,
             ActivationOrigin::Graveyard | ActivationOrigin::GraveyardBottomLibrary => {
@@ -22,6 +22,9 @@ impl ActivatedAbility {
             self.program.first(),
             Some(Instruction::WaterbendXCost { .. })
         ) {
+            return 1;
+        }
+        if self.source_counter_uses_mana_x() {
             return 1;
         }
         if let Some(Instruction::ActivationXWithMinimum { symbols, .. }) = self.program.first() {

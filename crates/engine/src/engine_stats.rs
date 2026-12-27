@@ -1,6 +1,5 @@
 //! Derived layer-7 statistics: characteristic definitions, timestamped base
-//! setters, then additive modifiers. Unsupported switching/dependency effects
-//! remain gated by complete-text admission, never approximated by deltas.
+//! setters, additive modifiers, and final power/toughness switches.
 use super::*;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -51,6 +50,18 @@ impl Game {
                 )
         }) {
             self.state.step_sources.push(id);
+        }
+        if triggers.iter().any(|ability| {
+            ability.condition.origin() == Some(TargetZone::Graveyard)
+                && matches!(
+                    ability.condition.event(),
+                    TriggerCondition::ScryOrSurveil
+                        | TriggerCondition::Surveilled
+                        | TriggerCondition::FirstSurveilThisTurn
+                        | TriggerCondition::ScryToBottom
+                )
+        }) {
+            self.state.scry_sources.push(id);
         }
         if triggers.iter().any(|ability| {
             ability.condition.origin() == Some(TargetZone::Graveyard)
@@ -131,6 +142,9 @@ impl Game {
         }
         if self.state.step_sources.contains(&id) {
             self.state.step_sources.retain(|&source| source != id);
+        }
+        if self.state.scry_sources.contains(&id) {
+            self.state.scry_sources.retain(|&source| source != id);
         }
         if self.state.draw_sources.contains(&id) {
             self.state.draw_sources.retain(|&source| source != id);
@@ -338,10 +352,14 @@ impl Game {
             );
         }
         if triggers().any(|ability| {
-            matches!(
-                ability.condition.event(),
-                TriggerCondition::ScryOrSurveil | TriggerCondition::ScryToBottom
-            )
+            ability.condition.origin() != Some(TargetZone::Graveyard)
+                && matches!(
+                    ability.condition.event(),
+                    TriggerCondition::ScryOrSurveil
+                        | TriggerCondition::Surveilled
+                        | TriggerCondition::FirstSurveilThisTurn
+                        | TriggerCondition::ScryToBottom
+                )
         }) {
             register(&mut self.state.scry_sources);
         }
@@ -482,6 +500,7 @@ impl Game {
                     | TriggerCondition::AttachedCreatureDies
                     | TriggerCondition::PermanentToGraveyard { .. }
                     | TriggerCondition::CreatureDiesWithPowerGreaterThanSource
+                    | TriggerCondition::OtherControlledCreatureEntersOrDiesIfGreaterPower
                     | TriggerCondition::CreatureDiesWithMaximumStat { .. }
                     | TriggerCondition::CreatureDiesWithMaximumToughness { .. }
                     | TriggerCondition::CreatureDiesBatch { .. }
@@ -631,6 +650,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ExileUncastCreatureEntries
                             | crate::cards::StaticAbilityFragment::CastFromGraveyardOrLibraryProhibited
                             | crate::cards::StaticAbilityFragment::OpponentNonhandCastProhibited
+                            | crate::cards::StaticAbilityFragment::ControllerHandPlayProhibited
                             | crate::cards::StaticAbilityFragment::NoncreatureGraveyardOrExileCastsProhibited
                             | crate::cards::StaticAbilityFragment::ControllerCannotCastPermanentSpells
                             | crate::cards::StaticAbilityFragment::SpellCastLimitExceptCreatureType { .. }
@@ -936,7 +956,7 @@ impl Game {
                 .card
                 .cast_timing_grants()
                 .is_empty()
-            || self.state.objects[id as usize].card.static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::FirstEquipZeroCost { .. } | crate::cards::StaticAbilityFragment::EquipTargetReduction(_) | crate::cards::StaticAbilityFragment::CantDrawCards | crate::cards::StaticAbilityFragment::OpponentDrawLimit(_) | crate::cards::StaticAbilityFragment::SkipEmptyLibraryDraws | crate::cards::StaticAbilityFragment::WinInsteadOfEmptyLibraryDraw | crate::cards::StaticAbilityFragment::ReplaceDrawWithTopExilePlay(_) | crate::cards::StaticAbilityFragment::ReplaceDrawWithLinkedFaceDownExile | crate::cards::StaticAbilityFragment::ReplaceCyclingDrawWithSharedTypeCast | crate::cards::StaticAbilityFragment::LinkedExileFreeCastBySubtypeUnion(_) | crate::cards::StaticAbilityFragment::LinkedExileCreatureCounterCasting(_) | crate::cards::StaticAbilityFragment::LinkedExilePaidCast { .. })))
+            || self.state.objects[id as usize].card.static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::FirstEquipZeroCost { .. } | crate::cards::StaticAbilityFragment::EquipTargetReduction(_) | crate::cards::StaticAbilityFragment::CantDrawCards | crate::cards::StaticAbilityFragment::OpponentDrawLimit(_) | crate::cards::StaticAbilityFragment::SkipEmptyLibraryDraws | crate::cards::StaticAbilityFragment::WinInsteadOfEmptyLibraryDraw | crate::cards::StaticAbilityFragment::ReplaceDrawWithTopExilePlay(_) | crate::cards::StaticAbilityFragment::ReplaceDrawWithLinkedFaceDownExile | crate::cards::StaticAbilityFragment::ReplaceDrawWithTopThreeChooseHandRestGraveyard | crate::cards::StaticAbilityFragment::OptionalAdditionalSurveilCards(_) | crate::cards::StaticAbilityFragment::ReplaceCyclingDrawWithSharedTypeCast | crate::cards::StaticAbilityFragment::LinkedExileFreeCastBySubtypeUnion(_) | crate::cards::StaticAbilityFragment::LinkedExileCreatureCounterCasting(_) | crate::cards::StaticAbilityFragment::LinkedExilePaidCast { .. })))
             || zone_replacements::card_provides_prevention(self.state.objects[id as usize].card)
             || self.state.objects[id as usize].card.graveyard_activation_scope().is_some()
             || self.state.objects[id as usize].card.inherits_activations()
@@ -976,6 +996,30 @@ impl Game {
     ) -> bool {
         self.characteristic_query()
             .creature_matches(filter, controller, source, id)
+    }
+
+    pub(super) fn switch_power_toughness_this_turn(&mut self, targets: &[CardId]) {
+        let recipients: Vec<_> = targets
+            .iter()
+            .copied()
+            .filter(|&id| self.on_battlefield(id))
+            .map(|id| self.object_ref(id))
+            .collect();
+        let Some(last) = recipients.iter().map(|object| object.card as usize).max() else {
+            return;
+        };
+        let switches = self
+            .state
+            .roles
+            .get_or_insert_default()
+            .power_toughness_switches
+            .get_or_insert_default();
+        let rows = &mut **switches;
+        legality_work::grow_with(rows, last + 1, || None);
+        for object in recipients {
+            let row = &mut rows[object.card as usize];
+            *row = (*row != Some(object)).then_some(object);
+        }
     }
 
     pub(super) fn stats(&self, id: CardId) -> Stats {

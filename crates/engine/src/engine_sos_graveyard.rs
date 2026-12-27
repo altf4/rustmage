@@ -340,6 +340,36 @@ impl Game {
             }
         }
     }
+    /// Use the post-move identity for each actual library departure. A replacement
+    /// to another zone and a later incarnation of the same card do not qualify.
+    pub(super) fn self_library_graveyard_triggers(&mut self, events: &[ZoneChange]) {
+        for event in events {
+            if !event.moved
+                || !event.was_card
+                || event.before.zone != Zone::Library
+                || event.destination != Zone::Graveyard
+            {
+                continue;
+            }
+            let card = event.after.card;
+            let object = &self.state.objects[card as usize];
+            if object.zone != Zone::Graveyard
+                || self.object_ref(card) != event.after
+                || !object.card.triggers().iter().any(|ability| {
+                    ability.condition.event() == TriggerCondition::SelfEntersGraveyardFromLibrary
+                })
+            {
+                continue;
+            }
+            let source = self.object_view(card);
+            for (index, ability) in source.trigger_templates() {
+                if ability.condition.event() == TriggerCondition::SelfEntersGraveyardFromLibrary {
+                    self.queue_trigger(&source, index);
+                }
+            }
+        }
+    }
+
     fn graveyard_arrivals<'a>(
         &'a self,
         events: &'a [ZoneChange],

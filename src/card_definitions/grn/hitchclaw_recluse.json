@@ -1,0 +1,55 @@
+{
+  "name": "Hitchclaw Recluse",
+  "catalogue_id": 11599,
+  "oracle_id": "241ec1fc-cc50-468e-8ee3-f95a82a3e07b",
+  "facts_sha256": "ce65f394471caa0ae9d6976745449c95ce53d61efb8c68aa102e89d871c8b5ea",
+  "physical_metadata_sha256": "888b9de8406b9b15ee42f78252bcc7cf22de5f84cc76f63173475d31eef6d8bc",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HitchclawRecluse.java",
+  "java_sha256": "7722f20f0b065595fa48ca3463932405074a8dee8378de5c90479d2178ba301f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReachAbility.java",
+      "sha256": "99cf1067899dff68c26a4d403159b7f70653df59b029831c5b4979f4e2afc559"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "fe349432-8726-49cf-ad07-6f8add8f78c8",
+    "set": "grn",
+    "collector_number": "133",
+    "uri": "https://scryfall.com/card/grn/133/hitchclaw-recluse?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fe349432-8726-49cf-ad07-6f8add8f78c8",
+    "type_line": "Creature — Spider",
+    "oracle_text_sha256": "2068b81b75d4b2b1dba07f5d37f972b989b5d265f5469bd0a12d087db49f200b",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "complete": true,
+  "rules_tests": "tests/grn_cards_guilds.rs::recluse_and_okapi_apply_their_combat_keywords"
+}

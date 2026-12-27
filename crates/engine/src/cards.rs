@@ -762,6 +762,8 @@ pub enum TargetPredicate {
     HasCycling,
     /// A live activated ability other than a mana ability, regardless of playability.
     HasNonmanaActivatedAbility,
+    /// Creature type declared by this exact spell before choosing targets.
+    CastChosenCreatureType,
     SourceChosenCreatureType,
     OwnedByController,
     /// Compare the owners of spell and target independently of their controllers.
@@ -1613,6 +1615,8 @@ pub enum ManaSpellBonus {
     CopyRedInstantSorcery,
     /// Each unit spent to cast a creature spell grants that spell one Riot.
     CreatureSpellRiot,
+    /// Each unit paid toward a multicolored creature spell adds one entry counter.
+    MulticoloredCreaturePlusOneCounter,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize)]
@@ -1957,6 +1961,8 @@ pub enum LibrarySelectionFilter {
     NonSubtype(&'static str),
     Keyword(Keywords),
     ColorCount(ColorCount),
+    /// A card's current colors include this color.
+    Color(ChoiceColor),
     AnyOf(&'static [LibrarySelectionFilter]),
     AllOf(&'static [LibrarySelectionFilter]),
     CreaturePowerAtMost(i32),
@@ -2025,6 +2031,10 @@ pub enum LibraryPickDestination {
     /// Privately exile the selected card, then authorize paid spells of these
     /// kinds for as long as that exact card remains exiled.
     ExileFaceDownCastByKind(u16),
+    /// Privately exile the selection with an exact, paid spell-only permission.
+    ExileFaceDownCast {
+        spend_any_mana: bool,
+    },
     /// A single forced candidate; evaluate the threshold before any entry choices.
     BattlefieldIfManaValueAtMostElseHand(AmountValue),
     /// Reveal one selected card, then offer battlefield entry on the chooser's turn.
@@ -2149,6 +2159,10 @@ pub enum SearchFilter {
     ColorCount(ColorCount),
     /// Cards containing at least one requested WUBRG color.
     Colors(u8),
+    ColorsAtMostManaValue {
+        colors: u8,
+        maximum: u64,
+    },
     KindsSharingColors {
         kinds: u16,
         colors: u8,
@@ -2283,6 +2297,9 @@ impl SearchFilter {
                     colors,
                 } => kinds() & allowed != 0 && card.colors() & colors != 0,
                 Self::Colors(colors) => card.colors() & colors != 0,
+                Self::ColorsAtMostManaValue { colors, maximum } => {
+                    card.fixed_mana_value() <= maximum && card.colors() & colors != 0
+                }
                 Self::Nonland => kinds() & 2 == 0,
                 Self::ManaValue { minimum, maximum } => {
                     (minimum..=maximum).contains(&card.fixed_mana_value())
@@ -2516,6 +2533,8 @@ pub enum EffectChoiceKind {
     ExileOwnedControlledPermanentsRemember,
     /// Return a chosen subset of the controller's graveyard permanents together.
     ReturnDifferentNamedPermanents,
+    /// Choose one instant or sorcery card in the chooser’s graveyard.
+    GrantChosenGraveyardSpellCast,
     /// Copy a chosen subset of matching controlled permanents with different names in one batch.
     CopyDifferentNamedPermanents,
     /// Select any number of qualifying permanents until the exact ability source leaves.
@@ -2663,6 +2682,8 @@ pub enum EffectChoiceKind {
     },
     EmpowerJace(u64),
     ExileGreatestManaValue,
+    /// Return a nonland tied for the greatest mana value among all of the chooser's permanents.
+    ReturnGreatestManaValueNonlandToHand,
     /// Sacrifice one controlled permanent sharing any of these live card types.
     SacrificeMatchingCardTypes(u16),
     /// Choose as many distinct permanents as possible, assigning a different
@@ -2725,6 +2746,10 @@ pub enum EffectChoiceKind {
         kinds: u16,
         to_bottom: bool,
     },
+    /// Choose an owned graveyard card of a matching kind and put it on top of its owner's library.
+    PutOwnedGraveyardCardOnTop {
+        kinds: u16,
+    },
     /// Choose exactly one eligible arrival from this discard event for an ordinary spell-only cast.
     ExileDiscardBatchForCast,
     ExileNoncreatureNonlandFromGraveyard {
@@ -2754,6 +2779,8 @@ pub enum EffectChoiceKind {
     CopyExiledTriggerCreature,
     /// Choose one still-present, other controlled permanent among the causing spell's targets.
     CopyOtherControlledCastTarget,
+    /// Choose an exact eligible creature for every target of the copied spell.
+    CopyCastSpellToOtherCreature,
     CopyControlledNonlegendaryPermanent {
         kinds: u16,
     },
@@ -2907,6 +2934,11 @@ pub enum EffectChoiceKind {
     },
     /// Choose one of the legal targeted cards in the controller's graveyard for their hand.
     GraveyardTargetForHand,
+    /// One mandatory choice for each eligible mana value, in ascending order.
+    GraveyardCreaturesOnePerManaValue {
+        values: &'static [u64],
+        current: Option<u64>,
+    },
     /// The selected player chooses from the resolving controller's public graveyard.
     ControllerGraveyardNonlegendaryCreature {
         types: &'static [&'static str],
@@ -2964,6 +2996,8 @@ pub enum EffectChoiceKind {
     SacrificeSelection,
     /// A mandatory sacrifice batch that remembers how many events actually succeeded.
     SacrificeAndCount,
+    /// Resolve simultaneous mandatory sacrifices, followed by the unable players' discards.
+    SacrificeElseDiscard,
     /// An unbounded selection whose actual sacrifices supply their total power.
     SacrificeSelectionForPower,
     /// A creature sacrifice selection that excludes one effective creature subtype.
@@ -3348,12 +3382,14 @@ impl EffectChoiceKind {
             | Self::SacrificeAmongTargetGroup(_)
             | Self::SacrificeSelection
             | Self::SacrificeAndCount
+            | Self::SacrificeElseDiscard
             | Self::SacrificeSelectionForPower
             | Self::SacrificeExceptAttackingAttachment
             | Self::SacrificeExceptSourceAttachment => Self::Sacrifice,
             Self::ReturnTappedCreature
             | Self::ReturnTappedPermanentToHand
             | Self::ReturnTargetPlayersCreatures
+            | Self::ReturnGreatestManaValueNonlandToHand
             | Self::ReturnUpToPermanentsToHand { .. } => Self::ReturnToHand,
             Self::ReturnGraveyardToHandOrSubtype { kinds, .. }
             | Self::ReturnGraveyardToHandExcept { kinds, .. }
@@ -4136,6 +4172,8 @@ pub enum Instruction {
     CounterAndMillForController {
         amount: u16,
     },
+    /// Attempt to counter the target spell, then deal damage to its controller.
+    CounterAndDamageController(u16),
     ReturnToHandCounted,
     DrawChosenCreatureType,
     GrantChosenCreatureTypeKeywords {
@@ -4206,13 +4244,24 @@ pub enum Instruction {
         maximum: u16,
     },
     EachPlayerSacrificesCreatures(u16),
+    /// Each player sacrifices one matching permanent. Players unable to do so then discard.
+    EachPlayerSacrificesOneOfKindsElseDiscards(u8),
     /// Require exactly this many graveyard exiles and skip the failure instructions on payment.
     ExileGraveyardCardsThenSkip {
         amount: u16,
         skip: usize,
     },
+    /// Require exactly this many exiles of own graveyard cards of the specified kinds.
+    ExileGraveyardCardsOfKindsThenSkip {
+        kinds: u8,
+        amount: u16,
+        skip: usize,
+    },
     DestroyCreaturesWithPowerAtLeast(u16),
+    DestroyCreaturesWithToughnessAtLeast(i32),
     DestroyCreaturesWithPowerAtMost(i32),
+    /// Apply an exact layer-seven switch through cleanup.
+    SwitchPowerToughnessUntilEndOfTurn(Subject),
     SetColors {
         subject: Subject,
         colors: ColorValue,
@@ -5002,6 +5051,8 @@ pub enum Instruction {
     /// Move the exact surviving delayed graveyard objects into their owners’ hands.
     ReturnDelayedGraveyardObjectsToHand,
     ReturnDelayedExiledObjectsToHand,
+    /// Return the still-exiled cards from this delayed cohort to their owners’ graveyards.
+    ReturnDelayedExiledCardsToGraveyards,
     /// Return the delayed packet's exact, still-exiled permanent cards under their owners' control.
     ReturnDelayedExiledPermanentsToOwners,
     /// Each returned card enters with the counters for all its matching prospective types.
@@ -5105,6 +5156,11 @@ pub enum Instruction {
         blueprint_group: u16,
         keywords: Keywords,
     },
+    /// Copy the selected graveyard creature while retaining the activating template's name,
+    /// legendary status, and the exact activated ability.
+    CopySourceFromGraveyardKeepingNameLegendaryAndActivation {
+        blueprint_group: u16,
+    },
     /// Copy the captured actual spell, optionally permitting new legal targets.
     CopyCapturedSpell {
         count: SpellCopyCount,
@@ -5166,6 +5222,8 @@ pub enum Instruction {
     CreateCopyOfCastTarget(CopyExceptions),
     /// Copy one of the triggering spell's current or last targets without targeting it again.
     CopyOneOtherControlledCastTarget,
+    /// Copy the causing spell with every target fixed to one other controlled creature.
+    CopyCastSpellToOtherCreature,
     MayBlightCopyAttacking,
     CopyPreparedCastSpell,
     /// Exile legal graveyard targets together, then copy the exiled cards and offer free casts.
@@ -5187,6 +5245,8 @@ pub enum Instruction {
     GrantSourceGraveyardCast,
     /// Allow this exact targeted card to be cast this turn, redirecting its spell from graveyard to exile.
     GrantTargetedGraveyardCastWithExileReplacement,
+    /// Choose an instant or sorcery card in your graveyard to cast this turn, with exile redirection.
+    ChooseInstantSorceryGraveyardCastThisTurn,
     /// This turn the targeted graveyard card may be played; a permanent played by this route enters tapped.
     GrantTargetedGraveyardPlayTapped,
     /// Allow ordinary plays of the exact legendary cards now in the controller's graveyard.
@@ -6236,6 +6296,8 @@ pub enum Instruction {
     ExtraTurn {
         power_up_prohibited: bool,
     },
+    /// Queue a delayed trigger only if this extra turn reaches an end step.
+    ExtraTurnWithEndTrigger(u16),
     /// Damage cannot be prevented during this exact additional turn. A specified
     /// trigger fires only if that turn reaches the beginning of an end step.
     ExtraTurnWithoutDamagePrevention {
@@ -6304,6 +6366,10 @@ pub enum Instruction {
     },
     /// Definition header: announce X as a generic activation mana cost.
     ActivationX,
+    /// Definition header: pay the same chosen X in generic mana and source counters.
+    ActivationXWithSourceCounters {
+        kind: CounterKind,
+    },
     /// Definition header for a variable activation with a minimum X.
     ActivationXWithMinimum {
         symbols: u16,
@@ -6495,6 +6561,12 @@ pub enum Instruction {
     ModalOncePerTurn(&'static [SpellMode]),
     /// Immediately lose the game, independently of life total or state-based actions.
     LoseGame(PlayerSet),
+    /// Each affected player loses if they own enough exiled cards with the named counter.
+    LoseGameIfExiledCardsWithCounter {
+        players: PlayerSet,
+        kind: CounterKind,
+        minimum: u16,
+    },
     WinGame,
     /// Win if the resolving controller has no cards in their library.
     WinIfLibraryEmpty,
@@ -6652,6 +6724,12 @@ pub enum Instruction {
         subtype: &'static str,
         skip: usize,
     },
+    /// Evaluate the current colors of the exact battlefield subject.
+    IfSubjectColor {
+        subject: Subject,
+        color: ChoiceColor,
+        skip: usize,
+    },
     Skip(usize),
     MoveBattlefield {
         filters: &'static [BattlefieldFilter],
@@ -6751,6 +6829,8 @@ pub enum Instruction {
     ChooseGraveyardReturnFromEach {
         kinds: u16,
     },
+    /// Choose one owned creature card for each available mana value; enter all together.
+    ReturnGraveyardCreaturesOnePerManaValue(&'static [u64]),
     ReturnGraveyardManaValue {
         kinds: u16,
         value: AmountValue,
@@ -7278,6 +7358,8 @@ pub enum Instruction {
     ExileAllCreaturesRemember,
     /// Remember the exact physical cards actually exiled by this target group.
     ExileTargetsRemember,
+    /// Exile exact targets and put this counter on each physical card that arrives.
+    ExileTargetCardsWithCounter(CounterKind),
     ExileTargetsReplaceWithSharedTypes,
     IfTargetHasUnearth {
         skip: usize,
@@ -8048,6 +8130,11 @@ pub enum Instruction {
         maximum: AmountValue,
         destination: SearchDestination,
     },
+    /// Search for one card with a matching color and a resolution-time mana value ceiling.
+    SearchColorsAtMostManaValue {
+        colors: u8,
+        maximum: AmountValue,
+    },
     Search(SearchSpec),
     /// Search the library and graveyard for any number, then exile the selection.
     SearchLibraryAndGraveyardToExile(SearchFilter),
@@ -8302,6 +8389,12 @@ pub enum Instruction {
         count: u16,
         spend_any_mana: bool,
     },
+    /// Privately choose one card from this player's top cards to exile and cast;
+    /// put the rest of the looked cards into their graveyard.
+    SelectPlayerLibraryFaceDownCast {
+        player: PlayerSet,
+        look: u16,
+    },
     /// Select cards for the hand and remember the actual number that moved there.
     SelectLibraryToHandRememberCount(LibrarySelectionEffect),
     SelectLibraryToHandGainLifeIfLegendary {
@@ -8550,6 +8643,11 @@ pub enum Instruction {
     TapNonlandsAndSkipNextUntap(PlayerSet),
     /// Untap the current deduplicated non-targeted battlefield recipient union.
     UntapPermanentGroup(&'static [BattlefieldFilter]),
+    /// Untap and grant through cleanup to the same exact non-targeted group.
+    UntapPermanentGroupAndGrantKeywords {
+        filters: &'static [BattlefieldFilter],
+        keywords: Keywords,
+    },
     /// Freeze controlled creatures with any kind of counter, then grant through cleanup.
     GrantCounterBearingCreatures(Keywords),
     /// Remove only these keyword abilities from a frozen union through cleanup.
@@ -8738,6 +8836,11 @@ pub enum Instruction {
     ExileBattlefieldSource,
     /// Exile the exact battlefield source or skip this many instructions if it did not move to exile.
     ExileBattlefieldSourceOrSkip(usize),
+    /// Exile the exact source from this zone; skip if no actual exile results.
+    ExileSourceFromZoneOrSkip {
+        zone: TargetZone,
+        skip: usize,
+    },
     ExileSourceGainLifeIfMoved(u16),
     GrantCreatureAbility {
         filter: CreatureFilter,
@@ -8830,6 +8933,11 @@ pub enum Instruction {
         keywords: Keywords,
     },
     GrantCreatures {
+        filter: CreatureFilter,
+        keywords: Keywords,
+    },
+    /// Grant to the current matching creatures for their current incarnations.
+    GrantCreaturesForIncarnation {
         filter: CreatureFilter,
         keywords: Keywords,
     },
@@ -9225,6 +9333,8 @@ pub enum Instruction {
     ReturnSourceTappedAttackingWithCounter(CounterKind),
     ReturnTargetAttackingWithCounter(CounterKind),
     Destroy,
+    /// Attempt to destroy a live target and gain life from its pre-destruction toughness.
+    DestroyTargetGainLifeEqualToughness,
     /// Destroy this exact permanent without targeting it.
     DestroySource,
     DestroyCounted {
@@ -9238,6 +9348,8 @@ pub enum Instruction {
     GainControlTargetsWhileSourceControlled,
     /// All owners gain control simultaneously, including of permanents they already control.
     OwnersGainControlOfOwnedPermanents,
+    /// All owners gain control of their current creatures with one timestamp.
+    OwnersGainControlOfOwnedCreatures,
     GrantKeywordsWhileSourceControlled(Keywords),
     /// Take the untargeted event permanent while the exact event Aura remains attached.
     GainControlWhileEventAuraAttached,
@@ -9590,6 +9702,8 @@ pub enum Instruction {
     },
     /// Creatures without flying cannot block until cleanup.
     ProhibitNonflyingBlocksThisTurn,
+    /// Creatures with any of these live abilities cannot block until cleanup.
+    ProhibitBlocksWithKeywordsThisTurn(Keywords),
     /// Create the replacement-aware group, then register one departure clause
     /// if the exact original source is still on the battlefield.
     CreateTokensWithSourceDeparture {
@@ -9604,6 +9718,12 @@ pub enum Instruction {
     CreateTokensAttackThisCombat {
         token: Card,
         amount: u16,
+    },
+    /// The actual entrants gain these abilities until cleanup and must attack this combat.
+    CreateTokensWithKeywordsAttackThisCombat {
+        token: Card,
+        amount: u16,
+        keywords: Keywords,
     },
     /// Create heterogeneous fixed token groups as a single replacement event.
     CreateTokenBatch(&'static [crate::engine::replacements::TokenGroupView]),
@@ -10607,6 +10727,8 @@ pub enum StatValue {
     OpponentSpellsCastThisTurn,
     /// Actual nonempty modal choices made by this player during the current turn.
     DilemmasFacedThisTurn,
+    /// One if this controller completed a positive surveil this turn.
+    SurveilledThisTurn,
     /// Committed casts this turn excluding the first, independent of the resolving packet.
     SpellsCastAfterFirstThisTurn,
     CreatureSpellsCastThisTurn,
@@ -11267,6 +11389,8 @@ pub enum ReplacementSpec {
     /// The affected player may replace the whole creation event with one recipe.
     MayReplaceTokensWithOneOf(&'static [Card]),
     ReplaceArtifactTokens(Card),
+    /// Replace each token recipe that has the creature type as it would be created.
+    ReplaceCreatureTokens(Card),
     AddArtifactToken(Card),
     /// Add one token when at least one creature token would be created in this event.
     AddCreatureToken(Card),
@@ -11522,11 +11646,12 @@ pub enum CounterKind {
     Knowledge,
     Hour,
     Blood,
+    Hit,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 95] = [
+    pub const ALL: [Self; 96] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -11622,6 +11747,7 @@ impl CounterKind {
         Self::Knowledge,
         Self::Hour,
         Self::Blood,
+        Self::Hit,
     ];
     #[doc(hidden)]
     pub const fn history_bit(self) -> u128 {
@@ -11722,6 +11848,7 @@ impl CounterKind {
                 | Self::Knowledge
                 | Self::Hour
                 | Self::Blood
+                | Self::Hit
         )
     }
 }
@@ -12826,8 +12953,14 @@ pub enum TriggerCondition {
     },
     /// One packet for each controlled creature declared attacking or blocking.
     ControlledCreatureAttacksOrBlocks,
+    /// Schedule-only ability that triggers only while a card from its exact cohort remains exiled.
+    DelayedStepIfAnyExiledCards,
     /// The controller completed a positive scry or surveil instruction.
     ScryOrSurveil,
+    /// The controller completed one positive surveil.
+    Surveilled,
+    /// The controller completed their first positive surveil of this turn.
+    FirstSurveilThisTurn,
     ScryToBottom,
     /// The controller completed a qualifying bending action.
     BendsYou,
@@ -12958,6 +13091,8 @@ pub enum TriggerCondition {
     LandCardsEnterYourGraveyardFromLibrary,
     /// One trigger per simultaneous library-to-graveyard event, regardless of type.
     CardsEnterYourGraveyardFromLibrary,
+    /// This exact physical card entered the graveyard from a library.
+    SelfEntersGraveyardFromLibrary,
     LandCardsEnterYourGraveyard,
     /// One trigger for a batch exiling controlled creatures or cards from your graveyard.
     ControlledCreaturesOrGraveyardCardsExiled,
@@ -13144,6 +13279,8 @@ pub enum TriggerCondition {
     SourceDealtCombatDamage,
     /// One event per creature this source dealt positive combat damage to.
     SourceDealtCombatDamageToCreature,
+    /// One occurrence per player this exact source damages in combat.
+    SourceCombatDamageToPlayer,
     SourceCombatDamagePlayerOrPlaneswalker,
     /// One occurrence per player or Battle this creature damages in a combat damage event.
     SourceCombatDamagePlayerOrBattle,
@@ -13750,6 +13887,9 @@ pub enum TriggerCondition {
     TokensEnterOpponent,
     OtherCreatureEntersYou,
     OtherCreatureEntersYouIfGreaterStats,
+    /// Another creature you control enters or dies and its power exceeds this permanent's power.
+    /// The exact event creature's power is checked again when the ability resolves.
+    OtherControlledCreatureEntersOrDiesIfGreaterPower,
     CreatureEnters {
         relation: CastRelation,
         other: bool,
@@ -14016,6 +14156,8 @@ impl ActivationCost {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ActivationOrigin {
     Battlefield,
+    /// Any player may activate this battlefield ability using its usual timing.
+    BattlefieldAnyPlayer,
     /// Only an opponent of the permanent's current controller, at sorcery timing.
     OpponentBattlefieldAsSorcery,
     Hand,
@@ -14401,7 +14543,10 @@ impl ActivatedAbility {
     #[doc(hidden)]
     pub fn source_counter_cost(&self) -> Option<CounterKind> {
         match self.program.first() {
-            Some(Instruction::SourceCounterCost { kind }) => {
+            Some(
+                Instruction::SourceCounterCost { kind }
+                | Instruction::ActivationXWithSourceCounters { kind },
+            ) => {
                 // Compact domains reserve the source tap for this payment; it
                 // cannot also consume some chosen counters as a mana producer.
                 assert!(
@@ -14415,6 +14560,13 @@ impl ActivatedAbility {
             }
             _ => None,
         }
+    }
+    #[doc(hidden)]
+    pub fn source_counter_uses_mana_x(&self) -> bool {
+        matches!(
+            self.program.first(),
+            Some(Instruction::ActivationXWithSourceCounters { .. })
+        )
     }
     #[doc(hidden)]
     pub fn all_source_counter_cost(&self) -> Option<CounterKind> {
@@ -16560,6 +16712,10 @@ impl Card {
     /// Immutable factory with the source copiable values and a 1/1 base.
     pub fn offspring_copy(self) -> Option<Card> {
         generated::offspring_copy(self)
+    }
+    #[doc(hidden)]
+    pub fn printed_jump_start(self) -> bool {
+        authored::extras(self).jump_start
     }
     /// The fixed alternative mana cost for casting this complete card from its graveyard.
     pub fn flashback_cost(self) -> Option<ManaCost> {

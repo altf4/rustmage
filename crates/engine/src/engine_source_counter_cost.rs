@@ -2,6 +2,17 @@
 use super::*;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpellView {
+    pub(super) fn source_counter_mana_x(&self) -> Option<CounterKind> {
+        let StackKind::ActivatedAbility { ability } = self.kind else {
+            return None;
+        };
+        let definition = self.source?.card.activation(ability);
+        definition
+            .source_counter_uses_mana_x()
+            .then(|| definition.source_counter_cost())
+            .flatten()
+    }
+
     pub(super) fn source_counter_cost(&self) -> Option<CounterKind> {
         match self.kind {
             StackKind::ActivatedAbility { ability } => {
@@ -11,6 +22,21 @@ impl SpellView {
         }
     }
 }
+impl Announcement {
+    pub(super) fn declare_x(&mut self, value: u32) {
+        self.item.x = Some(value);
+        if let Some(kind) = self.item.source_counter_mana_x() {
+            let amount = u64::from(value);
+            self.counter_payment = Counters::of(kind, amount);
+            self.item.source_counter_payment = Some(SourceCounterPaymentView {
+                kind,
+                amount,
+                paid: false,
+            });
+        }
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     /// At most one amount per distinct eligible target mana value, even if the

@@ -20,6 +20,11 @@ impl CreatureComparisonFacts {
             controller: view.controller,
         }
     }
+    pub(super) fn has_greater_power_than(self, other: Self) -> bool {
+        let power = if self.creature { self.power } else { 0 };
+        let other_power = if other.creature { other.power } else { 0 };
+        power > other_power
+    }
     pub(super) fn greater_than(self, other: Self) -> bool {
         self.creature
             && other.creature
@@ -988,27 +993,30 @@ impl Game {
             saved
         }
     }
-    pub(super) fn bind_creature_comparison(&mut self, source: &ObjectView, entering: &ObjectView) {
+    pub(super) fn bind_creature_comparison(&mut self, source: &ObjectView, subject: &ObjectView) {
         let p = self.state.pending_trigger_mut();
-        p.source_quantity_lki = Some(Box::new(SourceQuantityView {
-            mutations: None,
-            noted_life: None,
-            chosen_creature_type: None,
-            colors: None,
-            power: None,
-            toughness: None,
-            equipment_count: None,
-            attached_equipment: None,
-            creature_comparison: Some(CreatureComparisonFacts::from_view(source)),
-            explorer: None,
-            source_control_lost: None,
-            source_presence_lost: None,
-            source_tap_duration_ended: None,
-        }));
+        let source_facts = p.source_quantity_lki.get_or_insert_with(|| {
+            Box::new(SourceQuantityView {
+                mutations: None,
+                noted_life: None,
+                chosen_creature_type: None,
+                colors: None,
+                power: None,
+                toughness: None,
+                equipment_count: None,
+                attached_equipment: None,
+                creature_comparison: None,
+                explorer: None,
+                source_control_lost: None,
+                source_presence_lost: None,
+                source_tap_duration_ended: None,
+            })
+        });
+        source_facts.creature_comparison = Some(CreatureComparisonFacts::from_view(source));
         p.set_event_object(EventObjectView {
-            object: entering.reference,
+            object: subject.reference,
             facts: EventObjectFacts::CreatureComparison(CreatureComparisonFacts::from_view(
-                entering,
+                subject,
             )),
             semantic_objects: None,
             conniver_creature: None,
@@ -1094,7 +1102,11 @@ impl Game {
                 };
             return self.no_other_creature_shares_entrant_name(p.controller, subject, name);
         }
-        if condition != TriggerCondition::OtherCreatureEntersYouIfGreaterStats {
+        if !matches!(
+            condition,
+            TriggerCondition::OtherCreatureEntersYouIfGreaterStats
+                | TriggerCondition::OtherControlledCreatureEntersOrDiesIfGreaterPower
+        ) {
             return true;
         }
         let Some(e) = p.event_object.as_ref() else {
@@ -1114,8 +1126,13 @@ impl Game {
         let Some(identity) = p.source else {
             return false;
         };
-        self.comparison_facts(e.object, entrant)
-            .greater_than(self.comparison_facts(identity.object, source))
+        let subject = self.comparison_facts(e.object, entrant);
+        let source = self.comparison_facts(identity.object, source);
+        if condition == TriggerCondition::OtherControlledCreatureEntersOrDiesIfGreaterPower {
+            subject.has_greater_power_than(source)
+        } else {
+            subject.greater_than(source)
+        }
     }
     pub(super) fn attached_tap_triggers(&mut self, changed: &[(Player, CardId)]) {
         if changed.is_empty() || self.state.tap_sources.is_empty() {

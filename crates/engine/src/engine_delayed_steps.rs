@@ -109,9 +109,15 @@ impl Game {
             row.steps.contains(&step) && row.active_player.is_none_or(|p| p == self.state.active)
         });
         state.delayed_steps = retained.into();
-        self.state
-            .pending_triggers
-            .extend(ready.into_iter().map(|row| row.item));
+        for row in ready {
+            let item = row.item;
+            let conditional = matches!(item.kind, StackKind::TriggeredAbility { ability }
+                if item.trigger_definition().triggers().get(usize::from(ability)).is_some_and(|trigger|
+                    trigger.condition.event() == TriggerCondition::DelayedStepIfAnyExiledCards));
+            if !conditional || self.count_delayed_exiled_cards(&item) != 0 {
+                self.state.pending_triggers.push(item);
+            }
+        }
     }
 
     fn delayed_objects_in_zone<'a>(
@@ -172,9 +178,9 @@ impl Game {
         }
     }
 
-    pub(super) fn return_delayed_objects_to_hand(&mut self, item: &SpellView, zone: Zone) {
-        let ids = self.delayed_objects_in_zone(item, zone).collect::<Vec<_>>();
-        let events = self.move_objects_raw(&ids, Zone::Hand);
+    pub(super) fn move_delayed_objects(&mut self, item: &SpellView, from: Zone, to: Zone) {
+        let ids = self.delayed_objects_in_zone(item, from).collect::<Vec<_>>();
+        let events = self.move_objects_raw(&ids, to);
         self.finish_zone_events(&events, &[]);
     }
 

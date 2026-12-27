@@ -15,6 +15,42 @@ impl Game {
     }
 }
 
+/// A refinement cannot widen its base rule's candidate domain. Mixed
+/// and unclassified rules still use the full candidate visitor.
+fn stack_only_target_rule(mut rule: TargetRule) -> bool {
+    loop {
+        match rule {
+            TargetRule::Spell
+            | TargetRule::YourSpell
+            | TargetRule::YourUncastSpell
+            | TargetRule::SpellNotCastFromHand
+            | TargetRule::SingleTargetStackObject
+            | TargetRule::Ability
+            | TargetRule::YourAbility
+            | TargetRule::TriggeredAbility { .. }
+            | TargetRule::YourSpellKinds { .. }
+            | TargetRule::YourAbilityFromSourceKinds { .. }
+            | TargetRule::LegendarySpell
+            | TargetRule::CreatureOrLegendarySpell
+            | TargetRule::SpellTargetsYou
+            | TargetRule::SpellTargetsControlledArtifactOrCreature
+            | TargetRule::SpellTargetsControlledPermanent
+            | TargetRule::SpellKinds { .. }
+            | TargetRule::SpellKindsControlled { .. }
+            | TargetRule::SpellCharacteristics { .. } => return true,
+            TargetRule::Filtered { base, .. }
+            | TargetRule::Grouped { base, .. }
+            | TargetRule::OtherThanEventObject { base, .. }
+            | TargetRule::ManaValueExactly { base, .. }
+            | TargetRule::ManaValueAtMost { base, .. }
+            | TargetRule::ManaValueLessThanX { base, .. }
+            | TargetRule::PowerAtMostX { base, .. }
+            | TargetRule::ToughnessAtMostX { base, .. } => rule = *base,
+            _ => return false,
+        }
+    }
+}
+
 /// Distinct candidates contribute nonnegative mana values. A completion exists
 /// exactly when the cheapest remaining required cards fit the unused budget.
 fn mana_value_group_available(
@@ -296,6 +332,36 @@ pub(super) struct Announcement {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Announcement {
+    pub(super) fn cast_creature_type_target(&self) -> Option<(TargetSpec, TargetRule)> {
+        let spec = self.plan.single()?;
+        let TargetRule::Filtered {
+            base,
+            predicate: TargetPredicate::CastChosenCreatureType,
+        } = spec.rule
+        else {
+            return None;
+        };
+        self.item.cast.is_some().then_some((spec, *base))
+    }
+
+    pub(super) fn needs_cast_creature_type(&self) -> bool {
+        self.item
+            .cast
+            .is_some_and(|cast| cast.chosen_creature_type.is_none())
+            && self.cast_creature_type_target().is_some()
+    }
+
+    pub(super) fn with_cast_creature_type(&self, kind: crate::cards::CreatureType) -> Self {
+        let mut proposal = self.clone();
+        proposal
+            .item
+            .cast
+            .as_mut()
+            .or_rollback("cast record")
+            .chosen_creature_type = Some(kind);
+        proposal
+    }
+
     pub(super) fn library_top_cast_permission(&self) -> Option<LibraryTopCastPermission> {
         match self.limited_cast_permission.as_deref().copied() {
             Some(LimitedCastPermission::LibraryTop(permission)) => Some(permission),
@@ -1585,6 +1651,7 @@ struct TargetSourceCharacteristics<'a> {
     spell: Option<Card>,
     choosing_cast_targets: bool,
     spell_mana_value: Option<u64>,
+    cast_chosen_creature_type: Option<crate::cards::CreatureType>,
     chosen_x_ceiling: u64,
     source_quantities: Option<&'a SourceQuantityView>,
     source_counters: Option<&'a [SourceCounterQuantityView]>,
@@ -1608,6 +1675,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             spell: Some(definition),
             choosing_cast_targets: true,
             spell_mana_value: (definition.x_symbols() == 0).then(|| definition.fixed_mana_value()),
+            cast_chosen_creature_type: None,
             // Before announcing a concrete X, permit discovery of any potential target.
             chosen_x_ceiling: u64::MAX,
             source_quantities: None,
@@ -1644,6 +1712,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
                 .map(|event| event.recipient),
             spell: (item.kind == StackKind::Spell).then_some(source.card),
             spell_mana_value: (item.kind == StackKind::Spell).then(|| item.mana_value()),
+            cast_chosen_creature_type: item.cast.and_then(|cast| cast.chosen_creature_type),
             chosen_x_ceiling: u64::from(item.x.unwrap_or(0)),
             choosing_cast_targets: false,
             source_quantities: item.source_quantity_lki.as_deref(),
@@ -1891,6 +1960,68 @@ impl Game {
         self.has_remaining_group_targets(&a.item, spec.rule, group, extra, required - count)
     }
 
+    pub(super) fn cast_creature_type_counts(
+        &self,
+        item: &SpellView,
+        rule: TargetRule,
+    ) -> [usize; crate::CREATURE_TYPES.len()] {
+        let mut counts = [0; crate::CREATURE_TYPES.len()];
+        self.visit_item_targets(item, rule, |target| {
+            if let Target::Card(id) = target {
+                let card = self.state.objects[id as usize].card;
+                for index in self.granted_subtypes(id).creature_type_set(card).indices() {
+                    counts[index] += 1;
+                }
+            }
+            false
+        });
+        counts
+    }
+
+    pub(super) fn visit_cast_creature_type_choices(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
+        let announcement = self.state.active_announcement();
+        let (spec, base) = announcement
+            .cast_creature_type_target()
+            .or_rollback("creature-type target rule");
+        let required = self
+            .exact_x_targets(&announcement.item, 0)
+            .unwrap_or(usize::from(spec.min));
+        let counts =
+            (required > 0).then(|| self.cast_creature_type_counts(&announcement.item, base));
+        let needs_target_payment =
+            required > 0 && self.announcement_requires_target_payment(announcement);
+        let eligible = |kind: crate::cards::CreatureType| {
+            counts
+                .as_ref()
+                .is_none_or(|counts| counts[kind.index()] >= required)
+                && (!needs_target_payment || {
+                    let proposal = announcement.with_cast_creature_type(kind);
+                    proposal
+                        .cost_options()
+                        .filter(|cost| proposal.cost.is_none_or(|locked| locked == *cost))
+                        .any(|cost| self.announcement_cost_fundable(&proposal, cost))
+                })
+        };
+        match proposed {
+            Some(Action::ChooseCreatureType { creature_type }) => {
+                eligible(*creature_type)
+                    && emit(Action::ChooseCreatureType {
+                        creature_type: *creature_type,
+                    })
+            }
+            Some(_) => false,
+            None => crate::CREATURE_TYPES.iter().any(|name| {
+                let creature_type =
+                    crate::cards::CreatureType::from_name(name).or_rollback("validated taxonomy");
+                eligible(creature_type) && emit(Action::ChooseCreatureType { creature_type })
+            }),
+        }
+    }
+
     fn has_remaining_group_targets(
         &self,
         item: &SpellView,
@@ -1899,6 +2030,19 @@ impl Game {
         extra: Option<Target>,
         mut needed: usize,
     ) -> bool {
+        if let TargetRule::Filtered {
+            base,
+            predicate: TargetPredicate::CastChosenCreatureType,
+        } = rule
+            && item
+                .cast
+                .is_some_and(|cast| cast.chosen_creature_type.is_none())
+        {
+            return self
+                .cast_creature_type_counts(item, *base)
+                .into_iter()
+                .any(|count| count >= needed);
+        }
         let selected = || {
             legality_work::rows(&item.targets)
                 .iter()
@@ -3302,6 +3446,7 @@ impl Game {
             self.state.pending = Pending::Modes { player };
         } else if a.pay_window
             && a.item.source_counter_cost().is_some()
+            && a.item.source_counter_mana_x().is_none()
             && a.item.source_counter_payment.is_none()
         {
             self.state.pending = Pending::SourceCounterAmount { player };
@@ -3329,6 +3474,8 @@ impl Game {
             };
         } else if a.needs_cost_discount_count() || a.needs_casualty_x() {
             self.state.pending = Pending::X { player };
+        } else if a.needs_cast_creature_type() {
+            self.state.pending = Pending::CastCreatureTypeChoice { player };
         } else if a.additional_cost().is_some_and(forage::is_forage_cost) && a.forage.is_none() {
             self.state.pending = Pending::ForageMethod { player };
         } else if a
@@ -3958,6 +4105,39 @@ impl Game {
         }
     }
 
+    fn target_candidate_mana_value<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        target: Target,
+        stack_item: Option<&SpellView>,
+    ) -> Option<u64> {
+        match target {
+            Target::Card(id) => self
+                .state
+                .objects
+                .get(id as usize)
+                .map(|_| world.mana_value(id)),
+            Target::Player(_) => None,
+            Target::Spell(_) | Target::Stack(_) => {
+                let mut value = None;
+                self.stack_candidate(stack_item, |item| {
+                    let matches = match target {
+                        Target::Spell(card) => item.source.is_some_and(|source| source.id == card),
+                        Target::Stack(id) => item.id == id,
+                        _ => unreachable!("a stack target"),
+                    };
+                    if item.kind == StackKind::Spell && matches {
+                        value = Some(item.mana_value());
+                        true
+                    } else {
+                        false
+                    }
+                });
+                value
+            }
+        }
+    }
+
     fn target_clause<W: CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
@@ -4020,7 +4200,9 @@ impl Game {
                 });
             }
             TargetRule::ManaValueExactly { value, .. } => {
-                return value.is_some_and(|value| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_o| world.mana_value(id) == value)));
+                return value.is_some_and(|value| {
+                    self.target_candidate_mana_value(world, target, stack_item) == Some(value)
+                });
             }
             TargetRule::PowerAtMostX { x, .. } => {
                 return x.is_some_and(|x| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_| world.power(id) <= i128::from(x))));
@@ -4042,14 +4224,15 @@ impl Game {
             } => {
                 // Grouped target plans retain borrowed specs. Resolve their
                 // numeric ceiling in the same item context as the bound target.
-                let maximum = maximum.or_else(|| {
-                    if amount == AmountValue::ChosenX {
-                        qualification.map(|facts| facts.chosen_x_ceiling)
-                    } else {
-                        None
-                    }
+                let maximum = maximum.or_else(|| match amount {
+                    AmountValue::Fixed(amount) => Some(u64::from(amount)),
+                    AmountValue::ChosenX => qualification.map(|facts| facts.chosen_x_ceiling),
+                    _ => None,
                 });
-                return maximum.is_some_and(|maximum| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_o| world.mana_value(id) <= maximum)));
+                return maximum.is_some_and(|maximum| {
+                    self.target_candidate_mana_value(world, target, stack_item)
+                        .is_some_and(|value| value <= maximum)
+                });
             }
             TargetRule::LinkedExileCreature { ability_origin }
             | TargetRule::LinkedExileCard { ability_origin } => {
@@ -4229,6 +4412,13 @@ impl Game {
                         world.definition(id).has_kicker() && world.printed_abilities_available(id)
                     }
                     TargetPredicate::HasAdventure => self.is_adventurer_card(id, object),
+                    TargetPredicate::CastChosenCreatureType => qualification.is_some_and(|facts| {
+                        facts
+                            .cast_chosen_creature_type
+                            .map_or(facts.choosing_cast_targets, |kind| {
+                                has_subtype(id, kind.name())
+                            })
+                    }),
                     TargetPredicate::SourceChosenCreatureType => {
                         let chosen = qualification
                             .and_then(|row| row.source_quantities)
@@ -4737,14 +4927,14 @@ impl Game {
         item: &SpellView,
         rule: TargetRule,
         requested: Option<Target>,
-        emit: impl FnMut(Target) -> bool,
+        mut emit: impl FnMut(Target) -> bool,
     ) -> bool {
         self.visit_qualified_item_targets(
             item,
             rule,
             TargetSourceCharacteristics::initial_selection(item),
             requested,
-            emit,
+            |target, _| emit(target),
         )
     }
     pub(super) fn visit_item_targets(
@@ -4755,19 +4945,37 @@ impl Game {
     ) -> bool {
         self.visit_requested_item_targets(item, rule, None, emit)
     }
+    pub(super) fn visit_item_target_mana_values(
+        &self,
+        item: &SpellView,
+        rule: TargetRule,
+        mut emit: impl FnMut(u64) -> bool,
+    ) -> bool {
+        self.visit_qualified_item_targets(
+            item,
+            rule,
+            TargetSourceCharacteristics::initial_selection(item),
+            None,
+            |target, stack_item| {
+                self.target_candidate_mana_value(self, target, stack_item)
+                    .is_some_and(&mut emit)
+            },
+        )
+    }
+
     pub(super) fn visit_retarget_candidates(
         &self,
         item: &SpellView,
         rule: TargetRule,
         requested: Option<Target>,
-        emit: impl FnMut(Target) -> bool,
+        mut emit: impl FnMut(Target) -> bool,
     ) -> bool {
         self.visit_qualified_item_targets(
             item,
             rule,
             TargetSourceCharacteristics::from_item(item),
             requested,
-            emit,
+            |target, _| emit(target),
         )
     }
     fn visit_qualified_item_targets(
@@ -4776,7 +4984,7 @@ impl Game {
         rule: TargetRule,
         qualification: TargetSourceCharacteristics<'_>,
         requested: Option<Target>,
-        mut emit: impl FnMut(Target) -> bool,
+        mut emit: impl FnMut(Target, Option<&SpellView>) -> bool,
     ) -> bool {
         #[cfg(feature = "test-support")]
         if requested.is_none() {
@@ -4784,10 +4992,10 @@ impl Game {
         }
         let source = item.target_source();
         let query = (Some(qualification), requested);
-        let filter = |target| {
+        let filter = |target, stack_item: Option<&SpellView>| {
             target != Target::Stack(item.id)
                 && self.paid_cost_target_matches(item, target)
-                && emit(target)
+                && emit(target, stack_item)
         };
         if item.kind == StackKind::Spell
             && let Some(world) = self.cast_departure(source, item.controller)
@@ -4833,7 +5041,7 @@ impl Game {
         controller: Player,
         source: ObjectRef,
         qualification: Option<TargetSourceCharacteristics<'_>>,
-        emit: impl FnMut(Target) -> bool,
+        mut emit: impl FnMut(Target) -> bool,
     ) -> bool {
         ability_evaluation::during_visit(world, || {
             self.visit_target_candidates(
@@ -4842,7 +5050,7 @@ impl Game {
                 controller,
                 source,
                 (qualification, None),
-                emit,
+                |target, _| emit(target),
             )
         })
     }
@@ -4854,13 +5062,19 @@ impl Game {
         controller: Player,
         source: ObjectRef,
         (qualification, requested): (Option<TargetSourceCharacteristics<'_>>, Option<Target>),
-        mut emit: impl FnMut(Target) -> bool,
+        mut emit: impl FnMut(Target, Option<&SpellView>) -> bool,
     ) -> bool {
         if rule == TargetRule::None {
             return false;
         }
+        let stack_only = stack_only_target_rule(rule);
+        let nonstack_request =
+            requested.filter(|t| matches!(t, Target::Card(_) | Target::Player(_)));
+        if stack_only && nonstack_request.is_some() {
+            return false;
+        }
         let rule = self.live_mana_value_target_rule(world, rule, source, controller);
-        if let Some(target @ (Target::Card(_) | Target::Player(_))) = requested {
+        if let Some(target) = nonstack_request {
             if matches!(target,Target::Card(id) if id as usize >= self.state.objects.len()) {
                 return false;
             }
@@ -4871,9 +5085,9 @@ impl Game {
                 source,
                 target,
                 qualification,
-            ) && emit(target);
+            ) && emit(target, None);
         }
-        if requested.is_none() {
+        if requested.is_none() && !stack_only {
             legality_work::charge(self.state.objects.len());
             for player in [Player::P0, Player::P1] {
                 let target = Target::Player(player);
@@ -4884,7 +5098,7 @@ impl Game {
                     source,
                     target,
                     qualification,
-                ) && emit(target)
+                ) && emit(target, None)
                 {
                     return true;
                 }
@@ -4898,7 +5112,7 @@ impl Game {
                     source,
                     target,
                     qualification,
-                ) && emit(target)
+                ) && emit(target, None)
                 {
                     return true;
                 }
@@ -4922,7 +5136,7 @@ impl Game {
                     (target, Some(item)),
                     qualification,
                 )
-                && emit(target)
+                && emit(target, Some(item))
             {
                 return true;
             }
@@ -5041,6 +5255,7 @@ impl Game {
         payment: Mana,
         purpose: mana_lots::Purpose,
     ) {
+        let purpose = purpose.with_spell_source(item.source.map(|source| source.object));
         let outcome = self.spend_mana_for(item.controller, payment, purpose);
         if outcome.haste {
             self.grant_stack_keywords(
@@ -5053,6 +5268,7 @@ impl Game {
             self.mark_spell_uncounterable(item.id);
         }
         self.grant_cast_mana_riot(item, outcome.riot_instances);
+        self.record_paid_entry_counters(item, outcome.plus_one_entry_counters);
         let cast = item.cast.as_mut().or_rollback("paid spell metadata");
         cast.record_payment(payment, outcome.treasure_units);
         item.mana_copy_sources = outcome.copies;
@@ -5134,6 +5350,7 @@ impl Game {
                 was_foretold: origin == Zone::Exile && self.is_foretold(object),
                 cast_during_casters_main_phase: false,
                 gift: None,
+                chosen_creature_type: None,
                 physical_card: None,
                 face: CastFace::Normal,
                 payment,
@@ -5859,11 +6076,10 @@ impl Game {
                     return;
                 }
             } else {
-                let outcome = self.spend_mana_for(
-                    announcement.item.controller,
-                    payment,
-                    self.purpose_for_item(&announcement.item),
-                );
+                let purpose = self
+                    .purpose_for_item(&announcement.item)
+                    .with_spell_source(announcement.item.source.map(|source| source.object));
+                let outcome = self.spend_mana_for(announcement.item.controller, payment, purpose);
                 if outcome.uncounterable {
                     self.mark_spell_uncounterable(announcement.item.id);
                 }
@@ -5878,6 +6094,10 @@ impl Game {
                     );
                 }
                 self.grant_cast_mana_riot(&mut announcement.item, outcome.riot_instances);
+                self.record_paid_entry_counters(
+                    &announcement.item,
+                    outcome.plus_one_entry_counters,
+                );
                 announcement
                     .item
                     .cast

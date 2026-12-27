@@ -206,6 +206,12 @@ impl Game {
         self.stage_entries(moves, None);
     }
     pub(super) fn creature_type_tokens_view(&self) -> Option<CreatureTypeChoiceView> {
+        if let Pending::CastCreatureTypeChoice { player } = self.state.pending {
+            return Some(CreatureTypeChoiceView {
+                player,
+                selected: None,
+            });
+        }
         let r = self.state.resolving.as_ref()?;
         if !matches!(self.state.pending, Pending::CreatureTypeChoice { .. })
             && r.chosen_creature_type.is_none()

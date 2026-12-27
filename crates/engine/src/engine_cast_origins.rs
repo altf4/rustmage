@@ -562,7 +562,7 @@ pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
                     _ => false,
                 })
         }
-        mana_lots::Purpose::Activation(source) => source.activation_object.map_or_else(
+        mana_lots::Purpose::Activation(source) => source.source_object.map_or_else(
             || spends_mana_as_any_color(world, player),
             |object| activation_spends_any_color(world, player, object, source.activation_slot),
         ),
@@ -2451,9 +2451,12 @@ impl Game {
         } else {
             Vec::new()
         };
+        let mut hand_play_prohibited = None;
         for &object in self.resolution_cast_candidates(free).iter() {
             let origin = self.state.objects[object.card as usize].zone;
             if self.object_ref(object.card) != object
+                || (origin == Zone::Hand
+                    && *hand_play_prohibited.get_or_insert_with(|| self.hand_play_prohibited(player)))
                 || (!free.includes_origin(origin)
                     // CR 707.12: copies of the exact targets can occupy different public
                     // zones after replacements. The candidate list freezes their incarnations.

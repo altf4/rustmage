@@ -2,6 +2,7 @@ use super::*;
 use Instruction::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
+    super::grn_guilds::exercise(audit);
     replace_draw(audit);
     replace_empty_draw(audit);
     reveal_first_draw_and_cast(audit);

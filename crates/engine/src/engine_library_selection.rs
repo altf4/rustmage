@@ -267,6 +267,9 @@ impl Game {
                 }
                 LibrarySelectionFilter::NonSubtype(subtype) => !self.has_subtype(id, subtype),
                 LibrarySelectionFilter::Keyword(keyword) => self.keywords(id).contains(keyword),
+                LibrarySelectionFilter::Color(color) => {
+                    ability_world::CharacteristicWorld::colors(self, id) & (1 << color.index()) != 0
+                }
                 LibrarySelectionFilter::ColorCount(count) => {
                     count.matches(ability_world::CharacteristicWorld::colors(self, id))
                 }
@@ -617,14 +620,16 @@ impl Game {
         false
     }
 
-    pub(super) fn select_target_library_face_down_play(
+    pub(super) fn select_library_face_down(
         &mut self,
         item: &SpellView,
+        player: PlayerSet,
         look: u16,
         count: u16,
-        spend_any_mana: bool,
+        destination: LibraryPickDestination,
+        remainder: LibraryRemainder,
     ) -> bool {
-        let Some(owner) = self.program_players(PlayerSet::Targeted, item).next() else {
+        let Some(owner) = self.program_players(player, item).next() else {
             return false;
         };
         self.start_library_selection_for_owner(
@@ -637,10 +642,10 @@ impl Game {
                     filter: LibrarySelectionFilter::Any,
                     optional: false,
                     reveal: false,
-                    remainder: LibraryRemainder::BottomRandom,
+                    remainder,
                 },
                 look: LibraryLook::Fixed(look),
-                destination: LibraryPickDestination::ExileFaceDownPlay { spend_any_mana },
+                destination,
                 public: false,
                 maximum_mana_value: None,
             },
@@ -1955,7 +1960,8 @@ impl Game {
             | LibraryPickDestination::ExilePlayThisTurn
             | LibraryPickDestination::ExileCastFreeThisTurn
             | LibraryPickDestination::ExileFaceDownRemember { .. }
-            | LibraryPickDestination::ExileFaceDownPlay { .. } => {
+            | LibraryPickDestination::ExileFaceDownPlay { .. }
+            | LibraryPickDestination::ExileFaceDownCast { .. } => {
                 self.move_objects_raw(&ids, Zone::Exile)
             }
             _ => Vec::new(),
@@ -2009,10 +2015,21 @@ impl Game {
             self.state.active_resolution_mut().remembered_objects =
                 (!exiled.is_empty()).then(|| exiled.into());
         }
-        if let LibraryPickDestination::ExileFaceDownPlay { spend_any_mana } = f.destination {
+        if let LibraryPickDestination::ExileFaceDownPlay { spend_any_mana }
+        | LibraryPickDestination::ExileFaceDownCast { spend_any_mana } = f.destination
+        {
+            let cast_only = matches!(
+                f.destination,
+                LibraryPickDestination::ExileFaceDownCast { .. }
+            );
             for event in &events {
                 if event.moved && event.destination == Zone::Exile {
-                    self.grant_face_down_exile_play(event.after, &[chooser], spend_any_mana);
+                    self.grant_face_down_exile_permission(
+                        event.after,
+                        &[chooser],
+                        spend_any_mana,
+                        cast_only,
+                    );
                 }
             }
         }
@@ -2479,6 +2496,9 @@ impl Game {
         false
     }
     pub(super) fn library_selection_view(&self, viewer: Player) -> Option<LibrarySelectionView> {
+        if self.draw_look_pending() {
+            return self.draw_look_view(viewer);
+        }
         let resolution = self.state.resolving.as_ref()?;
         let current = resolution.selection.as_ref()?;
         let (f, chooser) =
@@ -2643,6 +2663,7 @@ impl Game {
                 LibraryPickDestination::ExilePlayThisTurn => "exile_play_this_turn",
                 LibraryPickDestination::ExileCastFreeThisTurn => "exile_cast_free_this_turn",
                 LibraryPickDestination::ExileFaceDownPlay { .. } => "exile_face_down_play",
+                LibraryPickDestination::ExileFaceDownCast { .. } => "exile_face_down_cast",
                 LibraryPickDestination::ExileFaceDownCastByKind(_) => "exile_face_down_play",
             },
             remainder: match f.spec.remainder {

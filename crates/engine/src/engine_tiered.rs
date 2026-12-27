@@ -197,9 +197,9 @@ impl Game {
         let Some(source) = item.source else {
             return;
         };
-        // Ownership of a physical card cannot change. Its stable slot retains
-        // that fact after departure, while the exact ref forbids a later incarnation.
-        let owner = self.state.objects[source.id as usize].owner;
+        let Some(owner) = self.program_players(PlayerSet::SourceOwner, item).next() else {
+            return;
+        };
         if self.object_ref(source.id) == source.object && self.on_battlefield(source.id) {
             self.move_object(source.id, Zone::Library);
         }

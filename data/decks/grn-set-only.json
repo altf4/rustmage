@@ -1,0 +1,665 @@
+{
+  "decks": [
+    {
+      "id": "dimir_surveil",
+      "name": "Dimir Surveil and graveyard arrivals",
+      "cards": [
+        {
+          "name": "Thoughtbound Phantasm",
+          "oracle_id": "ca14f1b6-e8c2-4ea5-9375-5ed63f355052",
+          "count": 4
+        },
+        {
+          "name": "Dimir Spybug",
+          "oracle_id": "3bb7041c-4f3e-4123-9181-3442ea0c98e8",
+          "count": 4
+        },
+        {
+          "name": "Blood Operative",
+          "oracle_id": "ef75da10-1b33-4066-bd42-1111b5a94f75",
+          "count": 4
+        },
+        {
+          "name": "Narcomoeba",
+          "oracle_id": "dc65bb62-4ba2-4ec1-b3b9-9c51e64cbfc8",
+          "count": 4
+        },
+        {
+          "name": "Creeping Chill",
+          "oracle_id": "dc0d4e58-db39-4a05-b27c-452180c86d47",
+          "count": 4
+        },
+        {
+          "name": "Disinformation Campaign",
+          "oracle_id": "1dd336b0-9b13-4180-b80a-e8ba5d63d04f",
+          "count": 4
+        },
+        {
+          "name": "Thought Erasure",
+          "oracle_id": "4bae4e34-fcf4-4aee-8da2-5b3ee41a595a",
+          "count": 4
+        },
+        {
+          "name": "Enhanced Surveillance",
+          "oracle_id": "bfb5104b-01e3-4d37-ac93-1dc342121531",
+          "count": 3
+        },
+        {
+          "name": "Discovery // Dispersal",
+          "oracle_id": "8f1c1bd6-8420-4de2-81f4-5faa419da301",
+          "count": 3
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 9
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 9
+        },
+        {
+          "name": "Watery Grave",
+          "oracle_id": "fc9ec820-4245-4a96-b009-5308a818ca58",
+          "count": 4
+        },
+        {
+          "name": "Dimir Guildgate",
+          "oracle_id": "52d14717-0cbc-4d7e-b546-54ea91580338",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "izzet_jump_start",
+      "name": "Izzet Jump-start and target choices",
+      "cards": [
+        {
+          "name": "Radical Idea",
+          "oracle_id": "fd51dce2-8e8a-4686-910e-1bbc2825d190",
+          "count": 4
+        },
+        {
+          "name": "Chemister's Insight",
+          "oracle_id": "a2cb30d7-c0a9-4f79-bc19-fc88c4986725",
+          "count": 4
+        },
+        {
+          "name": "Goblin Electromancer",
+          "oracle_id": "81f06f84-1580-43c0-89d5-08d34541a519",
+          "count": 4
+        },
+        {
+          "name": "Wee Dragonauts",
+          "oracle_id": "e9e56b1d-5ad2-4807-8c4c-1a1a6a25ecbf",
+          "count": 4
+        },
+        {
+          "name": "Crackling Drake",
+          "oracle_id": "c8b4eba6-88ce-42d7-a235-5a4765a4a981",
+          "count": 4
+        },
+        {
+          "name": "Direct Current",
+          "oracle_id": "54e34440-c890-4a07-83c6-63a2f7a65639",
+          "count": 4
+        },
+        {
+          "name": "Sonic Assault",
+          "oracle_id": "dfe9e485-c070-4efd-8c35-69d4eb3f58e4",
+          "count": 3
+        },
+        {
+          "name": "Risk Factor",
+          "oracle_id": "7f61a2a6-2fe2-48ec-8e2e-74d147be0a0a",
+          "count": 3
+        },
+        {
+          "name": "Quasiduplicate",
+          "oracle_id": "76b709ae-5765-4b7a-99c9-89eade7c8cb8",
+          "count": 2
+        },
+        {
+          "name": "Ral, Izzet Viceroy",
+          "oracle_id": "f29f4c73-5e5c-4341-8582-2873fbe5c5a3",
+          "count": 2
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 9
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 9
+        },
+        {
+          "name": "Steam Vents",
+          "oracle_id": "17039058-822d-409f-938c-b727a366ba63",
+          "count": 4
+        },
+        {
+          "name": "Izzet Guildgate",
+          "oracle_id": "bf75a3d1-f184-4b48-a913-21caee1db084",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "boros_mentor",
+      "name": "Boros Mentor and combat",
+      "cards": [
+        {
+          "name": "Healer's Hawk",
+          "oracle_id": "28a52ba1-95da-44e1-8ac5-0dc23c902394",
+          "count": 4
+        },
+        {
+          "name": "Boros Challenger",
+          "oracle_id": "bc6b40b1-0d17-4dd2-bec9-f1653611dba3",
+          "count": 4
+        },
+        {
+          "name": "Goblin Banneret",
+          "oracle_id": "a2d9554e-70c0-4213-ba5e-f0954ad32854",
+          "count": 4
+        },
+        {
+          "name": "Legion Warboss",
+          "oracle_id": "0ccb9af3-6902-4130-a59c-4c882dc3a2fd",
+          "count": 4
+        },
+        {
+          "name": "Sunhome Stalwart",
+          "oracle_id": "340d6218-d351-4b2e-80da-7d4afa77190a",
+          "count": 4
+        },
+        {
+          "name": "Swiftblade Vindicator",
+          "oracle_id": "44240b1e-c104-4eb4-8ab9-0d56607ba241",
+          "count": 4
+        },
+        {
+          "name": "Tajic, Legion's Edge",
+          "oracle_id": "ae6f21a2-e6b6-4793-8343-e27310c0bea1",
+          "count": 3
+        },
+        {
+          "name": "Aurelia, Exemplar of Justice",
+          "oracle_id": "2e1e0385-1537-4cb6-9d24-e4593d9a8f4a",
+          "count": 2
+        },
+        {
+          "name": "Justice Strike",
+          "oracle_id": "bc63e7ca-e62a-4026-803d-eecdbbedf3c6",
+          "count": 3
+        },
+        {
+          "name": "Integrity // Intervention",
+          "oracle_id": "12f252b1-d3da-43af-ab31-0c8a6807c3c4",
+          "count": 2
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 9
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 9
+        },
+        {
+          "name": "Sacred Foundry",
+          "oracle_id": "45181cb8-2090-4471-ba90-e5a8f04d525f",
+          "count": 4
+        },
+        {
+          "name": "Boros Guildgate",
+          "oracle_id": "73c423b7-cab8-4e69-8070-9edbf96a6c2c",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "selesnya_convoke",
+      "name": "Selesnya Convoke and tokens",
+      "cards": [
+        {
+          "name": "Emmara, Soul of the Accord",
+          "oracle_id": "c65ba242-3369-48a9-864f-1b1f85238f67",
+          "count": 4
+        },
+        {
+          "name": "Hunted Witness",
+          "oracle_id": "1fde570c-aa96-45ca-a6be-f59c8e4f4b6a",
+          "count": 4
+        },
+        {
+          "name": "Conclave Tribunal",
+          "oracle_id": "e938ee4c-d5df-4d93-bd61-9e518fb1dc30",
+          "count": 4
+        },
+        {
+          "name": "Ledev Champion",
+          "oracle_id": "97b2aa77-122f-41e3-ba28-c7040dae0f01",
+          "count": 4
+        },
+        {
+          "name": "Venerated Loxodon",
+          "oracle_id": "d157a9df-59bc-40ad-b62b-43f973f14be1",
+          "count": 4
+        },
+        {
+          "name": "March of the Multitudes",
+          "oracle_id": "0c26ab0d-80f6-4e5b-9d0e-af17c1519583",
+          "count": 3
+        },
+        {
+          "name": "Flower // Flourish",
+          "oracle_id": "2f8243a4-f347-4e18-9094-570b34df903b",
+          "count": 3
+        },
+        {
+          "name": "Join Shields",
+          "oracle_id": "1102524d-7287-496f-a18a-5fdae6d4c271",
+          "count": 2
+        },
+        {
+          "name": "Conclave Cavalier",
+          "oracle_id": "653de668-beb0-4be7-bb05-30de5f52a3f1",
+          "count": 3
+        },
+        {
+          "name": "Camaraderie",
+          "oracle_id": "9aab386c-d48c-4611-b757-aa69b26cc1b1",
+          "count": 3
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 9
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 9
+        },
+        {
+          "name": "Temple Garden",
+          "oracle_id": "f413a83d-a40d-434c-b20a-4c707c0527fa",
+          "count": 4
+        },
+        {
+          "name": "Selesnya Guildgate",
+          "oracle_id": "75b235d3-595a-4859-be45-9559d8445db5",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "golgari_undergrowth",
+      "name": "Golgari Undergrowth and reanimation",
+      "cards": [
+        {
+          "name": "Glowspore Shaman",
+          "oracle_id": "ac7a9d73-dbdf-4e97-b382-67cd30ef5649",
+          "count": 4
+        },
+        {
+          "name": "Golgari Raiders",
+          "oracle_id": "abd12238-ea9d-4124-8229-3a479b8464d7",
+          "count": 4
+        },
+        {
+          "name": "Kraul Harpooner",
+          "oracle_id": "332b6ed7-90de-46c0-85ad-1ad708b2c1e1",
+          "count": 4
+        },
+        {
+          "name": "Dead Weight",
+          "oracle_id": "b1804304-fac1-4b19-a48d-6ade9407972a",
+          "count": 4
+        },
+        {
+          "name": "Kraul Foragers",
+          "oracle_id": "f414f997-06f3-4741-a9a5-9753c182e862",
+          "count": 4
+        },
+        {
+          "name": "Necrotic Wound",
+          "oracle_id": "a30159ae-f6a6-4e29-bca2-769d3657d310",
+          "count": 3
+        },
+        {
+          "name": "Molderhulk",
+          "oracle_id": "a6fa840a-817c-4e84-9dd3-d28a011f2214",
+          "count": 2
+        },
+        {
+          "name": "Underrealm Lich",
+          "oracle_id": "e1bce9c3-300c-4a9d-abe0-a1f02d3a1105",
+          "count": 3
+        },
+        {
+          "name": "Assassin's Trophy",
+          "oracle_id": "ac10d218-f9a6-4058-9cda-a15ca1b0b7b5",
+          "count": 3
+        },
+        {
+          "name": "Find // Finality",
+          "oracle_id": "212af747-2ac1-4d33-9456-8b3cc8988f5d",
+          "count": 3
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 9
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 9
+        },
+        {
+          "name": "Overgrown Tomb",
+          "oracle_id": "975ec9a3-6f20-4177-8211-82526e092538",
+          "count": 4
+        },
+        {
+          "name": "Golgari Guildgate",
+          "oracle_id": "fa2da325-6859-45bb-b185-35526b01bcc1",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "golgari_lich",
+      "name": "Golgari draw replacement and private search",
+      "cards": [
+        {
+          "name": "Glowspore Shaman",
+          "oracle_id": "ac7a9d73-dbdf-4e97-b382-67cd30ef5649",
+          "count": 4
+        },
+        {
+          "name": "Underrealm Lich",
+          "oracle_id": "e1bce9c3-300c-4a9d-abe0-a1f02d3a1105",
+          "count": 4
+        },
+        {
+          "name": "District Guide",
+          "oracle_id": "1eb4c001-1115-4b99-bbbf-703eb551a381",
+          "count": 4
+        },
+        {
+          "name": "Kraul Harpooner",
+          "oracle_id": "332b6ed7-90de-46c0-85ad-1ad708b2c1e1",
+          "count": 4
+        },
+        {
+          "name": "Mausoleum Secrets",
+          "oracle_id": "30c4914e-4d9f-453d-bf5b-48ab8e0f2ba3",
+          "count": 4
+        },
+        {
+          "name": "Severed Strands",
+          "oracle_id": "25f0527c-1340-4218-970f-9e4f84ef96e8",
+          "count": 4
+        },
+        {
+          "name": "Lotleth Giant",
+          "oracle_id": "5e0bd136-e7e9-49f0-910b-a9fb0b9c481a",
+          "count": 3
+        },
+        {
+          "name": "Izoni, Thousand-Eyed",
+          "oracle_id": "5a210b32-6e1f-4578-bd8b-4e481b761159",
+          "count": 2
+        },
+        {
+          "name": "Vraska, Golgari Queen",
+          "oracle_id": "131096a3-2d53-4ec2-96d3-fcb58e698a13",
+          "count": 2
+        },
+        {
+          "name": "Kraul Foragers",
+          "oracle_id": "f414f997-06f3-4741-a9a5-9753c182e862",
+          "count": 3
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 9
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 9
+        },
+        {
+          "name": "Overgrown Tomb",
+          "oracle_id": "975ec9a3-6f20-4177-8211-82526e092538",
+          "count": 4
+        },
+        {
+          "name": "Golgari Guildgate",
+          "oracle_id": "fa2da325-6859-45bb-b185-35526b01bcc1",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "dimir_surveil",
+      "p1": "izzet_jump_start",
+      "runs": [
+        {
+          "seed": 20181005,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20181005,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20181036,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20181036,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "boros_mentor",
+      "p1": "selesnya_convoke",
+      "runs": [
+        {
+          "seed": 20181102,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20181102,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20181133,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20181133,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "golgari_undergrowth",
+      "p1": "dimir_surveil",
+      "runs": [
+        {
+          "seed": 20181199,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20181199,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20181230,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20181230,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "izzet_jump_start",
+      "p1": "golgari_lich",
+      "runs": [
+        {
+          "seed": 20181296,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20181296,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20181327,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20181327,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "selesnya_convoke",
+      "p1": "golgari_undergrowth",
+      "runs": [
+        {
+          "seed": 20181393,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20181393,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20181424,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20181424,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "boros_mentor",
+      "p1": "izzet_jump_start",
+      "runs": [
+        {
+          "seed": 20181490,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20181490,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20181521,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20181521,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "dimir_surveil",
+      "p1": "golgari_lich",
+      "runs": [
+        {
+          "seed": 20181587,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20181587,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20181618,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20181618,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "golgari_undergrowth",
+      "p1": "boros_mentor",
+      "runs": [
+        {
+          "seed": 20181684,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20181684,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20181715,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20181715,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

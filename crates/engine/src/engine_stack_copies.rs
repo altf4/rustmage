@@ -207,6 +207,18 @@ impl Game {
         item: &SpellView,
         controller: Player,
     ) -> bool {
+        let spell_kinds = |relevant_kinds| {
+            if item.kind != StackKind::Spell {
+                return None;
+            }
+            let source = item.source?;
+            // The controller's stack type effect can only add artifact.
+            Some(if relevant_kinds & PermanentType::Artifact.mask() == 0 {
+                self.spell_face_kinds(source.object, source.card)
+            } else {
+                self.spell_face_kinds_for(item.controller, source.object, source.card)
+            })
+        };
         match rule {
             TargetRule::YourAbilityFromSourceKinds { kinds } => {
                 item.kind != StackKind::Spell
@@ -236,16 +248,9 @@ impl Game {
                 item.kind == StackKind::Spell && item.controller == controller && item.is_copy
             }
             TargetRule::YourSpellKinds { kinds } => {
-                item.kind == StackKind::Spell
-                    && item.controller == controller
-                    && self.current_kinds(
-                        match item.source {
-                            Some(value) => value,
-                            None => return false,
-                        }
-                        .id,
-                    ) & u16::from(kinds)
-                        != 0
+                let kinds = u16::from(kinds);
+                item.controller == controller
+                    && spell_kinds(kinds).is_some_and(|current| current & kinds != 0)
             }
             TargetRule::SpellTargetsControlledArtifactOrCreature
             | TargetRule::SpellTargetsControlledPermanent => {
@@ -289,34 +294,19 @@ impl Game {
                         .card
                         .is_legendary())
             }
-            TargetRule::SpellKinds { kinds, excluded } => {
-                if item.kind != StackKind::Spell {
-                    return false;
-                }
-                let current = self.current_kinds(
-                    match item.source {
-                        Some(value) => value,
-                        None => return false,
-                    }
-                    .id,
-                );
-                (kinds == 0 || current & kinds != 0) && current & excluded == 0
-            }
+            TargetRule::SpellKinds { kinds, excluded } => spell_kinds(kinds | excluded)
+                .is_some_and(|current| {
+                    (kinds == 0 || current & kinds != 0) && current & excluded == 0
+                }),
             TargetRule::SpellKindsControlled {
                 kinds,
                 excluded,
                 relation,
             } => {
-                if item.kind != StackKind::Spell
-                    || (relation >= 0 && (item.controller == controller) != (relation == 0))
-                {
-                    return false;
-                }
-                let Some(source) = item.source else {
-                    return false;
-                };
-                let current = self.current_kinds(source.id);
-                (kinds == 0 || current & kinds != 0) && current & excluded == 0
+                (relation < 0 || (item.controller == controller) == (relation == 0))
+                    && spell_kinds(kinds | excluded).is_some_and(|current| {
+                        (kinds == 0 || current & kinds != 0) && current & excluded == 0
+                    })
             }
             TargetRule::SpellCharacteristics {
                 colors,
@@ -719,7 +709,8 @@ impl Game {
                 | Instruction::FlipCoinForCapturedSpell { .. }
                 | Instruction::MayCopyCastSpellWithKeywords(_)
                 | Instruction::MayCopyCastSpellTargetingSource
-                | Instruction::CopyOneOtherControlledCastTarget => Some(1),
+                | Instruction::CopyOneOtherControlledCastTarget
+                | Instruction::CopyCastSpellToOtherCreature => Some(1),
                 _ => None,
             }) {
                 trigger.copy_event = Some(Box::new(CopyEvent {
@@ -1887,35 +1878,88 @@ impl Game {
             return None;
         }
         let mut copy = self.allocate_spell_copy(&template, item.controller);
-        for (index, previous) in template.targets.iter().enumerate() {
-            let bound = BoundTarget {
-                target: Target::Card(source.card),
-                object: Some(source),
-                group: previous.group,
-            };
-            copy.retarget_allocation(&template, index, bound);
-            copy.targets[index] = bound;
-        }
+        Self::set_fixed_copy_targets(&mut copy, &template, source);
         Some(copy)
     }
 
-    pub(super) fn cast_spell_copy_to_source_available(&self, item: &SpellView) -> bool {
-        // Target restrictions read the copied spell's own source and controller.
-        // Use an isolated allocation so an unavailable copy changes no game state.
-        let mut probe = self.clone();
-        let Some(copy) = probe.allocate_cast_spell_copy_to_source(item) else {
-            return false;
-        };
-        let plan = probe.target_spec(&copy);
-        Self::distinct_stack_targets(&copy, None)
+    fn set_fixed_copy_targets(copy: &mut SpellView, template: &SpellView, recipient: ObjectRef) {
+        for (index, previous) in template.targets.iter().enumerate() {
+            let bound = BoundTarget {
+                target: Target::Card(recipient.card),
+                object: Some(recipient),
+                group: previous.group,
+            };
+            copy.retarget_allocation(template, index, bound);
+            copy.targets[index] = bound;
+        }
+    }
+
+    fn fixed_copy_targets_legal(&self, copy: &SpellView) -> bool {
+        let plan = self.target_spec(copy);
+        Self::distinct_stack_targets(copy, None)
             && legality_work::rows(&copy.targets)
                 .iter()
                 .enumerate()
                 .all(|(index, bound)| {
-                    plan.group(bound.group).is_some_and(|spec| {
-                        probe.changed_stack_target_legal(&copy, index, spec.rule)
-                    })
+                    plan.group(bound.group)
+                        .is_some_and(|spec| self.changed_stack_target_legal(copy, index, spec.rule))
                 })
+    }
+
+    pub(super) fn cast_spell_copy_to_source_available(&self, item: &SpellView) -> bool {
+        // Target restrictions read the copied spell's own source and controller.
+        let mut probe = self.clone();
+        probe
+            .allocate_cast_spell_copy_to_source(item)
+            .is_some_and(|copy| probe.fixed_copy_targets_legal(&copy))
+    }
+
+    pub(super) fn visit_cast_copy_creature_destinations(
+        &self,
+        template: &SpellView,
+        controller: Player,
+        excluded: ObjectRef,
+        mut emit: impl FnMut(ObjectRef) -> bool,
+    ) -> bool {
+        if template.targets.is_empty()
+            || template
+                .source
+                .is_none_or(|source| source.card.spell_cannot_be_copied())
+        {
+            return false;
+        }
+        let mut probe = None;
+        for (id, object) in self.state.objects.iter().enumerate() {
+            let id = id as CardId;
+            if object.controller != controller || !self.on_battlefield(id) || !self.is_creature(id)
+            {
+                continue;
+            }
+            let recipient = self.object_ref(id);
+            if recipient == excluded {
+                continue;
+            }
+            let (probe, copy) = probe.get_or_insert_with(|| {
+                let mut probe = self.clone();
+                let copy = probe.allocate_spell_copy(template, controller);
+                (probe, copy)
+            });
+            Self::set_fixed_copy_targets(copy, template, recipient);
+            if probe.fixed_copy_targets_legal(copy) && emit(recipient) {
+                return true;
+            }
+        }
+        false
+    }
+
+    pub(super) fn copy_cast_spell_to_creature(&mut self, item: &SpellView, recipient: ObjectRef) {
+        let template = self
+            .captured_copy_template(item)
+            .or_rollback("validated cast spell copy")
+            .clone();
+        let mut copy = self.allocate_spell_copy(&template, item.controller);
+        Self::set_fixed_copy_targets(&mut copy, &template, recipient);
+        self.push_targeted_stack_copy(copy);
     }
 
     pub(super) fn begin_resolution_spell_copies(&mut self, casts: &[u64], copies: u16) -> bool {

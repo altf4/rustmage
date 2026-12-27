@@ -1,0 +1,55 @@
+{
+  "name": "Quasiduplicate",
+  "catalogue_id": 11552,
+  "oracle_id": "76b709ae-5765-4b7a-99c9-89eade7c8cb8",
+  "facts_sha256": "efcca9a27e3da11c1fbff69a058a84ade98a47b8eec74f02163a983d0ea7450f",
+  "physical_metadata_sha256": "181b87099b3a06da3ec099410ead33f9fc20230513c9493015781b2c6e930e51",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/q/Quasiduplicate.java",
+  "java_sha256": "d60a8dcb8d730722ffed292c116d597b2d62ee5bfd6143e6177cc3882c6a8642",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenCopyTargetEffect.java",
+      "sha256": "d04e58fdcda406a60d92c760243fca54440f13ec1fc94517c97eb9b360b9a158"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/JumpStartAbility.java",
+      "sha256": "a37b3872b8f823216833ec349377dc0b9f6e7f84a7fad27b27a38d3d27b6f4c0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetControlledCreaturePermanent.java",
+      "sha256": "7e4049282d7c129ce96024a1b6dc9a5b9eb0c79192307b3f53e791dc90fb719e"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "f069646c-fae2-40bd-92bc-35459a84d847",
+    "set": "grn",
+    "collector_number": "51",
+    "uri": "https://scryfall.com/card/grn/51/quasiduplicate?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f069646c-fae2-40bd-92bc-35459a84d847",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "efa2b04eaf27eda9811b78a3c91567416f3bd57ea83ed8d0c9f8e4a766bfa063",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::printed_jump_start_pays_discard_and_exiles"
+}

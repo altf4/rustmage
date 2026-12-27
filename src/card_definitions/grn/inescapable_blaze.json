@@ -1,0 +1,55 @@
+{
+  "name": "Inescapable Blaze",
+  "catalogue_id": 11463,
+  "oracle_id": "5fcc057e-e6c2-4e37-a786-9a5ef94926e1",
+  "facts_sha256": "50b6af8f2f62a8748f79991223f905d2dcb4380e8f6caf96a7dfe293766b5c21",
+  "physical_metadata_sha256": "24fbc7f7a011c897c1d98f561874d16f8068766bf52e9f4416dea8182778c153",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/InescapableBlaze.java",
+  "java_sha256": "3685ca9747ba3e6d24ee29afcf0558ca10d83b8f40f4d36863591cad297dc885",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/CantBeCounteredSourceAbility.java",
+      "sha256": "ab592d3d97f245e6b3ca9971e1c559a7063c8717a4a5963b64564a13abd768de"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "46651efd-0906-4350-a1b8-52e3f8aff45d",
+    "set": "grn",
+    "collector_number": "107",
+    "uri": "https://scryfall.com/card/grn/107/inescapable-blaze?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/46651efd-0906-4350-a1b8-52e3f8aff45d",
+    "type_line": "Instant",
+    "oracle_text_sha256": "716510f8baf8abed007b88b9648ebeed98e2e35009a4521671e31d8ef9824d2a",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "rules_tests": "tests/grn_cards_boros.rs::red_damage_spells_respect_recipient_amount_and_uncounterability",
+  "complete": true
+}

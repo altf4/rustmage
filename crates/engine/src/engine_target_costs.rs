@@ -21,6 +21,14 @@ struct CostedTargetCompletion<'a> {
     discount_for_own_creature: bool,
 }
 
+#[derive(Clone, Copy)]
+enum TargetPricing {
+    Unchanged,
+    MissingSource,
+    Activation,
+    Spell { target_payment: bool },
+}
+
 const SINGLETON_TARGET_GROUPS: usize = 5;
 const SINGLETON_TARGET_STATES: usize = 2 << SINGLETON_TARGET_GROUPS;
 
@@ -1205,9 +1213,33 @@ impl Game {
         let Some(source) = a.item.source else {
             return false;
         };
+        if a.needs_cast_creature_type()
+            && let Some((spec, base)) = a.cast_creature_type_target()
+            && let required = self
+                .exact_x_targets(&a.item, 0)
+                .unwrap_or(usize::from(spec.min))
+            && required > 0
+        {
+            let counts = self.cast_creature_type_counts(&a.item, base);
+            return counts.into_iter().enumerate().any(|(index, count)| {
+                count >= required
+                    && self.price_target_payment_routes(
+                        &a.with_cast_creature_type(
+                            crate::cards::CreatureType::from_name(crate::CREATURE_TYPES[index])
+                                .or_rollback("validated taxonomy"),
+                        ),
+                        cost,
+                        source.card,
+                    )
+            });
+        }
+        self.price_target_payment_routes(a, cost, source.card)
+    }
+
+    fn price_target_payment_routes(&self, a: &Announcement, cost: ManaCost, card: Card) -> bool {
         if a.needs_kicker() {
-            let independent = source.card.independent_kicker_costs().is_some();
-            return source.card.kicker_selections().any(|slots| {
+            let independent = card.independent_kicker_costs().is_some();
+            return card.kicker_selections().any(|slots| {
                 let mut proposal = a.clone();
                 proposal
                     .item
@@ -1629,62 +1661,107 @@ impl Game {
         if !self.exact_x_targets_fundable(a, extra, finished) {
             return false;
         }
-        self.price_announcement_targets(a, plan, cost, offspring, extra, finished)
+        self.prepare_target_pricing(a, plan, cost, offspring)(extra, finished)
     }
 
-    // The candidate menu has already checked the exact-X quota once for
-    // all choices. Callers without a prepared pool use the wrapper above.
-    pub(super) fn price_announcement_targets(
-        &self,
-        a: &Announcement,
+    fn target_pricing(&self, a: &Announcement) -> TargetPricing {
+        if let StackKind::ActivatedAbility { ability } = a.item.kind {
+            let Some(source) = a.item.source else {
+                return TargetPricing::MissingSource;
+            };
+            if Self::activation_target_sensitive(source.card, ability)
+                || self.item_has_equipment_activation_target_discount(&a.item)
+            {
+                return TargetPricing::Activation;
+            }
+        }
+        if a.item.kind != StackKind::Spell || !a.pay_window {
+            return TargetPricing::Unchanged;
+        }
+        let Some(source) = a.item.source else {
+            return TargetPricing::MissingSource;
+        };
+        let target_payment = self.announcement_requires_target_payment(a);
+        if target_payment || source.card.has_target_cost_modifier() {
+            TargetPricing::Spell { target_payment }
+        } else {
+            TargetPricing::Unchanged
+        }
+    }
+
+    /// The visitor checks exact-X target completion separately. Price the
+    /// remaining candidates using one lazy route for this unchanged announcement.
+    pub(super) fn prepare_target_pricing<'a>(
+        &'a self,
+        a: &'a Announcement,
         plan: Option<TargetPlan>,
         cost: Option<ManaCost>,
         offspring: Option<bool>,
-        extra: Option<Target>,
-        finished: bool,
-    ) -> bool {
-        if let StackKind::ActivatedAbility { ability } = a.item.kind
-            && (Self::activation_target_sensitive(
-                match a.item.source {
-                    Some(value) => value,
-                    None => return false,
-                }
-                .card,
-                ability,
-            ) || self.item_has_equipment_activation_target_discount(&a.item))
-        {
-            return self.announcement_activation_target_fundable(a, extra, finished);
-        }
-        if a.item.kind != StackKind::Spell || !a.pay_window {
-            return true;
-        }
-        let card = match a.item.source {
-            Some(value) => value,
-            None => return false,
-        }
-        .card;
-        let target_payment = self.announcement_requires_target_payment(a);
-        if !target_payment && !card.has_target_cost_modifier() {
-            return true;
-        }
-        if plan.is_none()
-            && a.item.mode.is_none()
-            && let Some(modes) = a.item.modes()
-        {
-            return modes.iter().enumerate().any(|(index, mode)| {
-                self.item_mode_eligible(&a.item, index)
-                    && self.price_target_plan(
+    ) -> impl Fn(Option<Target>, bool) -> bool + 'a {
+        let route = std::cell::LazyCell::new(|| self.target_pricing(a));
+        let stack_quote = std::cell::Cell::new(None);
+        let share_stack_quote = std::cell::LazyCell::new(move || {
+            a.group == 0
+                && a.item.targets.is_empty()
+                && matches!(
+                    plan.unwrap_or(a.plan),
+                    TargetPlan::Single(TargetSpec { min: 1, max: 1, rule })
+                        if rule.group_constraint().is_none()
+                )
+                && self.exact_x_targets(&a.item, 0).is_none()
+                // Active or printed additional costs may read target mana value.
+                && a.additional_cost().is_none()
+                && a.item
+                    .source
+                    .is_some_and(|source| !source.card.has_target_cost_modifier())
+        });
+        move |extra, finished| match *route {
+            TargetPricing::Unchanged => true,
+            TargetPricing::MissingSource => false,
+            TargetPricing::Activation => {
+                self.announcement_activation_target_fundable(a, extra, finished)
+            }
+            TargetPricing::Spell { target_payment } => {
+                let price = |plan| {
+                    self.price_target_plan(
                         a,
-                        Some(mode.targets),
+                        plan,
                         cost,
                         offspring,
                         extra,
                         finished,
+                        target_payment,
                     )
-            });
+                };
+                if plan.is_none()
+                    && a.item.mode.is_none()
+                    && let Some(modes) = a.item.modes()
+                {
+                    modes.iter().enumerate().any(|(index, mode)| {
+                        self.item_mode_eligible(&a.item, index) && price(Some(mode.targets))
+                    })
+                } else if target_payment
+                    && !finished
+                    && matches!(extra, Some(Target::Spell(_) | Target::Stack(_)))
+                    && *share_stack_quote
+                {
+                    // Either stack representation fills the whole plan. Global
+                    // per-target rates count one, and battlefield fees only
+                    // apply to card targets. Candidate legality stays per target.
+                    let fundable = stack_quote.get().unwrap_or_else(|| price(plan));
+                    stack_quote.set(Some(fundable));
+                    fundable
+                } else {
+                    price(plan)
+                }
+            }
         }
-        self.price_target_plan(a, plan, cost, offspring, extra, finished)
     }
+
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "The prepared route is independent of the selected plan, price, and targets"
+    )]
     fn price_target_plan(
         &self,
         a: &Announcement,
@@ -1693,8 +1770,8 @@ impl Game {
         offspring: Option<bool>,
         extra: Option<Target>,
         finished: bool,
+        target_payment: bool,
     ) -> bool {
-        let target_payment = self.announcement_requires_target_payment(a);
         let plan = plan.unwrap_or_else(|| {
             if a.plan == TargetPlan::NONE {
                 self.target_spec(&a.item)

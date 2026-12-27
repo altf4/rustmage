@@ -1,0 +1,65 @@
+{
+  "name": "Hunted Witness",
+  "catalogue_id": 11462,
+  "oracle_id": "1fde570c-aa96-45ca-a6be-f59c8e4f4b6a",
+  "facts_sha256": "cb9a321f4fe6c9c1e74d146ad2c217b8fe220d9d92e5d2ba6a4fdea67c044c30",
+  "physical_metadata_sha256": "009f89b96f6a9b95fa0b7f80fd90c3a40b2f9509a4207d6b5e230891d9da18b9",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HuntedWitness.java",
+  "java_sha256": "4ef60d3bf1652a1be57da8634ec9862affa35b5d1f977e56278045d49191a2cc",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/SoldierLifelinkToken.java",
+      "sha256": "140aaf19e452c61480fc217f92f83e5334b711bcd672316a524054bb1ad0811c"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "8c31b8e5-2349-4119-9dc2-3e41c5364a78",
+    "set": "grn",
+    "collector_number": "15",
+    "uri": "https://scryfall.com/card/grn/15/hunted-witness?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8c31b8e5-2349-4119-9dc2-3e41c5364a78",
+    "type_line": "Creature — Human",
+    "oracle_text_sha256": "d2b7064141efd35caa801d383743c76a78973f14787ff6613e93887bce0fa3f1",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "rules_tests": "tests/grn_cards_boros.rs::white_token_spells_and_death_replace_only_the_created_creatures",
+  "complete": true
+}

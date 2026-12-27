@@ -564,6 +564,7 @@ define_actions! {
     ChooseDrawExileReplacement { source: ObjectRef },
     ChoosePersistentDrawExile { source: ObjectRef, amount: u16 },
     ChooseFaceDownDrawExile { source: ObjectRef },
+    ChooseDrawLookReplacement { source: ObjectRef },
     ChooseCyclingDrawExile { source: ObjectRef, kinds: u16 },
     ChooseSkipEmptyDrawReplacement { source: ObjectRef },
     ChooseWinEmptyDrawReplacement { source: ObjectRef },

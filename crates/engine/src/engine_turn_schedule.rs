@@ -79,17 +79,18 @@ impl Game {
         });
     }
 
-    pub(super) fn add_unpreventable_damage_turn(
+    pub(super) fn add_extra_turn_with_rules(
         &mut self,
         item: &SpellView,
         end_trigger: Option<u16>,
+        damage_prevention_prohibited: bool,
     ) {
         let end_trigger =
             end_trigger.map(|ability| Box::new(self.delayed_step_packet(item, ability, [])));
         self.schedule_extra_turn(ExtraTurnView {
             player: item.controller,
             power_up_prohibited: false,
-            damage_prevention_prohibited: true,
+            damage_prevention_prohibited,
             end_trigger,
         });
     }

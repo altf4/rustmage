@@ -1,0 +1,55 @@
+{
+  "name": "Blade Instructor",
+  "catalogue_id": 11430,
+  "oracle_id": "77cff683-013c-4568-8ae0-f86ef0590fe1",
+  "facts_sha256": "1479e5e279588e551ff6b00ff16d78c4302543febc7c2ba8865e19ab15941ec8",
+  "physical_metadata_sha256": "c00d9c117951b36eb7d36881a42c25a0adaf56237cc23263d570e7e49528d9ea",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BladeInstructor.java",
+  "java_sha256": "67ae9c8dc2a3a05b2e041e5c52150c80434495bd129769039d2d51ca0e1b4684",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MentorAbility.java",
+      "sha256": "cc828d903843dad3b0d4790586e64f0b2317ca05376dbb9ef493ff47e0a406d3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "9b1c7f07-8d39-425b-8ae9-b3ab317cc0fe",
+    "set": "grn",
+    "collector_number": "1",
+    "uri": "https://scryfall.com/card/grn/1/blade-instructor?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9b1c7f07-8d39-425b-8ae9-b3ab317cc0fe",
+    "type_line": "Creature — Human Soldier",
+    "oracle_text_sha256": "83d6cbd4da36019f1104b7b54f6ffaa1d6a1bb08fc959b900ec857bf5d15d626",
+    "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
+  },
+  "rules_tests": "tests/grn_cards_boros.rs::mentor_uses_the_actual_declared_attacker_and_live_power",
+  "complete": true
+}

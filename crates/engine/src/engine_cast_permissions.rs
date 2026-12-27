@@ -300,6 +300,9 @@ impl Game {
             return true;
         }
         let origin = self.spell_origin(card);
+        if origin == Zone::Hand && self.hand_play_prohibited(actor) {
+            return true;
+        }
         if (origin != Zone::Hand || self.state.objects[card as usize].owner != actor)
             && self.nonhand_cast_prohibited(actor)
         {
@@ -1228,9 +1231,6 @@ impl Game {
                         && ability_evaluation::resolution_offers(self, self.object_ref(card))
                 })
         {
-            return false;
-        }
-        if object.zone == Zone::Hand && self.hand_play_prohibited() {
             return false;
         }
         let definition = if method == CastMethod::Disguise {

@@ -1,0 +1,55 @@
+{
+  "name": "@emblem/grn-vraska-golgari-queen",
+  "catalogue_id": 11682,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "480e57c0eb9e7f090ad04f8894b416150cca8714eaefdf09bd99e56a29309873",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/command/emblems/VraskaGolgariQueenEmblem.java",
+  "java_sha256": "c18fa42812cfc00188a269ccacbd90764207deb91fa8726be1790da8885ffcc8",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DealsDamageToAPlayerAllTriggeredAbility.java",
+      "sha256": "681832895f797fe69d7a2b867b51d49337624b5060efd04ab92e38e8086c2161"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseGameTargetPlayerEffect.java",
+      "sha256": "5a73e4604a2c62da88b1473ce368396ca832acb06be56da40cb57fe5c20b54a4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SetTargetPointer.java",
+      "sha256": "a8f2e34b69d3cf460248cf90b28dbea3bb31fa6c912d89a6fdb32b0fd46ad4e6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/command/Emblem.java",
+      "sha256": "a3e808f23d208af21a3e3312599b2481555f49fe330a533878931e69dbc2189d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/guilds-ravnica-release-notes-2018-09-20",
+  "scryfall_reference": {
+    "scryfall_id": "d81478ee-1ddf-44f5-98a0-df6d4eecad7e",
+    "set": "tgrn",
+    "collector_number": "8",
+    "uri": "https://scryfall.com/card/tgrn/8/vraska-golgari-queen-emblem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d81478ee-1ddf-44f5-98a0-df6d4eecad7e",
+    "type_line": "Emblem — Vraska",
+    "oracle_text_sha256": "587381c0bd9628f66c8c6772d411a45d5c36a1eee152e0852d8d8981e3ca2653",
+    "response_sha256": "00dfcc48b2f504caab25ce8bb3f4a6d88076b5dc14945b663698fb4e132438c9"
+  },
+  "complete": true,
+  "rules_tests": "tests/grn_cards_black.rs::grn_factories_preserve_their_colors_keywords_and_command_triggers"
+}

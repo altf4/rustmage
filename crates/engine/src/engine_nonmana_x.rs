@@ -202,12 +202,8 @@ impl Game {
         let StackKind::ActivatedAbility { ability } = a.item.kind else {
             unreachable!("activation X");
         };
-        let definition = a
-            .item
-            .source
-            .or_rollback("activation source")
-            .card
-            .activation(ability);
+        let source = a.item.source.or_rollback("activation source");
+        let definition = source.card.activation(ability);
         if definition.cost.additional.is_some_and(|additional| {
             matches!(
                 additional.kind,
@@ -233,33 +229,65 @@ impl Game {
         let minimum = definition.minimum_x();
         // Exact legal targets bound the declarations before any costs are paid.
         let mut values = Vec::new();
-        self.visit_item_targets(&a.item, *base, |target| {
-            if let Target::Card(card) = target {
-                let value = u128::from(self.object_mana_value(card));
-                if let Some(delta) = value.checked_sub(offset)
-                    && delta % factor == 0
-                    && let Ok(x) = u32::try_from(delta / factor)
-                    && x >= minimum
-                {
-                    values.push(x);
-                }
+        self.visit_item_target_mana_values(&a.item, *base, |value| {
+            if let Some(delta) = u128::from(value).checked_sub(offset)
+                && delta % factor == 0
+                && let Ok(x) = u32::try_from(delta / factor)
+                && x >= minimum
+            {
+                values.push(x);
             }
             false
         });
         linear::order(&mut values, |&v| u128::from(v));
         values.dedup();
+        if values.is_empty() {
+            return Vec::new();
+        }
+        if spec.min == 1
+            && spec.max == 1
+            && matches!(
+                base,
+                TargetRule::Object { .. }
+                    | TargetRule::Creature
+                    | TargetRule::Spell
+                    | TargetRule::YourSpell
+                    | TargetRule::YourSpellKinds { .. }
+                    | TargetRule::SpellKinds { .. }
+                    | TargetRule::SpellKindsControlled { .. }
+            )
+            && matches!(
+                definition.program.first(),
+                Some(Instruction::ActivationX | Instruction::ActivationXWithMinimum { .. })
+            )
+            && !a.item.has_scaled_division()
+            && self.exact_x_target_group(&a.item).is_none()
+            && !definition.life_x_cost()
+            && definition.cost.additional.is_none()
+            && !Self::activation_target_sensitive(source.card, ability)
+            && !self.item_has_equipment_activation_target_discount(&a.item)
+        {
+            // Each value already has a target witness. Uncoupled mana X has
+            // one payable prefix, so a single pricing search bounds them all.
+            let Some(payable) = self.activation_x_intervals(a).into_iter().next() else {
+                return Vec::new();
+            };
+            values.truncate(values.partition_point(|&value| value <= payable.maximum));
+        } else {
+            values = linear::price_bands(values.into_iter())
+                .filter(|&value| {
+                    let mut proposal = a.clone();
+                    proposal.item.x = Some(value);
+                    proposal.plan = self.target_spec(&proposal.item);
+                    self.item_targets_available(&proposal.item, proposal.plan)
+                        && proposal
+                            .cost_options()
+                            .any(|cost| self.announcement_cost_fundable(&proposal, cost))
+                })
+                .collect();
+        }
         let mut result: Vec<XInterval> = Vec::new();
-        for value in linear::price_bands(values.into_iter()) {
-            let mut proposal = a.clone();
-            proposal.item.x = Some(value);
-            proposal.plan = self.target_spec(&proposal.item);
-            if !self.item_targets_available(&proposal.item, proposal.plan)
-                || !proposal
-                    .cost_options()
-                    .any(|cost| self.announcement_cost_fundable(&proposal, cost))
-            {
-                continue;
-            }
+        for value in values {
             if let Some(last) = result.last_mut()
                 && last.maximum.checked_add(1) == Some(value)
             {
