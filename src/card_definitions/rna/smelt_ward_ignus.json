@@ -95,5 +95,6 @@
     "oracle_text_sha256": "e0a68a228a330ddc99e8bc84a3958b82208b8eb39e708e3d041da2eb5760a260",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::smelt_ward_ignus_sacrifices_itself_to_steal_untap_and_hasten_a_small_creature"
 }

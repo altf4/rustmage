@@ -110,5 +110,6 @@
     "index": 0,
     "sha256": "66b69ebe2f4084a0c0d9c4b59e086090431ba122fd191dafece2f227ee014bde"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::bedeck_and_bedazzle_use_distinct_costs_and_keep_independent_targets"
 }

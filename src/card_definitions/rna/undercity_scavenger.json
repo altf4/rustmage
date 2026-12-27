@@ -85,5 +85,6 @@
     "oracle_text_sha256": "d3f7d89166a6b2290b3f64b320d107dffdf540ae6484370fb48d8962da2306c5",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::undercity_scavenger_sacrifices_another_creature_then_adds_two_counters_and_scries"
 }

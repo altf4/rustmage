@@ -70,5 +70,6 @@
     "oracle_text_sha256": "e94141fa1207d5c19e154858596dd7a7f4cc06a40fcb2b1723b118d758e0ab4a",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::undercitys_embrace_checks_power_after_the_opponents_sacrifice"
 }

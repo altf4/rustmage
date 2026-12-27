@@ -50,5 +50,6 @@
     "oracle_text_sha256": "a2ba4c0af002b9abd3e65252f19cd13bb858bd690e59a883c03e01b6e7b1d145",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::bankrupt_in_blood_spends_two_distinct_controlled_creatures_before_drawing"
 }

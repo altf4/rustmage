@@ -100,5 +100,6 @@
     "oracle_text_sha256": "51783f89bd531981bad1d9f6ec02b1f9c2dafc498187ab4fd4f3dab5939a06b8",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::clear_the_stage_keeps_its_optional_graveyard_target_until_the_power_check"
 }

@@ -70,5 +70,6 @@
     "oracle_text_sha256": "d86ba026ea9d55d46a96017c928ba08c0f6680b6a528dbb0181873d5c157b964",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::burning_tree_vandal_can_choose_riot_haste_and_discard_to_draw_on_attack"
 }

@@ -95,5 +95,6 @@
     "oracle_text_sha256": "1269b9421a5f6b319213e8521740213e58c22d8ad40da8944ccc074c21f13709",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::cult_guildmage_can_make_a_player_discard_only_as_a_sorcery_and_ping_off_turn"
 }

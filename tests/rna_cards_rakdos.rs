@@ -1349,3 +1349,372 @@ fn vindictive_vampire_sees_another_creatures_death_even_if_it_dies_at_the_same_t
         (21, 19)
     );
 }
+
+fn split_action(card: CardId, half: SplitHalf) -> Action {
+    Action::AnnounceSplit {
+        card,
+        half,
+        method: CastMethod::Normal,
+        flash_surcharge: false,
+    }
+}
+
+fn begin_split(game: &mut Game, card: CardId, half: SplitHalf) {
+    act(game, split_action(card, half));
+    if matches!(game.state.pending, Pending::SpellCost { .. }) {
+        choose(game, |action| {
+            matches!(action, Action::ChooseSpellCost { .. })
+        });
+    }
+}
+
+fn optional_target_done(game: &mut Game) {
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(game, Action::FinishTargets);
+    }
+}
+
+#[test]
+fn bankrupt_in_blood_spends_two_distinct_controlled_creatures_before_drawing() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "Bankrupt in Blood", Zone::Hand);
+    let first = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let announce = Action::AnnounceCast { card: spell };
+    reject(&mut game, announce.clone());
+    let second = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    let a = game.object_ref(first);
+    let b = game.object_ref(second);
+    act(&mut game, announce);
+    if game.legal_actions().contains(&Action::BeginOrderedCosts) {
+        act(&mut game, Action::BeginOrderedCosts);
+    }
+    let choose_clause = |game: &mut Game, kind| {
+        let clause = game
+            .observe(P)
+            .cast_costs
+            .unwrap()
+            .clauses
+            .iter()
+            .position(|cost| cost.clause == kind && !cost.paid)
+            .unwrap() as u16;
+        act(game, Action::ChooseCastCost { clause });
+    };
+    if !game
+        .legal_actions()
+        .contains(&Action::ChooseAdditionalCost { object: a })
+    {
+        choose_clause(&mut game, CastCostClause::Additional);
+    }
+    act(&mut game, Action::ChooseAdditionalCost { object: a });
+    reject(&mut game, Action::ChooseAdditionalCost { object: a });
+    act(&mut game, Action::ChooseAdditionalCost { object: b });
+    if !matches!(
+        game.state.pending,
+        Pending::PayCosts { .. } | Pending::Priority
+    ) {
+        choose_clause(&mut game, CastCostClause::Mana);
+    }
+    pay_open(&mut game);
+    for sacrificed in [first, second] {
+        assert_eq!(game.object_view(sacrificed).zone, Zone::Graveyard);
+    }
+    settle(&mut game);
+    assert_eq!(game.state.players[0].cards_drawn_this_turn, 3);
+}
+
+#[test]
+fn bedeck_and_bedazzle_use_distinct_costs_and_keep_independent_targets() {
+    let mut small = scenario(P);
+    let spell = put(&mut small, P, "Bedeck // Bedazzle", Zone::Hand);
+    assert_eq!(small.object_view(spell).card.fixed_mana_value(), 8);
+    let victim = put(&mut small, Q, "Colossal Dreadmaw", Zone::Battlefield);
+    small.state.players[0].mana = [0, 0, 1, 1, 0, 0];
+    begin_split(&mut small, spell, SplitHalf::Left);
+    target(&mut small, Target::Card(victim));
+    pay_open(&mut small);
+    assert_eq!(small.state.stack.last().unwrap().mana_value(), 2);
+    settle(&mut small);
+    assert_eq!(
+        small.stats(victim),
+        Stats {
+            power: 9,
+            toughness: 3
+        }
+    );
+
+    let mut large = scenario(P);
+    let spell = put(&mut large, P, "Bedeck // Bedazzle", Zone::Hand);
+    let basic = put(&mut large, Q, "Forest", Zone::Battlefield);
+    let nonbasic = put(&mut large, Q, "Rakdos Guildgate", Zone::Battlefield);
+    begin_split(&mut large, spell, SplitHalf::Right);
+    reject(
+        &mut large,
+        Action::ChooseTarget {
+            target: Target::Card(basic),
+        },
+    );
+    target(&mut large, Target::Card(nonbasic));
+    target(&mut large, Target::Player(Q));
+    pay_open(&mut large);
+    let mut disappeared = large.clone();
+    disappeared.move_object(nonbasic, Zone::Exile);
+    settle(&mut disappeared);
+    assert_eq!(disappeared.state.players[1].life, 18);
+    settle(&mut large);
+    assert_eq!(large.object_view(nonbasic).zone, Zone::Graveyard);
+    assert_eq!(large.state.players[1].life, 18);
+}
+
+#[test]
+fn carnival_damages_its_permanent_and_controller_and_carnage_discards_two() {
+    let mut game = scenario(P);
+    let one = put(&mut game, P, "Carnival // Carnage", Zone::Hand);
+    let victim = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let first = put(&mut game, Q, "Forest", Zone::Hand);
+    let second = put(&mut game, Q, "Island", Zone::Hand);
+    let other = put(&mut game, Q, "Mountain", Zone::Hand);
+    begin_split(&mut game, one, SplitHalf::Left);
+    target(&mut game, Target::Card(victim));
+    pay_open(&mut game);
+    game.change_controller(game.object_ref(victim), P);
+    settle(&mut game);
+    assert_eq!(game.object_view(victim).damage, 1);
+    assert_eq!(game.state.players[0].life, 19);
+    assert_eq!(game.state.players[1].life, 20);
+
+    let two = put(&mut game, P, "Carnival // Carnage", Zone::Hand);
+    begin_split(&mut game, two, SplitHalf::Right);
+    target(&mut game, Target::Player(Q));
+    pay_open(&mut game);
+    pass_pair(&mut game);
+    assert_eq!(game.state.players[1].life, 17);
+    act(&mut game, Action::Discard { card: first });
+    act(&mut game, Action::Discard { card: second });
+    settle(&mut game);
+    assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(second).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(other).zone, Zone::Hand);
+}
+
+#[test]
+fn bloodmist_infiltrator_can_sacrifice_only_another_creature_to_become_unblockable() {
+    let mut game = scenario(P);
+    let attacker = put(&mut game, P, "Bloodmist Infiltrator", Zone::Battlefield);
+    let donor = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let blocker = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    attack(&mut game, attacker);
+    pass_pair(&mut game);
+    let self_cost = Action::Sacrifice {
+        object: game.object_ref(attacker),
+    };
+    let donor_cost = Action::Sacrifice {
+        object: game.object_ref(donor),
+    };
+    reject(&mut game, self_cost);
+    act(&mut game, donor_cost);
+    settle(&mut game);
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(donor).zone, Zone::Graveyard);
+    reject(&mut game, Action::Block { attacker, blocker });
+}
+
+#[test]
+fn burning_tree_vandal_can_choose_riot_haste_and_discard_to_draw_on_attack() {
+    let mut game = scenario(P);
+    let vandal = put(&mut game, P, "Burning-Tree Vandal", Zone::Hand);
+    let discard = put(&mut game, P, "Forest", Zone::Hand);
+    let other = put(&mut game, P, "Island", Zone::Hand);
+    cast(&mut game, vandal, None);
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseEntryRiot { counter: false });
+    attack(&mut game, vandal);
+    pass_pair(&mut game);
+    let mut declined = game.clone();
+    act(&mut declined, Action::ChooseOptional { accept: false });
+    assert_eq!(declined.state.players[0].cards_drawn_this_turn, 0);
+    act(&mut game, Action::ChooseOptional { accept: true });
+    act(&mut game, Action::Discard { card: discard });
+    settle(&mut game);
+    assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(other).zone, Zone::Hand);
+    assert_eq!(game.state.players[0].cards_drawn_this_turn, 1);
+}
+
+#[test]
+fn clear_the_stage_keeps_its_optional_graveyard_target_until_the_power_check() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "Clear the Stage", Zone::Hand);
+    let own = put(&mut game, P, "Colossal Dreadmaw", Zone::Battlefield);
+    let victim = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let grave = put(&mut game, P, "Hill Giant", Zone::Graveyard);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    target(&mut game, Target::Card(victim));
+    target(&mut game, Target::Card(grave));
+    optional_target_done(&mut game);
+    pay_open(&mut game);
+
+    let mut no_longer_large = game.clone();
+    no_longer_large.move_object(own, Zone::Exile);
+    settle(&mut no_longer_large);
+    assert_eq!(no_longer_large.object_view(victim).zone, Zone::Graveyard);
+    assert_eq!(no_longer_large.object_view(grave).zone, Zone::Graveyard);
+
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseOptional { accept: true });
+    settle(&mut game);
+    assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(grave).zone, Zone::Hand);
+}
+
+#[test]
+fn consign_to_the_pit_deals_damage_to_the_legal_creatures_controller_even_if_it_survives() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "Consign to the Pit", Zone::Hand);
+    let victim = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    game.grant_keyword_effects(&[victim], game.object_ref(victim), Keywords::INDESTRUCTIBLE);
+    cast(&mut game, spell, Some(Target::Card(victim)));
+    game.change_controller(game.object_ref(victim), Q);
+    settle(&mut game);
+    assert_eq!(game.state.players[0].life, 20);
+    assert_eq!(game.state.players[1].life, 18);
+    assert!(game.on_battlefield(victim));
+}
+
+#[test]
+fn cult_guildmage_can_make_a_player_discard_only_as_a_sorcery_and_ping_off_turn() {
+    let mut game = scenario(P);
+    let mage = put(&mut game, P, "Cult Guildmage", Zone::Battlefield);
+    let card = put(&mut game, Q, "Forest", Zone::Hand);
+    let other = put(&mut game, Q, "Island", Zone::Hand);
+    let mut off_turn = game.clone();
+    off_turn.state.active = Q;
+    reject(&mut off_turn, activate(mage, 0));
+    act(&mut off_turn, activate(mage, 1));
+    target(&mut off_turn, Target::Player(Q));
+    pay_open(&mut off_turn);
+    settle(&mut off_turn);
+    assert_eq!(off_turn.state.players[1].life, 19);
+    act(&mut game, activate(mage, 0));
+    target(&mut game, Target::Player(Q));
+    pay_open(&mut game);
+    pass_pair(&mut game);
+    act(&mut game, Action::Discard { card });
+    settle(&mut game);
+    assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(other).zone, Zone::Hand);
+    assert!(game.object_view(mage).tapped);
+}
+
+#[test]
+fn fireblade_artist_can_pay_itself_before_choosing_the_reflexive_damage_target() {
+    let mut game = scenario(P);
+    let artist = put(&mut game, P, "Fireblade Artist", Zone::Battlefield);
+    assert!(game.keywords(artist).contains(Keywords::HASTE));
+    upkeep(&mut game);
+    pass_pair(&mut game);
+    let object = game.object_ref(artist);
+    act(&mut game, Action::Sacrifice { object });
+    assert_eq!(game.object_view(artist).zone, Zone::Graveyard);
+    target(&mut game, Target::Player(Q));
+    settle(&mut game);
+    assert_eq!(game.state.players[1].life, 18);
+}
+
+#[test]
+fn pestilent_spirit_grants_its_controllers_spell_deathtouch_only_while_present() {
+    let mut game = scenario(P);
+    let spirit = enter(&mut game, "Pestilent Spirit");
+    let spell = put(&mut game, P, "Shock", Zone::Hand);
+    let victim = put(&mut game, Q, "Colossal Dreadmaw", Zone::Battlefield);
+    assert!(
+        game.keywords(spirit)
+            .contains(Keywords::MENACE.union(Keywords::DEATHTOUCH))
+    );
+    cast(&mut game, spell, Some(Target::Card(victim)));
+    let mut without = game.clone();
+    without.move_object(spirit, Zone::Exile);
+    settle(&mut without);
+    assert!(without.on_battlefield(victim));
+    settle(&mut game);
+    assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
+}
+
+#[test]
+fn spear_spewer_uses_the_stack_and_damages_both_players() {
+    let mut game = scenario(P);
+    let spewer = put(&mut game, P, "Spear Spewer", Zone::Battlefield);
+    assert!(game.keywords(spewer).contains(Keywords::DEFENDER));
+    act(&mut game, activate(spewer, 0));
+    pay_open(&mut game);
+    assert_eq!(game.state.stack.len(), 1);
+    settle(&mut game);
+    assert!(game.object_view(spewer).tapped);
+    assert_eq!(
+        (game.state.players[0].life, game.state.players[1].life),
+        (19, 19)
+    );
+}
+
+#[test]
+fn smelt_ward_ignus_sacrifices_itself_to_steal_untap_and_hasten_a_small_creature() {
+    let mut game = scenario(P);
+    let ignus = put(&mut game, P, "Smelt-Ward Ignus", Zone::Battlefield);
+    let victim = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let large = put(&mut game, Q, "Colossal Dreadmaw", Zone::Battlefield);
+    game.state.objects[victim as usize].tapped = true;
+    act(&mut game, activate(ignus, 0));
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(large),
+        },
+    );
+    target(&mut game, Target::Card(victim));
+    pay_open(&mut game);
+    assert_eq!(game.object_view(ignus).zone, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(game.object_view(victim).controller, P);
+    assert!(!game.object_view(victim).tapped);
+    assert!(game.keywords(victim).contains(Keywords::HASTE));
+    game.finish_cleanup();
+    assert_eq!(game.object_view(victim).controller, Q);
+}
+
+#[test]
+fn undercity_scavenger_sacrifices_another_creature_then_adds_two_counters_and_scries() {
+    let mut game = scenario(P);
+    let donor = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let scavenger = put(&mut game, P, "Undercity Scavenger", Zone::Hand);
+    cast(&mut game, scavenger, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    let invalid = game.object_ref(scavenger);
+    let valid = game.object_ref(donor);
+    reject(&mut game, Action::Sacrifice { object: invalid });
+    act(&mut game, Action::Sacrifice { object: valid });
+    assert_eq!(game.counter_count(scavenger, CounterKind::PlusOne), 2);
+    assert!(
+        game.legal_actions()
+            .iter()
+            .any(|action| matches!(action, Action::ArrangeLibrary { .. }))
+    );
+    finish_scry(&mut game);
+}
+
+#[test]
+fn undercitys_embrace_checks_power_after_the_opponents_sacrifice() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "Undercity's Embrace", Zone::Hand);
+    put(&mut game, P, "Colossal Dreadmaw", Zone::Battlefield);
+    let donor = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    cast(&mut game, spell, Some(Target::Player(Q)));
+    pass_pair(&mut game);
+    assert_eq!(game.actor(), Some(Q));
+    let object = game.object_ref(donor);
+    act(&mut game, Action::Sacrifice { object });
+    settle(&mut game);
+    assert_eq!(game.object_view(donor).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[0].life, 24);
+}

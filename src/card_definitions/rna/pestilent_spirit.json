@@ -80,5 +80,6 @@
     "oracle_text_sha256": "9b9696bba6a28846d4322a90b4cd50a24fd04dd7b99d11b9652c3b34492b3322",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::pestilent_spirit_grants_its_controllers_spell_deathtouch_only_while_present"
 }

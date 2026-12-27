@@ -80,5 +80,6 @@
     "oracle_text_sha256": "0583f16792d287d59bbfe2596495ea014d81ead703f6be377180301ebea19468",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::bloodmist_infiltrator_can_sacrifice_only_another_creature_to_become_unblockable"
 }

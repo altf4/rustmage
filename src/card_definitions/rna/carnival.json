@@ -70,5 +70,6 @@
     "index": 0,
     "sha256": "05af64b7d5eec8e2ea5cbf84dd9318e0f727895a237e422a3a3a401bb3d26621"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::carnival_damages_its_permanent_and_controller_and_carnage_discards_two"
 }

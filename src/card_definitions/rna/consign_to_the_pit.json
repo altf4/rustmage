@@ -70,5 +70,6 @@
     "oracle_text_sha256": "ab94bb60df0bfc4e85d7665082ddf70a2f0f14db110a1686fe97d7f38854e1b1",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::consign_to_the_pit_deals_damage_to_the_legal_creatures_controller_even_if_it_survives"
 }

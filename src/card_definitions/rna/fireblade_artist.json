@@ -85,5 +85,6 @@
     "oracle_text_sha256": "854ba1c69f62abea737842e5970b1bc33150acde0de5cd09a01c868696384e5b",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::fireblade_artist_can_pay_itself_before_choosing_the_reflexive_damage_target"
 }
