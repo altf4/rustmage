@@ -406,11 +406,10 @@ fn linked_exiled_power_is_signed_current_power_of_only_the_associated_cards() {
     settle(&mut stale);
     assert_eq!(
         stale.stats(beneficiary),
-        original
-            + Stats {
-                power: -2,
-                toughness: -2
-            }
+        Stats {
+            power: original.power - 2,
+            toughness: original.toughness - 2
+        }
     );
 
     let mut departed = game.clone();
@@ -422,10 +421,9 @@ fn linked_exiled_power_is_signed_current_power_of_only_the_associated_cards() {
     settle(&mut game);
     assert_eq!(
         game.stats(beneficiary),
-        original
-            + Stats {
-                power: 1,
-                toughness: 1
-            }
+        Stats {
+            power: original.power + 1,
+            toughness: original.toughness + 1
+        }
     );
 }
