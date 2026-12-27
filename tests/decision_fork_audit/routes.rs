@@ -1,6 +1,7 @@
 use super::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
+    dom_black_red::exercise_cast(audit);
     // Extrapolate leaves two publicly known cards outside. Playing a
     // face-down creature can only obscure the one with disguise.
     let mut opponent = None;

@@ -56,6 +56,7 @@ fn choose_second(t: &mut Trial<'_>, kind: &str) {
 }
 
 pub(super) fn exercise(audit: &mut Audit) {
+    dom_black_red::exercise_replacements(audit);
     counters(audit);
     entrant_counters(audit);
     player_counters(audit);
