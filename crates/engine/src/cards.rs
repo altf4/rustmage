@@ -4230,7 +4230,7 @@ pub enum Instruction {
     },
     /// Require exactly this many exiles of own graveyard cards of the specified kinds.
     ExileGraveyardCardsOfKindsThenSkip {
-        kinds: u16,
+        kinds: u8,
         amount: u16,
         skip: usize,
     },
