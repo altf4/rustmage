@@ -836,28 +836,45 @@ fn add_cross_zone_creature_subtypes<W: super::ability_world::CharacteristicWorld
     player: Player,
     mask: &mut GrantedSubtypes,
 ) {
-    // Layer-four providers have a timestamp even without an entry choice.
-    // Inspect only those sparse records when looking through a hidden zone.
-    if world.roles().is_some_and(|roles| {
-        roles.ability_timestamps.iter().any(|row| {
-            let source = row.source.card;
-            let permanent = world.object(source);
-            permanent.zone == Zone::Battlefield
-                && permanent.controller == player
-                && world.reference(source) == row.source
-                && permanent.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| {
-                        matches!(
-                            fragment,
-                            crate::cards::StaticAbilityFragment::AllCreatureSubtypesAcrossZones
-                        )
-                    }) && entry_modes::group_enabled(world, row.source, group)
-                })
-        })
-    }) {
+    let (all, added) = ability_evaluation::cross_zone_creature_subtypes(world, player, || {
+        collect_cross_zone_creature_subtypes(world, player)
+    });
+    if all {
         mask.set_flag(ALL_CREATURE_TYPES, true);
     }
-    for row in legality_work::rows(world.entry_values()) {
+    mask.additional_creature_types.union(added);
+}
+
+fn collect_cross_zone_creature_subtypes<W: super::ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+) -> (bool, CreatureTypeSet) {
+    // These layer-four grants depend only on the immutable projected world
+    // and the spell controller, so one visit can share them across all spells.
+    let all = world.roles().is_some_and(|roles| {
+        legality_work::relation_reads(roles.ability_timestamps.len());
+        legality_work::rows(&roles.ability_timestamps)
+            .iter()
+            .any(|row| {
+                let source = row.source.card;
+                let permanent = world.object(source);
+                permanent.zone == Zone::Battlefield
+                    && permanent.controller == player
+                    && world.reference(source) == row.source
+                    && permanent.card.static_ability_groups().iter().any(|group| {
+                        group.fragments.iter().any(|fragment| {
+                            matches!(
+                                fragment,
+                                crate::cards::StaticAbilityFragment::AllCreatureSubtypesAcrossZones
+                            )
+                        }) && entry_modes::group_enabled(world, row.source, group)
+                    })
+            })
+    });
+    let mut chosen = CreatureTypeSet::default();
+    let entries = world.entry_values();
+    legality_work::relation_reads(entries.len());
+    for row in legality_work::rows(entries) {
         let EntryChoiceValue::CreatureType(typ) = row.value else {
             continue;
         };
@@ -877,9 +894,10 @@ fn add_cross_zone_creature_subtypes<W: super::ability_world::CharacteristicWorld
             })
         {
             // Layer-six ability removal follows this type-changing effect.
-            mask.additional_creature_types.insert(typ);
+            chosen.insert(typ);
         }
     }
+    (all, chosen)
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -905,10 +923,14 @@ impl Game {
             face.kind_mask()
         };
         types.card_types = Some(kinds);
-        if kinds & 1 != 0 {
-            add_cross_zone_creature_subtypes(self, player, &mut types);
+        if types.has(face, subtype) {
+            return true;
         }
-        types.has(face, subtype)
+        if kinds & 1 == 0 || !crate::cards::is_creature_type(subtype) {
+            return false;
+        }
+        add_cross_zone_creature_subtypes(self, player, &mut types);
+        types.contains(subtype)
     }
 }
 

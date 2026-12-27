@@ -285,13 +285,7 @@ impl Game {
                 } else if let Some(subtype) = row.spell_subtype {
                     card.owner == actor
                         && !definition.is_land()
-                        && subtypes::spell_subtypes(
-                            self,
-                            actor,
-                            definition,
-                            GrantedSubtypes::default(),
-                        )
-                        .has(definition, subtype)
+                        && self.proposed_spell_has_subtype(actor, object, definition, subtype)
                 } else {
                     card.owner == actor && definition.is_creature()
                 }

@@ -36,6 +36,7 @@ struct Layers {
     ordinary: Option<Rc<AbilityEvaluation>>,
     inherited: Option<Rc<AbilityEvaluation>>,
     controlled_subtypes: Vec<(Player, &'static [&'static str], bool)>,
+    cross_zone_creature_subtypes: [Option<(bool, subtypes::CreatureTypeSet)>; 2],
     controlled_land_mana_types: [Option<[u8; 2]>; 2],
     noncreature_cast_limits: [Option<cast_permissions::NoncreatureCastLimit>; 2],
     return_linked_exile_counts: Option<linear::IdMap<u64>>,
@@ -111,6 +112,7 @@ pub(super) fn during_visit<T>(
             ordinary: None,
             inherited: None,
             controlled_subtypes: Vec::new(),
+            cross_zone_creature_subtypes: [None; 2],
             controlled_land_mana_types: [None; 2],
             noncreature_cast_limits: [None; 2],
             return_linked_exile_counts: None,
@@ -159,6 +161,24 @@ fn current<W: CharacteristicWorld + ?Sized, T>(
             .filter(|view| view.owner == owner)
             .map(use_layers)
     })
+}
+
+pub(super) fn cross_zone_creature_subtypes<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    collect: impl FnOnce() -> (bool, subtypes::CreatureTypeSet),
+) -> (bool, subtypes::CreatureTypeSet) {
+    let index = player.index();
+    if let Some(types) =
+        current(world, |layers| layers.cross_zone_creature_subtypes[index]).flatten()
+    {
+        return types;
+    }
+    let types = collect();
+    current(world, |layers| {
+        layers.cross_zone_creature_subtypes[index] = Some(types)
+    });
+    types
 }
 
 pub(super) fn controlled_land_mana_types<W: CharacteristicWorld + ?Sized>(

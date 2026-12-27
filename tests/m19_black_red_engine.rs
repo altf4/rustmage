@@ -1045,3 +1045,71 @@ fn chosen_opposing_lands_lose_subtypes_and_abilities_even_during_entry() {
         }));
     }
 }
+
+#[test]
+fn graveyard_subtype_action_visit_shares_live_type_providers_and_entry_values() {
+    const PERMISSION: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::GrantOwnGraveyardSpellSubtypeCastThisTurn(
+                "Zombie",
+            )],
+        ),
+        ..CardRules::EMPTY
+    };
+    let provider = Card::from_name("Divination").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &PERMISSION)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let grant = spawn(&mut game, player, provider, Zone::Hand);
+    cast(&mut game, grant, None);
+    settle(&mut game);
+    let permission = game.observe(player).paid_graveyard_cast_permissions[0].id;
+    let leylines = [player, player.other()].map(|seat| {
+        let card = put(
+            &mut game,
+            seat,
+            "Leyline of Transformation",
+            Zone::Battlefield,
+        );
+        let exact = game.object_ref(card);
+        (card, exact)
+    });
+    let zombie = EntryChoiceValue::CreatureType(CreatureType::from_name("Zombie").unwrap());
+    let bear = EntryChoiceValue::CreatureType(CreatureType::from_name("Bear").unwrap());
+    game.set_entry_value(leylines[0].1, bear);
+    game.set_entry_value(leylines[1].1, zombie);
+    let late = put(&mut game, player, "Bear Cub", Zone::Graveyard);
+    let action = Action::AnnounceGraveyardPaid {
+        object: game.object_ref(late),
+        permission,
+        face: CastFace::Normal,
+        method: CastMethod::Normal,
+        flash_surcharge: false,
+    };
+    reject(&mut game, action.clone());
+    game.set_entry_value(leylines[0].1, zombie);
+    assert!(game.legal_actions().contains(&action));
+    game.move_object(leylines[0].0, Zone::Exile);
+    reject(&mut game, action);
+
+    let count = 96;
+    for _ in 0..count {
+        put(&mut game, player, "Bear Cub", Zone::Graveyard);
+        let unrelated = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let exact = game.object_ref(unrelated);
+        game.set_entry_value(exact, bear);
+    }
+    Game::take_relation_reads();
+    let actions = game.legal_actions();
+    let reads = Game::take_relation_reads();
+    assert!(
+        !actions
+            .iter()
+            .any(|action| matches!(action, Action::AnnounceGraveyardPaid { .. }))
+    );
+    assert!(
+        reads < count * 12,
+        "the menu read {reads} relation rows for {count} choices"
+    );
+}
