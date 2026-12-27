@@ -390,9 +390,14 @@ fn chromatic_lantern_grants_exact_lands_mana_and_only_forum_mana_pays_for_the_co
     let mut forum_game = scenario(P);
     let forum = put(&mut forum_game, P, "Guildmages' Forum", Zone::Hand);
     act(&mut forum_game, Action::PlayLand { card: forum });
-    let plain = Action::TapMana { card: forum };
     let mut plain_game = forum_game.clone();
-    act(&mut plain_game, plain);
+    let colorless = [0, 0, 0, 0, 0, 1];
+    choose(&mut plain_game, |action| {
+        matches!(action,
+            Action::ActivateMana { card, ability: 0, production, .. }
+            | Action::AnnounceMana { card, ability: 0, production, .. }
+                if *card == forum && *production == colorless)
+    });
     assert_eq!(plain_game.state.players[P.index()].mana[5], 9);
     forum_game.state.players[P.index()].mana = [0, 0, 1, 0, 0, 1];
     let red = [0, 0, 0, 1, 0, 0];
