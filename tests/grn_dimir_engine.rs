@@ -1101,3 +1101,58 @@ fn a_named_legendary_copy_persists_and_passes_its_activation_to_other_copies() {
     assert!(!game.object_view(source).is_legendary());
     assert!(game.legal_actions().contains(&activate));
 }
+
+const PROHIBIT_GRAVEYARD_EXILE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::GraveyardCardsCannotBeExiled],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn optional_exile_skips_a_prohibited_payment_but_honors_a_replaced_payment() {
+    const CREATURE_WITH_EXILE_PAYMENT: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        ..MAY_EXILE_IF_MILLED
+    };
+    let creature = Card::GrizzlyBears;
+    let prohibitor = Card::from_name("Glorious Anthem").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::Shock, &MILL),
+        (creature, &CREATURE_WITH_EXILE_PAYMENT),
+        (prohibitor, &PROHIBIT_GRAVEYARD_EXILE),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, creature, Zone::Library);
+    let mill = spawn(&mut game, player, Card::Shock, Zone::Hand);
+    cast(&mut game, mill, None);
+    pass_pair(&mut game);
+
+    let mut prohibited = game.clone();
+    spawn(&mut prohibited, opponent, prohibitor, Zone::Battlefield);
+    pass_pair(&mut prohibited);
+    reject(&mut prohibited, Action::ChooseOptional { accept: true });
+    assert_eq!(prohibited.object_view(source).zone, Zone::Graveyard);
+    assert_eq!(prohibited.state.players[player.index()].life, 20);
+    assert_eq!(prohibited.state.players[opponent.index()].life, 20);
+
+    pass_pair(&mut game);
+    struct ResetRedirect;
+    impl Drop for ResetRedirect {
+        fn drop(&mut self) {
+            zone_replacements::TEST_REDIRECT_EXILE_TO_BATTLEFIELD.with(|row| row.set(None));
+        }
+    }
+    let _reset = ResetRedirect;
+    zone_replacements::TEST_REDIRECT_EXILE_TO_BATTLEFIELD
+        .with(|row| row.set(Some(game.object_ref(source))));
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(game.object_view(source).zone, Zone::Battlefield);
+    assert_eq!(game.state.players[player.index()].life, 23);
+    assert_eq!(game.state.players[opponent.index()].life, 17);
+}
