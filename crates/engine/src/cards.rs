@@ -8752,6 +8752,11 @@ pub enum Instruction {
     ExileBattlefieldSource,
     /// Exile the exact battlefield source or skip this many instructions if it did not move to exile.
     ExileBattlefieldSourceOrSkip(usize),
+    /// Exile the exact source from this zone; skip if no actual exile results.
+    ExileSourceFromZoneOrSkip {
+        zone: TargetZone,
+        skip: usize,
+    },
     ExileSourceGainLifeIfMoved(u16),
     GrantCreatureAbility {
         filter: CreatureFilter,
@@ -12979,6 +12984,8 @@ pub enum TriggerCondition {
     LandCardsEnterYourGraveyardFromLibrary,
     /// One trigger per simultaneous library-to-graveyard event, regardless of type.
     CardsEnterYourGraveyardFromLibrary,
+    /// This exact physical card entered the graveyard from a library.
+    SelfEntersGraveyardFromLibrary,
     LandCardsEnterYourGraveyard,
     /// One trigger for a batch exiling controlled creatures or cards from your graveyard.
     ControlledCreaturesOrGraveyardCardsExiled,

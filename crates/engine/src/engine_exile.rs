@@ -1555,6 +1555,7 @@ impl Game {
         self.death_batch_triggers(events, death_sources);
         self.battlefield_departure_batch_triggers(events);
         self.creature_death_turn_callbacks(events);
+        self.self_library_graveyard_triggers(events);
         self.card_arrivals_in_graveyard(events);
         self.creatures_exiled_batch_triggers(events);
         // Static sources are already registered for every member of the batch.

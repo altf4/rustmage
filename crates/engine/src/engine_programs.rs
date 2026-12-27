@@ -1583,6 +1583,7 @@ impl Game {
                     | TriggerCondition::CreatureDiesOrCreatureCardEntersGraveyardFromLibrary
                     | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
                     | TriggerCondition::CardsEnterYourGraveyardFromLibrary
+                    | TriggerCondition::SelfEntersGraveyardFromLibrary
                     | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
                     | TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled
                     | TriggerCondition::SelfExiledWhileCrafting
@@ -20084,6 +20085,17 @@ impl Game {
                         && self.state.objects[source.card as usize].controller == item.controller
                     {
                         self.sacrifice_batch(&[(item.controller, source.card)]);
+                    }
+                }
+                Instruction::ExileSourceFromZoneOrSkip { zone, skip } => {
+                    let exiled = self
+                        .exact_source_in_zone(&item, zone)
+                        .is_some_and(|source| {
+                            let event = self.move_object(source, Zone::Exile);
+                            event.moved && event.destination == Zone::Exile
+                        });
+                    if !exiled {
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
                 Instruction::ExileBattlefieldSource
