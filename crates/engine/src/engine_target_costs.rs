@@ -1697,6 +1697,22 @@ impl Game {
         offspring: Option<bool>,
     ) -> impl Fn(Option<Target>, bool) -> bool + 'a {
         let route = std::cell::LazyCell::new(|| self.target_pricing(a));
+        let stack_quote = std::cell::Cell::new(None);
+        let share_stack_quote = std::cell::LazyCell::new(|| {
+            a.group == 0
+                && a.item.targets.is_empty()
+                && matches!(
+                    plan.unwrap_or(a.plan),
+                    TargetPlan::Single(TargetSpec { min: 1, max: 1, rule })
+                        if rule.group_constraint().is_none()
+                )
+                && self.exact_x_targets(&a.item, 0).is_none()
+                // Active or printed additional costs may read target mana value.
+                && a.additional_cost().is_none()
+                && a.item
+                    .source
+                    .is_some_and(|source| !source.card.has_target_cost_modifier())
+        });
         move |extra, finished| match *route {
             TargetPricing::Unchanged => true,
             TargetPricing::MissingSource => false,
@@ -1722,6 +1738,17 @@ impl Game {
                     modes.iter().enumerate().any(|(index, mode)| {
                         self.item_mode_eligible(&a.item, index) && price(Some(mode.targets))
                     })
+                } else if target_payment
+                    && !finished
+                    && matches!(extra, Some(Target::Spell(_) | Target::Stack(_)))
+                    && *share_stack_quote
+                {
+                    // Either stack representation fills the whole plan. Global
+                    // per-target rates count one, and battlefield fees only
+                    // apply to card targets. Candidate legality stays per target.
+                    let fundable = stack_quote.get().unwrap_or_else(|| price(plan));
+                    stack_quote.set(Some(fundable));
+                    fundable
                 } else {
                     price(plan)
                 }
