@@ -15,6 +15,42 @@ impl Game {
     }
 }
 
+/// A refinement cannot widen its base rule's candidate domain. Mixed
+/// and unclassified rules still use the full candidate visitor.
+fn stack_only_target_rule(mut rule: TargetRule) -> bool {
+    loop {
+        match rule {
+            TargetRule::Spell
+            | TargetRule::YourSpell
+            | TargetRule::YourUncastSpell
+            | TargetRule::SpellNotCastFromHand
+            | TargetRule::SingleTargetStackObject
+            | TargetRule::Ability
+            | TargetRule::YourAbility
+            | TargetRule::TriggeredAbility { .. }
+            | TargetRule::YourSpellKinds { .. }
+            | TargetRule::YourAbilityFromSourceKinds { .. }
+            | TargetRule::LegendarySpell
+            | TargetRule::CreatureOrLegendarySpell
+            | TargetRule::SpellTargetsYou
+            | TargetRule::SpellTargetsControlledArtifactOrCreature
+            | TargetRule::SpellTargetsControlledPermanent
+            | TargetRule::SpellKinds { .. }
+            | TargetRule::SpellKindsControlled { .. }
+            | TargetRule::SpellCharacteristics { .. } => return true,
+            TargetRule::Filtered { base, .. }
+            | TargetRule::Grouped { base, .. }
+            | TargetRule::OtherThanEventObject { base, .. }
+            | TargetRule::ManaValueExactly { base, .. }
+            | TargetRule::ManaValueAtMost { base, .. }
+            | TargetRule::ManaValueLessThanX { base, .. }
+            | TargetRule::PowerAtMostX { base, .. }
+            | TargetRule::ToughnessAtMostX { base, .. } => rule = *base,
+            _ => return false,
+        }
+    }
+}
+
 /// Distinct candidates contribute nonnegative mana values. A completion exists
 /// exactly when the cheapest remaining required cards fit the unused budget.
 fn mana_value_group_available(
@@ -5031,8 +5067,14 @@ impl Game {
         if rule == TargetRule::None {
             return false;
         }
+        let stack_only = stack_only_target_rule(rule);
+        let nonstack_request =
+            requested.filter(|t| matches!(t, Target::Card(_) | Target::Player(_)));
+        if stack_only && nonstack_request.is_some() {
+            return false;
+        }
         let rule = self.live_mana_value_target_rule(world, rule, source, controller);
-        if let Some(target @ (Target::Card(_) | Target::Player(_))) = requested {
+        if let Some(target) = nonstack_request {
             if matches!(target,Target::Card(id) if id as usize >= self.state.objects.len()) {
                 return false;
             }
@@ -5045,7 +5087,7 @@ impl Game {
                 qualification,
             ) && emit(target, None);
         }
-        if requested.is_none() {
+        if requested.is_none() && !stack_only {
             legality_work::charge(self.state.objects.len());
             for player in [Player::P0, Player::P1] {
                 let target = Target::Player(player);
