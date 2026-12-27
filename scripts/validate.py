@@ -205,7 +205,9 @@ def main(argv=None):
         ('format', [sys.executable, 'scripts/format_workspace.py', '--check'],
          90 if windows or macos_test_artifacts else 45),
         ('card format', [sys.executable, 'scripts/format_cards.py', '--check'], 90),
-        ('script contracts', [sys.executable, 'scripts/test_assurance_runner.py'], 60),
+        # Windows run 52053624333 reached 60s during the full catalogue render.
+        ('script contracts', [sys.executable, 'scripts/test_assurance_runner.py'],
+         90 if windows else 60),
         # Cold native toolchains on hosted Windows/macOS need time to populate
         # the per-set cache; compilation budgets are separate from game limits.
         ('clippy', ['cargo', 'clippy', '--workspace', '--all-targets', '--', '-D', 'warnings'],
