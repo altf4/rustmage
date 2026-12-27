@@ -1990,11 +1990,14 @@ fn exact_mana_sacrifice_can_name_late_fodder_without_consuming_any_of_the_parent
     );
     assert!(!game.legal_actions().contains(&action));
     act(&mut game, action);
-    assert_eq!(game.state.active_announcement().additional, Some(object));
+    assert_eq!(
+        game.state.announcing.as_ref().unwrap().additional,
+        Some(object)
+    );
     assert_eq!(game.object_view(late).zone, Zone::Battlefield);
     pay(&mut game);
     assert_eq!(game.object_view(late).zone, Zone::Graveyard);
-    assert_eq!(game.state.active_announcement().item.x, Some(49));
+    assert_eq!(game.state.announcing.as_ref().unwrap().item.x, Some(49));
     assert_eq!(game.state.players[actor.index()].mana[3], 1);
     assert!(!game.object_view(mountain).tapped);
     assert!(ready.iter().all(|&id| !game.object_view(id).tapped));
