@@ -428,7 +428,9 @@ const SUBTYPE_MULTIPLIER: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::AdditionalTriggers {
-            scope: AdditionalTriggerScope::ControlledSubtypeEntry("Wizard"),
+            scope: AdditionalTriggerScope::ControlledCreatureTypeEntry(CreatureType::printed(
+                "Wizard",
+            )),
             condition: StatValue::Fixed(1),
         }],
     }],

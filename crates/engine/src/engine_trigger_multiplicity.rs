@@ -163,7 +163,7 @@ fn additional_triggers_for_event<W: CharacteristicWorld + ?Sized>(
                     AdditionalTriggerScope::ControlledPermanentEntry
                     | AdditionalTriggerScope::ControlledLandEntry
                     | AdditionalTriggerScope::ControlledLandOrSubtypeEntry(_)
-                    | AdditionalTriggerScope::ControlledSubtypeEntry(_) => {
+                    | AdditionalTriggerScope::ControlledCreatureTypeEntry(_) => {
                         matches!(cause, TriggerCause::Entry(_))
                     }
                     AdditionalTriggerScope::ControlledPermanentCreatureDeath
@@ -265,9 +265,9 @@ fn additional_triggers_for_event<W: CharacteristicWorld + ?Sized>(
                                     && query.kinds(entrant.card) & 2 != 0
                             })
                     }
-                    AdditionalTriggerScope::ControlledSubtypeEntry(subtype) => {
+                    AdditionalTriggerScope::ControlledCreatureTypeEntry(subtype) => {
                         recipient.controller == object.controller
-                            && entry_creature_types.contains(subtype)
+                            && entry_creature_types.contains_type(subtype)
                     }
                     AdditionalTriggerScope::ControlledLandOrSubtypeEntry(subtype) => {
                         let TriggerCause::Entry(entrants) = cause else {

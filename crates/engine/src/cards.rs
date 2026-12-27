@@ -1197,6 +1197,27 @@ impl ChoiceColor {
 pub struct CreatureType(u16);
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CreatureType {
+    /// An authored printed name, checked when used in a constant definition.
+    pub const fn printed(name: &str) -> Self {
+        let name = name.as_bytes();
+        let mut index = 0;
+        while index < CREATURE_TYPES.len() {
+            let candidate = CREATURE_TYPES[index].as_bytes();
+            if candidate.len() == name.len() {
+                let mut offset = 0;
+                while offset < name.len() && candidate[offset] == name[offset] {
+                    offset += 1;
+                }
+                if offset == candidate.len() {
+                    assert!(index <= u16::MAX as usize);
+                    return Self(index as u16);
+                }
+            }
+            index += 1;
+        }
+        panic!("unknown printed creature type")
+    }
+
     pub fn from_name(name: &str) -> Option<Self> {
         CREATURE_TYPES
             .binary_search(&name)

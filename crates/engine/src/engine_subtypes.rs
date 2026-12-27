@@ -145,9 +145,12 @@ impl CreatureTypeSet {
     }
     pub(super) fn contains(self, name: &str) -> bool {
         !self.is_empty()
-            && crate::cards::CREATURE_TYPES
-                .binary_search(&name)
-                .is_ok_and(|index| self.0[index / 64] & (1 << (index % 64)) != 0)
+            && crate::cards::CreatureType::from_name(name)
+                .is_some_and(|kind| self.contains_type(kind))
+    }
+    pub(super) fn contains_type(self, kind: crate::cards::CreatureType) -> bool {
+        let index = kind.index();
+        self.0[index / 64] & (1 << (index % 64)) != 0
     }
 }
 impl Serialize for CreatureTypeSet {
