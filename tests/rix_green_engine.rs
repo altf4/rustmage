@@ -230,3 +230,72 @@ fn ghalta_prices_signed_power_and_locks_its_quote_before_mana_activation() {
     settle(&mut early_mana);
     assert_eq!(stats(&early_mana, ghalta), (12, 12));
 }
+
+const POWER_CEILING: CardRules = CardRules {
+    effect: Effect::Creature(2, 1),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtMost(2)],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn block_choices(game: &mut Game, attackers: &[CardId]) {
+    game.begin_step(Step::BeginCombat);
+    game.give_priority();
+    for _ in 0..16 {
+        if game.state.pending == Pending::Attackers {
+            break;
+        }
+        act(game, Action::Pass);
+    }
+    assert_eq!(game.state.pending, Pending::Attackers);
+    for &card in attackers {
+        act(game, Action::Attack { card });
+    }
+    act(game, Action::FinishAttackers);
+    for _ in 0..16 {
+        if game.state.pending == Pending::Blockers {
+            break;
+        }
+        act(game, Action::Pass);
+    }
+    assert_eq!(game.state.pending, Pending::Blockers);
+}
+
+#[test]
+fn an_attackers_live_power_ceiling_limits_only_its_own_blockers() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &POWER_CEILING)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let evader = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let ordinary = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let two = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let three = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    let growth = put(&mut game, opponent, "Giant Growth", Zone::Hand);
+    let blank = put(&mut game, player, "Kasmina's Transmutation", Zone::Hand);
+    let block = |blocker, attacker| Action::Block { blocker, attacker };
+
+    let mut blanked = game.clone();
+    cast(&mut blanked, blank, Some(Target::Card(evader)));
+    settle(&mut blanked);
+    block_choices(&mut blanked, &[evader, ordinary]);
+    assert!(blanked.legal_actions().contains(&block(two, evader)));
+
+    let mut pumped = game.clone();
+    act(&mut pumped, Action::Pass);
+    cast(&mut pumped, growth, Some(Target::Card(two)));
+    settle(&mut pumped);
+    block_choices(&mut pumped, &[evader, ordinary]);
+    assert!(pumped.legal_actions().contains(&block(two, evader)));
+
+    block_choices(&mut game, &[evader, ordinary]);
+    reject(&mut game, block(two, evader));
+    assert!(game.legal_actions().contains(&block(two, ordinary)));
+    act(&mut game, block(three, evader));
+    act(&mut game, block(two, ordinary));
+    act(&mut game, Action::FinishBlockers);
+    assert_eq!(game.state.blocks.len(), 2);
+}

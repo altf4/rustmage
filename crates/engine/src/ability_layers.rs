@@ -1528,6 +1528,7 @@ pub enum StaticAbilityFragment {
     CannotBeBlockedByNamelessCreatures,
     CannotBeBlockedByEnchantedOrEnchantmentCreatures,
     CannotBeBlockedByCreaturesWithPowerAtLeast(i128),
+    CannotBeBlockedByCreaturesWithPowerAtMost(i128),
     /// Block restriction supplied by this attachment; the bearer need not retain abilities.
     AttachedCannotBeBlockedByPowerAtLeast(i128),
     /// This attachment prevents all combat damage dealt by its bearer.
