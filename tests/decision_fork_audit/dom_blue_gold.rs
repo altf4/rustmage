@@ -19,7 +19,7 @@ fn historic_library_choice(audit: &mut Audit) {
     })]);
     let mut t = Deal::new(&["Opt"])
         .rules("Opt", &LOOK)
-        .top(&["The Irencrag", "Hill Giant", "Plaza of Heroes"])
+        .top(&["The Irencrag", "Hill Giant", "Boseiju, Who Endures"])
         .start(audit);
     t.resolve("Opt");
     assert_eq!(t.kind(), K::EffectLibrarySelection);
@@ -29,7 +29,7 @@ fn historic_library_choice(audit: &mut Audit) {
     let card = choice
         .remaining
         .iter()
-        .find(|object| object.card == named("Plaza of Heroes"))
+        .find(|object| object.card == named("Boseiju, Who Endures"))
         .unwrap()
         .id;
     t.act(Action::SelectLibrary { card });
@@ -168,7 +168,7 @@ fn shared_graveyard_lands_enter_after_both_seats_choose(audit: &mut Audit) {
     ]);
     let mut t = Deal::new(&["Opt"])
         .rules("Opt", &RETURN)
-        .top(&["Plaza of Heroes", "Plains", "Mountain"])
+        .top(&["Boseiju, Who Endures", "Plains", "Mountain"])
         .other_top(&["Island", "Shock", "Hill Giant"])
         .start(audit);
     t.resolve("Opt");

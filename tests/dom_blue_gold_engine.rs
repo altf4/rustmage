@@ -122,7 +122,7 @@ fn historic_library_filter_keeps_eligibility_private_and_accepts_legendary_land(
     for player in [Player::P0, Player::P1] {
         let mut game = scenario(player);
         let spell = spawn(&mut game, player, spell_definition, Zone::Hand);
-        let land = put(&mut game, player, "Plaza of Heroes", Zone::Library);
+        let land = put(&mut game, player, "Boseiju, Who Endures", Zone::Library);
         let artifact = put(&mut game, player, "The Irencrag", Zone::Library);
         let saga = put(&mut game, player, "The Modern Age", Zone::Library);
         let blank = put(&mut game, player, "Hill Giant", Zone::Library);
@@ -204,7 +204,7 @@ fn historic_discard_proposal_and_private_hand_entry_share_eligibility() {
             counter_payment: Counters::default(),
         };
         reject(&mut game, activate.clone());
-        let land = put(&mut game, player, "Plaza of Heroes", Zone::Hand);
+        let land = put(&mut game, player, "Boseiju, Who Endures", Zone::Hand);
         let artifact = put(&mut game, player, "The Irencrag", Zone::Hand);
         act(&mut game, activate);
         let object = game.object_ref(land);
@@ -406,7 +406,7 @@ fn legendary_bulk_return_includes_lands_and_leaves_nonpermanent_or_foreign_cards
             "Jhoira, Ageless Innovator",
             Zone::Graveyard,
         );
-        let land = put(&mut game, player, "Plaza of Heroes", Zone::Graveyard);
+        let land = put(&mut game, player, "Boseiju, Who Endures", Zone::Graveyard);
         let ordinary = put(&mut game, player, "Hill Giant", Zone::Graveyard);
         let foreign = put(&mut game, player.other(), "The Irencrag", Zone::Graveyard);
         let sorcery = put(&mut game, player, "Divination", Zone::Graveyard);
