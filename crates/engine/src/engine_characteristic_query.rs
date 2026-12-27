@@ -250,21 +250,44 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         if let Some(providers) = &self.stat_providers
             && let StatValue::Count(filter) = value
             && filter.zone == CountZone::Battlefield
-            && !filter.other
         {
-            // These filters never consult the source incarnation. Reuse the
-            // result only among queries against this same borrowed world.
+            // Share the inclusive count within this borrowed world. "Other"
+            // removes only an exact source that contributes to that count.
+            let inclusive = CountFilter {
+                other: false,
+                ..filter
+            };
             let counts = &providers.battlefield_counts[owner.index()];
-            {
+            let cached_count = {
                 let cached = counts.borrow();
                 legality_work::charge(cached.len());
-                if let Some(&(_, count)) = cached.iter().find(|(prior, _)| *prior == filter) {
-                    return count;
-                }
-            }
-            let count = evaluate();
-            counts.borrow_mut().push((filter, count));
-            return count;
+                cached
+                    .iter()
+                    .find_map(|&(prior, count)| (prior == inclusive).then_some(count))
+            };
+            let count = cached_count.unwrap_or_else(|| {
+                let count =
+                    self.game
+                        .stat_value_in_world(self, StatValue::Count(inclusive), source, owner);
+                counts.borrow_mut().push((inclusive, count));
+                count
+            });
+            let id = source.card;
+            let excludes_source =
+                filter.other && (id as usize) < self.game.state.objects.len() && {
+                    let object = self.object(id);
+                    object.generation == source.generation
+                        && Game::count_object_matches(
+                            inclusive,
+                            source,
+                            owner,
+                            id,
+                            object,
+                            &|id| self.subtypes(id),
+                            &|id, _| self.kinds(id),
+                        )
+                };
+            return count - i128::from(excludes_source);
         }
         if self.stat_providers.is_some() && value == StatValue::LegendaryCreaturesYouControl {
             *self.legendary_creature_counts[owner.index()].get_or_init(evaluate)
