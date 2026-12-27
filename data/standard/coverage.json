@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "3634b9ffafb6a5c095d6ce8c6ce6a09712d8689447d27bbdb7fdb86db07f875a",
+  "catalogue_version": "bee0957a677a78995b9b78573bf366a8a0828f45f8d6b8cab0df66885081cf9e",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 11195,
+  "implemented_total": 11211,
   "token_definitions": 403,
   "emblem_definitions": 49,
   "adventure_definitions": 105,
@@ -88770,24 +88770,24 @@
     {
       "name": "Angrath's Fury",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/angrath_s_fury.rs",
       "set": "rix"
     },
     {
       "name": "Angrath, Minotaur Pirate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/angrath_minotaur_pirate.rs",
       "set": "rix"
     },
     {
       "name": "Angrath, the Flame-Chained",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/angrath_the_flame_chained.rs",
       "set": "rix"
     },
@@ -88810,16 +88810,16 @@
     {
       "name": "Azor, the Lawbringer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/azor_the_lawbringer.rs",
       "set": "rix"
     },
     {
       "name": "Crafty Cutpurse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/crafty_cutpurse.rs",
       "set": "rix"
     },
@@ -88890,8 +88890,8 @@
     {
       "name": "Hadana's Climb // Winged Temple of Orazca",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/hadana_s_climb_winged_temple_of_orazca.rs",
       "set": "rix"
     },
@@ -88906,24 +88906,24 @@
     {
       "name": "Huatli, Radiant Champion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/huatli_radiant_champion.rs",
       "set": "rix"
     },
     {
       "name": "Induced Amnesia",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/induced_amnesia.rs",
       "set": "rix"
     },
     {
       "name": "Journey to Eternity // Atzal, Cave of Eternity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/journey_to_eternity_atzal_cave_of_eternity.rs",
       "set": "rix"
     },
@@ -88970,24 +88970,24 @@
     {
       "name": "Nezahal, Primal Tide",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/nezahal_primal_tide.rs",
       "set": "rix"
     },
     {
       "name": "Path of Mettle // Metzali, Tower of Triumph",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/path_of_mettle_metzali_tower_of_triumph.rs",
       "set": "rix"
     },
     {
       "name": "Profane Procession // Tomb of the Dusk Rose",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/profane_procession_tomb_of_the_dusk_rose.rs",
       "set": "rix"
     },
@@ -89010,8 +89010,8 @@
     {
       "name": "Release to the Wind",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/release_to_the_wind.rs",
       "set": "rix"
     },
@@ -89138,8 +89138,8 @@
     {
       "name": "Storm the Vault // Vault of Catlacan",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/storm_the_vault_vault_of_catlacan.rs",
       "set": "rix"
     },
@@ -89154,8 +89154,8 @@
     {
       "name": "Timestream Navigator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/timestream_navigator.rs",
       "set": "rix"
     },
@@ -89170,8 +89170,8 @@
     {
       "name": "Zacama, Primal Calamity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/zacama_primal_calamity.rs",
       "set": "rix"
     },

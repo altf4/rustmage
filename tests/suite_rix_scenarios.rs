@@ -20,6 +20,7 @@ mod rix_cards_black_red_legendary;
 mod rix_cards_black_red_reprints;
 mod rix_cards_blue_gold;
 mod rix_cards_blue_gold_combat;
+mod rix_cards_blue_gold_linked;
 mod rix_cards_green_lands;
 mod rix_cards_green_lands_ascend;
 mod rix_cards_green_lands_combat;
