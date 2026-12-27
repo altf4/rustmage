@@ -112,3 +112,32 @@ fn opposing_redirections_apply_once_before_the_original_players_multiplier() {
     assert_eq!(game.controlled_token_ids(other).count(), 0);
     assert!(game.state.resolving.is_none());
 }
+
+#[test]
+fn redirected_mobilize_tokens_are_tapped_but_do_not_attack_or_get_sacrificed_by_the_creator() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &REDIRECT)]);
+    let player = Player::P0;
+    let other = player.other();
+    let mut game = scenario(player);
+    let commander = put(&mut game, player, "Voice of Victory", Zone::Battlefield);
+    resolve_for(&mut game, other, Card::Shock);
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(&mut game, Action::Attack { card: commander });
+    act(&mut game, Action::FinishAttackers);
+    settle(&mut game);
+
+    assert_eq!(game.state.attackers.len(), 1);
+    let redirected: Vec<_> = game.controlled_token_ids(other).collect();
+    assert_eq!(redirected.len(), 2);
+    assert!(redirected.iter().all(|&id| game.object_view(id).tapped));
+    assert_eq!(game.controlled_token_ids(player).count(), 0);
+
+    game.begin_step(Step::End);
+    game.give_priority();
+    game.prepare_triggers();
+    assert_eq!(game.state.stack.len(), 1);
+    assert_eq!(game.state.stack[0].controller, player);
+    settle(&mut game);
+    assert!(redirected.iter().all(|&id| game.on_battlefield(id)));
+}
