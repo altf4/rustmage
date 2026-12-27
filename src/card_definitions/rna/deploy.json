@@ -86,7 +86,5 @@
     "sha256": "66758e48af8d1a1cdfb21ca537957b9b75d920bb598c5f156405d6735440ceb3"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/rna_cards_azorius.rs::depose_and_deploy_use_the_physical_split_card_and_separate_programs"
-  ]
+  "rules_tests": "tests/rna_cards_azorius.rs::depose_and_deploy_use_the_physical_split_card_and_separate_programs"
 }

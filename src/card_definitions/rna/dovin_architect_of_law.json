@@ -71,7 +71,5 @@
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/rna_cards_azorius.rs::dovin_architect_gains_draws_taps_and_skips_the_actual_next_untap"
-  ]
+  "rules_tests": "tests/rna_cards_azorius.rs::dovin_architect_gains_draws_taps_and_skips_the_actual_next_untap"
 }

@@ -101,7 +101,5 @@
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/rna_cards_azorius.rs::grand_arbiter_counts_each_player_hit_and_privately_selects_three"
-  ]
+  "rules_tests": "tests/rna_cards_azorius.rs::grand_arbiter_counts_each_player_hit_and_privately_selects_three"
 }

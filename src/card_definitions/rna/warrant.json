@@ -66,7 +66,5 @@
     "sha256": "839c3c4f1194ee89eb10bb26159eec77d755743fa539901ce5d90c0c855ff984"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/rna_cards_azorius.rs::warrant_requires_a_combatant_and_warden_creates_a_vigilant_flyer"
-  ]
+  "rules_tests": "tests/rna_cards_azorius.rs::warrant_requires_a_combatant_and_warden_creates_a_vigilant_flyer"
 }

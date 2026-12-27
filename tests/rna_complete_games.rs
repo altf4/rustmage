@@ -50,6 +50,15 @@ fn cast_card(action: &Action) -> Option<CardId> {
     }
 }
 
+fn attacking_knight(view: &Observation, action: &Action) -> bool {
+    match action {
+        Action::Attack { card }
+        | Action::AttackPlaneswalker { card, .. }
+        | Action::AttackBattle { card, .. } => named(view, *card, "Knight of Sorrows"),
+        _ => false,
+    }
+}
+
 fn opposing_permanent(view: &Observation, id: CardId) -> bool {
     object(view, id)
         .is_some_and(|object| object.zone == Zone::Battlefield && object.controller != view.viewer)
@@ -131,6 +140,23 @@ impl Mechanics for RnaMechanics {
             return Some(index);
         }
 
+        if !self.events.contains(KNIGHT)
+            && before.step == Step::Attackers
+            && actions
+                .iter()
+                .any(|action| attacking_knight(before, action))
+        {
+            let (indices, choices): (Vec<_>, Vec<_>) = actions
+                .iter()
+                .enumerate()
+                .filter(|(_, action)| !attacking_knight(before, action))
+                .map(|(index, action)| (index, action.clone()))
+                .unzip();
+            return indices
+                .get(policy::smoke_index_from_observation(before, &choices))
+                .copied();
+        }
+
         let main =
             before.active == before.viewer && matches!(before.step, Step::Main1 | Step::Main2);
         let announcing_eyes = before.announcing.as_ref().is_some_and(|item| {
@@ -179,6 +205,9 @@ impl Mechanics for RnaMechanics {
                     || (main
                         && !self.events.contains(ADDENDUM)
                         && named(before, id, "Sphinx's Insight"))
+                    || (main
+                        && !self.events.contains(KNIGHT)
+                        && named(before, id, "Knight of Sorrows"))
             }),
         })
     }

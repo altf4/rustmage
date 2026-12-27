@@ -81,7 +81,5 @@
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/rna_cards_azorius.rs::azorius_locket_mana_and_each_hybrid_sacrifice_route_are_separate"
-  ]
+  "rules_tests": "tests/rna_cards_azorius.rs::azorius_locket_mana_and_each_hybrid_sacrifice_route_are_separate"
 }

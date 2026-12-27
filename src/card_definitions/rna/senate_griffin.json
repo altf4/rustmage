@@ -61,8 +61,5 @@
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/rna_cards_azorius.rs::printed_flying_hexproof_and_vanilla_bodies_enter_and_use_their_actual_effects",
-    "tests/rna_cards_azorius.rs::senate_griffin_pays_each_printed_hybrid_combination"
-  ]
+  "rules_tests": "tests/rna_cards_azorius.rs::senate_griffin_pays_each_printed_hybrid_combination"
 }
