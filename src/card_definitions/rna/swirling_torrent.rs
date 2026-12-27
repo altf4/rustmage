@@ -1,1 +1,26 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Modal(&[
+        SpellMode {
+            text: "Put target creature on top of its owner's library",
+            targets: TargetPlan::Single(CREATURE),
+            program: &[Instruction::TopLibrary],
+        },
+        SpellMode {
+            text: "Return target creature to its owner's hand",
+            targets: TargetPlan::Single(CREATURE),
+            program: &[Instruction::ReturnToHand],
+        },
+        SpellMode {
+            text: "Put a creature on top of its owner's library and return a creature to its owner's hand",
+            targets: TargetPlan::Groups(&[CREATURE, CREATURE]),
+            program: &[
+                Instruction::TopLibrary,
+                Instruction::SelectGroup(1),
+                Instruction::ReturnToHand,
+            ],
+        },
+    ]),
+    mode_counts: Some(&[1, 1, 2]),
+    ..CardRules::EMPTY
+};

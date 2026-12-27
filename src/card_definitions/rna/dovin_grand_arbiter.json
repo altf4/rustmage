@@ -100,5 +100,8 @@
     "oracle_text_sha256": "5d2fb56e398555a581b75e94bb6f77dc196ec4fbb1c6c6318a96bf9d29b02e3b",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rna_cards_azorius.rs::grand_arbiter_counts_each_player_hit_and_privately_selects_three"
+  ]
 }

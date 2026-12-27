@@ -100,5 +100,8 @@
     "oracle_text_sha256": "a2e56cd8c6fa4e72a8d22ede9cde934d6a9c18b712030696a6d27b7b2406ee59",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rna_cards_azorius.rs::persistent_petitioners_mill_and_allow_any_number_in_the_deck"
+  ]
 }

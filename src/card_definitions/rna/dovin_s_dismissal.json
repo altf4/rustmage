@@ -75,5 +75,8 @@
     "oracle_text_sha256": "e864349de3b31a3ab0e5021144c6bd9d207ed6635efb804464c1b2445852463a",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rna_cards_azorius.rs::dismissal_can_search_the_graveyard_without_a_target_or_a_shuffle"
+  ]
 }

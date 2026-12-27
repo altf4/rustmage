@@ -95,5 +95,8 @@
     "oracle_text_sha256": "a03318e05630f53d3599648942d61d57da48d4dd67d4fea0ef3ebfb92b40b857",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rna_cards_azorius.rs::mesmerizing_benthid_tracks_live_controlled_illusions"
+  ]
 }

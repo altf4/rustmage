@@ -80,5 +80,8 @@
     "oracle_text_sha256": "d7846d0d3f7b34a4e2f54c093b366ec1e9734772b1f85513c63a39b6cd4056ee",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rna_cards_azorius.rs::azorius_auras_change_live_abilities_stats_and_combat_legality"
+  ]
 }

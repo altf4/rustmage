@@ -80,5 +80,8 @@
     "oracle_text_sha256": "fa19de3be198e250d87d3733987fc065fe362aa089f901cdad9af9d16767177d",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rna_cards_azorius.rs::smothering_tithe_assigns_each_draw_payment_to_the_actual_drawing_player"
+  ]
 }
