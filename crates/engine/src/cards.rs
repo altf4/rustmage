@@ -5640,6 +5640,8 @@ pub enum Instruction {
     ExileOpposingCreaturesThatWouldDieThisTurn,
     /// Exile creatures that would die this turn, including creatures entering later.
     ExileAllCreatureDeathsThisTurn,
+    /// Exile creature cards still in the graveyard incarnation entered from the battlefield this turn.
+    ExileCreatureCardsFromBattlefieldThisTurn,
     /// Damage by this spell or ability records actual recipients for an until-cleanup death replacement.
     ExileDamagedIfDiesThisTurn,
     /// Queue a reflexive ability only when this exact Role actually enters attached.
@@ -6890,6 +6892,11 @@ pub enum Instruction {
         amount: AmountValue,
     },
     /// Simultaneous untargeted damage to all creatures with this live keyword.
+    /// Damage the other live creatures of the current or last-known target controller.
+    DamageOtherCreaturesOfTargetController {
+        group: u16,
+        amount: i32,
+    },
     DamageCreaturesWithKeyword {
         keyword: Keywords,
         amount: AmountValue,
@@ -7154,6 +7161,7 @@ pub enum Instruction {
     DiscardHandRememberCount(PlayerSet),
     /// Remember the actual count and exact public arrivals of the discarded physical cards.
     DiscardHandRememberCards(PlayerSet),
+    DiscardHandRememberControllers(PlayerSet),
     /// Return up to one qualifying discarded card for each mana value, together.
     ReturnDiscardedByManaValue {
         kinds: u16,
@@ -8149,6 +8157,7 @@ pub enum Instruction {
     ReturnGraveyardTargetsWithHasteAndDelayedSacrifice {
         permanent_haste: bool,
     },
+    ReturnGraveyardTargetsWithTemporaryStatsHasteAndDelayedSacrifice(Stats),
     ReturnGraveyardEquipmentAttachedToSource,
     AnimatePermanentGroup {
         filters: &'static [BattlefieldFilter],

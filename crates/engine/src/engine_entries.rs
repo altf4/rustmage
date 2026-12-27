@@ -323,6 +323,7 @@ pub(super) enum EntryCleanup {
     WatchDeath {
         ability: u16,
     },
+    TemporaryStatsThenSacrifice(Stats),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -2639,6 +2640,21 @@ impl Game {
                 .filter(|event| event.moved && event.destination == Zone::Battlefield)
                 .map(|event| event.after);
             match packet.action {
+                EntryCleanup::TemporaryStatsThenSacrifice(stats) => {
+                    let recipients: Vec<_> = recipients.collect();
+                    for recipient in &recipients {
+                        if self.on_battlefield(recipient.card)
+                            && self.object_ref(recipient.card) == *recipient
+                        {
+                            self.state.objects[recipient.card as usize].growth += stats;
+                        }
+                    }
+                    self.register_delayed_token_cleanup(
+                        &packet.item,
+                        recipients,
+                        temporary_tokens::TokenCleanup::NextEndStepSacrifice,
+                    );
+                }
                 EntryCleanup::WatchDeath { ability } => {
                     self.watch_entered_creatures_dying(&packet.item, ability, recipients)
                 }

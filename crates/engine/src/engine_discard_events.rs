@@ -41,6 +41,7 @@ pub(super) enum DiscardAfter {
     DrawCardTypes(Player),
     RememberActual,
     RememberActualCards,
+    RememberActualControllers,
     RememberKinds,
     RememberOne(Player),
     ReflexiveManaValue {
@@ -807,6 +808,9 @@ impl Game {
                     .filter(|event| event.moved)
                     .fold(0u16, |types, event| types | event.before.kinds);
                 self.draw_many(player, types.count_ones() as u128);
+            }
+            Some(DiscardAfter::RememberActualControllers) => {
+                self.remember_controller_counts(counts.map(u64::from));
             }
             Some(DiscardAfter::RememberActual | DiscardAfter::RememberActualCards) => {
                 if matches!(after, Some(DiscardAfter::RememberActualCards)) {

@@ -10700,6 +10700,9 @@ impl Game {
                     None,
                     None,
                 ),
+                Instruction::DamageOtherCreaturesOfTargetController { group, amount } => {
+                    self.damage_other_creatures_of_target_controller(&item, group, amount);
+                }
                 Instruction::DamageCreaturesWithKeyword { keyword, amount } => {
                     let amount = i128::try_from(self.item_amount(amount, &item))
                         .capacity("damage amount exhausted");
@@ -11430,6 +11433,7 @@ impl Game {
                     }
                 }
                 Instruction::DiscardHandRememberCount(players)
+                | Instruction::DiscardHandRememberControllers(players)
                 | Instruction::DiscardHandRememberCards(players) => {
                     let participants: Vec<_> = self.program_players(players, &item).collect();
                     let ids: Vec<_> = self
@@ -11448,11 +11452,16 @@ impl Game {
                     // an empty hand must overwrite any earlier instruction result.
                     let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
                     resolution.moved_count = Some(0);
-                    let after = if matches!(instruction, Instruction::DiscardHandRememberCards(_)) {
-                        resolution.remembered_objects = None;
-                        discard_events::DiscardAfter::RememberActualCards
-                    } else {
-                        discard_events::DiscardAfter::RememberActual
+                    let after = match instruction {
+                        Instruction::DiscardHandRememberCards(_) => {
+                            resolution.remembered_objects = None;
+                            discard_events::DiscardAfter::RememberActualCards
+                        }
+                        Instruction::DiscardHandRememberControllers(_) => {
+                            self.remember_controller_counts([0, 0]);
+                            discard_events::DiscardAfter::RememberActualControllers
+                        }
+                        _ => discard_events::DiscardAfter::RememberActual,
                     };
                     self.discard_batch_with_after(&ids, None, Some(item.controller), Some(after));
                 }
@@ -16122,6 +16131,17 @@ impl Game {
                     let moves = self.graveyard_target_entries_with_keywords(&item, keywords, false);
                     self.stage_entries(moves, None);
                 }
+                Instruction::ReturnGraveyardTargetsWithTemporaryStatsHasteAndDelayedSacrifice(
+                    stats,
+                ) => {
+                    let moves =
+                        self.graveyard_target_entries_with_keywords(&item, Keywords::HASTE, false);
+                    self.stage_entries_with_cleanup(
+                        moves,
+                        &item,
+                        entries::EntryCleanup::TemporaryStatsThenSacrifice(stats),
+                    );
+                }
                 Instruction::ReturnGraveyardTargetsWithHasteAndDelayedSacrifice {
                     permanent_haste,
                 } => {
@@ -17734,6 +17754,9 @@ impl Game {
                 }
                 Instruction::ExileIfDiesThisTurn => {
                     self.register_exile_if_dies(&item);
+                }
+                Instruction::ExileCreatureCardsFromBattlefieldThisTurn => {
+                    self.exile_creature_cards_from_battlefield_this_turn();
                 }
                 Instruction::ExileAllCreatureDeathsThisTurn => {
                     for player in &mut self.state.players {

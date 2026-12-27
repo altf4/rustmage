@@ -422,7 +422,7 @@ impl Game {
         self.destroy_objects_outcome(objects);
     }
 
-    fn remember_controller_counts(&mut self, counts: [u64; 2]) {
+    pub(super) fn remember_controller_counts(&mut self, counts: [u64; 2]) {
         self.state
             .active_resolution_mut()
             .facts

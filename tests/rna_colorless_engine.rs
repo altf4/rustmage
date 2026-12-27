@@ -522,3 +522,218 @@ fn each_controlled_combat_hit_on_a_player_awards_loyalty_to_the_exact_source() {
     settle(&mut game);
     assert_eq!(game.counter_count(source, CounterKind::Loyalty), 0);
 }
+
+#[test]
+fn each_players_actual_discard_count_creates_its_own_token_cohort() {
+    const ZOMBIE: Card = Card::from_catalogue_id(5258);
+    const AWAKEN: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::DiscardHandRememberControllers(PlayerSet::Each),
+                Instruction::CreateTokensForRememberedControllers(ZOMBIE),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let awaken = Card::from_name("Divination").unwrap();
+    let _scope = fixture_rules::activate(&[(awaken, &AWAKEN)]);
+    let player = Player::P0;
+    let other = player.other();
+    for protected in [false, true] {
+        let mut game = scenario(player);
+        put(&mut game, player, "Rest in Peace", Zone::Battlefield);
+        if protected {
+            put(
+                &mut game,
+                other,
+                "Tamiyo, Collector of Tales",
+                Zone::Battlefield,
+            );
+        }
+        let own = put(&mut game, player, "Forest", Zone::Hand);
+        let theirs = [
+            put(&mut game, other, "Island", Zone::Hand),
+            put(&mut game, other, "Bear Cub", Zone::Hand),
+        ];
+        let spell = spawn(&mut game, player, awaken, Zone::Hand);
+        cast(&mut game, spell, None);
+        settle(&mut game);
+
+        assert_eq!(game.object_view(own).zone, Zone::Exile);
+        for id in theirs {
+            assert_eq!(
+                game.object_view(id).zone,
+                if protected { Zone::Hand } else { Zone::Exile }
+            );
+        }
+        for (seat, expected) in [(player, 1), (other, if protected { 0 } else { 2 })] {
+            let tokens = game
+                .state
+                .objects
+                .iter()
+                .filter(|object| {
+                    object.zone == Zone::Battlefield
+                        && object.controller == seat
+                        && object.card == ZOMBIE
+                })
+                .count();
+            assert_eq!(tokens, expected);
+        }
+    }
+}
+
+#[test]
+fn graveyard_sweep_exiles_only_current_creature_cards_from_battlefield_arrivals() {
+    const CRY: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::GrowPlayerCreatures {
+                    players: PlayerSet::Each,
+                    power: -2,
+                    toughness: -2,
+                },
+                Instruction::ExileCreatureCardsFromBattlefieldThisTurn,
+                Instruction::ExileAllCreatureDeathsThisTurn,
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let cry = Card::from_name("Divination").unwrap();
+    let _scope = fixture_rules::activate(&[(cry, &CRY)]);
+    let player = Player::P0;
+    let other = player.other();
+    let mut game = scenario(player);
+    let prior = put(&mut game, player, "Bear Cub", Zone::Graveyard);
+    let from_battlefield = put(&mut game, other, "Hill Giant", Zone::Battlefield);
+    let recycled = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let future_death = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let lethal = put(&mut game, other, "Bear Cub", Zone::Battlefield);
+    game.move_object(from_battlefield, Zone::Graveyard);
+    game.move_object(recycled, Zone::Graveyard);
+    game.move_object(recycled, Zone::Hand);
+    game.move_object(recycled, Zone::Graveyard);
+    let spell = spawn(&mut game, player, cry, Zone::Hand);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(prior).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(recycled).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(from_battlefield).zone, Zone::Exile);
+    assert_eq!(game.object_view(lethal).zone, Zone::Exile);
+    game.move_object(future_death, Zone::Graveyard);
+    assert_eq!(game.object_view(future_death).zone, Zone::Exile);
+    game.finish_cleanup();
+    let later = put(&mut game, other, "Bear Cub", Zone::Battlefield);
+    game.move_object(later, Zone::Graveyard);
+    assert_eq!(game.object_view(later).zone, Zone::Graveyard);
+}
+
+#[test]
+fn the_followup_damage_selects_other_creatures_of_the_exact_target_controller() {
+    const FLAMES: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            &[
+                Instruction::Damage(4),
+                Instruction::If {
+                    guard: StepGuard::Expression {
+                        value: StatValue::ControlledCreaturePowerAtLeast {
+                            minimum: 4,
+                            other: false,
+                        },
+                        minimum: Some(1),
+                        maximum: None,
+                    },
+                    skip: 1,
+                },
+                Instruction::DamageOtherCreaturesOfTargetController {
+                    group: 0,
+                    amount: 2,
+                },
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let flames = Card::from_name("Shock").unwrap();
+    let _scope = fixture_rules::activate(&[(flames, &FLAMES)]);
+    let player = Player::P0;
+    let other = player.other();
+    for enabled in [false, true] {
+        let mut game = scenario(player);
+        let ally = put(
+            &mut game,
+            player,
+            if enabled {
+                "Colossal Dreadmaw"
+            } else {
+                "Bear Cub"
+            },
+            Zone::Battlefield,
+        );
+        let target = put(&mut game, other, "Colossal Dreadmaw", Zone::Battlefield);
+        let other_target = put(&mut game, other, "Bear Cub", Zone::Battlefield);
+        let spell = spawn(&mut game, player, flames, Zone::Hand);
+        cast(&mut game, spell, Some(Target::Card(target)));
+        settle(&mut game);
+        assert_eq!(game.object_view(ally).damage, 0);
+        assert_eq!(game.object_view(target).damage, 4);
+        assert_eq!(
+            game.object_view(other_target).zone,
+            if enabled {
+                Zone::Graveyard
+            } else {
+                Zone::Battlefield
+            }
+        );
+    }
+}
+
+#[test]
+fn temporary_stats_and_haste_apply_to_only_the_actual_reanimated_incarnation() {
+    const REANIMATE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+                zone: TargetZone::Graveyard,
+                kinds: 1,
+                relation: 1,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            })),
+            &[
+                Instruction::ReturnGraveyardTargetsWithTemporaryStatsHasteAndDelayedSacrifice(
+                    Stats {
+                        power: 2,
+                        toughness: 0,
+                    },
+                ),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let reanimate = Card::from_name("Opt").unwrap();
+    let _scope = fixture_rules::activate(&[(reanimate, &REANIMATE)]);
+    let player = Player::P0;
+    let other = player.other();
+    let mut game = scenario(player);
+    let creature = put(&mut game, other, "Bear Cub", Zone::Graveyard);
+    let spell = spawn(&mut game, player, reanimate, Zone::Hand);
+    game.state.step = Step::End;
+    cast(&mut game, spell, Some(Target::Card(creature)));
+    settle(&mut game);
+    assert_eq!(game.object_view(creature).controller, player);
+    assert_eq!(game.stats(creature).power, 4);
+    assert!(game.keywords(creature).contains(Keywords::HASTE));
+    game.finish_cleanup();
+    assert_eq!(game.stats(creature).power, 2);
+    assert!(!game.keywords(creature).contains(Keywords::HASTE));
+    assert_eq!(game.object_view(creature).zone, Zone::Battlefield);
+    game.move_object(creature, Zone::Exile);
+    game.move_object(creature, Zone::Battlefield);
+    assert_eq!(game.stats(creature).power, 2);
+    assert!(!game.keywords(creature).contains(Keywords::HASTE));
+    assert_eq!(game.object_view(creature).controller, other);
+}
