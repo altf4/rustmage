@@ -53,6 +53,7 @@ struct Layers {
     attackers: Option<Vec<usize>>,
     blockers: Option<Vec<usize>>,
     block_pairs: Option<linear::IdSet>,
+    blockers_by_attacker: Option<Rc<linear::IdMap<Vec<ObjectRef>>>>,
     entries: Option<Vec<usize>>,
     recipes: Option<Vec<usize>>,
     named_counters: Option<Vec<usize>>,
@@ -133,6 +134,7 @@ pub(super) fn during_visit<T>(
             attackers: None,
             blockers: None,
             block_pairs: None,
+            blockers_by_attacker: None,
             entries: None,
             recipes: None,
             named_counters: None,
@@ -743,6 +745,37 @@ pub(super) fn blocking_source(game: &Game, blocker: CardId, attacker: CardId) ->
             .contains(key(blocker, attacker))
     })
     .unwrap_or_else(|| game.state.blocks.contains(&(blocker, attacker)))
+}
+
+/// Group committed blocks by the exact attacker. A selected declaration is
+/// separate and contributes no damage assignment or blocking statistic.
+pub(super) fn declared_blockers(
+    game: &Game,
+    attacker: ObjectRef,
+) -> impl Iterator<Item = ObjectRef> + '_ {
+    let index = current(game, |layers| layers.blockers_by_attacker.clone())
+        .flatten()
+        .unwrap_or_else(|| {
+            let mut index = linear::IdMap::<Vec<ObjectRef>>::default();
+            for &(blocker, attacker) in legality_work::rows(&game.state.blocks) {
+                index
+                    .entry(linear::identity(Some(game.object_ref(attacker))))
+                    .push(game.object_ref(blocker));
+            }
+            let index = Rc::new(index);
+            current(game, |layers| {
+                layers.blockers_by_attacker = Some(Rc::clone(&index))
+            });
+            index
+        });
+    let key = linear::identity(Some(attacker));
+    let mut next = 0;
+    std::iter::from_fn(move || {
+        let blocker = *index.get(key)?.get(next)?;
+        next += 1;
+        legality_work::charge(1);
+        Some(blocker)
+    })
 }
 
 pub(super) fn entry<W: CharacteristicWorld + ?Sized>(

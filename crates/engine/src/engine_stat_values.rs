@@ -638,6 +638,30 @@ impl Game {
                     })
                     .count() as i128
             }
+            StatValue::SourceBlockingCreatureCount => {
+                let game = world.game();
+                if source.card as usize >= game.state.objects.len()
+                    || !case::is_live(world, source)
+                    || !world.attacking(source.card)
+                {
+                    return 0;
+                }
+                let attacker = world.object(source.card);
+                if attacker.controller != game.state.objects[source.card as usize].controller
+                    || kinds(source.card, attacker) & 1 == 0
+                {
+                    return 0;
+                }
+                ability_evaluation::declared_blockers(game, source)
+                    .filter(|&blocker| {
+                        let object = world.object(blocker.card);
+                        case::is_live(world, blocker)
+                            && object.controller
+                                == game.state.objects[blocker.card as usize].controller
+                            && kinds(blocker.card, object) & 1 != 0
+                    })
+                    .count() as i128
+            }
             StatValue::SourceEquipmentCount | StatValue::SourceAuraOrEquipmentCount => {
                 if source.card as usize >= world.game().state.objects.len()
                     || !case::is_live(world, source)

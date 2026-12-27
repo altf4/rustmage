@@ -10918,6 +10918,8 @@ pub enum StatValue {
     DistinctControlledCreatureTypesExcept(&'static str),
     SourceEquipmentCount,
     SourceAuraOrEquipmentCount,
+    /// Number of live creatures currently blocking this exact attacker.
+    SourceBlockingCreatureCount,
     /// Number of Equipment attached to the creature this Equipment equips.
     EquippedCreatureEquipmentCount,
     /// Whether an Equipment with this name is attached to any creature you control.

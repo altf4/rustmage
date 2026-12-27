@@ -1607,3 +1607,92 @@ fn attached_token_quantity_uses_live_or_departure_facts_and_exiles_only_created_
         }
     }
 }
+
+#[test]
+fn committed_blocker_count_lowers_power_until_the_second_exact_blocker_leaves() {
+    const CYCLOPS: CardRules = CardRules {
+        effect: Effect::Creature(4, 4),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Modify,
+            fragments: &[StaticAbilityFragment::ScalingModifier(
+                0,
+                ScalingModifier {
+                    subject: Subject::Source,
+                    value: StatValue::AtLeast {
+                        value: &StatValue::SourceBlockingCreatureCount,
+                        minimum: 2,
+                    },
+                    stats: Stats {
+                        power: -2,
+                        toughness: 0,
+                    },
+                },
+            )],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &CYCLOPS)]);
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let card = spawn(&mut game, player, Card::HillGiant, Zone::Battlefield);
+    let exact = game.object_ref(card);
+    let a = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let b = put(
+        &mut game,
+        player.other(),
+        "Grizzly Bears",
+        Zone::Battlefield,
+    );
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(&mut game, Action::Attack { card });
+    act(&mut game, Action::FinishAttackers);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    for blocker in [a, b] {
+        act(
+            &mut game,
+            Action::Block {
+                attacker: card,
+                blocker,
+            },
+        );
+        assert_eq!(game.object_view(card).power, 4);
+    }
+    act(&mut game, Action::FinishBlockers);
+    assert_eq!(
+        game.stat_value(StatValue::SourceBlockingCreatureCount, exact, player),
+        2
+    );
+    assert_eq!(game.object_view(card).power, 2);
+    assert_eq!(game.object_view(card).toughness, 4);
+
+    let departed = game.object_ref(a);
+    game.move_object(a, Zone::Exile);
+    game.move_object(a, Zone::Battlefield);
+    assert_ne!(game.object_ref(a), departed);
+    assert_eq!(
+        game.stat_value(StatValue::SourceBlockingCreatureCount, exact, player),
+        1
+    );
+    assert_eq!(game.object_view(card).power, 4);
+    assert!(
+        game.state
+            .attackers
+            .iter()
+            .any(|a| a.card == card && a.blocked)
+    );
+
+    game.change_controller(game.object_ref(b), player);
+    assert_eq!(
+        game.stat_value(StatValue::SourceBlockingCreatureCount, exact, player),
+        0
+    );
+    assert!(
+        game.state
+            .attackers
+            .iter()
+            .any(|a| a.card == card && a.blocked)
+    );
+}
