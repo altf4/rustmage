@@ -60,5 +60,6 @@
     "oracle_text_sha256": "9162cdf4e3a562499f515e1b3dfe286b4a71f216bd0a627d675060ca55ac5858",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "rules_tests": "tests/grn_cards_boros.rs::white_convoke_uses_creature_payments_and_exact_entry_receipts"
+  "rules_tests": "tests/grn_cards_boros.rs::white_convoke_uses_creature_payments_and_exact_entry_receipts",
+  "complete": true
 }

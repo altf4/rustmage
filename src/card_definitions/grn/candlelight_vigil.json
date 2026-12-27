@@ -110,5 +110,6 @@
     "oracle_text_sha256": "d81d983618ea096a6c66415f0b09cdeb3c7e9753dd20d6938880d05c4f18b252",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "rules_tests": "tests/grn_cards_boros.rs::white_auras_apply_their_separate_attached_rules"
+  "rules_tests": "tests/grn_cards_boros.rs::white_auras_apply_their_separate_attached_rules",
+  "complete": true
 }

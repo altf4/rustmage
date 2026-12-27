@@ -100,5 +100,6 @@
     "oracle_text_sha256": "603d34407d7c86404bd9ad97b016c76f966142bb542b1dcbe62ceacf4b274471",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "rules_tests": "tests/grn_cards_boros.rs::bounty_agent_pays_its_exact_cost_to_destroy_a_legendary_artifact_creature_or_enchantment"
+  "rules_tests": "tests/grn_cards_boros.rs::bounty_agent_pays_its_exact_cost_to_destroy_a_legendary_artifact_creature_or_enchantment",
+  "complete": true
 }

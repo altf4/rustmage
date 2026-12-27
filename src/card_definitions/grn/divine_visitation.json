@@ -90,5 +90,6 @@
     "oracle_text_sha256": "e1a379dc1e299f245ad3dd2002c47fd80d5300dde8d2d65fc69472a38f5122d9",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "rules_tests": "tests/grn_cards_boros.rs::white_token_spells_and_death_replace_only_the_created_creatures"
+  "rules_tests": "tests/grn_cards_boros.rs::white_token_spells_and_death_replace_only_the_created_creatures",
+  "complete": true
 }

@@ -60,5 +60,6 @@
     "oracle_text_sha256": "92c7304e8280737598ee7ffba6d1da090cf4bddb75fbb1c943cfdeaa8c09f277",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "rules_tests": "tests/grn_cards_boros.rs::mentor_uses_the_actual_declared_attacker_and_live_power"
+  "rules_tests": "tests/grn_cards_boros.rs::mentor_uses_the_actual_declared_attacker_and_live_power",
+  "complete": true
 }
