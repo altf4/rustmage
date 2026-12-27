@@ -308,44 +308,6 @@ fn a_projected_mana_payment_can_unblank_ascend_and_read_the_new_blessing() {
     reject(&mut below_threshold, announcement.clone());
 
     let before = game.snapshot();
-    let goal = funding::FundingGoal {
-        actor: player,
-        required: [0, 0, 0, 0, 1, 0],
-        generic: 1,
-        reserve: None,
-        source: None,
-    };
-    let world = funding::FundingState::from_game(&game, &goal);
-    let moved = world.cost_departures(
-        &[game.object_ref(suppression)],
-        Zone::Graveyard,
-        &mut |paid| {
-            eprintln!(
-                "paid world: city={:?}, stat={}",
-                paid.citys_blessing,
-                game.stat_value_in_world(
-                    paid,
-                    StatValue::HasCitysBlessing,
-                    game.object_ref(suppression),
-                    player,
-                ),
-            );
-            true
-        },
-    );
-    let moves = world.moves(&goal);
-    eprintln!(
-        "source={}, suppression={}, initial city={:?}, moved={moved}, inventory={:?}, reachable={}, actions={:?}",
-        source,
-        suppression,
-        world.citys_blessing,
-        moves
-            .iter()
-            .map(|movement| world.action(movement))
-            .collect::<Vec<_>>(),
-        world.reachable(&goal),
-        game.legal_actions(),
-    );
     assert!(game.legal_actions().contains(&announcement));
     assert!(!controlled_blessing(&game, player));
     assert_eq!(game.snapshot(), before);
