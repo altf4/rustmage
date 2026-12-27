@@ -85,6 +85,6 @@
     "oracle_text_sha256": "9a4a5d0d893b4a3924a37cdb15fa61f0b7c68fc96fd247cc63fdc9b21bab5e43",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/grn_cards_guilds.rs::stoneglare_checks_toughness_and_can_retrieve_regal_gorgon"
 }

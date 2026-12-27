@@ -55,6 +55,6 @@
     "oracle_text_sha256": "954aa7dc40bb1cfe288d1c50e2bed4168dc38f089005949ad05df397a1145308",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/grn_cards_guilds.rs::whisperer_draws_on_cast_and_stray_only_when_it_enters"
 }

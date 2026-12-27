@@ -75,6 +75,6 @@
     "oracle_text_sha256": "57391b0d274a73fdccc36d1ffe68878f84fda56cb862999eb7492a5a3d7e8d6a",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/grn_cards_guilds.rs::district_guide_takes_a_gate_or_declines_the_search"
 }

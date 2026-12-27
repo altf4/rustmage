@@ -50,6 +50,6 @@
     "oracle_text_sha256": "7b186aaf815451ab3e721bb76dd8520e11c31a6f4b35688c8ffdf1a560625a06",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/grn_cards_guilds.rs::hybrid_creatures_can_pay_either_color"
 }

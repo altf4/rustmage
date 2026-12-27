@@ -85,6 +85,6 @@
     "index": 1,
     "sha256": "6f19638e3a34f8cb32b03c5441fff202195a47dc040870ca7013bbb7239015f2"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/grn_cards_guilds.rs::flower_gets_a_basic_plains_or_forest_and_flourish_pumps_only_yours"
 }

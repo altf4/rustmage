@@ -115,6 +115,6 @@
     "oracle_text_sha256": "13c9a90cea47d31e3406f75236d975e3a25f78b2dfb8436a8eddce076156dd44",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/grn_cards_guilds.rs::underrealm_lich_replaces_draw_and_pays_life_without_a_tap_cost"
 }

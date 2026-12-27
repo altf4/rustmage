@@ -115,6 +115,6 @@
     "oracle_text_sha256": "a663a5046ab861abd6101f40afeb49716b83444581269b76793f254e464f417d",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/grn_cards_guilds.rs::ledev_taps_untapped_creatures_for_growth_and_makes_a_soldier"
 }

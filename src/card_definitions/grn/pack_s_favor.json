@@ -55,6 +55,6 @@
     "oracle_text_sha256": "70db2a26c9b9f828b11a6f4e84756fe5b84f71c938c7f39ed26cd46b4860328d",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/grn_cards_guilds.rs::packs_favor_pumps_its_convoker_and_pause_only_prevents_combat"
 }

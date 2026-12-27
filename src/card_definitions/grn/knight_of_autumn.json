@@ -90,6 +90,6 @@
     "oracle_text_sha256": "010cccea5ff431ce2e27821bf4fb33a3839a570941d567dbe7ad7a1acef205fb",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/grn_cards_guilds.rs::knight_of_autumn_can_choose_all_three_entry_modes"
 }

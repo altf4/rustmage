@@ -65,6 +65,6 @@
     "oracle_text_sha256": "6db8832e15295e60421d57e658185a2494a5141c9cb5b9661f29216fc19e1cc1",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/grn_cards_guilds.rs::cavalier_and_guildmage_create_vigilant_elf_knights"
 }

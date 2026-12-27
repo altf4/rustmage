@@ -125,6 +125,6 @@
     "index": 0,
     "sha256": "5da2ccf18933bfb1d3dd7027590c1f5af3de662db2f146b2e07dc7aeb0d8f49c"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/grn_cards_guilds.rs::find_returns_two_and_finality_optionally_raises_one_before_the_sweep"
 }

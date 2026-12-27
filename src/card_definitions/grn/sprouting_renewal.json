@@ -70,6 +70,6 @@
     "oracle_text_sha256": "5954ff0229898f6bbb93d1f7b63a51af4455ceefb6a4637bcdc48d431a8419cb",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/grn_cards_guilds.rs::renewal_modes_make_a_vigilant_token_or_destroy_an_artifact"
 }

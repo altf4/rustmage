@@ -65,6 +65,6 @@
     "oracle_text_sha256": "77597318482423685b2a0024c6172d020025865ca860d0369f2425837ef59e45",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/grn_cards_guilds.rs::assassin_requires_every_eligible_blocker"
 }

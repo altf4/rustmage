@@ -130,6 +130,6 @@
     "oracle_text_sha256": "02f0880da1dc4c438a09050c9bb767bc46b55c7798ebf9ff3f1e6cb3cb85a912",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/grn_cards_guilds.rs::vraska_queen_sacrifices_another_permanent_destroys_and_creates_her_emblem"
 }

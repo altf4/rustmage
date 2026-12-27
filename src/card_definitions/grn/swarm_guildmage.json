@@ -95,6 +95,6 @@
     "oracle_text_sha256": "ebd190e5922dbe2ee157be446e50f1bde38668af84b6d20ba9404d12cd4193ba",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/grn_cards_guilds.rs::swarm_guildmage_changes_combat_and_gains_life"
 }

@@ -90,6 +90,6 @@
     "oracle_text_sha256": "a52b7a5f30db06b8e8b448c58a88b6e02e660122e3bdfde802fd050e753e1be8",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/grn_cards_guilds.rs::vigorspore_grants_vigilance_and_undergrowth_but_only_one_blocker"
 }

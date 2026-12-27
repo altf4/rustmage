@@ -115,6 +115,6 @@
     "oracle_text_sha256": "870331a90c6012d884d902172b53fb72d3b2e86c2ea11670ab8daa5a826cb71f",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/grn_cards_guilds.rs::molderhulk_discounts_only_own_graveyard_creatures_and_returns_an_owned_land"
 }
