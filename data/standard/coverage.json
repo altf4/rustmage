@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "713228a54e6cfc0192b65a66a8b6c4de099059cb1643abd278705a17f44394f9",
+  "catalogue_version": "e1b2b8421d5260e26b9b6a70e94d431bbd37521f9ae93193727c103d865c6022",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 10370,
+  "implemented_total": 10381,
   "token_definitions": 388,
   "emblem_definitions": 42,
   "adventure_definitions": 105,
@@ -82594,8 +82594,8 @@
     {
       "name": "Collision // Colossus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/collision_colossus.rs",
       "set": "rna"
     },
@@ -82618,24 +82618,24 @@
     {
       "name": "Domri's Nodorog",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/domri_s_nodorog.rs",
       "set": "rna"
     },
     {
       "name": "Domri, Chaos Bringer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/domri_chaos_bringer.rs",
       "set": "rna"
     },
     {
       "name": "Domri, City Smasher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/domri_city_smasher.rs",
       "set": "rna"
     },
@@ -82746,8 +82746,8 @@
     {
       "name": "Gruul Locket",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/gruul_locket.rs",
       "set": "rna"
     },
@@ -82778,8 +82778,8 @@
     {
       "name": "Hydroid Krasis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/hydroid_krasis.rs",
       "set": "rna"
     },
@@ -82794,8 +82794,8 @@
     {
       "name": "Incubation // Incongruity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/incubation_incongruity.rs",
       "set": "rna"
     },
@@ -82866,8 +82866,8 @@
     {
       "name": "Prime Speaker Vannifar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/prime_speaker_vannifar.rs",
       "set": "rna"
     },
@@ -82906,8 +82906,8 @@
     {
       "name": "Repudiate // Replicate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/repudiate_replicate.rs",
       "set": "rna"
     },
@@ -83026,8 +83026,8 @@
     {
       "name": "Simic Locket",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/simic_locket.rs",
       "set": "rna"
     },
@@ -83098,8 +83098,8 @@
     {
       "name": "Thrash // Threat",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/thrash_threat.rs",
       "set": "rna"
     },
