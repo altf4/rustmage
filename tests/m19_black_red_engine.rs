@@ -1243,3 +1243,41 @@ fn named_land_queries_share_provider_and_recipient_indexes_across_wide_boards() 
         assert_eq!(game.snapshot(), indexed.snapshot());
     }
 }
+
+#[test]
+fn named_land_grants_follow_the_played_back_face_and_timestamp() {
+    let definition = Card::from_name("Impact Tremors").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &CHOSEN_LAND_BLANKER)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let mut providers = Vec::new();
+    let choice =
+        EntryChoiceValue::CardName(rustmage_core::CardName::from_name("Tangled Vale").unwrap());
+    for _ in 0..2 {
+        let source = spawn(&mut game, player.other(), definition, Zone::Battlefield);
+        let exact = game.object_ref(source);
+        game.set_entry_value(exact, choice);
+        providers.push(exact);
+    }
+    let face = put(&mut game, player, "Tangled Florahedron", Zone::Hand);
+    act(&mut game, Action::PlayLandBack { card: face });
+    let land = game.object_view(face);
+    assert_eq!(land.name, "Tangled Vale");
+    assert_eq!(land.controller, player);
+    assert!(!land.tapped);
+    let mana = |grantor| Action::TapGrantedMana {
+        card: face,
+        grantor,
+        production: [0, 0, 0, 1, 0, 0],
+    };
+    let menu = game.legal_actions();
+    assert!(menu.contains(&mana(providers[1])));
+    assert!(!menu.contains(&mana(providers[0])));
+    game.move_object(providers[1].card, Zone::Graveyard);
+    assert!(game.legal_actions().contains(&mana(providers[0])));
+    game.move_object(providers[0].card, Zone::Graveyard);
+    assert!(game.legal_actions().iter().any(|action| matches!(
+        action,
+        Action::ActivateMana { card, production: [0, 0, 0, 0, 1, 0], .. } if *card == face
+    )));
+}
