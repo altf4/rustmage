@@ -19445,6 +19445,11 @@ impl Game {
                         }
                     }
                 }
+                Instruction::ExileOwnCardsOrControlledPermanentsRepeated(amount) => {
+                    if self.start_repeated_mixed_exile(&item, amount) {
+                        return Ok(());
+                    }
+                }
                 Instruction::LoseGame(set)
                 | Instruction::LoseGameIfExiledCardsWithCounter { players: set, .. } => {
                     let mut lost = [false; 2];

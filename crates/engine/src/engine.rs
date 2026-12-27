@@ -7405,6 +7405,7 @@ impl Game {
                         | EffectChoiceKind::ReturnCombatDamageContributor
                         | EffectChoiceKind::ReturnUnchosenGraveyardTargetsToHand { .. }
                         | EffectChoiceKind::ExileFromHandOrControlledPermanent
+                        | EffectChoiceKind::ExileFromHandGraveyardOrControlledPermanent
                         | EffectChoiceKind::DrawChosenCreatureToxic
                         | EffectChoiceKind::GrowEquippedOrControlledNamedByHand(_)
                         | EffectChoiceKind::UnattachEquipmentTapBearer(_)

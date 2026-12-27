@@ -2921,6 +2921,8 @@ pub enum EffectChoiceKind {
     ExileFromHand,
     /// Exile one card from the chooser's hand or one permanent they control.
     ExileFromHandOrControlledPermanent,
+    /// Exact mandatory, sequential exile choices across the chooser's three zones.
+    ExileFromHandGraveyardOrControlledPermanent,
     /// Exile a chosen card from hand and link the actual exile object to the
     /// resolving source for a later ability of that same permanent.
     ExileFromHandLinked,
@@ -6611,6 +6613,8 @@ pub enum Instruction {
     ModalOncePerTurn(&'static [SpellMode]),
     /// Immediately lose the game, independently of life total or state-based actions.
     LoseGame(PlayerSet),
+    /// The controller exiles one owned hand or graveyard card or controlled permanent per unit.
+    ExileOwnCardsOrControlledPermanentsRepeated(AmountValue),
     /// Each affected player loses if they own enough exiled cards with the named counter.
     LoseGameIfExiledCardsWithCounter {
         players: PlayerSet,
