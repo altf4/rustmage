@@ -1062,6 +1062,29 @@ fn harpooner_pumps_without_a_target_and_may_fight_a_flyer() {
             assert_eq!(game.object_view(harpooner).power, 4);
         }
     }
+
+    let mut game = scenario(P);
+    let flyer = put(
+        &mut game,
+        P.other(),
+        "Warden of Evos Isle",
+        Zone::Battlefield,
+    );
+    let shock = put(&mut game, P.other(), "Shock", Zone::Hand);
+    put(&mut game, P, "Grizzly Bears", Zone::Graveyard);
+    let harpooner = creature(&mut game, "Kraul Harpooner");
+    target(&mut game, flyer);
+    finish_targets(&mut game);
+    act(&mut game, Action::Pass);
+    cast(&mut game, shock, Some(Target::Card(harpooner)));
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(harpooner).zone, Zone::Graveyard);
+    assert_eq!(game.state.stack.len(), 1);
+    pass_pair(&mut game);
+    assert!(game.state.stack.is_empty());
+    assert_eq!(game.state.pending, Pending::Priority);
+    assert_eq!(game.object_view(flyer).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(flyer).damage, 0);
 }
 
 #[test]

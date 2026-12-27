@@ -37,6 +37,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 power: 1,
                 toughness: 0,
             },
+            Instruction::If {
+                guard: StepGuard::SourceCreature,
+                skip: 2,
+            },
             Instruction::MayIfTargetGroupsPresent {
                 groups: &[0],
                 skip: 1,
