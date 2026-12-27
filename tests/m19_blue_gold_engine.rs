@@ -2,6 +2,7 @@
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, object, one};
+use rustmage_core::engine::entry_devour::EntryReplacementEffectKind;
 use rustmage_core::{cards::*, engine::*};
 
 fn pass_pair(game: &mut Game) {
@@ -863,4 +864,67 @@ fn private_artifact_entry_obscures_every_known_candidate_only_if_one_enters() {
         }
         assert_eq!(results[0], results[1]);
     }
+}
+
+#[test]
+fn priest_and_resolved_uncast_creature_exile_share_one_replacement_until_cleanup() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &TIMED_UNCAST_EXILE)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let priest = put(&mut game, player, "Containment Priest", Zone::Hand);
+    cast(&mut game, priest, None);
+    settle(&mut game);
+    let priest = game.object_ref(priest);
+    let caller = spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+    let timed = game.object_ref(caller);
+    let land = put(&mut game, player, "Forest", Zone::Battlefield);
+    choose(
+        &mut game,
+        |action| matches!(action, Action::Activate { card, ability: 0, .. } if *card == caller),
+    );
+    settle(&mut game);
+
+    for source in [timed, priest] {
+        assert_eq!(
+            game.observe(player).uncast_creature_entry_exile,
+            (source == timed).then_some(timed)
+        );
+        let creature = put(&mut game, player, "Famished Worldsire", Zone::Graveyard);
+        let exact = game.object_ref(creature);
+        game.stage_entries(
+            vec![game.entry_move(creature, Zone::Battlefield, false)],
+            None,
+        );
+        assert!(game.advance_entries());
+        let order = game.observe(player).entry_replacement_order.unwrap();
+        assert_eq!(order.entrant, exact);
+        assert_eq!(
+            order
+                .effects
+                .iter()
+                .filter(|effect| !effect.intrinsic)
+                .count(),
+            1
+        );
+        assert!(order.effects.iter().any(|effect| {
+            effect.intrinsic && effect.kind == EntryReplacementEffectKind::Devour
+        }));
+        act(
+            &mut game,
+            Action::ChooseEntryReplacement {
+                source,
+                intrinsic: false,
+            },
+        );
+        assert_eq!(game.object_view(creature).zone, Zone::Exile);
+        assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+        assert_eq!(game.object_view(priest.card).zone, Zone::Battlefield);
+        game.finish_cleanup();
+    }
+    game.move_object(priest.card, Zone::Exile);
+    let creature = put(&mut game, player, "Bear Cub", Zone::Graveyard);
+    assert_eq!(
+        game.move_object(creature, Zone::Battlefield).destination,
+        Zone::Battlefield
+    );
 }
