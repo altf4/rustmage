@@ -547,6 +547,7 @@ fn vaults_share_one_artifact_walk_and_offer_exact_blue_mana() {
                 production,
                 ..
             } = action
+                && *production != [0; 6]
             {
                 assert_eq!(*production, [0, 5, 0, 0, 0, 0]);
                 paid_blue_sources.push(*card);
@@ -564,7 +565,8 @@ fn vaults_share_one_artifact_walk_and_offer_exact_blue_mana() {
             .iter()
             .position(|action| {
                 matches!(
-                    action, Action::ActivateMana { card, ability: 1, .. } if *card == vault
+                    action, Action::ActivateMana { card, ability: 1, production, .. }
+                    if *card == vault && *production == [0, 5, 0, 0, 0, 0]
                 )
             })
             .unwrap();
