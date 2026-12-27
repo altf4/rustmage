@@ -1610,26 +1610,28 @@ fn attached_token_quantity_uses_live_or_departure_facts_and_exiles_only_created_
 
 #[test]
 fn committed_blocker_count_lowers_power_until_the_second_exact_blocker_leaves() {
+    const BLOCKED_BONUS: ScalingModifier = ScalingModifier {
+        subject: Subject::Source,
+        value: StatValue::AtLeast {
+            value: &StatValue::SourceBlockingCreatureCount,
+            minimum: 2,
+        },
+        stats: Stats {
+            power: -2,
+            toughness: 0,
+        },
+    };
     const CYCLOPS: CardRules = CardRules {
         effect: Effect::Creature(4, 4),
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(
-                0,
-                ScalingModifier {
-                    subject: Subject::Source,
-                    value: StatValue::AtLeast {
-                        value: &StatValue::SourceBlockingCreatureCount,
-                        minimum: 2,
-                    },
-                    stats: Stats {
-                        power: -2,
-                        toughness: 0,
-                    },
-                },
-            )],
+            fragments: &[StaticAbilityFragment::ScalingModifier(0, BLOCKED_BONUS)],
         }],
+        extras: &rustmage_core::cards::authored::CardExtras {
+            scaling_modifiers: &[BLOCKED_BONUS],
+            ..rustmage_core::cards::authored::CardExtras::EMPTY
+        },
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &CYCLOPS)]);
