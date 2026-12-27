@@ -1068,6 +1068,17 @@ const SACRIFICE_OR_LIFE_SPELL: CardRules = CardRules {
 
 #[test]
 fn sacrifice_or_life_additional_cost_offers_only_exact_payable_routes() {
+    let select_clause = |game: &mut Game, player: Player, kind: CastCostClause| {
+        let clause = game
+            .observe(player)
+            .cast_costs
+            .unwrap()
+            .clauses
+            .iter()
+            .position(|cost| cost.clause == kind && !cost.paid)
+            .unwrap() as u16;
+        act(game, Action::ChooseCastCost { clause });
+    };
     let _scope = fixture_rules::activate(&[(Card::Shock, &SACRIFICE_OR_LIFE_SPELL)]);
     for player in [Player::P0, Player::P1] {
         let mut game = scenario(player);
@@ -1096,6 +1107,8 @@ fn sacrifice_or_life_additional_cost_offers_only_exact_payable_routes() {
         low_life.state.players[player.index()].life = 4;
         act(&mut low_life, announce.clone());
         act(&mut low_life, target.clone());
+        act(&mut low_life, Action::BeginOrderedCosts);
+        select_clause(&mut low_life, player, CastCostClause::Additional);
         reject(&mut low_life, Action::ChooseAdditionalLife);
         let sacrifice = |game: &Game, card| Action::ChooseAdditionalCost {
             object: game.object_ref(card),
@@ -1105,6 +1118,8 @@ fn sacrifice_or_life_additional_cost_offers_only_exact_payable_routes() {
 
         act(&mut game, announce);
         act(&mut game, target);
+        act(&mut game, Action::BeginOrderedCosts);
+        select_clause(&mut game, player, CastCostClause::Additional);
         let menu = game.legal_actions();
         assert!(menu.contains(&Action::ChooseAdditionalLife));
         assert!(menu.contains(&sacrifice(&game, creature)));
@@ -1120,6 +1135,7 @@ fn sacrifice_or_life_additional_cost_offers_only_exact_payable_routes() {
             .position(|action| action == &enchantment_cost)
             .unwrap();
         act(&mut game, enchantment_cost);
+        select_clause(&mut game, player, CastCostClause::Mana);
         pay(&mut game);
         let paid = game.snapshot();
         assert_eq!(game.object_view(enchantment).zone, Zone::Graveyard);
@@ -1127,6 +1143,7 @@ fn sacrifice_or_life_additional_cost_offers_only_exact_payable_routes() {
         assert_eq!(game.object_view(spell).zone, Zone::Stack);
         game.restore(&saved).unwrap();
         game.apply_index(player, game.revision(), index).unwrap();
+        select_clause(&mut game, player, CastCostClause::Mana);
         pay(&mut game);
         assert!(game.snapshot() == paid);
         settle(&mut game);
@@ -1134,6 +1151,7 @@ fn sacrifice_or_life_additional_cost_offers_only_exact_payable_routes() {
 
         game.restore(&saved).unwrap();
         act(&mut game, Action::ChooseAdditionalLife);
+        select_clause(&mut game, player, CastCostClause::Mana);
         pay(&mut game);
         settle(&mut game);
         assert_eq!(game.state.players[player.index()].life, 15);

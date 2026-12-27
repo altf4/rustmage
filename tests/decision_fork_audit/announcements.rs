@@ -255,6 +255,17 @@ fn sacrifice_or_life(audit: &mut Audit) {
     t.resolve("Bear Cub");
     t.announce("Shock");
     t.target_card("Bear Cub");
+    t.act(Action::BeginOrderedCosts);
+    let clause = t
+        .game()
+        .observe(P0)
+        .cast_costs
+        .unwrap()
+        .clauses
+        .iter()
+        .position(|cost| cost.clause == CastCostClause::Additional)
+        .unwrap() as u16;
+    t.act(Action::ChooseCastCost { clause });
     let donor = t.game().object_ref(t.id("Grizzly Bears"));
     t.act(Action::ChooseAdditionalCost { object: donor });
     t.finish_payment();
