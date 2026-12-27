@@ -115,5 +115,6 @@
     "oracle_text_sha256": "6c9cb1761764df5f15e0ae7fc515c6a801b08922305cceee5c080ad8bd27e14d",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::suncleanser_removes_counters_in_both_modes_and_releases_both_restrictions"
 }

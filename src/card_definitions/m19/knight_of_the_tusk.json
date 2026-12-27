@@ -50,5 +50,6 @@
     "oracle_text_sha256": "713185635adb649f365b07ed8e8b0bd39a7dc84b34a41ece29fb179fdd2086ef",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::printed_white_and_artifact_bodies_enter_with_their_printed_characteristics"
 }

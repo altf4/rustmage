@@ -46,5 +46,6 @@
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
   "has_rules_abilities": false,
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::printed_white_and_artifact_bodies_enter_with_their_printed_characteristics"
 }

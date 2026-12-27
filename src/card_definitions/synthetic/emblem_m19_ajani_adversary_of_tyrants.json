@@ -50,5 +50,6 @@
     "oracle_text_sha256": "7603d950607380a9fbbd25adec0c2fc6e07a9dc67ca8a9017fec97e644c7d406",
     "response_sha256": "82cc7b3588bd2cfc2bc7fedaf2cd1e3ffa414f7a52ab08ccc47ee5d7b4b8a651"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::planeswalkers_use_exact_targets_loyalty_and_controller_counts"
 }

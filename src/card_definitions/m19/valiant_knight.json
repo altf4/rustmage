@@ -90,5 +90,6 @@
     "oracle_text_sha256": "2fadb35d4dae13e571c411782cd7ef4a8452db7baa4a7bbbea6af0e81b5eef61",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::equipped_combat_damage_draws_and_valiant_knight_grants_only_to_knights"
 }

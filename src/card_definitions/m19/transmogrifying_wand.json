@@ -95,5 +95,6 @@
     "oracle_text_sha256": "9eeb89085d6c237c6867a2e4d738a64304502264d719d0c7b410d2737bbee881",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::nova_modes_and_transmogrifying_wand_apply_exact_destroy_and_tokens"
 }

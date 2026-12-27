@@ -80,5 +80,6 @@
     "oracle_text_sha256": "dbb6bd7ec74c6fcbfe997fc4a78e463950ab7d23343b94aeca61bcdb76744c41",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::amulet_and_wand_link_exact_player_targeted_packets_and_opponent_cards"
 }

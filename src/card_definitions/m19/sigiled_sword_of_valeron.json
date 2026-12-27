@@ -115,5 +115,6 @@
     "oracle_text_sha256": "239e0b8b47203ad825ca8241967e7b2f09c19f470f67ab6f9cf258fdc636c5d6",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::attacking_white_creatures_and_sword_bind_the_declared_attack_and_token_entry"
 }

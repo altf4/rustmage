@@ -90,5 +90,6 @@
     "oracle_text_sha256": "8ec58c71284875c555ba37c05da95897247a1f10c32155ab21a5085d71616cf0",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::last_stand_and_lena_use_a_real_sacrifice_and_current_exact_cohort"
 }

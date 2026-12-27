@@ -70,5 +70,6 @@
     "oracle_text_sha256": "3b9f648a606ea5cfacaa146ad5243808e78161aa841a34561413418e80e73503",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::graveyard_artifacts_and_lands_use_actual_card_and_departure_groups"
 }

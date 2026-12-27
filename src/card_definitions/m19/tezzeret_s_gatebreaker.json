@@ -110,5 +110,6 @@
     "oracle_text_sha256": "fa54d4375060452e086fd40d11cc78f0703c89859b8e5985e31ade021d4e5d34",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::private_white_artifact_and_small_creature_looks_offer_only_matching_cards"
 }

@@ -65,5 +65,6 @@
     "oracle_text_sha256": "bf1e67d0e4e1aeb614f7a32f6bab65acee354e896e952f286b365985c530c6a5",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::artifact_costs_use_the_actual_source_and_counter_kind"
 }

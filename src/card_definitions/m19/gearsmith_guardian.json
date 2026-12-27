@@ -90,5 +90,6 @@
     "oracle_text_sha256": "0b7666c02ac31d519dc741eb2da4d84e06e0320dd703e76850d68098b3b4c5bf",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::cathars_and_auras_follow_live_type_and_attachment_conditions"
 }

@@ -80,5 +80,6 @@
     "oracle_text_sha256": "7a4b19968fd1c03c4d0ba43b6c96f390a5a3b7f4596d6102e42a5fc8db41ec90",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::white_creature_arrivals_count_and_strengthen_actual_recipients"
 }

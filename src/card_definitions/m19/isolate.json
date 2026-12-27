@@ -60,5 +60,6 @@
     "oracle_text_sha256": "2ebad2dafa8723ff28c45ebf99fc09d543a9a746e2ed65817f5f17dc3ea65c93",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::white_targeted_spells_apply_distinct_exact_temporary_or_exile_effects"
 }

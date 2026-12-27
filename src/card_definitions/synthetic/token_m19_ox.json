@@ -36,5 +36,6 @@
     "response_sha256": "82cc7b3588bd2cfc2bc7fedaf2cd1e3ffa414f7a52ab08ccc47ee5d7b4b8a651"
   },
   "has_rules_abilities": false,
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::nova_modes_and_transmogrifying_wand_apply_exact_destroy_and_tokens"
 }

@@ -70,5 +70,6 @@
     "oracle_text_sha256": "520ee05d8e3766b7cf2558845dd75999e99268c2300d31ae7b9419fff3747ebc",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::apparatus_and_millstone_apply_exact_targeted_costs_and_destinations"
 }

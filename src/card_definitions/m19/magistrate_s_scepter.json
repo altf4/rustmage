@@ -80,5 +80,6 @@
     "oracle_text_sha256": "8c74d8c35e21a72393b36a02fb2e7a6db07fb4f959d3ec890b530e141785c42b",
     "response_sha256": "05f4b221a4ffd4efc065eec46b8d781efac352ea794b193eae0ba1ceeece9b49"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::manalith_funds_any_color_and_scepter_spends_three_charge_counters_for_a_turn"
 }

@@ -100,5 +100,6 @@
     "oracle_text_sha256": "647f3cf1db2c556c159322d0fcd14b43954d5ec93035b4020f960206caa658ce",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::novice_knight_gargoyle_and_shield_mare_distinguish_evasion_and_live_defender"
 }

@@ -85,5 +85,6 @@
     "oracle_text_sha256": "2e784a0cd5d5c37d7a4e1846704402683df9181bcc4d6bc67b9d9da6b39ac39d",
     "response_sha256": "1ab6269ae9aeeff40901ee8d1719dd39a91f873de92941fae47e5e0a35b1d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/m19_cards_white_artifacts.rs::aethershield_target_needs_both_types_and_keeps_the_exact_recipient"
 }
