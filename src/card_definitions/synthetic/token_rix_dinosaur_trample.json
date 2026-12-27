@@ -40,5 +40,6 @@
     "oracle_text_sha256": "25612a13b0af23dc726fb197810b666ef5c64cf679cc04ef481891c37c25171f",
     "response_sha256": "63b1cab3e8b4d222caa7cdda170b391bee2abdfd43b3f968020705a4779feacd"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_green_lands.rs::crested_herdcaller_makes_another_green_three_three_trampler"
 }

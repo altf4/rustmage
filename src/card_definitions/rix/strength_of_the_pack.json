@@ -50,5 +50,6 @@
     "oracle_text_sha256": "9631cbf734bb287303f7ec0ab685f2c95267c886326d342f85ea640125d7f858",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_green_lands.rs::strength_of_the_pack_adds_two_counters_to_each_controlled_creature"
 }

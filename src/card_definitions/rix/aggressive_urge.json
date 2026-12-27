@@ -55,5 +55,6 @@
     "oracle_text_sha256": "2d44b4564b9763bde5b83c7848ff9405a9fa529f12d92873f50218b30af182e7",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_green_lands.rs::aggressive_urge_pumps_and_draws_if_its_target_stays_legal"
 }

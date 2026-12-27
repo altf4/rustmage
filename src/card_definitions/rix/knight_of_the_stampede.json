@@ -65,5 +65,6 @@
     "oracle_text_sha256": "fbe880954e0a2c2aab2187c7d375a3860201edcb41b37c4dec418f150d6f5dad",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_green_lands.rs::stampede_knights_remove_only_generic_mana_from_dinosaurs"
 }
