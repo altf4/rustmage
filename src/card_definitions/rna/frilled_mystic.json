@@ -71,7 +71,5 @@
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/rna_cards_guilds.rs::frilled_mystic_flashes_and_its_trigger_can_counter_or_leave_a_spell"
-  ]
+  "rules_tests": "tests/rna_cards_guilds.rs::frilled_mystic_flashes_and_its_trigger_can_counter_or_leave_a_spell"
 }

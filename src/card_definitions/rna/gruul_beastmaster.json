@@ -91,7 +91,5 @@
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/rna_cards_guilds.rs::beastmaster_grows_another_attacker_and_sunder_hits_the_defending_players_artifact"
-  ]
+  "rules_tests": "tests/rna_cards_guilds.rs::beastmaster_grows_another_attacker_and_sunder_hits_the_defending_players_artifact"
 }
