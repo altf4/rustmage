@@ -387,6 +387,8 @@ fn reflected_mana_includes_a_resolved_land_activation_only_while_available() {
     settle(&mut game);
     assert_eq!(outputs(&game, source), vec![green, blue]);
     game.finish_cleanup();
+    game.begin_step(Step::Main1);
+    game.give_priority();
     assert_eq!(outputs(&game, source), vec![blue]);
 }
 
