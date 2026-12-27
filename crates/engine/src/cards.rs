@@ -428,6 +428,8 @@ pub enum TargetGroupConstraint {
     DistinctColorSlots,
     /// Pair shares at least one current card type, not a subtype or supertype.
     SharedCardType,
+    /// Pair shares at least one current permanent type.
+    SharedPermanentType,
     /// Two cards or permanents in the same zone that share a creature subtype.
     SharedCreatureType,
     /// Controlled by the player chosen in a distinct target group.
@@ -446,6 +448,17 @@ pub enum TargetGroupConstraint {
     TotalPowerAtMost(u16),
     /// Bind the sole target group's combined mana-value budget to the packet's X.
     TotalManaValueAtMostX,
+}
+
+impl TargetGroupConstraint {
+    #[doc(hidden)]
+    pub const fn shared_type_mask(self) -> Option<u16> {
+        match self {
+            Self::SharedCardType => Some(u16::MAX),
+            Self::SharedPermanentType => Some(PERMANENT_KINDS),
+            _ => None,
+        }
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec {
             rule: TargetRule::Grouped {
                 base: &object(0),
-                constraint: TargetGroupConstraint::SharedCardType,
+                constraint: TargetGroupConstraint::SharedPermanentType,
             },
             min: 2,
             max: 2,

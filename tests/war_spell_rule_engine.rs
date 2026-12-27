@@ -16,6 +16,17 @@ const KASMINA: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
+const PLANESWALKER_TAX: CardRules = CardRules {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::OpponentSpellTargetBundleTax {
+            kinds: PLANESWALKER_KIND,
+            generic: 3,
+        }],
+    }],
+    ..KASMINA
+};
 const DOUBLE_TARGET: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
@@ -125,7 +136,9 @@ fn caster_owned_turn_grant_protects_only_its_matching_cast_spells() {
 #[test]
 fn target_bundle_cost_work_is_bounded_with_more_recipients_and_providers() {
     let provider = Card::from_name("Candy Trail").unwrap();
-    let _rules = fixture_rules::activate(&[(provider, &KASMINA)]);
+    let walker_provider = Card::from_name("Mazemind Tome").unwrap();
+    let _rules =
+        fixture_rules::activate(&[(provider, &KASMINA), (walker_provider, &PLANESWALKER_TAX)]);
     let actor = Player::P0;
     for population in [40, 171] {
         for providers in [1u64, 8] {
@@ -133,7 +146,7 @@ fn target_bundle_cost_work_is_bounded_with_more_recipients_and_providers() {
             let sources: Vec<_> = (0..providers)
                 .map(|_| spawn(&mut game, actor.other(), provider, Zone::Battlefield))
                 .collect();
-            let recipients: Vec<_> = (0..population)
+            let mut recipients: Vec<_> = (0..population)
                 .map(|_| {
                     let id = put(&mut game, actor.other(), "Bear Cub", Zone::Battlefield);
                     BoundTarget {
@@ -148,9 +161,30 @@ fn target_bundle_cost_work_is_bounded_with_more_recipients_and_providers() {
                 game.check_work(|| game.per_target_adjustments(actor, &recipients, None)),
                 Some((2 * providers, 0))
             );
+            let walker = put(
+                &mut game,
+                actor.other(),
+                "Mu Yanling, Sky Dancer",
+                Zone::Battlefield,
+            );
+            game.add_counter(walker, CounterKind::Loyalty, 4);
+            let specialized = spawn(&mut game, actor.other(), walker_provider, Zone::Battlefield);
+            for group in [0, 1] {
+                recipients.push(BoundTarget {
+                    group,
+                    target: Target::Card(walker),
+                    object: Some(game.object_ref(walker)),
+                });
+            }
+            Game::limit_next_legality_check(100 * game.state.objects.len());
+            assert_eq!(
+                game.check_work(|| game.per_target_adjustments(actor, &recipients, None)),
+                Some((2 * providers + 3, 0))
+            );
             for source in sources {
                 game.move_object(source, Zone::Graveyard);
             }
+            game.move_object(specialized, Zone::Graveyard);
             Game::limit_next_legality_check(100 * game.state.objects.len());
             assert_eq!(
                 game.check_work(|| game.per_target_adjustments(actor, &recipients, None)),
@@ -158,4 +192,329 @@ fn target_bundle_cost_work_is_bounded_with_more_recipients_and_providers() {
             );
         }
     }
+}
+
+#[test]
+fn kasmina_keeps_role_reversal_available_when_the_cheapest_permanent_has_no_partner() {
+    let mut game = scenario(Player::P0);
+    let player = Player::P0;
+    let defender = player.other();
+    let forest = put(&mut game, player, "Forest", Zone::Battlefield);
+    let own = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let enemy = put(&mut game, defender, "Hill Giant", Zone::Battlefield);
+    let kasmina = put(
+        &mut game,
+        defender,
+        "Kasmina, Enigmatic Mentor",
+        Zone::Battlefield,
+    );
+    game.add_counter(kasmina, CounterKind::Loyalty, 5);
+    let reversal = put(&mut game, player, "Role Reversal", Zone::Hand);
+    game.state.players[player.index()].mana = [0, 2, 0, 1, 0, 2];
+    act(&mut game, Action::AnnounceCast { card: reversal });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(forest),
+        },
+    );
+    for card in [own, enemy] {
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            },
+        );
+    }
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(own).controller, defender);
+    assert_eq!(game.object_view(enemy).controller, player);
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+}
+
+#[test]
+fn casualties_can_fund_two_required_clauses_by_targeting_the_same_permanent() {
+    let player = Player::P0;
+    let defender = player.other();
+    let mut game = scenario(player);
+    let kasmina = put(
+        &mut game,
+        defender,
+        "Kasmina, Enigmatic Mentor",
+        Zone::Battlefield,
+    );
+    game.add_counter(kasmina, CounterKind::Loyalty, 5);
+    put(
+        &mut game,
+        defender,
+        "Callaphe, Beloved of the Sea",
+        Zone::Battlefield,
+    );
+    let bow = put(&mut game, defender, "Short Bow", Zone::Battlefield);
+    let artifact = game.object_ref(bow);
+    game.add_characteristics_to(
+        &[artifact],
+        CharacteristicAddition {
+            card_types: 32,
+            creature_types: &[],
+            colors: 0,
+            duration: AnimationDuration::Permanent,
+        },
+    );
+    let creature = put(&mut game, defender, "Solemn Simulacrum", Zone::Battlefield);
+    let spell = put(&mut game, player, "Casualties of War", Zone::Hand);
+    let mut only_callaphe = game.clone();
+    only_callaphe.move_object(kasmina, Zone::Graveyard);
+    for (mut game, generic) in [(game, 5), (only_callaphe, 3)] {
+        game.state.players[player.index()].mana = [0, 0, 2, 0, 2, generic];
+        act(&mut game, Action::AnnounceCast { card: spell });
+        act(&mut game, Action::ChooseMode { mode: 5 });
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(bow),
+            },
+        );
+        for _ in 0..2 {
+            act(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Card(creature),
+                },
+            );
+        }
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        pay(&mut game);
+        assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(bow).zone, Zone::Battlefield);
+    }
+}
+
+#[test]
+fn taxed_compatible_roles_do_not_hide_an_affordable_untaxed_pair() {
+    for (distinct_tax, life_tax) in [(false, false), (true, false), (false, true), (true, true)] {
+        let player = Player::P0;
+        let defender = player.other();
+        let mut game = scenario(player);
+        let cheap_artifact = put(&mut game, defender, "Candy Trail", Zone::Battlefield);
+        let forest = put(&mut game, player, "Forest", Zone::Battlefield);
+        let island = put(&mut game, defender, "Island", Zone::Battlefield);
+        game.state.objects[forest as usize].tapped = true;
+        put(&mut game, defender, "Solemn Simulacrum", Zone::Battlefield);
+        let kasmina = put(
+            &mut game,
+            defender,
+            "Kasmina, Enigmatic Mentor",
+            Zone::Battlefield,
+        );
+        game.add_counter(kasmina, CounterKind::Loyalty, 5);
+        let reversal = put(&mut game, player, "Role Reversal", Zone::Hand);
+        if distinct_tax {
+            put(
+                &mut game,
+                defender,
+                "Hinata, Dawn-Crowned",
+                Zone::Battlefield,
+            );
+        }
+        if life_tax {
+            put(
+                &mut game,
+                defender,
+                "Terror of the Peaks",
+                Zone::Battlefield,
+            );
+            game.state.players[player.index()].life = 1;
+        }
+        game.state.players[player.index()].mana = [0, 2, 0, 1, 0, if distinct_tax { 2 } else { 0 }];
+        act(&mut game, Action::AnnounceCast { card: reversal });
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(cheap_artifact),
+            },
+        );
+        for card in [forest, island] {
+            act(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Card(card),
+                },
+            );
+        }
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.object_view(forest).controller, defender);
+        assert_eq!(game.object_view(island).controller, player);
+        assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+    }
+}
+
+fn finish_life_taxed_role_reversal(game: &mut Game, targets: [CardId; 2]) {
+    for card in targets {
+        act(
+            game,
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            },
+        );
+    }
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(game, Action::FinishTargets);
+    }
+    for _ in 0..8 {
+        match game.state.pending {
+            Pending::Priority => {
+                settle(game);
+                return;
+            }
+            Pending::CastCosts { .. } => choose(game, |action| {
+                matches!(action, Action::ChooseCastCost { .. })
+            }),
+            Pending::PayCosts { .. } => pay(game),
+            ref pending => panic!("unexpected cast choice {pending:?}"),
+        }
+    }
+    panic!("announcement did not finish its costs");
+}
+
+#[test]
+fn role_reversal_can_fund_two_mana_taxes_after_citadel_life() {
+    let player = Player::P0;
+    let defender = player.other();
+    let mut game = scenario(player);
+    put(&mut game, player, "Bolas's Citadel", Zone::Battlefield);
+    let terror = put(
+        &mut game,
+        defender,
+        "Terror of the Peaks",
+        Zone::Battlefield,
+    );
+    let charix = put(
+        &mut game,
+        defender,
+        "Charix, the Raging Isle",
+        Zone::Battlefield,
+    );
+    let syr = put(
+        &mut game,
+        defender,
+        "Syr Elenora, the Discerning",
+        Zone::Battlefield,
+    );
+    let reversal = put(&mut game, player, "Role Reversal", Zone::Library);
+    game.state.players[player.index()].life = 5;
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 0, 4];
+    act(
+        &mut game,
+        Action::AnnounceLibraryLife {
+            card: reversal,
+            face: CastFace::Normal,
+            flash_surcharge: false,
+        },
+    );
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(terror),
+        },
+    );
+    finish_life_taxed_role_reversal(&mut game, [charix, syr]);
+    assert_eq!(game.object_view(reversal).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[player.index()].life, 2);
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+}
+
+#[test]
+fn role_reversal_can_replace_each_of_two_separate_life_taxes() {
+    let player = Player::P0;
+    let defender = player.other();
+    let mut game = scenario(player);
+    let ashiok = put(
+        &mut game,
+        player,
+        "Ashiok, Wicked Manipulator",
+        Zone::Battlefield,
+    );
+    game.add_counter(ashiok, CounterKind::Loyalty, 5);
+    let terrors = [0, 1].map(|_| {
+        put(
+            &mut game,
+            defender,
+            "Terror of the Peaks",
+            Zone::Battlefield,
+        )
+    });
+    let reversal = put(&mut game, player, "Role Reversal", Zone::Hand);
+    game.state.players[player.index()].life = 3;
+    game.state.players[player.index()].mana = [0, 2, 0, 1, 0, 0];
+    let before = game.state.players[player.index()].library.len();
+    act(&mut game, Action::AnnounceCast { card: reversal });
+    finish_life_taxed_role_reversal(&mut game, terrors);
+    assert_eq!(game.object_view(reversal).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[player.index()].life, 3);
+    assert_eq!(game.state.players[player.index()].library.len(), before - 6);
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+}
+
+#[test]
+fn role_reversal_does_not_pair_permanents_that_share_only_kindred() {
+    let player = Player::P0;
+    let defender = player.other();
+    let mut game = scenario(player);
+    let artifact = put(&mut game, defender, "Firdoch Core", Zone::Battlefield);
+    let enchantment = put(&mut game, defender, "Boggart Mischief", Zone::Battlefield);
+    let reversal = put(&mut game, player, "Role Reversal", Zone::Hand);
+    game.state.players[player.index()].mana = [0, 2, 0, 1, 0, 0];
+    let announce = Action::AnnounceCast { card: reversal };
+    reject(&mut game, announce.clone());
+
+    let kasmina = put(
+        &mut game,
+        defender,
+        "Kasmina, Enigmatic Mentor",
+        Zone::Battlefield,
+    );
+    game.add_counter(kasmina, CounterKind::Loyalty, 5);
+    let forest = put(&mut game, player, "Forest", Zone::Battlefield);
+    let island = put(&mut game, defender, "Island", Zone::Battlefield);
+    game.state.objects[forest as usize].tapped = true;
+    act(&mut game, announce);
+    for card in [artifact, enchantment] {
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            },
+        );
+    }
+    for card in [forest, island] {
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            },
+        );
+    }
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(forest).controller, defender);
+    assert_eq!(game.object_view(island).controller, player);
+    assert_eq!(game.object_view(artifact).controller, defender);
+    assert_eq!(game.object_view(enchantment).controller, defender);
 }

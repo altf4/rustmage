@@ -2299,11 +2299,11 @@ impl Game {
                     seen.union(types);
                     return available;
                 }
-                if constraint == Some(TargetGroupConstraint::SharedCardType) {
+                if let Some(mask) = constraint.and_then(TargetGroupConstraint::shared_type_mask) {
                     let Target::Card(id) = target else {
                         return false;
                     };
-                    let kinds = world.kinds(id);
+                    let kinds = world.kinds(id) & mask;
                     let available = seen_kinds & kinds != 0;
                     seen_kinds |= kinds;
                     return available;
@@ -2458,7 +2458,7 @@ impl Game {
         } else {
             None
         };
-        let partners = self.target_partners(a, count);
+        let partners = self.target_partners(&a.item, a.spec, count);
         let mut distinct_values = IdSet::default();
         let mut excluded = IdSet::default();
         let mut distinct_names = std::collections::BTreeSet::new();
@@ -2663,9 +2663,14 @@ impl Game {
                         if self.same_target_object(*bound)
                             && self.share_creature_type(id, other))
                 }),
-            TargetGroupConstraint::SharedCardType => object.zone == Zone::Battlefield && chosen.iter().filter(|b| b.group == group).all(|b| {
-                matches!(b.target, Target::Card(other) if self.same_target_object(*b) && self.on_battlefield(other) && self.current_kinds(other) & self.current_kinds(id) != 0)
-            }),
+            shared @ (TargetGroupConstraint::SharedCardType | TargetGroupConstraint::SharedPermanentType) => {
+                let mask = shared.shared_type_mask().or_rollback("shared target type mask");
+                let kinds = self.current_kinds(id) & mask;
+                object.zone == Zone::Battlefield && chosen.iter().filter(|b| b.group == group).all(|b| {
+                    matches!(b.target, Target::Card(other) if self.same_target_object(*b)
+                        && self.on_battlefield(other) && self.current_kinds(other) & kinds != 0)
+                })
+            },
             TargetGroupConstraint::DifferentControllers => object.zone == Zone::Battlefield && chosen.iter().filter(|b| b.group == group).all(|b| {
                 matches!(b.target, Target::Card(other) if self.state.objects.get(other as usize).is_some_and(|o| o.controller != object.controller))
             }),
@@ -2764,8 +2769,11 @@ impl Game {
                     && item.target_type_lki(before.reference).is_none()
                     && (item.needs_target_relation_lki(TargetGroupConstraint::SharedCreatureType)
                         || before.zone == Zone::Battlefield
-                            && item
-                                .needs_target_relation_lki(TargetGroupConstraint::SharedCardType))
+                            && (item
+                                .needs_target_relation_lki(TargetGroupConstraint::SharedCardType)
+                                || item.needs_target_relation_lki(
+                                    TargetGroupConstraint::SharedPermanentType,
+                                )))
                 {
                     let facts = *facts.get_or_insert_with(|| TargetTypeLki {
                         kinds: before.kinds,
@@ -2823,24 +2831,33 @@ impl Game {
 
     /// Index compatible first picks in one traversal. A shared type needs
     /// another card in its zone. A controller or graveyard must supply the full minimum.
-    fn target_partners(&self, a: &Announcement, count: usize) -> Option<IdSet> {
-        if count != 0 || a.spec.min < 2 {
+    pub(super) fn target_partners(
+        &self,
+        item: &SpellView,
+        spec: TargetSpec,
+        count: usize,
+    ) -> Option<IdSet> {
+        if count != 0 || spec.min < 2 {
             return None;
         }
         use TargetGroupConstraint::{
-            SameController, SameGraveyard, SharedCardType, SharedCreatureType,
+            SameController, SameGraveyard, SharedCardType, SharedCreatureType, SharedPermanentType,
         };
-        let constraint = a.spec.rule.group_constraint()?;
+        let constraint = spec.rule.group_constraint()?;
         if !matches!(
             constraint,
-            SharedCreatureType | SharedCardType | SameController | SameGraveyard
+            SharedCreatureType
+                | SharedCardType
+                | SharedPermanentType
+                | SameController
+                | SameGraveyard
         ) {
             return None;
         }
         let mut supported = IdSet::default();
         let mut by_player = [Vec::new(), Vec::new()];
         let mut first = Vec::<Option<CardId>>::new();
-        self.visit_item_targets(&a.item, a.spec.rule, |target| {
+        self.visit_item_targets(item, spec.rule, |target| {
             let Target::Card(id) = target else {
                 return false;
             };
@@ -2867,8 +2884,11 @@ impl Game {
                         record(2 * kind + zone);
                     }
                 }
-                SharedCardType => {
-                    let mut kinds = self.current_kinds(id);
+                shared @ (SharedCardType | SharedPermanentType) => {
+                    let mask = shared
+                        .shared_type_mask()
+                        .or_rollback("shared target type mask");
+                    let mut kinds = self.current_kinds(id) & mask;
                     while kinds != 0 {
                         record(kinds.trailing_zeros() as usize);
                         kinds &= kinds - 1;
@@ -2881,7 +2901,7 @@ impl Game {
             false
         });
         for cohort in by_player {
-            if cohort.len() >= usize::from(a.spec.min) {
+            if cohort.len() >= usize::from(spec.min) {
                 for &target in legality_work::rows(&cohort) {
                     supported.insert(linear::target(target));
                 }
@@ -2974,11 +2994,11 @@ impl Game {
                 && self.target_fits_assigned_slot(item, index, group.rule, bound.target)
                     == Some(true);
         }
-        if constraint == TargetGroupConstraint::SharedCardType {
+        if let Some(mask) = constraint.shared_type_mask() {
             let Target::Card(id) = bound.target else {
                 return false;
             };
-            let kinds = self.current_kinds(id);
+            let kinds = self.current_kinds(id) & mask;
             return legality_work::rows(&item.targets)
                 .iter()
                 .filter(|other| other.group == bound.group && other.target != bound.target)
@@ -4102,6 +4122,7 @@ impl Game {
                     TargetGroupConstraint::DifferentControllers
                     | TargetGroupConstraint::SameController
                     | TargetGroupConstraint::SharedCardType
+                    | TargetGroupConstraint::SharedPermanentType
                     | TargetGroupConstraint::ControllerOfPlayerGroup(_)
                     | TargetGroupConstraint::AttachedToGroup(_) => Some(Zone::Battlefield),
                     TargetGroupConstraint::OtherThanGroup(_)
