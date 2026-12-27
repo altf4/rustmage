@@ -64,11 +64,21 @@ pub(super) fn exercise_search(audit: &mut Audit) {
         .rules("Opt", &SPLIT)
         .start(audit);
     t.resolve("Opt");
-    let a = t.id("Bear Cub");
-    let b = t.id("Hill Giant");
-    for card in [a, b] {
-        t.act(Action::ChooseSearch { card });
-    }
+    let find = |game: &Game, name| {
+        game.legal_actions()
+            .into_iter()
+            .find_map(|action| match action {
+                Action::ChooseSearch { card } if game.object_view(card).card == named(name) => {
+                    Some(card)
+                }
+                _ => None,
+            })
+            .unwrap()
+    };
+    let a = find(t.game(), "Bear Cub");
+    t.act(Action::ChooseSearch { card: a });
+    let b = find(t.game(), "Hill Giant");
+    t.act(Action::ChooseSearch { card: b });
     t.act(Action::FinishSearch);
     assert_eq!(t.kind(), K::EffectSearch);
     assert_eq!(t.game().actor(), Some(P0));
