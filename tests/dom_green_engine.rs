@@ -204,3 +204,180 @@ fn permanent_group_animation_retains_land_types_and_expires_on_its_controllers_t
         assert!(!game.object_view(land).has_subtype("Elemental"));
     }
 }
+
+const EQUIPPED_BLOCK_TRIGGER: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::SelfBlocksOrBecomesBlockedByEquippedCreature,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::ScheduleStepWithEventEquipmentThisTurn {
+                step: TriggerStep::EndCombat,
+                ability: 1,
+            }],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::Reflexive,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::DestroyEventEquipment],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+fn pass_pair_dom(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+fn advance_combat_to(game: &mut Game, ready: impl Fn(&Game) -> bool) {
+    for _ in 0..32 {
+        if ready(game) {
+            return;
+        }
+        choose(game, |action| {
+            matches!(action, Action::Pass | Action::AssignDamage { .. })
+        });
+    }
+    panic!("combat decision did not arrive");
+}
+
+fn declare_block_pairs(game: &mut Game, attacker: CardId, blockers: &[CardId]) {
+    game.begin_step(Step::BeginCombat);
+    game.give_priority();
+    advance_combat_to(game, |game| game.state.pending == Pending::Attackers);
+    act(game, Action::Attack { card: attacker });
+    act(game, Action::FinishAttackers);
+    advance_combat_to(game, |game| game.state.pending == Pending::Blockers);
+    for &blocker in blockers {
+        act(game, Action::Block { blocker, attacker });
+    }
+    act(game, Action::FinishBlockers);
+}
+
+#[test]
+fn equipped_block_pair_preserves_departure_attachments_before_and_after_scheduling() {
+    let creature = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(creature, &EQUIPPED_BLOCK_TRIGGER)]);
+    let player = Player::P0;
+    for depart_before_scheduling in [true, false] {
+        let mut game = scenario(player);
+        let ooze = spawn(&mut game, player, creature, Zone::Battlefield);
+        let bearer = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+        let second = put(
+            &mut game,
+            player.other(),
+            "Kargan Intimidator",
+            Zone::Battlefield,
+        );
+        let sword = put(&mut game, player.other(), "Short Sword", Zone::Battlefield);
+        let bounce = put(&mut game, player, "Disperse", Zone::Hand);
+        let strike = put(&mut game, player.other(), "Resolute Strike", Zone::Hand);
+        let bearer_ref = game.object_ref(bearer);
+        let sword_ref = game.object_ref(sword);
+        assert!(game.attach_equipment(sword_ref, bearer_ref));
+        declare_block_pairs(&mut game, ooze, &[bearer, second]);
+        let stack = game.observe(player).stack;
+        assert_eq!(stack.len(), 1, "the unequipped blocker must not trigger");
+        assert_eq!(stack[0].event_object.as_ref().unwrap().object, bearer_ref);
+
+        if !depart_before_scheduling {
+            pass_pair_dom(&mut game);
+        }
+        cast(&mut game, bounce, Some(Target::Card(bearer)));
+        pass_pair_dom(&mut game);
+        assert_eq!(game.object_view(bearer).zone, Zone::Hand);
+        assert_eq!(game.object_view(sword).attached_to, None);
+
+        if game.actor() == Some(player) {
+            act(&mut game, Action::Pass);
+        }
+        cast(&mut game, strike, Some(Target::Card(second)));
+        pass_pair_dom(&mut game);
+        act(
+            &mut game,
+            Action::ChooseEquipmentAttachment {
+                equipment: Some(sword_ref),
+            },
+        );
+        assert_eq!(
+            game.object_view(sword).attached_to,
+            Some(game.object_ref(second))
+        );
+        if depart_before_scheduling {
+            pass_pair_dom(&mut game);
+        }
+        for viewer in [player, player.other()] {
+            let delayed = game.observe(viewer).delayed_steps.unwrap();
+            assert_eq!(delayed.len(), 1);
+            let event = delayed[0].item.event_object.as_ref().unwrap();
+            assert_eq!(event.object, bearer_ref);
+            assert_eq!(
+                event.facts,
+                EventObjectFacts::AttachedEquipment(vec![sword_ref])
+            );
+        }
+        advance_combat_to(&mut game, |game| {
+            game.state.step == Step::EndCombat && !game.state.stack.is_empty()
+        });
+        assert_eq!(game.object_view(ooze).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(sword).zone, Zone::Battlefield);
+
+        let saved = game.snapshot();
+        let idx = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == Action::Pass)
+            .unwrap();
+        let actor = game.actor().unwrap();
+        pass_pair_dom(&mut game);
+        let expected = game.snapshot();
+        assert_eq!(game.object_view(sword).zone, Zone::Graveyard);
+        game.restore(&saved).unwrap();
+        game.apply_index(actor, game.revision(), idx).unwrap();
+        act(&mut game, Action::Pass);
+        assert_eq!(game.snapshot(), expected);
+    }
+}
+
+#[test]
+fn equipped_attackers_trigger_and_live_bearers_lose_only_the_current_equipment() {
+    let creature = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(creature, &EQUIPPED_BLOCK_TRIGGER)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let ooze = spawn(&mut game, player.other(), creature, Zone::Battlefield);
+    let attacker = put(&mut game, player, "Centaur Courser", Zone::Battlefield);
+    let spare = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let initial = put(&mut game, player, "Short Sword", Zone::Battlefield);
+    let current = put(&mut game, player, "Short Sword", Zone::Battlefield);
+    let attacker_ref = game.object_ref(attacker);
+    let spare_ref = game.object_ref(spare);
+    let initial_ref = game.object_ref(initial);
+    let current_ref = game.object_ref(current);
+    assert!(game.attach_equipment(initial_ref, attacker_ref));
+
+    declare_block_pairs(&mut game, attacker, &[ooze]);
+    assert_eq!(game.state.stack.len(), 1);
+    pass_pair_dom(&mut game);
+    let delayed = game.observe(player).delayed_steps.unwrap();
+    assert_eq!(delayed[0].item.controller, player.other());
+    assert_eq!(
+        delayed[0].item.event_object.as_ref().unwrap().object,
+        attacker_ref
+    );
+    // Use the real attachment executor to isolate the new continuous rule from equip timing.
+    assert!(game.attach_equipment(initial_ref, spare_ref));
+    assert!(game.attach_equipment(current_ref, attacker_ref));
+    let ooze_ref = game.object_ref(ooze);
+    game.move_object(ooze, Zone::Exile);
+    assert_ne!(game.object_ref(ooze), ooze_ref);
+
+    advance_combat_to(&mut game, |game| {
+        game.state.step == Step::EndCombat && !game.state.stack.is_empty()
+    });
+    pass_pair_dom(&mut game);
+    assert_eq!(game.object_view(attacker).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(initial).attached_to, Some(spare_ref));
+    assert_eq!(game.object_view(current).zone, Zone::Graveyard);
+}

@@ -48,6 +48,35 @@ impl Game {
         objects: impl IntoIterator<Item = ObjectRef>,
         expires_turn: Option<u32>,
     ) {
+        let packet = self.delayed_step_packet(item, ability, objects);
+        self.push_delayed_step(packet, step, relation, expires_turn);
+    }
+
+    pub(super) fn schedule_delayed_event_equipment(
+        &mut self,
+        item: &SpellView,
+        step: TriggerStep,
+        ability: u16,
+    ) {
+        let Some(event) = item
+            .event_object
+            .as_ref()
+            .filter(|event| matches!(event.facts, EventObjectFacts::AttachedEquipment(_)))
+        else {
+            return;
+        };
+        let mut packet = self.delayed_step_packet(item, ability, None);
+        packet.event_object = Some(event.clone());
+        self.push_delayed_step(packet, step, CastRelation::Any, Some(self.state.turn));
+    }
+
+    fn push_delayed_step(
+        &mut self,
+        packet: SpellView,
+        step: TriggerStep,
+        relation: CastRelation,
+        expires_turn: Option<u32>,
+    ) {
         let steps: &'static [Step] = match step {
             TriggerStep::Upkeep => &[Step::Upkeep],
             TriggerStep::Draw => &[Step::Draw],
@@ -59,11 +88,10 @@ impl Game {
             TriggerStep::End => &[Step::End],
         };
         let active_player = match relation {
-            CastRelation::You => Some(item.controller),
-            CastRelation::Opponent => Some(item.controller.other()),
+            CastRelation::You => Some(packet.controller),
+            CastRelation::Opponent => Some(packet.controller.other()),
             CastRelation::Any => None,
         };
-        let packet = self.delayed_step_packet(item, ability, objects);
         self.state
             .linked_choices
             .get_or_insert_default()

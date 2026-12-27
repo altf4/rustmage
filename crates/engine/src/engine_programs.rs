@@ -1959,6 +1959,7 @@ impl Game {
                     | TriggerCondition::SelfBlocksCreature
                     | TriggerCondition::SelfBlocksOrBecomesBlockedByCreature
                     | TriggerCondition::SelfBlocksOrBecomesBlockedByCreatureWithKeyword(_)
+                    | TriggerCondition::SelfBlocksOrBecomesBlockedByEquippedCreature
                     | TriggerCondition::SelfBecomesBlockedByCreature
                     | TriggerCondition::SelfBecomesBlocked
                     | TriggerCondition::SourceOrEquippedCreatureBecomesBlocked
@@ -5086,38 +5087,45 @@ impl Game {
     ) {
         // An attachment grants the creature the trigger. Its controller, source
         // and multiplicity belong to that creature even if the grantor later leaves.
-        let providers: Vec<_> = self
-            .state
-            .attachment_sources
-            .iter()
-            .copied()
-            .filter(|&id| {
-                self.on_battlefield(id)
-                    && self.has_trigger(id, |ability| {
-                        ability.condition.is_granted()
-                            && matches!(
+        let providers: Vec<_> =
+            self.state
+                .attachment_sources
+                .iter()
+                .copied()
+                .filter(|&id| {
+                    self.on_battlefield(id)
+                        && self.has_trigger(id, |ability| {
+                            ability.condition.is_granted()
+                                && matches!(
                                 ability.condition.event(),
-                                TriggerCondition::SelfBlocksOrBecomesBlockedByCreatureWithKeyword(
-                                    _
-                                )
+                                TriggerCondition::SelfBlocksOrBecomesBlockedByCreatureWithKeyword(_)
+                                    | TriggerCondition::SelfBlocksOrBecomesBlockedByEquippedCreature
                             )
-                    })
-            })
-            .collect();
+                        })
+                })
+                .collect();
         let grants = self.indexed_trigger_sources(&providers);
+        let mut equipped = None;
         for pair in first_new_block..self.state.blocks.len() {
             let (blocker, attacker) = self.state.blocks[pair];
-            self.block_subject_triggers(blocker, attacker, TriggerCondition::SelfBlocksCreature);
+            self.block_subject_triggers(
+                blocker,
+                attacker,
+                TriggerCondition::SelfBlocksCreature,
+                &mut equipped,
+            );
             self.block_subject_triggers(
                 attacker,
                 blocker,
                 TriggerCondition::SelfBecomesBlockedByCreature,
+                &mut equipped,
             );
             for (id, other) in [(blocker, attacker), (attacker, blocker)] {
                 self.block_subject_triggers(
                     id,
                     other,
                     TriggerCondition::SelfBlocksOrBecomesBlockedByCreature,
+                    &mut equipped,
                 );
                 for (source, grant) in &grants {
                     let Some(grant) = grant else {
@@ -5127,10 +5135,12 @@ impl Game {
                         continue;
                     }
                     for (index, ability) in source.trigger_templates_from(Some(grant)) {
-                        if let TriggerCondition::SelfBlocksOrBecomesBlockedByCreatureWithKeyword(
-                            keyword,
-                        ) = ability.condition.event()
-                            && self.keywords(other).contains(keyword)
+                        let event = ability.condition.event();
+                        if matches!(
+                            event,
+                            TriggerCondition::SelfBlocksOrBecomesBlockedByCreatureWithKeyword(_)
+                                | TriggerCondition::SelfBlocksOrBecomesBlockedByEquippedCreature
+                        ) && self.block_pair_event_matches(event, other, &mut equipped)
                         {
                             self.queue_block_subject(
                                 source,
@@ -5138,6 +5148,7 @@ impl Game {
                                 other,
                                 ability.program,
                                 Some(*grant),
+                                event == TriggerCondition::SelfBlocksOrBecomesBlockedByEquippedCreature,
                             );
                         }
                     }
@@ -5148,7 +5159,12 @@ impl Game {
             return;
         }
         for &id in newly_blocked {
-            self.block_subject_triggers(id, id, TriggerCondition::SelfBecomesBlocked);
+            self.block_subject_triggers(
+                id,
+                id,
+                TriggerCondition::SelfBecomesBlocked,
+                &mut equipped,
+            );
         }
         let sources: Vec<_> = self
             .state
@@ -5225,7 +5241,36 @@ impl Game {
         }
     }
 
-    fn block_subject_triggers(&mut self, source: CardId, other: CardId, event: TriggerCondition) {
+    fn block_pair_event_matches(
+        &self,
+        event: TriggerCondition,
+        other: CardId,
+        equipped: &mut Option<linear::IdSet>,
+    ) -> bool {
+        match event {
+            TriggerCondition::SelfBlocksOrBecomesBlockedByCreatureWithKeyword(keyword) => {
+                self.keywords(other).contains(keyword)
+            }
+            TriggerCondition::SelfBlocksOrBecomesBlockedByEquippedCreature => equipped
+                .get_or_insert_with(|| {
+                    let mut recipients = linear::IdSet::default();
+                    for (recipient, _) in self.live_equipment_links() {
+                        recipients.insert(recipient.card);
+                    }
+                    recipients
+                })
+                .contains(other),
+            _ => true,
+        }
+    }
+
+    fn block_subject_triggers(
+        &mut self,
+        source: CardId,
+        other: CardId,
+        event: TriggerCondition,
+        equipped: &mut Option<linear::IdSet>,
+    ) {
         let observes = |ability: &crate::cards::TriggeredAbility| {
             !ability.condition.is_granted()
                 && (ability.condition.event() == event
@@ -5233,6 +5278,7 @@ impl Game {
                         && matches!(
                             ability.condition.event(),
                             TriggerCondition::SelfBlocksOrBecomesBlockedByCreatureWithKeyword(_)
+                                | TriggerCondition::SelfBlocksOrBecomesBlockedByEquippedCreature
                         )))
         };
         if !self.has_trigger(source, observes) {
@@ -5240,12 +5286,16 @@ impl Game {
         }
         let source = self.object_view(source);
         for (index, ability) in source.trigger_templates() {
-            if observes(ability)
-                && !matches!(ability.condition.event(),
-                TriggerCondition::SelfBlocksOrBecomesBlockedByCreatureWithKeyword(keyword)
-                    if !self.keywords(other).contains(keyword))
-            {
-                self.queue_block_subject(&source, index, other, ability.program, None);
+            let event = ability.condition.event();
+            if observes(ability) && self.block_pair_event_matches(event, other, equipped) {
+                self.queue_block_subject(
+                    &source,
+                    index,
+                    other,
+                    ability.program,
+                    None,
+                    event == TriggerCondition::SelfBlocksOrBecomesBlockedByEquippedCreature,
+                );
             }
         }
     }
@@ -5257,6 +5307,7 @@ impl Game {
         id: CardId,
         program: &[Instruction],
         grant: Option<AttachmentTriggerView>,
+        capture_equipment: bool,
     ) {
         if self.queue_trigger_from(source, index, grant.map(Box::new)) {
             let object = self.object_ref(id);
@@ -5288,7 +5339,9 @@ impl Game {
             }
             packet.entering_object = Some(object);
             packet.refer_objects([object]);
-            let facts = if uses_attacked_defender(program) {
+            let facts = if capture_equipment {
+                Some(EventObjectFacts::AttachedEquipment(Vec::new()))
+            } else if uses_attacked_defender(program) {
                 Some(EventObjectFacts::DefenderAttackDepartures(Vec::new()))
             } else if linear::instructions(program).any(|instruction| {
                 matches!(instruction, Instruction::GrowCreaturesBlockingSource { .. })
@@ -10200,6 +10253,10 @@ impl Game {
                         .clone();
                     self.schedule_delayed_step(&item, step, relation, ability, objects, None);
                 }
+                Instruction::ScheduleStepWithEventEquipmentThisTurn { step, ability } => {
+                    self.schedule_delayed_event_equipment(&item, step, ability);
+                }
+                Instruction::DestroyEventEquipment => self.destroy_event_equipment(&item),
                 Instruction::ScheduleStepWithTargetThisTurn {
                     step,
                     relation,

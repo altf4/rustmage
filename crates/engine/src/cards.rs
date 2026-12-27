@@ -5143,6 +5143,13 @@ pub enum Instruction {
         relation: CastRelation,
         ability: u16,
     },
+    /// Follow the exact Equipment-bearing event object into a one-shot step trigger.
+    ScheduleStepWithEventEquipmentThisTurn {
+        step: TriggerStep,
+        ability: u16,
+    },
+    /// Destroy live attachments or the captured Equipment from the bearer's departure.
+    DestroyEventEquipment,
     /// Gain control of a delayed exact battlefield cohort, untap it, and
     /// grant haste until cleanup.
     TakeDelayedBattlefieldObjectsUntilEndTurn,
@@ -13833,6 +13840,8 @@ pub enum TriggerCondition {
     SelfBlocksOrBecomesBlockedByCreature,
     /// Test the opposing creature's keyword at the moment this pair forms.
     SelfBlocksOrBecomesBlockedByCreatureWithKeyword(Keywords),
+    /// One event for each equipped creature in a block pair with this source.
+    SelfBlocksOrBecomesBlockedByEquippedCreature,
     /// One event for each creature that blocks this attacker.
     SelfBecomesBlockedByCreature,
     /// One trigger when this attacker becomes blocked, regardless of blocker count.
