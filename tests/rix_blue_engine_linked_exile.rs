@@ -248,12 +248,8 @@ fn printed_exile_pairs_on_the_same_permanent_keep_distinct_thresholds_and_choice
     assert_eq!(game.observe(other).ability_exile_links.len(), 3);
 
     activate_link(&mut game, source, 2, None);
-    reject(
-        &mut game,
-        Action::ChooseLinkedExile {
-            object: game.object_ref(unrelated),
-        },
-    );
+    let unrelated = game.object_ref(unrelated);
+    reject(&mut game, Action::ChooseLinkedExile { object: unrelated });
     let action = Action::ChooseLinkedExile {
         object: game.object_ref(second),
     };
@@ -270,6 +266,6 @@ fn printed_exile_pairs_on_the_same_permanent_keep_distinct_thresholds_and_choice
     assert_eq!(game.snapshot(), indexed.snapshot());
     assert_eq!(game.object_view(second).zone, Zone::Battlefield);
     assert_eq!(game.object_view(second).controller, player);
-    assert_eq!(game.object_view(unrelated).zone, Zone::Exile);
+    assert_eq!(game.object_view(unrelated.card).zone, Zone::Exile);
     assert_eq!(game.object_view(first).zone, Zone::Exile);
 }
