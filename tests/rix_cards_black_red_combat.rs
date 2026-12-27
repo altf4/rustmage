@@ -118,7 +118,11 @@ fn dire_fleet_poisoner_can_flash_in_and_only_boost_an_attacking_pirate() {
     let mut game = scenario(P);
     let pirate = put(&mut game, P, "Goblin Trailblazer", Zone::Battlefield);
     let onlooker = put(&mut game, P, "Brazen Freebooter", Zone::Battlefield);
+    let swamps = [0, 1].map(|_| put(&mut game, P, "Swamp", Zone::Battlefield));
     attack(&mut game, pirate);
+    for card in swamps {
+        act(&mut game, Action::TapMana { card });
+    }
     let poisoner = cast_named(&mut game, "Dire Fleet Poisoner", None);
     pass_pair(&mut game);
     reject(
@@ -148,6 +152,9 @@ fn forerunner_of_the_empire_tutors_then_may_damage_each_creature() {
     pass_pair(&mut game);
     act(&mut game, Action::ChooseOptional { accept: true });
     act(&mut game, Action::ChooseSearch { card: chosen });
+    if game.legal_actions().contains(&Action::FinishSearch) {
+        act(&mut game, Action::FinishSearch);
+    }
     settle(&mut game);
     assert_eq!(game.state.players[P.index()].library.last(), Some(&chosen));
     let new_dinosaur = cast_named(&mut game, "Orazca Raptor", None);
@@ -246,9 +253,14 @@ fn see_red_checks_actual_attack_history_alongside_the_raid_entry() {
         assert_eq!(stats(&game, host), (4, 3));
         assert!(game.keywords(host).contains(Keywords::FIRST_STRIKE));
         if attacked {
+            let lands = ["Mountain", "Forest", "Forest"]
+                .map(|name| put(&mut game, P, name, Zone::Battlefield));
             attack(&mut game, host);
             game.begin_step(Step::Main2);
             game.give_priority();
+            for card in lands {
+                act(&mut game, Action::TapMana { card });
+            }
         }
         let corsair = cast_named(&mut game, "Swaggering Corsair", None);
         settle(&mut game);

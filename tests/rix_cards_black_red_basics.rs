@@ -68,6 +68,9 @@ fn brazen_freebooter_leaves_a_spendable_treasure() {
         matches!(action, Action::ActivateMana { card, production, .. } | Action::AnnounceMana { card, production, .. }
             if *card == treasure && *production == [0, 0, 1, 0, 0, 0])
     });
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
     assert_eq!(game.state.players[P.index()].mana[2], old_black + 1);
     assert!(treasures(&game).is_empty());
 }
