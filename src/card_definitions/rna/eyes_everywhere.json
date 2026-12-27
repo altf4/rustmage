@@ -80,5 +80,6 @@
     "oracle_text_sha256": "775acf41edccf57258ab2d3801fc1beb1cde4dde0d8f3cc99b2656946b03c3bd",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::eyes_everywhere_scries_and_permanently_exchanges_its_exact_source"
 }

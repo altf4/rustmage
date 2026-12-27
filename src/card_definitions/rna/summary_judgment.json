@@ -85,5 +85,6 @@
     "oracle_text_sha256": "4196122db96db09a2d44cab487eaa348035a20a81f7f2797af3011605cd4e366",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::addendum_uses_actual_cast_timing_for_power_damage_bounce_and_untap"
 }

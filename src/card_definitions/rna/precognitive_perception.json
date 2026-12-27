@@ -65,5 +65,6 @@
     "oracle_text_sha256": "a5258751356adbf0ef9e6dd7668c7e9bda04b932f728e0d72525cd54bdd51154",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::insight_and_perception_draw_in_both_windows_and_only_add_their_main_phase_bonus"
 }

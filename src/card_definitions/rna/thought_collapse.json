@@ -75,5 +75,6 @@
     "oracle_text_sha256": "be97a44f43dfc960d590e11c7b60f62f3eee8f90b8d85102e66df6d0eb6ffe52",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::absorb_collapse_and_quench_use_distinct_results_on_an_actual_spell"
 }

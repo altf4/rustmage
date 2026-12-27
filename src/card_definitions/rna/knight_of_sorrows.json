@@ -60,5 +60,6 @@
     "oracle_text_sha256": "14d659c7370650a83fd476bb8b0d7f69c7512ffc587b04cf175c19f5ce96417a",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::forbidding_spirit_charges_separately_and_knight_blocks_two_then_makes_a_spirit"
 }

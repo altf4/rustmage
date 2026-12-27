@@ -95,5 +95,6 @@
     "oracle_text_sha256": "1541dbe767acf933e00c6d7860ce3f471f3a7efeeeb9d0f638153cd59f9e8d75",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::sentinel_and_acuity_use_their_own_printed_addendum_conditions"
 }

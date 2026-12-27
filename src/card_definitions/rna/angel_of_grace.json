@@ -95,5 +95,6 @@
     "oracle_text_sha256": "07af2a99167bc4afa41cbf8c203f6cd1a8a7ce867114ad9d2cc5ad40ed19962d",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::angel_of_grace_flashes_in_to_set_a_damage_floor_and_resets_life_from_graveyard"
 }
