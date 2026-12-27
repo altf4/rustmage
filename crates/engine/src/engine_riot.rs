@@ -143,6 +143,17 @@ pub struct EntryRiotChoiceView {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn grant_cast_mana_riot(&mut self, item: &mut SpellView, instances: u64) {
+        if instances == 0 {
+            return;
+        }
+        let spell = item.source.or_rollback("paid spell source").object;
+        for _ in 0..instances {
+            self.grant_stack_keywords_expiring(spell, Keywords::RIOT, None);
+        }
+        item.source_keywords = item.source_keywords.union(Keywords::RIOT);
+    }
+
     pub(super) fn may_enter_with_riot(&self, card: Card, token: bool) -> bool {
         card.keywords().contains(Keywords::RIOT) || grants_riot(self).includes(token)
     }

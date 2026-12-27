@@ -11678,7 +11678,7 @@ impl Game {
                         .ok_or(Error::InvalidState("active announcement"))?
                         .payment = Some(payment);
                 } else {
-                    let item = self
+                    let mut item = self
                         .state
                         .stack
                         .last()
@@ -11695,11 +11695,13 @@ impl Game {
                             Keywords::HASTE,
                         );
                     }
+                    self.grant_cast_mana_riot(&mut item, outcome.riot_instances);
                     let spell = self
                         .state
                         .stack
                         .last_mut()
                         .ok_or(Error::InvalidState("stack item"))?;
+                    spell.source_keywords = item.source_keywords;
                     spell
                         .cast
                         .as_mut()

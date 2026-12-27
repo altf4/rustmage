@@ -1609,6 +1609,8 @@ pub enum ManaSpellBonus {
     DragonCreatureHaste,
     Uncounterable,
     CopyRedInstantSorcery,
+    /// Each unit spent to cast a creature spell grants that spell one Riot.
+    CreatureSpellRiot,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize)]

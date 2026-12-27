@@ -73,6 +73,7 @@ pub enum ManaSpellBonusView {
     DragonCreatureHaste,
     Uncounterable,
     CopyRedInstantSorcery,
+    CreatureSpellRiot,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -161,6 +162,7 @@ pub(super) struct SpendOutcome {
     pub treasure_units: u64,
     pub haste: bool,
     pub uncounterable: bool,
+    pub riot_instances: u64,
     #[allow(clippy::box_collection)]
     pub copies: Option<Box<Vec<(ManaCopySource, u64)>>>,
     pub provenance: Option<Box<SpellManaProvenance>>,
@@ -362,6 +364,7 @@ impl Quality {
                 ManaSpellBonus::Uncounterable => ManaSpellBonusView::Uncounterable,
                 ManaSpellBonus::DragonCreatureHaste => ManaSpellBonusView::DragonCreatureHaste,
                 ManaSpellBonus::CopyRedInstantSorcery => ManaSpellBonusView::CopyRedInstantSorcery,
+                ManaSpellBonus::CreatureSpellRiot => ManaSpellBonusView::CreatureSpellRiot,
             },
             retention: quality.retention,
             copy_source: (quality.spell_bonus == ManaSpellBonus::CopyRedInstantSorcery)
@@ -591,6 +594,10 @@ impl Quality {
         self.spell_bonus == ManaSpellBonusView::DragonCreatureHaste
             && matches!(purpose, Purpose::Spell(facts)
                 if facts.kinds & CREATURE_KIND != 0 && facts.has_subtype("Dragon"))
+    }
+    fn grants_riot(self, purpose: Purpose) -> bool {
+        self.spell_bonus == ManaSpellBonusView::CreatureSpellRiot
+            && matches!(purpose, Purpose::Spell(facts) if facts.kinds & CREATURE_KIND != 0)
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1632,6 +1639,7 @@ impl Game {
                 std::cmp::Ordering::Less => !q.treasure_source,
             };
             let bonus = q.grants_haste(request.purpose)
+                || q.grants_riot(request.purpose)
                 || matches!(request.purpose, Purpose::Spell(_))
                     && q.spell_bonus == ManaSpellBonusView::Uncounterable
                 || matches!(request.purpose, Purpose::Spell(facts) if facts.kinds & (4 | 8) != 0 && facts.card.colors() & 8 != 0)
@@ -2197,6 +2205,13 @@ impl Game {
             }
             if allocation != [0; 6] && original.quality.grants_haste(purpose) {
                 outcome.haste = true
+            }
+            if allocation != [0; 6] && original.quality.grants_riot(purpose) {
+                let count = allocation.into_iter().map(u64::from).sum::<u64>();
+                outcome.riot_instances = outcome
+                    .riot_instances
+                    .checked_add(count)
+                    .capacity("paid Riot ability instance count exhausted");
             }
             if allocation != [0; 6]
                 && original.quality.spell_bonus == ManaSpellBonusView::CopyRedInstantSorcery

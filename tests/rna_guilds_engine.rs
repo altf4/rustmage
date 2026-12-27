@@ -284,3 +284,184 @@ fn nontoken_riot_grant_does_not_schedule_a_large_token_batch() {
             .all(|&token| !game.keywords(token).contains(Keywords::RIOT))
     );
 }
+
+const RIOT_MANA: ManaProduction = ManaProduction::Tagged {
+    production: &ManaProduction::Choice {
+        mask: (1 << 3) | (1 << 4),
+        amount: 1,
+    },
+    quality: &ManaQuality {
+        restriction: ManaRestriction::Unrestricted,
+        spell_bonus: ManaSpellBonus::CreatureSpellRiot,
+        retention: ManaRetention::Step,
+    },
+};
+
+const RIOT_MANA_PROVIDER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cost: ActivationCost {
+            loyalty: Some(1),
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::AddMana(RIOT_MANA)],
+        sorcery: true,
+        once_per_turn: false,
+        cycling: false,
+        exhaust: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+fn produce_riot_mana(game: &mut Game, source: CardId, production: Mana) {
+    activate(game, source, None);
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+    act(game, Action::ChooseMana { production });
+    assert!(matches!(game.state.pending, Pending::Priority));
+}
+
+fn pay_green(game: &mut Game, spell: CardId) {
+    act(game, Action::AnnounceCast { card: spell });
+    act(
+        game,
+        Action::PayCosts {
+            payment: [0, 0, 0, 0, 1, 0],
+        },
+    );
+}
+
+#[test]
+fn paid_riot_mana_grants_each_instance_to_the_exact_cast_spell_and_entrant() {
+    let first_definition = Card::from_name("Domri, Anarch of Bolas").unwrap();
+    let second_definition = Card::from_name("Chandra, Acolyte of Flame").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (first_definition, &RIOT_MANA_PROVIDER),
+        (second_definition, &RIOT_MANA_PROVIDER),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        game.state.players[player.index()].mana = [0; 6];
+        let first = spawn(&mut game, player, first_definition, Zone::Battlefield);
+        let second = spawn(&mut game, player, second_definition, Zone::Battlefield);
+        for source in [first, second] {
+            game.add_counter(source, CounterKind::Loyalty, 3);
+        }
+        let creature = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+        let plain = put(&mut game, player, "Bear Cub", Zone::Hand);
+        produce_riot_mana(&mut game, first, [0, 0, 0, 1, 0, 0]);
+        produce_riot_mana(&mut game, second, [0, 0, 0, 0, 1, 0]);
+        game.move_object(first, Zone::Exile);
+        game.move_object(second, Zone::Exile);
+
+        act(&mut game, Action::AnnounceCast { card: creature });
+        act(
+            &mut game,
+            Action::PayCosts {
+                payment: [0, 0, 0, 1, 1, 0],
+            },
+        );
+        assert!(game.keywords(creature).contains(Keywords::RIOT));
+        let spell = game.object_ref(creature);
+        let effects = game.observe(player).keyword_effects;
+        assert_eq!(
+            effects
+                .iter()
+                .filter(|row| { row.recipient == spell && row.keywords.contains(Keywords::RIOT) })
+                .count(),
+            2
+        );
+        let checkpoint = game.snapshot();
+
+        // An ordinary counterspell can stop the exact spell with the Riot grants.
+        let counterspell = put(&mut game, player.other(), "Counterspell", Zone::Hand);
+        act(&mut game, Action::Pass);
+        cast(&mut game, counterspell, Some(Target::Spell(creature)));
+        settle(&mut game);
+        assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
+        assert!(!game.keywords(creature).contains(Keywords::RIOT));
+
+        game.restore(&checkpoint).unwrap();
+        game.state.players[player.index()].mana = [0, 1, 0, 0, 1, 0];
+        let copier = put(&mut game, player, "Double Major", Zone::Hand);
+        cast(&mut game, copier, Some(Target::Spell(creature)));
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert!(game.observe(player).entry_riot.is_none());
+        let copied_token = game.controlled_token_ids(player).next().unwrap();
+        assert!(!game.keywords(copied_token).contains(Keywords::RIOT));
+
+        game.restore(&checkpoint).unwrap();
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        let offered = game.observe(player).entry_riot.unwrap();
+        assert_eq!((offered.entrant, offered.remaining), (spell, 2));
+        act(&mut game, Action::ChooseEntryRiot { counter: true });
+        act(&mut game, Action::ChooseEntryRiot { counter: false });
+        assert_eq!(game.counter_count(creature, CounterKind::PlusOne), 1);
+        assert!(
+            game.keywords(creature)
+                .contains(Keywords::HASTE.union(Keywords::RIOT))
+        );
+        assert!(!game.keywords(plain).contains(Keywords::RIOT));
+        game.move_object(creature, Zone::Exile);
+        game.move_object(creature, Zone::Battlefield);
+        assert!(!game.keywords(creature).contains(Keywords::HASTE));
+        assert!(!game.keywords(creature).contains(Keywords::RIOT));
+    }
+}
+
+#[test]
+fn riot_mana_can_be_spent_normally_or_preserved_from_an_equal_color_payment() {
+    let definition = Card::from_name("Domri, Anarch of Bolas").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &RIOT_MANA_PROVIDER)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 1, 0];
+    let source = spawn(&mut game, player, definition, Zone::Battlefield);
+    game.add_counter(source, CounterKind::Loyalty, 3);
+    produce_riot_mana(&mut game, source, [0, 0, 0, 0, 1, 0]);
+    let creature = put(&mut game, player, "Llanowar Elves", Zone::Hand);
+    let noncreature = put(&mut game, player, "Springleaf Drum", Zone::Hand);
+    let checkpoint = game.snapshot();
+    pay_green(&mut game, creature);
+    assert_eq!(game.state.pending, Pending::ManaLotSpend { player });
+    let payment_choice = game.snapshot();
+    let spend = Action::ChooseManaLotSpend { amount: 1 };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| action == &spend)
+        .unwrap();
+    act(&mut game, spend);
+    let after_spending = game.snapshot();
+    game.restore(&payment_choice).unwrap();
+    game.apply_index(player, game.revision(), index).unwrap();
+    assert!(game.snapshot() == after_spending);
+    assert!(game.keywords(creature).contains(Keywords::RIOT));
+
+    game.restore(&payment_choice).unwrap();
+    act(&mut game, Action::ChooseManaLotSpend { amount: 0 });
+    assert!(!game.keywords(creature).contains(Keywords::RIOT));
+    settle(&mut game);
+    assert_eq!(game.object_view(creature).zone, Zone::Battlefield);
+    assert_eq!(game.state.players[player.index()].mana[4], 1);
+    pay_green(&mut game, noncreature);
+    assert!(!game.keywords(noncreature).contains(Keywords::RIOT));
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].mana[4], 0);
+
+    game.restore(&checkpoint).unwrap();
+    let other_elf = put(&mut game, player, "Llanowar Elves", Zone::Hand);
+    pay_green(&mut game, noncreature);
+    act(&mut game, Action::ChooseManaLotSpend { amount: 1 });
+    settle(&mut game);
+    pay_green(&mut game, other_elf);
+    assert!(!game.keywords(other_elf).contains(Keywords::RIOT));
+    settle(&mut game);
+}

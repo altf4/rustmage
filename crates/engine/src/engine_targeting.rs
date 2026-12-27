@@ -5038,6 +5038,7 @@ impl Game {
         if outcome.uncounterable {
             self.mark_spell_uncounterable(item.id);
         }
+        self.grant_cast_mana_riot(item, outcome.riot_instances);
         let cast = item.cast.as_mut().or_rollback("paid spell metadata");
         cast.record_payment(payment, outcome.treasure_units);
         item.mana_copy_sources = outcome.copies;
@@ -5862,6 +5863,7 @@ impl Game {
                         Keywords::HASTE,
                     );
                 }
+                self.grant_cast_mana_riot(&mut announcement.item, outcome.riot_instances);
                 announcement
                     .item
                     .cast
