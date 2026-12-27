@@ -6319,6 +6319,11 @@ pub enum Instruction {
         win: u16,
         loss: u16,
     },
+    /// Flip two coins then grant the matching result to the exact source through cleanup.
+    FlipTwoCoinsGrantSourceKeywords {
+        both_heads: Keywords,
+        both_tails: Keywords,
+    },
     FlipCoinsSkipTurns {
         coins: u16,
     },
@@ -8028,6 +8033,11 @@ pub enum Instruction {
     /// Test the effective subtype of an object actually sacrificed as this
     /// ability's cost, frozen before its zone change.
     IfSacrificedKlingon {
+        skip: usize,
+    },
+    /// Continue only if the actual single creature sacrificed as a cost had this live subtype.
+    IfSacrificedCreatureSubtype {
+        subtype: &'static str,
         skip: usize,
     },
     /// Check the last-known legendary supertype of an actual sacrifice cost.

@@ -791,3 +791,150 @@ fn one_player_target_takes_damage_with_only_their_creatures_and_planeswalkers() 
         );
     }
 }
+
+#[test]
+fn a_sacrificed_creature_subtype_is_captured_when_its_cost_is_paid() {
+    const OMNIVORE: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        activated: &[ActivatedAbility {
+            guard: ActivationGuard::Always,
+            origin: ActivationOrigin::Battlefield,
+            cycling: false,
+            exhaust: false,
+            once_per_turn: false,
+            sorcery: false,
+            cost: ActivationCost {
+                generic: 1,
+                mana_component: true,
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::SacrificePermanents(1),
+                    filter: SacrificeFilter {
+                        keywords: Keywords::NONE,
+                        source_only: false,
+                        kinds: 1,
+                        nonland: false,
+                        other: true,
+                        tokens: None,
+                        artifact_enchantment_or_token: false,
+                        subtype: None,
+                    },
+                }),
+                ..ActivationCost::ZERO
+            },
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::Grow {
+                    subject: Subject::Source,
+                    power: 2,
+                    toughness: 2,
+                },
+                Instruction::IfSacrificedCreatureSubtype {
+                    subtype: "Saproling",
+                    skip: 1,
+                },
+                Instruction::GainLife(PlayerSet::Controller, 2),
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &OMNIVORE)]);
+    let player = Player::P1;
+    for (name, gain) in [
+        ("Bear Cub", 0),
+        ("Saproling Token", 2),
+        ("Masked Vandal", 2),
+    ] {
+        let mut game = scenario(player);
+        let source = spawn(&mut game, player, Card::HillGiant, Zone::Battlefield);
+        let creature = put(&mut game, player, name, Zone::Battlefield);
+        act(
+            &mut game,
+            Action::AnnounceActivate {
+                card: source,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
+        let illegal = game.object_ref(source);
+        reject(&mut game, Action::ChooseAdditionalCost { object: illegal });
+        let object = game.object_ref(creature);
+        act(&mut game, Action::ChooseAdditionalCost { object });
+        if matches!(game.state.pending, Pending::PayCosts { .. }) {
+            pay(&mut game);
+        }
+        assert_ne!(game.object_view(creature).zone, Zone::Battlefield);
+
+        let mut source_gone = game.clone();
+        source_gone.move_object(source, Zone::Exile);
+        settle(&mut source_gone);
+        assert_eq!(source_gone.state.players[player.index()].life, 20 + gain);
+
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].life, 20 + gain);
+        assert_eq!(game.object_view(source).power, 4);
+        assert_eq!(game.object_view(source).toughness, 4);
+    }
+}
+
+#[test]
+fn two_owned_coin_flips_grant_exact_keywords_only_when_the_faces_match() {
+    const FLIPS: CardRules = CardRules {
+        effect: Effect::Creature(4, 4),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfAttacks,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::FlipTwoCoinsGrantSourceKeywords {
+                both_heads: Keywords::DOUBLE_STRIKE,
+                both_tails: Keywords::MENACE,
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &FLIPS)]);
+    let player = Player::P0;
+    for heads in 0..=2 {
+        let mut game = scenario(player);
+        let attacker = spawn(&mut game, player, Card::HillGiant, Zone::Battlefield);
+        let seed = (0..100)
+            .find(|&seed| {
+                let mut rng = rustmage_core::rng::Rng(seed);
+                rng.below(2) + rng.below(2) == heads
+            })
+            .unwrap();
+        game.state.rng = rustmage_core::rng::Rng(seed);
+        let mut expected_rng = game.state.rng;
+        assert_eq!(expected_rng.below(2) + expected_rng.below(2), heads);
+        game.state.step = Step::Attackers;
+        game.state.pending = Pending::Attackers;
+        act(&mut game, Action::Attack { card: attacker });
+        act(&mut game, Action::FinishAttackers);
+
+        let mut departed = game.clone();
+        departed.move_object(attacker, Zone::Exile);
+        departed.move_object(attacker, Zone::Battlefield);
+        settle(&mut departed);
+        assert_eq!(departed.state.rng, expected_rng);
+        assert!(
+            !departed
+                .keywords(attacker)
+                .contains(Keywords::DOUBLE_STRIKE)
+        );
+        assert!(!departed.keywords(attacker).contains(Keywords::MENACE));
+
+        settle(&mut game);
+        assert_eq!(game.state.rng, expected_rng);
+        assert_eq!(
+            game.keywords(attacker).contains(Keywords::DOUBLE_STRIKE),
+            heads == 2
+        );
+        assert_eq!(
+            game.keywords(attacker).contains(Keywords::MENACE),
+            heads == 0
+        );
+        game.begin_step(Step::End);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert!(!game.keywords(attacker).contains(Keywords::DOUBLE_STRIKE));
+        assert!(!game.keywords(attacker).contains(Keywords::MENACE));
+    }
+}

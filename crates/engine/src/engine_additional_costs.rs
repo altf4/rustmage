@@ -287,6 +287,7 @@ fn records_sacrifice_outcome(a: &Announcement) -> bool {
                 | Instruction::IfSacrificedOutlaw { .. }
                 | Instruction::IfSacrificedSuspected { .. }
                 | Instruction::IfSacrificedKlingon { .. }
+                | Instruction::IfSacrificedCreatureSubtype { .. }
                 | Instruction::IfSacrificedLegendary { .. }
                 | Instruction::OpponentsSacrificeMatchingPaidCardTypes
                 | Instruction::SearchSacrificedCreatureTypeAndManaValue { .. }
@@ -2335,6 +2336,7 @@ impl Game {
                                 matches!(
                                     instruction,
                                     Instruction::SearchSacrificedCreatureTypeAndManaValue { .. }
+                                        | Instruction::IfSacrificedCreatureSubtype { .. }
                                 )
                             })
                         })

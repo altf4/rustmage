@@ -14847,6 +14847,24 @@ impl Game {
                 Instruction::FlipCoinForCapturedSpell { win, loss } => {
                     self.flip_coin_for_captured_spell(&item, win, loss);
                 }
+                Instruction::FlipTwoCoinsGrantSourceKeywords {
+                    both_heads,
+                    both_tails,
+                } => {
+                    let keywords = match self.flip_coins(item.controller, 2) {
+                        2 => both_heads,
+                        0 => both_tails,
+                        _ => Keywords::NONE,
+                    };
+                    if keywords != Keywords::NONE {
+                        let recipients = self.keyword_subjects(&item, Subject::Source);
+                        self.grant_keyword_effects(
+                            &recipients,
+                            item.source.or_rollback("coin-flip ability source").object,
+                            keywords,
+                        );
+                    }
+                }
                 Instruction::FlipCoinsSkipTurns { coins } => {
                     self.flip_coins_skip_turns(&item, coins)
                 }
@@ -15677,6 +15695,7 @@ impl Game {
                 | Instruction::IfSacrificedOutlaw { skip }
                 | Instruction::IfSacrificedSuspected { skip }
                 | Instruction::IfSacrificedKlingon { skip }
+                | Instruction::IfSacrificedCreatureSubtype { skip, .. }
                 | Instruction::IfSacrificedLegendary { skip } => {
                     let matches =
                         item.paid_additional_cost
@@ -15688,6 +15707,9 @@ impl Game {
                                     paid.sacrificed_suspected
                                 }
                                 Instruction::IfSacrificedKlingon { .. } => paid.sacrificed_klingon,
+                                Instruction::IfSacrificedCreatureSubtype { subtype, .. } => paid
+                                    .sacrificed_creature_types
+                                    .is_some_and(|types| types.contains(subtype)),
                                 Instruction::IfSacrificedLegendary { .. } => {
                                     paid.sacrificed_legendary
                                 }
