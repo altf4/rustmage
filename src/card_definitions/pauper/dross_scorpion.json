@@ -1,0 +1,74 @@
+{
+  "name": "Dross Scorpion",
+  "catalogue_id": 15184,
+  "oracle_id": "132786bb-157c-4e2c-8f82-13df6a667448",
+  "facts_sha256": "148ad36a332e53ef20ea7f4d79dc838b6c8b5650683bbf43ef5bfa9ddd443f3f",
+  "physical_metadata_sha256": "862fceafbf958b918f77ae40388bfa5b39e940df7bf83f50adcf6daed9aaca47",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DrossScorpion.java",
+  "java_sha256": "0f5ce574d243fbd389b06b462c170274c17cbed2cf90b0f6062154d4bed74813",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "ea225063769f9f83c61c4240f4efc564449bf0db88a019cebfd3245a56de5e15"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesThisOrAnotherTriggeredAbility.java",
+      "sha256": "4511f11fe0c29d6984fc30bc40f6c270865b68a607f740f7247998c33b80fe01"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/UntapTargetEffect.java",
+      "sha256": "69bec57593db2620ef750768e381badf6843aefaf7584c796037dcdf87f1b973"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetArtifactPermanent.java",
+      "sha256": "7cbfb4763fc203a4f36b4b779bad8102d058066579a47e323b1ba1dc02153d53"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "27c5381c-2e79-41fa-b1d7-2cf0c6dc1808",
+    "set": "mrd",
+    "collector_number": "164",
+    "uri": "https://scryfall.com/card/mrd/164/dross-scorpion?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/27c5381c-2e79-41fa-b1d7-2cf0c6dc1808",
+    "type_line": "Artifact Creature — Scorpion",
+    "oracle_text_sha256": "68803c2a5fa4d5417b4ab65ca9a0cb1e8d8b1183f780da995625c948dfc91d1d",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered4.rs::death_and_departure_events_check_what_left"
+}

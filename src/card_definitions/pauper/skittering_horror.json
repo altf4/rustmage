@@ -1,0 +1,64 @@
+{
+  "name": "Skittering Horror",
+  "catalogue_id": 15245,
+  "oracle_id": "4344abeb-47ab-4638-b50f-dd502f14c1af",
+  "facts_sha256": "59c7fd815b9164b68fb5bfb047a5b6035b2f65e5a41047cd6025bfcc33acce87",
+  "physical_metadata_sha256": "60ca6acef10f8b66e1da839ee77af1f6b3afdde33bc69fbe3236bafc86fb2b2d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SkitteringHorror.java",
+  "java_sha256": "cf33f2052c875a21489c86b38ff55f2dbcadafd401283eff9208ddb4a3c7608f",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SpellCastControllerTriggeredAbility.java",
+      "sha256": "ce0e43dcafae177c0b5ad79437bfd9ed8bd3f63c57557dda4bbe27ed77ac94a2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeSourceEffect.java",
+      "sha256": "67db08baf9a6cc6c7fad953388bdd2adb74e4c9af4c5e2f5483c8cc546bbb098"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "80cd2771-9681-4b4a-8c2c-a2ffd7361c35",
+    "set": "uds",
+    "collector_number": "70",
+    "uri": "https://scryfall.com/card/uds/70/skittering-horror?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/80cd2771-9681-4b4a-8c2c-a2ffd7361c35",
+    "type_line": "Creature — Phyrexian Horror",
+    "oracle_text_sha256": "ff4b99e81dc08f328bfa788e415fefb9003d0e7e1be357fbd579ae4dbdd43852",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered4.rs::noncreature_instant_and_creature_cast_triggers"
+}

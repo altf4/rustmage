@@ -1,0 +1,54 @@
+{
+  "name": "Yellow Scarves Troops",
+  "catalogue_id": 14784,
+  "oracle_id": "fcfa5671-a7b1-4170-9c72-f18a9eccfa31",
+  "facts_sha256": "2c374a42ef65f918e31c62f92fd548434afc1f835a52be73349e562fb194e842",
+  "physical_metadata_sha256": "2d742bedf1edcb46d377f9c2c3be47f3f7f51e65738da087f37adb407ffe97f6",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/y/YellowScarvesTroops.java",
+  "java_sha256": "ac241bc0b7890472fee493a46a645acd5323e1877d720b4ecb50197fc471588d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/CantBlockAbility.java",
+      "sha256": "e78337c6f4e0c6d913ed6085d1a91b4663b27f6985deb409d78303a0f565dda1"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3ca36a8d-ca44-485e-a219-85814f160c4d",
+    "set": "ptk",
+    "collector_number": "127",
+    "uri": "https://scryfall.com/card/ptk/127/yellow-scarves-troops?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3ca36a8d-ca44-485e-a219-85814f160c4d",
+    "type_line": "Creature — Human Soldier",
+    "oracle_text_sha256": "6789c3591d527fd5afdf867fd8025debf5f054e7c7b4f17a17a7b2153cbbb60c",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics.rs::blocking_restrictions_differ_from_evasion"
+}

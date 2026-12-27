@@ -1,0 +1,59 @@
+{
+  "name": "Frantic Purification",
+  "catalogue_id": 15159,
+  "oracle_id": "b4025136-3146-499a-8c17-ed9de548ab8d",
+  "facts_sha256": "b0a7901b0c1b3496c0dd144e45edd90eb2837d54b39ee9c871f6b7d06a61c05b",
+  "physical_metadata_sha256": "29a7a440b5053fb0bc05d608728ed8757f23b40a665baf2334d9f48ed2463776",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FranticPurification.java",
+  "java_sha256": "5fdd64167e751b3c740993aff86af825eff527e37f0905e6a5cb18507352952e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MadnessAbility.java",
+      "sha256": "90553f9d8b2cb7814ea28f51b7a474daa06c23cbee50f3e34c82669de49efc54"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetEnchantmentPermanent.java",
+      "sha256": "25825f6881ec923b5ecf330ff5d0c79a60e8e305cd5f6d7e08920f16924dbbae"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "04f156d1-2655-42aa-a785-d8eb15cb5422",
+    "set": "tor",
+    "collector_number": "6",
+    "uri": "https://scryfall.com/card/tor/6/frantic-purification?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/04f156d1-2655-42aa-a785-d8eb15cb5422",
+    "type_line": "Instant",
+    "oracle_text_sha256": "ee1a0bceded0bc71ccb446b81d1fb51409482633a4d9647f47c4c0b103fa334e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/cascade_madness.rs::madness_uses_the_discounted_price_with_live_targets"
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Night's Whisper",
+  "catalogue_id": 14989,
+  "oracle_id": "7ffae8f8-3006-4969-a339-6d30678f87ea",
+  "facts_sha256": "1c91a3280f050a45e92d20b48340ab9845ce6bc327891527613687f1926b7a72",
+  "physical_metadata_sha256": "9d2317f7ccbb7978eab29a04cd67f0bb81c8a889d03a34b3248412787db1b2f5",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/n/NightsWhisper.java",
+  "java_sha256": "1e42e538920c160d294c3da59a970be32979875b848b00f987d1597dec61862b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeSourceControllerEffect.java",
+      "sha256": "d384378167b3ab4285c39d5bfba2281fa4481005d6a5e11f6ba81aa2c49c07be"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "e8399c2e-ecc8-41c9-a690-a0eeafb27f77",
+    "set": "hoc",
+    "collector_number": "189",
+    "uri": "https://scryfall.com/card/hoc/189/nights-whisper?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e8399c2e-ecc8-41c9-a690-a0eeafb27f77",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "c7731acf386b76aed6ba1453567b1d31bb9670c3416f85bdb5d5294ea90d0d8f",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Faithless Salvaging",
+  "catalogue_id": 14977,
+  "oracle_id": "0366ccfd-c717-4ea2-8176-86e184f920f4",
+  "facts_sha256": "dee6acb4b7b425cbd66e999cd657310ff1b80c23b5a08a83348c99dbd6b085c4",
+  "physical_metadata_sha256": "4d674027064e46d0e8113156add13113fc6f601d8e97166a743ef3d9e1ee6fa9",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FaithlessSalvaging.java",
+  "java_sha256": "dab466fcbb35d40e61b8db92feb1b161e9efc41646130569feb272dc28baaf32",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardControllerEffect.java",
+      "sha256": "48291599ed7d9537f89672284579f8c07f14b4ac974a3f482efa6ef593837717"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReboundAbility.java",
+      "sha256": "0e5f5b09d23a723572534e6d8a7ad06a505fed5f14692f5ecc7f542bc85cc386"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c6ed4077-4ed5-48fb-91c9-a9195d652978",
+    "set": "mh2",
+    "collector_number": "122",
+    "uri": "https://scryfall.com/card/mh2/122/faithless-salvaging?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c6ed4077-4ed5-48fb-91c9-a9195d652978",
+    "type_line": "Instant",
+    "oracle_text_sha256": "b23d2df84288d84dae706bc66cc2bec9856a4291929b5bf57ff92c7db169f0cd",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

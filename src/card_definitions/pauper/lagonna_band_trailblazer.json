@@ -1,0 +1,64 @@
+{
+  "name": "Lagonna-Band Trailblazer",
+  "catalogue_id": 14658,
+  "oracle_id": "09cc0faa-71d7-428b-9fc4-5ba09e244e89",
+  "facts_sha256": "6df5741401c795c1cf072ac415707dd1433a9b818bc9133d5c0af9e664e4277e",
+  "physical_metadata_sha256": "ce2a2b094f803a84b1cdb861298497990f251344e4c158110356c7b4101a40d1",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/l/LagonnaBandTrailblazer.java",
+  "java_sha256": "9059b206effdf0aabea514f7eebc1f9e39210476e3ae7f5a20e15b56716c4b73",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCountersSourceEffect.java",
+      "sha256": "8424f9f855d38b7fa402b6c7ebd681ef7a95d867fc2d2126bfc7c450bd44dc53"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HeroicAbility.java",
+      "sha256": "e17d2b03eeac54ebe933ea21365b02dfa0b9af3f86abc630427f65bd90c9b518"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/counters/CounterType.java",
+      "sha256": "d64dd5cd9a6f3818e7f21ef2d09bc1917b61352ce8650b37e69c2a1a37456753"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "38a6f533-6acb-4c24-ae9d-fe4977230156",
+    "set": "jou",
+    "collector_number": "14",
+    "uri": "https://scryfall.com/card/jou/14/lagonna-band-trailblazer?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/38a6f533-6acb-4c24-ae9d-fe4977230156",
+    "type_line": "Creature — Centaur Scout",
+    "oracle_text_sha256": "09ea82153d60fd2b88cc2bc0b6a2257e72380e73c703e064d28688790fa1e31e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics.rs::heroic_watches_the_cast_target_and_keeps_permanent_counters"
+}

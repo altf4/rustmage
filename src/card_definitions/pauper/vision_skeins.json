@@ -1,0 +1,44 @@
+{
+  "name": "Vision Skeins",
+  "catalogue_id": 15012,
+  "oracle_id": "6d42dff5-97ec-4768-b112-84a3584d0b87",
+  "facts_sha256": "4088850b11c336efb1344bbf3de4a58f3cba3f3ef548099bc2c1a276151bf182",
+  "physical_metadata_sha256": "edfb096c676d6cef14d803f2641482e44f8c2d913eeb26903792bf46126cd4a6",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/v/VisionSkeins.java",
+  "java_sha256": "6fae0de5c6e848d22edbc8fbd01f066af2dba562cbe3139fd386c5a4171560f7",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardAllEffect.java",
+      "sha256": "5b3765dc9312d604f2b036c5b80187c272e517741b529941c4fadbd862ae60fa"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "76999d96-f3fe-421e-9190-e682259e3cdb",
+    "set": "e01",
+    "collector_number": "29",
+    "uri": "https://scryfall.com/card/e01/29/vision-skeins?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/76999d96-f3fe-421e-9190-e682259e3cdb",
+    "type_line": "Instant",
+    "oracle_text_sha256": "aff2cb327e79759ce441fa44632c6251351d10928b228f421bd81e4b58bebebe",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

@@ -1,0 +1,69 @@
+{
+  "name": "Wojek Halberdiers",
+  "catalogue_id": 14781,
+  "oracle_id": "96d6a400-f1bc-40f8-91ef-1d3cb96926f1",
+  "facts_sha256": "ab69b4a1c1f4db61340bc9f1103e32fcbf8019487d34fdb38baf2158e0c9f422",
+  "physical_metadata_sha256": "3766f6a999a5b4dda1ba34f7340e23a956e10b9eb3b311c66fb112f89781667a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WojekHalberdiers.java",
+  "java_sha256": "9cdd85c37a5c01d0b9d8e90b61dbc7974e0ab929b0bffd4880c7c5c59fe02f68",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainAbilitySourceEffect.java",
+      "sha256": "c50de3c643777a7006e318469307c6dcf3cf45ea9786e80ac4a67099495f27c9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/BattalionAbility.java",
+      "sha256": "b4a770444f25b716417a87128b6aba3c0c126a7d35d165a5099c6758846d024d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FirstStrikeAbility.java",
+      "sha256": "997831ae93b8f148ce96ac211e3e2a86e2df46403677fe1106d7c20554678235"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "423f0870-dc1c-4cd8-b92c-6d5f92abbaec",
+    "set": "gtc",
+    "collector_number": "208",
+    "uri": "https://scryfall.com/card/gtc/208/wojek-halberdiers?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/423f0870-dc1c-4cd8-b92c-6d5f92abbaec",
+    "type_line": "Creature — Human Soldier",
+    "oracle_text_sha256": "c3134b838a3daf817936b609ca6975543f67d41820acea6dcc0e1dfa36bdb75c",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics.rs::battalion_fires_at_three_declared_attackers"
+}

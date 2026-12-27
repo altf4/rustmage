@@ -1,0 +1,54 @@
+{
+  "name": "Mogg Flunkies",
+  "catalogue_id": 14671,
+  "oracle_id": "b92fc9c1-7264-4894-90b8-a193039489c5",
+  "facts_sha256": "d809abfdf8b2d445971be476010aa2fa948833e9144148955e671315666a511a",
+  "physical_metadata_sha256": "710d995f2b0aeaf9222c0af2e2153383bbb6027a8ec065d039d382ee82654e0f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MoggFlunkies.java",
+  "java_sha256": "764213c907cfe2fccedcf232359c0050936e2882c4a486ca4c050e26676dcb06",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CantAttackOrBlockAloneAbility.java",
+      "sha256": "9d73113c8c96eca700e357ac6f1ecb99e35ade652dc0ec07f57a8ccf7ffe5e64"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "85041471-cfc4-4e1e-90dc-0d62d461b49b",
+    "set": "j25",
+    "collector_number": "580",
+    "uri": "https://scryfall.com/card/j25/580/mogg-flunkies?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/85041471-cfc4-4e1e-90dc-0d62d461b49b",
+    "type_line": "Creature — Goblin",
+    "oracle_text_sha256": "b35aff9e37c7d2987b9315c8bbb166c77a5692ed601a6f5fa640b45176ea2d2e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics.rs::extra_blockers_and_combat_requirements_use_the_current_declaration"
+}

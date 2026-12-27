@@ -1,0 +1,59 @@
+{
+  "name": "Flameborn Hellion",
+  "catalogue_id": 14612,
+  "oracle_id": "47d4da1e-b1a2-4a23-9b96-c85d5d20e3ef",
+  "facts_sha256": "8c272699b82373754cdc2501a0b87424fa5d0d6b8ede18d09f0774099be91e4a",
+  "physical_metadata_sha256": "880cb9c2c3b2872643ca04a80a1478009e895a3faab91824a9534d864273627a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FlamebornHellion.java",
+  "java_sha256": "c20d71c2132c430d99e7f791ed8bfe6ca24594d07e5964434b61a049e70fc9a4",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksEachCombatStaticAbility.java",
+      "sha256": "85243fdf02d35648e569259e01a901a2b356807971b1db74bb8d27153c6ae40d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
+      "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "84e0e5f5-b51a-4386-827b-c0eb8c877efb",
+    "set": "som",
+    "collector_number": "89",
+    "uri": "https://scryfall.com/card/som/89/flameborn-hellion?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/84e0e5f5-b51a-4386-827b-c0eb8c877efb",
+    "type_line": "Creature — Hellion",
+    "oracle_text_sha256": "651ea43e2cc31e762692125c867f99a58133854606abe95c19e815da1b3e363f",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics.rs::extra_blockers_and_combat_requirements_use_the_current_declaration"
+}

@@ -1,0 +1,69 @@
+{
+  "name": "Wild Nacatl",
+  "catalogue_id": 14775,
+  "oracle_id": "35d3d96a-d303-4bf5-b972-f311331ec07a",
+  "facts_sha256": "dc6a4d8cc52c997b5542b22f05397d4847f3a4c77f672eb8e2caee20dfd913a5",
+  "physical_metadata_sha256": "bb28c01ac4d32d8eb50aaace37a08f21104fd114aa3dc503f1cee599291098f1",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WildNacatl.java",
+  "java_sha256": "6f235301bc7d619a4fd89597a00f83986202a7dd618b9e50212f941811af4474",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostSourceWhileControlsEffect.java",
+      "sha256": "220c3afe434a0f094aa899dcfb304a657c223303cdb43f16e06288becb1c04d0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "5a3bb291-11d1-45e0-a60a-e75c7dc94b94",
+    "set": "ddh",
+    "collector_number": "4",
+    "uri": "https://scryfall.com/card/ddh/4/wild-nacatl?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5a3bb291-11d1-45e0-a60a-e75c7dc94b94",
+    "type_line": "Creature — Cat Warrior",
+    "oracle_text_sha256": "ff1ca0b18a5b8ba222674bb180fcae41921172176fbd431281eddf4674cea391",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics.rs::subtype_checks_follow_controller_and_other_permanent_qualifiers"
+}

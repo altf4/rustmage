@@ -1,0 +1,64 @@
+{
+  "name": "Alms of the Vein",
+  "catalogue_id": 15150,
+  "oracle_id": "2013a774-e6ab-4f2d-a84f-fd277a637d7e",
+  "facts_sha256": "fbc461d7fddd6cc55397e2ac149f712be7122eaa6ebcc64c9d3c31905987a091",
+  "physical_metadata_sha256": "0db1c943bb8ab364dc0639f74b9803d14e3da9bae5aa838d235ea0c1d2349afb",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/AlmsOfTheVein.java",
+  "java_sha256": "b01e2d99abeaf32299ccdb2053b4ab9232059ce764d055592f27933ab2c572b2",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeTargetEffect.java",
+      "sha256": "cb540577a835c69b5b4bd5182c58715215e03ee165d349a7d19d388c03224e37"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MadnessAbility.java",
+      "sha256": "90553f9d8b2cb7814ea28f51b7a474daa06c23cbee50f3e34c82669de49efc54"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetOpponent.java",
+      "sha256": "7adc313a31365110b54db2054eba79059f3af8a5145f34591bb0272d9f1e304a"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "79b80948-a3cd-4962-8fce-d58f2db7e68e",
+    "set": "soi",
+    "collector_number": "98",
+    "uri": "https://scryfall.com/card/soi/98/alms-of-the-vein?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/79b80948-a3cd-4962-8fce-d58f2db7e68e",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "e8d0088c143de5f2348edc593608c45ab2e06b66961a8cf89e63acb1c91a7fc3",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/cascade_madness.rs::madness_uses_the_discounted_price_with_live_targets"
+}

@@ -1,0 +1,59 @@
+{
+  "name": "Oreskos Sun Guide",
+  "catalogue_id": 14693,
+  "oracle_id": "45d939d1-e9ca-4b4b-a0a9-59b936210a5b",
+  "facts_sha256": "8090a29853da36822b4042f8f94a68ca6113d0931e13630521e90bcc81ab8b2d",
+  "physical_metadata_sha256": "6500b74070d2f67ac0bc57451d0ce5a30d6a2f7e1ebe4dfbabc2ccfa9bca6c90",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/o/OreskosSunGuide.java",
+  "java_sha256": "898680cce56ab798868ab5a7b9edf89764688eeb83a332af2c4290782e549f76",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/InspiredAbility.java",
+      "sha256": "99fcd76492da3ded51c38c41fbe10ea4ce8a7c2b9a210f05247f63a5087e4a48"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "064435e7-20ea-4ba4-b039-a945afeeb5c6",
+    "set": "bng",
+    "collector_number": "22",
+    "uri": "https://scryfall.com/card/bng/22/oreskos-sun-guide?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/064435e7-20ea-4ba4-b039-a945afeeb5c6",
+    "type_line": "Creature — Cat Monk",
+    "oracle_text_sha256": "ed7352b3a612a2a3077546557d3bb6888562df3166814ff986c0b0c8bd5e7eeb",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics.rs::inspired_observes_only_an_actual_untap"
+}

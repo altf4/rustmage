@@ -1,0 +1,69 @@
+{
+  "name": "Mire Kavu",
+  "catalogue_id": 14670,
+  "oracle_id": "0bc58096-7925-4870-bb95-58cce51ea8e7",
+  "facts_sha256": "ca6d3c6bf1c91950add68dd8383fc30daba2648f2c5c2d9ea2576a7bf49c047a",
+  "physical_metadata_sha256": "4ef5f991133dc80a79b747893806334f8dd795132047b2b9cc4d5073fe877de9",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MireKavu.java",
+  "java_sha256": "237d93a37df0513c7a2b67534e039d119310cbe2b9663ea2041ab2423380acac",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostSourceWhileControlsEffect.java",
+      "sha256": "220c3afe434a0f094aa899dcfb304a657c223303cdb43f16e06288becb1c04d0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "ccdd0086-eb27-48b3-91cb-a113aa1de102",
+    "set": "pls",
+    "collector_number": "67",
+    "uri": "https://scryfall.com/card/pls/67/mire-kavu?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ccdd0086-eb27-48b3-91cb-a113aa1de102",
+    "type_line": "Creature — Kavu",
+    "oracle_text_sha256": "c6c87be07d0fafde982f30f90e64cc7fd0438f63d7253b2a51d7ad929123ac21",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics.rs::subtype_checks_follow_controller_and_other_permanent_qualifiers"
+}

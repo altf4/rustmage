@@ -1,0 +1,49 @@
+{
+  "name": "Deception",
+  "catalogue_id": 14972,
+  "oracle_id": "ae1b44df-1d8c-453a-9efb-6d1c93e52418",
+  "facts_sha256": "2e25c64f1bd00222283e38cf6b3bf921530b8c606d89592a5fb5adfbe62e16ff",
+  "physical_metadata_sha256": "b367332f3a9031f4830a0259e790ca4807e76bd786c1775abb52d172f29477ab",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/Deception.java",
+  "java_sha256": "649213c13f0a14521636d4b1edb56c1914520667512dc70cfaa685c291a3b5a9",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardTargetEffect.java",
+      "sha256": "1011f870b5768153b7d9d7d194431db724bfc61844195b66efc06e759dae57a3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetOpponent.java",
+      "sha256": "7adc313a31365110b54db2054eba79059f3af8a5145f34591bb0272d9f1e304a"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "bdb63768-2d8a-4a74-a312-b981dd462cdc",
+    "set": "ptk",
+    "collector_number": "73",
+    "uri": "https://scryfall.com/card/ptk/73/deception?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/bdb63768-2d8a-4a74-a312-b981dd462cdc",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "8aa4d4dded25b66f171cbca6a8f8b6cae6895c4581200bfe54e3c8f86c733113",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

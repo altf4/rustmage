@@ -1,0 +1,54 @@
+{
+  "name": "Fill with Fright",
+  "catalogue_id": 14978,
+  "oracle_id": "2abaab80-1d0d-4670-8e9e-f4dfc1778f98",
+  "facts_sha256": "e55bddd43b751b250600518e2263c79991b5a677ce741604e93769c885eb0850",
+  "physical_metadata_sha256": "26bc0e539425b1e9eb8e30bfd481b2db1f731e69148b096479d9b99495fbacb7",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FillWithFright.java",
+  "java_sha256": "0fb26650b0e3846ca80e318099ca49ae2f386cc00938d2b826efd709619f3f6a",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardTargetEffect.java",
+      "sha256": "1011f870b5768153b7d9d7d194431db724bfc61844195b66efc06e759dae57a3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "e666ad2c-eced-4d62-8533-bb6a1e76d122",
+    "set": "bbd",
+    "collector_number": "144",
+    "uri": "https://scryfall.com/card/bbd/144/fill-with-fright?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e666ad2c-eced-4d62-8533-bb6a1e76d122",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "9d5b413aec1a4eb600828574ccf67e1f6256eaad652fba16f1713881f27ab552",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

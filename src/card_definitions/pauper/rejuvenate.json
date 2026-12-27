@@ -1,0 +1,54 @@
+{
+  "name": "Rejuvenate",
+  "catalogue_id": 14996,
+  "oracle_id": "35069cdb-e5bd-4224-a1a8-b329054e003b",
+  "facts_sha256": "2cf519b21672e962f1dab55f2cc61eb68e82aafffe43a7d6b3556c3a99b86f86",
+  "physical_metadata_sha256": "b2b78ae4d51f3a9b4989289c06728e63dc8ecf61fd60c84fc6a3f598a77e4e9f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/Rejuvenate.java",
+  "java_sha256": "0561cffd01975c69ebf7577fa51874119b5f77473694a4811cd4dcaf676418c2",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CyclingAbility.java",
+      "sha256": "ef482a6a01ae60a29d658b669d218e5a0c73bc6ef618b2d0c93b287cf5fe753c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "fe3709a3-7a1b-4644-b1d5-e1ffef549f94",
+    "set": "usg",
+    "collector_number": "271",
+    "uri": "https://scryfall.com/card/usg/271/rejuvenate?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fe3709a3-7a1b-4644-b1d5-e1ffef549f94",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "5c47abd6a64bb1a41477c79b1642fb365cd6349ab344f0f6576a70063c872119",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

@@ -1,0 +1,59 @@
+{
+  "name": "Saprazzan Raider",
+  "catalogue_id": 14945,
+  "oracle_id": "ca011fb1-fdc6-4eec-9344-c247339292ab",
+  "facts_sha256": "543f227e1464f27d898a7c480a6cf0556cacbe6fbab8a0ea9c9d06ab2618f7a9",
+  "physical_metadata_sha256": "8ea44504de82d7e4ed9da0b758c8ca7cb42dd7efcefccac65f149d52b738ffe9",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SaprazzanRaider.java",
+  "java_sha256": "6b55e7a10a40046edf1e8e4c1a7bc3c0d5a1de951394083886d1881f32256a31",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesBlockedSourceTriggeredAbility.java",
+      "sha256": "a6fd68a591f2a8b99d5d1d6fc52adfaee6ba12683b2a23aafece837c68f4c4fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandSourceEffect.java",
+      "sha256": "3af51f033e9d30c6f946feca7948ce7ee423fdd1314a715820d3ae9d98ca7935"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "62493f34-cea8-4d9f-8781-005947b69c9d",
+    "set": "mmq",
+    "collector_number": "102",
+    "uri": "https://scryfall.com/card/mmq/102/saprazzan-raider?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/62493f34-cea8-4d9f-8781-005947b69c9d",
+    "type_line": "Creature — Merfolk",
+    "oracle_text_sha256": "d6ff04dad5305deb0ccd3d6fd927df9bbc560f36554bb880454d5188af7189aa",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered3.rs::effects_of_becoming_blocked_happen_before_damage"
+}

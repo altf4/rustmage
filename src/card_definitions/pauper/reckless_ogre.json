@@ -1,0 +1,64 @@
+{
+  "name": "Reckless Ogre",
+  "catalogue_id": 14937,
+  "oracle_id": "fe455177-d9e5-4893-ad87-ebbba5e2fa45",
+  "facts_sha256": "67f3141a88885fdbf630088a3ad1466a70cb0e604c531717a8298fd06f7ea55c",
+  "physical_metadata_sha256": "5041ee40b15ccd764943b16f89d0da34dc1237560b7db87568c29d972c8b22b5",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/RecklessOgre.java",
+  "java_sha256": "54d1e3bd9425b4942d640e439e2f09c9c6aa91dda3414e3b4898c22f4b330c73",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksAloneSourceTriggeredAbility.java",
+      "sha256": "4eb76c925bae9299b847218ba9616ed865cd9eff2afd741b6de7eb9146c8bb42"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostSourceEffect.java",
+      "sha256": "f70c5d44d10fe7ecc2e640530cdbf486b741ea8f559b5d5aad2c0324776ea950"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "90d27b79-a22d-48d9-86b2-7ad02cab8697",
+    "set": "exo",
+    "collector_number": "98",
+    "uri": "https://scryfall.com/card/exo/98/reckless-ogre?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/90d27b79-a22d-48d9-86b2-7ad02cab8697",
+    "type_line": "Creature — Ogre",
+    "oracle_text_sha256": "4552fb3beac2bf50354ebd27ff23c4433208d8b9bdaccb851c0cb48e2da9e090",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered3.rs::attacking_alone_excludes_a_second_attacker"
+}

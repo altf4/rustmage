@@ -1,0 +1,59 @@
+{
+  "name": "Somberwald Vigilante",
+  "catalogue_id": 14952,
+  "oracle_id": "31c77036-8627-476a-996b-2a6b005c9e12",
+  "facts_sha256": "8bf1e29198c65948691c443667686b4cefd97b650010e96734c9b81b1e2b63ce",
+  "physical_metadata_sha256": "a359fbdbe5454035dcbe1a8025d9d6a80f75571cfd0532323aae9e90fd3af747",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SomberwaldVigilante.java",
+  "java_sha256": "f9d98bdf1d11b49fdf5db9b8d15594d3c294ec6a53935a599b0af2a305213e74",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesBlockedByCreatureTriggeredAbility.java",
+      "sha256": "6e5b910bd3d51f13dd2d96568b27afb7fe5ed95ac830c598c107e70523a75aca"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "45acf61c-0cc6-4f74-8c81-5ea4b8282e2a",
+    "set": "ddl",
+    "collector_number": "2",
+    "uri": "https://scryfall.com/card/ddl/2/somberwald-vigilante?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/45acf61c-0cc6-4f74-8c81-5ea4b8282e2a",
+    "type_line": "Creature — Human Warrior",
+    "oracle_text_sha256": "c7cb92edd19b2b7f16d17336458c9eedbf5ba9055d0443c9a4d25a182987b986",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered3.rs::effects_of_becoming_blocked_happen_before_damage"
+}

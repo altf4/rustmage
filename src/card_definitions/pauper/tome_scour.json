@@ -1,0 +1,49 @@
+{
+  "name": "Tome Scour",
+  "catalogue_id": 15008,
+  "oracle_id": "446a9d7e-9c1a-4e83-8342-2ed5acae2eed",
+  "facts_sha256": "9d3ef026f0449a2edc813dd7e868c8a8d38eb779b33acba81022b65eee4c2d1d",
+  "physical_metadata_sha256": "a404bbeb350c4feebbe64a439ced9106cfccb2f37d86d1b0007e43bf5bbd3e97",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TomeScour.java",
+  "java_sha256": "a6ea15dd1e0535e659cbe862b17956a5a24bbdf094dca3521772cc55a5a6cc2e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/MillCardsTargetEffect.java",
+      "sha256": "5a01d741ed0a7d1449d5d4591025205bc130e7e5eb5f861d2761b1fd64557365"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "aed4cfec-5cea-4987-890e-825b2802e9f9",
+    "set": "m14",
+    "collector_number": "75",
+    "uri": "https://scryfall.com/card/m14/75/tome-scour?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/aed4cfec-5cea-4987-890e-825b2802e9f9",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "78e136f848fbd5a4e0ea21438c71c8b92e78712e0699edd085025fc52182e043",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

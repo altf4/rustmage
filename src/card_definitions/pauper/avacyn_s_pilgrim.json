@@ -1,0 +1,54 @@
+{
+  "name": "Avacyn's Pilgrim",
+  "catalogue_id": 14490,
+  "oracle_id": "069f6530-e65c-4d52-85f3-e0a2acd148c5",
+  "facts_sha256": "941b5e809996aff3c5d5fdc380fbb1fb8482af8831e0670aeece94fc7f8120ce",
+  "physical_metadata_sha256": "7ac89999514d616c0fc3a335911b41965fb3c08e11d4c6c485013331d3534ab9",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/AvacynsPilgrim.java",
+  "java_sha256": "e85cd08b6de483a9f5c5bed1172c3680ba3afa7e80b1c95f563ea21fa5793261",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/WhiteManaAbility.java",
+      "sha256": "36c9c240bb0e9509d304d9300d0a157085253b4ab5d9a52cbdf1d051a43221b6"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "a390a7df-b8da-41aa-93e5-2c0db938a27e",
+    "set": "mic",
+    "collector_number": "132",
+    "uri": "https://scryfall.com/card/mic/132/avacyns-pilgrim?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a390a7df-b8da-41aa-93e5-2c0db938a27e",
+    "type_line": "Creature — Human Monk",
+    "oracle_text_sha256": "6e43960c60e63aa3a62c5e058729cd33a8424f1aa0fa208300266f27a6d8e846",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/activated4.rs::mana_abilities_charge_the_printed_cost_and_offer_exact_outputs"
+}

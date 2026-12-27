@@ -1,0 +1,64 @@
+{
+  "name": "Cave Tiger",
+  "catalogue_id": 14902,
+  "oracle_id": "d3bac8b8-0b2a-4c67-b087-7a0bf1359468",
+  "facts_sha256": "681570de8e4d00ff1e22b03b2f0e7ce9a76b63b5c815c6291e1deb1320ca222e",
+  "physical_metadata_sha256": "11d79dff3827a1c52117e9842622db3567eb5e4ff79eaa451b69c1674f03c912",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/CaveTiger.java",
+  "java_sha256": "7be66c613e06a3b5d369db72768c741430fbfc5b5d89fac6a4541862f4dc6046",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesBlockedByCreatureTriggeredAbility.java",
+      "sha256": "6e5b910bd3d51f13dd2d96568b27afb7fe5ed95ac830c598c107e70523a75aca"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostSourceEffect.java",
+      "sha256": "f70c5d44d10fe7ecc2e640530cdbf486b741ea8f559b5d5aad2c0324776ea950"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c782eb28-0cdd-4c3d-9d89-8b23c29cddd4",
+    "set": "usg",
+    "collector_number": "241",
+    "uri": "https://scryfall.com/card/usg/241/cave-tiger?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c782eb28-0cdd-4c3d-9d89-8b23c29cddd4",
+    "type_line": "Creature — Cat",
+    "oracle_text_sha256": "e2d7c62f7af7dd72a5627de47da32d3c0f2d05e42add9ad18c2260294fcf0c87",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered3.rs::blocking_once_or_twice_triggers_only_the_printed_number"
+}

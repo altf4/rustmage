@@ -1,0 +1,54 @@
+{
+  "name": "Healing Hands",
+  "catalogue_id": 14979,
+  "oracle_id": "3cc48835-3ac0-4774-b380-f9b21d2dc974",
+  "facts_sha256": "e8b0f159bde444ce717d2fee70661400d7fa6d155e8e7867becc4d38976d3fdf",
+  "physical_metadata_sha256": "04b2eb5ec0f61eff03e383ee4e5893fe352470a4ecab64a59bf62cea4f053abd",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HealingHands.java",
+  "java_sha256": "a77859fa082334ce58a8263ba0a6af691e2080194a913f361d8c00394ff49e45",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeTargetEffect.java",
+      "sha256": "9f89eae0cab67d969113091a50272e8b91503ec438466324e3790bbe8ac54b65"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9a26559c-0ac5-42a7-b6ac-b39938c31026",
+    "set": "ori",
+    "collector_number": "17",
+    "uri": "https://scryfall.com/card/ori/17/healing-hands?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9a26559c-0ac5-42a7-b6ac-b39938c31026",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "c940372f882c91c62d3a20305fa3fc6329b07d530e17a0a0da5f25b47582aa02",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

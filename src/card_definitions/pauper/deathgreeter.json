@@ -1,0 +1,59 @@
+{
+  "name": "Deathgreeter",
+  "catalogue_id": 15181,
+  "oracle_id": "b7ad11dc-c962-4034-b15a-a080c6fff75f",
+  "facts_sha256": "f99e3f24338c8e41ed49e75bb29fc3dfa3c3d0913e0fdfaaa25fb8cdc003459b",
+  "physical_metadata_sha256": "f312e6e419b168cb24f8ec4b2da8a33e7c15a4058d9d077cb6d23abeb36820eb",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/Deathgreeter.java",
+  "java_sha256": "479af29c212675b0bef869d0cb14fd7c11eef22424b8a2ebd4cc22b0cbdd3e55",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesCreatureTriggeredAbility.java",
+      "sha256": "62d53cb6be7c685032f9bf3a509c9217177b4ee44ccd9a294be1d8dca7d77b81"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "561b8539-cb84-42f0-97f2-2c94839777e3",
+    "set": "gvl",
+    "collector_number": "33",
+    "uri": "https://scryfall.com/card/gvl/33/deathgreeter?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/561b8539-cb84-42f0-97f2-2c94839777e3",
+    "type_line": "Creature — Human Shaman",
+    "oracle_text_sha256": "d1532387e2e6091c0e3bb4307078e7861765574e7d2b02b2dd94d24b0e7bb393",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered4.rs::death_and_departure_events_check_what_left"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Psychotic Haze",
+  "catalogue_id": 15165,
+  "oracle_id": "4b6aa5e2-b539-46cd-804b-cd9e996a9456",
+  "facts_sha256": "d3645e5474e5c6828228c335baff25b70f3b88833f9c5e363db7ed95cd96db09",
+  "physical_metadata_sha256": "399dc9324db1b8211f07e7e4e3ea137d22317f558351f8365e5e8b2df99dcba6",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/PsychoticHaze.java",
+  "java_sha256": "148d9d2ca66499bf7ddc1e24f16e34660796e20cb5306bfb4859102d75e06c67",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageEverythingEffect.java",
+      "sha256": "07911f2bd6205cfc05311003d13f872c7851e8fa59ab3976ec1bfa1cd852107e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MadnessAbility.java",
+      "sha256": "90553f9d8b2cb7814ea28f51b7a474daa06c23cbee50f3e34c82669de49efc54"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "8d3f6cd2-0138-40e7-a975-3f7c68db0d93",
+    "set": "tor",
+    "collector_number": "76",
+    "uri": "https://scryfall.com/card/tor/76/psychotic-haze?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8d3f6cd2-0138-40e7-a975-3f7c68db0d93",
+    "type_line": "Instant",
+    "oracle_text_sha256": "e3836262f8696f3a5cb3bcb824ed86a7dd0f9d704da22550035e9f30789ab05b",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/cascade_madness.rs::madness_uses_the_discounted_price_with_live_targets"
+}

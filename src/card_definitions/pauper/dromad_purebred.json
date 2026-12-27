@@ -1,0 +1,59 @@
+{
+  "name": "Dromad Purebred",
+  "catalogue_id": 15183,
+  "oracle_id": "c7adac8f-8187-49a0-80b2-3281d42f1b92",
+  "facts_sha256": "8082970b1fed666a6119990094372eb80c994e19b03d0d81c3a2d553c7723ed7",
+  "physical_metadata_sha256": "0d32aa6ecaba991165b4ab43e6cfdb6159e36a4873370a8cbcca6e0e9ac5892c",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DromadPurebred.java",
+  "java_sha256": "4b3b079b246820e61bda31e64a4ddf328d9c0751210a99b3bff75dd5bfa07b87",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DealtDamageToSourceTriggeredAbility.java",
+      "sha256": "97485da3564c3e9e3b6355947a03b4480cd40bd32fc00a0f3b4e6c8d5e166b79"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "0106caf1-2201-4661-96a5-56af02963fa6",
+    "set": "rav",
+    "collector_number": "15",
+    "uri": "https://scryfall.com/card/rav/15/dromad-purebred?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0106caf1-2201-4661-96a5-56af02963fa6",
+    "type_line": "Creature — Camel Beast",
+    "oracle_text_sha256": "56d02050c773f6f9b7a6e62b0a1518927d50de8fed2dc0261b0fe7854bd9f1b1",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered4.rs::life_and_damage_events_use_the_amount_actually_dealt"
+}

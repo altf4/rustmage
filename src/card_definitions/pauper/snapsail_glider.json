@@ -1,0 +1,74 @@
+{
+  "name": "Snapsail Glider",
+  "catalogue_id": 14725,
+  "oracle_id": "43e2e1ed-5c6a-49b4-8ab8-57861c02fc3e",
+  "facts_sha256": "482fad0ca3a30cef94aca3b13d980edb2f801b869646dc25c0696eb7363b968f",
+  "physical_metadata_sha256": "a206d2e33b2f641739a5dd29738e9910b86c153170204265192f209c46d0be76",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SnapsailGlider.java",
+  "java_sha256": "68077fddc5f2e85944654e791d3f832d1565d1b6eff3e30e19c5735af17b06cb",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/MetalcraftCondition.java",
+      "sha256": "8ba0e86131864b81bdade83f8e374cc3bf96eb0f139ffd0d39871b33070527f5"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalContinuousEffect.java",
+      "sha256": "2de3c487481a015d0c657215a34d675e5c74d6acf25594afa66f92df53d4b578"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/ContinuousEffect.java",
+      "sha256": "deea4c7c61bc169d2cc284d082e13df8322434d8784d94f2a744244ad96d24d9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainAbilitySourceEffect.java",
+      "sha256": "c50de3c643777a7006e318469307c6dcf3cf45ea9786e80ac4a67099495f27c9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/MetalcraftHint.java",
+      "sha256": "2d08bb3082a4756dbb87639a42969c9d7aa81f387a2148e404fd1cd10dfebc0c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "fc98e0af-b18e-4172-bc56-19952ebd0303",
+    "set": "som",
+    "collector_number": "203",
+    "uri": "https://scryfall.com/card/som/203/snapsail-glider?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fc98e0af-b18e-4172-bc56-19952ebd0303",
+    "type_line": "Artifact Creature — Construct",
+    "oracle_text_sha256": "5cba6f2f622b25cf3f8f86feadde3f868c1fff9527c3f9c4b7c0a9088b135852",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics.rs::control_thresholds_include_the_source_and_count_each_permanent_once"
+}

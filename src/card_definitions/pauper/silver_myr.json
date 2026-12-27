@@ -1,0 +1,54 @@
+{
+  "name": "Silver Myr",
+  "catalogue_id": 14539,
+  "oracle_id": "66e8f7f8-3a6d-46ba-837c-b9713ddf7f40",
+  "facts_sha256": "cb3da883a942ffc4e3486c1fa9222ee7b8f0a5bb0c23c5bf87edb88a3a536ad4",
+  "physical_metadata_sha256": "5fa23b90ec90355026c4a2d22249e9bde79266bf08ac023b9e5c5615475b84e3",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SilverMyr.java",
+  "java_sha256": "c63c78fbee6c3ceeaf308b9e296ce8c6c658cabf76c7a2e33f6ad1a86c83c6c7",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlueManaAbility.java",
+      "sha256": "8b0ffaec3d6002607e0a62e142031604a31556313e44830d9ad44026872cdf1f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3ebcc053-21c6-4708-b9fc-532e3749962f",
+    "set": "nec",
+    "collector_number": "158",
+    "uri": "https://scryfall.com/card/nec/158/silver-myr?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3ebcc053-21c6-4708-b9fc-532e3749962f",
+    "type_line": "Artifact Creature — Myr",
+    "oracle_text_sha256": "8ae83cb569a9767af532f8e24af5b92d5c063f57ec5d535b52b8f4a890c504ed",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/activated4.rs::mana_abilities_charge_the_printed_cost_and_offer_exact_outputs"
+}

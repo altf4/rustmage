@@ -1,0 +1,64 @@
+{
+  "name": "Judge of Currents",
+  "catalogue_id": 15211,
+  "oracle_id": "b4eafd12-5f3e-43e6-aa0a-6bb5f4f5782b",
+  "facts_sha256": "2f0b451222c5a6b98e1d15ae2b19515d2276fa7c33f5e75b77f2b133640523be",
+  "physical_metadata_sha256": "70f848376594973c638866fdfabd50ff48a8fd3178615459479b0c14821f2154",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/j/JudgeOfCurrents.java",
+  "java_sha256": "a5f0bdaaf11d69543960d6ac253f775d1055aa623a4f7f24d1eb473a5092882a",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesTappedTriggeredAbility.java",
+      "sha256": "cbb20fde56307b8e5bf66b076d44936132a2090de42a875022679be811fbd635"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterControlledPermanent.java",
+      "sha256": "c92e4575c58b761ac506eb2bac05cdf956faa0bd4ab56c812dc1fe3f09a431af"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3073f3f5-bff8-4ec1-a68f-c83d63435843",
+    "set": "lrw",
+    "collector_number": "22",
+    "uri": "https://scryfall.com/card/lrw/22/judge-of-currents?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3073f3f5-bff8-4ec1-a68f-c83d63435843",
+    "type_line": "Creature — Merfolk Wizard",
+    "oracle_text_sha256": "1531860e10e4477d2246a3ea43ef350ca3acd81d10f329b70992d030b9b29a61",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered4.rs::tapping_a_merfolk_can_gain_life"
+}

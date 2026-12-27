@@ -1,0 +1,54 @@
+{
+  "name": "Obsessive Search",
+  "catalogue_id": 14990,
+  "oracle_id": "116ee88e-9e13-4f21-bc6a-efa994b5bf75",
+  "facts_sha256": "e8eb60bd0bef28732e705aed5c43e6c773d0b158700677a96f5bc286a3c9f191",
+  "physical_metadata_sha256": "a70b88b9785eee6fc261670b846fca79f96cfab5200485f1b77b28a1100fcc0c",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/o/ObsessiveSearch.java",
+  "java_sha256": "1005a6b8102b6ae3f3c5ed61bf72561ce038296892976f110c2a9fdaf1966f68",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MadnessAbility.java",
+      "sha256": "90553f9d8b2cb7814ea28f51b7a474daa06c23cbee50f3e34c82669de49efc54"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "1d97436e-329a-49a4-a7c9-671ec9ba90cc",
+    "set": "dmr",
+    "collector_number": "61",
+    "uri": "https://scryfall.com/card/dmr/61/obsessive-search?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1d97436e-329a-49a4-a7c9-671ec9ba90cc",
+    "type_line": "Instant",
+    "oracle_text_sha256": "6a96895c5b109c5a1eb75847df17624676a720fdfcac10d69870daf0490a1b35",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

@@ -1,0 +1,44 @@
+{
+  "name": "Delirium Skeins",
+  "catalogue_id": 14973,
+  "oracle_id": "7397036f-8114-47cc-b52f-c532a6845d16",
+  "facts_sha256": "279532a30b86b2f72a5e87107abaf70496b639efde8201f528449973c7b695ef",
+  "physical_metadata_sha256": "cef9224701415c728884759374f2c79989da6aaf3d6c93513fba9a61a783e7d9",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DeliriumSkeins.java",
+  "java_sha256": "cbd7a609daecc65c9d9eb385db97a4ebac47685a6fbba86d1521e7429e69ccef",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardEachPlayerEffect.java",
+      "sha256": "f8ba858157ec21e41dbda51ea2176cba7c3e46cd51af4ff57e12af803f8fa24c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "64b0d9e7-4a0f-4f07-99ae-31c3c9f0037a",
+    "set": "mm3",
+    "collector_number": "65",
+    "uri": "https://scryfall.com/card/mm3/65/delirium-skeins?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/64b0d9e7-4a0f-4f07-99ae-31c3c9f0037a",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "35b0735d2fa535dd8e1f51a8d1d2ab57f9a2941769b306c9600b66cc74c45d42",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

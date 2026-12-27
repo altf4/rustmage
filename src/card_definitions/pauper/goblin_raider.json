@@ -1,0 +1,54 @@
+{
+  "name": "Goblin Raider",
+  "catalogue_id": 14625,
+  "oracle_id": "7f11c830-fced-40db-8c02-b3c54f3e4372",
+  "facts_sha256": "280682d5d4d1f44524e3fefa5e24ecfa1d9a5421c0900689a0258de961974d0e",
+  "physical_metadata_sha256": "5a33cf26b259a158a5b492adb4d6980073581cde4adcb62675a5c67045462a7b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GoblinRaider.java",
+  "java_sha256": "b399a74334e76337e8d842849ae2de2b373c4711aa9e016c062e2ef61a1b74af",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/CantBlockAbility.java",
+      "sha256": "e78337c6f4e0c6d913ed6085d1a91b4663b27f6985deb409d78303a0f565dda1"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f026d65f-c365-475b-9454-e9935af00ec4",
+    "set": "9ed",
+    "collector_number": "S8",
+    "uri": "https://scryfall.com/card/9ed/S8/goblin-raider?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f026d65f-c365-475b-9454-e9935af00ec4",
+    "type_line": "Creature — Goblin Warrior",
+    "oracle_text_sha256": "6789c3591d527fd5afdf867fd8025debf5f054e7c7b4f17a17a7b2153cbbb60c",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics.rs::blocking_restrictions_differ_from_evasion"
+}

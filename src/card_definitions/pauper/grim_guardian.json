@@ -1,0 +1,59 @@
+{
+  "name": "Grim Guardian",
+  "catalogue_id": 14628,
+  "oracle_id": "c1f1babf-13d0-4fc4-b192-127d2d5db7f1",
+  "facts_sha256": "de837b4d471e4a103d27afbff92caf91549fb2c011d2bd9e0da929cdb15c2e83",
+  "physical_metadata_sha256": "1ed04923aac459ad1044be1056a640443569fcb83322ff19f4ec2ccf250ac468",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GrimGuardian.java",
+  "java_sha256": "a9871146d39bca9d50e51197257bdff584b908b9f006a1193ca6692de2f77b86",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/abilityword/ConstellationAbility.java",
+      "sha256": "b59a527a353cad2453cbc7109f4bb16e1533e3ae5258f71b7901bfbf65b1f354"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeOpponentsEffect.java",
+      "sha256": "0efbab18123aec32ac502d57e9a8d9571965d09f3f4e09c448a4ed4cf10aa0e1"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "732b5444-0410-430b-87ca-cf2d9f165bd7",
+    "set": "jou",
+    "collector_number": "73",
+    "uri": "https://scryfall.com/card/jou/73/grim-guardian?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/732b5444-0410-430b-87ca-cf2d9f165bd7",
+    "type_line": "Enchantment Creature — Zombie",
+    "oracle_text_sha256": "73ca8929c1bd4c8b341e1d4e45dc41429f1d6e45aabd1df7bf970fd9cd0f3f56",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics.rs::constellation_triggers_for_itself_and_another_enchantment"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Parcel Myr",
+  "catalogue_id": 14694,
+  "oracle_id": "9e660f66-0a94-4694-95e0-25296799b193",
+  "facts_sha256": "4fff9c7a126ef90bab110499d79e23f2f4b3229d17a7bf51078b654461326780",
+  "physical_metadata_sha256": "d2304521e511758d9c2be340a94cd270b3d86aeb902beff611a0d65dac62c39b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/ParcelMyr.java",
+  "java_sha256": "e4b0c9a906b8db3640606393ea4c5a87f3164538885c4ca806d4a39c5d0d365f",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/token/ClueAbility.java",
+      "sha256": "ade27801ef45e9379e70fa7a5a8528f847e9df65d86410f562818e94b1e908b6"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "0f288ee5-4bf9-476a-a89f-b6b8fa7e87dc",
+    "set": "mh2",
+    "collector_number": "54",
+    "uri": "https://scryfall.com/card/mh2/54/parcel-myr?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0f288ee5-4bf9-476a-a89f-b6b8fa7e87dc",
+    "type_line": "Artifact Creature — Clue Myr",
+    "oracle_text_sha256": "65fdbe5efe5a44c2936b669fe0ab015e24435ea5c81660ce5ec5700bd3bf5135",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics.rs::tapped_creatures_and_sacrificing_a_clue"
+}

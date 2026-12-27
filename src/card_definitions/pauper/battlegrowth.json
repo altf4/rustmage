@@ -1,0 +1,54 @@
+{
+  "name": "Battlegrowth",
+  "catalogue_id": 15019,
+  "oracle_id": "650bf82e-7f83-470c-bf4a-34281bfe9341",
+  "facts_sha256": "6d2c45fbf10309cc28e9e676311acd8db0d56f977ba81e7eac80627ea3f8018b",
+  "physical_metadata_sha256": "ce8d353aff982a9afe4490ffc896deecd21b5e7cca705e9e0c02a939801ba697",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/Battlegrowth.java",
+  "java_sha256": "76ac79e96736dd8482b8461e1c417a20d34eb609062c33760ec58e73550f3d3c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCountersTargetEffect.java",
+      "sha256": "18b3e30b6245d685aa6e3915025590aa64647ce760831f93bffaa5129181c8a0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/counters/CounterType.java",
+      "sha256": "d64dd5cd9a6f3818e7f21ef2d09bc1917b61352ce8650b37e69c2a1a37456753"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "2b34e76b-86b3-464e-93e7-c3f2074028fb",
+    "set": "mrd",
+    "collector_number": "113",
+    "uri": "https://scryfall.com/card/mrd/113/battlegrowth?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2b34e76b-86b3-464e-93e7-c3f2074028fb",
+    "type_line": "Instant",
+    "oracle_text_sha256": "27d20d306c67c524c8d550154c43ae37e4426a438ecdf2e670d40fa032b6e017",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/tricks.rs::temporary_changes_counters_and_combat_restrictions"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Lórien Revealed",
+  "catalogue_id": 14982,
+  "oracle_id": "66f28905-c7fc-4ada-8fa0-199626d9bedb",
+  "facts_sha256": "d314ab7eecf3fc574b76fe84dc8a674e3471fa5dc1dbae95435f0c96dc57eee4",
+  "physical_metadata_sha256": "1cac7b7fec9b3f73ca6dfe6393604621cb54ac4b2825b69bc296fcdeaa7746ed",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/l/LorienRevealed.java",
+  "java_sha256": "b5703b792f24f8242c479f5a4ecb5fda128e4ad8f9cd9d3768c9ef29392e0b18",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/IslandcyclingAbility.java",
+      "sha256": "867746f55d6c9731a3fbdbdf7786356a78d0e75d29dc2224c8138169170aa46a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "209204c7-aae5-4768-91b8-89c8c4d4a97f",
+    "set": "hoc",
+    "collector_number": "179",
+    "uri": "https://scryfall.com/card/hoc/179/l%C3%B3rien-revealed?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/209204c7-aae5-4768-91b8-89c8c4d4a97f",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "f3c3d98f77f131ed0f856e63746b0b519ec4dee572a6775419d2b4fe38c9eb72",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Purge the Profane",
+  "catalogue_id": 14993,
+  "oracle_id": "a0f29566-bca8-4fe8-86ce-4a051ece6d5a",
+  "facts_sha256": "5496569917f12a1b87cb7d6a873f7c5b8c7affb48fa942aae38b8023ace8d43a",
+  "physical_metadata_sha256": "ed65d54d396f54bbedab5ca87322a33feb4992311210f13d218a283a902c79bb",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/PurgeTheProfane.java",
+  "java_sha256": "33502acc5992a9112164716be89f1a975c7fb2839faf9835cb1376168dec4a81",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardTargetEffect.java",
+      "sha256": "1011f870b5768153b7d9d7d194431db724bfc61844195b66efc06e759dae57a3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetOpponent.java",
+      "sha256": "7adc313a31365110b54db2054eba79059f3af8a5145f34591bb0272d9f1e304a"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "937ee156-0105-4291-8c67-d03a59c24679",
+    "set": "gtc",
+    "collector_number": "190",
+    "uri": "https://scryfall.com/card/gtc/190/purge-the-profane?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/937ee156-0105-4291-8c67-d03a59c24679",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "2ab91fb884edb49ba65e500c7212e00945bc2f18f82d2b602fee49c1405dff21",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

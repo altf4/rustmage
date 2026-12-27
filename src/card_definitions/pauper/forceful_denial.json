@@ -1,0 +1,54 @@
+{
+  "name": "Forceful Denial",
+  "catalogue_id": 15158,
+  "oracle_id": "21d3db6b-58cc-435c-bfd6-8320f6efcbbe",
+  "facts_sha256": "d8bb6e0a628b3683a181557f6e5e071a4bdbbb51fdbf33aa43645bb46c03734c",
+  "physical_metadata_sha256": "8890b90554b12062b96c79e7d5e68d979124fcb619c504ffcdf35740fd716855",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/ForcefulDenial.java",
+  "java_sha256": "442303f60299594de13a657ec07e67a98a31e1139b361206db5eb541b4e41093",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetEffect.java",
+      "sha256": "49282767e8f8d631bb38ae1d35bc91a29ab2ae8173030e3a89d3da495c1cf233"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CascadeAbility.java",
+      "sha256": "f75f7e7c31b2ab909c9cf2ce385ee4b55473295bf9eb67c0b62554861646f1c3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "27c75157-2670-4804-8853-a6867c83c40a",
+    "set": "cmr",
+    "collector_number": "69",
+    "uri": "https://scryfall.com/card/cmr/69/forceful-denial?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/27c75157-2670-4804-8853-a6867c83c40a",
+    "type_line": "Instant",
+    "oracle_text_sha256": "338bb1a8b662113b616c9e2413daa2c292aa925f5f2697ce04544d6617faa69d",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/cascade_madness.rs::cascade_resolves_the_free_spell_before_the_original"
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Reverse Engineer",
+  "catalogue_id": 14997,
+  "oracle_id": "f56596be-e12f-4ab6-af61-3ef8dc87134c",
+  "facts_sha256": "194ca11319bcb54096a3115ff09aa46ae49ba1d0419610fca830bb6ae2287799",
+  "physical_metadata_sha256": "4bf86ce473c6dd89b536c66bc03ce56972261aa264f856f6c8b5125ac1ec61f7",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/ReverseEngineer.java",
+  "java_sha256": "3c87d78ed1edf4891ac2fe4c6698a0709ca08a641590a3a9af8c545f34108423",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ImproviseAbility.java",
+      "sha256": "20dee13f2f560f33ef1f444aeb4b0796dc772b491e976ff6a71dfef8d9b8a996"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "07fff0a3-1315-42f7-9d36-4f5eaad0c62e",
+    "set": "cmm",
+    "collector_number": "116",
+    "uri": "https://scryfall.com/card/cmm/116/reverse-engineer?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/07fff0a3-1315-42f7-9d36-4f5eaad0c62e",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "f2f4594d068b702cf8971163ddc5c069285cae827b36b7b56a7a157cbff8a1e9",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}
