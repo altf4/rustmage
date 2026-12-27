@@ -404,6 +404,45 @@ fn ascend_providers_share_a_capped_count_after_ability_suppression_ends() {
     }
 }
 
+#[test]
+fn repeated_land_payments_do_not_rescan_the_opponents_ascend_threshold() {
+    let _rules = fixture_rules::activate(&[(Card::LlanowarElves, &ASCENDING_CREATURE)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    for extra_library_cards in [64, 256] {
+        let mut game = scenario(player);
+        game.state.players[player.index()].mana = [0; 6];
+        for _ in 0..extra_library_cards {
+            put(&mut game, player, "Forest", Zone::Library);
+        }
+        forests(&mut game, opponent, 8);
+        put(&mut game, opponent, "Llanowar Elves", Zone::Battlefield);
+        let payers: Vec<_> = (0..6)
+            .map(|_| put(&mut game, player, "Forest", Zone::Battlefield))
+            .collect();
+        let spell = put(&mut game, player, "Colossal Dreadmaw", Zone::Hand);
+        act(&mut game, Action::AnnounceCast { card: spell });
+        assert!(!controlled_blessing(&game, opponent));
+
+        Game::take_projected_blessing_count_work();
+        for &land in &payers {
+            act(&mut game, Action::TapMana { card: land });
+            assert!(game.object_view(land).tapped);
+        }
+        let work = Game::take_projected_blessing_count_work();
+        assert_eq!(game.state.players[player.index()].mana[4], 6);
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.object_view(spell).zone, Zone::Battlefield);
+        assert!(!controlled_blessing(&game, opponent));
+        assert_eq!(
+            work,
+            (0, 0),
+            "projected arena walks with {extra_library_cards} extra cards"
+        );
+    }
+}
+
 const CHOSEN: ChosenModifier = ChosenModifier {
     kind: EntryChoiceKind::CreatureType,
     other: false,

@@ -14,6 +14,7 @@ pub(super) struct Acquisitions {
 #[cfg(feature = "test-support")]
 thread_local! {
     static BLESSING_COUNT_WORK: std::cell::Cell<(usize, usize)> = const { std::cell::Cell::new((0, 0)) };
+    static PROJECTED_BLESSING_COUNT_WORK: std::cell::Cell<(usize, usize)> = const { std::cell::Cell::new((0, 0)) };
 }
 
 fn blessing_thresholds<W: CharacteristicWorld + ?Sized>(
@@ -42,8 +43,16 @@ fn blessing_thresholds<W: CharacteristicWorld + ?Sized>(
     legality_work::charge(visited);
     #[cfg(feature = "test-support")]
     {
-        let (walks, rows) = BLESSING_COUNT_WORK.get();
-        BLESSING_COUNT_WORK.set((walks + 1, rows + visited));
+        let meter = if matches!(
+            world.layer_owner(),
+            Some(ability_evaluation::LayerOwner::Funding(_))
+        ) {
+            &PROJECTED_BLESSING_COUNT_WORK
+        } else {
+            &BLESSING_COUNT_WORK
+        };
+        let (walks, rows) = meter.get();
+        meter.set((walks + 1, rows + visited));
     }
     reached
 }
@@ -149,5 +158,10 @@ impl Game {
     #[cfg(feature = "test-support")]
     pub fn take_blessing_count_work() -> (usize, usize) {
         BLESSING_COUNT_WORK.replace((0, 0))
+    }
+
+    #[cfg(feature = "test-support")]
+    pub fn take_projected_blessing_count_work() -> (usize, usize) {
+        PROJECTED_BLESSING_COUNT_WORK.replace((0, 0))
     }
 }
