@@ -691,29 +691,30 @@ fn kaya_orzhov_usurper_uses_same_graveyard_permanent_threshold_and_exiled_owners
     assert_eq!(plus.state.players[0].life, 22);
     assert_eq!(plus.counter_count(kaya, CounterKind::Loyalty), 4);
 
-    announce_activation(&mut game, kaya, 1);
+    let mut minus = game.clone();
+    announce_activation(&mut minus, kaya, 1);
     reject(
-        &mut game,
+        &mut minus,
         Action::ChooseTarget {
             target: Target::Card(land),
         },
     );
     act(
-        &mut game,
+        &mut minus,
         Action::ChooseTarget {
             target: Target::Card(cheap),
         },
     );
-    if matches!(game.state.pending, Pending::PayCosts { .. }) {
-        pay(&mut game);
+    if matches!(minus.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut minus);
     }
-    settle(&mut game);
-    assert_eq!(game.object_view(cheap).zone, Zone::Exile);
+    settle(&mut minus);
+    assert_eq!(minus.object_view(cheap).zone, Zone::Exile);
 
     game.move_object(creature, Zone::Exile);
+    game.move_object(spell, Zone::Exile);
     game.move_object(friendly, Zone::Exile);
-    game.add_counter(kaya, CounterKind::Loyalty, 4);
-    game.state.turn += 1;
+    game.add_counter(kaya, CounterKind::Loyalty, 2);
     activate(&mut game, kaya, 2, Some(Target::Player(Q)));
     settle(&mut game);
     assert_eq!(
