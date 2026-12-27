@@ -80,5 +80,6 @@
     "oracle_text_sha256": "9ff487165f3ffa6c24e1af92c7518ef8ac5d3848f2897cf742ac2385b8217cf5",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_basics.rs::shade_and_sentinel_keep_their_effects_on_the_exact_source"
 }

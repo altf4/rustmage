@@ -90,5 +90,6 @@
     "oracle_text_sha256": "a817f89287090e448b2ff22bff333dcb2d2e5a51abb2fbabb9a9e25f71e19881",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_basics.rs::skizzik_sacrifices_only_its_unkicked_incarnation"
 }

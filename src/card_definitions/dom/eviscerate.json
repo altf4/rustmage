@@ -45,5 +45,6 @@
     "oracle_text_sha256": "4450f881acf81db3f315d77019f00046464eb918f33660e720624cd8c9f9a605",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_basics.rs::eviscerate_destroys_a_creature_that_is_not_indestructible"
 }

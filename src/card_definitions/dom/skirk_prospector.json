@@ -75,5 +75,6 @@
     "oracle_text_sha256": "5cb6c100ec891780c48081630f2c01d840de5135c90db3574e52e93588ee9fda",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_basics.rs::skirk_prospector_can_pay_with_another_goblin_then_itself"
 }

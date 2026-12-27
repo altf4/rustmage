@@ -95,5 +95,6 @@
     "oracle_text_sha256": "f77e98fcba1d1eb853469d6468cfff92ee880315634acc39d3fbc4454b3bc92a",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_basics.rs::rampaging_cyclops_counts_only_its_current_exact_blockers"
 }

@@ -60,5 +60,6 @@
     "oracle_text_sha256": "f192587c1a7927272aaf695ce357af3ad618e4afddb8139ec851c33b6a6634dc",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_basics.rs::fungal_infection_uses_one_legal_target_and_creates_the_saproling"
 }

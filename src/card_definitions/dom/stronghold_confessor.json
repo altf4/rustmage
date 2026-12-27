@@ -75,5 +75,6 @@
     "oracle_text_sha256": "c012487c014dc0cb78035259c834539a2cc79693af941bcac3c1f38a98e71441",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_basics.rs::stronghold_confessor_enters_with_only_its_paid_counters"
 }

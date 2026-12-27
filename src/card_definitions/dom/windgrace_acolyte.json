@@ -70,5 +70,6 @@
     "oracle_text_sha256": "805c188013a9cde78e9dca71626362b9830cded5e8fa2e7c199f7eeedc9faf35",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_basics.rs::windgrace_acolyte_mills_then_gains_life_even_with_a_short_library"
 }

@@ -80,5 +80,6 @@
     "oracle_text_sha256": "b8081a5c58fdfe65ce9d1c07a767e6cd2ebfd810d3aa38c04af17fb803c6f475",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_black_red_basics.rs::blessing_adds_lifelink_only_to_a_legendary_creature"
 }
