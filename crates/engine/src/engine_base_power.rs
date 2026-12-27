@@ -21,8 +21,12 @@ impl Game {
             && self.keywords(source.id).contains(Keywords::SPLIT_SECOND)
     }
 
-    pub(super) fn spell_with_current_abilities(&self, item: &SpellView) -> SpellView {
-        let mut view = item.observation_copy();
+    pub(super) fn spell_with_current_abilities(
+        &self,
+        item: &SpellView,
+        viewer: Player,
+    ) -> SpellView {
+        let mut view = item.observation_copy(self, viewer);
         view.split_second = self.spell_has_split_second(item);
         if self.spell_has_rebound(item) {
             view.source_keywords = view.source_keywords.union(Keywords::REBOUND);
@@ -74,7 +78,7 @@ impl Game {
     }
     pub(super) fn casting_prohibited_for(&self, actor: Player) -> bool {
         use crate::cards::StaticAbilityFragment::{
-            ControllerOwnTurnSpellCastLimit,
+            ControllerOwnTurnSpellCastLimit, OpponentSorceryTimingOnly,
             OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast, SpellCastLimit,
         };
 
@@ -96,6 +100,9 @@ impl Game {
                     ControllerOwnTurnSpellCastLimit(maximum) => {
                         actor == object.controller
                             && (actor != self.state.active || cast_count >= maximum)
+                    }
+                    OpponentSorceryTimingOnly => {
+                        actor != object.controller && !self.has_true_sorcery_timing(actor)
                     }
                     OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast => {
                         actor != object.controller

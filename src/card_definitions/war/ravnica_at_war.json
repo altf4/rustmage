@@ -1,0 +1,55 @@
+{
+  "name": "Ravnica at War",
+  "catalogue_id": 11091,
+  "oracle_id": "0012bc78-e69d-4a67-a302-e5fe0dfd4407",
+  "facts_sha256": "1ee40324a1fee5a4658963e3a00b64293d64f4ceedc95e862aed256267b8fb96",
+  "physical_metadata_sha256": "f4bb5fb63d44e0ca284bb4409ee3fb8d4767ea4afb0c0ae5248adc0ca6d1c769",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RavnicaAtWar.java",
+  "java_sha256": "5df9babe16abaa2c631adf5bace5d3efb56fe68da95a2476defb7441fb194374",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileAllEffect.java",
+      "sha256": "3aa575d5497720be60ff820b7d74aef2208b8d375d5e273dabf739460bb19017"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/MulticoloredPredicate.java",
+      "sha256": "ede92cce9b393cf72ebad797b96bfc682caee5678ee09db33673ed7e4cb0f167"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "e0f83824-43c6-4101-88fd-9109958b23e2",
+    "set": "war",
+    "collector_number": "28",
+    "uri": "https://scryfall.com/card/war/28/ravnica-at-war?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e0f83824-43c6-4101-88fd-9109958b23e2",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "7fcc2594b9f0fb03e4162378e5702fd5a2da4c9434d197b9e9c50f4e2f2bbb26",
+    "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
+  },
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_basics.rs::white_sweepers_use_controller_live_types_and_colors"
+}

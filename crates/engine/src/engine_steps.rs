@@ -1,5 +1,19 @@
 //! Shared live predicates, beginning-of-step events and intervening-if checks.
 use super::*;
+
+impl Step {
+    pub(super) fn is_combat(self) -> bool {
+        matches!(
+            self,
+            Self::BeginCombat
+                | Self::Attackers
+                | Self::Blockers
+                | Self::FirstStrikeDamage
+                | Self::CombatDamage
+                | Self::EndCombat
+        )
+    }
+}
 use ability_world::CharacteristicWorld;
 /// Check the current controller of the exact permanent carrying this attachment.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -122,6 +136,9 @@ impl Game {
 
     pub(super) fn begin_step(&mut self, step: Step) {
         self.state.step = step;
+        if step == Step::BeginCombat || !step.is_combat() {
+            self.state.combat_graveyard_entries = None;
+        }
         if step == Step::BeginCombat {
             self.begin_player_control_combat();
             self.begin_combat_attack_requirements();

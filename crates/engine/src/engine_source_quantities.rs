@@ -211,9 +211,11 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::PutPermanentCountersWithColors { amount: value, .. }
             | Instruction::PutLegendaryPermanentCountersScaled { amount: value, .. }
             | Instruction::PutNamedPermanentCountersScaled { amount: value, .. }
+            | Instruction::PutOtherNamedPermanentCountersScaled { amount: value, .. }
             | Instruction::GrowScaled { amount: value, .. }
             | Instruction::GrowFilteredScaled { amount: value, .. }
             | Instruction::GrowCreaturesScaled { amount: value, .. }
+            | Instruction::BoostPlayerCreaturesByAmount { amount: value, .. }
             | Instruction::GrowPermanentGroupScaled { amount: value, .. }
             | Instruction::CreateTokensScaled { amount: value, .. }
             | Instruction::CreateTokensForScaled { amount: value, .. }

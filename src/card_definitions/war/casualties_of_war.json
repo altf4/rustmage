@@ -1,0 +1,80 @@
+{
+  "name": "Casualties of War",
+  "catalogue_id": 10947,
+  "oracle_id": "5c6c8fe7-3520-423b-a224-1c0af516871a",
+  "facts_sha256": "a3dffce9e467b340b4e87356dfaf7930304d4c9c7fd1c0b4bbf96f5577e2166e",
+  "physical_metadata_sha256": "cf8e0786ce709c5c6cab94a0ba821cb4261c7f20513759bc6a75d4d0e14645f7",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CasualtiesOfWar.java",
+  "java_sha256": "3caa1de2a282dac79654b9c74df7cd00bf6a182b65544e67998b87ee9de2e3b4",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Mode.java",
+      "sha256": "cc76afebfd09b423d561e7d4b02efc38e7cd2f90ee24aee1d450075b961853cc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetArtifactPermanent.java",
+      "sha256": "7cbfb4763fc203a4f36b4b779bad8102d058066579a47e323b1ba1dc02153d53"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetEnchantmentPermanent.java",
+      "sha256": "25825f6881ec923b5ecf330ff5d0c79a60e8e305cd5f6d7e08920f16924dbbae"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetLandPermanent.java",
+      "sha256": "c0beb7517ef08eb7d86e58f64cc0fa9faee438dc46405c3a48c61b2bb580f43b"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "08fc5e50-c6f7-41ec-815a-5667eefded78",
+    "set": "war",
+    "collector_number": "187",
+    "uri": "https://scryfall.com/card/war/187/casualties-of-war?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/08fc5e50-c6f7-41ec-815a-5667eefded78",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "c5a333b229256174472a19c8c966f2f2d8f39bdf3351a5944180f543e644af7c",
+    "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
+  },
+  "complete": true,
+  "rules_tests": "tests/war_cards_multicolor_remainder.rs::casualties_of_war_resolves_the_other_modes_when_one_target_leaves"
+}

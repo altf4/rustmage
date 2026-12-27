@@ -236,6 +236,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::ChooseFaceDownDrawExile { .. }
             | Action::ChooseCyclingDrawExile { .. }
             | Action::ChooseSkipEmptyDrawReplacement { .. }
+            | Action::ChooseWinEmptyDrawReplacement { .. }
             | Action::ChooseReplacement { .. }
             | Action::ChooseResolvedDamageReplacement { .. }
             | Action::ChooseResolvedCounterReplacement { .. }
@@ -399,7 +400,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::ChooseCastBehold { pay: true } | Action::ChooseBeholdCost { .. } => 70,
             Action::ChooseCastBehold { pay: false } => 0,
             Action::FinishMilledSelection => 0,
-            Action::SelectTargetCounter { .. } => 1,
+            Action::SelectTargetCounter { .. } | Action::SelectTargetPlayerCounter { .. } => 1,
             Action::FinishTargetCounterRemoval => 0,
             Action::RecoverMilled { object } => {
                 if object.is_some() {
@@ -768,12 +769,12 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::CastFreeDuringResolution { .. }
             | Action::CastRevealedDuringResolution { .. } => 81,
             Action::FinishResolutionCasts => -1,
-            Action::RevealMiracle => 82,
-            Action::DeclineMiracle => -1,
+            Action::RevealMiracle | Action::RevealDrawnCard => 82,
+            Action::DeclineMiracle | Action::DeclineDrawnCardReveal => -1,
             Action::BeginCast { .. } => 80,
             // Once a complete target set is legal, commit it instead of
             // revisiting optional edits (which may otherwise oscillate).
-            Action::FinishStackTargets => 100,
+            Action::FinishStackTargets | Action::ChooseSpellCopyOrder { .. } => 100,
             Action::AllocateTargetAmount { amount } => 100 + i128::from(*amount),
             Action::RestoreStackTarget { .. } => -1,
             Action::SetStackTarget { index, target } => observation
@@ -909,7 +910,8 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::ChooseSharedCreature { .. }
             | Action::ChooseEntryBatchCopy { .. }
             | Action::ChooseTransformCopy { .. }
-            | Action::ChooseCounterRemoval { .. } => 60,
+            | Action::ChooseCounterRemoval { .. }
+            | Action::ChoosePlayerCounterRemoval { .. } => 60,
             Action::FinishLibrarySelection | Action::OrderLibraryBottom { .. } => 50,
             Action::ArrangeLibrary { destination, .. } => {
                 if *destination == crate::LibraryDestination::Top {

@@ -8,6 +8,7 @@ pub(super) fn is_tap_mana_trigger(fragment: &StaticAbilityFragment) -> bool {
     matches!(
         fragment,
         StaticAbilityFragment::ControlledLandTapManaBonus(_)
+            | StaticAbilityFragment::ControlledLandSubtypeTapManaBonus { .. }
             | StaticAbilityFragment::ControlledCreatureTapManaBonus(_)
             | StaticAbilityFragment::ControlledLandColorlessTapManaBonus
             | StaticAbilityFragment::ControlledPermanentColorlessTapManaBonus
@@ -58,6 +59,8 @@ pub struct ManaTapBonus {
     pub(super) colorless: u32,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) land_at_tap: Option<LandAtTap>,
+    #[serde(skip)]
+    pub(super) basic_land_types: u8,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub(super) artifact_token_at_tap: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -73,6 +76,7 @@ impl Default for ManaTapBonus {
             amount: 0,
             colorless: 0,
             land_at_tap: None,
+            basic_land_types: 0,
             artifact_token_at_tap: false,
             creature_at_tap: false,
             multiplier: 1,
@@ -188,6 +192,21 @@ impl ManaTapBonus {
                     }
                     StaticAbilityFragment::ControlledLandTapManaBonus(mana)
                         if provider.controller == actor && land_kind.is_some() =>
+                    {
+                        (Some(ManaProduction::Fixed(mana)), 0, 0)
+                    }
+                    StaticAbilityFragment::ControlledLandSubtypeTapManaBonus {
+                        land_type,
+                        mana,
+                    } if provider.controller == actor
+                        && land_kind.is_some()
+                        && if live {
+                            world
+                                .subtypes(permanent.card)
+                                .has(object.card, land_type.name())
+                        } else {
+                            self.basic_land_types & (1 << land_type.index()) != 0
+                        } =>
                     {
                         (Some(ManaProduction::Fixed(mana)), 0, 0)
                     }
@@ -514,6 +533,7 @@ pub(super) fn capture<W: CharacteristicWorld + ?Sized>(
     world: &W,
     actor: Player,
     id: CardId,
+    source_may_depart: bool,
 ) -> ManaTapBonus {
     let object = world.object(id);
     let controlled = object.zone == Zone::Battlefield && object.controller == actor;
@@ -528,6 +548,14 @@ pub(super) fn capture<W: CharacteristicWorld + ?Sized>(
     ManaTapBonus {
         fixed,
         land_at_tap: (kinds & 2 != 0).then(|| LandAtTap::from_card(world.definition(id))),
+        basic_land_types: if source_may_depart && kinds & 2 != 0 {
+            world
+                .subtypes(id)
+                .basic_land_colors(object.card)
+                .fold(0, |mask, color| mask | (1 << color))
+        } else {
+            0
+        },
         artifact_token_at_tap: kinds & 16 != 0 && object.is_token(),
         creature_at_tap: kinds & 1 != 0,
         ..ManaTapBonus::default()

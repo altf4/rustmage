@@ -457,6 +457,7 @@ impl Trial<'_> {
             Action::PayCosts { .. } => "mana_payment",
             Action::ChooseManaLotSpend { .. } => "mana_lot_spend",
             Action::ChooseCounterRemoval { .. } => "counter_removal",
+            Action::ChoosePlayerCounterRemoval { .. } => "player_counter_removal",
             Action::AssignDamage { .. } => "damage_assignment",
             Action::ChooseSourceCounterAmount { .. } => "source_counter_choice",
             Action::AllocateTargetAmount { .. } => "target_amount",

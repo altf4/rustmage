@@ -1,0 +1,65 @@
+{
+  "name": "Leyline Prowler",
+  "catalogue_id": 11051,
+  "oracle_id": "8ca3852a-fa37-46ef-a74d-3c7487ae50fc",
+  "facts_sha256": "07036945b348e62ce6166f30be9dc05e277fe8650534f4bbfd5bab6d2ad74332",
+  "physical_metadata_sha256": "9084a43567dccb0465aacbfbf3f420a8b6fa67fccb7a15b7f9276b2609bd310a",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LeylineProwler.java",
+  "java_sha256": "dc4c23297e3b1f1c328a542d9fd3cebd2d9920a01044a786b6697baee49c13f7",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DeathtouchAbility.java",
+      "sha256": "91bcdfd332027572587c22810e00d6b86f80e5a336abb17687586c3ffedbe902"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/LifelinkAbility.java",
+      "sha256": "69092b45fa1ae21ecaadabdb5bc28e6ae306ed510a894839155a5ec9dc9ada81"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/AnyColorManaAbility.java",
+      "sha256": "00c9d147d7ae5aea30cf0213451ea9b3e4e78819226fe14ed5569c25549a8a11"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "c56b4e8f-d48e-4bb0-883d-29f978033f65",
+    "set": "war",
+    "collector_number": "202",
+    "uri": "https://scryfall.com/card/war/202/leyline-prowler?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c56b4e8f-d48e-4bb0-883d-29f978033f65",
+    "type_line": "Creature — Nightmare Beast",
+    "oracle_text_sha256": "c389437504d9775f4345ae588606cccb95bddd72f41a9a136ab536d77005686d",
+    "response_sha256": "421467113aff7a9e155a8587e36a0dad119e93eb07d1a400d588c15a7a4fdff1"
+  },
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_battles.rs::leyline_prowler_can_tap_for_any_color_and_has_both_damage_keywords"
+}

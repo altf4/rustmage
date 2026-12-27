@@ -337,7 +337,7 @@ impl<'g> Search<'_, 'g> {
             });
             let (mana, bonus) = if cost.tap {
                 let event = receipts[usize::from(sacrifice)].get_or_insert_with(|| {
-                    mana_tap_bonus::capture(w, w.actor, entry.id).payment_event(
+                    mana_tap_bonus::capture(w, w.actor, entry.id, sacrifice).payment_event(
                         w,
                         w.actor,
                         Some(w.reference(entry.id)),

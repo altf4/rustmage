@@ -862,7 +862,7 @@ impl Game {
             ManaEventKind::Granted { sacrifice, .. } => {
                 self.tap_objects_as(event.actor, &[source.card]);
                 if *sacrifice {
-                    self.sacrifice_batch(&[(event.actor, source.card)]);
+                    self.sacrifice_payment_batch(&[(event.actor, source.card)]);
                 }
             }
             ManaEventKind::Activated {
@@ -907,7 +907,7 @@ impl Game {
                 } else if let Some(selection) = &forage {
                     self.commit_forage(event.actor, selection);
                 } else if sacrifice && let Some((_, selection)) = additional {
-                    self.sacrifice_batch(&[(event.actor, selection.objects()[0].card)]);
+                    self.sacrifice_payment_batch(&[(event.actor, selection.objects()[0].card)]);
                 }
                 self.commit_activation_use(&item);
             }

@@ -106,6 +106,14 @@ impl Game {
         card: CardId,
         definition: Card,
     ) -> bool {
+        let prohibited_kinds = self.prohibited_spell_kinds();
+        if prohibited_kinds != 0
+            && self.spell_face_kinds_for(actor, self.object_ref(card), definition)
+                & prohibited_kinds
+                != 0
+        {
+            return true;
+        }
         let proposed_name = || {
             self.copy_recipe(self.object_ref(card))
                 .and_then(|recipe| recipe.overrides?.name)
@@ -419,7 +427,8 @@ impl Game {
             && object.owner == player
             && object.is_card()
             && (kind != GraveyardCastKind::Play
-                || !ability_world::CharacteristicWorld::direct_entry_prohibited(self, card))
+                || !cast_origins::graveyard_land_plays_prohibited(self, player)
+                    && !ability_world::CharacteristicWorld::direct_entry_prohibited(self, card))
             && ((kind == GraveyardCastKind::Play
                 && object.card.is_land()
                 && object.card.has_mayhem_land()

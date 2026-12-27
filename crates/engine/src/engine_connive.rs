@@ -307,6 +307,7 @@ impl Game {
                 let player = current.controller;
                 let remaining = r.discards[player.index()];
                 if remaining > 0
+                    && !self.resolution_discard_or_sacrifice_prohibited(player)
                     && self.hand_count(player) > r.selected_discards[player.index()].len()
                 {
                     self.state.pending = Pending::EffectDiscard { player, remaining };

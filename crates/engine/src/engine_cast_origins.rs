@@ -38,6 +38,7 @@ impl CastOrigins for Card {
                 matches!(
                     f,
                     StaticAbilityFragment::HandMiracle { .. }
+                        | StaticAbilityFragment::RevealFirstDraw { .. }
                         | StaticAbilityFragment::CascadeFromHand { .. }
                         | StaticAbilityFragment::LookAtLibraryTop
                         | StaticAbilityFragment::LookAtLibraryTopIf(_)
@@ -57,6 +58,7 @@ impl CastOrigins for Card {
                         | StaticAbilityFragment::PlayFromLibraryTopAfterAttacking
                         | StaticAbilityFragment::CastSubtypesFromLibraryTopWithCounter(_)
                         | StaticAbilityFragment::PlayLandFromLibraryTop
+                        | StaticAbilityFragment::PlayFromLibraryTopForLife
                         | StaticAbilityFragment::PlayLandFromGraveyard
                         | StaticAbilityFragment::PlayFromGraveyardDuringOwnTurn
                         | StaticAbilityFragment::EmblemPlayPermanentFromGraveyard
@@ -160,6 +162,18 @@ fn source_attacked<W: ability_world::CharacteristicWorld + ?Sized>(world: &W, id
         .attacked_this_turn
         .contains(&world.reference(id))
 }
+pub(super) fn graveyard_land_plays_prohibited<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    actor: Player,
+) -> bool {
+    has_fragment(world, actor.other(), |fragment| {
+        matches!(
+            fragment,
+            StaticAbilityFragment::OpponentGraveyardLandPlaysProhibited
+        )
+    })
+}
+
 /// The land route changes only its origin. Timing and the land allowance are
 /// checked by the ordinary play action.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -171,6 +185,9 @@ pub(super) fn land_origin_available<W: ability_world::CharacteristicWorld + ?Siz
     let state = &world.game().state.players[player.index()];
     if origin == Zone::Library && (state.library_top_life_play || state.library_top_play) {
         return true;
+    }
+    if origin == Zone::Graveyard && graveyard_land_plays_prohibited(world, player) {
+        return false;
     }
     if origin == Zone::Graveyard && emblem_permanent_graveyard_origin_available(world, player) {
         return true;
@@ -204,6 +221,7 @@ pub(super) fn land_origin_available<W: ability_world::CharacteristicWorld + ?Siz
                 source_attacked(world, id)
             }
             (Zone::Library, StaticAbilityFragment::PlayLandFromLibraryTop)
+            | (Zone::Library, StaticAbilityFragment::PlayFromLibraryTopForLife)
             | (Zone::Graveyard, StaticAbilityFragment::PlayLandFromGraveyard) => true,
             _ => false,
         }
@@ -718,6 +736,12 @@ impl Game {
                 _ => false,
             })
     }
+    pub(super) fn can_play_library_top_for_life(&self, player: Player) -> bool {
+        self.state.players[player.index()].library_top_life_play
+            || has_fragment(self, player, |fragment| {
+                matches!(fragment, StaticAbilityFragment::PlayFromLibraryTopForLife)
+            })
+    }
     pub(super) fn can_play_static_land(&self, player: Player, card: CardId) -> bool {
         self.can_play_static_land_face(player, card, self.state.objects[card as usize].card)
     }
@@ -857,6 +881,7 @@ impl Game {
         };
         let graveyard = std::cell::OnceCell::new();
         let spent = std::cell::OnceCell::new();
+        let land_plays_prohibited = std::cell::OnceCell::new();
         for &id in &self.state.static_sources {
             if requested.is_some_and(|source| source != self.object_ref(id)) {
                 continue;
@@ -926,6 +951,8 @@ impl Game {
                     }
                     let available = if permanent_type == PermanentType::Land {
                         sorcery
+                            && !*land_plays_prohibited
+                                .get_or_init(|| graveyard_land_plays_prohibited(self, actor))
                             && (!self.state.land_played
                                 || self
                                     .continuous_land_plays(actor)
@@ -1022,6 +1049,8 @@ impl Game {
                 if spent_types & PermanentType::Land.mask() == 0
                     && sorcery
                     && self.can_play_modal_land_back(actor, object.card)
+                    && !*land_plays_prohibited
+                        .get_or_init(|| graveyard_land_plays_prohibited(self, actor))
                     && !ability_world::CharacteristicWorld::direct_entry_prohibited(self, card)
                     && emit(Self::permitted_land_play(
                         self.object_ref(card),
@@ -1281,6 +1310,13 @@ impl Game {
         )
     }
 
+    pub(super) fn public_draw_copy_cast_offer(&self) -> bool {
+        matches!(
+            self.resolution_cast_instruction(),
+            Some(Instruction::CopyRevealedDrawMayCast { .. })
+        )
+    }
+
     fn resolution_cast_alternative_method(&self) -> CastMethod {
         match self.resolution_cast_instruction() {
             Some(Instruction::OfferMadnessCast(_)) => CastMethod::Madness,
@@ -1328,7 +1364,11 @@ impl Game {
         let Some(offer) = self.state.resolution_free_casts.take() else {
             return;
         };
-        if offer.uncast_to_hand {
+        if self.public_draw_copy_cast_offer() {
+            for object in offer.remaining {
+                self.cease_card_copy(object);
+            }
+        } else if offer.uncast_to_hand {
             if offer.origin == Zone::Library {
                 self.finish_private_library_cast_to_hand(offer.player, &offer.remaining);
             } else {
@@ -1566,7 +1606,7 @@ impl Game {
         false
     }
 
-    pub(super) fn finish_committed_remembered_exile_copy(&mut self) -> bool {
+    pub(super) fn finish_committed_card_copy_offer(&mut self) -> bool {
         if self
             .state
             .resolution_free_casts
@@ -1574,7 +1614,10 @@ impl Game {
             .is_some_and(|offer| offer.casts_remaining == Some(0))
             && matches!(
                 self.resolution_cast_instruction(),
-                Some(Instruction::CopyRememberedExileCastFree { .. })
+                Some(
+                    Instruction::CopyRememberedExileCastFree { .. }
+                        | Instruction::CopyRevealedDrawMayCast { .. }
+                )
             )
         {
             self.finish_resolution_free_casts();
@@ -2165,7 +2208,9 @@ impl Game {
         item: &SpellView,
         paid: Option<ResolutionPaidCast>,
         exile_on_graveyard: bool,
+        remember: bool,
     ) -> bool {
+        let mut seen = linear::IdSet::default();
         let remaining: Vec<_> = item
             .targets
             .iter()
@@ -2174,6 +2219,7 @@ impl Game {
                     self.same_target_object(*bound)
                         && self.state.objects[object.card as usize].zone == Zone::Graveyard
                         && self.state.objects[object.card as usize].is_card()
+                        && seen.insert(linear::identity(Some(*object)))
                 })
             })
             .collect();
@@ -2190,7 +2236,11 @@ impl Game {
             siege_transformed: false,
             spell_kinds: 0,
             paid,
-            casts_remaining: paid.map(|_| 1),
+            casts_remaining: if remember {
+                Some(u16::try_from(remaining.len()).capacity("resolution cast quota"))
+            } else {
+                paid.map(|_| 1)
+            },
             pending_cast: None,
             remaining_mana_value: None,
             alternative_cost: None,
@@ -2417,6 +2467,7 @@ impl Game {
             }
             let physical = self.state.objects[object.card as usize].card;
             if free.allow_lands
+                && (origin != Zone::Graveyard || !graveyard_land_plays_prohibited(self, player))
                 && !ability_world::CharacteristicWorld::direct_entry_prohibited(self, object.card)
                 && self.state.active == player
                 && (!self.state.land_played
@@ -2537,7 +2588,9 @@ impl Game {
                         },
                     )
                     && emit(
-                        if origin == Zone::Library && self.public_library_cast_offer() {
+                        if (origin == Zone::Library && self.public_library_cast_offer())
+                            || (origin == Zone::Hand && self.public_draw_copy_cast_offer())
+                        {
                             Action::CastRevealedDuringResolution { object, face }
                         } else if origin == Zone::Hand
                             || (origin == Zone::Library && free.uncast_to_hand)
@@ -2864,11 +2917,19 @@ impl Game {
                 *left = left.checked_sub(value).or_rollback("a legal budget cast");
             }
             free.pending_cast = None;
-            if self.resolution_cast_instruction()
-                == Some(Instruction::LookLibraryTopMayCastFreeOncePerTurn)
-            {
-                let item = self.state.active_resolution().item.clone();
-                self.record_optional_ability_use(&item);
+            match self.resolution_cast_instruction() {
+                Some(Instruction::LookLibraryTopMayCastFreeOncePerTurn) => {
+                    let item = self.state.active_resolution().item.clone();
+                    self.record_optional_ability_use(&item);
+                }
+                Some(Instruction::CastTargetedGraveyardFreeRemembering) => {
+                    self.state
+                        .active_resolution_mut()
+                        .remembered_resolution_casts
+                        .get_or_insert_default()
+                        .push(id);
+                }
+                _ => {}
             }
         }
     }

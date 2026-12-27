@@ -1,0 +1,55 @@
+{
+  "name": "Nahiri's Stoneblades",
+  "catalogue_id": 11064,
+  "oracle_id": "769774f9-1d8d-406f-8b0c-2d6713e7ab3e",
+  "facts_sha256": "ff72faeebe4cd1e902764502910fa45d2c5e98ab749421ac8da5f495218f79ee",
+  "physical_metadata_sha256": "3eb7074aa57a3e76045063adc85003f4de9a46b2bbd042548ddf45b9191f3aac",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NahirisStoneblades.java",
+  "java_sha256": "8026fabaa39e02bda6b929cd78fd1e8426ebe49c4b0f45edd4c50f433ac7f060",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "0a14331e-8da5-4455-ac69-e510684e989c",
+    "set": "war",
+    "collector_number": "139",
+    "uri": "https://scryfall.com/card/war/139/nahiris-stoneblades?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0a14331e-8da5-4455-ac69-e510684e989c",
+    "type_line": "Instant",
+    "oracle_text_sha256": "2831453b375bbf3910c999eec9418ba4d6693fe6e362b8d73b85b9acd6803ac4",
+    "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
+  },
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_c.rs::nahiris_stoneblades_grows_only_the_surviving_chosen_creature"
+}

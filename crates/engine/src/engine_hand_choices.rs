@@ -326,7 +326,9 @@ impl Game {
             return false;
         };
         self.set_hand_interaction(HandInteraction {
-            kind: if nonland_only {
+            kind: if self.resolution_discard_or_sacrifice_prohibited(victim) {
+                HandChoiceKind::LookOnly
+            } else if nonland_only {
                 HandChoiceKind::LookDiscardNonland
             } else {
                 HandChoiceKind::LookDiscardDraw
@@ -483,6 +485,9 @@ impl Game {
         };
         if interaction.candidates.len() == required {
             self.reveal_hand_refs(&interaction.candidates);
+            if self.resolution_discard_or_sacrifice_prohibited(victim) {
+                return false;
+            }
             interaction.kind = HandChoiceKind::DiscardRevealed;
             interaction.actor = item.controller;
             interaction.required = 1;
@@ -678,6 +683,14 @@ impl Game {
         let hand = self.exact_hand(victim);
         // Revealing is mandatory even if there is no eligible card or the source already left.
         self.reveal_hand_refs(&hand);
+        if matches!(
+            kind,
+            HandChoiceKind::DiscardRevealedKinds { .. }
+                | HandChoiceKind::MayDiscardRevealedKinds { .. }
+        ) && self.resolution_discard_or_sacrifice_prohibited(victim)
+        {
+            return false;
+        }
         let source = item
             .source
             .or_rollback("object-backed revealed hand choice")
@@ -788,6 +801,11 @@ impl Game {
         let hand = self.exact_hand(victim);
         // A hand containing only lands must still be revealed in its entirety.
         self.reveal_hand_refs(&hand);
+        if kind == HandChoiceKind::MayDiscardRevealedNonland
+            && self.resolution_discard_or_sacrifice_prohibited(victim)
+        {
+            return false;
+        }
         let mut candidates: Vec<_> = hand
             .into_iter()
             .filter(|r| self.current_kinds(r.card) & 2 == 0)
@@ -914,7 +932,15 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                     && o.is_card()
                     && self.current_kinds(reference.card) & kinds != 0
             }
-            HandChoiceKind::DiscardRevealedNonlandOrMoveExile => in_hand && !o.card.is_land(),
+            HandChoiceKind::DiscardRevealedNonlandOrMoveExile => {
+                in_hand
+                    && !o.card.is_land()
+                    && !discard_events::discard_or_sacrifice_prohibited(
+                        self,
+                        o.owner,
+                        Some(interaction.controller),
+                    )
+            }
             HandChoiceKind::ExileRevealedLinked | HandChoiceKind::ExileRevealedLinkedOptional => {
                 o.zone == Zone::Hand
                     && Some(o.owner) == interaction.victim
@@ -1041,6 +1067,14 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
             interaction.selected.push(object.or_rollback("object"));
             if interaction.selected.len() == interaction.required {
                 self.reveal_hand_refs(&interaction.selected);
+                if interaction.kind == HandChoiceKind::RevealSubset
+                    && interaction.victim.is_some_and(|victim| {
+                        self.resolution_discard_or_sacrifice_prohibited(victim)
+                    })
+                {
+                    self.run_program();
+                    return;
+                }
                 interaction.candidates = std::mem::take(&mut interaction.selected);
                 interaction.kind =
                     if interaction.kind == HandChoiceKind::RevealSubsetForControlledCast {

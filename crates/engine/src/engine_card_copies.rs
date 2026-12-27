@@ -17,7 +17,7 @@ impl Game {
         assert!(!definition.is_token() && !definition.is_emblem());
         assert!(matches!(
             zone,
-            Zone::Graveyard | Zone::Exile | Zone::Command
+            Zone::Hand | Zone::Graveyard | Zone::Exile | Zone::Command
         ));
         let (id, generation) = self.replay_frozen_mana_copy_slot().unwrap_or_else(|| {
             self.state.free_tokens.pop().map_or_else(

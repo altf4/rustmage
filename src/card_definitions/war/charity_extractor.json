@@ -1,0 +1,55 @@
+{
+  "name": "Charity Extractor",
+  "catalogue_id": 10954,
+  "oracle_id": "f18a1a99-8363-4edf-9807-2e23fa007ce8",
+  "facts_sha256": "6de53b400153658d7cd37a09402cb7953eb443eb3112acee30ace95b6d18e9f7",
+  "physical_metadata_sha256": "592e8e1ab4a2a418c5ebaaeb25e1005b2c4f01d8c163d2819d5a120abbc60b53",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CharityExtractor.java",
+  "java_sha256": "b29945a4db9d4bcd97a77238e4a50ad9d5e713ed5a4e7ae3238f19b25e8e6737",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/LifelinkAbility.java",
+      "sha256": "69092b45fa1ae21ecaadabdb5bc28e6ae306ed510a894839155a5ec9dc9ada81"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "3594f726-cdbb-4b7d-bcfe-17d5f8cd5228",
+    "set": "war",
+    "collector_number": "81",
+    "uri": "https://scryfall.com/card/war/81/charity-extractor?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3594f726-cdbb-4b7d-bcfe-17d5f8cd5228",
+    "type_line": "Creature — Human Knight",
+    "oracle_text_sha256": "8701c4216ab0c9a70ce992c6ad633b95b7b22843efa55b31fd1400fc813569e2",
+    "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
+  },
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_a.rs::charity_extractor_has_a_five_toughness_lifelink_body"
+}

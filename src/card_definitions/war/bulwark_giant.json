@@ -1,0 +1,60 @@
+{
+  "name": "Bulwark Giant",
+  "catalogue_id": 10944,
+  "oracle_id": "f606bd15-b380-447f-b147-72f811266593",
+  "facts_sha256": "13bfce48f7ee3bc259f71545836ab9109bfa91864f9af7a4a5ea7a7bfb149f68",
+  "physical_metadata_sha256": "e630451f5b57e384f86f50dea9e278e20cbb25d413d6dcea0195b6615c786d0d",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BulwarkGiant.java",
+  "java_sha256": "2c2054e63cabf663760ece3a73c084dfcd9195db8d0043b877e7fe06fa0f4257",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "11510817-edb3-40d4-bd27-6161fedadd11",
+    "set": "war",
+    "collector_number": "7",
+    "uri": "https://scryfall.com/card/war/7/bulwark-giant?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/11510817-edb3-40d4-bd27-6161fedadd11",
+    "type_line": "Creature — Giant Soldier",
+    "oracle_text_sha256": "c21c1d980439c1f6165962979fd75e5507c79f7fbf793a10f79d6225b5e224ce",
+    "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
+  },
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_basics.rs::printed_creatures_resolve_and_white_entry_triggers_apply"
+}

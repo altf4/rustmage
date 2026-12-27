@@ -25,10 +25,11 @@ pub struct PowerDifferenceView {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(super) struct DiscardDrawChoice {
+pub(super) struct VariableDiscardChoice {
     players: [bool; 2],
     finished: [bool; 2],
-    bonus: u16,
+    /// A draw bonus requests per-player draws. Otherwise save the combined count.
+    draw_bonus: Option<u16>,
     limit: Option<usize>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -41,7 +42,7 @@ pub(super) struct RepeatedLifeChoice {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct EffectChoice {
-    discard_draw: Option<DiscardDrawChoice>,
+    variable_discard: Option<VariableDiscardChoice>,
     pub discarded: Option<Box<[ObjectRef]>>,
     pub kind: EffectChoiceKind,
     pub filter: SacrificeFilter,
@@ -146,7 +147,7 @@ impl Game {
             .or_rollback("object-backed color choice")
             .object;
         self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
-            discard_draw: None,
+            variable_discard: None,
             discarded: None,
             kind: EffectChoiceKind::ColorCounter { color, subtype },
             filter: evidence::cost(0).filter,
@@ -170,7 +171,7 @@ impl Game {
         let mut required = [0; 2];
         required[payer.index()] = 1;
         self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
-            discard_draw: None,
+            variable_discard: None,
             discarded: None,
             kind: EffectChoiceKind::Discard,
             filter: evidence::cost(0).filter,
@@ -219,7 +220,7 @@ impl Game {
         let mut required = [0; 2];
         required[item.controller.index()] = 1;
         self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
-            discard_draw: None,
+            variable_discard: None,
             discarded: None,
             kind,
             filter: Self::creature_counter_spec(1).filter,
@@ -319,6 +320,12 @@ impl Game {
                     }
                     None
                 }
+                K::ReturnUnchosenGraveyardTargetsToHand { group } => {
+                    for target in self.graveyard_return_targets_in_group(item, Some(group)) {
+                        picks.cohort.insert(linear::identity(Some(target)));
+                    }
+                    None
+                }
                 K::GraveyardTargetForHand | K::TargetGraveyardPermanentToBattlefield { .. } => {
                     for target in self.graveyard_return_targets(item) {
                         picks.cohort.insert(linear::identity(Some(target)));
@@ -350,6 +357,13 @@ impl Game {
                                 }
                             }
                         }
+                    }
+                    None
+                }
+                K::SacrificeDeclaredCombatants => {
+                    picks.cohort = linear::IdSet::objects(&self.state.attacked_this_turn);
+                    for &object in self.declared_blockers_this_turn() {
+                        picks.cohort.insert(linear::identity(Some(object)));
                     }
                     None
                 }
@@ -472,6 +486,11 @@ impl Game {
         enforce_sacrifice_prohibition: bool,
         picks: &EffectPicks,
     ) -> bool {
+        if discard_events::is_discard_or_sacrifice(choice.kind)
+            && self.resolution_discard_or_sacrifice_prohibited(player)
+        {
+            return false;
+        }
         if matches!(
             choice.kind,
             EffectChoiceKind::ExcludeExiledCardFromCast { .. }
@@ -657,7 +676,11 @@ impl Game {
         ) {
             return false;
         }
-        if choice.kind == EffectChoiceKind::SacrificeBlockingEventAttacker && !picks.member(object)
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::SacrificeBlockingEventAttacker
+                | EffectChoiceKind::SacrificeDeclaredCombatants
+        ) && !picks.member(object)
         {
             return false;
         }
@@ -698,6 +721,9 @@ impl Game {
             return false;
         }
         let o = &self.state.objects[object.card as usize];
+        if choice.kind == EffectChoiceKind::ReturnTappedPermanentToHand && !o.tapped {
+            return false;
+        }
         if let EffectChoiceKind::PhaseOutControlledPermanents { kinds, maximum } = choice.kind {
             let selected = &choice.selected[player.index()];
             return self.on_battlefield(object.card)
@@ -736,6 +762,13 @@ impl Game {
             return next.is_some_and(|(owner, kind)| {
                 o.controller == owner && kinds & 2 == 0 && kinds & kind != 0
             });
+        }
+        if let EffectChoiceKind::KeepOneOfKindsThenSacrificeOthers(kinds) = choice.kind {
+            return self.on_battlefield(object.card)
+                && o.controller == player
+                && self.object_ref(object.card) == object
+                && self.current_kinds(object.card) & kinds != 0
+                && choice.selected[player.index()].is_empty();
         }
         if choice.kind == EffectChoiceKind::KeepNonlandThenReturnOthers {
             return self.on_battlefield(object.card)
@@ -920,6 +953,8 @@ impl Game {
             }) && o.owner == owner
                 && o.is_card()
                 && matches!(o.zone, Zone::Graveyard | Zone::Hand | Zone::Library)
+                && (o.zone != Zone::Library
+                    || !self.resolution_library_search_prohibited(player, owner))
                 && self.object_ref(object.card) == object
                 && outside_names::matches(o.card, name)
                 && !picks.contains(object);
@@ -928,6 +963,8 @@ impl Game {
             return o.owner == owner
                 && o.is_card()
                 && matches!(o.zone, Zone::Graveyard | Zone::Hand | Zone::Library)
+                && (o.zone != Zone::Library
+                    || !self.resolution_library_search_prohibited(player, owner))
                 && self.object_ref(object.card) == object
                 && crate::card_names::same_name(o.card.name(), name)
                 && !picks.contains(object);
@@ -1303,6 +1340,16 @@ impl Game {
                 && self.counter_count(object.card, counter) > 0
                 && choice.selected[player.index()].is_empty();
         }
+        if choice.kind == EffectChoiceKind::ExileFromHandOrControlledPermanent {
+            return self.can_exile_from_hand_or_controlled_permanent(player, object)
+                && !picks.contains(object);
+        }
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::ReturnUnchosenGraveyardTargetsToHand { .. }
+        ) {
+            return !picks.contains(object) && picks.member(object);
+        }
         if choice.kind == EffectChoiceKind::OrderOwnGraveyardTargetsOnTop {
             return o.zone == Zone::Graveyard
                 && o.owner == player
@@ -1525,6 +1572,20 @@ impl Game {
                 && self.has_subtype(object.card, "Saga")))
     }
 
+    fn can_exile_from_hand_or_controlled_permanent(
+        &self,
+        player: Player,
+        object: ObjectRef,
+    ) -> bool {
+        let card = &self.state.objects[object.card as usize];
+        card.generation == object.generation
+            && match card.zone {
+                Zone::Hand => card.owner == player && card.is_card(),
+                Zone::Battlefield => card.controller == player,
+                _ => false,
+            }
+    }
+
     pub(super) fn start_half_choice(
         &mut self,
         item: &SpellView,
@@ -1541,7 +1602,7 @@ impl Game {
                 | EffectChoiceKind::ReturnToHand
         ));
         let mut choice = EffectChoice {
-            discard_draw: None,
+            variable_discard: None,
             discarded: None,
             kind,
             filter,
@@ -1606,10 +1667,7 @@ impl Game {
         required_all: bool,
         limit: Option<usize>,
     ) -> bool {
-        let mut participants = [false; 2];
-        for player in self.program_players(players, item) {
-            participants[player.index()] = true;
-        }
+        let participants = self.discard_participants(players, item);
         if required_all {
             let ids: Vec<_> = self
                 .state
@@ -1632,13 +1690,39 @@ impl Game {
             );
             return false;
         }
+        self.start_variable_discard(item, participants, Some(bonus), limit)
+    }
+
+    pub(super) fn start_discard_any_remember_count(
+        &mut self,
+        item: &SpellView,
+        players: PlayerSet,
+    ) -> bool {
+        self.start_variable_discard(item, self.discard_participants(players, item), None, None)
+    }
+
+    fn discard_participants(&self, players: PlayerSet, item: &SpellView) -> [bool; 2] {
+        let mut participants = [false; 2];
+        for player in self.program_players(players, item) {
+            participants[player.index()] = true;
+        }
+        participants
+    }
+
+    fn start_variable_discard(
+        &mut self,
+        item: &SpellView,
+        participants: [bool; 2],
+        draw_bonus: Option<u16>,
+        limit: Option<usize>,
+    ) -> bool {
         let pc = self.state.active_resolution().pc;
         self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
             discarded: None,
-            discard_draw: Some(DiscardDrawChoice {
+            variable_discard: Some(VariableDiscardChoice {
                 players: participants,
                 finished: [false; 2],
-                bonus,
+                draw_bonus,
                 limit,
             }),
             kind: EffectChoiceKind::Discard,
@@ -1703,32 +1787,38 @@ impl Game {
         }
     }
     pub(super) fn advance_repeated_life_choice(&mut self) -> bool {
-        let resolution = self.state.active_resolution_mut();
-        let Some(sequence) = &mut resolution.repeated_life_choice else {
-            return false;
-        };
-        if sequence.remaining == 0 {
-            resolution.repeated_life_choice = None;
-            return false;
+        loop {
+            let resolution = self.state.active_resolution_mut();
+            let Some(sequence) = &mut resolution.repeated_life_choice else {
+                return false;
+            };
+            if sequence.remaining == 0 {
+                resolution.repeated_life_choice = None;
+                return false;
+            }
+            sequence.remaining -= 1;
+            let RepeatedLifeChoice { payer, life, .. } = **sequence;
+            if self.resolution_discard_or_sacrifice_prohibited(payer) {
+                self.lose_life(payer, i128::from(life));
+                continue;
+            }
+            let item = self.state.active_resolution().item.clone();
+            return self.start_effect_choice(
+                &item,
+                EffectChoiceKind::SacrificeOrDiscard { nonland: false },
+                if payer == item.controller {
+                    PlayerSet::Controller
+                } else {
+                    PlayerSet::Opponent
+                },
+                SacrificeFilter {
+                    nonland: true,
+                    ..evidence::cost(0).filter
+                },
+                1,
+                Some(0),
+            );
         }
-        sequence.remaining -= 1;
-        let payer = sequence.payer;
-        let item = resolution.item.clone();
-        self.start_effect_choice(
-            &item,
-            EffectChoiceKind::SacrificeOrDiscard { nonland: false },
-            if payer == item.controller {
-                PlayerSet::Controller
-            } else {
-                PlayerSet::Opponent
-            },
-            SacrificeFilter {
-                nonland: true,
-                ..evidence::cost(0).filter
-            },
-            1,
-            Some(0),
-        )
     }
 
     pub(super) fn start_each_player_creature_sacrifice(
@@ -2269,8 +2359,17 @@ impl Game {
         &'a self,
         item: &'a SpellView,
     ) -> impl Iterator<Item = ObjectRef> + 'a {
+        self.graveyard_return_targets_in_group(item, None)
+    }
+
+    fn graveyard_return_targets_in_group<'a>(
+        &'a self,
+        item: &'a SpellView,
+        group: Option<u16>,
+    ) -> impl Iterator<Item = ObjectRef> + 'a {
         legality_work::rows(&item.targets)
             .iter()
+            .filter(move |bound| group.is_none_or(|group| bound.group == group))
             .filter_map(|bound| bound.object)
             .filter(move |&object| {
                 let card = &self.state.objects[object.card as usize];
@@ -2603,7 +2702,7 @@ impl Game {
             .object;
         let pc = self.state.active_resolution().pc;
         self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
-            discard_draw: None,
+            variable_discard: None,
             discarded: Some(objects.into_boxed_slice()),
             kind: EffectChoiceKind::DiscardedLand { tapped },
             filter: evidence::cost(0).filter,
@@ -2737,7 +2836,7 @@ impl Game {
         let reference = self.object_ref(id);
         let player = item.controller;
         self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
-            discard_draw: None,
+            variable_discard: None,
             discarded: None,
             kind: EffectChoiceKind::TargetAttackingReturn { counter },
             filter: evidence::cost(0).filter,
@@ -3040,7 +3139,7 @@ impl Game {
                 .object
         };
         let mut choice = EffectChoice {
-            discard_draw: None,
+            variable_discard: None,
             discarded: None,
             kind,
             filter,
@@ -3102,7 +3201,14 @@ impl Game {
         let private_optional_discard = kind == EffectChoiceKind::Discard
             && optional_skip.is_some()
             && filter != evidence::cost(0).filter;
+        let mut prohibited = false;
         for player in self.program_players(players, item) {
+            if discard_events::is_discard_or_sacrifice(kind)
+                && self.resolution_discard_or_sacrifice_prohibited(player)
+            {
+                prohibited = true;
+                continue;
+            }
             if greatest
                 || matches!(
                     kind,
@@ -3311,6 +3417,13 @@ impl Game {
         }
         if matches!(kind, EffectChoiceKind::OrderTransformations(_)) {
             choice.amount = choice.required.iter().sum();
+        }
+        if prohibited
+            && choice.required == [0; 2]
+            && let Some(skip_to) = choice.skip_to
+        {
+            self.state.active_resolution_mut().pc = skip_to;
+            return false;
         }
         self.state.active_resolution_mut().choice = Some(Box::new(choice));
         self.advance_effect_choice()
@@ -3561,11 +3674,12 @@ impl Game {
         if matches!(choice.kind, EffectChoiceKind::OrderTransformations(_)) {
             return self.advance_transform_order();
         }
-        if let Some(draw) = &choice.discard_draw {
+        if let Some(selection) = &choice.variable_discard {
             for player in [self.state.active, self.state.active.other()] {
-                if draw.players[player.index()]
-                    && !draw.finished[player.index()]
-                    && draw
+                if selection.players[player.index()]
+                    && !selection.finished[player.index()]
+                    && !self.resolution_discard_or_sacrifice_prohibited(player)
+                    && selection
                         .limit
                         .is_none_or(|limit| choice.selected[player.index()].len() < limit)
                 {
@@ -4161,6 +4275,25 @@ impl Game {
             self.sacrifice_batch(&sacrifices);
             return false;
         }
+        if let EffectChoiceKind::KeepOneOfKindsThenSacrificeOthers(kinds) = choice.kind {
+            let query = self.characteristic_query();
+            let sacrifices = self
+                .state
+                .objects
+                .iter()
+                .enumerate()
+                .filter_map(|(index, object)| {
+                    let id = index as CardId;
+                    (object.zone == Zone::Battlefield
+                        && query.kinds(id) & kinds != 0
+                        && !choice.selected[object.controller.index()]
+                            .contains(&self.object_ref(id)))
+                    .then_some((object.controller, id))
+                })
+                .collect::<Vec<_>>();
+            self.sacrifice_batch(&sacrifices);
+            return false;
+        }
         if choice.kind == EffectChoiceKind::KeepNonlandThenReturnOthers {
             let query = self.characteristic_query();
             let cards: Vec<_> = self
@@ -4605,6 +4738,57 @@ impl Game {
             self.meld_chosen_pair(player, choice.source, partner, pair, condition);
             return false;
         }
+        if choice.kind == EffectChoiceKind::ExileFromHandOrControlledPermanent {
+            let ids: Vec<_> = [Player::P0, Player::P1]
+                .into_iter()
+                .flat_map(|player| {
+                    choice.selected[player.index()]
+                        .iter()
+                        .map(move |&object| (player, object))
+                })
+                .filter_map(|(player, object)| {
+                    self.can_exile_from_hand_or_controlled_permanent(player, object)
+                        .then_some(object.card)
+                })
+                .collect();
+            let events = self.move_objects_raw(&ids, Zone::Exile);
+            self.finish_zone_events(&events, &[]);
+            return false;
+        }
+        if let EffectChoiceKind::ReturnUnchosenGraveyardTargetsToHand { group } = choice.kind {
+            let item = &self.state.active_resolution().item;
+            let mut kept = linear::IdSet::default();
+            for &object in choice.selected.iter().flatten() {
+                kept.insert(linear::identity(Some(object)));
+            }
+            let mut returned = linear::IdSet::default();
+            let ids: Vec<_> = self
+                .graveyard_return_targets_in_group(item, Some(group))
+                .filter_map(|object| {
+                    let exact = linear::identity(Some(object));
+                    (!kept.contains(exact) && returned.insert(exact)).then_some(object.card)
+                })
+                .collect();
+            let events = self.move_objects_raw(&ids, Zone::Hand);
+            self.finish_zone_events(&events, &[]);
+            return false;
+        }
+        if let EffectChoiceKind::CountersOnChosenPermanent { kind, amount } = choice.kind {
+            let player = self.state.active_resolution().item.controller;
+            if let Some(&recipient) = choice.selected[player.index()].first()
+                && self.on_battlefield(recipient.card)
+                && self.object_ref(recipient.card) == recipient
+            {
+                self.effect_counter_by(
+                    recipient.card,
+                    kind,
+                    amount,
+                    player,
+                    replacements::ResumeMode::Program,
+                );
+            }
+            return false;
+        }
         if let EffectChoiceKind::CountersOnTarget { kind, amount, .. } = choice.kind {
             let changes = choice
                 .selected
@@ -4754,7 +4938,9 @@ impl Game {
                 matches!(choice.kind, EffectChoiceKind::Blight(_)),
                 replacements::ResumeMode::Program,
             );
-        } else if let EffectChoiceKind::AmassGoblins(amount) = choice.kind.payment_kind() {
+        } else if let kind @ (EffectChoiceKind::AmassGoblins(_)
+        | EffectChoiceKind::AmassArmy { .. }) = choice.kind.payment_kind()
+        {
             let item = self.state.active_resolution().item.clone();
             // The owned selection seat is the amassing player. The resolving
             // ability retains its original controller, which can be another player.
@@ -4766,7 +4952,7 @@ impl Game {
                         .map(|recipient| (player, recipient))
                 })
             {
-                self.finish_amass_goblins(&item, player, recipient, amount);
+                self.finish_amass_choice(&item, player, recipient, kind);
             }
         } else if let EffectChoiceKind::EmpowerJace(amount) = choice.kind.payment_kind() {
             if let Some(recipient) = choice.selected[self
@@ -4922,10 +5108,13 @@ impl Game {
                 .sum();
             let cause = self.state.active_resolution().item.controller;
             let after = choice
-                .discard_draw
-                .map(|draw| discard_events::DiscardAfter::DrawActual {
-                    players: draw.players,
-                    bonus: draw.bonus,
+                .variable_discard
+                .map(|selection| match selection.draw_bonus {
+                    Some(bonus) => discard_events::DiscardAfter::DrawActual {
+                        players: selection.players,
+                        bonus,
+                    },
+                    None => discard_events::DiscardAfter::RememberActual,
                 });
             self.discard_batch_with_after(&ids, None, Some(cause), after);
             if let Some(player) = choice.discard_mana_value_life {
@@ -5370,7 +5559,7 @@ impl Game {
             }
             return;
         }
-        if let Some(draw) = self
+        if let Some(selection) = self
             .state
             .resolving
             .as_mut()
@@ -5378,10 +5567,10 @@ impl Game {
             .choice
             .as_mut()
             .or_rollback("pending choice")
-            .discard_draw
+            .variable_discard
             .as_mut()
         {
-            draw.finished[player.index()] = true;
+            selection.finished[player.index()] = true;
             if !self.advance_effect_choice() {
                 self.run_program();
             }
@@ -5584,7 +5773,7 @@ impl Game {
             _ => unreachable!(),
         };
         let player = self.state.active_resolution().item.controller;
-        if owner == player {
+        if owner == player && !self.resolution_library_search_prohibited(player, owner) {
             self.library_searched(player);
         }
         let ids: Vec<_> = choice.selected[player.index()]
@@ -5664,6 +5853,7 @@ impl Game {
             | EffectChoiceKind::NamedSearch { owner, .. }
                 if self.shares_information(viewer, actor) =>
             {
+                let library_prohibited = self.resolution_library_search_prohibited(actor, owner);
                 Some(
                     self.state
                         .objects
@@ -5672,7 +5862,8 @@ impl Game {
                         .filter(|(_, object)| {
                             object.owner == owner
                                 && object.is_card()
-                                && matches!(object.zone, Zone::Hand | Zone::Library)
+                                && (object.zone == Zone::Hand
+                                    || (!library_prohibited && object.zone == Zone::Library))
                         })
                         .map(|(id, _)| self.object_view(id as CardId))
                         .collect(),
@@ -5680,7 +5871,10 @@ impl Game {
             }
             _ => None,
         };
-        let public_only = !self.shares_information(viewer, actor)
+        let mixed_exile = choice.kind == EffectChoiceKind::ExileFromHandOrControlledPermanent;
+        let shares_choice = self.shares_information(viewer, actor);
+        let hide_exile_hand = mixed_exile && !shares_choice;
+        let public_only = !shares_choice
             && matches!(
                 choice.kind.payment_kind(),
                 EffectChoiceKind::LandCards { .. }
@@ -5694,8 +5888,9 @@ impl Game {
             } else {
                 self.effect_candidates(choice, actor)
                     .filter(|object| {
-                        !public_only
-                            || self.state.objects[object.card as usize].zone == Zone::Graveyard
+                        let zone = self.state.objects[object.card as usize].zone;
+                        (!public_only || zone == Zone::Graveyard)
+                            && (!hide_exile_hand || zone == Zone::Battlefield)
                     })
                     .collect()
             }
@@ -5704,6 +5899,7 @@ impl Game {
             kind: match choice.kind {
                 // Existing public candidates show the available sacrifices.
                 EffectChoiceKind::SacrificeMatchingCardTypes(_) => EffectChoiceKind::Sacrifice,
+                EffectChoiceKind::ReturnTappedPermanentToHand => EffectChoiceKind::ReturnToHand,
                 EffectChoiceKind::ReturnGraveyardToHandExcept { kinds, .. } => {
                     EffectChoiceKind::ReturnGraveyardToHand { kinds }
                 }
@@ -5727,14 +5923,17 @@ impl Game {
             selected: std::array::from_fn(|index| {
                 choice.selected[index]
                     .iter()
-                    .filter(|_| {
-                        !matches!(
+                    .filter(|&&object| {
+                        let private = matches!(
                             choice.kind.payment_kind(),
                             EffectChoiceKind::Discard | EffectChoiceKind::ExileFromHand
-                        ) || self.shares_information(
-                            viewer,
-                            if index == 0 { Player::P0 } else { Player::P1 },
-                        )
+                        ) || mixed_exile
+                            && self.state.objects[object.card as usize].zone != Zone::Battlefield;
+                        !private
+                            || self.shares_information(
+                                viewer,
+                                if index == 0 { Player::P0 } else { Player::P1 },
+                            )
                     })
                     .copied()
                     .filter(|object| {
@@ -5802,7 +6001,7 @@ impl Game {
             hand_entry_filter: None,
             equipment_recipient: None,
             blight_copy_attacking: false,
-            discard_draw: None,
+            variable_discard: None,
             discarded: None,
         }));
         self.advance_keep_shared_types()

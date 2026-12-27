@@ -1585,10 +1585,6 @@ impl Game {
         let Some(source) = item.source.map(|source| source.object) else {
             return;
         };
-        if !self.on_battlefield(source.card) || self.object_ref(source.card) != source {
-            return;
-        }
-        let timestamp = self.next_role_timestamp();
         let spec = AnimationSpec {
             artifact: false,
             creature_types: AnimationCreatureTypes::Unchanged,
@@ -1596,6 +1592,51 @@ impl Game {
             keywords: Keywords::NONE,
             duration: AnimationDuration::Permanent,
         };
+        if let Some(timestamp) = self.add_named_legendary_animation(
+            source,
+            name,
+            spec,
+            AnimationTypeMode::ReplaceWithCreature,
+        ) {
+            self.grant_recipient_ability(
+                source,
+                item.trigger_definition(),
+                ability,
+                timestamp,
+                None,
+            );
+        }
+    }
+
+    pub(super) fn animate_targets_as_named_legendary(
+        &mut self,
+        item: &SpellView,
+        name: &'static str,
+        spec: AnimationSpec,
+    ) {
+        for target in &item.targets {
+            if let Some(object) = target.object {
+                self.add_named_legendary_animation(
+                    object,
+                    name,
+                    spec,
+                    AnimationTypeMode::AddCreature,
+                );
+            }
+        }
+    }
+
+    fn add_named_legendary_animation(
+        &mut self,
+        object: ObjectRef,
+        name: &'static str,
+        spec: AnimationSpec,
+        mode: AnimationTypeMode,
+    ) -> Option<u64> {
+        if !self.on_battlefield(object.card) || self.object_ref(object.card) != object {
+            return None;
+        }
+        let timestamp = self.next_role_timestamp();
         self.state
             .roles
             .as_mut()
@@ -1604,16 +1645,9 @@ impl Game {
             .push(AnimationView {
                 name: Some(name),
                 legendary: true,
-                ..animation_view(
-                    source,
-                    timestamp,
-                    spec,
-                    AnimationTypeMode::ReplaceWithCreature,
-                    None,
-                    self.state.turn,
-                )
+                ..animation_view(object, timestamp, spec, mode, None, self.state.turn)
             });
-        self.grant_recipient_ability(source, item.trigger_definition(), ability, timestamp, None);
+        Some(timestamp)
     }
     pub(super) fn add_artifact_to_targets(&mut self, item: &SpellView) {
         let spec = AnimationSpec {
@@ -1752,6 +1786,31 @@ impl Game {
             }
         }
     }
+    pub(super) fn animate_targets_with_mana_value_base(
+        &mut self,
+        item: &SpellView,
+        until_next_turn: bool,
+    ) {
+        let spec = AnimationSpec {
+            artifact: false,
+            creature_types: AnimationCreatureTypes::Unchanged,
+            base: None,
+            keywords: Keywords::NONE,
+            duration: AnimationDuration::Permanent,
+        };
+        let limit = if until_next_turn {
+            AnimationLimit::NextTurn(item.controller)
+        } else {
+            AnimationLimit::AsSpecified
+        };
+        self.change_targets_form_with_limit(
+            item,
+            spec,
+            AnimationTypeMode::AddCreatureWithManaValueBase,
+            limit,
+        );
+    }
+
     pub(super) fn animate_targets_until_next_turn(
         &mut self,
         item: &SpellView,
@@ -1905,6 +1964,50 @@ impl Game {
             }
         }
     }
+    pub(super) fn replace_controlled_permanent_forms(
+        &mut self,
+        controller: Player,
+        kinds: u16,
+        color: crate::cards::ChoiceColor,
+        spec: AnimationSpec,
+    ) {
+        let query = self.characteristic_query();
+        let recipients = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(id, object)| {
+                let id = id as CardId;
+                (object.zone == Zone::Battlefield
+                    && object.controller == controller
+                    && query.kinds(id) & kinds != 0)
+                    .then(|| self.object_ref(id))
+            })
+            .collect::<Vec<_>>();
+        if recipients.is_empty() {
+            return;
+        }
+        let timestamp = self.next_role_timestamp();
+        let turn = self.state.turn;
+        let colors = Some(1 << color.index());
+        self.state
+            .roles
+            .as_mut()
+            .or_rollback("active roles")
+            .animations
+            .extend(recipients.into_iter().map(|object| {
+                animation_view(
+                    object,
+                    timestamp,
+                    spec,
+                    AnimationTypeMode::ReplaceWithCreature,
+                    colors,
+                    turn,
+                )
+            }));
+    }
+
     pub(super) fn change_object_form(
         &mut self,
         object: ObjectRef,

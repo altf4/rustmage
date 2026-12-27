@@ -320,12 +320,16 @@ impl Game {
                         | Action::ChooseResolvedDamageReplacement { .. }
                         | Action::ChooseResolvedCounterReplacement { .. }
                         | Action::ChooseResolvedTokenReplacement { .. }
+                        | Action::ChooseSpellCopyOrder { .. }
                         | Action::ChooseDrawReplacement { .. }
                         | Action::ChooseDrawExileReplacement { .. }
                         | Action::ChoosePersistentDrawExile { .. }
                         | Action::ChooseFaceDownDrawExile { .. }
                         | Action::ChooseCyclingDrawExile { .. }
                         | Action::ChooseSkipEmptyDrawReplacement { .. }
+                        | Action::ChooseWinEmptyDrawReplacement { .. }
+                        | Action::RevealDrawnCard
+                        | Action::DeclineDrawnCardReveal
                         | Action::ChooseSelfCounterReplacement { .. }
                         | Action::ChooseZoneReplacement { .. }
                         | Action::ChooseMeldOrder { .. }

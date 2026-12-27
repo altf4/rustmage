@@ -1,0 +1,60 @@
+{
+  "name": "Lazotep Reaver",
+  "catalogue_id": 11050,
+  "oracle_id": "85643f9b-49ea-434b-9f27-c1431064345e",
+  "facts_sha256": "1e72e95cc67304d0ccbebe9128ffbb1a9ddf319d4caaf7f421280239f940d99f",
+  "physical_metadata_sha256": "eafbd69cca91adeb7d0498732c081e0e93714344dec78244c162743133931c7f",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LazotepReaver.java",
+  "java_sha256": "bf38cb32b7dc64c767f24e1f2e4535e1b1b9cdaf864d0ce0ddf8169b8818ae07",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/AmassEffect.java",
+      "sha256": "a233d04025329bb65a90d9f729d776535b6ad4156f616f210e4a2545a37524ff"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "594bbe43-a8aa-42aa-bc49-cb4f3bc05cad",
+    "set": "war",
+    "collector_number": "96",
+    "uri": "https://scryfall.com/card/war/96/lazotep-reaver?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/594bbe43-a8aa-42aa-bc49-cb4f3bc05cad",
+    "type_line": "Creature — Zombie Beast",
+    "oracle_text_sha256": "65f359fbc71f0e975f2b25a47c85e6310d09d1936c53c625cc4588d0e2444c05",
+    "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
+  },
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_a.rs::entry_amass_creates_and_then_grows_the_same_zombie_army"
+}

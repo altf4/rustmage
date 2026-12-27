@@ -1,0 +1,60 @@
+{
+  "name": "Martyr for the Cause",
+  "catalogue_id": 11056,
+  "oracle_id": "b19cbb92-bdf9-4b34-bd16-db5a594f51b7",
+  "facts_sha256": "ae01279bddb52a45dae91b2233ddddc663081d3ac03b344cc7fcf0803a6b379a",
+  "physical_metadata_sha256": "548ad46950c2f80f8ce621f979b04448b33431ea38d204f3b504690d573c8b8c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MartyrForTheCause.java",
+  "java_sha256": "665e385cbccb6e9ad4d82b7822f4a16e87e6990122b667d565c5b46e25c5603b",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/ProliferateEffect.java",
+      "sha256": "b6f4e1da90b6a0ed7ff2a0bcb76f05eac05bd3f87c62bda4b543740c48469b9f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "acfbc8ca-a574-461e-92ea-c6010daa8230",
+    "set": "war",
+    "collector_number": "23",
+    "uri": "https://scryfall.com/card/war/23/martyr-for-the-cause?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/acfbc8ca-a574-461e-92ea-c6010daa8230",
+    "type_line": "Creature — Human Soldier",
+    "oracle_text_sha256": "5f2a8d6566fba36df57639e8520aed5c932a487947ead043ec3720ed46b5a976",
+    "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
+  },
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_basics.rs::white_proliferate_cards_use_their_printed_event_and_sequence"
+}

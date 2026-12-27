@@ -3,8 +3,10 @@ use super::*;
 use Instruction::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
+    exact_combat_graveyard_arrivals(audit);
     distinct_graveyard_returns(audit);
     private_discards(audit);
+    count_private_discards(audit);
     inspect_opponent(audit);
     private_hand(audit);
     optional_whole_hand_reveal(audit);
@@ -13,6 +15,92 @@ pub(super) fn exercise(audit: &mut Audit) {
     order_graveyard_targets(audit);
     move_adventure_and_damage_ally(audit);
     sacrifice_before_reflexive_target(audit);
+    simultaneous_survivors(audit);
+    choose_amassed_army(audit);
+    choose_a_walker_after_destruction(audit);
+    choose_announced_graveyard_targets_to_keep(audit);
+    choose_a_hand_card_or_permanent_to_exile(audit);
+    return_tapped_permanent(audit);
+}
+
+fn choose_amassed_army(audit: &mut Audit) {
+    const AMASS: CardRules = spell(&[
+        EnsureArmy {
+            player: PlayerSet::Controller,
+            token: Card::GoblinArmyToken,
+        },
+        Amass {
+            player: PlayerSet::Controller,
+            amount: AmountValue::Fixed(2),
+            subtype: &["Zombie"],
+            remember: true,
+        },
+        DamageNonArmiesFromAmassedArmy,
+    ]);
+    let mut t = Deal::new(&["Doubling Season", "Hill Giant", "Opt"])
+        .rules("Opt", &AMASS)
+        .start(audit);
+    t.resolve("Doubling Season");
+    t.resolve("Hill Giant");
+    t.resolve("Opt");
+    assert_eq!(t.kind(), K::EffectChoice);
+    assert_eq!(t.game().actor(), Some(P0));
+    let [first, second]: [ObjectRef; 2] = t
+        .game()
+        .legal_actions()
+        .into_iter()
+        .filter_map(|action| match action {
+            Action::ChooseArmy { object } => Some(object),
+            _ => None,
+        })
+        .collect::<Vec<_>>()
+        .try_into()
+        .unwrap();
+    t.act(Action::ChooseArmy { object: second });
+    assert_ne!(t.game().object_view(first.card).zone, Zone::Battlefield);
+    let chosen = t.game().object_view(second.card);
+    assert_eq!(chosen.counters.plus_one, 4);
+    assert!(chosen.has_subtype("Goblin") && chosen.has_subtype("Zombie"));
+    assert_eq!(
+        t.game().object_view(t.id("Hill Giant")).zone,
+        Zone::Graveyard
+    );
+}
+
+fn return_tapped_permanent(audit: &mut Audit) {
+    const RETURN: CardRules = spell(&[ChooseObjects {
+        kind: EffectChoiceKind::ReturnTappedPermanentToHand,
+        players: PlayerSet::Controller,
+        filter: SacrificeFilter {
+            keywords: Keywords::NONE,
+            source_only: false,
+            kinds: 2,
+            nonland: false,
+            other: false,
+            tokens: None,
+            artifact_enchantment_or_token: false,
+            subtype: None,
+        },
+        amount: 1,
+        optional_skip: None,
+    }]);
+    let mut t = Deal::new(&["Opt", "Zagoth Triome"])
+        .rules("Opt", &RETURN)
+        .start(audit);
+    let land = t.id("Zagoth Triome");
+    t.act(Action::PlayLand { card: land });
+    assert!(t.game().object_view(land).tapped);
+    t.resolve("Opt");
+    assert_eq!(t.kind(), K::EffectChoice);
+    let object = t.game().object_ref(land);
+    for viewer in [P0, P1] {
+        let choice = t.game().observe(viewer).effect_choice.unwrap();
+        assert_eq!(choice.kind, EffectChoiceKind::ReturnToHand);
+        assert_eq!(choice.candidates, vec![object]);
+        assert!(!choice.optional);
+    }
+    t.act(Action::ChooseEffectObject { object });
+    assert_eq!(t.game().object_view(land).zone, Zone::Hand);
 }
 
 fn optional_whole_hand_reveal(audit: &mut Audit) {
@@ -195,6 +283,37 @@ fn private_discards(audit: &mut Audit) {
             .any(|a| matches!(a, Action::Discard { .. }))
     );
     t.pick(|a| matches!(a, Action::Sacrifice { .. }));
+}
+
+fn count_private_discards(audit: &mut Audit) {
+    const COUNT: CardRules = spell(&[
+        DiscardAnyRememberCount(PlayerSet::Controller),
+        AddRetainedManaScaled {
+            color: ChoiceColor::Red as u8,
+            amount: AmountValue::MovedCount,
+            retention: ManaRetention::Turn,
+        },
+    ]);
+    let mut t = Deal::new(&["Opt", "Bear Cub", "Shock"])
+        .rules("Opt", &COUNT)
+        .start(audit);
+    t.resolve("Opt");
+    let card = t.id("Bear Cub");
+    let object = t.game().object_ref(card);
+    t.act(Action::Discard { card });
+    assert!(t.game().observe(P1).effect_choice.is_none());
+    assert_eq!(
+        t.game().observe(P0).effect_choice.unwrap().selected[0],
+        [object]
+    );
+    assert_eq!(t.game().object_view(card).zone, Zone::Hand);
+    t.act(Action::DeclineEffectPayment);
+    assert_eq!(t.game().object_view(card).zone, Zone::Graveyard);
+    assert!(
+        t.game().observe(P0).mana_lots.iter().any(|lot| {
+            lot.retention == ManaRetention::Turn && lot.amounts == [0, 0, 0, 1, 0, 0]
+        })
+    );
 }
 
 fn inspect_opponent(audit: &mut Audit) {
@@ -442,4 +561,299 @@ fn distinct_graveyard_returns(audit: &mut Audit) {
     });
     assert_eq!(t.game().object_view(first).zone, Zone::Graveyard);
     assert_eq!(t.game().object_view(second).zone, Zone::Hand);
+}
+
+fn choose_a_walker_after_destruction(audit: &mut Audit) {
+    const SPELL: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec {
+                rule: TargetRule::Object {
+                    zone: TargetZone::Battlefield,
+                    relation: 0,
+                    kinds: PLANESWALKER_KIND as u8,
+                    nonland: false,
+                    other: false,
+                    tapped: false,
+                    min_mana: 0,
+                    max_mana: u32::MAX,
+                },
+                min: 0,
+                max: usize::MAX,
+            }),
+            &[
+                DestroyCounted {
+                    kinds: PLANESWALKER_KIND,
+                },
+                ChooseControlledPermanentForCounters {
+                    filter: SacrificeFilter {
+                        kinds: PLANESWALKER_KIND as u8,
+                        nonland: false,
+                        other: false,
+                        source_only: false,
+                        keywords: Keywords::NONE,
+                        tokens: None,
+                        subtype: None,
+                        artifact_enchantment_or_token: false,
+                    },
+                    kind: CounterKind::Loyalty,
+                    amount: AmountValue::Multiple {
+                        value: &AmountValue::MovedCount,
+                        factor: 2,
+                    },
+                },
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let destroyed = "Chandra, Flame's Fury";
+    let candidate = "Ajani, Strength of the Pride";
+    let untouched = "Vivien, Arkbow Ranger";
+    let mut t = Deal::new(&["Opt", destroyed, candidate, untouched])
+        .rules("Opt", &SPELL)
+        .start(audit);
+    t.resolve(destroyed);
+    t.resolve(candidate);
+    t.resolve(untouched);
+    let chosen = t.id(candidate);
+    let other = t.id(untouched);
+    let before = t.game().object_view(chosen).counters.loyalty;
+    let other_before = t.game().object_view(other).counters.loyalty;
+    t.cast("Opt", Some(t.target(destroyed)));
+    t.pass();
+    assert_eq!(t.kind(), K::EffectChoice);
+    assert_eq!(t.game().object_view(t.id(destroyed)).zone, Zone::Graveyard);
+    t.act(Action::ChooseEffectObject {
+        object: t.game().object_ref(chosen),
+    });
+    assert_eq!(t.game().object_view(chosen).counters.loyalty, before + 2);
+    assert_eq!(t.game().object_view(other).counters.loyalty, other_before);
+}
+
+fn simultaneous_survivors(audit: &mut Audit) {
+    const SWEEP: CardRules = spell(&[
+        SacrificePermanentsExceptEachPlayersChoice(1 | PLANESWALKER_KIND),
+        ProhibitSpellKindsUntilEndOfNextTurn(1 | PLANESWALKER_KIND),
+    ]);
+    const OPEN_CREATURE: CardRules = opener(2, 2);
+    let mut t = Deal::new(&["Opt", "Bear Cub"])
+        .other(&["Grizzly Bears"])
+        .rules("Opt", &SWEEP)
+        .rules("Grizzly Bears", &OPEN_CREATURE)
+        .start(audit);
+    t.resolve("Bear Cub");
+    t.resolve("Opt");
+    let first = t.game().object_ref(t.id("Bear Cub"));
+    let second = t.game().object_ref(t.id("Grizzly Bears"));
+    assert_eq!(t.kind(), K::EffectChoice);
+    assert_eq!(t.game().semantic_actor(), Some(P0));
+    t.act(Action::ChooseEffectObject { object: first });
+    assert_eq!(t.game().semantic_actor(), Some(P1));
+    assert_eq!(
+        t.game().observe(P1).effect_choice.unwrap().selected[P0.index()],
+        vec![first]
+    );
+    t.act(Action::ChooseEffectObject { object: second });
+    assert_eq!(t.kind(), K::Priority);
+    assert_eq!(t.game().prohibited_spell_kinds(), 1 | PLANESWALKER_KIND);
+    t.act(Action::Pass);
+}
+
+fn choose_announced_graveyard_targets_to_keep(audit: &mut Audit) {
+    const SEED: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(3))]);
+    const RETURN: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec {
+                rule: TargetRule::Object {
+                    zone: TargetZone::Graveyard,
+                    kinds: 0,
+                    relation: 0,
+                    other: false,
+                    nonland: false,
+                    tapped: false,
+                    min_mana: 0,
+                    max_mana: u32::MAX,
+                },
+                min: 0,
+                max: 4,
+            }),
+            &[
+                ChooseObjects {
+                    kind: EffectChoiceKind::ReturnUnchosenGraveyardTargetsToHand { group: 0 },
+                    players: PlayerSet::Opponent,
+                    filter: SacrificeFilter {
+                        keywords: Keywords::NONE,
+                        source_only: false,
+                        kinds: 0,
+                        nonland: false,
+                        other: false,
+                        tokens: None,
+                        artifact_enchantment_or_token: false,
+                        subtype: None,
+                    },
+                    amount: 2,
+                    optional_skip: None,
+                },
+                ExileResolvingSpell,
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let names = ["Bear Cub", "Grizzly Bears", "Hill Giant"];
+    let mut t = Deal::new(&["Opt", "Shock"])
+        .top(&names)
+        .rules("Opt", &SEED)
+        .rules("Shock", &RETURN)
+        .start(audit);
+    t.resolve("Opt");
+    t.announce("Shock");
+    for name in names {
+        t.target_card(name);
+    }
+    t.finish_payment();
+    t.pass();
+    assert_eq!(t.kind(), K::EffectChoice);
+    assert_eq!(t.game().actor(), Some(P1));
+    let [first, second, returned] = names.map(|name| t.game().object_ref(t.id(name)));
+    assert_eq!(
+        t.game().observe(P0).effect_choice.unwrap().candidates.len(),
+        3
+    );
+    t.act(Action::ChooseEffectObject { object: second });
+    assert_eq!(t.game().object_view(first.card).zone, Zone::Graveyard);
+    t.act(Action::ChooseEffectObject { object: first });
+    assert_eq!(t.game().object_view(second.card).zone, Zone::Graveyard);
+    assert_eq!(t.game().object_view(returned.card).zone, Zone::Hand);
+    assert_eq!(t.game().object_view(t.id("Shock")).zone, Zone::Exile);
+}
+
+fn choose_a_hand_card_or_permanent_to_exile(audit: &mut Audit) {
+    const WALKER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                loyalty: Some(1),
+                ..ActivationCost::ZERO
+            },
+            sorcery: true,
+            ..ability(&[
+                Draw(PlayerSet::Controller, 1),
+                ChooseObjects {
+                    kind: EffectChoiceKind::ExileFromHandOrControlledPermanent,
+                    players: PlayerSet::Opponent,
+                    filter: SacrificeFilter {
+                        keywords: Keywords::NONE,
+                        source_only: false,
+                        kinds: 0,
+                        nonland: false,
+                        other: false,
+                        tokens: None,
+                        artifact_enchantment_or_token: false,
+                        subtype: None,
+                    },
+                    amount: 1,
+                    optional_skip: None,
+                },
+            ])
+        }],
+        extras: &CardExtras {
+            starting_loyalty: 4,
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    const PERMANENT: CardRules = CardRules {
+        effect: Effect::Permanent,
+        extras: &CardExtras {
+            opening_hand_battlefield: true,
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let name = "Chandra, Awakened Inferno";
+    for chosen in ["Bear Cub", "Short Bow"] {
+        let mut t = Deal::new(&[name])
+            .other(&["Bear Cub", "Short Bow"])
+            .rules(name, &WALKER)
+            .rules("Short Bow", &PERMANENT)
+            .start(audit);
+        t.resolve(name);
+        t.announce_ability(name, 0);
+        t.finish_payment();
+        t.pass();
+        assert_eq!(t.kind(), K::EffectChoice);
+        assert_eq!(t.game().actor(), Some(P1));
+        let private = t.game().object_ref(t.id("Bear Cub"));
+        let public = t.game().object_ref(t.id("Short Bow"));
+        let chooser = t.game().observe(P1).effect_choice.unwrap();
+        assert!(chooser.candidates.contains(&private));
+        assert!(chooser.candidates.contains(&public));
+        assert_eq!(
+            t.game().observe(P0).effect_choice.unwrap().candidates,
+            [public]
+        );
+        let object = t.game().object_ref(t.id(chosen));
+        t.act(Action::ChooseEffectObject { object });
+        assert!(
+            t.game()
+                .observe(P0)
+                .objects
+                .iter()
+                .any(|card| card.id == object.card && card.zone == Zone::Exile)
+        );
+    }
+}
+
+fn exact_combat_graveyard_arrivals(audit: &mut Audit) {
+    const TARGETS: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+        base: &TargetRule::Object {
+            zone: TargetZone::Graveyard,
+            kinds: 1 | PLANESWALKER_KIND as u8,
+            relation: 0,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        },
+        predicate: &TargetPredicate::NotPutInGraveyardThisCombat,
+    }));
+    const DONOR: CardRules = CardRules {
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker,
+            targets: TARGETS,
+            program: &[Instruction::ReturnToHand],
+        }],
+        ..opener(5, 4)
+    };
+    const MILL_ONE: CardRules = spell(&[Instruction::Mill(
+        PlayerSet::Controller,
+        MillAmount::Fixed(1),
+    )]);
+    let mut t = Deal::new(&["Opt", "Giant Growth", "Hill Giant"])
+        .rules("Opt", &MILL_ONE)
+        .rules("Giant Growth", &MILL_ONE)
+        .rules("Hill Giant", &DONOR)
+        .top(&["Bear Cub", "Grizzly Bears", "Forest"])
+        .start(audit);
+    let forest = t.id("Forest");
+    t.act(Action::PlayLand { card: forest });
+    t.resolve("Opt");
+    t.pass();
+    assert_eq!(t.game().state.step, Step::BeginCombat);
+    t.act(Action::TapMana { card: forest });
+    t.resolve("Giant Growth");
+    t.until(K::Attackers);
+    t.act(Action::Attack {
+        card: t.id("Hill Giant"),
+    });
+    t.act(Action::FinishAttackers);
+    t.until(K::Targets);
+    let earlier = Action::ChooseTarget {
+        target: t.target("Bear Cub"),
+    };
+    let fresh = Action::ChooseTarget {
+        target: t.target("Grizzly Bears"),
+    };
+    assert!(!t.game().legal_actions().contains(&fresh));
+    t.act(earlier);
 }

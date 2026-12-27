@@ -26,11 +26,19 @@ pub struct RetargetView {
     pub remaining_copies: u64,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct SpellCopyOrderView {
+    pub original: u64,
+    pub remaining: u16,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct CopyState {
     /// Source-independent stack event callbacks, including one-shot cast triggers.
     delayed: legality_work::Rows<SpellView>,
     retarget: Option<Retarget>,
+    cohort: legality_work::Rows<SpellCopyOrderView>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CopyState {
@@ -49,6 +57,7 @@ impl CopyState {
     pub(super) fn test_retarget(item: SpellView, template: SpellView) -> Self {
         Self {
             delayed: Default::default(),
+            cohort: Default::default(),
             retarget: Some(Retarget {
                 item,
                 template,
@@ -69,6 +78,7 @@ impl CopyState {
 pub(super) fn owned_bytes(state: &Option<Box<CopyState>>) -> usize {
     state.as_ref().map_or(0, |state| {
         std::mem::size_of::<CopyState>()
+            + std::mem::size_of_val(state.cohort.as_slice())
             + state
                 .delayed
                 .iter()
@@ -465,6 +475,9 @@ impl Game {
             .stack_copy_data
             .as_mut()
             .and_then(|s| s.retarget.take());
+        if let Some(state) = &mut self.state.stack_copy_data {
+            state.cohort.clear();
+        }
         self.state.nightmare_cull = None;
         if let Some(r) = choice
             && r.victim.is_none()
@@ -491,7 +504,7 @@ impl Game {
             .state
             .stack_copy_data
             .as_ref()
-            .is_some_and(|s| s.delayed.is_empty() && s.retarget.is_none())
+            .is_some_and(|s| s.delayed.is_empty() && s.retarget.is_none() && s.cohort.is_empty())
         {
             self.state.stack_copy_data = None;
         }
@@ -1570,6 +1583,7 @@ impl Game {
             Some(
                 TargetGroupConstraint::SameGraveyard
                     | TargetGroupConstraint::SharedCardType
+                    | TargetGroupConstraint::SharedPermanentType
                     | TargetGroupConstraint::OtherThanGroup(_)
                     | TargetGroupConstraint::OptionalOtherThanEarlierGroups
             )
@@ -1904,6 +1918,91 @@ impl Game {
                 })
     }
 
+    pub(super) fn begin_resolution_spell_copies(&mut self, casts: &[u64], copies: u16) -> bool {
+        if copies == 0 {
+            return false;
+        }
+        let mut ids = linear::IdSet::default();
+        for &cast in casts {
+            ids.insert(cast);
+        }
+        let cohort = self
+            .state
+            .stack
+            .iter()
+            .filter_map(|spell| {
+                (ids.contains(spell.id)
+                    && spell.kind == StackKind::Spell
+                    && spell
+                        .source
+                        .is_some_and(|source| !source.card.spell_cannot_be_copied()))
+                .then_some(SpellCopyOrderView {
+                    original: spell.id,
+                    remaining: copies,
+                })
+            })
+            .collect::<Vec<_>>();
+        if cohort.is_empty() {
+            return false;
+        }
+        self.state.stack_copy_data.get_or_insert_default().cohort = cohort.into();
+        self.advance_copy_targets()
+    }
+
+    pub(super) fn spell_copy_order(&self) -> &[SpellCopyOrderView] {
+        self.state
+            .stack_copy_data
+            .as_ref()
+            .map_or(&[], |state| state.cohort.as_slice())
+    }
+
+    pub(super) fn choose_resolution_spell_copy(&mut self, original: u64) {
+        self.stage_resolution_spell_copy(original, false);
+        if !self.advance_copy_targets() {
+            self.run_program();
+        }
+    }
+
+    fn stage_resolution_spell_copy(&mut self, original: u64, all: bool) {
+        let controller = self.state.active_resolution().item.controller;
+        let state = self
+            .state
+            .stack_copy_data
+            .as_mut()
+            .or_rollback("spell copy order");
+        let index = state
+            .cohort
+            .iter()
+            .position(|entry| entry.original == original)
+            .or_rollback("chosen spell copy");
+        let last = all || state.cohort[index].remaining == 1;
+        let remaining = if last {
+            state.cohort.remove(index).remaining - 1
+        } else {
+            state.cohort[index].remaining -= 1;
+            0
+        };
+        let template = self
+            .state
+            .stack
+            .iter()
+            .find(|spell| spell.id == original)
+            .cloned()
+            .or_rollback("live spell to copy");
+        let item = self.allocate_spell_copy(&template, controller);
+        self.state
+            .stack_copy_data
+            .as_mut()
+            .or_rollback("spell copy order")
+            .retarget = Some(Retarget {
+            item,
+            template,
+            remaining: u64::from(remaining),
+            victim: None,
+            keywords: Keywords::NONE,
+        });
+    }
+
     fn advance_copy_targets(&mut self) -> bool {
         loop {
             let Some(r) = self
@@ -1912,8 +2011,22 @@ impl Game {
                 .as_ref()
                 .and_then(|s| s.retarget.as_ref())
             else {
-                self.release_stack_copy_state();
-                return false;
+                match self.spell_copy_order() {
+                    [] => {
+                        self.release_stack_copy_state();
+                        return false;
+                    }
+                    [last] => {
+                        self.stage_resolution_spell_copy(last.original, true);
+                        continue;
+                    }
+                    _ => {
+                        self.state.pending = Pending::SpellCopyOrder {
+                            player: self.state.active_resolution().item.controller,
+                        };
+                        return true;
+                    }
+                }
             };
             if !r.item.targets.is_empty()
                 && (r.victim.is_none() || self.visit_retarget_actions(None, |_| true))

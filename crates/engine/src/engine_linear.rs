@@ -383,6 +383,10 @@ pub(super) struct IdMap<T> {
     values: Vec<T>,
 }
 impl<T: Default> IdMap<T> {
+    pub(super) fn values(&self) -> &[T] {
+        &self.values
+    }
+
     pub(super) fn get(&self, key: u128) -> Option<&T> {
         self.positions.get(key).map(|i| &self.values[i])
     }

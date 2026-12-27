@@ -1,6 +1,6 @@
 //! Immutable as-though casting permissions, indexed with battlefield statics.
 use super::*;
-use crate::cards::{CastFilter, SelfCastTiming};
+use crate::cards::SelfCastTiming;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -87,6 +87,17 @@ pub(super) fn self_cast_timing_applies<W: ability_world::CharacteristicWorld + ?
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    /// Sorcery timing as a rule restriction, including actual priority and no
+    /// suspended resolution. A separate permission to cast does not satisfy it.
+    pub(super) fn has_true_sorcery_timing(&self, actor: Player) -> bool {
+        self.state.active == actor
+            && self.state.priority == actor
+            && matches!(self.state.pending, Pending::Priority)
+            && matches!(self.state.step, Step::Main1 | Step::Main2)
+            && self.state.stack.is_empty()
+            && self.state.resolving.is_none()
+    }
+
     pub(super) fn cast_timing_granted(&self, actor: Player, chosen: Card) -> bool {
         self.cast_timing_granted_with_types(actor, chosen, &[])
     }
@@ -134,10 +145,7 @@ impl Game {
                     .roles
                     .as_ref()
                     .is_some_and(|r| r.creature_flash_and_entry_counters[actor.index()] != 0)
-            || (CastFilter::Sorcery.matches(chosen)
-                && self
-                    .player_cast_grants_view(actor.index())
-                    .is_some_and(|grants| grants.sorcery_flash))
+            || self.temporary_flash_allows(actor, chosen)
             || self.state.static_sources.iter().any(|&source| {
                 let object = &self.state.objects[source as usize];
                 object.zone == Zone::Battlefield

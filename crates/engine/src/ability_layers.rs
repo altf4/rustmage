@@ -150,12 +150,16 @@ pub enum StaticAbilityFragment {
     StartYourEngines,
     /// No player can draw cards while this rule ability is active.
     CantDrawCards,
+    /// Each opponent may complete at most this many draws each turn.
+    OpponentDrawLimit(u64),
     /// Add one die to each numerical roll by the controller and ignore one lowest result.
     RollExtraDieIgnoreLowest,
     /// Phased-out permanents cannot return while this permanent's rule is active.
     PermanentsCantPhaseIn,
     /// Skip a draw for this source's controller if their library is empty.
     SkipEmptyLibraryDraws,
+    /// Replace a draw from this controller's empty library with a win attempt.
+    WinInsteadOfEmptyLibraryDraw,
     /// Each individual draw becomes a public batch exile with ordinary play rights this turn.
     ReplaceDrawWithTopExilePlay(u16),
     /// Replace each individual draw by exiling the library top face down, linked to this exact source.
@@ -221,6 +225,10 @@ pub enum StaticAbilityFragment {
         leave_one_mana: bool,
     },
     ControlledLandTapManaBonus(Mana),
+    ControlledLandSubtypeTapManaBonus {
+        land_type: BasicLandType,
+        mana: Mana,
+    },
     /// Triggered mana when the controller taps a creature for mana.
     ControlledCreatureTapManaBonus(Mana),
     /// Add one {C} when a controlled land's tap ability produces {C}.
@@ -275,6 +283,12 @@ pub enum StaticAbilityFragment {
     GraveyardCardsCannotBeExiled,
     /// Cards in all graveyards cannot be targets of spells or abilities.
     GraveyardCardsCannotBeTargeted,
+    /// Opposing spells and abilities cannot target battlefield lands or graveyard land cards.
+    OpponentLandTargetingProhibited,
+    OpponentOwnLibrarySearchProhibited,
+    OpponentCausedDiscardAndSacrificeProhibited,
+    /// No opposing player can play a land from any graveyard.
+    OpponentGraveyardLandPlaysProhibited,
     /// Permanent cards cannot move directly from any graveyard to the battlefield.
     GraveyardPermanentEntryProhibited,
     /// Creature cards cannot move directly from graveyards to the battlefield.
@@ -300,6 +314,8 @@ pub enum StaticAbilityFragment {
     NoSpellsOrNonmanaDuringCombat,
     /// Opponents who declared an attack on this controller or their planeswalker this turn can't cast.
     OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast,
+    /// Opposing spells can only be cast with priority in their own main phase and no stack.
+    OpponentSorceryTimingOnly,
 
     /// Cast this exact owned graveyard card normally while the live predicate holds.
     /// This grants neither land plays nor flashback's alternative cost/destination.
@@ -329,6 +345,8 @@ pub enum StaticAbilityFragment {
     InheritLibraryTopActivations(&'static str),
     /// Other controlled planeswalkers gain each currently effective loyalty ability of this source.
     GrantOtherPlaneswalkersSourceLoyaltyAbilities,
+    /// Gain the current loyalty abilities of each other battlefield planeswalker.
+    InheritOtherPlaneswalkerLoyaltyAbilities,
     /// Gain opposing creatures' activations and spend mana as any color on those instances.
     InheritOpposingCreatureActivationsWithAnyColor,
     /// Gain the chosen exact permanent's nonloyalty activations, with flexible colors.
@@ -352,6 +370,8 @@ pub enum StaticAbilityFragment {
     AttachedCreatureAttacksEachCombat,
     /// Controlled creatures with greater toughness assign combat damage using toughness.
     ControlledCombatDamageByGreaterToughness,
+    /// Controlled creatures assign combat damage using toughness even if lower than power.
+    ControlledCombatDamageByToughness,
     /// Controlled attackers may assign their combat damage as though unblocked.
     ControlledCombatDamageAsUnblocked {
         excluded_subtype: Option<&'static str>,
@@ -389,6 +409,11 @@ pub enum StaticAbilityFragment {
     },
     /// Increase opposing spell costs during the source controller’s turn.
     OpponentSpellTaxDuringOwnTurn(u32),
+    /// Increase an opponent's spell cost once if its effective kinds intersect this mask.
+    OpponentSpellKindTax {
+        kinds: u16,
+        generic: u32,
+    },
     /// Increase the cost of every noncreature spell independently of its controller.
     NoncreatureSpellTax(u32),
     /// Generic increase for opposing spells with the source's chosen name.
@@ -424,6 +449,11 @@ pub enum StaticAbilityFragment {
     /// Grant each controlled permanent of any indicated type an opposing
     /// spell cost increase for targeting that individual permanent.
     ControlledPermanentTargetTax {
+        kinds: u16,
+        generic: u32,
+    },
+    /// Tax an opponent's spell once if it targets any controlled permanent of these kinds.
+    OpponentSpellTargetBundleTax {
         kinds: u16,
         generic: u32,
     },
@@ -472,6 +502,10 @@ pub enum StaticAbilityFragment {
     OwnTurnFreeHandInstantSorcery,
     /// One spell across hand and library top each own turn, per permanent.
     OwnTurnFreeHandOrLibraryTop,
+    /// The controller may reveal their first actual draw of the turn.
+    RevealFirstDraw {
+        trigger: u16,
+    },
     HandMiracle {
         filter: CastFilter,
         ability: u16,
@@ -510,6 +544,8 @@ pub enum StaticAbilityFragment {
     PlayFromLibraryTopWhileAttachedToCreature,
     CastSubtypesFromLibraryTopWithCounter(&'static [&'static str]),
     PlayLandFromLibraryTop,
+    /// Land plays and an alternative cost of the proposed face's mana value in life.
+    PlayFromLibraryTopForLife,
     PlayLandFromGraveyard,
     PlayFromGraveyardDuringOwnTurn,
     /// This command-zone emblem lets its controller play their graveyard lands
@@ -633,6 +669,11 @@ pub enum StaticAbilityFragment {
     ControlledNonlandAllColors,
     OtherSubtypeEntryCounters(&'static str),
     /// A fixed addition from a provider already present before the entry event.
+    ControlledCreatureSubtypeEntryCounters {
+        subtypes: &'static [&'static str],
+        kind: CounterKind,
+        amount: u64,
+    },
     ControlledSubtypeEntryCounters {
         subtype: &'static str,
         kind: CounterKind,
@@ -698,6 +739,11 @@ pub enum StaticAbilityFragment {
     ControlledPermanentKeywords {
         kinds: u16,
         other: bool,
+        keywords: Keywords,
+    },
+    /// Grant keywords on the provider controller's turn to their permanents with any listed type.
+    ControlledPermanentKeywordsOnYourTurn {
+        kinds: u16,
         keywords: Keywords,
     },
     /// Grant keywords to controlled battlefield permanents that have every listed card type.
@@ -853,6 +899,8 @@ pub enum StaticAbilityFragment {
     CannotBeBlockedByArtifactCreatures,
     /// Opponents' creatures can be targeted through hexproof and their ward doesn't trigger.
     OpposingCreatureHexproofAndWardDisabled,
+    /// Opponents and permanents they control can be targeted through hexproof.
+    IgnoreOpposingHexproof,
     ControlledSpellsUncounterable(u16),
     /// Check the original caster and declared X. Copying a stack spell is not casting it.
     SpellsCastByControllerUncounterableAtLeast(u64),
@@ -1176,6 +1224,11 @@ pub enum StaticAbilityFragment {
     /// Grant this permanent a tap mana ability while the live statistic is nonzero.
     SourceConditionalTapMana {
         condition: StatValue,
+        production: ManaProduction,
+    },
+    /// Grant a tap mana ability to the controller's creatures bearing this counter.
+    ControlledCounteredCreatureTapMana {
+        counter: CounterKind,
         production: ManaProduction,
     },
     /// Grant a tap mana ability to controlled tokens of the indicated live card types.

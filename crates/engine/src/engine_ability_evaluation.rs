@@ -1228,6 +1228,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         }
         StaticAbilityFragment::LandMana { .. }
         | StaticAbilityFragment::ControlledPermanentTapMana { .. }
+        | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
         | StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
         | StaticAbilityFragment::SourceConditionalTapMana { .. }
         | StaticAbilityFragment::ControlledTokenTapMana { .. }
@@ -1618,6 +1619,15 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             keywords,
         } => {
             if !own || (other && id == source.card) || world.kinds(id) & kinds == 0 {
+                return None;
+            }
+            keywords
+        }
+        StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn { kinds, keywords } => {
+            if !own
+                || provider.controller != world.game().state.active
+                || world.kinds(id) & kinds == 0
+            {
                 return None;
             }
             keywords
@@ -2288,6 +2298,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::AttachmentSacrificeMana(..)
                         | StaticAbilityFragment::LandMana { .. }
                         | StaticAbilityFragment::ControlledPermanentTapMana { .. }
+                        | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
                         | StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
                         | StaticAbilityFragment::SourceConditionalTapMana { .. }
                         | StaticAbilityFragment::ControlledTokenTapMana { .. }
@@ -2305,6 +2316,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
                         | StaticAbilityFragment::ProtectionFromChosenManaValueParity
                         | StaticAbilityFragment::ControlledPermanentKeywords { .. }
+                        | StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn { .. }
                         | StaticAbilityFragment::ControlledPermanentAllKindsKeywords { .. }
                         | StaticAbilityFragment::ControlledPermanentAllKindsKeywordsAtSourceCounters { .. }
                         | StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(..)
@@ -2364,6 +2376,14 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                             let Some(EntryChoiceValue::Object(donor)) = world.entry_value(source) else { return None };
                             (world.object(donor.card).zone == Zone::Battlefield && world.reference(donor.card) == donor)
                                 .then(|| (vec![donor.card], vec![id], true, inherited_activations::AbilityFilter::Nonloyalty))
+                        }
+                        StaticAbilityFragment::InheritOtherPlaneswalkerLoyaltyAbilities => {
+                            let donors = (0..game.state.objects.len()).map(|i| i as CardId).filter(|&other| {
+                                other != id
+                                    && world.object(other).zone == Zone::Battlefield
+                                    && world.kinds(other) & crate::cards::PLANESWALKER_KIND != 0
+                            }).collect();
+                            Some((donors, vec![id], false, inherited_activations::AbilityFilter::Loyalty))
                         }
                         StaticAbilityFragment::GrantOtherPlaneswalkersSourceLoyaltyAbilities => {
                             let recipients = (0..game.state.objects.len()).map(|i|i as CardId).filter(|&other| {

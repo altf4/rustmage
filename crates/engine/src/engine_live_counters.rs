@@ -335,11 +335,15 @@ impl Game {
     /// Clear counters by instruction, as distinct from changing incarnation.
     pub(super) fn remove_all_counters(&mut self, id: CardId) {
         let amounts = self.counter_amounts(id);
+        let loyalty = amounts.get(CounterKind::Loyalty);
         if self.on_battlefield(id) {
             let controller = self.state.objects[id as usize].controller;
             self.record_named_counter_removal(controller, amounts.named_mask());
         }
         self.set_counters(id, Counters::default());
+        if loyalty != 0 {
+            self.self_loyalty_counters_removed(self.object_ref(id), loyalty);
+        }
     }
 
     pub(super) fn source_for_counter_payment(
@@ -386,6 +390,10 @@ impl Game {
             self.record_named_counter_removal(controller, paid.named_mask());
         }
         self.set_counters(id, counters);
+        let loyalty = paid.get(CounterKind::Loyalty);
+        if loyalty != 0 {
+            self.self_loyalty_counters_removed(self.object_ref(id), loyalty);
+        }
     }
 }
 

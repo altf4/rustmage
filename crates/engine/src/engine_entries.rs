@@ -1,7 +1,7 @@
 //! Owned pre-entry attachment/life choices; no object moves until the batch is ready.
 use super::entry_tap::{EntryTapEffect, EntryTapEvent, EntryTapKind};
 use super::*;
-use crate::cards::{AnimationSpec, StaticAbilityFragment};
+use crate::cards::{AnimationSpec, ReplacementSpec, StaticAbilityFragment};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -547,7 +547,12 @@ impl EntryMove {
             .map_or(EntryTapped::Never, Card::entry_tapped)
     }
     pub(super) fn intrinsic_entry_choice(&self) -> Option<EntryChoiceKind> {
-        self.intrinsic_entry_card().and_then(Card::entry_choice)
+        let choice = self.intrinsic_entry_card()?.entry_choice()?;
+        (!matches!(
+            self.early_entry_choice,
+            Some(entry_tap::EarlyEntryChoice::ReturnFinished(_))
+        ))
+        .then_some(choice)
     }
     pub(super) fn qualify_effect_counter<W: ability_world::CharacteristicWorld + ?Sized>(
         &mut self,
@@ -1241,6 +1246,7 @@ impl Game {
                 entry_copies::needs_copy(m)
                     || entry_exiles::needs_exile(m)
                     || entry_devour::needs_devour(m)
+                    || entry_choices::needs_entry_return(m)
             })
         {
             self.state.entry_batch = Some(Box::new(batch));
@@ -1618,6 +1624,7 @@ impl Game {
         if movement.intrinsic_entry_card().is_none() {
             movement.counters = movement.abilityless_entry_counters();
             Self::add_entry_copy_counters(movement);
+            entry_choices::add_entry_return_counter(movement);
             return;
         }
         movement.counters = self.pre_entry_counters_with_payment(
@@ -1644,6 +1651,7 @@ impl Game {
         movement
             .counters
             .add(CounterKind::PlusOne, entry_devour::entry_counters(movement));
+        entry_choices::add_entry_return_counter(movement);
         self.apply_cast_entry_counters(movement);
         if movement.destination == Zone::Battlefield && movement.cast_origin.is_some() {
             for &(kind, amount) in movement.before.card.cast_entry_counters() {
@@ -1693,6 +1701,10 @@ impl Game {
     }
     pub(super) fn has_entry_counter_replacements(&self, card: Card) -> bool {
         card.entry_reveal_counter().is_some()
+            || card
+                .replacement_effects()
+                .iter()
+                .any(|spec| matches!(spec, ReplacementSpec::SelfCounters { .. }))
             || self.state.roles.as_ref().is_some_and(|r| {
                 r.next_enchantment_creature_entry_counters != [0; 2]
                     || r.creature_flash_and_entry_counters != [0; 2]
@@ -1769,6 +1781,9 @@ impl Game {
                         .max(0)
                         .try_into()
                         .capacity("entry power exhausted"),
+                    EntryCounterAmount::ControlledPlaneswalkerLoyalty => {
+                        self.controlled_planeswalker_loyalty(controller)
+                    }
                     EntryCounterAmount::ColorsSpent => {
                         payment.map_or(0, |p| (0..5).filter(|&i| p[i] > 0).count() as u64)
                     }
@@ -3567,7 +3582,7 @@ impl Game {
                             matches!(
                                 f,
                                 crate::cards::StaticAbilityFragment::OtherSubtypeEntryCounters(_)
-                                    | crate::cards::StaticAbilityFragment::ControlledSubtypeEntryCounters { .. } | crate::cards::StaticAbilityFragment::OtherSubtypeEntryCountersAfterOpponentLifeLoss { .. }
+                                    | crate::cards::StaticAbilityFragment::ControlledSubtypeEntryCounters { .. } | crate::cards::StaticAbilityFragment::ControlledCreatureSubtypeEntryCounters { .. } | crate::cards::StaticAbilityFragment::OtherSubtypeEntryCountersAfterOpponentLifeLoss { .. }
                                     | crate::cards::StaticAbilityFragment::OtherControlledEntryCountersByManaValue { .. }
                                     | crate::cards::StaticAbilityFragment::ControlledCreatureEntryCountersForLandsEntered
                                     | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersByStat { .. }
@@ -3700,6 +3715,24 @@ impl Game {
                                 }
                             }
                         }
+                    }
+                    if let crate::cards::StaticAbilityFragment::ControlledCreatureSubtypeEntryCounters {
+                        subtypes, kind, amount,
+                    } = *fragment
+                        && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
+                    {
+                        for movement in moves.iter_mut() {
+                            if !movement.skipped
+                                && movement.destination == Zone::Battlefield
+                                && movement.controller == source.controller
+                                && self.ghost_entry_preview(&movement.replacement_preview()).is_some_and(|view| {
+                                    view.is_creature() && subtypes.iter().any(|subtype| view.has_subtype(subtype))
+                                })
+                            {
+                                movement.counters.add(kind, amount);
+                            }
+                        }
+                        continue;
                     }
                     if let Some((subtype, kind, amount, other)) = fragment
                         .controlled_subtype_entry_counters(|| {

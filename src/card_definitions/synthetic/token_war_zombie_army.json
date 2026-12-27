@@ -1,0 +1,40 @@
+{
+  "name": "@token/war-zombie-army",
+  "catalogue_id": 11159,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "7bbaf005600d7c9ea7eeb51e90cec50e99c373836bc7d75fe6927bf7f0794f8b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/ZombieArmyToken.java",
+  "java_sha256": "5915b288c8443555608ec6e93e631f64cfa7b159d1fc7ca46df55600fc23e49d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "12742d1f-eb2e-4262-88e2-403c9ae6c431",
+    "set": "twar",
+    "collector_number": "10",
+    "uri": "https://scryfall.com/card/twar/10/zombie-army?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/12742d1f-eb2e-4262-88e2-403c9ae6c431",
+    "type_line": "Token Creature — Zombie Army",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "bc3de2905198271ef82f24e1b3b83b8f16dcb44df168fb854c06848606c6f3a4"
+  },
+  "has_rules_abilities": false,
+  "complete": true
+}

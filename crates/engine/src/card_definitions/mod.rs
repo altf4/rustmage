@@ -164,6 +164,7 @@ impl CardRules {
                                 | StaticAbilityFragment::StaticModifier(..)
                                 | StaticAbilityFragment::KeywordGrant(..)
                                 | StaticAbilityFragment::ControlledPermanentKeywords { .. }
+                                | StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn { .. }
                                 | StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(
                                     ..
                                 )

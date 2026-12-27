@@ -198,6 +198,7 @@ families! {
         CastCosts,
         AdditionalCost,
         Retarget,
+        SpellCopyOrder,
     ],
     mana: [X, EffectMana, ManaLotSpend, ManaRollback, ManaExpiryReplacement],
     counters: [

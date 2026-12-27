@@ -1,0 +1,59 @@
+{
+  "name": "@emblem/war-nissa-who-shakes-the-world",
+  "catalogue_id": 11163,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "2dc1e0bf0f21cf1b14242d4d050d6f78648316acefde3f21c407e95e3b211b6f",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/command/emblems/NissaWhoShakesTheWorldEmblem.java",
+  "java_sha256": "3c4af74d608718396175f24c4934d608b042d7821a51098d906d01e92b166180",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainAbilityAllEffect.java",
+      "sha256": "fccf43cbeaa763aae8a75efc3f28c5e33dcd045398d9b1cf6a97270e4a9000e4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/IndestructibleAbility.java",
+      "sha256": "a15d29ac3de3ff567bc597760c30e431b7f039f605ce7e462ede4e9f55790400"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/command/Emblem.java",
+      "sha256": "a3e808f23d208af21a3e3312599b2481555f49fe330a533878931e69dbc2189d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "56b191fe-7a92-4d08-91a4-036699d08bc4",
+    "set": "twar",
+    "collector_number": "19",
+    "uri": "https://scryfall.com/card/twar/19/nissa-who-shakes-the-world-emblem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/56b191fe-7a92-4d08-91a4-036699d08bc4",
+    "type_line": "Emblem — Nissa",
+    "oracle_text_sha256": "fa223b2c9a836a06558ccf2d1a1b619239cb1b7822f644ec185989f9c2a05fb0",
+    "response_sha256": "bc3de2905198271ef82f24e1b3b83b8f16dcb44df168fb854c06848606c6f3a4"
+  },
+  "complete": true
+}

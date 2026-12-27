@@ -99,6 +99,7 @@ impl CardLayers for Card {
                             | StaticAbilityFragment::InheritControlledCreatureActivations
                             | StaticAbilityFragment::InheritLibraryTopActivations(_)
                             | StaticAbilityFragment::GrantOtherPlaneswalkersSourceLoyaltyAbilities
+                            | StaticAbilityFragment::InheritOtherPlaneswalkerLoyaltyAbilities
                             | StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor
                             | StaticAbilityFragment::InheritChosenPermanentNonloyaltyActivationsWithAnyColor
                             | StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_)
@@ -150,6 +151,7 @@ impl CardLayers for Card {
                             | StaticAbilityFragment::AttachedLegendary
                             | StaticAbilityFragment::KeywordGrant(..)
                             | StaticAbilityFragment::ControlledPermanentKeywords { .. }
+                            | StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn { .. }
                             | StaticAbilityFragment::ControlledPermanentAllKindsKeywords { .. }
                             | StaticAbilityFragment::ControlledPermanentAllKindsKeywordsAtSourceCounters { .. }
                             | StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(..)
@@ -226,6 +228,7 @@ impl CardLayers for Card {
                             | StaticAbilityFragment::AttachmentSacrificeMana(..)
                             | StaticAbilityFragment::LandMana { .. }
                             | StaticAbilityFragment::ControlledPermanentTapMana { .. }
+                            | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
                             | StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
                             | StaticAbilityFragment::SourceConditionalTapMana { .. }
                             | StaticAbilityFragment::ControlledTokenTapMana { .. }

@@ -1,0 +1,55 @@
+{
+  "name": "Forced Landing",
+  "catalogue_id": 10997,
+  "oracle_id": "a787b18d-d33f-41ea-a0f8-f05e272d06eb",
+  "facts_sha256": "774bca7e90ea2b48b2188af6acc7379a0482b556e7164844f7beb0dcb3b08c51",
+  "physical_metadata_sha256": "349d006de15c35ba28bbe19bb23c50891498d1364aeecf14a8b3637b61392472",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/ForcedLanding.java",
+  "java_sha256": "45e33d016a96dbb349e5d6fd0c646c9f5dd595b15eb9d405deb609797edfa8f1",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PutOnLibraryTargetEffect.java",
+      "sha256": "951bc60cfe514018c30547444de577c478547e2baba34025f149064a25c04a7f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "5cb319a7-564c-4748-82cf-c26ab110c32c",
+    "set": "war",
+    "collector_number": "161",
+    "uri": "https://scryfall.com/card/war/161/forced-landing?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5cb319a7-564c-4748-82cf-c26ab110c32c",
+    "type_line": "Instant",
+    "oracle_text_sha256": "11e8d128aceda319a7847683bb2b3cbe78a352e6d70d14a462768e3867fd3956",
+    "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
+  },
+  "complete": true,
+  "rules_tests": "tests/war_cards_green_gold_green.rs::forced_landing_bottoms_a_flyer_into_its_owners_library_and_rejects_ground_targets"
+}

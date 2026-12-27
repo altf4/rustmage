@@ -27,6 +27,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     source(audit);
     distribution(audit);
     recipient(audit);
+    player_recipient(audit);
     const TOKENS: CardRules = spell(&[
         CreateTokensScaledRememberEntrants {
             token: Card::DrakeToken,
@@ -115,4 +116,98 @@ fn recipient(audit: &mut Audit) {
     };
     t.raw(remove(23), remove(200));
     t.first(K::TargetCounterRemoval);
+}
+
+fn player_recipient(audit: &mut Audit) {
+    const SEED: CardRules = spell(&[
+        PutPlayerCountersScaled {
+            players: PlayerSet::Opponent,
+            kind: PlayerCounterKind::Poison,
+            amount: AmountValue::Fixed(2),
+        },
+        PutPlayerCountersScaled {
+            players: PlayerSet::Opponent,
+            kind: PlayerCounterKind::Energy,
+            amount: AmountValue::Fixed(4),
+        },
+        PutPlayerCountersScaled {
+            players: PlayerSet::Opponent,
+            kind: PlayerCounterKind::Experience,
+            amount: AmountValue::Fixed(3),
+        },
+        PutPlayerCountersScaled {
+            players: PlayerSet::Opponent,
+            kind: PlayerCounterKind::Rad,
+            amount: AmountValue::Fixed(2),
+        },
+        PutPlayerCountersScaled {
+            players: PlayerSet::Opponent,
+            kind: PlayerCounterKind::Ticket,
+            amount: AmountValue::Fixed(1),
+        },
+    ]);
+    const REMOVE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+                opponent_only: true,
+            })),
+            &[RemoveUpToTargetCounters(5)],
+        ),
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Opt", "Shock"])
+        .rules("Opt", &SEED)
+        .rules("Shock", &REMOVE)
+        .start(audit);
+    t.resolve("Opt");
+    t.cast("Shock", Some(Target::Player(P1)));
+    t.pass();
+    assert_eq!(t.kind(), K::TargetCounterRemoval);
+    assert_eq!(t.game().actor(), Some(P0));
+    let original = t.game().state.players[P1.index()].player_counters();
+    t.act(Action::SelectTargetPlayerCounter {
+        counter: PlayerCounterKind::Energy,
+    });
+    let selected = t
+        .game()
+        .observe(P0)
+        .target_player_counter_removal
+        .unwrap()
+        .selected;
+    assert_eq!(selected.energy, 1);
+    assert!(t.game().observe(P1).target_player_counter_removal.is_none());
+    assert_eq!(
+        t.game().state.players[P1.index()].player_counters(),
+        original
+    );
+    t.raw(
+        Action::ChoosePlayerCounterRemoval {
+            counters: PlayerCounters {
+                poison: 2,
+                experience: 2,
+                ticket: 1,
+                ..PlayerCounters::default()
+            },
+        },
+        Action::ChoosePlayerCounterRemoval {
+            counters: PlayerCounters {
+                poison: 2,
+                experience: 3,
+                ticket: 1,
+                ..PlayerCounters::default()
+            },
+        },
+    );
+    t.act(Action::SelectTargetPlayerCounter {
+        counter: PlayerCounterKind::Ticket,
+    });
+    t.act(Action::FinishTargetCounterRemoval);
+    assert_eq!(
+        t.game().state.players[P1.index()].player_counters(),
+        PlayerCounters {
+            energy: 3,
+            ticket: 0,
+            ..original
+        }
+    );
 }

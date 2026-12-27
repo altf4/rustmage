@@ -58,6 +58,9 @@ pub struct ExilePlayPermission {
     pub spell_color_count: Option<crate::cards::ColorCount>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub spell_color: Option<crate::cards::ChoiceColor>,
+    /// A paid cast must match one of these types on its chosen spell face.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub spell_kinds: Option<std::num::NonZeroU16>,
     /// A distinct play permission: charge this generic fee for spells, or
     /// put a land played via this permission onto the battlefield tapped.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -212,6 +215,7 @@ impl Game {
                 && !p.waterbend
                 && p.spell_color_count.is_none()
                 && p.spell_color.is_none()
+                && p.spell_kinds.is_none()
                 && p.player == player
                 && p.object == object
                 && p.expiry.active(self.state.turn)
@@ -219,7 +223,7 @@ impl Game {
         })
     }
     /// A filtered permission grants only the selected face even when the
-    /// physical card has other faces with different colors.
+    /// physical card has other faces with different characteristics.
     pub(super) fn can_cast_exiled_face(
         &self,
         player: Player,
@@ -234,10 +238,10 @@ impl Game {
         };
         ordinary
             || (!definition.is_land()
-                && self.has_color_filtered_exile_permission(player, card, Some(definition)))
+                && self.has_filtered_exile_permission(player, card, Some(definition)))
     }
 
-    pub(super) fn has_color_filtered_exile_permission(
+    pub(super) fn has_filtered_exile_permission(
         &self,
         player: Player,
         card: CardId,
@@ -253,10 +257,14 @@ impl Game {
                 permission.player == player
                     && permission.object == object
                     && permission.expiry.active(self.state.turn)
-                    && (permission.spell_color_count.is_some() || permission.spell_color.is_some())
+                    && (permission.spell_color_count.is_some()
+                        || permission.spell_color.is_some()
+                        || permission.spell_kinds.is_some())
                     && definition.is_none_or(|definition| {
                         let colors = definition.colors();
-                        permission
+                        permission.spell_kinds.is_none_or(|kinds| {
+                            self.spell_face_kinds_for(player, object, definition) & kinds.get() != 0
+                        }) && permission
                             .spell_color_count
                             .is_none_or(|count| count.matches(colors))
                             && permission
@@ -844,6 +852,7 @@ impl Game {
                 provider_kinds: None,
                 spell_color_count: None,
                 spell_color: None,
+                spell_kinds: None,
                 play_surcharge: None,
             },
         );
@@ -871,6 +880,26 @@ impl Game {
                 .or_rollback("face-down play permission requires an exact exile object");
             permission.spend_any_mana = spend_any_mana;
         }
+    }
+
+    pub(super) fn grant_face_down_exile_cast_by_kind(
+        &mut self,
+        player: Player,
+        object: ObjectRef,
+        kinds: u16,
+    ) {
+        let kinds = std::num::NonZeroU16::new(kinds).or_rollback("face-down spell kind mask");
+        self.remember_face_down_exile(object, 1 << player.index(), None);
+        let permission = self
+            .grant_exile_play_permission_with_expiry(
+                player,
+                object,
+                None,
+                ExilePlayExpiry::WhileExiled,
+            )
+            .or_rollback("face-down cast permission requires an exact exile object");
+        permission.cast_only = true;
+        permission.spell_kinds = Some(kinds);
     }
 
     pub(super) fn grant_taxed_exile_play(
@@ -1875,6 +1904,7 @@ impl Game {
                 provider_kinds: None,
                 spell_color_count: None,
                 spell_color: None,
+                spell_kinds: None,
                 play_surcharge: None,
             },
         );
@@ -2034,6 +2064,40 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
 
+    pub(super) fn exile_top_face_down_create_token(
+        &mut self,
+        item: &SpellView,
+        token: Card,
+        departure: u16,
+    ) {
+        let mut returning = None;
+        if let Some(top) = self.top_library_card(item.controller) {
+            let events = self.move_objects_raw(&[top], Zone::Exile);
+            if let Some(event) = events
+                .iter()
+                .find(|event| event.moved && event.destination == Zone::Exile)
+            {
+                self.remember_face_down_exile(event.after, 1 << item.controller.index(), None);
+                let mut link =
+                    ReturnLinkView::from_event(event, item.controller, None, false, false);
+                link.private = true;
+                returning = Some(Box::new(link));
+            }
+            self.finish_zone_events(&events, &[]);
+        }
+        self.stage_token_creation(
+            item.controller,
+            token,
+            1,
+            false,
+            replacements::TokenCompletion::WatchForPrivateExileReturn {
+                item: Box::new(item.clone()),
+                ability: departure,
+                returning,
+            },
+        );
+    }
+
     pub(super) fn exile_top_face_down_play(
         &mut self,
         item: &SpellView,
@@ -2078,6 +2142,7 @@ impl Game {
                     provider_kinds: None,
                     spell_color_count: None,
                     spell_color: None,
+                    spell_kinds: None,
                     play_surcharge: None,
                 },
             );
@@ -2315,6 +2380,7 @@ impl Game {
                 provider_kinds: None,
                 spell_color_count: None,
                 spell_color: None,
+                spell_kinds: None,
                 play_surcharge: None,
             },
         );

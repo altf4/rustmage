@@ -2790,7 +2790,7 @@ fn ecl_green_growth_multiple_providers_timestamps_and_exact_land_at_production()
         // Typed event boundary for a tap-and-sacrifice mana ability: the tap
         // receipt retains land facts, but Aura triggers wait for production.
         let old = g.object_ref(land);
-        let tap = g.mana_tap_bonuses(p, land);
+        let tap = g.mana_tap_bonuses(p, land, true);
         let green = [0, 0, 0, 0, 1, 0];
         assert_eq!(
             tap.with_event_effects(&g, p, Some(old))
@@ -2816,7 +2816,7 @@ fn ecl_green_growth_multiple_providers_timestamps_and_exact_land_at_production()
             [0; 6]
         );
         assert_eq!(
-            g.mana_tap_bonuses(p, land)
+            g.mana_tap_bonuses(p, land, false)
                 .with_event_effects(&g, p, Some(newer))
                 .singleton(green)
                 .unwrap()

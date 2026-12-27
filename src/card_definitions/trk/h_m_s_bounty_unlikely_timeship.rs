@@ -47,13 +47,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Search(SearchSpec {
-                filter: SearchFilter::Subtype("Whale"),
-                maximum: 1,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            })],
+            program: &[
+                Instruction::May { skip: 1 },
+                Instruction::Search(SearchSpec {
+                    filter: SearchFilter::Subtype("Whale"),
+                    maximum: 1,
+                    destination: SearchDestination::Hand,
+                    tapped: false,
+                    reveal: true,
+                }),
+            ],
         },
         TriggeredAbility {
             condition: TriggerCondition::PlayerDamaged {

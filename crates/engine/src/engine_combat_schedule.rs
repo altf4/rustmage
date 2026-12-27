@@ -486,6 +486,38 @@ impl Game {
             self.state.pending_triggers.push(packet);
         }
     }
+    pub(super) fn live_declared_attackers<'a>(
+        &'a self,
+        item: &'a SpellView,
+    ) -> impl Iterator<Item = ObjectRef> + 'a {
+        item.reflexive_subject
+            .iter()
+            .flat_map(|subject| {
+                std::iter::once(subject.object).chain(subject.additional_objects.iter().copied())
+            })
+            .chain(
+                item.event_object
+                    .iter()
+                    .filter(|_| item.reflexive_subject.is_none())
+                    .flat_map(|event| {
+                        std::iter::once(event.object).chain(
+                            event
+                                .semantic_objects
+                                .as_deref()
+                                .into_iter()
+                                .flatten()
+                                .filter_map(|source| match *source {
+                                    DamageSourceRef::Object(object) => Some(object),
+                                    DamageSourceRef::StackObject { .. } => None,
+                                }),
+                        )
+                    }),
+            )
+            .filter(|reference| {
+                self.on_battlefield(reference.card) && self.object_ref(reference.card) == *reference
+            })
+    }
+
     pub(super) fn creatures_that_attacked_this_turn(&self) -> impl Iterator<Item = ObjectRef> + '_ {
         // Resolve the live set of declarations across all controllers.
         self.state

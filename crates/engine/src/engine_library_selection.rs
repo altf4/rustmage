@@ -5,6 +5,14 @@ use crate::cards::{
     LibraryLook, LibraryPickDestination, LibraryRemainder, LibrarySelectionCount,
     LibrarySelectionEffect, LibrarySelectionFilter, LibrarySelectionSpec,
 };
+fn color_pair_slot(colors: u8) -> u32 {
+    if colors < 32 && colors.count_ones() == 2 {
+        1 << colors
+    } else {
+        0
+    }
+}
+
 fn creature_type_slot_mask(
     query: &characteristic_query::CharacteristicQuery<'_>,
     card: CardId,
@@ -812,7 +820,9 @@ impl Game {
             }
             return false;
         }
-        if completion == LibrarySelectionCompletion::OpponentRememberExile {
+        let public_color_pairs =
+            effect.public && spec.count == LibrarySelectionCount::DistinctTwoColorPairs;
+        if completion == LibrarySelectionCompletion::OpponentRememberExile || public_color_pairs {
             for r in &remaining {
                 self.record_zone_reveal(
                     self.state.objects[r.card as usize].card,
@@ -826,7 +836,7 @@ impl Game {
             || completion.preserves_private_keep_look(spec, effect.public);
         if private_look {
             self.remember_private_library_top(owner, chooser, remaining[0]);
-        } else if remembers_hand && spec.reveal {
+        } else if public_color_pairs || (remembers_hand && spec.reveal) {
             self.remember_library_top(owner, remaining[0]);
         }
         let query = self.characteristic_query();
@@ -849,6 +859,9 @@ impl Game {
                         }
                         LibrarySelectionCount::DistinctCreatureTypes(types) => {
                             creature_type_slot_mask(&query, r.card, types) != 0
+                        }
+                        LibrarySelectionCount::DistinctTwoColorPairs => {
+                            color_pair_slot(query.colors(r.card)) != 0
                         }
                         _ => true,
                     }
@@ -929,6 +942,12 @@ impl Game {
                 card_type_assignment::maximum_distinct_type_count(&masks) as usize
             }
             LibrarySelectionCount::OnePerKindGroup(_) => 2,
+            LibrarySelectionCount::DistinctTwoColorPairs => eligible
+                .iter()
+                .fold(0, |pairs, card| {
+                    pairs | color_pair_slot(query.colors(card.card))
+                })
+                .count_ones() as usize,
             LibrarySelectionCount::DistinctNoncreatureSpellTypesThisTurn => {
                 unreachable!("type mask was sampled when selection began")
             }
@@ -1220,7 +1239,9 @@ impl Game {
             return self.top_library_card(frame.owner) == Some(object.card)
                 && self.object_ref(object.card) == object;
         }
-        frame.alternating.is_none() || exact_library_card(&self.state.objects, frame.owner, object)
+        (frame.alternating.is_none()
+            && frame.spec.count != LibrarySelectionCount::DistinctTwoColorPairs)
+            || exact_library_card(&self.state.objects, frame.owner, object)
     }
 
     /// Batch eligibility and selected-card constraints for both the public
@@ -1233,11 +1254,17 @@ impl Game {
         let mut spent = 0u128;
         let mut powers = linear::IdSet::default();
         let mut subtype_slots = [0; u16::BITS as usize];
+        let mut color_pairs = 0;
         let query = self.characteristic_query();
         match frame.spec.count {
             LibrarySelectionCount::DistinctCreatureTypes(types) => {
                 for (mask, object) in subtype_slots.iter_mut().zip(&frame.selected) {
                     *mask = creature_type_slot_mask(&query, object.card, types);
+                }
+            }
+            LibrarySelectionCount::DistinctTwoColorPairs => {
+                for r in &frame.selected {
+                    color_pairs |= color_pair_slot(query.colors(r.card));
                 }
             }
             LibrarySelectionCount::DistinctPower => {
@@ -1316,6 +1343,10 @@ impl Game {
                     let mut masks = subtype_slots;
                     masks[selected] = creature_type_slot_mask(&query, object.card, types);
                     card_type_assignment::distinct_type_assignment(&masks[..=selected])
+                }
+                LibrarySelectionCount::DistinctTwoColorPairs => {
+                    let pair = color_pair_slot(query.colors(object.card));
+                    (pair & !color_pairs) != 0
                 }
                 LibrarySelectionCount::DistinctPower => {
                     !powers.contains(query.stats(object.card).power.cast_unsigned())
@@ -1493,6 +1524,30 @@ impl Game {
             .resolving
             .as_mut()
             .or_rollback("active resolution")
+            .selection
+            .as_mut()
+            .or_rollback("selection");
+        if let LibraryPickDestination::ExileFaceDownCastByKind(kinds) = f.destination
+            && !f.ordering
+        {
+            let selected = std::mem::take(&mut f.selected);
+            let owner = f.owner;
+            let cards = selected
+                .iter()
+                .filter(|&&card| exact_library_card(&self.state.objects, owner, card))
+                .map(|card| card.card)
+                .collect::<Vec<_>>();
+            let events = self.move_objects_raw(&cards, Zone::Exile);
+            for event in &events {
+                if event.moved && event.destination == Zone::Exile {
+                    self.grant_face_down_exile_cast_by_kind(chooser, event.after, kinds);
+                }
+            }
+            self.finish_zone_events(&events, &[]);
+        }
+        let f = self
+            .state
+            .active_resolution_mut()
             .selection
             .as_mut()
             .or_rollback("selection");
@@ -1820,7 +1875,10 @@ impl Game {
             return;
         }
         let ids: Vec<_> = f.selected.iter().map(|r| r.card).collect();
-        if remembers_hand && f.spec.reveal {
+        if remembers_hand
+            && f.spec.reveal
+            && !(f.public && f.spec.count == LibrarySelectionCount::DistinctTwoColorPairs)
+        {
             let revealed = if f.public {
                 let cohort: std::collections::HashSet<_> = f
                     .remaining
@@ -2176,6 +2234,9 @@ impl Game {
                     self.forget_library_top(owner);
                 }
                 self.place_library_bottom(owner, &f.bottom);
+                if f.public && f.spec.count == LibrarySelectionCount::DistinctTwoColorPairs {
+                    self.remember_revealed_library_singleton(owner, &f.bottom);
+                }
             }
         }
     }
@@ -2540,6 +2601,7 @@ impl Game {
                 LibraryPickDestination::ExilePlayThisTurn => "exile_play_this_turn",
                 LibraryPickDestination::ExileCastFreeThisTurn => "exile_cast_free_this_turn",
                 LibraryPickDestination::ExileFaceDownPlay { .. } => "exile_face_down_play",
+                LibraryPickDestination::ExileFaceDownCastByKind(_) => "exile_face_down_play",
             },
             remainder: match f.spec.remainder {
                 LibraryRemainder::OneToGraveyardThenLastToBottom => {

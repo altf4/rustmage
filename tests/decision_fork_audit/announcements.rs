@@ -4,6 +4,8 @@ const BODY: CardRules = opener(3, 4);
 
 pub(super) fn exercise(audit: &mut Audit) {
     loyalty_copy_retargets(audit);
+    order_copies_of_resolution_casts(audit);
+    choose_one_permanent_counter(audit);
     // These declarations all change either what can be targeted or the
     // remaining cost clauses. Carry each choice through actual payment.
     for (name, answer) in [
@@ -81,6 +83,29 @@ pub(super) fn exercise(audit: &mut Audit) {
     }
 }
 
+fn choose_one_permanent_counter(audit: &mut Audit) {
+    let walker = "Teyo, the Shieldmage";
+    let mut t = Deal::new(&["Tuktuk Rubblefort", walker, "Soul Diviner"]).start(audit);
+    t.resolve("Tuktuk Rubblefort");
+    t.resolve(walker);
+    t.resolve("Soul Diviner");
+    let walker = t.id(walker);
+    let diviner = t.id("Soul Diviner");
+    let loyalty_before = t.game().counter_count(walker, CounterKind::Loyalty);
+    t.announce_ability("Soul Diviner", 0);
+    let object = t.game().object_ref(walker);
+    t.act(Action::ChooseCreatureCounterCost {
+        object,
+        counter: CounterKind::Loyalty,
+    });
+    t.finish_payment();
+    assert!(t.game().object_view(diviner).tapped);
+    assert_eq!(
+        t.game().counter_count(walker, CounterKind::Loyalty),
+        loyalty_before - 1
+    );
+}
+
 fn loyalty_copy_retargets(audit: &mut Audit) {
     const NEXT_COPY: CardRules = CardRules {
         effect: Effect::Spell(
@@ -121,4 +146,79 @@ fn loyalty_copy_retargets(audit: &mut Audit) {
     }
     assert_eq!(t.game().state.players[P0.index()].life, 19);
     assert_eq!(t.game().state.players[P1.index()].life, 18);
+}
+
+fn order_copies_of_resolution_casts(audit: &mut Audit) {
+    const SOURCE: &str = "Red Sun's Twilight";
+    const fn graveyard_spell(kinds: u8) -> TargetRule {
+        TargetRule::Object {
+            zone: TargetZone::Graveyard,
+            kinds,
+            relation: 0,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        }
+    }
+    const fn role(base: &'static TargetRule) -> TargetSpec {
+        TargetSpec {
+            rule: TargetRule::ManaValueAtMost {
+                base,
+                amount: AmountValue::ChosenX,
+                maximum: None,
+            },
+            min: 0,
+            max: 1,
+        }
+    }
+    const FINALE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Groups(&[role(&graveyard_spell(8)), role(&graveyard_spell(4))]),
+            &[
+                Instruction::CastTargetedGraveyardFreeRemembering,
+                Instruction::CopyRememberedResolutionSpells {
+                    minimum_x: 10,
+                    copies: 2,
+                },
+            ],
+        ),
+        extras: &CardExtras {
+            x_symbols: 1,
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    const MILL: CardRules = spell(&[Instruction::Mill(
+        PlayerSet::Controller,
+        MillAmount::Fixed(2),
+    )]);
+    let mut t = Deal::new(&[SOURCE, "Opt"])
+        .top(&["Shock", "Divination"])
+        .rules(SOURCE, &FINALE)
+        .rules("Opt", &MILL)
+        .start(audit);
+    t.resolve("Opt");
+    t.announce(SOURCE);
+    t.act(Action::ChooseX { value: 10 });
+    t.target_card("Shock");
+    t.target_card("Divination");
+    t.finish_payment();
+    t.pass();
+    let shock = t.id("Shock");
+    t.pick(
+        |a| matches!(a, Action::CastExiledDuringResolution { object, .. } if object.card == shock),
+    );
+    t.act(Action::ChooseTarget {
+        target: Target::Player(P1),
+    });
+    t.finish_payment();
+    t.pick(|a| matches!(a, Action::CastExiledDuringResolution { .. }));
+    t.finish_payment();
+    t.act(Action::FinishResolutionCasts);
+    t.first(K::SpellCopyOrder);
+    t.first(K::Retarget);
+    t.first(K::SpellCopyOrder);
+    t.first(K::Retarget);
 }

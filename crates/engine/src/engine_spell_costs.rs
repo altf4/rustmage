@@ -136,7 +136,8 @@ impl Game {
         use crate::cards::StaticAbilityFragment::{
             ChosenCardTypeSpellTax, EnchantedPlayerNamedSpellTax, NoncreatureSpellTax,
             OpponentGraveyardOrExileSpellTax, OpponentNamedSpellTax, OpponentNoncreatureSpellTax,
-            OpponentNoncreatureSpellTaxAtManaValue, OpponentSpellTaxDuringOwnTurn,
+            OpponentNoncreatureSpellTaxAtManaValue, OpponentSpellKindTax,
+            OpponentSpellTaxDuringOwnTurn,
         };
 
         let object = self.object_ref(card);
@@ -158,9 +159,8 @@ impl Game {
                 .and_then(|recipe| recipe.overrides?.name)
                 .unwrap_or_else(|| definition.name())
         };
-        // On the caster's turn a creature from neither taxed zone needs a
-        // matching entry choice to have any additional provider-based tax.
-        if self.state.active == actor
+        // A creature on its controller's turn can still incur a tax based on kinds.
+        let only_kind_taxes = self.state.active == actor
             && !graveyard_or_exile
             && kinds & 1 != 0
             && !self.state.entry_values.as_ref().is_some_and(|rows| {
@@ -169,10 +169,7 @@ impl Game {
                     EntryChoiceValue::CardName(chosen) => chosen.matches(spell_name()),
                     _ => false,
                 })
-            })
-        {
-            return total;
-        }
+            });
         let mut query = None;
         for &id in &self.state.static_sources {
             if !self.on_battlefield(id) {
@@ -185,6 +182,9 @@ impl Game {
                     .fragments
                     .iter()
                     .filter_map(|fragment| match *fragment {
+                        OpponentSpellKindTax { kinds: taxed, generic }
+                            if object.controller != actor && kinds & taxed != 0 => Some(generic),
+                        _ if only_kind_taxes => None,
                         NoncreatureSpellTax(amount) if kinds & 1 == 0 => Some(amount),
                         OpponentSpellTaxDuringOwnTurn(amount)
                             if object.controller == self.state.active && object.controller != actor =>

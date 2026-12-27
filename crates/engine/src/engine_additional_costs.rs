@@ -513,6 +513,7 @@ impl Game {
             | EffectChoiceKind::ReturnToHand
             | EffectChoiceKind::RemoveCreatureCounters(_)
             | EffectChoiceKind::RemoveCreatureCounter(_)
+            | EffectChoiceKind::RemoveOnePermanentCounter { .. }
             | EffectChoiceKind::RemoveChosenXPermanentCounters { .. }
             | EffectChoiceKind::RemovePermanentCounters { .. }
             | EffectChoiceKind::RemoveOtherPermanentCounters { .. }
@@ -638,6 +639,7 @@ impl Game {
             | EffectChoiceKind::ReturnToHand
             | EffectChoiceKind::RemoveCreatureCounters(_)
             | EffectChoiceKind::RemoveCreatureCounter(_)
+            | EffectChoiceKind::RemoveOnePermanentCounter { .. }
             | EffectChoiceKind::RemoveChosenXPermanentCounters { .. }
             | EffectChoiceKind::RemovePermanentCounters { .. }
             | EffectChoiceKind::RemoveOtherPermanentCounters { .. }
@@ -680,6 +682,9 @@ impl Game {
             EffectChoiceKind::ReturnTappedCreature | EffectChoiceKind::UntapCreatures(_)
         ) && (!o.tapped || kinds & 1 == 0)
         {
+            return false;
+        }
+        if spec.kind == EffectChoiceKind::ReturnTappedPermanentToHand && !o.tapped {
             return false;
         }
         if matches!(spec.kind.payment_kind(), EffectChoiceKind::TapPermanents(_)) && o.tapped {
@@ -1678,6 +1683,13 @@ impl Game {
                 requirement.kind.is_none_or(|expected| expected == kind)
                     && counter_cost_bearer(self, a.item.controller, object, requirement)
             }));
+            if let StackKind::ActivatedAbility { ability } = a.item.kind
+                && let Some(source) = a.item.source
+                && activations::tap_before_single_counter_cost(source.card.activation(ability))
+            {
+                // The selected counter may supply the haste needed for the tap.
+                self.tap_objects_as(a.item.controller, &[source.id]);
+            }
             self.pay_selected_creature_counters(&mut a.item, selected);
             a.additional_paid = true;
             return;
@@ -1732,7 +1744,7 @@ impl Game {
                     "legal group sacrifice cost"
                 );
             } else {
-                self.sacrifice_batch(&sacrifices);
+                self.sacrifice_payment_batch(&sacrifices);
             }
             a.additional_paid = true;
             return;
@@ -1954,6 +1966,8 @@ impl Game {
             | EffectChoiceKind::ShuffleFromEachGraveyard
             | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
             | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
+            | EffectChoiceKind::KeepOneOfKindsThenSacrificeOthers(_)
+            | EffectChoiceKind::SacrificeDeclaredCombatants
             | EffectChoiceKind::KeepNonlandTypesThenSacrifice { .. }
             | EffectChoiceKind::KeepNonlandThenReturnOthers
             | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
@@ -1969,6 +1983,9 @@ impl Game {
             | EffectChoiceKind::ColorCounter { .. }
             | EffectChoiceKind::CounterDistribution { .. }
             | EffectChoiceKind::CounterDistributionForPlayer { .. }
+            | EffectChoiceKind::CountersOnChosenPermanent { .. }
+            | EffectChoiceKind::ReturnUnchosenGraveyardTargetsToHand { .. }
+            | EffectChoiceKind::ExileFromHandOrControlledPermanent
             | EffectChoiceKind::CountersOnTarget { .. }
             | EffectChoiceKind::RememberedEntrantCounter(_)
             | EffectChoiceKind::DeployRevealedSearchResult { .. }
@@ -2000,6 +2017,7 @@ impl Game {
             | EffectChoiceKind::DiscardOneMatchingOr { .. }
             | EffectChoiceKind::TargetAttackingReturn { .. }
             | EffectChoiceKind::AmassGoblins(_)
+            | EffectChoiceKind::AmassArmy { .. }
             | EffectChoiceKind::EmpowerJace(_)
             | EffectChoiceKind::HandToTop
             | EffectChoiceKind::BottomHand
@@ -2133,6 +2151,7 @@ impl Game {
             | EffectChoiceKind::SacrificeAttachedEquipment
             | EffectChoiceKind::SacrificeAttachedPermanent
             | EffectChoiceKind::ReturnTappedCreature
+            | EffectChoiceKind::ReturnTappedPermanentToHand
             | EffectChoiceKind::UntapCreatures(_) => unreachable!(),
             EffectChoiceKind::ExileGraveyard
             | EffectChoiceKind::ExileControlled
@@ -2240,6 +2259,7 @@ impl Game {
                     || a.item.program().is_some_and(|(_, program)| {
                         program.iter().any(|instruction| match instruction {
                             Instruction::SearchSacrificedManaValue { .. }
+                            | Instruction::SearchSacrificedManaValueWithEntryCounters { .. }
                             | Instruction::SearchSacrificedCreatureTypeAndManaValue { .. }
                             | Instruction::IfSearchedCardCheaperThanSacrificed { .. } => true,
                             Instruction::DamageScaled(amount)
@@ -2303,7 +2323,7 @@ impl Game {
                     paid.sacrificed_creature_types = creature_types.filter(|_| paid.count == 1);
                     a.item.paid_additional_cost = Some(Box::new(paid));
                 } else {
-                    self.sacrifice_batch(&[(a.item.controller, object.card)]);
+                    self.sacrifice_payment_batch(&[(a.item.controller, object.card)]);
                 }
             }
         }

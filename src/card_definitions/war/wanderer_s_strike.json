@@ -1,0 +1,55 @@
+{
+  "name": "Wanderer's Strike",
+  "catalogue_id": 11150,
+  "oracle_id": "d6239ada-c72a-49b2-882c-6dae1dd366e3",
+  "facts_sha256": "956962b87124b63233f29fb49cb82029bd48b11ad56714d17dcc3bf5ed4fe8f4",
+  "physical_metadata_sha256": "955d7dc08f70e3a4d247c51aec0fadc3fcf170a2099107de1d6e3386b19ddc5c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WanderersStrike.java",
+  "java_sha256": "b17b159d05a99636be2a709e5b1563f61cb36130fe955a49529bcfee6db8787c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/ProliferateEffect.java",
+      "sha256": "b6f4e1da90b6a0ed7ff2a0bcb76f05eac05bd3f87c62bda4b543740c48469b9f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "85e1d63e-9692-4988-bda2-7c2c9b42217b",
+    "set": "war",
+    "collector_number": "38",
+    "uri": "https://scryfall.com/card/war/38/wanderers-strike?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/85e1d63e-9692-4988-bda2-7c2c9b42217b",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "9d5fffcff2b6f3a1ad0ac30b6610af070a245f86b8fbfd79fa9ef051bcffd197",
+    "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
+  },
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_basics.rs::white_proliferate_cards_use_their_printed_event_and_sequence"
+}

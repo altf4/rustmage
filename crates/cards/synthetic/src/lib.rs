@@ -3497,9 +3497,79 @@ use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/emblem_m20_mu_yanling_sky_dancer.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
 }
+pub(super) mod card_11154 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_war_spirit.rs"));
+const _: () = assert!(matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_11155 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_war_vigilant_soldier.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_11156 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_war_wall.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_11157 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_war_wizard.rs"));
+const _: () = assert!(matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_11158 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_war_assassin.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_11159 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_war_zombie_army.rs"));
+const _: () = assert!(matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_11160 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_war_zombie_warrior.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_11161 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_war_citizen.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_11162 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_war_voja_friend_to_elves.rs"));
+const _: () = assert!(matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_11163 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/emblem_war_nissa_who_shakes_the_world.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
 }
 #[rustfmt::skip]
-pub static ENTRIES: [CatalogueEntry; 498] = [
+pub static ENTRIES: [CatalogueEntry; 508] = [
 CatalogueEntry { definition: Definition { info: CardInfo { name: "Meager Meal", oracle_id: Some("0296d57e-e5b9-456f-bb21-eb584adefb4c"), mana_cost: "{B}", type_line: "Sorcery — Adventure", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_5183::RULES.keywords, deck_limit: authored::card_5183::RULES.deck_limit }, effect: authored::card_5183::RULES.checked_effect(), triggers: authored::card_5183::RULES.triggers, activated: authored::card_5183::RULES.activated, enters: authored::card_5183::RULES.enters, entry: authored::card_5183::RULES.entry, kind: 4, basic: false, mana_color: None, colored: [0, 0, 1, 0, 0, 0], generic: 0 }, rules: &authored::card_5183::RULES },
 CatalogueEntry { definition: Definition { info: CardInfo { name: "Seek Thrills", oracle_id: Some("06374e6d-62fa-4833-81cd-b4d0a35e7365"), mana_cost: "{2}{G}{U}{R}", type_line: "Instant — Adventure", oracle_keywords: &["Mill"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_5184::RULES.keywords, deck_limit: authored::card_5184::RULES.deck_limit }, effect: authored::card_5184::RULES.checked_effect(), triggers: authored::card_5184::RULES.triggers, activated: authored::card_5184::RULES.activated, enters: authored::card_5184::RULES.enters, entry: authored::card_5184::RULES.entry, kind: 8, basic: false, mana_color: None, colored: [0, 1, 0, 1, 1, 0], generic: 2 }, rules: &authored::card_5184::RULES },
 CatalogueEntry { definition: Definition { info: CardInfo { name: "Twice the Rage", oracle_id: Some("0f222f3d-f02b-42b9-aedf-fb7ed92d4889"), mana_cost: "{1}{R}", type_line: "Instant — Adventure", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_5185::RULES.keywords, deck_limit: authored::card_5185::RULES.deck_limit }, effect: authored::card_5185::RULES.checked_effect(), triggers: authored::card_5185::RULES.triggers, activated: authored::card_5185::RULES.activated, enters: authored::card_5185::RULES.enters, entry: authored::card_5185::RULES.entry, kind: 8, basic: false, mana_color: None, colored: [0, 0, 0, 1, 0, 0], generic: 1 }, rules: &authored::card_5185::RULES },
@@ -3998,6 +4068,16 @@ CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/m20-ele
 CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/m20-red-elemental", oracle_id: None, mana_cost: "", type_line: "Creature — Elemental", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_10915::RULES.keywords, deck_limit: authored::card_10915::RULES.deck_limit }, effect: authored::card_10915::RULES.checked_effect(), triggers: authored::card_10915::RULES.triggers, activated: authored::card_10915::RULES.activated, enters: authored::card_10915::RULES.enters, entry: authored::card_10915::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_10915::RULES },
 CatalogueEntry { definition: Definition { info: CardInfo { name: "@emblem/m20-chandra-awakened-inferno", oracle_id: None, mana_cost: "", type_line: "", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_10916::RULES.keywords, deck_limit: authored::card_10916::RULES.deck_limit }, effect: authored::card_10916::RULES.checked_effect(), triggers: authored::card_10916::RULES.triggers, activated: authored::card_10916::RULES.activated, enters: authored::card_10916::RULES.enters, entry: authored::card_10916::RULES.entry, kind: 0, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_10916::RULES },
 CatalogueEntry { definition: Definition { info: CardInfo { name: "@emblem/m20-mu-yanling-sky-dancer", oracle_id: None, mana_cost: "", type_line: "", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_10917::RULES.keywords, deck_limit: authored::card_10917::RULES.deck_limit }, effect: authored::card_10917::RULES.checked_effect(), triggers: authored::card_10917::RULES.triggers, activated: authored::card_10917::RULES.activated, enters: authored::card_10917::RULES.enters, entry: authored::card_10917::RULES.entry, kind: 0, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_10917::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/war-spirit", oracle_id: None, mana_cost: "", type_line: "Creature — Spirit", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_11154::RULES.keywords, deck_limit: authored::card_11154::RULES.deck_limit }, effect: authored::card_11154::RULES.checked_effect(), triggers: authored::card_11154::RULES.triggers, activated: authored::card_11154::RULES.activated, enters: authored::card_11154::RULES.enters, entry: authored::card_11154::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_11154::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/war-vigilant-soldier", oracle_id: None, mana_cost: "", type_line: "Creature — Soldier", oracle_keywords: &["Vigilance"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_11155::RULES.keywords, deck_limit: authored::card_11155::RULES.deck_limit }, effect: authored::card_11155::RULES.checked_effect(), triggers: authored::card_11155::RULES.triggers, activated: authored::card_11155::RULES.activated, enters: authored::card_11155::RULES.enters, entry: authored::card_11155::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_11155::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/war-wall", oracle_id: None, mana_cost: "", type_line: "Creature — Wall", oracle_keywords: &["Defender"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_11156::RULES.keywords, deck_limit: authored::card_11156::RULES.deck_limit }, effect: authored::card_11156::RULES.checked_effect(), triggers: authored::card_11156::RULES.triggers, activated: authored::card_11156::RULES.activated, enters: authored::card_11156::RULES.enters, entry: authored::card_11156::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_11156::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/war-wizard", oracle_id: None, mana_cost: "", type_line: "Creature — Wizard", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_11157::RULES.keywords, deck_limit: authored::card_11157::RULES.deck_limit }, effect: authored::card_11157::RULES.checked_effect(), triggers: authored::card_11157::RULES.triggers, activated: authored::card_11157::RULES.activated, enters: authored::card_11157::RULES.enters, entry: authored::card_11157::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_11157::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/war-assassin", oracle_id: None, mana_cost: "", type_line: "Creature — Assassin", oracle_keywords: &["Deathtouch"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_11158::RULES.keywords, deck_limit: authored::card_11158::RULES.deck_limit }, effect: authored::card_11158::RULES.checked_effect(), triggers: authored::card_11158::RULES.triggers, activated: authored::card_11158::RULES.activated, enters: authored::card_11158::RULES.enters, entry: authored::card_11158::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_11158::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/war-zombie-army", oracle_id: None, mana_cost: "", type_line: "Creature — Zombie Army", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_11159::RULES.keywords, deck_limit: authored::card_11159::RULES.deck_limit }, effect: authored::card_11159::RULES.checked_effect(), triggers: authored::card_11159::RULES.triggers, activated: authored::card_11159::RULES.activated, enters: authored::card_11159::RULES.enters, entry: authored::card_11159::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_11159::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/war-zombie-warrior", oracle_id: None, mana_cost: "", type_line: "Creature — Zombie Warrior", oracle_keywords: &["Vigilance"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_11160::RULES.keywords, deck_limit: authored::card_11160::RULES.deck_limit }, effect: authored::card_11160::RULES.checked_effect(), triggers: authored::card_11160::RULES.triggers, activated: authored::card_11160::RULES.activated, enters: authored::card_11160::RULES.enters, entry: authored::card_11160::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_11160::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/war-citizen", oracle_id: None, mana_cost: "", type_line: "Creature — Citizen", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_11161::RULES.keywords, deck_limit: authored::card_11161::RULES.deck_limit }, effect: authored::card_11161::RULES.checked_effect(), triggers: authored::card_11161::RULES.triggers, activated: authored::card_11161::RULES.activated, enters: authored::card_11161::RULES.enters, entry: authored::card_11161::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_11161::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/war-voja-friend-to-elves", oracle_id: None, mana_cost: "", type_line: "Legendary Creature — Wolf", oracle_keywords: &[], standard_legal: false, legendary: true, implemented: true, keywords: authored::card_11162::RULES.keywords, deck_limit: authored::card_11162::RULES.deck_limit }, effect: authored::card_11162::RULES.checked_effect(), triggers: authored::card_11162::RULES.triggers, activated: authored::card_11162::RULES.activated, enters: authored::card_11162::RULES.enters, entry: authored::card_11162::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_11162::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@emblem/war-nissa-who-shakes-the-world", oracle_id: None, mana_cost: "", type_line: "", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_11163::RULES.keywords, deck_limit: authored::card_11163::RULES.deck_limit }, effect: authored::card_11163::RULES.checked_effect(), triggers: authored::card_11163::RULES.triggers, activated: authored::card_11163::RULES.activated, enters: authored::card_11163::RULES.enters, entry: authored::card_11163::RULES.entry, kind: 0, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_11163::RULES },
 ];
 }
 pub use cards::ENTRIES;

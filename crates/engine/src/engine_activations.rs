@@ -2,6 +2,17 @@
 use super::*;
 use crate::cards::ActivationManaCondition;
 
+pub(super) fn tap_before_single_counter_cost(ability: &ActivatedAbility) -> bool {
+    ability.cost.tap
+        && ability.cost.additional.is_some_and(|cost| {
+            matches!(
+                cost.kind,
+                EffectChoiceKind::RemoveOnePermanentCounter { .. }
+            )
+        })
+        && ability.mana_production().is_none()
+}
+
 /// Frozen mana characteristics for programs that inspect their activation payment.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -1606,7 +1617,11 @@ impl Game {
         // changes the source incarnation. All other paid source costs are set.
         if cost.tap {
             if definition.mana_production().is_some() {
-                let bonus = self.mana_tap_bonuses(item.controller, source.id);
+                let bonus = self.mana_tap_bonuses(
+                    item.controller,
+                    source.id,
+                    cost.sacrifice || cost.exile_self || cost.discard || cost.additional.is_some(),
+                );
                 item.mana_tap_bonus = bonus.has_any().then(|| Box::new(bonus));
             }
             self.tap_objects_as(item.controller, &[source.id]);
@@ -1694,7 +1709,7 @@ impl Game {
                 self.discard_batch(&[source.id], None);
             }
         } else if cost.sacrifice {
-            self.sacrifice_batch(&[(item.controller, source.id)]);
+            self.sacrifice_payment_batch(&[(item.controller, source.id)]);
         }
         self.pay_attachment_departure_cost(item, definition);
     }

@@ -1,0 +1,50 @@
+{
+  "name": "Sarkhan's Catharsis",
+  "catalogue_id": 11103,
+  "oracle_id": "787935ab-26a6-4b4a-9c14-e106160e951d",
+  "facts_sha256": "a7416bd956c8d9bf950e32f4812af48b3494a1189f934eb00e66d92a22292d3c",
+  "physical_metadata_sha256": "9f88280d76fe028ca30ee876f9875b5592a6f2141642d64e040e796d21fbda49",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SarkhansCatharsis.java",
+  "java_sha256": "70b795c44b4d2157277bc4c0cc2a6fe20a67d41bd0955fb4fb2ce2dfead30e88",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetPlayerOrPlaneswalker.java",
+      "sha256": "e05224f8b5bbf03407c6c708400df618075841bc7c2123b25b941540abb820d8"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "2f4b6f26-c66b-4048-9503-af0a886ef14f",
+    "set": "war",
+    "collector_number": "144",
+    "uri": "https://scryfall.com/card/war/144/sarkhans-catharsis?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2f4b6f26-c66b-4048-9503-af0a886ef14f",
+    "type_line": "Instant",
+    "oracle_text_sha256": "664db7b6d2f67d508e4c7abb082f95a7ecb51c8cc4b9d82355a8206e46371de1",
+    "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
+  },
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_c.rs::sarkhans_catharsis_accepts_planeswalkers_but_not_creatures"
+}

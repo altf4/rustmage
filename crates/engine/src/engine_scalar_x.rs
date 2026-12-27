@@ -928,6 +928,18 @@ impl Game {
                     .then(|| u128::from(self.object_mana_value(id)))
                 })
                 .unwrap_or(0),
+            AmountValue::TargetCardsTotalManaValue(group) => item
+                .targets
+                .iter()
+                .filter_map(|&bound| {
+                    let Target::Card(id) = bound.target else {
+                        return None;
+                    };
+                    (bound.group == group && self.same_target_object(bound))
+                        .then(|| u128::from(self.object_mana_value(id)))
+                })
+                .try_fold(0u128, u128::checked_add)
+                .capacity("target mana values exhausted"),
             AmountValue::TargetDamagedThisTurn(group) => {
                 u128::from(item.targets.iter().any(|&bound| {
                     bound.group == group
@@ -1262,7 +1274,14 @@ impl Game {
                 }
                 match item.event_object.as_deref().map(|event| &event.facts) {
                     Some(EventObjectFacts::CountersPlaced { amount }) => u128::from(*amount),
+                    Some(EventObjectFacts::CounterPlacementGroup { amount }) => *amount,
                     _ => unreachable!("counter-placement amount requires its frozen event"),
+                }
+            }
+            AmountValue::CounterRemovalAmount => {
+                match item.event_object.as_deref().map(|event| &event.facts) {
+                    Some(EventObjectFacts::CountersRemoved { amount }) => u128::from(*amount),
+                    _ => unreachable!("counter-removal amount requires its frozen event"),
                 }
             }
             AmountValue::ManaAbilityOutput => {

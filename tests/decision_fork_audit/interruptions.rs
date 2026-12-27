@@ -2,6 +2,7 @@ use super::*;
 use Instruction::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
+    resolving_spell_exile_choice(audit);
     {
         // Returning from night to day during resolution requires a new
         // attachment, independent of the Aura's original target.
@@ -78,4 +79,68 @@ pub(super) fn exercise(audit: &mut Audit) {
         });
         t.first(K::ZoneReplacement);
     }
+}
+
+fn resolving_spell_exile_choice(audit: &mut Audit) {
+    const SOURCE: CardRules = CardRules {
+        triggers: &[
+            TriggeredAbility {
+                condition: TriggerCondition::SpellCast {
+                    relation: CastRelation::You,
+                    filter: CastFilter::Targeted {
+                        filter: &CastFilter::InstantSorcery,
+                        target: CastTarget::Creature(CastRelation::You),
+                    },
+                    ordinal: None,
+                },
+                targets: TargetPlan::NONE,
+                program: &[ExileResolvingCastThenReturnAtEndStep { ability: 1 }],
+            },
+            TriggeredAbility {
+                condition: TriggerCondition::Reflexive,
+                targets: TargetPlan::NONE,
+                program: &[ReturnDelayedExiledObjectsToHand],
+            },
+        ],
+        ..opener(3, 4)
+    };
+    const REBOUND: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            &[GainLife(PlayerSet::Controller, 1)],
+        ),
+        keywords: Keywords::REBOUND,
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Hill Giant", "Giant Growth"])
+        .rules("Hill Giant", &SOURCE)
+        .rules("Giant Growth", &REBOUND)
+        .start(audit);
+    let spell = t.id("Giant Growth");
+    t.cast("Giant Growth", Some(t.target("Hill Giant")));
+    t.pass();
+    t.pass();
+    assert_eq!(t.kind(), K::ZoneReplacement);
+    t.pick(|action| {
+        matches!(
+            action,
+            Action::ChooseZoneReplacement {
+                effect: ZoneReplacementKind::ExileOnResolutionReturn { .. }
+            }
+        )
+    });
+    for _ in 0..24 {
+        if t.game().state.step == Step::End {
+            break;
+        }
+        match t.kind() {
+            K::Priority => t.act(Action::Pass),
+            K::Attackers => t.act(Action::FinishAttackers),
+            K::Blockers => t.act(Action::FinishBlockers),
+            other => panic!("unexpected decision before the end step: {other:?}"),
+        }
+    }
+    assert_eq!(t.game().state.step, Step::End);
+    t.pass();
+    assert_eq!(t.game().object_view(spell).zone, Zone::Hand);
 }

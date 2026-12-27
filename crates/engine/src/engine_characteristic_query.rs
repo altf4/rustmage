@@ -1205,6 +1205,15 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         {
                             keywords = keywords.union(grant)
                         }
+                        StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn {
+                            kinds,
+                            keywords: grant,
+                        } if object.controller == self.state.active
+                            && target.controller == object.controller
+                            && *target_kinds & kinds != 0 =>
+                        {
+                            keywords = keywords.union(grant)
+                        }
                         StaticAbilityFragment::ControlledPermanentAllKindsKeywords {
                             kinds,
                             keywords: grant,

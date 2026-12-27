@@ -1,0 +1,51 @@
+{
+  "name": "Naga Eternal",
+  "has_rules_abilities": false,
+  "catalogue_id": 11063,
+  "oracle_id": "9d6a10c6-5d39-49c6-b50d-8fc5b8ddcd77",
+  "facts_sha256": "4ab5d9c0489664deffb423d55f829a1721f374a927d126db73027126c01cd7f0",
+  "physical_metadata_sha256": "4fc483355857e92b1fbf316f9bb2a193424ca90282e643d51635403ddf5e6c71",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NagaEternal.java",
+  "java_sha256": "e15710b5cf341b2312bcde00e9ee66d5f4e604a2c467e2ce37b645bbe52a64ed",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "0f244233-f2e8-48f8-9106-e7cd186efd51",
+    "set": "war",
+    "collector_number": "60",
+    "uri": "https://scryfall.com/card/war/60/naga-eternal?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0f244233-f2e8-48f8-9106-e7cd186efd51",
+    "type_line": "Creature — Zombie Snake",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
+  },
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_blue.rs::blue_cast_triggers_count_type_and_actual_spell_ordinal"
+}

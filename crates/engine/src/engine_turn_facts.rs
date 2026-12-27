@@ -347,6 +347,13 @@ impl Game {
         rows.dedup();
     }
 
+    pub(super) fn declared_blockers_this_turn(&self) -> &[ObjectRef] {
+        self.state
+            .turn_event_history
+            .as_ref()
+            .map_or(&[], |history| history.declared_blockers.as_slice())
+    }
+
     pub(super) fn permanent_blocked_this_turn(&self, object: ObjectRef) -> bool {
         self.state
             .turn_event_history

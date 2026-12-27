@@ -4,6 +4,8 @@ use Instruction::*;
 const BODY: CardRules = opener(3, 3);
 
 pub(super) fn exercise(audit: &mut Audit) {
+    private_library_return_association(audit);
+    order_deaths_after_a_registered_sweep(audit);
     {
         // Venture Deeper puts the full-size creature into our graveyard. The
         // small prototype is the spell that qualifies for the finality grant.
@@ -367,4 +369,106 @@ fn a_public_random_trigger_survives_reconstruction_with_new_future_randomness() 
         world.apply(P1, Action::Pass).unwrap();
         assert_eq!(world.game().state.players[0].life, 21 + i128::from(chosen));
     }
+}
+
+fn order_deaths_after_a_registered_sweep(audit: &mut Audit) {
+    const SWEEP: Instruction = GrowCreatures {
+        filter: CreatureFilter {
+            relation: -1,
+            other: true,
+            subtype: None,
+            keyword: Keywords::NONE,
+            attacking: false,
+            tokens: None,
+            artifact: false,
+        },
+        power: -1,
+        toughness: -1,
+    };
+    const SOURCE: CardRules = CardRules {
+        effect: Effect::Creature(4, 4),
+        triggers: &[
+            TriggeredAbility {
+                condition: TriggerCondition::SelfEnters,
+                targets: TargetPlan::NONE,
+                program: &[
+                    SWEEP,
+                    ScheduleTurnTrigger {
+                        event: TurnCallbackEvent::AnyCreatureDeath,
+                        ability: 1,
+                        once: false,
+                    },
+                ],
+            },
+            TriggeredAbility {
+                condition: TriggerCondition::Reflexive,
+                targets: TargetPlan::NONE,
+                program: &[SWEEP],
+            },
+        ],
+        ..CardRules::EMPTY
+    };
+    const SMALL: CardRules = opener(1, 1);
+    const LARGE: CardRules = opener(5, 5);
+    let mut t = Deal::new(&["Grizzly Bears", "Goblin Piker", "Hill Giant"])
+        .other(&["Bear Cub"])
+        .rules("Grizzly Bears", &SOURCE)
+        .rules("Goblin Piker", &SMALL)
+        .rules("Bear Cub", &SMALL)
+        .rules("Hill Giant", &LARGE)
+        .start(audit);
+    t.resolve("Grizzly Bears");
+    t.pass();
+    assert_eq!(t.kind(), K::OrderTriggers);
+    assert_eq!(
+        t.game().object_view(t.id("Goblin Piker")).zone,
+        Zone::Graveyard
+    );
+    assert_eq!(t.game().object_view(t.id("Bear Cub")).zone, Zone::Graveyard);
+    let [source]: [TurnCallbackView; 1] = t
+        .game()
+        .observe(P0)
+        .turn_callbacks
+        .unwrap()
+        .try_into()
+        .unwrap();
+    assert_eq!(source.event, TurnCallbackEvent::AnyCreatureDeath);
+    t.first(K::OrderTriggers);
+    t.pass();
+    t.pass();
+    assert_eq!(t.game().object_view(t.id("Grizzly Bears")).toughness, 4);
+    assert_eq!(t.game().object_view(t.id("Hill Giant")).toughness, 2);
+}
+
+fn private_library_return_association(audit: &mut Audit) {
+    const WATCH: CardRules = CardRules {
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::DelayedTargetEvent,
+            targets: TargetPlan::NONE,
+            program: &[ReturnEventCardToHand],
+        }],
+        ..spell(&[ExileTopFaceDownCreateToken {
+            token: Card::from_catalogue_id(5618),
+            departure: 0,
+        }])
+    };
+    let mut t = Deal::new(&["Divination", "Murder"])
+        .top(&["Hill Giant"])
+        .rules("Divination", &WATCH)
+        .start(audit);
+    t.resolve("Divination");
+    let object = t.game().object_ref(t.id("Hill Giant"));
+    let own = t.game().observe(P0).delayed_target_events.unwrap();
+    let opposing = t.game().observe(P1).delayed_target_events.unwrap();
+    assert_eq!(own[0].packet.return_link.as_ref().unwrap().object, object);
+    assert!(opposing[0].packet.return_link.is_none());
+
+    t.cast("Murder", Some(Target::Card(own[0].subject.card)));
+    t.pass();
+    let own = t.game().observe(P0);
+    let opposing = t.game().observe(P1);
+    assert_eq!(own.stack[0].return_link.as_ref().unwrap().object, object);
+    assert!(opposing.stack[0].return_link.is_none());
+    t.pass();
+    assert_eq!(t.game().object_view(object.card).zone, Zone::Hand);
 }

@@ -181,10 +181,12 @@ impl Game {
         let s = self
             .hand_library_search()
             .or_rollback("hand library search");
+        let library_prohibited = self.resolution_library_search_prohibited(s.player, s.player);
         if s.include_graveyard {
             for zones in 1..=(HAND | LIBRARY | GRAVEYARD) {
                 if zones != s.zones
                     && zones & s.zones == s.zones
+                    && (!library_prohibited || zones & LIBRARY == 0)
                     && emit(Action::ChooseGraveyardHandLibrarySearchZones {
                         graveyard: zones & GRAVEYARD != 0,
                         hand: zones & HAND != 0,
@@ -196,7 +198,9 @@ impl Game {
             }
         } else if s.zones == 0 {
             for (hand, library) in [(true, false), (false, true), (true, true)] {
-                if emit(Action::ChooseHandLibrarySearchZones { hand, library }) {
+                if (!library || !library_prohibited)
+                    && emit(Action::ChooseHandLibrarySearchZones { hand, library })
+                {
                     return true;
                 }
             }

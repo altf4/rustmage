@@ -69,5 +69,6 @@ rustmage-cards-tmt = { path = "../cards/tmt", version = "=0.1.0" }
 rustmage-cards-trk = { path = "../cards/trk", version = "=0.1.0" }
 rustmage-cards-vow = { path = "../cards/vow", version = "=0.1.0" }
 rustmage-cards-w17 = { path = "../cards/w17", version = "=0.1.0" }
+rustmage-cards-war = { path = "../cards/war", version = "=0.1.0" }
 rustmage-cards-woe = { path = "../cards/woe", version = "=0.1.0" }
 rustmage-cards-znr = { path = "../cards/znr", version = "=0.1.0" }

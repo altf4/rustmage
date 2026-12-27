@@ -57,6 +57,8 @@ pub enum EventObjectFacts {
     DiscardGraveyardArrivals(Vec<ObjectRef>),
     /// The exact permanent selected by the source's as-entry ability.
     EntryChosenPermanent,
+    /// Owner of the library that supplied this exact permanent or its actual cast.
+    LibraryEntryOwner(Player),
     /// The other physical card from one melded permanent's actual death.
     GraveyardCompanion(ObjectRef),
     MergedGraveyardArrivals(Vec<ObjectRef>),
@@ -92,6 +94,13 @@ pub enum EventObjectFacts {
     CountersPlaced {
         amount: u64,
     },
+    /// Actual counters placed on all qualifying recipients in this event.
+    CounterPlacementGroup {
+        amount: u128,
+    },
+    CountersRemoved {
+        amount: u64,
+    },
     DepartureManaValue(u64),
     /// Frozen quantities from the same battlefield incarnation for a composed amount.
     DepartureQuantities(Box<DepartureQuantities>),
@@ -111,6 +120,8 @@ pub enum EventObjectFacts {
     BattlefieldManaValue(u64),
     /// The event subject's exact Equipment at its last battlefield departure.
     AttachedEquipment(Vec<ObjectRef>),
+    /// Copiable values of the hand card publicly revealed by this draw trigger.
+    RevealedDraw(CopyRecipe),
     DiscardedManaValue(u64),
     /// Frozen threshold of the completed discovery, independent of its result.
     DiscoverAmount(u64),
@@ -803,9 +814,13 @@ impl Game {
                     | EventObjectFacts::DepartureQuantities(_)
                     | EventObjectFacts::DepartureArrival(_)
                     | EventObjectFacts::RevealedCreatureType(_)
+                    | EventObjectFacts::RevealedDraw(_)
+                    | EventObjectFacts::LibraryEntryOwner(_)
                     | EventObjectFacts::DiscardedManaValue(_)
                     | EventObjectFacts::DiscoverAmount(_)
                     | EventObjectFacts::CountersPlaced { .. }
+                    | EventObjectFacts::CounterPlacementGroup { .. }
+                    | EventObjectFacts::CountersRemoved { .. }
                     | EventObjectFacts::ChosenCostCreaturePower(_)
                     | EventObjectFacts::LinkedExileCost(_)
                     | EventObjectFacts::Controller(_)

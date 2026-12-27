@@ -223,6 +223,25 @@ pub(super) fn cull_bytes(cull: &Option<Box<NightmareCull>>) -> usize {
             + (c.candidates.len() + c.protected.len()) * std::mem::size_of::<ObjectRef>()
     })
 }
+fn update_graveyard_arrivals(
+    history: &mut Option<SharedVec<ObjectRef>>,
+    after: ObjectRef,
+    card_arrival: bool,
+) {
+    if let Some(rows) = history
+        && let Ok(at) = rows.binary_search_by_key(&after.card, |r| r.card)
+    {
+        rows.remove(at);
+    }
+    if card_arrival {
+        let rows = history.get_or_insert_with(Default::default);
+        let at = rows.partition_point(|r| r.card < after.card);
+        rows.insert(at, after);
+    } else if history.as_ref().is_some_and(|rows| rows.is_empty()) {
+        *history = None;
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn graveyard_entry_this_turn(&self, object: ObjectRef) -> bool {
@@ -264,26 +283,15 @@ impl Game {
         {
             self.state.battlefield_graveyard_entries = None;
         }
-        if let Some(rows) = &mut self.state.graveyard_entries
-            && let Ok(at) = rows.binary_search_by_key(&before.id, |r| r.card)
-        {
-            rows.remove(at);
-        }
-        if destination == Zone::Graveyard && self.state.objects[before.id as usize].is_card() {
-            let rows = self
-                .state
-                .graveyard_entries
-                .get_or_insert_with(Default::default);
-            let at = rows.partition_point(|r| r.card < after.card);
-            rows.insert(at, after);
-        }
-        if self
-            .state
-            .graveyard_entries
-            .as_ref()
-            .is_some_and(|r| r.is_empty())
-        {
-            self.state.graveyard_entries = None;
+        let card_arrival =
+            destination == Zone::Graveyard && self.state.objects[before.id as usize].is_card();
+        update_graveyard_arrivals(&mut self.state.graveyard_entries, after, card_arrival);
+        if self.state.step.is_combat() {
+            update_graveyard_arrivals(
+                &mut self.state.combat_graveyard_entries,
+                after,
+                card_arrival,
+            );
         }
         if let Some(cull) = &mut self.state.nightmare_cull
             && let Some(at) = cull.candidates.iter().position(|r| *r == before.reference)

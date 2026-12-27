@@ -671,21 +671,27 @@ impl Game {
 
     pub(super) fn start_ward_discard_or_mana(&mut self, item: &SpellView, cost: ManaCost) -> bool {
         let related = item.related_stack.or_rollback("ward stack association");
-        self.start_resolution_payment(item, cost, CounterSubject::Related, false, 0);
-        self.state
-            .active_resolution_mut()
-            .mana_payment
-            .as_mut()
-            .or_rollback("mana payment")
-            .discard = true;
-        self.start_ward_discard_choice(item, related.controller);
+        if !self.start_resolution_payment(item, cost, CounterSubject::Related, false, 0) {
+            return false;
+        }
+        if !self.resolution_discard_or_sacrifice_prohibited(related.controller) {
+            self.state
+                .active_resolution_mut()
+                .mana_payment
+                .as_mut()
+                .or_rollback("mana payment")
+                .discard = true;
+            self.start_ward_discard_choice(item, related.controller);
+        }
         true
     }
     pub(super) fn start_ward_random_discard(&mut self, item: &SpellView) -> bool {
         let related = item.related_stack.or_rollback("ward stack association");
-        if !self.state.objects.iter().any(|object| {
-            object.owner == related.controller && object.zone == Zone::Hand && object.is_card()
-        }) {
+        if self.resolution_discard_or_sacrifice_prohibited(related.controller)
+            || !self.state.objects.iter().any(|object| {
+                object.owner == related.controller && object.zone == Zone::Hand && object.is_card()
+            })
+        {
             self.counter_stack_item(related.id, false);
             return false;
         }
@@ -723,6 +729,11 @@ impl Game {
     }
 
     pub(super) fn start_ward_discard_only(&mut self, item: &SpellView) -> bool {
+        let related = item.related_stack.or_rollback("ward stack association");
+        if self.resolution_discard_or_sacrifice_prohibited(related.controller) {
+            self.counter_stack_item(related.id, false);
+            return false;
+        }
         if !self.start_ward_discard_or_mana(
             item,
             ManaCost {
@@ -1008,6 +1019,15 @@ impl Game {
         source: ObjectRef,
         required: AdditionalCost,
     ) -> Vec<ObjectRef> {
+        if discard_events::is_discard_or_sacrifice(required.kind)
+            && discard_events::discard_or_sacrifice_prohibited(
+                world,
+                payer,
+                Some(self.state.active_resolution().item.controller),
+            )
+        {
+            return Vec::new();
+        }
         self.state
             .objects
             .iter()

@@ -1,0 +1,51 @@
+{
+  "name": "Lazotep Behemoth",
+  "catalogue_id": 11048,
+  "oracle_id": "db145875-2a40-4fe3-b8ee-bf10ae8f7cd7",
+  "facts_sha256": "510c68536111fb1fce08d2360973ce0ed6c7a5dafa965ac5fb54afa342cf4cb2",
+  "physical_metadata_sha256": "e374a0f1960fca558fd150ae37be8eb1ea313aaf339f7575890cc081cbcb207b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LazotepBehemoth.java",
+  "java_sha256": "65f504e67f7616d554e117545e4e90e44779c9d497e7f8706ddfc2c78cd3feb4",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "b4be6f22-e9e8-462a-956b-e1c78bbadacc",
+    "set": "war",
+    "collector_number": "95",
+    "uri": "https://scryfall.com/card/war/95/lazotep-behemoth?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b4be6f22-e9e8-462a-956b-e1c78bbadacc",
+    "type_line": "Creature — Zombie Hippo",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/war_cards_black_red_a.rs::lazotep_behemoth_casts_as_a_plain_zombie_hippo"
+}

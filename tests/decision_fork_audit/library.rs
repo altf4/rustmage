@@ -3,7 +3,11 @@ use Instruction::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
     replace_draw(audit);
+    replace_empty_draw(audit);
+    reveal_first_draw_and_cast(audit);
     top_land_tapped_or_hand(audit);
+    public_exact_color_pairs(audit);
+    private_exile_before_bottom_order(audit);
     {
         const EVENTS: CardRules = on_creature(&[
             Explore(Subject::Targets),
@@ -188,4 +192,147 @@ fn replace_draw(audit: &mut Audit) {
     assert_eq!(t.game().observe(P0).decision, "draw_replacement");
     t.pick(|a| matches!(a, Action::ChoosePersistentDrawExile { .. }));
     t.pick(|a| matches!(a, Action::ChooseDrawReplacement { .. }));
+}
+
+fn replace_empty_draw(audit: &mut Audit) {
+    const WIN: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::WinInsteadOfEmptyLibraryDraw],
+        }],
+        ..opener(2, 2)
+    };
+    const SKIP: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::SkipEmptyLibraryDraws],
+        }],
+        ..opener(2, 2)
+    };
+    const DRAW_SIX: CardRules = spell(&[Draw(PlayerSet::Controller, 6)]);
+    let mut t = Deal::new(&["Divination", "Hill Giant", "Bear Cub"])
+        .rules("Hill Giant", &WIN)
+        .rules("Bear Cub", &SKIP)
+        .rules("Divination", &DRAW_SIX)
+        .start(audit);
+    t.resolve("Divination");
+    assert_eq!(t.game().observe(P0).decision, "draw_replacement");
+    t.pick(|a| matches!(a, Action::ChooseWinEmptyDrawReplacement { .. }));
+    assert_eq!(t.game().outcome(), Some(Outcome::Winner(P0)));
+}
+
+fn reveal_first_draw_and_cast(audit: &mut Audit) {
+    const PROVIDER: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::RevealFirstDraw { trigger: 0 }],
+        }],
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::RevealedFirstDraw,
+            targets: TargetPlan::NONE,
+            program: &[CopyRevealedDrawMayCast {
+                generic_reduction: 2,
+            }],
+        }],
+        ..opener(2, 2)
+    };
+    const DRAW_TWO: CardRules = spell(&[Draw(PlayerSet::Controller, 2)]);
+    let mut t = Deal::new(&["Quick Study", "Hill Giant"])
+        .rules("Quick Study", &DRAW_TWO)
+        .rules("Hill Giant", &PROVIDER)
+        .top(&["Divination", "Forest"])
+        .start(audit);
+    t.resolve("Quick Study");
+    assert_eq!(t.kind(), K::MiracleReveal);
+    let offer = t.game().observe(P0).first_draw_reveal.unwrap();
+    assert_eq!(offer.card, named("Divination"));
+    assert!(t.game().observe(P1).first_draw_reveal.is_none());
+    t.act(Action::RevealDrawnCard);
+    t.pass();
+    assert_eq!(t.kind(), K::ResolutionCasts);
+    t.pick(|a| matches!(a, Action::CastRevealedDuringResolution { .. }));
+    t.pay();
+    t.pass();
+}
+
+fn public_exact_color_pairs(audit: &mut Audit) {
+    const SELECT: CardRules = spell(&[SelectLibraryTo(LibrarySelectionEffect {
+        spec: LibrarySelectionSpec {
+            look: 5,
+            count: LibrarySelectionCount::DistinctTwoColorPairs,
+            filter: LibrarySelectionFilter::Any,
+            optional: false,
+            reveal: true,
+            remainder: LibraryRemainder::BottomRandom,
+        },
+        look: LibraryLook::Fixed(5),
+        destination: LibraryPickDestination::Hand,
+        public: true,
+        maximum_mana_value: None,
+    })]);
+    let mut t = Deal::new(&["Opt"])
+        .rules("Opt", &SELECT)
+        .top(&[
+            "Corpse Knight",
+            "Corpse Knight",
+            "Empyrean Eagle",
+            "Shock",
+            "Island",
+        ])
+        .start(audit);
+    t.resolve("Opt");
+    assert_eq!(t.kind(), K::EffectLibrarySelection);
+    let choice = t.game().library_selection_view(P1).unwrap();
+    assert_eq!((choice.minimum, choice.maximum), (2, 2));
+    assert_eq!(choice.remaining.len(), 5);
+    assert_eq!(choice.candidates.len(), 3);
+    for index in [1, 2] {
+        t.act(Action::SelectLibrary {
+            card: choice.remaining[index].id,
+        });
+    }
+    t.act(Action::FinishLibrarySelection);
+    assert_eq!(t.kind(), K::Priority);
+    assert!(t.game().observe(P1).known_library_top[P0.index()].is_none());
+}
+
+fn private_exile_before_bottom_order(audit: &mut Audit) {
+    const SELECT: CardRules = spell(&[SelectLibraryTo(LibrarySelectionEffect {
+        spec: LibrarySelectionSpec {
+            look: 3,
+            count: LibrarySelectionCount::Fixed(1),
+            filter: LibrarySelectionFilter::Any,
+            optional: false,
+            reveal: false,
+            remainder: LibraryRemainder::BottomAny,
+        },
+        look: LibraryLook::Fixed(3),
+        destination: LibraryPickDestination::ExileFaceDownCastByKind(1),
+        public: false,
+        maximum_mana_value: None,
+    })]);
+    let mut t = Deal::new(&["Opt"])
+        .rules("Opt", &SELECT)
+        .top(&["Bear Cub", "Forest", "Shock"])
+        .start(audit);
+    t.resolve("Opt");
+    let selection = t.game().library_selection_view(P0).unwrap();
+    let card = selection.remaining[0].id;
+    assert_eq!(selection.remaining[0].card, named("Bear Cub"));
+    assert!(t.game().library_selection_view(P1).is_none());
+    t.act(Action::SelectLibrary { card });
+    t.act(Action::FinishLibrarySelection);
+    assert_eq!(t.game().object_view(card).zone, Zone::Exile);
+    let object = t.game().object_ref(card);
+    assert!(t.game().can_view_hideaway(P0, object));
+    assert!(!t.game().can_view_hideaway(P1, object));
+    t.pick(|a| matches!(a, Action::OrderLibraryBottom { .. }));
+    if t.kind() == K::EffectLibrarySelection {
+        t.pick(|a| matches!(a, Action::OrderLibraryBottom { .. }));
+    }
+    t.act(Action::AnnounceExile { card });
+    t.pay();
 }

@@ -664,7 +664,8 @@ impl FundingState<'_> {
                 n == 0 || potential_graveyard > 0
             }
             EffectChoiceKind::RemoveCreatureCounters(n) => n == 0 || battlefield > 0,
-            EffectChoiceKind::RemoveChosenXPermanentCounters { .. }
+            EffectChoiceKind::RemoveOnePermanentCounter { .. }
+            | EffectChoiceKind::RemoveChosenXPermanentCounters { .. }
             | EffectChoiceKind::RemovePermanentCounters { .. }
             | EffectChoiceKind::RemoveOtherPermanentCounters { .. } => battlefield > 0,
             EffectChoiceKind::RemoveCreatureCounter(_) => battlefield > 0,
@@ -876,6 +877,7 @@ impl FundingState<'_> {
                                 | OpponentNoncreatureSpellTax(_)
                                 | OpponentNoncreatureSpellTaxAtManaValue { .. }
                                 | OpponentSpellTaxDuringOwnTurn(_)
+                                | OpponentSpellKindTax { .. }
                                 | NoncreatureSpellTax(_)
                                 | OpponentNamedSpellTax(_)
                                 | EnchantedPlayerNamedSpellTax(_)
@@ -888,6 +890,7 @@ impl FundingState<'_> {
                                 | OpponentSpellsTargetingSourceGenericCost(_)
                                 | OpposingSpellTaxPerControlledKeywordCreature { .. }
                                 | ControlledPermanentTargetTax { .. }
+                                | OpponentSpellTargetBundleTax { .. }
                                 | OpponentNonhandCastProhibited
                                 | ControlledKeywordSpellsUncounterable(_)
                                 | ControlledSpellsTargetingCreatureReduction(_)
@@ -898,6 +901,7 @@ impl FundingState<'_> {
                                 | ControlledBasicLandManaMultiplier(_)
                                 | ControlledTapManaMultiplier(_)
                                 | ControlledLandTapManaBonus(_)
+                                | ControlledLandSubtypeTapManaBonus { .. }
                                 | ControlledCreatureTapManaBonus(_)
                                 | ControlledLandColorlessTapManaBonus
                                 | ControlledPermanentColorlessTapManaBonus
@@ -2587,6 +2591,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                                 | crate::cards::StaticAbilityFragment::SpellImprovise(_)
                                 | crate::cards::StaticAbilityFragment::LandMana { .. }
                                 | crate::cards::StaticAbilityFragment::ControlledPermanentTapMana { .. }
+                                | crate::cards::StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
                                 | crate::cards::StaticAbilityFragment::ControlledTokenTapMana { .. }
                                 | crate::cards::StaticAbilityFragment::ControlledSubtypeTapMana { .. }
                                 | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
@@ -2964,6 +2969,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
             }
             EffectChoiceKind::RemoveCreatureCounters(_)
             | EffectChoiceKind::RemoveCreatureCounter(_)
+            | EffectChoiceKind::RemoveOnePermanentCounter { .. }
             | EffectChoiceKind::RemoveChosenXPermanentCounters { .. }
             | EffectChoiceKind::RemovePermanentCounters { .. }
             | EffectChoiceKind::RemoveOtherPermanentCounters { .. } => {

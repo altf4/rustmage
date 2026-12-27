@@ -1,8 +1,8 @@
 //! Value types and JSON representation of player actions.
 //! Legal action generation and state-dependent validation live in rustmage-core.
 use rustmage_card_types::cards::{
-    ChoiceColor, CounterKind, Counters, EntryChoiceValue, Mana, ManaCost, RoomDoor,
-    SearchDestination,
+    ChoiceColor, CounterKind, Counters, EntryChoiceValue, Mana, ManaCost, PlayerCounterKind,
+    PlayerCounters, RoomDoor, SearchDestination,
 };
 use rustmage_card_types::engine::{CardId, ManaValueParity, ObjectRef, Player, RoomChange};
 use rustmage_card_types::{Card, CardName, PermanentType, cards};
@@ -266,6 +266,7 @@ pub enum DamagePreventionKind {
     ThisTurn,
     ControlledCreaturesThisTurn(u64),
     CreatureSourcesThisTurn(u64),
+    PermanentUntilNextTurn(u64),
     ProtectionColorless,
     ProtectionMulticolored,
     ProtectionPlaneswalkers,
@@ -437,6 +438,9 @@ pub enum ZoneReplacementKind {
     RevealShuffle,
     DreamExile,
     Rebound,
+    ExileOnResolutionReturn {
+        trigger: u64,
+    },
     Plot,
     AdventureExile,
     OmenShuffle,
@@ -542,6 +546,7 @@ define_actions! {
     ChooseMergeOrder { first: ObjectRef },
     ChooseMutationPlacement { on_top: bool },
     FinishStackTargets,
+    ChooseSpellCopyOrder { original: u64 },
     FinishCraftMaterials,
     FinishAdditionalCostGroup,
     AllocateTargetAmount { amount: u64 },
@@ -561,6 +566,7 @@ define_actions! {
     ChooseFaceDownDrawExile { source: ObjectRef },
     ChooseCyclingDrawExile { source: ObjectRef, kinds: u16 },
     ChooseSkipEmptyDrawReplacement { source: ObjectRef },
+    ChooseWinEmptyDrawReplacement { source: ObjectRef },
     ChooseSelfCounterReplacement { effect: u16 },
     ChooseDamagePrevention { source: ObjectRef, prevention: DamagePreventionKind },
     ChooseDamageEvent { index: u32 },
@@ -642,6 +648,8 @@ define_actions! {
     DeclineForage,
     RevealMiracle,
     DeclineMiracle,
+    RevealDrawnCard,
+    DeclineDrawnCardReveal,
     AnnounceCounterGraveyard { card: CardId },
     AnnounceGraveyardAdditionalCosts { card: CardId },
     AnnounceGraveyardFinality { card: CardId, sneak: bool },
@@ -751,10 +759,12 @@ define_actions! {
     ChooseHandCard { object: Option<ObjectRef> },
     ChooseRevealedDiscard { object: ObjectRef },
     SelectTargetCounter { counter: CounterKind },
+    SelectTargetPlayerCounter { counter: PlayerCounterKind },
     FinishTargetCounterRemoval,
     ChooseSharedCreature { object: ObjectRef },
     ChooseEntryBatchCopy { object: ObjectRef },
     ChooseCounterRemoval { counters: Counters },
+    ChoosePlayerCounterRemoval { counters: PlayerCounters },
     RecoverMilled {
         object: Option<ObjectRef>,
     },

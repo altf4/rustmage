@@ -1,0 +1,799 @@
+{
+  "decks": [
+    {
+      "id": "dimir_amass",
+      "name": "Dimir Zombie Army and noncreature spells",
+      "cards": [
+        {
+          "name": "Dreadhorde Invasion",
+          "oracle_id": "01deabbb-af6a-4998-99a7-35b7cfa9ef77",
+          "count": 4
+        },
+        {
+          "name": "Lazotep Reaver",
+          "oracle_id": "85643f9b-49ea-434b-9f27-c1431064345e",
+          "count": 4
+        },
+        {
+          "name": "Gleaming Overseer",
+          "oracle_id": "f7716dff-5de7-4b52-966e-72ee3adc8d9a",
+          "count": 4
+        },
+        {
+          "name": "Aven Eternal",
+          "oracle_id": "ba7aad10-6897-4e85-a976-1bf9282de5de",
+          "count": 4
+        },
+        {
+          "name": "Callous Dismissal",
+          "oracle_id": "9219b7d5-642d-4470-a7c4-f3e56bfae8c7",
+          "count": 4
+        },
+        {
+          "name": "Flux Channeler",
+          "oracle_id": "83874e60-291b-47a7-ba9f-69437fa7e3c7",
+          "count": 4
+        },
+        {
+          "name": "Contentious Plan",
+          "oracle_id": "2fc6de19-9d04-422b-90bc-eee2f9f8c84c",
+          "count": 4
+        },
+        {
+          "name": "Toll of the Invasion",
+          "oracle_id": "3a7c2e32-8585-4f7f-8635-199e3c6cd8a9",
+          "count": 4
+        },
+        {
+          "name": "Enter the God-Eternals",
+          "oracle_id": "67ee7c8b-afcc-4f09-a184-3db01f2ab175",
+          "count": 2
+        },
+        {
+          "name": "Commence the Endgame",
+          "oracle_id": "fedb1947-9fa5-4655-8d02-b370fa63dd16",
+          "count": 2
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 12
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "simic_proliferate",
+      "name": "Simic landfall proliferate and planeswalkers",
+      "cards": [
+        {
+          "name": "Arboreal Grazer",
+          "oracle_id": "d18a0815-59d3-4667-b52b-9acda741215e",
+          "count": 4
+        },
+        {
+          "name": "Pollenbright Druid",
+          "oracle_id": "828fe0c0-e280-4a8b-9e49-68cb34c2da97",
+          "count": 4
+        },
+        {
+          "name": "Merfolk Skydiver",
+          "oracle_id": "5d2ccaa4-4815-4987-889f-d08c4d1e7a8e",
+          "count": 4
+        },
+        {
+          "name": "Evolution Sage",
+          "oracle_id": "b45fdeab-00cc-4422-af9f-66f30a880a7c",
+          "count": 4
+        },
+        {
+          "name": "Bloom Hulk",
+          "oracle_id": "c99896a8-8b58-4946-8f2d-b4e2562f278a",
+          "count": 4
+        },
+        {
+          "name": "Courage in Crisis",
+          "oracle_id": "41b929ad-0c44-4e50-84d3-13b318035543",
+          "count": 4
+        },
+        {
+          "name": "Vivien, Champion of the Wilds",
+          "oracle_id": "146eb8c8-93d5-4dd5-af7a-46d5acd4a89d",
+          "count": 3
+        },
+        {
+          "name": "Nissa, Who Shakes the World",
+          "oracle_id": "5aa3abf1-d56b-4f42-8c84-7e5a2c15ee0f",
+          "count": 3
+        },
+        {
+          "name": "Kiora, Behemoth Beckoner",
+          "oracle_id": "1efe485e-6874-4f4c-b981-e10f41670865",
+          "count": 2
+        },
+        {
+          "name": "Bioessence Hydra",
+          "oracle_id": "1f79de2a-6cef-4285-b008-5b5527c406ab",
+          "count": 2
+        },
+        {
+          "name": "Jiang Yanggu, Wildcrafter",
+          "oracle_id": "04f2c320-dfcc-440a-9e24-3c2083d74e7c",
+          "count": 2
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 11
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 9
+        },
+        {
+          "name": "Simic Guildgate",
+          "oracle_id": "e8705df9-6439-4930-91b6-229f818559af",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "boros_feather",
+      "name": "Boros Feather and targeted combat tricks",
+      "cards": [
+        {
+          "name": "Feather, the Redeemed",
+          "oracle_id": "aa219936-661b-4ccb-8741-78b70cff2b1a",
+          "count": 4
+        },
+        {
+          "name": "Tenth District Legionnaire",
+          "oracle_id": "32fad8d3-5351-49ce-a453-53dee403b5ff",
+          "count": 4
+        },
+        {
+          "name": "Defiant Strike",
+          "oracle_id": "f8c2d9c5-6fe6-4698-9972-83cdd625d94b",
+          "count": 4
+        },
+        {
+          "name": "Samut's Sprint",
+          "oracle_id": "7d07821e-d34b-4441-a137-836ffce7127b",
+          "count": 4
+        },
+        {
+          "name": "Dreadhorde Arcanist",
+          "oracle_id": "4c05b382-58ab-4a2d-a81c-408ea273b6b6",
+          "count": 4
+        },
+        {
+          "name": "Law-Rune Enforcer",
+          "oracle_id": "bd13392e-e72a-4dbb-ba9d-68f68e47e30e",
+          "count": 4
+        },
+        {
+          "name": "Heartfire",
+          "oracle_id": "2f6f5054-4a48-458e-969e-3a0f0e507354",
+          "count": 3
+        },
+        {
+          "name": "Krenko, Tin Street Kingpin",
+          "oracle_id": "e8065e1d-e937-4b56-8011-78f0d07328a0",
+          "count": 3
+        },
+        {
+          "name": "Gideon Blackblade",
+          "oracle_id": "813c19f5-3580-488d-9eee-c7a563def532",
+          "count": 3
+        },
+        {
+          "name": "Raging Kronch",
+          "oracle_id": "c05c2eae-1a9c-4ce7-9c76-22e40781c1a9",
+          "count": 3
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 13
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 11
+        }
+      ]
+    },
+    {
+      "id": "orzhov_walkers",
+      "name": "Orzhov Oath, life gain and planeswalkers",
+      "cards": [
+        {
+          "name": "Cruel Celebrant",
+          "oracle_id": "3ee78cfc-0e9e-4737-a7e2-b42f94228040",
+          "count": 4
+        },
+        {
+          "name": "Oath of Kaya",
+          "oracle_id": "8b3febb9-0597-46af-b005-982f1a31c83e",
+          "count": 4
+        },
+        {
+          "name": "Law-Rune Enforcer",
+          "oracle_id": "bd13392e-e72a-4dbb-ba9d-68f68e47e30e",
+          "count": 4
+        },
+        {
+          "name": "Prison Realm",
+          "oracle_id": "808a8491-2966-4388-8590-a46ba147f65a",
+          "count": 4
+        },
+        {
+          "name": "Despark",
+          "oracle_id": "bd16434d-55ea-4c5a-a9ef-752971a4af16",
+          "count": 4
+        },
+        {
+          "name": "Lazotep Reaver",
+          "oracle_id": "85643f9b-49ea-434b-9f27-c1431064345e",
+          "count": 4
+        },
+        {
+          "name": "God-Eternal Oketra",
+          "oracle_id": "3b03358d-f87e-4939-afc9-5ee3f044146a",
+          "count": 3
+        },
+        {
+          "name": "Sorin, Vengeful Bloodlord",
+          "oracle_id": "cffb615c-2de0-4c65-9d0b-08a649ba0695",
+          "count": 3
+        },
+        {
+          "name": "Teyo, the Shieldmage",
+          "oracle_id": "cda93cf5-da51-4117-b461-f4448aa2d16c",
+          "count": 2
+        },
+        {
+          "name": "Liliana, Dreadhorde General",
+          "oracle_id": "5e958212-6a5b-4288-8d31-f1572619d7dc",
+          "count": 2
+        },
+        {
+          "name": "Kaya, Bane of the Dead",
+          "oracle_id": "29d58aa4-9a7e-4052-9b0d-fc282f1be40e",
+          "count": 2
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 11
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 9
+        },
+        {
+          "name": "Orzhov Guildgate",
+          "oracle_id": "57b37df5-fee4-4720-931f-f0cb0a8b338c",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "rakdos_sacrifice",
+      "name": "Rakdos sacrifice and graveyard spells",
+      "cards": [
+        {
+          "name": "Grim Initiate",
+          "oracle_id": "96264dde-c0b6-4912-afc4-18757f938a4d",
+          "count": 4
+        },
+        {
+          "name": "Mayhem Devil",
+          "oracle_id": "4709f11c-aef8-45ac-b2bf-e640c568dfac",
+          "count": 4
+        },
+        {
+          "name": "Dreadhorde Butcher",
+          "oracle_id": "d254514b-0688-4f05-9473-3090a2ce7ced",
+          "count": 4
+        },
+        {
+          "name": "Jaya's Greeting",
+          "oracle_id": "1be474c6-5a9f-4c58-adc6-c1508348adea",
+          "count": 4
+        },
+        {
+          "name": "Angrath's Rampage",
+          "oracle_id": "850a8369-94ab-43b6-8cfe-286e3623b19d",
+          "count": 4
+        },
+        {
+          "name": "Heartfire",
+          "oracle_id": "2f6f5054-4a48-458e-969e-3a0f0e507354",
+          "count": 4
+        },
+        {
+          "name": "God-Eternal Bontu",
+          "oracle_id": "183891b0-b5ec-47f4-8d09-b9d3cfc4e7f1",
+          "count": 3
+        },
+        {
+          "name": "Finale of Promise",
+          "oracle_id": "d6fafb50-9531-4fbf-bb1e-ebb4dd39281c",
+          "count": 3
+        },
+        {
+          "name": "Chandra, Fire Artisan",
+          "oracle_id": "2867d539-6a63-4fae-aae2-a7fdd4dd9f28",
+          "count": 3
+        },
+        {
+          "name": "Angrath, Captain of Chaos",
+          "oracle_id": "de08f5d4-8868-4d0f-8c0e-d0d3a2105581",
+          "count": 3
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 12
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "azorius_timing",
+      "name": "Azorius timing, fliers and copies",
+      "cards": [
+        {
+          "name": "Law-Rune Enforcer",
+          "oracle_id": "bd13392e-e72a-4dbb-ba9d-68f68e47e30e",
+          "count": 4
+        },
+        {
+          "name": "Callous Dismissal",
+          "oracle_id": "9219b7d5-642d-4470-a7c4-f3e56bfae8c7",
+          "count": 4
+        },
+        {
+          "name": "Aven Eternal",
+          "oracle_id": "ba7aad10-6897-4e85-a976-1bf9282de5de",
+          "count": 4
+        },
+        {
+          "name": "Elite Guardmage",
+          "oracle_id": "92dfeeb2-1117-422b-87ea-08a589f1134b",
+          "count": 4
+        },
+        {
+          "name": "Teferi, Time Raveler",
+          "oracle_id": "ae7604bb-4818-45a3-960c-cf3d83f15964",
+          "count": 4
+        },
+        {
+          "name": "Dovin's Veto",
+          "oracle_id": "1b388371-f9ef-45b4-82a3-ca20a8cd7807",
+          "count": 4
+        },
+        {
+          "name": "Kasmina, Enigmatic Mentor",
+          "oracle_id": "df561b38-fe2a-4db9-a9d4-ec25b1c7572a",
+          "count": 3
+        },
+        {
+          "name": "Spark Double",
+          "oracle_id": "8dcb35e5-ae44-455f-86e3-4a77d496ff34",
+          "count": 3
+        },
+        {
+          "name": "Narset, Parter of Veils",
+          "oracle_id": "ab26fbe2-e808-48b9-8d0d-3fbb6c3d554f",
+          "count": 2
+        },
+        {
+          "name": "Ugin, the Ineffable",
+          "oracle_id": "18bdc181-9592-4147-81fb-7f83ce137f70",
+          "count": 2
+        },
+        {
+          "name": "Dovin, Hand of Control",
+          "oracle_id": "95bbe04c-bcea-461d-9946-6c1a35dfbeb1",
+          "count": 2
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 12
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "gruul_power",
+      "name": "Gruul creature power and Rhonas",
+      "cards": [
+        {
+          "name": "Arboreal Grazer",
+          "oracle_id": "d18a0815-59d3-4667-b52b-9acda741215e",
+          "count": 4
+        },
+        {
+          "name": "Kronch Wrangler",
+          "oracle_id": "635dda8c-3761-4c87-8723-8cd09878516b",
+          "count": 4
+        },
+        {
+          "name": "Kraul Stinger",
+          "oracle_id": "8481d91e-0242-4edc-8f4a-ffa47cf2e097",
+          "count": 4
+        },
+        {
+          "name": "Domri's Ambush",
+          "oracle_id": "a481f910-59a8-48b0-a8e4-c24675e1a67d",
+          "count": 4
+        },
+        {
+          "name": "Giant Growth",
+          "oracle_id": "5748ebf1-24e3-499d-ab7c-c2cebd462a24",
+          "count": 4
+        },
+        {
+          "name": "New Horizons",
+          "oracle_id": "8834d3c9-cdb5-423b-bc78-94a94add5e74",
+          "count": 4
+        },
+        {
+          "name": "Domri, Anarch of Bolas",
+          "oracle_id": "afc2269c-d3b5-487d-9445-800c7a8e526b",
+          "count": 3
+        },
+        {
+          "name": "God-Eternal Rhonas",
+          "oracle_id": "fc4f2cdb-966c-4576-8b37-b3d138f5710e",
+          "count": 3
+        },
+        {
+          "name": "Living Twister",
+          "oracle_id": "206f7eaf-1e0b-48ea-9c40-38902e109e4f",
+          "count": 3
+        },
+        {
+          "name": "Storm the Citadel",
+          "oracle_id": "bd4810a4-8f86-4d1c-82f1-cbcd7e9479d6",
+          "count": 3
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 13
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 11
+        }
+      ]
+    },
+    {
+      "id": "golgari_counters",
+      "name": "Golgari creature counters and Karn’s sideboard",
+      "cards": [
+        {
+          "name": "Arboreal Grazer",
+          "oracle_id": "d18a0815-59d3-4667-b52b-9acda741215e",
+          "count": 4
+        },
+        {
+          "name": "Pollenbright Druid",
+          "oracle_id": "828fe0c0-e280-4a8b-9e49-68cb34c2da97",
+          "count": 4
+        },
+        {
+          "name": "Leyline Prowler",
+          "oracle_id": "8ca3852a-fa37-46ef-a74d-3c7487ae50fc",
+          "count": 4
+        },
+        {
+          "name": "Evolution Sage",
+          "oracle_id": "b45fdeab-00cc-4422-af9f-66f30a880a7c",
+          "count": 4
+        },
+        {
+          "name": "Dreadhorde Invasion",
+          "oracle_id": "01deabbb-af6a-4998-99a7-35b7cfa9ef77",
+          "count": 4
+        },
+        {
+          "name": "Deathsprout",
+          "oracle_id": "793b0c73-601c-41dc-b49a-45fee4970d52",
+          "count": 4
+        },
+        {
+          "name": "Vraska, Swarm's Eminence",
+          "oracle_id": "cff8b4e9-c60c-42c1-ad2e-74ae9d7f3afb",
+          "count": 3
+        },
+        {
+          "name": "Mowu, Loyal Companion",
+          "oracle_id": "34ceb733-0329-4c1b-8d75-25c34fd4400f",
+          "count": 3
+        },
+        {
+          "name": "Karn, the Great Creator",
+          "oracle_id": "a20dd48d-d344-4db1-b0e9-a2b71c3cc9d1",
+          "count": 3
+        },
+        {
+          "name": "Casualties of War",
+          "oracle_id": "5c6c8fe7-3520-423b-a224-1c0af516871a",
+          "count": 3
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 13
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 11
+        }
+      ],
+      "sideboard": [
+        {
+          "name": "God-Pharaoh's Statue",
+          "oracle_id": "183954d2-7b40-4c7e-adfa-d80191ab5ad6",
+          "count": 1
+        },
+        {
+          "name": "Firemind Vessel",
+          "oracle_id": "d8afd7b0-7cd0-4caf-ac43-a0e24a93ca09",
+          "count": 1
+        },
+        {
+          "name": "Mana Geode",
+          "oracle_id": "0844f4e6-2b98-4d09-a5c5-92f0a3b6a517",
+          "count": 1
+        },
+        {
+          "name": "Guild Globe",
+          "oracle_id": "a7e7cacf-cc2f-45ce-abb1-7b66d1e2fabc",
+          "count": 1
+        },
+        {
+          "name": "Parhelion II",
+          "oracle_id": "24d22bcb-8a77-4c47-a508-6f4bc093c1d0",
+          "count": 1
+        },
+        {
+          "name": "Bolas's Citadel",
+          "oracle_id": "2bd111bb-ce02-414c-b5b7-e0e037d8d96b",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "dimir_amass",
+      "p1": "simic_proliferate",
+      "runs": [
+        {
+          "seed": 19301,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 19301,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 19302,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 19302,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "boros_feather",
+      "p1": "orzhov_walkers",
+      "runs": [
+        {
+          "seed": 19311,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 19311,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 19312,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 19312,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "rakdos_sacrifice",
+      "p1": "azorius_timing",
+      "runs": [
+        {
+          "seed": 19321,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 19321,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 19322,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 19322,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "gruul_power",
+      "p1": "golgari_counters",
+      "runs": [
+        {
+          "seed": 19331,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 19331,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 19332,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 19332,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "dimir_amass",
+      "p1": "rakdos_sacrifice",
+      "runs": [
+        {
+          "seed": 19341,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 19341,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 19342,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 19342,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "simic_proliferate",
+      "p1": "boros_feather",
+      "runs": [
+        {
+          "seed": 19351,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 19351,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 19352,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 19352,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "orzhov_walkers",
+      "p1": "gruul_power",
+      "runs": [
+        {
+          "seed": 19361,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 19361,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 19362,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 19362,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "azorius_timing",
+      "p1": "golgari_counters",
+      "runs": [
+        {
+          "seed": 19371,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 19371,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 19372,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 19372,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

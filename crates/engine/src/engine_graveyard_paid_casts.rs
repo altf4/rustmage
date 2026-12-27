@@ -469,7 +469,11 @@ impl Game {
     ) -> bool {
         let object = self.object_ref(card);
         let definition = self.state.objects[card as usize].card;
-        for grant in self.paid_graveyard_grants_for(object) {
+        let mut grants = self.paid_graveyard_grants_for(object).peekable();
+        if grants.peek().is_none() || cast_origins::graveyard_land_plays_prohibited(self, actor) {
+            return false;
+        }
+        for grant in grants {
             if !(grant.play_tapped || grant.ordinary_play)
                 || grant.exact_card != Some(object)
                 || grant.player != actor

@@ -1175,6 +1175,11 @@ pub(super) trait CharacteristicWorld {
         }
         usage
     }
+    fn ignores_opposing_hexproof(&self, actor: Player) -> bool {
+        cast_origins::has_fragment(self, actor, |fragment| {
+            matches!(fragment, StaticAbilityFragment::IgnoreOpposingHexproof)
+        })
+    }
     fn opposing_creature_hexproof_and_ward_disabled(&self, id: CardId, actor: Player) -> bool {
         let recipient = self.object(id);
         if recipient.zone != Zone::Battlefield || recipient.controller == actor {
@@ -2190,6 +2195,7 @@ pub(super) trait CharacteristicWorld {
             | StaticAbilityFragment::ConditionalControlledPermanentTapMana { production, .. }
             | StaticAbilityFragment::SourceConditionalTapMana { production, .. }
             | StaticAbilityFragment::ControlledTokenTapMana { production, .. }
+            | StaticAbilityFragment::ControlledCounteredCreatureTapMana { production, .. }
             | StaticAbilityFragment::ControlledSubtypeTapMana { production, .. }
             | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { production, .. }
             | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { production, .. } => {
@@ -2230,6 +2236,9 @@ pub(super) trait CharacteristicWorld {
             } => own && self.kinds(id) & kinds != 0 && self.value(condition, source.card) != 0,
             StaticAbilityFragment::SourceConditionalTapMana { condition, .. } => {
                 source.card == id && self.value(condition, id) != 0
+            }
+            StaticAbilityFragment::ControlledCounteredCreatureTapMana { counter, .. } => {
+                own && self.kinds(id) & 1 != 0 && self.counter_amounts(id).get(counter) != 0
             }
             StaticAbilityFragment::ControlledTokenTapMana { kinds, .. } => {
                 own && target.is_token() && self.kinds(id) & kinds != 0

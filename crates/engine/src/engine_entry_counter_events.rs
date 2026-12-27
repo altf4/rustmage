@@ -1,6 +1,7 @@
 //! Counter events qualify recipients, independently of the player placing them.
 use super::*;
 use crate::cards::AnimationSpec;
+use ability_world::CharacteristicWorld as _;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
@@ -114,6 +115,74 @@ impl Game {
             moves.push(movement);
         }
         moves
+    }
+
+    pub(super) fn controlled_planeswalker_loyalty(&self, controller: Player) -> u64 {
+        let query = self.characteristic_query();
+        self.state
+            .objects
+            .iter()
+            .enumerate()
+            .filter(|&(id, object)| {
+                object.zone == Zone::Battlefield
+                    && object.controller == controller
+                    && object.counters.loyalty != 0
+                    && query.kinds(id as CardId) & crate::cards::PLANESWALKER_KIND != 0
+            })
+            .try_fold(0u64, |sum, (_, object)| {
+                sum.checked_add(object.counters.loyalty)
+            })
+            .capacity("entry loyalty total exhausted")
+    }
+
+    pub(super) fn placed_planeswalker_loyalty<'a>(
+        &self,
+        placements: impl Iterator<Item = (ObjectRef, &'a Counters, Player)>,
+    ) -> [u128; 2] {
+        let mut totals = [0u128; 2];
+        let query = self.characteristic_query();
+        for (recipient, amount, _) in placements {
+            let permanent = &self.state.objects[recipient.card as usize];
+            if amount.loyalty != 0
+                && permanent.zone == Zone::Battlefield
+                && permanent.generation == recipient.generation
+                && query.kinds(recipient.card) & crate::cards::PLANESWALKER_KIND != 0
+            {
+                let total = &mut totals[permanent.controller.index()];
+                *total = total
+                    .checked_add(u128::from(amount.loyalty))
+                    .capacity("placed loyalty total exhausted");
+            }
+        }
+        totals
+    }
+
+    pub(super) fn self_loyalty_counters_removed(&mut self, object: ObjectRef, amount: u64) {
+        if amount == 0
+            || !self.on_battlefield(object.card)
+            || self.object_ref(object.card) != object
+            || !self.has_trigger(object.card, |ability| {
+                ability.condition.event() == TriggerCondition::SelfLoyaltyCountersRemoved
+            })
+        {
+            return;
+        }
+        let source = self.object_view(object.card);
+        for (index, ability) in source.trigger_templates() {
+            if ability.condition.event() == TriggerCondition::SelfLoyaltyCountersRemoved
+                && self.queue_trigger(&source, index)
+            {
+                self.state
+                    .pending_trigger_mut()
+                    .set_event_object(EventObjectView {
+                        object,
+                        facts: EventObjectFacts::CountersRemoved { amount },
+                        semantic_objects: None,
+                        conniver_creature: None,
+                        subtype_lki: None,
+                    });
+            }
+        }
     }
 
     /// An event is first for an exact recipient, regardless of kind, controller,

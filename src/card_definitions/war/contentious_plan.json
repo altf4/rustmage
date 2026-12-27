@@ -1,0 +1,50 @@
+{
+  "name": "Contentious Plan",
+  "catalogue_id": 10958,
+  "oracle_id": "2fc6de19-9d04-422b-90bc-eee2f9f8c84c",
+  "facts_sha256": "4319ff951efc378e846aafe3f4e04b4830ab042e23a090ce72a196a1ddc12716",
+  "physical_metadata_sha256": "b43e1da30ac903a8242e31909ad6df2f4f56d57f8389a9c3c9f01205a3d9beab",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ContentiousPlan.java",
+  "java_sha256": "071a8cdcdb324691d02e2e961caaf6648b75fe186b1cbbcc3dab586bbb6c8c89",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/ProliferateEffect.java",
+      "sha256": "b6f4e1da90b6a0ed7ff2a0bcb76f05eac05bd3f87c62bda4b543740c48469b9f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+  "scryfall_reference": {
+    "scryfall_id": "8e30deb6-9e1f-4545-ae30-c30ba6c7b3a0",
+    "set": "war",
+    "collector_number": "46",
+    "uri": "https://scryfall.com/card/war/46/contentious-plan?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8e30deb6-9e1f-4545-ae30-c30ba6c7b3a0",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "221d579f3a64c3a063c048d62a4840c443f1f932ceb38e6c1fa7a7c3595266d6",
+    "response_sha256": "40597d1097bff78b08ab061a51e1c0fa44ff12161b79cd528928263a7ce45cbf"
+  },
+  "complete": true,
+  "rules_tests": "tests/war_cards_white_blue_blue.rs::blue_proliferate_cards_expose_the_correct_event_and_draw_order"
+}

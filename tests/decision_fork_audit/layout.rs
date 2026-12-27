@@ -32,7 +32,7 @@ check_record!(
         first_counter_kind_events, cast_entry_counters, entry_values, noted_life,
         entered_this_turn, entered_creature_types, creature_entry_history, power_up_uses,
         copy_recipes, temporary_copies, copy_grant_origins, graveyard_entries, mayhem_discards,
-        battlefield_graveyard_entries, nightmare_cull, stack_copy_data, delayed_artifact_copies,
+        battlefield_graveyard_entries, combat_graveyard_entries, nightmare_cull, stack_copy_data, delayed_artifact_copies,
         delayed_attack_this_turn, declared_attack_history, delayed_target_events,
         delayed_opponent_attack_until_next_turn, delayed_main_mana, delayed_upkeep_tokens,
         modal_history, cycling_history, face_changes, room_state, ability_resolutions,
@@ -134,7 +134,7 @@ check_record!(
     switch [choice],
     replay [
         dream_exiles, replay, reveals, exile_on_exit, graveyard_exile_spells,
-        graveyard_bottom_spells, plot_spells
+        graveyard_bottom_spells, plot_spells, spell_resolution_returns
     ]
 );
 
@@ -153,7 +153,7 @@ check_record!(
     LegalActionSpace,
     switch [],
     replay [
-        choices, manual_actions, target_amount, counter_removal, source_counter_choice, mana_lot_spend,
+        choices, manual_actions, target_amount, counter_removal, player_counter_removal, source_counter_choice, mana_lot_spend,
         mana_payment, special_mana_payments, mana_split, x_choice, damage_assignment
     ]
 );
@@ -167,13 +167,33 @@ check_record!(
 );
 
 check_record!(
+    ExilePlayPermission,
+    switch [],
+    replay [
+        object, player, source, expiry, spend_any_mana, spend_any_color, cast_only, land_only,
+        exile_on_graveyard, bottom_on_graveyard, life_instead_of_mana, without_paying_mana_cost,
+        free_cast_subtype, airbend, waterbend, requires_subtype, provider_kinds, spell_color_count,
+        spell_color, spell_kinds, play_surcharge
+    ]
+);
+
+check_record!(
+    turn_cast_grants::PlayerTurnCastGrants,
+    switch [],
+    replay [ordinary, colored, kinds, next_subtypes]
+);
+
+check_record!(
     PlayerCastGrantsView,
     switch [],
     replay [
         artifact_generic_reduction, generic_cost_increase, next_spell_generic_reduction,
         next_instant_sorcery_generic_reduction, face_down_generic_reduction,
         next_red_or_green_creature_free, free_hand_cast, next_spell_uncounterable,
-        controlled_spells_uncounterable, sorcery_flash, next_noncreature_artifact_affinity,
+        controlled_spells_uncounterable, cast_spell_uncounterable_kinds, sorcery_flash,
+        flash_until_cleanup, flash_until_next_turn, spell_kinds_prohibited_until_end_of_next_turn,
+        spell_kinds_prohibited_this_turn,
+        next_noncreature_artifact_affinity,
         graveyard_spells_and_exile_cards, controlled_planeswalker_loyalty_twice
     ]
 );
@@ -254,6 +274,19 @@ check_record!(
 );
 
 check_record!(
+    zone_search::ZoneSearch,
+    switch [],
+    replay [player, source, filter, x, maximum_mana_value, counter, haste,
+        zones, exile, selected, to_hand, may_decline_zones, outside]
+);
+
+check_record!(
+    ReturnLinkView,
+    switch [],
+    replay [private, exile_after, additional_returning, object, zone, controller, counter, tapped]
+);
+
+check_record!(
     SourceQuantityView,
     switch [],
     replay [mutations, noted_life, power, colors, toughness, chosen_creature_type,
@@ -262,9 +295,27 @@ check_record!(
 );
 
 check_record!(
+    stack_copies::CopyState,
+    switch [],
+    replay [delayed, retarget, cohort]
+);
+
+check_record!(
     programs::RememberedDamage,
     switch [],
     replay [permanents, creatures_only, permanent_subtype, missing_colors, players, amount]
+);
+
+check_record!(
+    TargetPlayerCounterRemovalView,
+    switch [],
+    replay [target, maximum, selected]
+);
+
+check_record!(
+    TurnCallbackView,
+    switch [],
+    replay [event, once, names, expiry, item]
 );
 
 check_record!(
@@ -277,11 +328,22 @@ check_record!(
         proliferate, explore, manifest_sequence, evidence, item, mana_payment, forage,
         repeated_life_choice, target_library, program, pc, target_group,
         original_single_spell_card_target, moved_count, exiled_library_land,
-        exiled_library_nonland, remembered_draws, remembered_objects, remembered_copy_recipes,
+        exiled_library_nonland, remembered_draws, remembered_objects, remembered_resolution_casts,
+        remembered_copy_recipes,
         sacrificed_power, sacrificed_mana_value, discard_after, optional_wheel, color_sequence,
         discards, selected_discards, milled, discarded_card, discarded_kinds, milled_selection,
         library, selection, return_attachment, search, deferred_search_shuffle, search_result,
         exile_name_search, optional_searches, choice
+    ]
+);
+
+check_record!(
+    search::SearchChoice,
+    switch [],
+    replay [
+        spec, defer_shuffle, entry_counters, minimum, different_names, include_graveyard,
+        library_prohibited, distinct_colors, distinct_powers, paired_qualities, selected,
+        distributed, revealed_cohort, destination_pending
     ]
 );
 
@@ -357,4 +419,23 @@ check_record!(
     DamageSource,
     switch [],
     replay [exile_damaged_if_dies_this_turn, facts, object, reference, controller, keywords]
+);
+
+check_record!(
+    replacements::DamageBatch,
+    switch [],
+    replay [events, remembering, heals, damage_counters, damage_mills, prevention_triggers,
+        prevented_for_tokens, used_preventions, chosen_player_redirection, order, next, used]
+);
+
+check_record!(
+    CreatureDamageRedirectionView,
+    switch [],
+    replay [id, source, source_card, controller, recipient, player_and_permanents_this_turn]
+);
+
+check_record!(
+    ManaTapBonus,
+    switch [],
+    replay [fixed, amount, colorless, land_at_tap, basic_land_types, artifact_token_at_tap, creature_at_tap, multiplier]
 );

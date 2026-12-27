@@ -69,6 +69,28 @@ impl FundingGoal {
             })
     }
 
+    fn tap_before_single_counter_cost(&self) -> bool {
+        self.source
+            .as_ref()
+            .is_some_and(|(_, index, _, definition, ..)| {
+                activations::tap_before_single_counter_cost(definition.activation(*index))
+            })
+    }
+
+    fn source_tap_committed(&self, game: &Game) -> bool {
+        game.state.announcing.as_ref().is_some_and(|announcement| {
+            announcement.additional_paid
+                && self.source.as_ref().is_some_and(|(object, ability, ..)| {
+                    announcement.item.kind == (StackKind::ActivatedAbility { ability: *ability })
+                        && announcement
+                            .item
+                            .source
+                            .is_some_and(|source| source.object == *object)
+                })
+                && self.tap_before_single_counter_cost()
+        })
+    }
+
     /// CR601.2g opens a window for the locked total, not the printed cost.
     /// Paying {0} still needs acknowledgment, but requires no mana.
     fn requires_mana(&self) -> bool {
@@ -850,11 +872,15 @@ fn source_obligations<W: CharacteristicWorld + ?Sized>(
     mana_activation_life_increase: u64,
     exhaust_reuse_authorized: bool,
     independent_use: bool,
+    source_tap_committed: bool,
 ) -> bool {
     let Some((source, index, counters, definition, slot, _)) = goal.source.as_ref() else {
         return true;
     };
     let mut readiness = *definition.activation(*index);
+    if source_tap_committed {
+        readiness.cost.tap = false;
+    }
     if exhaust_reuse_authorized {
         readiness.exhaust = false;
     }
@@ -999,6 +1025,10 @@ impl<'g> FundingState<'g> {
                 }
                 | crate::cards::StaticAbilityFragment::ControlledTokenTapMana {
                     production, ..
+                }
+                | crate::cards::StaticAbilityFragment::ControlledCounteredCreatureTapMana {
+                    production,
+                    ..
                 }
                 | crate::cards::StaticAbilityFragment::ControlledSubtypeTapMana {
                     production,
@@ -1604,6 +1634,10 @@ impl<'g> FundingState<'g> {
             })
     }
     fn obligations(&self, goal: &FundingGoal) -> bool {
+        self.obligations_with_source_tap(goal, goal.source_tap_committed(self.game))
+    }
+
+    fn obligations_with_source_tap(&self, goal: &FundingGoal, source_tap_committed: bool) -> bool {
         let source = goal
             .source
             .as_ref()
@@ -1727,6 +1761,7 @@ impl<'g> FundingState<'g> {
                 self.payment_mana_life_increase,
                 self.exhaust_source_reuse_authorized,
                 self.source_use_independent,
+                source_tap_committed,
             )
     }
     fn granted_subtypes(&self, id: CardId) -> GrantedSubtypes {
@@ -1810,6 +1845,15 @@ impl<'g> FundingState<'g> {
                                 keywords: grant,
                             } if target.object.controller == source.object.controller
                                 && (!other || target.id != source.id)
+                                && self.kinds(target) & kinds != 0 =>
+                            {
+                                keywords = keywords.union(grant)
+                            }
+                            StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn {
+                                kinds,
+                                keywords: grant,
+                            } if source.object.controller == self.game.state.active
+                                && target.object.controller == source.object.controller
                                 && self.kinds(target) & kinds != 0 =>
                             {
                                 keywords = keywords.union(grant)
@@ -2966,7 +3010,7 @@ impl<'g> FundingState<'g> {
         let pays_tap = cost.is_none_or(|c| c.tap);
         let tap_source = pays_tap.then(|| self.reference(id));
         let tap_bonus = if pays_tap {
-            let bonus = mana_tap_bonus::capture(self, self.actor, id);
+            let bonus = mana_tap_bonus::capture(self, self.actor, id, departure.is_some());
             self.resources[step.resource].object.tapped = true;
             bonus
         } else {
@@ -3290,7 +3334,9 @@ impl<'g> FundingState<'g> {
                     {
                         multiplier = multiplier.saturating_mul(u128::from(factor.max(1)));
                     }
-                    ControlledLandTapManaBonus(mana) | ControlledCreatureTapManaBonus(mana) => {
+                    ControlledLandTapManaBonus(mana)
+                    | ControlledLandSubtypeTapManaBonus { mana, .. }
+                    | ControlledCreatureTapManaBonus(mana) => {
                         for (total, amount) in bonus.iter_mut().zip(mana) {
                             *total = total.saturating_add(u128::from(amount));
                         }
@@ -3987,6 +4033,7 @@ impl<'g> FundingState<'g> {
                             false
                         }
                         StaticAbilityFragment::ControlledPermanentKeywords { keywords, .. }
+                        | StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn { keywords, .. }
                             if *keywords == Keywords::HEXPROOF =>
                         {
                             false
@@ -4054,6 +4101,7 @@ impl<'g> FundingState<'g> {
                         }
                         StaticAbilityFragment::LandMana { .. }
                         | StaticAbilityFragment::ControlledPermanentTapMana { .. }
+                        | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
                         | StaticAbilityFragment::ControlledTokenTapMana { .. }
                         | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
                         | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. }
@@ -4444,6 +4492,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::AttachmentSacrificeMana(_)
                                         | StaticAbilityFragment::LandMana { .. }
                                         | StaticAbilityFragment::ControlledPermanentTapMana { .. }
+                                        | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
                                         | StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
                                         | StaticAbilityFragment::SourceConditionalTapMana { .. }
                                         | StaticAbilityFragment::ControlledTokenTapMana { .. }
@@ -4766,6 +4815,7 @@ impl<'g> FundingState<'g> {
                             matches!(
                                 fragment,
                                 StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
+                                    | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
                                     | StaticAbilityFragment::SourceConditionalTapMana { .. }
                             )
                         })
@@ -5545,6 +5595,7 @@ impl Game {
                 self.mana_activation_life_increase_for_goal(&goal),
                 self.exhaust_reuse_authorized_for_goal(&goal),
                 self.self_granted_goal(&goal),
+                goal.source_tap_committed(self),
             )
         {
             return false;
@@ -7588,7 +7639,11 @@ impl FundingState<'_> {
         }
         let mut after = self.clone();
         after.project_counter_payments(&paid);
-        if !after.obligations(goal) || !after.reserved_costs_payable(goal) {
+        let source_costs_payable = after.obligations(goal)
+            || (goal.tap_before_single_counter_cost()
+                && self.obligations(goal)
+                && after.obligations_with_source_tap(goal, true));
+        if !source_costs_payable || !after.reserved_costs_payable(goal) {
             return false;
         }
         let reserved =

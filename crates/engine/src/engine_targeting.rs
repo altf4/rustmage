@@ -1553,6 +1553,7 @@ struct TargetSourceCharacteristics<'a> {
     spell: Option<Card>,
     choosing_cast_targets: bool,
     spell_mana_value: Option<u64>,
+    chosen_x_ceiling: u64,
     source_quantities: Option<&'a SourceQuantityView>,
     source_counters: Option<&'a [SourceCounterQuantityView]>,
     event_object: Option<&'a EventObjectView>,
@@ -1575,6 +1576,8 @@ impl<'a> TargetSourceCharacteristics<'a> {
             spell: Some(definition),
             choosing_cast_targets: true,
             spell_mana_value: (definition.x_symbols() == 0).then(|| definition.fixed_mana_value()),
+            // Before announcing a concrete X, permit discovery of any potential target.
+            chosen_x_ceiling: u64::MAX,
             source_quantities: None,
             source_counters: None,
             event_object: None,
@@ -1609,6 +1612,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
                 .map(|event| event.recipient),
             spell: (item.kind == StackKind::Spell).then_some(source.card),
             spell_mana_value: (item.kind == StackKind::Spell).then(|| item.mana_value()),
+            chosen_x_ceiling: u64::from(item.x.unwrap_or(0)),
             choosing_cast_targets: false,
             source_quantities: item.source_quantity_lki.as_deref(),
             source_counters: item.source_counter_lki.as_deref().map(Vec::as_slice),
@@ -1734,7 +1738,9 @@ impl Game {
         if let TargetPlan::Single(spec) = plan
             && matches!(
                 spec.rule,
-                TargetRule::ManaValueLessThanX { .. } | TargetRule::PowerAtMostX { .. }
+                TargetRule::ManaValueLessThanX { .. }
+                    | TargetRule::PowerAtMostX { .. }
+                    | TargetRule::ToughnessAtMostX { .. }
             )
         {
             return plan.bind_chosen_x_target_ceiling(item.x.unwrap_or(0));
@@ -2017,6 +2023,7 @@ impl Game {
                     ..
                 } | TargetRule::ManaValueLessThanX { x: None, .. }
                     | TargetRule::PowerAtMostX { x: None, .. }
+                    | TargetRule::ToughnessAtMostX { x: None, .. }
             )
         }) {
             plan.bind_chosen_x_target_ceiling(u32::MAX)
@@ -2052,6 +2059,7 @@ impl Game {
     ) -> bool {
         let plan = plan.bind_chosen_x_target_value(x);
         let mut context = TargetSourceCharacteristics::for_spell(source, definition);
+        context.chosen_x_ceiling = u64::from(x);
         context.spell_mana_value =
             Some(definition.fixed_mana_value() + u64::from(definition.x_symbols()) * u64::from(x));
         if let Some(world) = self.cast_departure(source, actor) {
@@ -2104,6 +2112,13 @@ impl Game {
             TargetRule::PowerAtMostX { .. } => {
                 u64::try_from(world.power(id).max(0)).unwrap_or(u64::MAX)
             }
+            TargetRule::ToughnessAtMostX { .. } => u64::try_from(
+                characteristic_query::CharacteristicQuery::in_world(world)
+                    .stats(id)
+                    .toughness
+                    .max(0),
+            )
+            .unwrap_or(u64::MAX),
             TargetRule::ManaValueLessThanX { .. } => world.mana_value(id).saturating_add(1),
             TargetRule::ManaValueAtMost { .. } => world.mana_value(id),
             _ => unreachable!("an X-dependent target ceiling"),
@@ -2284,11 +2299,11 @@ impl Game {
                     seen.union(types);
                     return available;
                 }
-                if constraint == Some(TargetGroupConstraint::SharedCardType) {
+                if let Some(mask) = constraint.and_then(TargetGroupConstraint::shared_type_mask) {
                     let Target::Card(id) = target else {
                         return false;
                     };
-                    let kinds = world.kinds(id);
+                    let kinds = world.kinds(id) & mask;
                     let available = seen_kinds & kinds != 0;
                     seen_kinds |= kinds;
                     return available;
@@ -2443,7 +2458,7 @@ impl Game {
         } else {
             None
         };
-        let partners = self.target_partners(a, count);
+        let partners = self.target_partners(&a.item, a.spec, count);
         let mut distinct_values = IdSet::default();
         let mut excluded = IdSet::default();
         let mut distinct_names = std::collections::BTreeSet::new();
@@ -2648,9 +2663,14 @@ impl Game {
                         if self.same_target_object(*bound)
                             && self.share_creature_type(id, other))
                 }),
-            TargetGroupConstraint::SharedCardType => object.zone == Zone::Battlefield && chosen.iter().filter(|b| b.group == group).all(|b| {
-                matches!(b.target, Target::Card(other) if self.same_target_object(*b) && self.on_battlefield(other) && self.current_kinds(other) & self.current_kinds(id) != 0)
-            }),
+            shared @ (TargetGroupConstraint::SharedCardType | TargetGroupConstraint::SharedPermanentType) => {
+                let mask = shared.shared_type_mask().or_rollback("shared target type mask");
+                let kinds = self.current_kinds(id) & mask;
+                object.zone == Zone::Battlefield && chosen.iter().filter(|b| b.group == group).all(|b| {
+                    matches!(b.target, Target::Card(other) if self.same_target_object(*b)
+                        && self.on_battlefield(other) && self.current_kinds(other) & kinds != 0)
+                })
+            },
             TargetGroupConstraint::DifferentControllers => object.zone == Zone::Battlefield && chosen.iter().filter(|b| b.group == group).all(|b| {
                 matches!(b.target, Target::Card(other) if self.state.objects.get(other as usize).is_some_and(|o| o.controller != object.controller))
             }),
@@ -2749,8 +2769,11 @@ impl Game {
                     && item.target_type_lki(before.reference).is_none()
                     && (item.needs_target_relation_lki(TargetGroupConstraint::SharedCreatureType)
                         || before.zone == Zone::Battlefield
-                            && item
-                                .needs_target_relation_lki(TargetGroupConstraint::SharedCardType))
+                            && (item
+                                .needs_target_relation_lki(TargetGroupConstraint::SharedCardType)
+                                || item.needs_target_relation_lki(
+                                    TargetGroupConstraint::SharedPermanentType,
+                                )))
                 {
                     let facts = *facts.get_or_insert_with(|| TargetTypeLki {
                         kinds: before.kinds,
@@ -2808,24 +2831,33 @@ impl Game {
 
     /// Index compatible first picks in one traversal. A shared type needs
     /// another card in its zone. A controller or graveyard must supply the full minimum.
-    fn target_partners(&self, a: &Announcement, count: usize) -> Option<IdSet> {
-        if count != 0 || a.spec.min < 2 {
+    pub(super) fn target_partners(
+        &self,
+        item: &SpellView,
+        spec: TargetSpec,
+        count: usize,
+    ) -> Option<IdSet> {
+        if count != 0 || spec.min < 2 {
             return None;
         }
         use TargetGroupConstraint::{
-            SameController, SameGraveyard, SharedCardType, SharedCreatureType,
+            SameController, SameGraveyard, SharedCardType, SharedCreatureType, SharedPermanentType,
         };
-        let constraint = a.spec.rule.group_constraint()?;
+        let constraint = spec.rule.group_constraint()?;
         if !matches!(
             constraint,
-            SharedCreatureType | SharedCardType | SameController | SameGraveyard
+            SharedCreatureType
+                | SharedCardType
+                | SharedPermanentType
+                | SameController
+                | SameGraveyard
         ) {
             return None;
         }
         let mut supported = IdSet::default();
         let mut by_player = [Vec::new(), Vec::new()];
         let mut first = Vec::<Option<CardId>>::new();
-        self.visit_item_targets(&a.item, a.spec.rule, |target| {
+        self.visit_item_targets(item, spec.rule, |target| {
             let Target::Card(id) = target else {
                 return false;
             };
@@ -2852,8 +2884,11 @@ impl Game {
                         record(2 * kind + zone);
                     }
                 }
-                SharedCardType => {
-                    let mut kinds = self.current_kinds(id);
+                shared @ (SharedCardType | SharedPermanentType) => {
+                    let mask = shared
+                        .shared_type_mask()
+                        .or_rollback("shared target type mask");
+                    let mut kinds = self.current_kinds(id) & mask;
                     while kinds != 0 {
                         record(kinds.trailing_zeros() as usize);
                         kinds &= kinds - 1;
@@ -2866,7 +2901,7 @@ impl Game {
             false
         });
         for cohort in by_player {
-            if cohort.len() >= usize::from(a.spec.min) {
+            if cohort.len() >= usize::from(spec.min) {
                 for &target in legality_work::rows(&cohort) {
                     supported.insert(linear::target(target));
                 }
@@ -2959,11 +2994,11 @@ impl Game {
                 && self.target_fits_assigned_slot(item, index, group.rule, bound.target)
                     == Some(true);
         }
-        if constraint == TargetGroupConstraint::SharedCardType {
+        if let Some(mask) = constraint.shared_type_mask() {
             let Target::Card(id) = bound.target else {
                 return false;
             };
-            let kinds = self.current_kinds(id);
+            let kinds = self.current_kinds(id) & mask;
             return legality_work::rows(&item.targets)
                 .iter()
                 .filter(|other| other.group == bound.group && other.target != bound.target)
@@ -3185,6 +3220,7 @@ impl Game {
                         | TargetRule::ManaValueExactly { value: None, .. }
                         | TargetRule::ManaValueLessThanX { x: None, .. }
                         | TargetRule::PowerAtMostX { x: None, .. }
+                        | TargetRule::ToughnessAtMostX { x: None, .. }
                 )
         });
         if !needs_bound_rule && Self::exact_x_group_in(mode.program).is_none() {
@@ -3459,14 +3495,13 @@ impl Game {
         if player == controller {
             return false;
         }
-        if self.player_has_hexproof(player) {
-            return true;
-        }
         let protected_colors = self.state.players[player.index()].hexproof_colors_until_end_turn;
-        protected_colors != 0
-            && self
-                .target_source_qualities(world, controller, source, qualification)
-                .is_some_and(|(colors, _)| protected_colors & colors != 0)
+        let has_hexproof = self.player_has_hexproof(player)
+            || protected_colors != 0
+                && self
+                    .target_source_qualities(world, controller, source, qualification)
+                    .is_some_and(|(colors, _)| protected_colors & colors != 0);
+        has_hexproof && !world.ignores_opposing_hexproof(controller)
     }
 
     /// Only qualified recipients inspect source facts; ordinary targets keep their fast path.
@@ -3825,6 +3860,21 @@ impl Game {
                 .get(id as usize)
                 .map(|_| world.object(id))
         };
+        if let Target::Card(id) = target
+            && lookup(id).is_some_and(|object| {
+                object.zone == Zone::Battlefield
+                    || object.zone == Zone::Graveyard && object.is_card()
+            })
+            && world.kinds(id) & 2 != 0
+            && cast_origins::has_fragment(world, controller.other(), |fragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::OpponentLandTargetingProhibited
+                )
+            })
+        {
+            return false;
+        }
         if matches!(target, Target::Card(id) if lookup(id).is_some_and(|object| object.zone == Zone::Graveyard && object.is_card()))
             && world.static_sources().iter().any(|&provider| {
                 let is_prohibition = |fragment: &StaticAbilityFragment| {
@@ -3855,6 +3905,7 @@ impl Game {
                 | TargetRule::OtherThanEventObject { base, .. }
                 | TargetRule::ManaValueExactly { base, .. }
                 | TargetRule::PowerAtMostX { base, .. }
+                | TargetRule::ToughnessAtMostX { base, .. }
                 | TargetRule::ManaValueLessThanX { base, .. }
                 | TargetRule::ManaValueAtMost { base, .. } => linear::Term::Refine(*base),
                 _ => linear::Term::Leaf,
@@ -3942,10 +3993,30 @@ impl Game {
             TargetRule::PowerAtMostX { x, .. } => {
                 return x.is_some_and(|x| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_| world.power(id) <= i128::from(x))));
             }
+            TargetRule::ToughnessAtMostX { x, .. } => {
+                let x = x
+                    .map(u64::from)
+                    .or_else(|| qualification.map(|facts| facts.chosen_x_ceiling));
+                return x.is_some_and(|x| {
+                    matches!(target, Target::Card(id)
+                        if lookup(id).is_some_and(|_| characteristics().stats(id).toughness <= i128::from(x)))
+                });
+            }
             TargetRule::ManaValueLessThanX { x, .. } => {
                 return x.is_some_and(|x| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_| world.mana_value(id) < u64::from(x))));
             }
-            TargetRule::ManaValueAtMost { maximum, .. } => {
+            TargetRule::ManaValueAtMost {
+                amount, maximum, ..
+            } => {
+                // Grouped target plans retain borrowed specs. Resolve their
+                // numeric ceiling in the same item context as the bound target.
+                let maximum = maximum.or_else(|| {
+                    if amount == AmountValue::ChosenX {
+                        qualification.map(|facts| facts.chosen_x_ceiling)
+                    } else {
+                        None
+                    }
+                });
                 return maximum.is_some_and(|maximum| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_o| world.mana_value(id) <= maximum)));
             }
             TargetRule::LinkedExileCreature { ability_origin }
@@ -4051,6 +4122,7 @@ impl Game {
                     TargetGroupConstraint::DifferentControllers
                     | TargetGroupConstraint::SameController
                     | TargetGroupConstraint::SharedCardType
+                    | TargetGroupConstraint::SharedPermanentType
                     | TargetGroupConstraint::ControllerOfPlayerGroup(_)
                     | TargetGroupConstraint::AttachedToGroup(_) => Some(Zone::Battlefield),
                     TargetGroupConstraint::OtherThanGroup(_)
@@ -4153,6 +4225,21 @@ impl Game {
                         object.zone == Zone::Graveyard
                             && object.is_card()
                             && self.graveyard_entry_this_turn(self.object_ref(id))
+                    }
+                    TargetPredicate::NotPutInGraveyardThisCombat => {
+                        // A combat damage trigger and its copies cannot remain on the
+                        // stack across a phase transition. Recheck exact arrivals in
+                        // the current combat, including those after damage was dealt.
+                        object.zone == Zone::Graveyard
+                            && object.is_card()
+                            && !self
+                                .state
+                                .combat_graveyard_entries
+                                .as_ref()
+                                .is_some_and(|rows| {
+                                    rows.binary_search_by_key(&id, |row| row.card)
+                                        .is_ok_and(|index| rows[index] == world.reference(id))
+                                })
                     }
                     TargetPredicate::EnteredGraveyardFromBattlefieldThisTurn => {
                         object.zone == Zone::Graveyard
@@ -4515,6 +4602,7 @@ impl Game {
                             keywords,
                         ))
                     && !world.opposing_creature_hexproof_and_ward_disabled(id, controller)
+                    && !world.ignores_opposing_hexproof(controller)
                 {
                     return false;
                 }
@@ -5905,7 +5993,7 @@ impl Game {
         }
         if announcement.trigger {
             self.continue_trigger_order();
-        } else if self.finish_committed_remembered_exile_copy()
+        } else if self.finish_committed_card_copy_offer()
             || self.finish_committed_library_top_play()
         {
             self.run_program();

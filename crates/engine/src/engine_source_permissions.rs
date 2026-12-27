@@ -538,6 +538,7 @@ impl Game {
                                 )
                                 && sorcery
                                 && self.can_play_land_now(actor)
+                                && !cast_origins::graveyard_land_plays_prohibited(self, actor)
                                 && emit(Self::permitted_land_play(
                                     self.object_ref(card),
                                     LandPlayPermission::GraveyardSource { source, kind },
