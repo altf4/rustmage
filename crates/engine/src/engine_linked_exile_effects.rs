@@ -52,6 +52,30 @@ impl Game {
             != 0
     }
 
+    pub(super) fn linked_exile_distinct_mana_values_at_least(
+        &self,
+        item: &SpellView,
+        minimum: u16,
+    ) -> bool {
+        if minimum == 0 {
+            return true;
+        }
+        let Some(source) = item.source else {
+            return false;
+        };
+        let mut distinct = std::collections::BTreeSet::new();
+        self.iter_linked_exile_for_cohort(
+            source.object,
+            item.source_ability_origin,
+            item.linked_activation_cohort(),
+        )
+        .filter(|object| self.state.objects[object.card as usize].is_card())
+        .any(|object| {
+            distinct.insert(self.object_mana_value(object.card));
+            distinct.len() == usize::from(minimum)
+        })
+    }
+
     pub(super) fn link_exile_to_ability(
         &mut self,
         source: ObjectRef,

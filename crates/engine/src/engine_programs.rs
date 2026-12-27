@@ -7320,6 +7320,11 @@ impl Game {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
+                Instruction::IfLinkedExileDistinctManaValues { minimum, skip } => {
+                    if !self.linked_exile_distinct_mana_values_at_least(&item, minimum) {
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
+                    }
+                }
                 Instruction::ExileLibraryBottomForScryLinked => {
                     if let Some(bottom) = item.scried_to_bottom {
                         let ids = self.state.players[item.controller.index()]

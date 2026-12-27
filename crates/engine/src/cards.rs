@@ -4901,6 +4901,11 @@ pub enum Instruction {
     IfLinkedExileSharesCardType {
         skip: usize,
     },
+    /// Count distinct mana values of exact cards still exiled with this ability.
+    IfLinkedExileDistinctManaValues {
+        minimum: u16,
+        skip: usize,
+    },
     ReturnOneLinkedExileToHand,
     ExileTargetsLinkedToSource,
     /// Exile surviving targets with the source and remember the greatest mana
