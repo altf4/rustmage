@@ -255,7 +255,7 @@ pub(super) struct FrozenRules {
     pub madness: bool,
     pub reflexive_exiles: Vec<(u16, ObjectView)>,
     pub linked_graveyard_exiles: Vec<LinkedGraveyardExile>,
-    pub countered_graveyard_exiles: Vec<(ObjectRef, CounterKind)>,
+    pub countered_graveyard_exiles: Vec<(ObjectRef, CounterKind, u16)>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -281,7 +281,7 @@ pub(super) enum ZoneMoveCompletion {
     Adventure(Player),
     LibraryBottom,
     LinkedGraveyardExile(LinkedGraveyardExile),
-    ExileWithCounter(CounterKind),
+    ExileWithCounter(CounterKind, u16),
     Madness,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -925,6 +925,12 @@ impl Game {
         let mut reflexive_exiles = Vec::new();
         let mut linked_graveyard_exiles = Vec::new();
         let mut countered_graveyard_exiles = Vec::new();
+        if before.zone == Zone::Battlefield
+            && own_available
+            && let Some(ZoneReplacementRule::ExileSelfDeathWithCounters { kind, amount }) = own
+        {
+            countered_graveyard_exiles.push((before.reference, kind, amount));
+        }
         for &id in &self.state.static_sources {
             let source = &self.state.objects[id as usize];
             let Some(rule) = source.card.zone_replacement() else {
@@ -989,7 +995,7 @@ impl Game {
                 ZoneReplacementRule::ExileOpposingNontokenCreatureDeathWithCounter(counter)
                     if opposing_creature && is_card && !before.is_token() =>
                 {
-                    countered_graveyard_exiles.push((self.object_ref(id), counter));
+                    countered_graveyard_exiles.push((self.object_ref(id), counter, 1));
                     continue;
                 }
                 ZoneReplacementRule::ExileUncontrolledOpponentGraveyardCardsLinked
@@ -1389,7 +1395,7 @@ impl Game {
                 source: replacement.source,
             });
         }
-        for &(source, counter) in &rules.countered_graveyard_exiles {
+        for &(source, counter, _) in &rules.countered_graveyard_exiles {
             choices.push(ZoneReplacementKind::ExileWithCounter { source, counter });
         }
         if requested == Zone::Graveyard && rules.shuffle_self {
@@ -1510,8 +1516,13 @@ impl Game {
                             .or_rollback("frozen linked replacement source"),
                     ))
                 }
-                ZoneReplacementKind::ExileWithCounter { counter, .. } => {
-                    Some(ZoneMoveCompletion::ExileWithCounter(counter))
+                ZoneReplacementKind::ExileWithCounter { source, counter } => {
+                    let (_, _, amount) = rules
+                        .countered_graveyard_exiles
+                        .iter()
+                        .find(|&&(provider, kind, _)| provider == source && kind == counter)
+                        .or_rollback("frozen countered exile replacement");
+                    Some(ZoneMoveCompletion::ExileWithCounter(counter, *amount))
                 }
                 _ => None,
             },

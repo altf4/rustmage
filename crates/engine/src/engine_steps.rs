@@ -150,6 +150,7 @@ impl Game {
         self.queue_delayed_steps(step);
         if step == Step::Upkeep {
             self.queue_suspend_upkeep();
+            self.queue_countered_exile_upkeep();
             self.queue_delayed_token_cleanup(Step::Upkeep);
         }
         if matches!(step, Step::Main1 | Step::Main2) {
@@ -989,6 +990,11 @@ impl Game {
             }
             StepGuard::SourceEnteredThisTurn(entered) => {
                 return world.entered_this_turn(source) == entered;
+            }
+            StepGuard::SourceEnteredKicked(expected) => {
+                return world.reference(source.card) == source
+                    && world.object(source.card).zone == Zone::Battlefield
+                    && world.object(source.card).entered_kicked == expected;
             }
             StepGuard::SourceHasCounters => {
                 return world.reference(source.card) == source

@@ -306,6 +306,7 @@ check_record!(
     replay [
         card, copy_kind, owner, controller, zone, generation, phased_out_under,
         phased_out_indirectly, tapped, summoning_sick, flashback, entered_from_cast_spell,
+        entered_kicked,
         cast_marker, damage, damaged_this_turn, dealt_damage_this_turn, targeted_this_turn_by,
         dealt_damage_this_incarnation, dealt_combat_damage_this_incarnation,
         deathtouch_since_sba, growth, gained_keywords, counters, used_abilities, loyalty_usage,
@@ -332,6 +333,7 @@ check_record!(
         merge_activations, meld_departure_orders, harnessed, source_prevention, damage_life_floors,
         player_damage_shields, creature_damage_shields, damage_doublers,
         creature_damage_redirections, token_doublers, noncombat_damage_increases,
+        color_damage_increases,
         player_or_battle_damage_increases, creature_counter_increases, permanent_counter_increases,
         chosen_creature_links
     ]
@@ -395,7 +397,7 @@ check_record!(
     SourceQuantityView,
     switch [],
     replay [mutations, noted_life, power, colors, toughness, chosen_creature_type,
-        equipment_count, attached_equipment, creature_comparison, explorer,
+        equipment_count, aura_or_equipment_count, attached_equipment, creature_comparison, explorer,
         source_control_lost, source_presence_lost, source_tap_duration_ended]
 );
 
@@ -464,7 +466,7 @@ check_record!(
     replay [
         spec, defer_shuffle, entry_counters, minimum, different_names, include_graveyard,
         library_prohibited, distinct_colors, distinct_powers, paired_qualities, selected,
-        distributed, revealed_cohort, destination_pending
+        distributed, partition_cohort, destination_pending
     ]
 );
 
@@ -525,7 +527,8 @@ check_record!(
     switch [],
     replay [
         id, source, player, turn, entry_counter, additional_types, repeat_with_forage,
-        instant_sorcery_any_graveyard, spell_subtype, exact_card, play_tapped, ordinary_play,
+        instant_sorcery_any_graveyard, emblem_own_graveyard_instant_sorcery, spell_subtype,
+        exact_card, play_tapped, ordinary_play,
         own_creature_target_surcharge
     ]
 );
@@ -546,7 +549,7 @@ check_record!(
     replacements::DamageBatch,
     switch [],
     replay [events, remembering, heals, damage_counters, damage_mills, prevention_triggers,
-        prevented_for_tokens, used_preventions, chosen_player_redirection, order, next, used]
+        prevented_for_tokens, used_preventions, chosen_player_redirection, order, next, used, from_white_spell]
 );
 
 check_record!(
@@ -556,7 +559,46 @@ check_record!(
 );
 
 check_record!(
+    mana_lots::ManaState,
+    switch [],
+    replay [pools, retained_colors_until_cleanup, inert_copy_sources, prepared, effect_quality,
+        announcement_quality, trace, replay, choice, tap_bonus, tap_production]
+);
+check_record!(
+    TapProductionChoice,
+    switch [],
+    replay [actor, source, receipt, production, quality, previous]
+);
+check_record!(
+    TapProductionReplacement,
+    switch [],
+    replay [source, ability, kind]
+);
+check_record!(
+    ManaTapReceipt,
+    switch [],
+    replay [base, production_effects, sources, choices]
+);
+check_record!(
     ManaTapBonus,
     switch [],
     replay [fixed, amount, colorless, land_at_tap, basic_land_types, artifact_token_at_tap, creature_at_tap, multiplier]
+);
+
+check_record!(
+    DamageSourceChoiceView,
+    switch [],
+    replay [player, candidates, stack_objects, limit]
+);
+
+check_record!(
+    ChosenSourceShieldView,
+    switch [],
+    replay [id, source, controller, chosen, permanent, turn, combat_token, limit]
+);
+
+check_record!(
+    SourceDamageLimitView,
+    switch [],
+    replay [recipient, remaining]
 );

@@ -67,6 +67,8 @@ pub enum AdditionalTriggerScope {
     ControlledLandEntry,
     /// A land or this subtype entering caused a controlled permanent's trigger.
     ControlledLandOrSubtypeEntry(&'static str),
+    /// A controlled entrant with this creature subtype caused a controlled permanent's trigger.
+    ControlledCreatureTypeEntry(CreatureType),
     /// Any permanent entering caused a controlled permanent's ability to trigger.
     ControlledPermanentEntry,
     /// A creature dying causes the triggered ability of a permanent you control.
@@ -183,6 +185,8 @@ pub enum StaticAbilityFragment {
         filter: CastFilter,
         entry_counter: Option<CounterKind>,
     },
+    /// The source's current controller may pay to cast its linked cards, regardless of ownership.
+    LinkedExilePaidCastAnyOwner(CastFilter),
     /// Cast linked cards on your turn as though they had flash, spending mana of any type.
     LinkedExilePaidCastOnOwnTurnWithFlash,
     /// Play an eligible card exiled by one of your abilities once each turn.
@@ -252,12 +256,19 @@ pub enum StaticAbilityFragment {
     BasicLandTapManaBonus(u16),
     /// Multiply the original output when the controller taps a basic land for mana.
     ControlledBasicLandManaMultiplier(u16),
+    /// Replace a land ability's production of at least two mana with one colorless mana.
+    LimitLandManaToOneColorless,
     /// Multiply base mana from a tap ability without multiplying triggered additions.
     ControlledTapManaMultiplier(u16),
     /// Controlled instant and sorcery spells have split second.
     ControlledInstantSorcerySplitSecond,
     /// Grant keywords to controlled instant and sorcery spells on the stack.
     ControlledInstantSorceryKeywords(Keywords),
+    /// Grant the keywords to controlled instant and sorcery spells of any of these colors.
+    ControlledInstantSorceryColorKeywords {
+        colors: u8,
+        keywords: Keywords,
+    },
     /// Grant keywords to controlled instant and sorcery spells of this subtype.
     ControlledInstantSorcerySubtypeKeywords {
         subtype: &'static str,
@@ -431,6 +442,8 @@ pub enum StaticAbilityFragment {
     },
     /// Increase the cost of every noncreature spell independently of its controller.
     NoncreatureSpellTax(u32),
+    /// Increase each caster's cost for every spell they completed earlier this turn.
+    SpellTaxPerPriorCast,
     /// Generic increase for opposing spells with the source's chosen name.
     OpponentNamedSpellTax(u32),
     /// An opponent cannot cast a spell sharing a name with a linked exiled card.
@@ -568,6 +581,9 @@ pub enum StaticAbilityFragment {
     /// This command-zone emblem lets its controller play their graveyard lands
     /// and cast their permanent spells subject to ordinary timing and costs.
     EmblemPlayPermanentFromGraveyard,
+    /// Ordinary instant/sorcery casts from the emblem owner's graveyard. A resulting
+    /// spell bound to that origin is exiled only if it would enter a graveyard.
+    EmblemCastOwnGraveyardInstantSorcery,
     /// Its controller may play cards exiled by its linked source with normal timing.
     EmblemPlaySourceExilesAnyColor,
     /// One artifact creature spell from this source controller's graveyard each own turn;
@@ -824,6 +840,8 @@ pub enum StaticAbilityFragment {
     SourcePlaneswalkerAttackLimit,
     /// Its controller may activate loyalty abilities of this permanent twice each turn.
     SourceLoyaltyTwice,
+    /// This permanent's controller may activate each controlled planeswalker's loyalty abilities twice.
+    ControlledPlaneswalkerLoyaltyTwice,
     /// Its controller may activate this permanent's loyalty abilities at instant speed.
     SourceLoyaltyAtInstantSpeed,
     /// Effective on this exact permanent from its most recent entry until the end of that turn.
@@ -908,6 +926,8 @@ pub enum StaticAbilityFragment {
         condition: StatValue,
         ability: u16,
     },
+    /// The controller does not lose, without restricting other players from winning.
+    CantLoseGame,
     CantLoseGameAndOpponentsCantWin,
     /// The controller does not lose the state-based action for life at or below zero.
     CantLoseFromNonpositiveLife,
@@ -915,6 +935,8 @@ pub enum StaticAbilityFragment {
     /// This permanent cannot be the target of an ability from an artifact source
     /// controlled by an opponent; this is not hexproof and cannot be disabled as such.
     CannotBeTargetedByOpposingArtifactAbilities,
+    /// Spells and abilities controlled by this permanent's controller may still target it.
+    CannotBeTargetedByOpposingAbilities,
     /// Opposing spells or opposing ability sources must have this color to target the permanent.
     CannotBeTargetedByOpposingSourcesWithoutColor(ChoiceColor),
     CannotBeBlockedByArtifactCreatures,
@@ -1372,6 +1394,8 @@ pub enum StaticAbilityFragment {
     },
     /// A layer-7c bonus to the source controller's current legendary creatures.
     ControlledLegendaryCreatureBonus(Stats),
+    /// A layer-7c bonus to other legendary creatures controlled by this source's controller.
+    OtherControlledLegendaryCreatureBonus(Stats),
     /// A layer-7c bonus to the source controller's multicolored creatures.
     ControlledMulticoloredCreatureBonus {
         other: bool,
@@ -1493,6 +1517,7 @@ pub enum StaticAbilityFragment {
     ControlledSubtypeIgnoresLegendRule(&'static str),
     /// Rules restriction evaluated after all derived power modifications.
     CannotBeBlockedIfSourcePowerAtMost(i128),
+    CannotBeBlockedAfterHistoricCast,
     CannotBeBlockedByCreaturesWithLessPower,
     CannotBeBlockedByNamelessCreatures,
     CannotBeBlockedByEnchantedOrEnchantmentCreatures,

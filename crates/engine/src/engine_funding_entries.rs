@@ -631,6 +631,7 @@ impl FundingState<'_> {
             o.flashback = false;
             o.entered_from_cast_spell =
                 m.destination == Zone::Battlefield && m.cast_origin.is_some();
+            o.entered_kicked = m.destination == Zone::Battlefield && m.kicker_count != 0;
             o.cast_marker = m.cast_marker();
             o.gained_keywords = Keywords::NONE;
             o.growth = Stats::default();
@@ -1568,8 +1569,8 @@ impl<'g> FundingState<'g> {
             let (bonus, tap_source) = next.apply(step, self, false, paid);
             let receipt = bonus.with_event_effects(&next, self.actor, tap_source);
             if let Some(production) = next.singleton_output(step, &receipt)
-                && let Some(replaced) = receipt.replace_production(production)
-                && let Some(bonus) = receipt.singleton(production)
+                && let Some(replaced) = receipt.singleton_replaced_production(production)
+                && let Some(bonus) = receipt.singleton(replaced)
                 && next.completed_mana_fits(replaced, bonus.total)
             {
                 next.add_funding_output(step, &bonus, replaced);

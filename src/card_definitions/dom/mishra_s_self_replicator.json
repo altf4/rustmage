@@ -1,0 +1,80 @@
+{
+  "name": "Mishra's Self-Replicator",
+  "catalogue_id": 11931,
+  "oracle_id": "5546d127-a961-4e33-bbc9-06ee14b0cb04",
+  "facts_sha256": "63bd122a31b6d40bebb06492c42eb8f076632a7eed71d512daa3ae5fac8c3844",
+  "physical_metadata_sha256": "93746e9e4da37249c38a2619de2e7f958811aeb0da029b01c272a4701374c89a",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MishrasSelfReplicator.java",
+  "java_sha256": "c216b6cbca5a4de4f5e2c68016c0b9d880ccc2fa7f23dcdfe80add59174280df",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SpellCastControllerTriggeredAbility.java",
+      "sha256": "ce0e43dcafae177c0b5ad79437bfd9ed8bd3f63c57557dda4bbe27ed77ac94a2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/CreateTokenCopySourceEffect.java",
+      "sha256": "2c081d0cb3aef02e9b1ace8fef235d3d711cae391a1005743ea3ed4d5b7fdf25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DoIfCostPaid.java",
+      "sha256": "c84b08da6727b909e6d8e955c3e36558bb29f8b0985f95e13c2e8d9d382def3a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterSpell.java",
+      "sha256": "50fd3169b7ed9ae7f81bce450a44155f4326c657186c1ba6713e2d0f8c3e3a6c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/HistoricPredicate.java",
+      "sha256": "8d4bb414a5225e1e590056022ad6c73a9a15a1f320ddad263dc392395b42f882"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "e6f342b2-1ba6-4b72-9f03-bc076c795b3d",
+    "set": "dom",
+    "collector_number": "223",
+    "uri": "https://scryfall.com/card/dom/223/mishras-self-replicator?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e6f342b2-1ba6-4b72-9f03-bc076c795b3d",
+    "type_line": "Artifact Creature — Assembly-Worker",
+    "oracle_text_sha256": "063ddaa253679a8d64f808c41f278df09ca7c68cd979538565b895b2b043898b",
+    "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
+  },
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_interactions.rs::replicator_pays_only_during_historic_resolution_to_create_its_copy"
+}

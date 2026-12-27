@@ -1,0 +1,60 @@
+{
+  "name": "Aesthir Glider",
+  "catalogue_id": 11897,
+  "oracle_id": "99dcde0b-4f4d-4d7a-89aa-8a89c256e38f",
+  "facts_sha256": "17a5ac2f0771c5335665b2dcb08b04e27405760d7ac02ced366a0c27b091fb45",
+  "physical_metadata_sha256": "bc520cc2c352f57911185d916aad44ff6392f26c395696f35961feb7e8af8f51",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AesthirGlider.java",
+  "java_sha256": "eb4e4b3fd334790d411a7ce2042023f1a046cf47e00d246822281d859fac5130",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/CantBlockAbility.java",
+      "sha256": "e78337c6f4e0c6d913ed6085d1a91b4663b27f6985deb409d78303a0f565dda1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "25afd4a7-4253-4a4e-a105-e92f64460faa",
+    "set": "dom",
+    "collector_number": "209",
+    "uri": "https://scryfall.com/card/dom/209/aesthir-glider?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/25afd4a7-4253-4a4e-a105-e92f64460faa",
+    "type_line": "Artifact Creature — Bird Construct",
+    "oracle_text_sha256": "eb15f687af89e0f5524e2e6907d8dc1055c4a4764dd27eca280563049849b622",
+    "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
+  },
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_basics.rs::printed_bodies_and_keywords_survive_real_casts"
+}

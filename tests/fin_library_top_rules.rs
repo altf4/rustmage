@@ -249,7 +249,11 @@ fn spell_keyword_permission_uses_the_chosen_face_and_prospective_abilities() {
         act(&mut off_turn, Action::Pass);
     }
     let timing_only = put(&mut off_turn, p, "Bear Cub", Zone::Library);
-    assert!(off_turn.cast_timing_granted(p, off_turn.object_view(timing_only).card));
+    assert!(off_turn.cast_timing_granted(
+        p,
+        off_turn.object_ref(timing_only),
+        off_turn.object_view(timing_only).card
+    ));
     assert!(!can_cast(&off_turn, timing_only));
 
     let sorcery = put(&mut game, p, "Divination", Zone::Library);

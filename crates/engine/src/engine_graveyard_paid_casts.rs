@@ -10,6 +10,7 @@ pub(super) enum PaidGraveyardGrant {
         repeat_with_forage: bool,
     },
     InstantSorceryAnyGraveyard,
+    EmblemOwnGraveyardInstantSorcery,
     OwnGraveyardSpellSubtype(&'static str),
     ExactCard {
         object: ObjectRef,
@@ -33,6 +34,9 @@ pub struct PaidGraveyardCastPermission {
     /// Covers both owners' graveyards. The selected route redirects the spell to exile.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub instant_sorcery_any_graveyard: bool,
+    /// Persistent permission from the exact command emblem; only the owner's graveyard.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub emblem_own_graveyard_instant_sorcery: bool,
     /// A repeated ordinary cast of a qualifying spell from this player's graveyard.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub spell_subtype: Option<&'static str>,
@@ -80,6 +84,7 @@ impl Announcement {
                 .or_rollback("paid spell")
                 .permission_enters_tapped = true;
         } else if permission.instant_sorcery_any_graveyard
+            || permission.emblem_own_graveyard_instant_sorcery
             || (permission.exact_card.is_some() && !permission.ordinary_play)
         {
             self.item
@@ -145,6 +150,7 @@ impl Game {
                 additional_types: &[],
                 repeat_with_forage: false,
                 instant_sorcery_any_graveyard: false,
+                emblem_own_graveyard_instant_sorcery: false,
                 spell_subtype: None,
                 exact_card: Some(object),
                 play_tapped: false,
@@ -178,6 +184,23 @@ impl Game {
         grant: PaidGraveyardGrant,
     ) {
         let Some(source) = item.source else { return };
+        self.grant_paid_graveyard_cast(item.controller, source.object, grant);
+    }
+
+    pub(super) fn grant_emblem_graveyard_casts(&mut self, player: Player, emblem: ObjectRef) {
+        self.grant_paid_graveyard_cast(
+            player,
+            emblem,
+            PaidGraveyardGrant::EmblemOwnGraveyardInstantSorcery,
+        );
+    }
+
+    fn grant_paid_graveyard_cast(
+        &mut self,
+        player: Player,
+        source: ObjectRef,
+        grant: PaidGraveyardGrant,
+    ) {
         let spell_subtype = match grant {
             PaidGraveyardGrant::OwnGraveyardSpellSubtype(subtype) => Some(subtype),
             _ => None,
@@ -185,7 +208,7 @@ impl Game {
         if spell_subtype.is_some()
             && self.state.linked_choices.as_ref().is_some_and(|data| {
                 data.graveyard_paid_permissions.iter().any(|row| {
-                    row.player == item.controller
+                    row.player == player
                         && row.turn == self.state.turn
                         && row.spell_subtype == spell_subtype
                 })
@@ -200,6 +223,7 @@ impl Game {
                 repeat_with_forage,
             } => (entry_counter, additional_types, repeat_with_forage),
             PaidGraveyardGrant::InstantSorceryAnyGraveyard
+            | PaidGraveyardGrant::EmblemOwnGraveyardInstantSorcery
             | PaidGraveyardGrant::OwnGraveyardSpellSubtype(_)
             | PaidGraveyardGrant::ExactCard { .. } => (None, &[][..], false),
         };
@@ -211,8 +235,8 @@ impl Game {
         let id = self.next_stack_id();
         let permission = PaidGraveyardCastPermission {
             id,
-            source: source.object,
-            player: item.controller,
+            source,
+            player,
             turn: self.state.turn,
             entry_counter,
             additional_types,
@@ -220,6 +244,10 @@ impl Game {
             instant_sorcery_any_graveyard: matches!(
                 grant,
                 PaidGraveyardGrant::InstantSorceryAnyGraveyard
+            ),
+            emblem_own_graveyard_instant_sorcery: matches!(
+                grant,
+                PaidGraveyardGrant::EmblemOwnGraveyardInstantSorcery
             ),
             spell_subtype,
             exact_card: match grant {
@@ -271,25 +299,54 @@ impl Game {
         }
         self.paid_graveyard_grants_for(object).copied().find(|row| {
             row.player == actor
-                && row.turn == self.state.turn
                 && row.id == permission
-                && if let Some(exact) = row.exact_card {
-                    exact == object
-                        && card.owner == actor
-                        && !definition.is_land()
-                        && (!(row.play_tapped || row.ordinary_play)
-                            || face != CastFace::Back
-                            || !card.card.transforming_double_face())
-                } else if row.instant_sorcery_any_graveyard {
-                    crate::cards::CastFilter::InstantSorcery.matches(definition)
-                } else if let Some(subtype) = row.spell_subtype {
-                    card.owner == actor
-                        && !definition.is_land()
-                        && self.proposed_spell_has_subtype(actor, object, definition, subtype)
-                } else {
-                    card.owner == actor && definition.is_creature()
-                }
+                && self.paid_graveyard_grant_active(row)
+                && self.paid_graveyard_grant_allows(row, actor, object, face, definition)
         })
+    }
+
+    pub(super) fn paid_graveyard_grant_active(&self, row: &PaidGraveyardCastPermission) -> bool {
+        if row.emblem_own_graveyard_instant_sorcery {
+            self.state
+                .objects
+                .get(row.source.card as usize)
+                .is_some_and(|emblem| {
+                    emblem.zone == Zone::Command
+                        && emblem.card.is_emblem()
+                        && emblem.controller == row.player
+                        && emblem.generation == row.source.generation
+                })
+        } else {
+            row.turn == self.state.turn
+        }
+    }
+
+    fn paid_graveyard_grant_allows(
+        &self,
+        row: &PaidGraveyardCastPermission,
+        actor: Player,
+        object: ObjectRef,
+        face: CastFace,
+        definition: Card,
+    ) -> bool {
+        let card = &self.state.objects[object.card as usize];
+        let own = card.owner == actor;
+        if let Some(exact) = row.exact_card {
+            exact == object
+                && own
+                && !definition.is_land()
+                && (!(row.play_tapped || row.ordinary_play)
+                    || face != CastFace::Back
+                    || !card.card.transforming_double_face())
+        } else if row.instant_sorcery_any_graveyard || row.emblem_own_graveyard_instant_sorcery {
+            (row.instant_sorcery_any_graveyard || own)
+                && crate::cards::CastFilter::InstantSorcery.matches(definition)
+        } else if let Some(subtype) = row.spell_subtype {
+            own && !definition.is_land()
+                && self.proposed_spell_has_subtype(actor, object, definition, subtype)
+        } else {
+            own && definition.is_creature()
+        }
     }
 
     fn paid_graveyard_spell_definition(
@@ -317,37 +374,48 @@ impl Game {
     ) -> bool {
         let state = &self.state.objects[card as usize];
         let object = self.object_ref(card);
-        for row in self.paid_graveyard_grants_for(object) {
+        if !state.is_card() {
+            return false;
+        }
+        for &row in self.paid_graveyard_grants_for(object) {
             if row.player != actor
-                || row.turn != self.state.turn
+                || !self.paid_graveyard_grant_active(&row)
                 || (!row.instant_sorcery_any_graveyard && state.owner != actor)
             {
                 continue;
             }
-            if let Some(permission) = self.paid_graveyard_permission(
-                actor,
-                object,
-                CastFace::Normal,
-                CastMethod::Disguise,
-                row.id,
-            ) && self.visit_paid_graveyard_method(
-                actor,
-                object,
-                CastFace::Normal,
-                CastMethod::Disguise,
-                false,
-                sorcery,
-                permission,
-                emit,
-            ) {
+            if let Some(definition) =
+                self.paid_graveyard_spell_definition(object, CastFace::Normal, CastMethod::Disguise)
+                && !matches!(definition.effect(), Effect::Unsupported)
+                && self.paid_graveyard_grant_allows(
+                    &row,
+                    actor,
+                    object,
+                    CastFace::Normal,
+                    definition,
+                )
+                && self.visit_paid_graveyard_method(
+                    actor,
+                    object,
+                    CastFace::Normal,
+                    CastMethod::Disguise,
+                    false,
+                    sorcery,
+                    row,
+                    emit,
+                )
+            {
                 return true;
             }
             for face in CastFace::choices(state.card) {
-                let Some(permission) =
-                    self.paid_graveyard_permission(actor, object, face, CastMethod::Normal, row.id)
-                else {
+                let Some(definition) = face.definition(state.card) else {
                     continue;
                 };
+                if matches!(definition.effect(), Effect::Unsupported)
+                    || !self.paid_graveyard_grant_allows(&row, actor, object, face, definition)
+                {
+                    continue;
+                }
                 if self.visit_paid_cast_alternative_face(
                     actor,
                     card,
@@ -362,9 +430,7 @@ impl Game {
                 ) {
                     return true;
                 }
-                let free = face.definition(state.card).is_some_and(|definition| {
-                    self.turn_or_filtered_free_cast_available(actor, card, definition)
-                });
+                let free = self.turn_or_filtered_free_cast_available(actor, card, definition);
                 let costs = [
                     (CastMethod::Normal, false),
                     (CastMethod::Normal, true),
@@ -391,7 +457,7 @@ impl Game {
                         method,
                         flash_surcharge,
                         sorcery,
-                        permission,
+                        row,
                         emit,
                     ) {
                         return true;
@@ -481,6 +547,7 @@ impl Game {
     ) {
         if !permission.repeat_with_forage
             && !permission.instant_sorcery_any_graveyard
+            && !permission.emblem_own_graveyard_instant_sorcery
             && permission.spell_subtype.is_none()
         {
             self.remove_paid_graveyard_permission(permission);
@@ -576,7 +643,8 @@ impl Game {
 
     pub(super) fn expire_paid_graveyard_permissions(&mut self) {
         if let Some(data) = &mut self.state.linked_choices {
-            data.graveyard_paid_permissions.clear();
+            data.graveyard_paid_permissions
+                .retain(|row| row.emblem_own_graveyard_instant_sorcery);
             data.ordinary_graveyard_plays = None;
         }
     }

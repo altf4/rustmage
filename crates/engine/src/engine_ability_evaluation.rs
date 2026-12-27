@@ -8,7 +8,7 @@ use super::ability_order::{
 };
 use super::ability_world::CharacteristicWorld;
 use super::*;
-use crate::cards::{AbilityLayer, StaticAbilityFragment};
+use crate::cards::{AbilityLayer, CountFilter, StaticAbilityFragment};
 
 // Share a layer result only for the duration of the immutable borrow
 // that produced it. The board, a proposed cast and a funding projection
@@ -30,6 +30,18 @@ pub(super) enum LayerOwner {
     },
 }
 
+struct BattlefieldCount {
+    filter: CountFilter,
+    controller: Player,
+    name: Option<&'static str>,
+    value: usize,
+}
+
+struct MoxColorFacts {
+    tap_animated_sources: linear::IdSet,
+    colors: [Option<u8>; 2],
+}
+
 struct Layers {
     owner: LayerOwner,
     needed: Option<bool>,
@@ -38,15 +50,23 @@ struct Layers {
     controlled_subtypes: Vec<(Player, &'static [&'static str], bool)>,
     cross_zone_creature_subtypes: [Option<(bool, subtypes::CreatureTypeSet)>; 2],
     named_land_effects: Option<Rc<subtypes::NamedLandEffects>>,
+    battlefield_counts: Vec<BattlefieldCount>,
     controlled_land_mana_types: [Option<[u8; 2]>; 2],
     noncreature_cast_limits: [Option<cast_permissions::NoncreatureCastLimit>; 2],
+    legendary_cast_enablers: [Option<bool>; 2],
+    controlled_planeswalker_loyalty_twice: [Option<bool>; 2],
+    legendary_grants: Option<linear::IdSet>,
+    mox_color_facts: Option<MoxColorFacts>,
     return_linked_exile_counts: Option<linear::IdMap<u64>>,
     attackers: Option<Vec<usize>>,
     blockers: Option<Vec<usize>>,
     block_pairs: Option<linear::IdSet>,
+    blockers_by_attacker: Option<Rc<linear::IdMap<Vec<ObjectRef>>>>,
     entries: Option<Vec<usize>>,
     recipes: Option<Vec<usize>>,
     named_counters: Option<Vec<usize>>,
+    attachments: Option<Rc<linear::IdMap<Vec<CardId>>>>,
+    animations_by_recipient: Option<Rc<linear::IdMap<Vec<usize>>>>,
     face_down: Option<linear::IdIndex>,
     provider_times: Option<linear::IdIndex>,
     temporary_copies: Option<linear::IdIndex>,
@@ -115,15 +135,23 @@ pub(super) fn during_visit<T>(
             controlled_subtypes: Vec::new(),
             cross_zone_creature_subtypes: [None; 2],
             named_land_effects: None,
+            battlefield_counts: Vec::new(),
             controlled_land_mana_types: [None; 2],
             noncreature_cast_limits: [None; 2],
+            legendary_cast_enablers: [None; 2],
+            controlled_planeswalker_loyalty_twice: [None; 2],
+            legendary_grants: None,
+            mox_color_facts: None,
             return_linked_exile_counts: None,
             attackers: None,
             blockers: None,
             block_pairs: None,
+            blockers_by_attacker: None,
             entries: None,
             recipes: None,
             named_counters: None,
+            attachments: None,
+            animations_by_recipient: None,
             face_down: None,
             provider_times: None,
             temporary_copies: None,
@@ -156,13 +184,91 @@ fn current<W: CharacteristicWorld + ?Sized, T>(
     world: &W,
     use_layers: impl FnOnce(&mut Layers) -> T,
 ) -> Option<T> {
-    let owner = world.layer_owner()?;
+    current_owner(world.layer_owner()?, use_layers)
+}
+
+fn current_owner<T>(owner: LayerOwner, use_layers: impl FnOnce(&mut Layers) -> T) -> Option<T> {
     owner.scope().with_borrow_mut(|active| {
         active
             .as_mut()
             .filter(|view| view.owner == owner)
             .map(use_layers)
     })
+}
+
+/// Index only the physical links during this immutable world visit. Callers
+/// still evaluate each attachment's current types in their own layer.
+pub(super) fn attached_objects<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    recipient: ObjectRef,
+) -> impl Iterator<Item = CardId> + '_ {
+    let index = current(world, |layers| layers.attachments.clone())
+        .flatten()
+        .unwrap_or_else(|| {
+            let mut index = linear::IdMap::<Vec<CardId>>::default();
+            for (i, _) in legality_work::rows(&world.game().state.objects)
+                .iter()
+                .enumerate()
+            {
+                let id = i as CardId;
+                let attachment = world.object(id);
+                if attachment.zone == Zone::Battlefield
+                    && let Some(target) = attachment.attached_to
+                {
+                    index.entry(linear::identity(Some(target))).push(id);
+                }
+            }
+            let index = Rc::new(index);
+            current(world, |layers| layers.attachments = Some(Rc::clone(&index)));
+            index
+        });
+    let key = linear::identity(Some(recipient));
+    let mut next = 0;
+    std::iter::from_fn(move || {
+        let id = *index.get(key)?.get(next)?;
+        next += 1;
+        legality_work::charge(1);
+        Some(id)
+    })
+}
+
+/// Keep the world's row order, including effects with equal timestamps.
+pub(super) fn animation_rows<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    recipient: ObjectRef,
+) -> impl Iterator<Item = &AnimationView> {
+    let rows = world.roles().map(|roles| &roles.animations);
+    let index = rows.filter(|rows| !rows.is_empty()).and_then(|rows| {
+        current_owner(world.animation_row_owner()?, |layers| {
+            Rc::clone(layers.animations_by_recipient.get_or_insert_with(|| {
+                let mut index = linear::IdMap::<Vec<usize>>::default();
+                characteristic_layers::animation_reads(rows.len());
+                for (position, row) in rows.iter().enumerate() {
+                    index
+                        .entry(linear::identity(Some(row.object)))
+                        .push(position);
+                }
+                Rc::new(index)
+            }))
+        })
+    });
+    let fallback = rows
+        .filter(|_| index.is_none())
+        .into_iter()
+        .flat_map(|rows| {
+            characteristic_layers::animation_reads(rows.len());
+            rows.iter()
+        })
+        .filter(move |row| row.object == recipient);
+    let key = linear::identity(Some(recipient));
+    let mut next = 0;
+    let indexed = std::iter::from_fn(move || {
+        let &position = index.as_ref()?.get(key)?.get(next)?;
+        next += 1;
+        characteristic_layers::animation_reads(1);
+        rows?.get(position)
+    });
+    indexed.chain(fallback)
 }
 
 pub(super) fn named_land_effects<W: CharacteristicWorld + ?Sized>(
@@ -178,6 +284,55 @@ pub(super) fn named_land_effects<W: CharacteristicWorld + ?Sized>(
         layers.named_land_effects = Some(Rc::clone(&found))
     });
     found
+}
+
+#[cfg(feature = "test-support")]
+thread_local! {
+    static NAMED_BATTLEFIELD_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_named_battlefield_count_rows() -> usize {
+        NAMED_BATTLEFIELD_COUNT_ROWS.replace(0)
+    }
+}
+
+/// Share a source-independent count across providers in this one world.
+/// The callback reads effective types and names, which may query other layers.
+pub(super) fn battlefield_count<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    filter: CountFilter,
+    controller: Player,
+    name: Option<&'static str>,
+    count: impl FnOnce() -> usize,
+) -> usize {
+    if let Some(found) = current(world, |layers| {
+        layers
+            .battlefield_counts
+            .iter()
+            .find(|row| row.filter == filter && row.controller == controller && row.name == name)
+            .map(|row| row.value)
+    })
+    .flatten()
+    {
+        return found;
+    }
+    #[cfg(feature = "test-support")]
+    if name.is_some() {
+        NAMED_BATTLEFIELD_COUNT_ROWS
+            .set(NAMED_BATTLEFIELD_COUNT_ROWS.get() + world.game().state.objects.len());
+    }
+    let value = count();
+    current(world, |layers| {
+        layers.battlefield_counts.push(BattlefieldCount {
+            filter,
+            controller,
+            name,
+            value,
+        });
+    });
+    value
 }
 
 pub(super) fn cross_zone_creature_subtypes<W: CharacteristicWorld + ?Sized>(
@@ -231,6 +386,127 @@ pub(super) fn noncreature_cast_limit(
         scope.noncreature_cast_limits[actor.index()] = Some(limit)
     });
     limit
+}
+
+pub(super) fn legendary_cast_enabler(
+    game: &Game,
+    actor: Player,
+    compute: impl FnOnce() -> bool,
+) -> bool {
+    if let Some(present) =
+        current(game, |scope| scope.legendary_cast_enablers[actor.index()]).flatten()
+    {
+        return present;
+    }
+    let present = compute();
+    current(game, |scope| {
+        scope.legendary_cast_enablers[actor.index()] = Some(present)
+    });
+    present
+}
+
+/// Static loyalty permission depends on the controller and this exact world.
+pub(super) fn controlled_planeswalker_loyalty_twice<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    controller: Player,
+    compute: impl FnOnce() -> bool,
+) -> bool {
+    let seat = controller.index();
+    if let Some(present) = current(world, |layers| {
+        layers.controlled_planeswalker_loyalty_twice[seat]
+    })
+    .flatten()
+    {
+        return present;
+    }
+    let present = compute();
+    current(world, |layers| {
+        layers.controlled_planeswalker_loyalty_twice[seat] = Some(present);
+    });
+    present
+}
+
+/// The grant set belongs only to this borrowed characteristic world.
+pub(super) fn legendary_grant<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    object: ObjectRef,
+) -> Option<bool> {
+    let key = linear::identity(Some(object));
+    if let Some(found) = current(world, |scope| {
+        scope.legendary_grants.as_ref().map(|set| set.contains(key))
+    })? {
+        return Some(found);
+    }
+    let set = characteristic_layers::legendary_grant_recipients(world);
+    let found = set.contains(key);
+    current(world, |scope| scope.legendary_grants = Some(set));
+    Some(found)
+}
+
+/// A direct mana menu can share the live color inventory when the source tap
+/// cannot change a characteristic used by this production rule.
+pub(super) fn stable_mox_amber_colors<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    source: ObjectRef,
+    controller: Player,
+    compute: impl FnOnce() -> u8,
+) -> Option<u8> {
+    if !matches!(world.layer_owner(), Some(LayerOwner::Board(_))) {
+        return None;
+    }
+    if current(world, |scope| scope.mox_color_facts.is_none())? {
+        let mut tap_animated_sources = linear::IdSet::default();
+        if let Some(roles) = world.roles() {
+            legality_work::charge(roles.animations.len());
+            for animation in &roles.animations {
+                if let Some(anchor) = animation.while_source_tapped {
+                    tap_animated_sources.insert(linear::identity(Some(anchor)));
+                }
+            }
+        }
+        current(world, |scope| {
+            scope.mox_color_facts = Some(MoxColorFacts {
+                tap_animated_sources,
+                colors: [None; 2],
+            });
+        });
+    }
+    let (cached, animates_on_tap) = current(world, |scope| {
+        let facts = scope
+            .mox_color_facts
+            .as_ref()
+            .or_rollback("Mox color facts");
+        (
+            facts.colors[controller.index()],
+            facts
+                .tap_animated_sources
+                .contains(linear::identity(Some(source))),
+        )
+    })?;
+    let object = world.object(source.card);
+    if !object.tapped
+        && (animates_on_tap
+            || object.card.static_ability_groups().iter().any(|group| {
+                group.fragments.iter().any(|fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::SourceTappedCreatureTypes(_)
+                    )
+                })
+            }))
+    {
+        return None;
+    }
+    if let Some(colors) = cached {
+        return Some(colors);
+    }
+    let colors = compute();
+    current(world, |scope| {
+        if let Some(facts) = &mut scope.mox_color_facts {
+            facts.colors[controller.index()] = Some(colors);
+        }
+    });
+    Some(colors)
 }
 
 pub(super) fn return_linked_exile_count<W: CharacteristicWorld + ?Sized>(
@@ -630,6 +906,37 @@ pub(super) fn blocking_source(game: &Game, blocker: CardId, attacker: CardId) ->
             .contains(key(blocker, attacker))
     })
     .unwrap_or_else(|| game.state.blocks.contains(&(blocker, attacker)))
+}
+
+/// Group committed blocks by the exact attacker. A selected declaration is
+/// separate and contributes no damage assignment or blocking statistic.
+pub(super) fn declared_blockers(
+    game: &Game,
+    attacker: ObjectRef,
+) -> impl Iterator<Item = ObjectRef> + '_ {
+    let index = current(game, |layers| layers.blockers_by_attacker.clone())
+        .flatten()
+        .unwrap_or_else(|| {
+            let mut index = linear::IdMap::<Vec<ObjectRef>>::default();
+            for &(blocker, attacker) in legality_work::rows(&game.state.blocks) {
+                index
+                    .entry(linear::identity(Some(game.object_ref(attacker))))
+                    .push(game.object_ref(blocker));
+            }
+            let index = Rc::new(index);
+            current(game, |layers| {
+                layers.blockers_by_attacker = Some(Rc::clone(&index))
+            });
+            index
+        });
+    let key = linear::identity(Some(attacker));
+    let mut next = 0;
+    std::iter::from_fn(move || {
+        let blocker = *index.get(key)?.get(next)?;
+        next += 1;
+        legality_work::charge(1);
+        Some(blocker)
+    })
 }
 
 pub(super) fn entry<W: CharacteristicWorld + ?Sized>(

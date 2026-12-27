@@ -18,7 +18,17 @@ pub struct DamageSourceChoiceView {
     pub candidates: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub stack_objects: Vec<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub limit: Option<SourceDamageLimitView>,
 }
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct SourceDamageLimitView {
+    pub recipient: BoundTarget,
+    pub remaining: u16,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct ChosenSourceShieldView {
@@ -31,6 +41,8 @@ pub struct ChosenSourceShieldView {
     pub turn: u32,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub combat_token: Option<Card>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub limit: Option<SourceDamageLimitView>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -43,7 +55,7 @@ struct Shield {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct SourcePreventionState {
-    choice: Option<(DamageSourceChoiceView, u16)>,
+    choice: Option<(DamageSourceChoiceView, Option<u16>)>,
     shields: legality_work::Rows<Shield>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -130,7 +142,8 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         | Instruction::Explore(subject)
         | Instruction::GrantAllCreatureTypes(subject)
         | Instruction::RemoveAllCountersFrom(subject) => *subject == Subject::Attached,
-        Instruction::FightAttached
+        Instruction::CreateNonlegendaryEquippedCopyWithKeywords(_)
+        | Instruction::FightAttached
         | Instruction::PutXCountersOnAttachedPermanent(_)
         | Instruction::TapAttached
         | Instruction::UntapAttached
@@ -469,6 +482,42 @@ impl Game {
         (objects, stack_objects)
     }
     pub(super) fn choose_source_prevention(&mut self, ability: u16) {
+        self.start_source_prevention_choice(Some(ability), None);
+    }
+    pub(super) fn choose_capped_source_prevention(
+        &mut self,
+        item: &SpellView,
+        group: u16,
+        remaining: u16,
+    ) -> bool {
+        if remaining == 0 {
+            return false;
+        }
+        let Some(recipient) = item.targets.iter().copied().find(|&bound| {
+            bound.group == group
+                && self.same_target_object(bound)
+                && match bound.target {
+                    Target::Player(_) => true,
+                    Target::Card(id) => self.on_battlefield(id),
+                    _ => false,
+                }
+        }) else {
+            return false;
+        };
+        self.start_source_prevention_choice(
+            None,
+            Some(SourceDamageLimitView {
+                recipient,
+                remaining,
+            }),
+        );
+        true
+    }
+    fn start_source_prevention_choice(
+        &mut self,
+        ability: Option<u16>,
+        limit: Option<SourceDamageLimitView>,
+    ) {
         let player = self
             .state
             .resolving
@@ -488,6 +537,7 @@ impl Game {
                 player,
                 candidates,
                 stack_objects,
+                limit,
             },
             ability,
         ));
@@ -569,9 +619,10 @@ impl Game {
                 permanent: None,
                 turn: self.state.turn,
                 combat_token: None,
+                limit: choice.limit,
             },
             item,
-            ability: Some(ability),
+            ability,
             permanent_spell,
         });
         self.run_program();
@@ -599,6 +650,7 @@ impl Game {
                     permanent: None,
                     turn: self.state.turn,
                     combat_token: Some(token),
+                    limit: None,
                 },
                 item: item.clone(),
                 ability: None,
@@ -657,6 +709,21 @@ impl Game {
             }
         }
     }
+    fn source_shield_matches(&self, shield: &Shield, event: &DamageEvent) -> bool {
+        if shield.view.turn != self.state.turn
+            || (shield.view.chosen != DamageSourceRef::Object(event.source.reference)
+                && shield.view.permanent != Some(event.source.reference))
+        {
+            return false;
+        }
+        if let Some(limit) = shield.view.limit {
+            event.target == limit.recipient.target && self.same_target_object(limit.recipient)
+        } else if shield.view.combat_token.is_some() {
+            event.combat && matches!(event.target, Target::Player(_))
+        } else {
+            event.target == Target::Player(shield.view.controller)
+        }
+    }
     pub(super) fn source_prevention_candidates(
         &self,
         event: &DamageEvent,
@@ -672,17 +739,7 @@ impl Game {
         state
             .shields
             .iter()
-            .filter(|shield| {
-                let recipient_matches = if shield.view.combat_token.is_some() {
-                    event.combat && matches!(event.target, Target::Player(_))
-                } else {
-                    event.target == Target::Player(shield.view.controller)
-                };
-                shield.view.turn == self.state.turn
-                    && recipient_matches
-                    && (shield.view.chosen == DamageSourceRef::Object(event.source.reference)
-                        || shield.view.permanent == Some(event.source.reference))
-            })
+            .filter(|shield| self.source_shield_matches(shield, event))
             .map(|shield| DamagePreventionView {
                 source: shield.view.source,
                 source_card: shield.item.source.or_rollback("prevention source").card,
@@ -740,14 +797,54 @@ impl Game {
             }
         }
     }
-    pub(super) fn consume_source_prevention(&mut self, id: u64, event: &DamageEvent) {
+    pub(super) fn source_prevention_amount(&self, id: u64, event: &DamageEvent) -> Option<i128> {
+        self.state
+            .roles
+            .as_ref()?
+            .source_prevention
+            .as_ref()?
+            .shields
+            .iter()
+            .find(|shield| shield.view.id == id && self.source_shield_matches(shield, event))
+            .map(|shield| {
+                shield.view.limit.map_or(event.amount, |limit| {
+                    event.amount.min(i128::from(limit.remaining))
+                })
+            })
+    }
+    pub(super) fn consume_source_prevention(
+        &mut self,
+        id: u64,
+        event: &DamageEvent,
+        prevented: i128,
+    ) {
+        assert!(prevented > 0 && prevented <= event.amount && event.preventable);
+        let state = self
+            .state
+            .roles
+            .as_mut()
+            .or_rollback("active roles")
+            .source_prevention
+            .as_mut()
+            .or_rollback("source prevention");
+        let active = state
+            .shields
+            .iter_mut()
+            .find(|shield| shield.view.id == id)
+            .or_rollback("chosen shield");
+        if let Some(limit) = &mut active.view.limit {
+            limit.remaining -= u16::try_from(prevented).capacity("capped prevention");
+            if limit.remaining == 0 {
+                self.remove_source_shield(id);
+            }
+            return;
+        }
         let shield = self.remove_source_shield(id);
-        assert!(event.amount > 0 && event.preventable);
         let mut item = shield.item;
         item.damage_event = Some(DamageTriggerView {
             dealer: Some(event.source.reference),
             player: shield.view.controller,
-            amount: event.amount as u128,
+            amount: prevented as u128,
             combat: event.combat,
         });
         item.event_player = Some(event.source.controller);

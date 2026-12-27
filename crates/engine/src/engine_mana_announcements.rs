@@ -114,13 +114,13 @@ impl Game {
                     }
                     ManaFollowup::GainLife(amount) => {
                         self.record_mana_gain_followup(amount);
-                        self.gain_life(item.controller, i128::from(amount));
+                        self.gain_life_from_mana_ability(item.controller, i128::from(amount));
                     }
                     ManaFollowup::GainLifeIfControlsAny { filters, amount } => {
                         use ability_world::CharacteristicWorld;
                         if self.controls_any_permanent_matching(item.controller, filters) {
                             self.record_mana_gain_followup(u16::from(amount));
-                            self.gain_life(item.controller, i128::from(amount));
+                            self.gain_life_from_mana_ability(item.controller, i128::from(amount));
                         }
                     }
                     ManaFollowup::RemoveTime => {

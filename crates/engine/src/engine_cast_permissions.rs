@@ -2,6 +2,18 @@
 use super::*;
 use crate::cards::{CastFilter, StaticAbilityFragment};
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static LEGENDARY_CAST_SCAN_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_legendary_cast_scan_rows() -> usize {
+        LEGENDARY_CAST_SCAN_ROWS.replace(0)
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Default)]
 pub(super) struct OriginAlternative {
@@ -225,6 +237,15 @@ impl Game {
         definition: Card,
     ) -> bool {
         let object = self.object_ref(card);
+        // CR 205.4e restricts the proposed face. Once a legal proposal put the
+        // spell on the stack, the same query also runs inside cost payment.
+        if self.state.objects[card as usize].zone != Zone::Stack
+            && self.spell_face_legendary(object, definition)
+            && self.spell_face_kinds(object, definition) & (4 | 8) != 0
+            && !self.controls_legendary_spell_enabler(actor)
+        {
+            return true;
+        }
         if self.cast_x_ceiling(actor, object, definition).is_none() {
             return true;
         }
@@ -338,6 +359,25 @@ impl Game {
                 })
             })
     }
+    fn controls_legendary_spell_enabler(&self, actor: Player) -> bool {
+        ability_evaluation::legendary_cast_enabler(self, actor, || {
+            self.state
+                .objects
+                .iter()
+                .enumerate()
+                .any(|(index, object)| {
+                    #[cfg(feature = "test-support")]
+                    LEGENDARY_CAST_SCAN_ROWS.set(LEGENDARY_CAST_SCAN_ROWS.get().saturating_add(1));
+                    legality_work::relation_reads(1);
+                    let id = index as CardId;
+                    object.zone == Zone::Battlefield
+                        && object.controller == actor
+                        && ability_world::CharacteristicWorld::legendary(self, id)
+                        && self.current_kinds(id) & (1 | crate::cards::PLANESWALKER_KIND) != 0
+                })
+        })
+    }
+
     pub(super) fn spell_cast_requirements_hold(
         &self,
         actor: Player,
@@ -1307,6 +1347,7 @@ impl Game {
         }
         let timing = self.spell_cast_timing(
             actor,
+            self.object_ref(card),
             definition,
             sorcery,
             method == CastMethod::Sneak

@@ -495,7 +495,8 @@ impl Game {
                             | SourcePlayKind::GraveyardArtifactCreatureFinality
                     ) && !casting_prohibited
                         && let Some(definition) = self.disguise_cast_definition(card)
-                        && (sorcery || self.cast_timing_granted(actor, definition))
+                        && (sorcery
+                            || self.cast_timing_granted(actor, self.object_ref(card), definition))
                         && self.source_graveyard_play_accepts(
                             actor,
                             source,

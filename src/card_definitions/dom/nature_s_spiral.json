@@ -1,0 +1,60 @@
+{
+  "name": "Nature's Spiral",
+  "catalogue_id": 12100,
+  "oracle_id": "565922d6-8152-411f-8d4d-dc7c8523a49b",
+  "facts_sha256": "28e5275e12f1d695ac7754234d711f3ffb77b9837319358d7af8c3224b2f205a",
+  "physical_metadata_sha256": "fdbedcd647e2d5b60a49173ad28bc31eaf0a921bc74f304f37176b373530dd72",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NaturesSpiral.java",
+  "java_sha256": "a2a97a577917d1a7947b5854dad12643e59839b42baa05336e36efd56a7ed9a8",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardToHandTargetEffect.java",
+      "sha256": "cf61cc4b2968d71da7451ff35e5f796d948ffa287bd8ef70dd35b00ff0858e63"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterPermanentCard.java",
+      "sha256": "2af04f95edb47547b39271ca3c5024712fa9ba1728c5e2c7249d63fa8c411033"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "6666b95e-80de-4bf7-bae6-8a7e991b38ad",
+    "set": "dom",
+    "collector_number": "175",
+    "uri": "https://scryfall.com/card/dom/175/natures-spiral?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6666b95e-80de-4bf7-bae6-8a7e991b38ad",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "16b9fd9c84f6e2332d7f895ac2a0b92b7eb5a326a2c0c9526b619eea4a771a61",
+    "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
+  },
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands_library.rs::natures_spiral_returns_a_permanent_card_and_excludes_spells"
+}

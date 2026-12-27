@@ -6,10 +6,19 @@ impl Game {
     pub(super) fn cant_lose_game(&self, player: Player) -> bool {
         self.state.static_sources.iter().any(|&id| {
             self.state.objects[id as usize].controller == player
-                && self.active_rule_fragment(id, |f| {
+                && self.active_rule_fragment(id, |fragment| {
+                    matches!(fragment, StaticAbilityFragment::CantLoseGame)
+                })
+        }) || self.opponents_cant_win(player)
+    }
+
+    fn opponents_cant_win(&self, player: Player) -> bool {
+        self.state.static_sources.iter().any(|&id| {
+            self.state.objects[id as usize].controller == player
+                && self.active_rule_fragment(id, |fragment| {
                     matches!(
-                        f,
-                        crate::cards::StaticAbilityFragment::CantLoseGameAndOpponentsCantWin
+                        fragment,
+                        StaticAbilityFragment::CantLoseGameAndOpponentsCantWin
                     )
                 })
         }) || {
@@ -66,7 +75,7 @@ impl Game {
         }
     }
     pub(super) fn try_win_game(&mut self, player: Player) {
-        if !self.cant_lose_game(player.other()) {
+        if !self.opponents_cant_win(player.other()) {
             self.state.outcome = Some(Outcome::Winner(player));
             self.state.pending = Pending::Terminal;
         }

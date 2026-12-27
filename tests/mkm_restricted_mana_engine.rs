@@ -129,3 +129,77 @@ fn the_face_down_creature_can_use_the_lots_to_turn_up_as_equipment() {
     assert_eq!(game.object_view(hidden).card, weapon);
     assert!(!game.object_view(hidden).is_creature());
 }
+
+#[test]
+fn sphere_first_replacement_preserves_restricted_land_mana_for_face_up_payment() {
+    const LAND_GOSSIP: CardRules = CardRules {
+        effect: Effect::Land,
+        ..GOSSIP
+    };
+    const DAMPING_SPHERE: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::LimitLandManaToOneColorless],
+        }],
+        ..CardRules::EMPTY
+    };
+    let source = Card::from_name("Evolving Wilds").unwrap();
+    let sphere = Card::from_name("Candy Trail").unwrap();
+    let _rules = fixture_rules::activate(&[(source, &LAND_GOSSIP), (sphere, &DAMPING_SPHERE)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let weapon = Card::from_name("Concealed Weapon").unwrap();
+    let hidden = spawn(&mut game, player, weapon, Zone::Hand);
+    let hidden = announce_hand_disguise(&mut game, hidden).card;
+    pay(&mut game);
+    settle(&mut game);
+    let object = game.object_ref(hidden);
+    assert!(game.is_face_down(object));
+
+    let land = spawn(&mut game, player, source, Zone::Battlefield);
+    let limit = spawn(&mut game, player.other(), sphere, Zone::Battlefield);
+    let multiplier = put(&mut game, player, "Nyxbloom Ancient", Zone::Battlefield);
+    assert_eq!(game.object_view(land).kinds & 2, 2);
+    game.state.players[player.index()].mana = [0, 0, 0, 1, 0, 0];
+    let cost = ManaCost {
+        colored: [0, 0, 0, 1, 0, 0],
+        generic: 2,
+    };
+    act(&mut game, Action::BeginFaceUp { object, cost });
+    act(&mut game, activate(land));
+    assert_eq!(
+        game.state.pending,
+        Pending::ManaProductionReplacement { player }
+    );
+
+    let multiplier_first = Action::ChooseReplacement {
+        source: game.object_ref(multiplier),
+        ability: 0,
+    };
+    let sphere_first = Action::ChooseReplacement {
+        source: game.object_ref(limit),
+        ability: 0,
+    };
+    reject(&mut game, multiplier_first);
+    act(&mut game, sphere_first);
+    assert_eq!(game.state.pending, Pending::FaceUpPayment { player });
+    assert_eq!(game.state.players[player.index()].mana, [0, 0, 0, 1, 0, 3]);
+    let observed = game.observe(player);
+    assert!(observed.mana_lots.iter().any(|lot| {
+        lot.restriction == ManaRestrictionView::FaceDownSpellOrTurnCreatureFaceUp
+            && lot.amounts == [0, 0, 0, 0, 0, 3]
+    }));
+
+    act(
+        &mut game,
+        Action::PayFaceUp {
+            payment: [0, 0, 0, 1, 0, 2],
+        },
+    );
+    assert_eq!(game.object_ref(hidden), object);
+    assert_eq!(game.object_view(hidden).card, weapon);
+    assert!(!game.object_view(hidden).is_creature());
+    assert_eq!(game.state.players[player.index()].mana, [0, 0, 0, 0, 0, 1]);
+}

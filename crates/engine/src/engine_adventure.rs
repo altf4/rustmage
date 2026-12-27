@@ -271,7 +271,7 @@ impl Game {
         if !sorcery
             && !definition.is_instant()
             && !definition.info().keywords.contains(Keywords::FLASH)
-            && !self.cast_timing_granted(actor, definition)
+            && !self.cast_timing_granted(actor, self.object_ref(id), definition)
         {
             return false;
         }

@@ -1,0 +1,70 @@
+{
+  "name": "The Mending of Dominaria",
+  "catalogue_id": 12110,
+  "oracle_id": "9b0b8f00-6367-4dc9-b33e-680470b3a36c",
+  "facts_sha256": "4fcf9b81f0f933ce58ec4484d1a08b169e7735e3ebbc57cefc28576f26d9155e",
+  "physical_metadata_sha256": "2c41ab3059f2a3378f24eb43e107e419dc420ebddf4b6d96851c8cf3243a5e3b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TheMendingOfDominaria.java",
+  "java_sha256": "6ae9765fbde0054e9d21490259dd60a35db102d8891cd62e0ed64353109e5459",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SagaAbility.java",
+      "sha256": "d907d96e4141a58d82f32fdb512e6426ed2cbd669544ade67f94b062dc7a8c80"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effects.java",
+      "sha256": "8fe29daf6aaa7ac8e44b6745caf6a32893c150100ea63f8a512b7185506f2dcc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/MillCardsControllerEffect.java",
+      "sha256": "bdd3021a353e7fd6e0f5c2b829c2d9483ee6b2fa684d7e74f5b18d457c9abc9c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnCardChosenFromGraveyardEffect.java",
+      "sha256": "122060d69e08d3e4d36b3e78ed00c765eb1cc2d42ad202b21da7f99a76e5a015"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromYourGraveyardToBattlefieldAllEffect.java",
+      "sha256": "444e837f098cf2687f903aea028d28b77d561a40b23b66085fbf03284becdde7"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ShuffleYourGraveyardIntoLibraryEffect.java",
+      "sha256": "69aaac1cf765295dd23550453ebdbcb6a180227d66d0dcb04d2bd3dfefead5ad"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "0d5e4d9a-34e1-46eb-814b-8e3bd4475b8a",
+    "set": "dom",
+    "collector_number": "173",
+    "uri": "https://scryfall.com/card/dom/173/the-mending-of-dominaria?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0d5e4d9a-34e1-46eb-814b-8e3bd4475b8a",
+    "type_line": "Enchantment — Saga",
+    "oracle_text_sha256": "a3b3458a5973f0d68b996de5db9cf2b3e2e0fb940b6e004e031e5c8806ea4fbb",
+    "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
+  },
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands_library.rs::the_mending_recovers_creatures_then_returns_lands_and_shuffles_the_rest"
+}

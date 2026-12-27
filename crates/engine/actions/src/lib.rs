@@ -1017,6 +1017,11 @@ define_actions! {
         counter_payment: Counters,
         production: Mana,
     },
+    AnnounceManaWithSacrifice {
+        source: ObjectRef,
+        ability: u16,
+        sacrifice: ObjectRef,
+    },
     PayCosts {
         payment: Mana,
     },

@@ -1,0 +1,55 @@
+{
+  "name": "Pardic Wanderer",
+  "catalogue_id": 11935,
+  "oracle_id": "82ff4500-b118-4ce7-9f7c-92661328b242",
+  "facts_sha256": "8ed12c7febcf7e2f7b77de06b3a37e2a8e034706095c350369e8285d3d90f3d5",
+  "physical_metadata_sha256": "2c34092129a927d4c7f0390666af015bae8c511177bf84467e2ec1f327085890",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PardicWanderer.java",
+  "java_sha256": "27a1edc02328398ae1dfb59711ea0ddd808434bc51739116ca4f360663af7f27",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "2fffe967-3a99-4f00-af46-f4e5567598df",
+    "set": "dom",
+    "collector_number": "226",
+    "uri": "https://scryfall.com/card/dom/226/pardic-wanderer?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2fffe967-3a99-4f00-af46-f4e5567598df",
+    "type_line": "Artifact Creature — Golem",
+    "oracle_text_sha256": "06d375c77047aa371fc0cbdea553e466d534b93acefbe31155df800f7d54381f",
+    "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
+  },
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_basics.rs::printed_bodies_and_keywords_survive_real_casts"
+}

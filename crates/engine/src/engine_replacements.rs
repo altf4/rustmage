@@ -129,6 +129,17 @@ pub struct NoncombatDamageIncreaseView {
     pub controller: Player,
     pub amount: u32,
 }
+/// A source-independent increase to damage from the controller's sources of one color.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct ColorDamageIncreaseView {
+    pub id: u64,
+    pub source: ObjectRef,
+    pub source_card: Card,
+    pub controller: Player,
+    pub color: ChoiceColor,
+    pub amount: u16,
+}
 /// Add to positive damage from any source to players or Battles through this turn.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -241,6 +252,8 @@ pub struct ReplacementChoiceView {
     pub creature_damage_redirections: Vec<CreatureDamageRedirectionView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub noncombat_damage_increases: Vec<NoncombatDamageIncreaseView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub color_damage_increases: Vec<ColorDamageIncreaseView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub player_or_battle_damage_increases: Vec<PlayerOrBattleDamageIncreaseView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -530,6 +543,8 @@ pub(super) enum TokenCompletion {
     CounterOtherWizards,
     Suspect,
     RememberEntrants,
+    /// Each actual created object deals the original sampled amount to the creator.
+    DamageCreator(i128),
     /// Only tokens actually created from this recipe acquire these exile links.
     LinkExilesToCopiedTrigger {
         group: std::num::NonZeroU32,
@@ -779,6 +794,7 @@ enum DamageReplacement {
     Resolved(DamageDoublerView),
     Redirect(CreatureDamageRedirectionView),
     Increase(NoncombatDamageIncreaseView),
+    IncreaseByColor(ColorDamageIncreaseView),
     IncreaseToPlayerOrBattle(PlayerOrBattleDamageIncreaseView),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -789,6 +805,7 @@ impl DamageReplacement {
             Self::Resolved(effect) => DamageReplacementId::Resolved(effect.id),
             Self::Redirect(effect) => DamageReplacementId::Resolved(effect.id),
             Self::Increase(effect) => DamageReplacementId::Resolved(effect.id),
+            Self::IncreaseByColor(effect) => DamageReplacementId::Resolved(effect.id),
             Self::IncreaseToPlayerOrBattle(effect) => DamageReplacementId::Resolved(effect.id),
         }
     }
@@ -808,6 +825,7 @@ struct DamageBatch {
     events: legality_work::Rows<DamageEvent>,
     /// Exact resolving instruction which owns the player-damage result.
     remembering: Option<u64>,
+    from_white_spell: bool,
     heals: legality_work::Rows<ObjectRef>,
     damage_counters: legality_work::Rows<DamageCounterReceipt>,
     damage_mills: legality_work::Rows<(Player, u128)>,
@@ -827,6 +845,24 @@ enum DamageCounterReceipt {
     OncePerSource(DamageSourceCounterView),
 }
 impl DamageBatch {
+    fn ordered(events: Vec<DamageEvent>, remembering: Option<u64>, from_white_spell: bool) -> Self {
+        Self {
+            events: events.into(),
+            remembering,
+            from_white_spell,
+            heals: Default::default(),
+            damage_counters: Default::default(),
+            damage_mills: Default::default(),
+            prevention_triggers: None,
+            prevented_for_tokens: None,
+            used_preventions: Default::default(),
+            chosen_player_redirection: [None; 2],
+            order: DamageOrder::Undecided,
+            next: 0,
+            used: Default::default(),
+        }
+    }
+
     fn same_recipient_hits(&self) -> impl Iterator<Item = (usize, &DamageEvent)> + Clone {
         let target = self.events[self.next].target;
         self.events
@@ -2092,6 +2128,33 @@ impl Game {
                 amount,
             });
     }
+    pub(super) fn increase_controlled_color_damage_this_turn(
+        &mut self,
+        item: &SpellView,
+        color: ChoiceColor,
+        amount: u16,
+    ) {
+        if amount == 0 {
+            return;
+        }
+        let source = item
+            .source
+            .or_rollback("resolved damage replacement source");
+        let roles = self.state.roles.get_or_insert_default();
+        let id = roles.next_acquisition();
+        roles
+            .color_damage_increases
+            .get_or_insert_default()
+            .push(ColorDamageIncreaseView {
+                id,
+                source: source.object,
+                source_card: source.card,
+                controller: item.controller,
+                color,
+                amount,
+            });
+    }
+
     pub(super) fn increase_controlled_noncombat_damage_this_turn(&mut self, item: &SpellView) {
         let source = item
             .source
@@ -2380,6 +2443,15 @@ impl Game {
                         event.source.facts.spell
                             && self.damage_recipient_controller(event) != object.controller
                     }
+                    ReplacementSpec::PreventDamageToEquippedCreature(amount) => {
+                        amount != 0
+                            && self.damage_prevention_allowed(event)
+                            && self.has_subtype(id, "Equipment")
+                            && matches!(event.target, Target::Card(target)
+                                if self.on_battlefield(target)
+                                    && self.is_creature(target)
+                                    && object.attached_to == Some(self.object_ref(target)))
+                    }
                     ReplacementSpec::PreventOpposingDamageToControllerOrPermanent(amount) => {
                         amount != 0
                             && event.source.controller != object.controller
@@ -2484,6 +2556,19 @@ impl Game {
                         .filter_map(|effect| {
                             (!applied(DamageReplacementId::Resolved(effect.id)))
                                 .then_some(DamageReplacement::IncreaseToPlayerOrBattle(effect))
+                        }),
+                );
+            }
+            if let Some(increases) = &roles.color_damage_increases {
+                out.extend(
+                    legality_work::rows(increases)
+                        .iter()
+                        .copied()
+                        .filter_map(|effect| {
+                            (effect.controller == event.source.controller
+                                && event.source.facts.has_color(effect.color)
+                                && !applied(DamageReplacementId::Resolved(effect.id)))
+                            .then_some(DamageReplacement::IncreaseByColor(effect))
                         }),
                 );
             }
@@ -2930,7 +3015,8 @@ impl Game {
                     &mut batch.prevention_triggers,
                 );
             }
-            ReplacementSpec::PreventOpposingDamageToControllerOrPermanent(amount) => {
+            ReplacementSpec::PreventOpposingDamageToControllerOrPermanent(amount)
+            | ReplacementSpec::PreventDamageToEquippedCreature(amount) => {
                 event.amount = (event.amount - i128::from(amount)).max(0);
             }
             ReplacementSpec::PreventOtherCreatureNoncombatDamage
@@ -3060,6 +3146,9 @@ impl Game {
             DamageReplacement::Increase(effect) => {
                 Self::add_damage(&mut batch.events[batch.next], u64::from(effect.amount));
             }
+            DamageReplacement::IncreaseByColor(effect) => {
+                Self::add_damage(&mut batch.events[batch.next], u64::from(effect.amount));
+            }
             DamageReplacement::IncreaseToPlayerOrBattle(effect) => {
                 Self::add_damage(&mut batch.events[batch.next], u64::from(effect.amount));
             }
@@ -3106,7 +3195,7 @@ impl Game {
         if self.damage_replacement_candidates_exist(&[event]) {
             self.stage_damage_in_mode(&[event], None, ResumeMode::ManaEffects);
         } else {
-            self.commit_damage_batch(&[event], None);
+            self.commit_damage_batch(&[event], None, false);
         }
     }
 
@@ -3116,6 +3205,8 @@ impl Game {
         remembering: Option<u64>,
         resume: ResumeMode,
     ) {
+        let from_white_spell =
+            resume == ResumeMode::Program && self.resolving_white_spell_causes_life_gain();
         let state = self.state.replacements.get_or_insert_with(|| {
             Box::new(ReplacementState {
                 work: VecDeque::new(),
@@ -3154,20 +3245,11 @@ impl Game {
             Target::Card(id) => self.state.objects[id as usize].controller != self.state.active,
             _ => unreachable!(),
         });
-        state.work.push_back(Work::Damage(DamageBatch {
-            events: events.into(),
+        state.work.push_back(Work::Damage(DamageBatch::ordered(
+            events,
             remembering,
-            heals: Default::default(),
-            damage_counters: Default::default(),
-            damage_mills: Default::default(),
-            prevention_triggers: None,
-            prevented_for_tokens: None,
-            used_preventions: Default::default(),
-            chosen_player_redirection: [None; 2],
-            order: DamageOrder::Undecided,
-            next: 0,
-            used: Default::default(),
-        }));
+            from_white_spell,
+        )));
     }
     fn counter_replacements(
         &self,
@@ -5239,7 +5321,7 @@ impl Game {
                                 )));
                             }
                         }
-                        let results = self.prepare_damage_results(&events);
+                        let results = self.prepare_damage_results(&events, batch.from_white_spell);
                         let placements = self.wither_damage_counters(&events);
                         let player_events = self.toxic_combat_counters(&events);
                         if placements.is_empty() && player_events.events().is_empty() {
@@ -5532,6 +5614,7 @@ impl Game {
                                     TokenCompletion::CounterOtherWizards
                                         | TokenCompletion::Suspect
                                         | TokenCompletion::RememberEntrants
+                                        | TokenCompletion::DamageCreator(_)
                                         | TokenCompletion::LinkExilesToCopiedTrigger { .. }
                                         | TokenCompletion::RecordCreatedAura
                                         | TokenCompletion::AttackThisCombat(_)
@@ -5631,6 +5714,29 @@ impl Game {
                 self.on_battlefield(object.card) && self.object_ref(object.card) == *object
             })
             .collect();
+        if let TokenCompletion::DamageCreator(amount) = completion {
+            if amount != 0 && !created.is_empty() {
+                // Distinct live creation receipts supply distinct sources.
+                // All damage has the same affected player, so this event is
+                // already grouped and ordered for replacement processing.
+                let events = created
+                    .into_iter()
+                    .map(|object| DamageEvent {
+                        source: self.damage_source(object.card),
+                        target: Target::Player(player),
+                        amount,
+                        combat: false,
+                        preventable: true,
+                    })
+                    .collect();
+                state.work.push_front(Work::Damage(DamageBatch::ordered(
+                    events,
+                    None,
+                    self.resolving_white_spell_causes_life_gain(),
+                )));
+            }
+            return;
+        }
         if let TokenCompletion::LinkExilesToCopiedTrigger { group, exiled } = completion {
             // Interning preserves cohort partitions and may reuse the original template's timestamp.
             let cohort = self
@@ -6136,13 +6242,18 @@ impl Game {
             if self.damage_prevention_allowed(event) {
                 match choice.kind {
                     DamagePreventionKind::ChosenSource(id) => {
+                        let prevented = self
+                            .source_prevention_amount(id, event)
+                            .or_rollback("applicable source prevention");
                         self.record_mana_damage_step(
                             cast_rollback_mana::ManaDamageStep::ConsumePrevention {
                                 id,
                                 event: *event,
+                                prevented,
                             },
                         );
-                        self.consume_source_prevention(id, event)
+                        self.consume_source_prevention(id, event, prevented);
+                        event.amount -= prevented;
                     }
                     DamagePreventionKind::CombatSourceForTokens(id) => {
                         let amount =
@@ -6159,10 +6270,10 @@ impl Game {
                         } else {
                             receipts.push((id, amount));
                         }
+                        event.amount = 0;
                     }
-                    _ => (),
+                    _ => event.amount = 0,
                 }
-                event.amount = 0;
             }
             batch.used_preventions.push(key);
         }
@@ -6365,6 +6476,7 @@ impl Game {
                 resolved_damage_effects: Vec::new(),
                 creature_damage_redirections: Vec::new(),
                 noncombat_damage_increases: Vec::new(),
+                color_damage_increases: Vec::new(),
                 player_or_battle_damage_increases: Vec::new(),
                 kind: "Proliferate",
                 object: None,
@@ -6394,6 +6506,7 @@ impl Game {
                 let mut resolved_damage_effects = Vec::new();
                 let mut creature_damage_redirections = Vec::new();
                 let mut noncombat_damage_increases = Vec::new();
+                let mut color_damage_increases = Vec::new();
                 let mut player_or_battle_damage_increases = Vec::new();
                 if choosing_replacement {
                     for choice in self.damage_replacements(
@@ -6411,6 +6524,9 @@ impl Game {
                             }
                             DamageReplacement::Increase(effect) => {
                                 noncombat_damage_increases.push(effect)
+                            }
+                            DamageReplacement::IncreaseByColor(effect) => {
+                                color_damage_increases.push(effect)
                             }
                             DamageReplacement::IncreaseToPlayerOrBattle(effect) => {
                                 player_or_battle_damage_increases.push(effect)
@@ -6439,6 +6555,7 @@ impl Game {
                     resolved_damage_effects,
                     creature_damage_redirections,
                     noncombat_damage_increases,
+                    color_damage_increases,
                     player_or_battle_damage_increases,
                     damage: choosing_replacement.then_some(batch.events[batch.next]),
                     damage_preventions: if choosing_replacement {
@@ -6487,6 +6604,7 @@ impl Game {
                     resolved_damage_effects: Vec::new(),
                     creature_damage_redirections: Vec::new(),
                     noncombat_damage_increases: Vec::new(),
+                    color_damage_increases: Vec::new(),
                     player_or_battle_damage_increases: Vec::new(),
                     resolved_counter_effects: Vec::new(),
                     resolved_token_effects: Vec::new(),
@@ -6555,6 +6673,7 @@ impl Game {
                     resolved_damage_effects: Vec::new(),
                     creature_damage_redirections: Vec::new(),
                     noncombat_damage_increases: Vec::new(),
+                    color_damage_increases: Vec::new(),
                     player_or_battle_damage_increases: Vec::new(),
                     damage: None,
                     damage_preventions: Vec::new(),
@@ -6593,6 +6712,7 @@ impl Game {
                     resolved_damage_effects: Vec::new(),
                     creature_damage_redirections: Vec::new(),
                     noncombat_damage_increases: Vec::new(),
+                    color_damage_increases: Vec::new(),
                     player_or_battle_damage_increases: Vec::new(),
                     damage: None,
                     damage_preventions: Vec::new(),

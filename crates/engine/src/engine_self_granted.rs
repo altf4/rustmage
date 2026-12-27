@@ -14,6 +14,7 @@ pub(super) struct Row {
     /// Generated static-effect chronology, independent of ability acquisition.
     pub effect_timestamp: Option<u64>,
     pub expires_turn: Option<u32>,
+    pub expires_at_next_turn_of: Option<Player>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -27,6 +28,8 @@ pub struct SelfGrantedAbilityView {
     pub effect_timestamp: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expires_turn: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expires_at_next_turn_of: Option<Player>,
     pub available: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -100,6 +103,7 @@ impl Game {
         ability: u16,
         subtype: Option<&str>,
         creatures_only: bool,
+        until_next_turn: bool,
     ) {
         // CR611.2c: lock in the complete group before changing any abilities.
         let world = self.characteristic_query();
@@ -123,14 +127,18 @@ impl Game {
         }
         let definition = item.trigger_definition();
         let timestamp = self.next_role_timestamp();
+        assert!(definition.self_granted_activation_template(ability));
         let kind = SelfGrantedAbilityKind::Activated { ability };
+        let expires_turn = (!until_next_turn).then_some(self.state.turn);
+        let expires_at_next_turn_of = until_next_turn.then_some(item.controller);
         for recipient in recipients {
-            self.grant_recipient_ability(
+            self.record_recipient_ability(
                 recipient,
                 definition,
                 kind,
                 timestamp,
-                Some(self.state.turn),
+                expires_turn,
+                expires_at_next_turn_of,
             );
         }
     }
@@ -155,6 +163,7 @@ impl Game {
             SelfGrantedAbilityKind::Activated { ability },
             timestamp,
             Some(self.state.turn),
+            None,
         );
     }
 
@@ -228,7 +237,7 @@ impl Game {
         if let Some(ability) = kind.activation() {
             assert!(definition.self_granted_activation_template(ability));
         }
-        self.record_recipient_ability(recipient, definition, kind, timestamp, expires_turn);
+        self.record_recipient_ability(recipient, definition, kind, timestamp, expires_turn, None);
     }
     fn record_recipient_ability(
         &mut self,
@@ -237,6 +246,7 @@ impl Game {
         kind: SelfGrantedAbilityKind,
         timestamp: u64,
         expires_turn: Option<u32>,
+        expires_at_next_turn_of: Option<Player>,
     ) {
         if let Some(ability) = kind.activation() {
             let rules = definition.activation(ability);
@@ -274,6 +284,7 @@ impl Game {
                     Some(timestamp)
                 },
                 expires_turn,
+                expires_at_next_turn_of,
             });
     }
     pub(super) fn retimestamp_self_granted_statics(&mut self, source: ObjectRef) {
@@ -308,6 +319,15 @@ impl Game {
             }
         }
     }
+    pub(super) fn expire_next_turn_self_grants(&mut self, player: Player) {
+        if let Some(rows) = &mut self.state.self_granted_abilities {
+            rows.retain(|row| row.expires_at_next_turn_of != Some(player));
+            if rows.is_empty() {
+                self.state.self_granted_abilities = None;
+            }
+        }
+    }
+
     pub(super) fn self_granted_ability_views(&self) -> Option<Vec<SelfGrantedAbilityView>> {
         let rows = self.state.self_granted_abilities.as_ref()?;
         let query = self.characteristic_query();
@@ -320,6 +340,7 @@ impl Game {
                     timestamp: row.timestamp,
                     effect_timestamp: row.effect_timestamp,
                     expires_turn: row.expires_turn,
+                    expires_at_next_turn_of: row.expires_at_next_turn_of,
                     available: row.expires_turn.is_none_or(|turn| turn == self.state.turn)
                         && query.self_grant_available(row.recipient, row.timestamp),
                 })

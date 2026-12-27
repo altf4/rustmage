@@ -68,6 +68,11 @@ predicting an ability's other effects. Observe the resulting state before
 declaring the next action. Do not use the presence of a unique candidate
 as permission to choose it during a preview.
 
+During an open payment, a fixed-output mana ability with a subtype-specific
+sacrifice can use the manual mana menu. `AnnounceManaWithSacrifice` names
+the exact producer and sacrifice. The raw action checks that cost and the
+remaining parent payment before opening the owned mana payment frame.
+
 The [source rules](../crates/engine/src/engine_ordinary_mana.rs) admit
 costs and outputs explicitly. New variants start outside the automatic
 path. The [allocator](../crates/engine/funding/src/units.rs) groups choices

@@ -654,7 +654,9 @@ impl Game {
             && (!sorcery
                 || (kinds & 64 != 0
                     && world.game().state.players[actor.index()].planeswalker_loyalty_prohibited)
-                || !world.source_loyalty_usage(card).can_activate(actor)
+                || !world
+                    .source_loyalty_usage(card, world.kinds(card))
+                    .can_activate(actor)
                 || (change < 0 && object.counters.loyalty < u64::from(change.unsigned_abs())))
         {
             return false;
@@ -1205,6 +1207,30 @@ impl Game {
         self.state.passes = 0;
         let mut item = self.activation_packet(actor, card, ability);
         item.id = self.next_stack_id();
+        let reference = self.object_ref(card);
+        if self.state.objects[card as usize]
+            .card
+            .activations()
+            .get(usize::from(ability))
+            .is_some_and(|ability| {
+                ability.program.iter().any(|instruction| {
+                    matches!(
+                        instruction,
+                        Instruction::GrantEntryChosenPermanentKeywords(_)
+                    )
+                })
+            })
+            && let Some(EntryChoiceValue::Object(object)) =
+                ability_world::CharacteristicWorld::entry_value(self, reference)
+        {
+            item.set_event_object(EventObjectView {
+                object,
+                facts: EventObjectFacts::EntryChosenPermanent,
+                semantic_objects: None,
+                conniver_creature: None,
+                subtype_lki: None,
+            });
+        }
         item
     }
     /// An uncommitted header for legality/funding only; it never enters an event queue.

@@ -27,6 +27,7 @@ const TAX: CardRules = CardRules {
 const ORDINARY: CardRules = opener(2, 2);
 
 pub(super) fn exercise(audit: &mut Audit) {
+    capped_chosen_source(audit);
     sacrifice_exact_declared_combatants(audit);
     defend_against_two_attackers(audit);
     trample_over_a_shared_blocker(audit);
@@ -240,4 +241,37 @@ fn trample_over_a_shared_blocker(audit: &mut Audit) {
         amount: 0,
     });
     assert_eq!(t.game().state.players[P1.index()].life, 15);
+}
+
+fn capped_chosen_source(audit: &mut Audit) {
+    const PREVENT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Groups(&[TargetSpec::one(TargetRule::Any)]),
+            &[
+                Instruction::PreventChosenSourceDamageToTarget {
+                    group: 0,
+                    amount: 3,
+                },
+                Instruction::GainLife(PlayerSet::Controller, 3),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Opt", "Grizzly Bears"])
+        .rules("Opt", &PREVENT)
+        .rules("Grizzly Bears", &ORDINARY)
+        .start(audit);
+    t.cast("Opt", Some(Target::Player(P1)));
+    t.pass();
+    assert_eq!(t.kind(), K::DamageSource);
+    let choice = t.game().observe(P0).damage_source_choice.unwrap();
+    assert_eq!(choice.limit.unwrap().recipient.target, Target::Player(P1));
+    assert!(t.game().observe(P1).damage_source_choice.is_none());
+    let source = t.game().object_ref(t.id("Grizzly Bears"));
+    t.act(Action::ChooseDamageSource { source });
+    let observation = t.game().observe(P0);
+    let limit = observation.chosen_source_shields.unwrap()[0].limit.unwrap();
+    assert_eq!(limit.remaining, 3);
+    assert_eq!(limit.recipient.target, Target::Player(P1));
+    assert_eq!(t.game().state.players[P0.index()].life, 23);
 }

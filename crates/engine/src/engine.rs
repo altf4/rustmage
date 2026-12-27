@@ -96,7 +96,11 @@ pub mod mana_announcements;
 #[doc(hidden)]
 #[path = "engine_mana_tap_bonus.rs"]
 mod mana_tap_bonus;
-pub use mana_tap_bonus::ManaTapBonus;
+pub use mana_tap_bonus::{ManaProductionReplacementView, ManaTapBonus};
+#[cfg(feature = "test-support")]
+pub use mana_tap_bonus::{
+    ManaTapReceipt, TapProductionChoice, TapProductionReplacement, TapProductionReplacementKind,
+};
 #[path = "engine_mana_output.rs"]
 pub mod mana_output;
 #[path = "engine_reflected_mana.rs"]
@@ -419,13 +423,13 @@ pub mod sagas;
 #[path = "engine_shield_harness.rs"]
 pub mod shield_harness;
 pub use replacements::{
-    CopiedSagaLoreView, CreatedTokenChoiceView, CreatureCounterIncreaseView,
-    CreatureDamageRedirectionView, CreatureDamageShieldScope, CreatureDamageShieldView,
-    DamageDoublerView, DamageEventOrderView, DamagePreventionKind, DamagePreventionView,
-    DamageSourceCounterView, NoncombatDamageIncreaseView, PermanentCounterIncreaseView,
-    PlayerCounterPlacementView, PlayerOrBattleDamageIncreaseView, ProliferateReplacementView,
-    ReplacementChoiceView, ReplacementEffectView, SelfPlayerCounterReplacement, TokenDoublerView,
-    TokenGroupView,
+    ColorDamageIncreaseView, CopiedSagaLoreView, CreatedTokenChoiceView,
+    CreatureCounterIncreaseView, CreatureDamageRedirectionView, CreatureDamageShieldScope,
+    CreatureDamageShieldView, DamageDoublerView, DamageEventOrderView, DamagePreventionKind,
+    DamagePreventionView, DamageSourceCounterView, NoncombatDamageIncreaseView,
+    PermanentCounterIncreaseView, PlayerCounterPlacementView, PlayerOrBattleDamageIncreaseView,
+    ProliferateReplacementView, ReplacementChoiceView, ReplacementEffectView,
+    SelfPlayerCounterReplacement, TokenDoublerView, TokenGroupView,
 };
 
 use crate::shared_vec::SharedVec;
@@ -754,7 +758,9 @@ pub use web_slinging::{PaidCastOrigin, WebSlingingOrigin};
 #[doc(hidden)]
 #[path = "engine_source_prevention.rs"]
 pub mod source_prevention;
-pub use source_prevention::{ChosenSourceShieldView, DamageSourceChoiceView, DamageSourceRef};
+pub use source_prevention::{
+    ChosenSourceShieldView, DamageSourceChoiceView, DamageSourceRef, SourceDamageLimitView,
+};
 #[doc(hidden)]
 #[path = "engine_counter_removal.rs"]
 pub mod counter_removal;
@@ -1056,6 +1062,8 @@ struct Object {
     // The exact stack incarnation is exiled if it would move anywhere else.
     flashback: bool,
     entered_from_cast_spell: bool,
+    /// Paid kicker on the spell that became this exact permanent, including spell copies.
+    entered_kicked: bool,
     cast_marker: Option<CastMarker>,
     damage: i128,
     damaged_this_turn: bool,
@@ -2836,6 +2844,7 @@ pub struct CounterPlacementView {
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct DamageResults {
     gains: legality_work::Rows<LifeTriggerView>,
+    from_white_spell: bool,
     excess_recipients: legality_work::Rows<ExcessDamageRecipient>,
     excess_damage_controllers: u8,
 }
@@ -2942,6 +2951,9 @@ enum Pending {
         player: Player,
     },
     ManaExpiryReplacement {
+        player: Player,
+    },
+    ManaProductionReplacement {
         player: Player,
     },
     MeldOrdering {
@@ -3279,6 +3291,7 @@ enum Pending {
     },
     ResolutionBasicLandType {
         player: Player,
+        replace: bool,
     },
     ResolutionPermanentType {
         player: Player,
@@ -3799,6 +3812,7 @@ impl ObjectView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Default)]
 struct EntryIdentity {
+    kicked: bool,
     establishes_day: bool,
     entry_emblem: Option<Card>,
     controller: Option<Player>,
@@ -4194,7 +4208,7 @@ pub struct SearchDestinationChoiceView {
     pub destinations: Vec<crate::SearchDestination>,
 }
 
-/// Revealed search results whose split destinations are being assigned.
+/// Search results whose split destinations are being assigned.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Serialize)]
 pub struct SearchDistributionView {
@@ -4670,6 +4684,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub solved_cases: Vec<ObjectRef>,
     pub replacement_choice: Option<ReplacementChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mana_production_replacement: Option<ManaProductionReplacementView>,
     pub zone_replacement_choice: Option<ZoneReplacementChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub life_gain_replacement_choice: Option<LifeGainReplacementChoice>,
@@ -4881,6 +4897,8 @@ pub struct Observation {
     pub token_doublers: Vec<TokenDoublerView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub noncombat_damage_increases: Vec<NoncombatDamageIncreaseView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub color_damage_increases: Vec<ColorDamageIncreaseView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub player_or_battle_damage_increases: Vec<PlayerOrBattleDamageIncreaseView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -5405,6 +5423,7 @@ impl Game {
                     summoning_sick: false,
                     flashback: false,
                     entered_from_cast_spell: false,
+                    entered_kicked: false,
                     cast_marker: None,
                     damage: 0,
                     damaged_this_turn: false,
@@ -5686,6 +5705,7 @@ impl Game {
             | Pending::LifeLossReplacement { player }
             | Pending::LifeGainReplacement { player }
             | Pending::ManaExpiryReplacement { player }
+            | Pending::ManaProductionReplacement { player }
             | Pending::MeldOrdering { player }
             | Pending::MergeOrdering { player }
             | Pending::ManaLotSpend { player }
@@ -5778,7 +5798,7 @@ impl Game {
             | Pending::ResolutionCardType { player }
             | Pending::ResolutionColor { player }
             | Pending::ResolutionColors { player }
-            | Pending::ResolutionBasicLandType { player }
+            | Pending::ResolutionBasicLandType { player, .. }
             | Pending::ResolutionPermanentType { player }
             | Pending::PowerThreshold { player, .. }
             | Pending::SacrificeNumber { player, .. }
@@ -6010,11 +6030,14 @@ impl Game {
                                     != (old.life_gained_this_turn > 0)
                         }))
             {
-                for (id, object) in self.state.objects.iter().enumerate() {
-                    if object.zone == Zone::Battlefield {
-                        let _ = self.stats(id as CardId);
+                ability_evaluation::during_visit(self, || {
+                    let query = self.characteristic_query().with_stat_provider_index();
+                    for (id, object) in self.state.objects.iter().enumerate() {
+                        if object.zone == Zone::Battlefield {
+                            let _ = query.stats(id as CardId);
+                        }
                     }
-                }
+                });
             }
             if self.prove_mandatory_exile_loop() {
                 self.state.outcome = Some(Outcome::Draw);
@@ -6176,7 +6199,7 @@ impl Game {
                 if self.advance_entries() {
                     break;
                 }
-                if self.advance_mana_tap_bonus() {
+                if self.advance_tap_production_replacement() || self.advance_mana_tap_bonus() {
                     break;
                 }
                 // A cost can return a permanent whose trigger needs targets. Settle
@@ -6475,6 +6498,7 @@ impl Game {
             | Action::AnnounceRetainedCopyAbility { source }
             | Action::AnnounceEmbalm { source, .. }
             | Action::AnnounceSelfGrantedAbility { source, .. }
+            | Action::AnnounceManaWithSacrifice { source, .. }
             | Action::AnnounceSelfGrantedMana { source, .. }
             | Action::AttemptHiddenLinkedPlay { source, .. }
             | Action::AttemptHiddenLinkedDisguise { source, .. }
@@ -6644,6 +6668,9 @@ impl Game {
                 if self.ordered_event_choice_actions(&mut emit) {
                     return true;
                 }
+            }
+            Pending::ManaProductionReplacement { .. } => {
+                return self.visit_tap_production_replacements(&mut emit);
             }
             Pending::ManaLotSpend { .. } => {
                 if let Some(range) = self.mana_lot_spend_range() {
@@ -7405,6 +7432,7 @@ impl Game {
                         | EffectChoiceKind::ReturnCombatDamageContributor
                         | EffectChoiceKind::ReturnUnchosenGraveyardTargetsToHand { .. }
                         | EffectChoiceKind::ExileFromHandOrControlledPermanent
+                        | EffectChoiceKind::ExileFromHandGraveyardOrControlledPermanent
                         | EffectChoiceKind::DrawChosenCreatureToxic
                         | EffectChoiceKind::GrowEquippedOrControlledNamedByHand(_)
                         | EffectChoiceKind::UnattachEquipmentTapBearer(_)
@@ -7431,6 +7459,7 @@ impl Game {
                         | EffectChoiceKind::DeployAttachmentToSource
                         | EffectChoiceKind::RememberPermanents { .. }
                         | EffectChoiceKind::RememberPermanentsMatching(_)
+                        | EffectChoiceKind::RememberOpposingPermanentsWithoutKinds(_)
                         | EffectChoiceKind::RememberAnyPermanents
                         | EffectChoiceKind::TransferSuspectToEventCreature
                         | EffectChoiceKind::ExileFaceUpDisguiseCreatures
@@ -7509,6 +7538,7 @@ impl Game {
                         }
                         EffectChoiceKind::HandLand { .. } => Action::PutHandLand { object },
                         EffectChoiceKind::LandCards { .. }
+                        | EffectChoiceKind::ReturnOwnGraveyardLands
                         | EffectChoiceKind::DiscardedLand { .. }
                         | EffectChoiceKind::UntapLands { .. } => Action::SelectLand { object },
                         EffectChoiceKind::Sacrifice
@@ -7607,6 +7637,9 @@ impl Game {
                     return self.visit_distributed_counter_cost(proposed, &mut emit)
                         || self.optional_counter_cost_mana(s.active_announcement())
                             && emit(Action::BeginOrderedCosts);
+                }
+                if let Some(done) = self.visit_nested_sacrifice_cost(proposed, &mut emit) {
+                    return done;
                 }
                 for (id, _) in s.objects.iter().enumerate() {
                     let object = self.object_ref(id as CardId);
@@ -8298,6 +8331,7 @@ impl Game {
                         && (sorcery
                             || self.cast_timing_granted(
                                 actor,
+                                self.object_ref(card),
                                 Card::from_name("@face-down/disguise")
                                     .or_rollback("pinned catalogue identity"),
                             ))
@@ -8691,7 +8725,7 @@ impl Game {
                     if !sorcery
                         && !obj.card.is_instant()
                         && !self.keywords(card).contains(Keywords::FLASH)
-                        && !self.cast_timing_granted(actor, obj.card)
+                        && !self.cast_timing_granted(actor, self.object_ref(card), obj.card)
                     {
                         continue;
                     }
@@ -9542,12 +9576,12 @@ impl Game {
                     }
                 } else if let Some(selected) = &choice.distributed {
                     let distributed = linear::card_ids(selected);
-                    if let Some(cohort) = &choice.revealed_cohort {
-                        let to_hand = choice.spec.destination
-                            == crate::SearchDestination::OpponentChosenHandRestGraveyard;
+                    if let Some(cohort) = &choice.partition_cohort {
+                        let to_hand = choice.partitions_to_hand();
+                        let searcher = choice.partition_searcher(player);
                         let mut has_candidate = false;
                         for &object in cohort.iter() {
-                            if choice.exact_revealed_card(self, player.other(), object)
+                            if choice.exact_partition_card(self, searcher, object)
                                 && !distributed.contains(object.card)
                             {
                                 has_candidate = true;
@@ -9799,6 +9833,11 @@ impl Game {
             }
             Action::ChooseReplacement { source, ability } => {
                 if matches!(
+                    self.state.pending,
+                    Pending::ManaProductionReplacement { .. }
+                ) {
+                    self.choose_tap_production_replacement(source, ability);
+                } else if matches!(
                     self.state.pending,
                     Pending::LifeGainReplacement { .. } | Pending::LifeLossReplacement { .. }
                 ) {
@@ -11580,6 +11619,11 @@ impl Game {
                 let item = self.activation_item(actor, card, ability);
                 self.open_payment_announcement(item, counter_payment, Some(production));
             }
+            Action::AnnounceManaWithSacrifice {
+                source,
+                ability,
+                sacrifice,
+            } => self.announce_mana_with_sacrifice(actor, source, ability, sacrifice),
             Action::ChooseEndure { put_counters } => self.choose_endure(put_counters),
             Action::ChooseDungeon { dungeon } => self.choose_dungeon(dungeon),
             Action::ChooseDungeonRoom { room } => self.choose_dungeon_room(room),
@@ -12151,7 +12195,10 @@ impl Game {
                 self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseBasicLandType { land_type } => {
-                self.set_target_basic_land_type_until_cleanup(land_type);
+                let Pending::ResolutionBasicLandType { replace, .. } = self.state.pending else {
+                    return Err(Error::InvalidState("basic land type choice"));
+                };
+                self.choose_target_basic_land_type_until_cleanup(land_type, replace);
                 self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseResolutionCardType { card_type } => {
@@ -12985,7 +13032,15 @@ impl Game {
     }
 
     fn sacrifice_payment_batch(&mut self, sacrifices: &[(Player, CardId)]) {
-        self.sacrifice_batch_caused(sacrifices, None);
+        self.sacrifice_payment_batch_caused_by(sacrifices, false);
+    }
+
+    fn sacrifice_payment_batch_caused_by(
+        &mut self,
+        sacrifices: &[(Player, CardId)],
+        from_white_spell: bool,
+    ) {
+        self.sacrifice_batch_caused(sacrifices, None, from_white_spell);
     }
 
     fn sacrifice_effect_batch_outcome(
@@ -12997,13 +13052,18 @@ impl Game {
             .resolving
             .as_ref()
             .map(|resolution| resolution.item.controller);
-        self.sacrifice_batch_caused(sacrifices, cause)
+        self.sacrifice_batch_caused(
+            sacrifices,
+            cause,
+            self.resolving_white_spell_causes_life_gain(),
+        )
     }
 
     fn sacrifice_batch_caused(
         &mut self,
         sacrifices: &[(Player, CardId)],
         cause: Option<Player>,
+        from_white_spell: bool,
     ) -> Vec<ZoneChange> {
         // Effects do as much as possible; prohibited permanents remain put.
         // All permitted sacrifices still share one frozen replacement boundary.
@@ -13025,7 +13085,7 @@ impl Game {
         if permitted.is_empty() {
             return Vec::new();
         }
-        self.sacrifice_cost_batch_events(&permitted)
+        self.sacrifice_cost_batch_events_caused_by(&permitted, from_white_spell)
             .or_rollback("legal sacrifice batch")
     }
 
@@ -13202,13 +13262,20 @@ impl Game {
         &mut self,
         sacrifices: &[(Player, CardId)],
     ) -> Option<PaidAdditionalCostView> {
-        self.sacrifice_cost_outcome_and_power(sacrifices, None)
+        self.sacrifice_cost_outcome_and_power_caused_by(
+            sacrifices,
+            None,
+            false,
+            self.resolving_white_spell_causes_life_gain(),
+        )
     }
 
-    fn sacrifice_cost_outcome_and_power(
+    fn sacrifice_cost_outcome_and_power_caused_by(
         &mut self,
         sacrifices: &[(Player, CardId)],
         total_power: Option<&mut i128>,
+        creature_types: bool,
+        from_white_spell: bool,
     ) -> Option<PaidAdditionalCostView> {
         let suspected: Vec<_> = if self.state.suspected.is_some() {
             sacrifices
@@ -13221,7 +13288,7 @@ impl Game {
         } else {
             Vec::new()
         };
-        let events = self.sacrifice_cost_batch_events(sacrifices)?;
+        let events = self.sacrifice_cost_batch_events_caused_by(sacrifices, from_white_spell)?;
         if let Some(total) = total_power {
             *total = events
                 .iter()
@@ -13242,7 +13309,23 @@ impl Game {
             sacrificed_legendary: events
                 .iter()
                 .any(|event| event.sacrificed_by.is_some() && event.before.is_legendary()),
-            sacrificed_creature_types: None,
+            sacrificed_creature_types: if creature_types {
+                events
+                    .iter()
+                    .filter(|event| event.sacrificed_by.is_some() && event.before.is_creature())
+                    .map(|event| {
+                        event
+                            .before
+                            .granted_subtypes
+                            .creature_type_set(event.before.card)
+                    })
+                    .reduce(|mut types, extra| {
+                        types.union(extra);
+                        types
+                    })
+            } else {
+                None
+            },
             sacrificed_characteristics: match events.as_slice() {
                 [event] => Some((event.before.kinds, event.before.colors)),
                 _ => None,
@@ -13268,6 +13351,17 @@ impl Game {
     fn sacrifice_cost_batch_events(
         &mut self,
         sacrifices: &[(Player, CardId)],
+    ) -> Option<Vec<ZoneChange>> {
+        self.sacrifice_cost_batch_events_caused_by(
+            sacrifices,
+            self.resolving_white_spell_causes_life_gain(),
+        )
+    }
+
+    fn sacrifice_cost_batch_events_caused_by(
+        &mut self,
+        sacrifices: &[(Player, CardId)],
+        from_white_spell: bool,
     ) -> Option<Vec<ZoneChange>> {
         self.refresh_enduring_stories();
         if sacrifices.iter().enumerate().any(|(i, &(actor, id))| {
@@ -13323,7 +13417,7 @@ impl Game {
         self.food_sacrifice_triggers(&events, &sources);
         self.refresh_controllers_after(Some(control_watch));
         self.record_own_sacrifices(&events);
-        self.finish_zone_events(&events, &sources);
+        self.finish_zone_events_caused_by(&events, &sources, None, from_white_spell);
         Some(events)
     }
 
@@ -13573,6 +13667,7 @@ impl Game {
                         tapped,
                         counters,
                         EntryIdentity {
+                            kicked: false,
                             establishes_day,
                             entry_emblem,
                             controller,
@@ -14066,6 +14161,7 @@ impl Game {
             tapped,
             counters,
             EntryIdentity {
+                kicked: false,
                 establishes_day,
                 entry_emblem,
                 controller: entry_controller,
@@ -14100,6 +14196,7 @@ impl Game {
         observers: ZoneObservers,
     ) -> ZoneChange {
         let EntryIdentity {
+            kicked,
             controller: entry_controller,
             establishes_day,
             entry_emblem,
@@ -14756,6 +14853,7 @@ impl Game {
         };
         obj.flashback = false;
         obj.entered_from_cast_spell = false;
+        obj.entered_kicked = destination == Zone::Battlefield && kicked;
         obj.cast_marker = None;
         obj.generation = generation;
         obj.tapped = tapped;
@@ -15211,6 +15309,7 @@ impl Game {
         self.expire_next_turn_stats(self.state.active);
         self.expire_next_turn_keywords(self.state.active);
         self.expire_next_turn_animations(self.state.active);
+        self.expire_next_turn_self_grants(self.state.active);
         self.expire_next_turn_hand_size(self.state.active);
         let active = self.state.active.index();
         self.state.players[active].turns_started = self.state.players[active]
@@ -15566,6 +15665,7 @@ impl Game {
             roles.damage_life_floors.clear();
             roles.token_doublers.clear();
             roles.noncombat_damage_increases.clear();
+            roles.color_damage_increases = None;
             roles.player_or_battle_damage_increases.clear();
             roles.creature_counter_increases.clear();
             roles.permanent_counter_increases.clear();
@@ -15745,7 +15845,11 @@ impl Game {
         {
             self.stage_damage_replacements(events, remembering);
         } else {
-            self.commit_damage_batch(events, remembering);
+            self.commit_damage_batch(
+                events,
+                remembering,
+                self.resolving_white_spell_causes_life_gain(),
+            );
         }
     }
 
@@ -15827,7 +15931,12 @@ impl Game {
             )
     }
 
-    fn commit_damage_batch(&mut self, events: &[DamageEvent], remembering: Option<u64>) {
+    fn commit_damage_batch(
+        &mut self,
+        events: &[DamageEvent],
+        remembering: Option<u64>,
+        from_white_spell: bool,
+    ) {
         // Avoid allocating on the ordinary, unprevented damage path.
         let dealt = events
             .iter()
@@ -15840,11 +15949,15 @@ impl Game {
                     .collect::<Vec<_>>()
             });
         let events = dealt.as_deref().unwrap_or(events);
-        let results = self.prepare_damage_results(events);
+        let results = self.prepare_damage_results(events, from_white_spell);
         self.commit_unprevented_damage_batch(events, remembering, &results);
     }
 
-    fn prepare_damage_results(&mut self, events: &[DamageEvent]) -> DamageResults {
+    fn prepare_damage_results(
+        &mut self,
+        events: &[DamageEvent],
+        from_white_spell: bool,
+    ) -> DamageResults {
         // Lifelink is simultaneous with the other damage results. Freeze
         // per-source gains after prevention, and settle their replacement
         // choices before exposing any of the damage results.
@@ -15885,6 +15998,7 @@ impl Game {
         let (excess_recipients, excess_damage_controllers) = self.excess_damage_results(events);
         DamageResults {
             gains: gains.into(),
+            from_white_spell,
             excess_recipients: excess_recipients.into(),
             excess_damage_controllers,
         }
@@ -16010,9 +16124,13 @@ impl Game {
                 lifelink_events: results.gains.len(),
             });
         }
-        self.commit_and_observe_loss_plans(&plans, [Player::P0, Player::P1]);
+        self.commit_and_observe_loss_plans_caused_by(
+            &plans,
+            [Player::P0, Player::P1],
+            results.from_white_spell,
+        );
         for gain in &results.gains {
-            self.commit_life_gain(gain.player, gain.amount);
+            self.commit_life_gain_caused_by(gain.player, gain.amount, results.from_white_spell);
         }
         self.record_combat_and_excess_damage(events);
         // Cohort guards see the actual life lost to this completed damage batch.
@@ -16509,7 +16627,7 @@ impl Game {
             Pending::EffectSearch { player } => Some(player),
             _ => None,
         };
-        let query = self.characteristic_query();
+        let query = self.characteristic_query().with_stat_provider_index();
         // Keep observation indexes separate from the menu. The amount of work
         // available to a candidate must not depend on the viewer's knowledge.
         // Borrow the table once. Count physical cards in both hands as we
@@ -16782,6 +16900,7 @@ impl Game {
             damage_prevention_prohibited: self.damage_prevention_prohibited(None),
             life_gain_prohibited: s.life_gain_prohibited,
             replacement_choice: self.replacement_choice(viewer),
+            mana_production_replacement: self.mana_production_replacement_view(),
             zone_replacement_choice: self.zone_choice_view(viewer),
             life_loss_replacement_choice: self.life_loss_choice_view(viewer),
             life_gain_replacement_choice: self.life_gain_choice_view(viewer),
@@ -17294,6 +17413,7 @@ impl Game {
                 Pending::LifeLossReplacement { .. } => "life_loss_replacement",
                 Pending::LifeGainReplacement { .. } => "life_gain_replacement",
                 Pending::ManaExpiryReplacement { .. } => "mana_expiry_replacement",
+                Pending::ManaProductionReplacement { .. } => "mana_production_replacement",
                 Pending::MeldOrdering { .. } => "meld_ordering",
                 Pending::MergeOrdering { .. } => "merge_ordering",
                 Pending::MutationPlacement { .. } => "mutation_placement",
@@ -17730,6 +17850,7 @@ impl Game {
                     state
                         .graveyard_paid_permissions
                         .iter()
+                        .filter(|row| self.paid_graveyard_grant_active(row))
                         .chain(state.ordinary_graveyard_plays.iter().flat_map(|rows| {
                             rows.iter().filter(|row| {
                                 row.exact_card.is_some_and(|object| {
@@ -17883,6 +18004,11 @@ impl Game {
                 .roles
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.noncombat_damage_increases.to_vec()),
+            color_damage_increases: s
+                .roles
+                .as_ref()
+                .and_then(|roles| roles.color_damage_increases.as_ref())
+                .map_or_else(Vec::new, |rows| rows.to_vec()),
             player_or_battle_damage_increases: s.roles.as_ref().map_or_else(Vec::new, |roles| {
                 roles.player_or_battle_damage_increases.to_vec()
             }),
@@ -18214,12 +18340,14 @@ impl Game {
                 .and_then(|choice| {
                     let player = search_player?;
                     let assigned = choice.distributed.as_ref()?;
-                    if let Some(cohort) = &choice.revealed_cohort {
+                    if let Some(cohort) = &choice.partition_cohort {
+                        if choice.private_hand_partition() && !owns_choice {
+                            return None;
+                        }
+                        let searcher = choice.partition_searcher(player);
                         let candidates: Vec<_> = cohort
                             .iter()
-                            .filter(|&&object| {
-                                choice.exact_revealed_card(self, player.other(), object)
-                            })
+                            .filter(|&&object| choice.exact_partition_card(self, searcher, object))
                             .map(|object| query.object_view(object.card))
                             .collect();
                         let shuffle = match choice.spec.destination {
@@ -18227,7 +18355,8 @@ impl Game {
                             | crate::SearchDestination::OpponentChosenShuffleRestBattlefield {
                                 shuffle,
                             } => Some(shuffle),
-                            crate::SearchDestination::OpponentChosenHandRestGraveyard => None,
+                            crate::SearchDestination::ControllerChosenHandRestGraveyard
+                            | crate::SearchDestination::OpponentChosenHandRestGraveyard => None,
                             _ => return None,
                         };
                         let graveyard_count = shuffle.is_none().then(|| {
@@ -18843,7 +18972,7 @@ impl Game {
                                             .map_or(0, legality_work::Rows::len))
                                         * std::mem::size_of::<CardId>()
                                     + choice
-                                        .revealed_cohort
+                                        .partition_cohort
                                         .as_deref()
                                         .map_or(0, std::mem::size_of_val)
                             })

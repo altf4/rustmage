@@ -888,6 +888,7 @@ pub(super) struct ManaState {
     pub replay: Option<legality_work::Rows<Mana>>,
     pub choice: Option<Box<SpendChoice>>,
     pub tap_bonus: Option<Box<mana_tap_bonus::TapBonusChoice>>,
+    pub tap_production: Option<Box<mana_tap_bonus::TapProductionChoice>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ManaState {
@@ -1597,6 +1598,7 @@ impl Game {
                 && state.inert_copy_sources.is_none()
                 && state.choice.is_none()
                 && state.tap_bonus.is_none()
+                && state.tap_production.is_none()
                 && state.effect_quality.is_none()
                 && state.announcement_quality.is_none()
                 && state.replay.is_none()
@@ -2680,6 +2682,7 @@ impl Game {
                 && state.replay.is_none()
                 && state.choice.is_none()
                 && state.tap_bonus.is_none()
+                && state.tap_production.is_none()
                 && state.effect_quality.is_none()
                 && state.announcement_quality.is_none()
         }) {
@@ -2693,6 +2696,10 @@ impl Game {
         std::mem::size_of::<ManaState>()
             + state
                 .tap_bonus
+                .as_ref()
+                .map_or(0, |choice| choice.owned_bytes())
+            + state
+                .tap_production
                 .as_ref()
                 .map_or(0, |choice| choice.owned_bytes())
             + state.inert_copy_sources.as_ref().map_or(0, |roots| {

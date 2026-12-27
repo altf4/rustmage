@@ -3,15 +3,20 @@ use super::linear::IdSet;
 use super::*;
 use crate::cards::StaticAbilityFragment;
 use ability_world::CharacteristicWorld;
+use std::cell::OnceCell;
 #[cfg(feature = "test-support")]
 thread_local! {
     static TARGET_WALKS:std::cell::Cell<usize>=const{std::cell::Cell::new(0)};
+    static GREATEST_POWER_TARGET_WALKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 #[cfg(feature = "test-support")]
 impl Game {
     /// Count whole target-pool traversals, even those that found no candidate.
     pub fn take_target_walks() -> usize {
         TARGET_WALKS.replace(0)
+    }
+    pub fn take_greatest_power_target_walks() -> usize {
+        GREATEST_POWER_TARGET_WALKS.replace(0)
     }
 }
 
@@ -1637,6 +1642,14 @@ impl Announcement {
                 | StackKind::SiegeDefeat => false,
             }
     }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy)]
+struct TargetCandidate<'a> {
+    target: Target,
+    stack_item: Option<&'a SpellView>,
+    greatest_power: &'a OnceCell<IdSet>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -3602,7 +3615,7 @@ impl Game {
         qualification: Option<TargetSourceCharacteristics<'_>>,
     ) -> bool {
         use crate::cards::StaticAbilityFragment::{
-            CannotBeTargetedByOpposingArtifactAbilities,
+            CannotBeTargetedByOpposingAbilities, CannotBeTargetedByOpposingArtifactAbilities,
             CannotBeTargetedByOpposingSourcesWithoutColor,
         };
         let object = world.object(id);
@@ -3619,7 +3632,8 @@ impl Game {
                 .filter(|fragment| {
                     matches!(
                         fragment,
-                        CannotBeTargetedByOpposingArtifactAbilities
+                        CannotBeTargetedByOpposingAbilities
+                            | CannotBeTargetedByOpposingArtifactAbilities
                             | CannotBeTargetedByOpposingSourcesWithoutColor(_)
                     )
                 })
@@ -3634,22 +3648,26 @@ impl Game {
         } else {
             self.ability_source_controller(world, source, qualification)
         };
-        let Some(opposing_controller) =
-            opposing_controller.filter(|&controller| object.controller != controller)
-        else {
-            return false;
-        };
         let ability = qualification.is_some_and(|q| q.snapshot.is_some() && q.spell.is_none());
         let qualities = std::cell::OnceCell::new();
-        let source_qualities =
-            || self.target_source_qualities(world, opposing_controller, source, qualification);
+        let source_qualities = || {
+            opposing_controller.and_then(|opponent| {
+                self.target_source_qualities(world, opponent, source, qualification)
+            })
+        };
+        let opposing_source = opposing_controller.is_some_and(|actor| actor != object.controller);
         let query = characteristic_query::CharacteristicQuery::in_world(world);
         restrictions().any(|fragment| {
             let blocks = match *fragment {
-                CannotBeTargetedByOpposingArtifactAbilities if ability => qualities
-                    .get_or_init(source_qualities)
-                    .is_some_and(|(_, kinds)| kinds & 16 != 0),
-                CannotBeTargetedByOpposingSourcesWithoutColor(color) if spell || ability => {
+                CannotBeTargetedByOpposingAbilities => ability && controller != object.controller,
+                CannotBeTargetedByOpposingArtifactAbilities if ability && opposing_source => {
+                    qualities
+                        .get_or_init(source_qualities)
+                        .is_some_and(|(_, kinds)| kinds & 16 != 0)
+                }
+                CannotBeTargetedByOpposingSourcesWithoutColor(color)
+                    if (spell || ability) && opposing_source =>
+                {
                     qualities
                         .get_or_init(source_qualities)
                         .is_some_and(|(colors, _)| colors & (1 << color.index()) == 0)
@@ -4018,7 +4036,11 @@ impl Game {
             rule,
             controller,
             source,
-            (target, None),
+            TargetCandidate {
+                target,
+                stack_item: None,
+                greatest_power: &OnceCell::new(),
+            },
             qualification,
         )
     }
@@ -4031,10 +4053,10 @@ impl Game {
         rule: TargetRule,
         controller: Player,
         source: ObjectRef,
-        candidate: (Target, Option<&SpellView>),
+        candidate: TargetCandidate<'_>,
         qualification: Option<TargetSourceCharacteristics<'_>>,
     ) -> bool {
-        let target = candidate.0;
+        let target = candidate.target;
         let lookup = |id: CardId| {
             self.state
                 .objects
@@ -4095,6 +4117,39 @@ impl Game {
         )
     }
 
+    fn greatest_power_targets<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        controller: Player,
+    ) -> IdSet {
+        #[cfg(feature = "test-support")]
+        GREATEST_POWER_TARGET_WALKS.set(GREATEST_POWER_TARGET_WALKS.get() + 1);
+        let query =
+            characteristic_query::CharacteristicQuery::in_world(world).with_stat_provider_index();
+        let mut greatest = None;
+        let mut tied = Vec::new();
+        legality_work::charge(self.state.objects.len());
+        for index in 0..self.state.objects.len() {
+            let id = index as CardId;
+            let object = world.object(id);
+            if object.zone != Zone::Battlefield
+                || object.controller != controller
+                || query.kinds(id) & 1 == 0
+            {
+                continue;
+            }
+            let power = query.stats(id).power;
+            if greatest.is_none_or(|current| power > current) {
+                greatest = Some(power);
+                tied.clear();
+            }
+            if greatest == Some(power) {
+                tied.push(id);
+            }
+        }
+        IdSet::cards(&tied)
+    }
+
     fn stack_candidate(
         &self,
         known: Option<&SpellView>,
@@ -4146,10 +4201,14 @@ impl Game {
         rule: TargetRule,
         controller: Player,
         source: ObjectRef,
-        candidate: (Target, Option<&SpellView>),
+        candidate: TargetCandidate<'_>,
         qualification: Option<TargetSourceCharacteristics<'_>>,
     ) -> bool {
-        let (target, stack_item) = candidate;
+        let TargetCandidate {
+            target,
+            stack_item,
+            greatest_power,
+        } = candidate;
         let lookup = |id: CardId| {
             self.state
                 .objects
@@ -4653,6 +4712,13 @@ impl Game {
                     TargetPredicate::PowerAtLeast(n) => {
                         characteristics().stats(id).power >= i128::from(n)
                     }
+                    TargetPredicate::GreatestPowerYouControl => {
+                        object.zone == Zone::Battlefield
+                            && object.controller == controller
+                            && greatest_power
+                                .get_or_init(|| self.greatest_power_targets(world, controller))
+                                .contains(id)
+                    }
                     TargetPredicate::PowerAtMostStat(value) => {
                         world.power(id)
                             <= self.stat_value_in_world(world, value, source, controller)
@@ -4710,6 +4776,7 @@ impl Game {
                         world.kinds(id) & (1 | 2 | 16 | 32 | 64 | 256) != 0
                     }
                     TargetPredicate::Legendary => world.legendary(id),
+                    TargetPredicate::Historic => world.historic(id),
                     TargetPredicate::Snow => world.snow(id),
                     TargetPredicate::Nonlegendary => !world.legendary(id),
                     TargetPredicate::Nonbasic => !object.card.is_basic_land(),
@@ -5079,46 +5146,38 @@ impl Game {
             return false;
         }
         let rule = self.live_mana_value_target_rule(world, rule, source, controller);
-        if let Some(target) = nonstack_request {
-            if matches!(target,Target::Card(id) if id as usize >= self.state.objects.len()) {
-                return false;
-            }
-            return self.target_matches_in_world(
+        let greatest_power = OnceCell::new();
+        let matches = |target, stack_item| {
+            self.target_candidate_matches(
                 world,
                 rule,
                 controller,
                 source,
-                target,
+                TargetCandidate {
+                    target,
+                    stack_item,
+                    greatest_power: &greatest_power,
+                },
                 qualification,
-            ) && emit(target, None);
+            )
+        };
+        if let Some(target) = nonstack_request {
+            if matches!(target,Target::Card(id) if id as usize >= self.state.objects.len()) {
+                return false;
+            }
+            return matches(target, None) && emit(target, None);
         }
         if requested.is_none() && !stack_only {
             legality_work::charge(self.state.objects.len());
             for player in [Player::P0, Player::P1] {
                 let target = Target::Player(player);
-                if self.target_matches_in_world(
-                    world,
-                    rule,
-                    controller,
-                    source,
-                    target,
-                    qualification,
-                ) && emit(target, None)
-                {
+                if matches(target, None) && emit(target, None) {
                     return true;
                 }
             }
             for id in 0..self.state.objects.len() {
                 let target = Target::Card(id as CardId);
-                if self.target_matches_in_world(
-                    world,
-                    rule,
-                    controller,
-                    source,
-                    target,
-                    qualification,
-                ) && emit(target, None)
-                {
+                if matches(target, None) && emit(target, None) {
                     return true;
                 }
             }
@@ -5133,14 +5192,7 @@ impl Game {
                 Target::Stack(item.id)
             };
             if requested.is_none_or(|wanted| wanted == target)
-                && self.target_candidate_matches(
-                    world,
-                    rule,
-                    controller,
-                    source,
-                    (target, Some(item)),
-                    qualification,
-                )
+                && matches(target, Some(item))
                 && emit(target, Some(item))
             {
                 return true;
@@ -6025,6 +6077,7 @@ impl Game {
                         | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
                         | EffectChoiceKind::ReturnToHand
                         | EffectChoiceKind::ReturnSnowLands(_)
+                        | EffectChoiceKind::ReturnLands(_)
                         | EffectChoiceKind::UntapCreatures(_)
                 ) || forage::is_forage_cost(spec)
                     || evidence::threshold(spec).is_some()
@@ -6400,6 +6453,9 @@ impl Game {
                     stats.power.max(stats.toughness) >= i128::from(minimum)
                 }
                 crate::SearchFilter::NoAbilities => !self.object_has_rules_abilities(id),
+                crate::SearchFilter::Historic => {
+                    ability_world::CharacteristicWorld::historic(self, id)
+                }
                 crate::SearchFilter::Snow => ability_world::CharacteristicWorld::snow(self, id),
                 crate::SearchFilter::Subtype(subtype) => self.has_subtype(id, subtype),
                 crate::SearchFilter::NonSubtype(subtype) => !self.has_subtype(id, subtype),

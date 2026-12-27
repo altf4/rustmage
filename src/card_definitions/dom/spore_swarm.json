@@ -1,0 +1,50 @@
+{
+  "name": "Spore Swarm",
+  "catalogue_id": 12104,
+  "oracle_id": "8fb599a7-2c61-446b-a7a7-cd5367f9b796",
+  "facts_sha256": "8e1283cbf9fc07ba0a81c640c756db1b75460a2353ba6dffc42fca8210d91a02",
+  "physical_metadata_sha256": "0ffabe68abc697430f3529f03aeda4af7dd9ccf8e9381b3d376f9da0807fae32",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SporeSwarm.java",
+  "java_sha256": "f99974ef10c3bb9febd4e90b25c6b7b586f70763939f876c04dfa044266a80f7",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/SaprolingToken.java",
+      "sha256": "964cee4ec38d919252e3eae39cf2ae36a339cafef3ecf2671cc7d2ead9234d47"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "b2314215-23af-4c8e-860f-b029e151af36",
+    "set": "dom",
+    "collector_number": "180",
+    "uri": "https://scryfall.com/card/dom/180/spore-swarm?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b2314215-23af-4c8e-860f-b029e151af36",
+    "type_line": "Instant",
+    "oracle_text_sha256": "3cbd743e48a58ff370cf4447d17d21ec6ab266c6ed4cc16811106f87c46c34a9",
+    "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
+  },
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands.rs::saproling_migration_and_spore_swarm_create_only_the_printed_token_quantities"
+}

@@ -1,0 +1,50 @@
+{
+  "name": "Gideon's Reproach",
+  "catalogue_id": 11918,
+  "oracle_id": "ec43d67c-2254-4782-8bd4-3318b25907e6",
+  "facts_sha256": "abd47a0c30c47bae9da4bca9495da90a79b261aab0873c4820276ba682ed9443",
+  "physical_metadata_sha256": "0231f4a4f00208f70c6e74cb1f923a179873e8c58c2ed3d6cc82ab66fce4058b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GideonsReproach.java",
+  "java_sha256": "a45aa1ac653ec805e425bedfadb87f357d1910ba70a573e6a75f68034975405e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetAttackingOrBlockingCreature.java",
+      "sha256": "9189ffcb3f50a8a262aa70b884d39333a1b1681897b0957724c77eb0bb163f09"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "7b771f44-ce32-41a2-b219-738924b7f42d",
+    "set": "dom",
+    "collector_number": "19",
+    "uri": "https://scryfall.com/card/dom/19/gideons-reproach?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7b771f44-ce32-41a2-b219-738924b7f42d",
+    "type_line": "Instant",
+    "oracle_text_sha256": "a19f9df233d4178be2f0a643d2c5aa98fd44a59c906e5c075f8e558bba7e639c",
+    "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
+  },
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_interactions.rs::baird_collects_attack_mana_and_gideons_reproach_hits_the_participant"
+}

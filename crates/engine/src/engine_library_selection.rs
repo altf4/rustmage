@@ -64,6 +64,7 @@ pub(super) enum LibrarySelectionCompletion {
     },
     RememberExile,
     OpponentRememberExile,
+    OpponentChoosesPublicHandCard,
     SacrificeEnteredAtNextOwnEndStep,
     BattlefieldFallbackToHand {
         keywords: Keywords,
@@ -73,6 +74,14 @@ pub(super) enum LibrarySelectionCompletion {
 }
 
 impl LibrarySelectionCompletion {
+    fn chooser(self, controller: Player, owner: Player) -> Player {
+        match self {
+            Self::RevealHandsInTurnOrder => owner,
+            Self::OpponentRememberExile | Self::OpponentChoosesPublicHandCard => controller.other(),
+            _ => controller,
+        }
+    }
+
     fn tracks_hand_selection(self) -> bool {
         matches!(
             self,
@@ -221,6 +230,9 @@ impl Game {
                     .is_some_and(|kind| kind.matches(self.current_kinds(id), c)),
                 LibrarySelectionFilter::SourceChosenCreatureType => {
                     chosen_type.is_some_and(|kind| self.has_subtype(id, kind.name()))
+                }
+                LibrarySelectionFilter::Historic => {
+                    ability_world::CharacteristicWorld::historic(self, id)
                 }
                 LibrarySelectionFilter::Legendary => {
                     ability_world::CharacteristicWorld::legendary(self, id)
@@ -682,6 +694,31 @@ impl Game {
         )
     }
 
+    pub(super) fn start_opponent_revealed_hand_pick(
+        &mut self,
+        item: &SpellView,
+        counter: CounterKind,
+    ) -> bool {
+        self.start_library_selection_completion(
+            item,
+            LibrarySelectionEffect {
+                spec: LibrarySelectionSpec {
+                    look: 2,
+                    count: LibrarySelectionCount::Fixed(1),
+                    filter: LibrarySelectionFilter::Any,
+                    optional: false,
+                    reveal: true,
+                    remainder: LibraryRemainder::ExileWithCounter(counter),
+                },
+                look: LibraryLook::Fixed(2),
+                destination: LibraryPickDestination::Hand,
+                public: true,
+                maximum_mana_value: None,
+            },
+            LibrarySelectionCompletion::OpponentChoosesPublicHandCard,
+        )
+    }
+
     fn start_library_selection_for_owner(
         &mut self,
         item: &SpellView,
@@ -699,7 +736,8 @@ impl Game {
                 unreachable!("assigned after the destination choice")
             }
             LibrarySelectionCompletion::RememberHandCount
-            | LibrarySelectionCompletion::GainLifeForLegendary(_) => {
+            | LibrarySelectionCompletion::GainLifeForLegendary(_)
+            | LibrarySelectionCompletion::OpponentChoosesPublicHandCard => {
                 assert_eq!(effect.destination, LibraryPickDestination::Hand);
             }
             LibrarySelectionCompletion::RememberEnteredCount(_) => {
@@ -727,11 +765,7 @@ impl Game {
             completion != LibrarySelectionCompletion::MayTransform
                 || effect.spec.count == LibrarySelectionCount::Fixed(1)
         );
-        let chooser = match completion {
-            LibrarySelectionCompletion::RevealHandsInTurnOrder => owner,
-            LibrarySelectionCompletion::OpponentRememberExile => item.controller.other(),
-            _ => item.controller,
-        };
+        let chooser = completion.chooser(item.controller, owner);
         let mut spec = effect.spec;
         if let LibrarySelectionCount::DistinctCreatureTypes(types) = spec.count {
             assert!(
@@ -869,7 +903,12 @@ impl Game {
         }
         let public_color_pairs =
             effect.public && spec.count == LibrarySelectionCount::DistinctTwoColorPairs;
-        if completion == LibrarySelectionCompletion::OpponentRememberExile || public_color_pairs {
+        let public_hand_pick =
+            completion == LibrarySelectionCompletion::OpponentChoosesPublicHandCard;
+        if public_hand_pick
+            || completion == LibrarySelectionCompletion::OpponentRememberExile
+            || public_color_pairs
+        {
             for r in &remaining {
                 self.record_zone_reveal(
                     self.state.objects[r.card as usize].card,
@@ -1113,7 +1152,7 @@ impl Game {
             .selection
             .as_mut()
             .or_rollback("selection");
-        if minimum == frame.remaining.len() && !frame.public {
+        if minimum == frame.remaining.len() && (!frame.public || public_hand_pick) {
             frame.selected = std::mem::take(&mut frame.remaining);
             return self.finish_library_selection_internal();
         }
@@ -2249,6 +2288,16 @@ impl Game {
                 let events = self.move_objects_raw(&ids, Zone::Graveyard);
                 self.finish_zone_events(&events, &[]);
             }
+            LibraryRemainder::ExileWithCounter(kind) => {
+                let ids: Vec<_> = f.remaining.iter().map(|object| object.card).collect();
+                let events = self.move_objects_raw(&ids, Zone::Exile);
+                for event in events.iter().filter(|event| {
+                    event.moved && event.destination == Zone::Exile && event.was_card
+                }) {
+                    self.add_counter(event.after.card, kind, 1);
+                }
+                self.finish_zone_events(&events, &[]);
+            }
             LibraryRemainder::Keep => (),
             LibraryRemainder::Shuffle => {
                 self.shuffle_library_cards(owner);
@@ -2522,11 +2571,9 @@ impl Game {
                     current,
                     self.shares_information(
                         viewer,
-                        if current.completion == LibrarySelectionCompletion::OpponentRememberExile {
-                            resolution.item.controller.other()
-                        } else {
-                            resolution.item.controller
-                        },
+                        current
+                            .completion
+                            .chooser(resolution.item.controller, current.owner),
                     ),
                 )
             };
@@ -2678,6 +2725,7 @@ impl Game {
                 LibraryRemainder::OneToBottomThenExileLastToPlay => {
                     "one_to_bottom_then_exile_last_to_play"
                 }
+                LibraryRemainder::ExileWithCounter(_) => "exile_with_counter",
                 LibraryRemainder::Keep => "keep",
                 LibraryRemainder::OptionalGraveyard => "optional_graveyard",
                 LibraryRemainder::OptionalBottom => "optional_bottom",

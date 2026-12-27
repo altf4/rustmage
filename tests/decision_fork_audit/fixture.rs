@@ -230,16 +230,27 @@ impl Trial<'_> {
     }
     #[track_caller]
     pub fn act(&mut self, action: Action) {
+        self.dispatch(action, true);
+    }
+
+    #[track_caller]
+    pub fn act_raw(&mut self, action: Action) {
+        self.dispatch(action, false);
+    }
+
+    #[track_caller]
+    fn dispatch(&mut self, action: Action, require_index: bool) {
         let kind = self.kind();
         let p = self.game().actor().unwrap();
         let rev = self.game().revision();
         let menu = self.game().legal_actions();
-        let index = menu.iter().position(|a| a == &action).unwrap_or_else(|| {
-            panic!(
-                "{action:?} absent from {p:?} {kind:?} {:?}",
-                &menu[..menu.len().min(20)]
-            )
-        });
+        let index = menu.iter().position(|a| a == &action);
+        assert_eq!(
+            index.is_some(),
+            require_index,
+            "unexpected menu membership for {action:?} from {p:?} {kind:?} {:?}",
+            &menu[..menu.len().min(20)]
+        );
         assert_ne!(action, Action::Concede);
         let host = &self.live[p.index()];
         let before = host.snapshot();
@@ -293,7 +304,11 @@ impl Trial<'_> {
             sibling.apply(p, other.clone()).unwrap();
         } else {
             self.audit.forced += 1;
-            sibling.apply_index(p, rev, index).unwrap();
+            if let Some(index) = index {
+                sibling.apply_index(p, rev, index).unwrap();
+            } else {
+                sibling.apply(p, action.clone()).unwrap();
+            }
             assert!(sibling.snapshot() == raw.snapshot());
         }
         sibling.restore(&snap).unwrap();
@@ -301,14 +316,18 @@ impl Trial<'_> {
             sibling.apply_at(&root, action.clone()),
             Err(Error::StaleRevision)
         );
-        assert_eq!(
-            sibling.apply_index(p, rev, index),
-            Err(Error::StaleRevision)
-        );
         assert!(sibling.snapshot() == snap);
-        sibling
-            .apply_index(p, sibling.game().revision(), index)
-            .unwrap();
+        if let Some(index) = index {
+            assert_eq!(
+                sibling.apply_index(p, rev, index),
+                Err(Error::StaleRevision)
+            );
+            sibling
+                .apply_index(p, sibling.game().revision(), index)
+                .unwrap();
+        } else {
+            sibling.apply(p, action.clone()).unwrap();
+        }
         self.reference.apply(p, action.clone()).unwrap();
         self.actions[p.index()].push(action.clone());
         assert!(

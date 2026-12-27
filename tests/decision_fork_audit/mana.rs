@@ -3,9 +3,11 @@ use super::*;
 pub(super) fn exercise(audit: &mut Audit) {
     manual_filter(audit);
     waiting_trigger(audit);
+    super::dom_black_red::exercise_nested_sacrifice_mana(audit);
     variable_cost(audit);
     riot_payment(audit);
     land_tap_bonus(audit);
+    land_mana_replacement(audit);
     expiry(audit);
     let mut t = Deal::new(&[])
         .companion("Keruga, the Macrosage")
@@ -360,4 +362,68 @@ fn public_commander_funds_a_spell_in_a_reconstructed_world() {
         )
         .is_err()
     );
+}
+
+fn land_mana_replacement(audit: &mut Audit) {
+    const CAP: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::LimitLandManaToOneColorless],
+        }],
+        ..opener(2, 2)
+    };
+    const TRIPLE: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::ControlledTapManaMultiplier(3)],
+        }],
+        ..opener(2, 2)
+    };
+    const LAND: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                tap: true,
+                ..ActivationCost::ZERO
+            },
+            ..ability(&[Instruction::AddMana(ManaProduction::Fixed([
+                0, 0, 0, 0, 2, 0,
+            ]))])
+        }],
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Unknown Shores", "Grizzly Bears", "Bear Cub", "Hill Giant"])
+        .rules("Unknown Shores", &LAND)
+        .rules("Grizzly Bears", &CAP)
+        .rules("Bear Cub", &TRIPLE)
+        .rules("Hill Giant", &TRIPLE)
+        .begin(audit);
+    t.open();
+    t.land("Unknown Shores");
+    let land = t.id("Unknown Shores");
+    let cap = t.id("Grizzly Bears");
+    t.pick(|action| matches!(action, Action::ActivateMana { card, .. } if *card == land));
+    assert_eq!(t.kind(), K::ManaProductionReplacement);
+    assert_eq!(t.game().actor(), Some(P0));
+    let production = t.game().observe(P1).mana_production_replacement.unwrap();
+    assert_eq!(production.player, P0);
+    assert_eq!(production.source, t.game().object_ref(land));
+    assert_eq!(production.production, [0, 0, 0, 0, 2, 0]);
+    let first_factor = t.id("Bear Cub");
+    t.pick(|action| {
+        matches!(action, Action::ChooseReplacement { source, .. } if source.card == first_factor)
+    });
+    assert_eq!(t.kind(), K::ManaProductionReplacement);
+    let view = t.game().observe(P0);
+    assert_eq!(view.players[0].mana, [0; 6]);
+    assert_eq!(
+        view.mana_production_replacement.unwrap().production,
+        [0, 0, 0, 0, 6, 0]
+    );
+    t.pick(
+        |action| matches!(action, Action::ChooseReplacement { source, .. } if source.card == cap),
+    );
+    assert_eq!(t.game().observe(P0).players[0].mana, [0, 0, 0, 0, 0, 3]);
 }

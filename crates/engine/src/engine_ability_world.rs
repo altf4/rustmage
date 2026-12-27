@@ -18,6 +18,36 @@ thread_local! {
     pub(super) static TEST_ENTRY_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static LOYALTY_GRANT_SCANS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static MOX_AMBER_COLOR_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_loyalty_grant_scans() -> usize {
+        LOYALTY_GRANT_SCANS.replace(0)
+    }
+    pub fn take_mox_amber_color_rows() -> usize {
+        MOX_AMBER_COLOR_ROWS.replace(0)
+    }
+}
+
+fn has_loyalty_activation_grant<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+) -> bool {
+    #[cfg(feature = "test-support")]
+    LOYALTY_GRANT_SCANS.set(LOYALTY_GRANT_SCANS.get().saturating_add(1));
+    cast_origins::has_fragment(world, player, |fragment| {
+        matches!(
+            fragment,
+            StaticAbilityFragment::ControlledPlaneswalkerLoyaltyTwice
+        )
+    })
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) trait CharacteristicWorld {
     fn departed_source_power(&self, source: ObjectRef) -> Option<i128> {
@@ -89,6 +119,10 @@ pub(super) trait CharacteristicWorld {
     // own ability evaluation. Other overlays keep independent queries.
     fn layer_owner(&self) -> Option<ability_evaluation::LayerOwner> {
         None
+    }
+    // Exact animation rows can be shared by a wrapper over the same borrow.
+    fn animation_row_owner(&self) -> Option<ability_evaluation::LayerOwner> {
+        self.layer_owner()
     }
     fn day_night(&self) -> Option<crate::cards::DayNight> {
         self.game().state.day_night
@@ -938,30 +972,23 @@ pub(super) trait CharacteristicWorld {
             keywords
         }
     }
-    fn legendary(&self, id: CardId) -> bool {
-        let intrinsic = self
-            .recipe(id)
+    fn copiable_legendary(&self, id: CardId) -> bool {
+        let recipe = self.recipe(id);
+        recipe
             .overrides
             .and_then(|value| value.legendary)
-            .unwrap_or_else(|| self.recipe(id).top().is_legendary());
-        intrinsic
-            || characteristic_layers::grants_legendary(self, id)
-            || self.object(id).zone == Zone::Battlefield
-                && self.attachment_sources().iter().any(|&source| {
-                    let aura = self.object(source);
-                    aura.zone == Zone::Battlefield
-                        && self.kinds(source) & 1 == 0
-                        && aura.attached_to == Some(self.reference(id))
-                        && aura.card.static_ability_groups().iter().any(|group| {
-                            group.first_layer == crate::cards::AbilityLayer::Type
-                                && group.fragments.iter().any(|fragment| {
-                                    matches!(
-                                        fragment,
-                                        crate::cards::StaticAbilityFragment::AttachedLegendary
-                                    )
-                                })
-                        })
-                })
+            .unwrap_or_else(|| recipe.top().is_legendary())
+    }
+
+    fn legendary(&self, id: CardId) -> bool {
+        self.copiable_legendary(id) || characteristic_layers::grants_legendary(self, id)
+    }
+    fn historic(&self, id: CardId) -> bool {
+        crate::cards::historic(
+            self.kinds(id),
+            || self.legendary(id),
+            |subtype| self.subtypes(id).has(self.definition(id), subtype),
+        )
     }
     fn snow(&self, id: CardId) -> bool {
         let recipe = self.recipe(id);
@@ -1165,15 +1192,20 @@ pub(super) trait CharacteristicWorld {
             keywords
         }
     }
-    fn source_loyalty_usage(&self, id: CardId) -> LoyaltyUsage {
+    fn source_loyalty_usage(&self, id: CardId, kinds: u16) -> LoyaltyUsage {
         let object = self.object(id);
         let mut usage = object.loyalty_usage;
         if object.zone == Zone::Battlefield {
-            if self
-                .game()
-                .player_cast_grants_view(object.controller.index())
-                .is_some_and(|grants| grants.controlled_planeswalker_loyalty_twice)
-                && self.kinds(id) & 64 != 0
+            if kinds & crate::cards::PLANESWALKER_KIND != 0
+                && (self
+                    .game()
+                    .player_cast_grants_view(object.controller.index())
+                    .is_some_and(|grants| grants.controlled_planeswalker_loyalty_twice)
+                    || ability_evaluation::controlled_planeswalker_loyalty_twice(
+                        self,
+                        object.controller,
+                        || has_loyalty_activation_grant(self, object.controller),
+                    ))
             {
                 usage.enable_two(object.controller);
             }
@@ -3242,28 +3274,38 @@ impl ManaInWorld for ManaProduction {
                     u32::from(i < 5 && mask & (1 << i) != 0)
                 }))
             }
-            Self::TapLegendaryPermanentColor => {
-                let mut object = world.object(source).clone();
-                object.tapped = true;
-                let tapped = SourceTappedWorld {
-                    parent: world,
-                    source,
-                    object,
-                };
-                let mut mask = 0;
-                for id in 0..tapped.game().state.objects.len() {
-                    let id = id as CardId;
-                    let permanent = tapped.object(id);
-                    if permanent.zone == Zone::Battlefield
-                        && permanent.controller == controller
-                        && tapped.legendary(id)
-                    {
-                        mask |= tapped.colors(id) & 31;
-                        if mask == 31 {
-                            break;
-                        }
-                    }
-                }
+            Self::TapLegendaryPermanentColor | Self::TapLegendaryCreatureOrPlaneswalkerColor => {
+                let limits_kinds = matches!(self, Self::TapLegendaryCreatureOrPlaneswalkerColor);
+                let cached = limits_kinds
+                    .then(|| {
+                        ability_evaluation::stable_mox_amber_colors(
+                            world,
+                            world.reference(source),
+                            controller,
+                            || {
+                                legendary_mana_colors(world, controller, true, |id| {
+                                    world.legendary(id)
+                                })
+                            },
+                        )
+                    })
+                    .flatten();
+                let mask = cached.unwrap_or_else(|| {
+                    let mut object = world.object(source).clone();
+                    object.tapped = true;
+                    let tapped = SourceTappedWorld {
+                        parent: world,
+                        source,
+                        object,
+                    };
+                    let grants = std::cell::LazyCell::new(|| {
+                        characteristic_layers::legendary_grant_recipients(&tapped)
+                    });
+                    legendary_mana_colors(&tapped, controller, limits_kinds, |id| {
+                        tapped.copiable_legendary(id)
+                            || grants.contains(linear::identity(Some(tapped.reference(id))))
+                    })
+                });
                 if mask == 0 {
                     Self::Fixed([0; 6])
                 } else {
@@ -3367,6 +3409,35 @@ impl ManaInWorld for ManaProduction {
     }
 }
 
+fn legendary_mana_colors<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    controller: Player,
+    limits_kinds: bool,
+    legendary: impl Fn(CardId) -> bool,
+) -> u8 {
+    let mut mask = 0;
+    for id in 0..world.game().state.objects.len() {
+        if limits_kinds {
+            legality_work::charge(1);
+            #[cfg(feature = "test-support")]
+            MOX_AMBER_COLOR_ROWS.set(MOX_AMBER_COLOR_ROWS.get().saturating_add(1));
+        }
+        let id = id as CardId;
+        let permanent = world.object(id);
+        if permanent.zone == Zone::Battlefield
+            && permanent.controller == controller
+            && legendary(id)
+            && (!limits_kinds || world.kinds(id) & (1 | crate::cards::PLANESWALKER_KIND) != 0)
+        {
+            mask |= world.colors(id) & 31;
+            if mask == 31 {
+                break;
+            }
+        }
+    }
+    mask
+}
+
 /// Only the source tap changes in this borrowed production world. Every other
 /// fact, including virtual departures, copies, counters and entry projections,
 /// is read from the parent world. No events are emitted by a feasibility query.
@@ -3378,6 +3449,9 @@ struct SourceTappedWorld<'a, W: CharacteristicWorld + ?Sized> {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<'_, W> {
+    fn animation_row_owner(&self) -> Option<ability_evaluation::LayerOwner> {
+        self.parent.animation_row_owner()
+    }
     fn library_top_hidden_by_payment(&self, owner: Player) -> bool {
         self.parent.library_top_hidden_by_payment(owner)
     }

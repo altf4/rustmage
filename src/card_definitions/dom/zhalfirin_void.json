@@ -1,0 +1,55 @@
+{
+  "name": "Zhalfirin Void",
+  "catalogue_id": 12117,
+  "oracle_id": "13aab4fc-4c89-45e6-8275-b074b00d0ee9",
+  "facts_sha256": "774935faaac120f8287a4abb6877e2d8b4581c20bf22bcea39915797445e178b",
+  "physical_metadata_sha256": "a08812a8e7e120acab4e394b69a0cd403cf520124ab909f10a62f99f775fb185",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/z/ZhalfirinVoid.java",
+  "java_sha256": "6461bbed5583ce167c9d5be27526659211cbfaf33ad9536f10d45b8329a511fb",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/ColorlessManaAbility.java",
+      "sha256": "4987cb71ee89f496075de0f3a30824281e53300d701d9c7442230e7a7ec2e03a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "e03f41f3-7304-4b45-bc16-fa1ddcc5eff0",
+    "set": "dom",
+    "collector_number": "249",
+    "uri": "https://scryfall.com/card/dom/249/zhalfirin-void?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e03f41f3-7304-4b45-bc16-fa1ddcc5eff0",
+    "type_line": "Land",
+    "oracle_text_sha256": "b1d1381c44888757dc6de2183bdb66172fdbf1e3972d0d9cdfc3faeb151bc964",
+    "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
+  },
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands_lands.rs::zhalfirin_void_scries_privately_then_taps_for_colorless"
+}

@@ -565,6 +565,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::PlayGrantedGraveyardLand { .. }
             | Action::PlaySelectedOutsideLand => 79,
             Action::AnnounceMana { .. }
+            | Action::AnnounceManaWithSacrifice { .. }
             | Action::AnnounceGrantedMana { .. }
             | Action::AnnounceGrantedManaTemplate { .. }
             | Action::AnnounceSelfGrantedMana { .. }

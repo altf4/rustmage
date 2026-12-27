@@ -145,9 +145,12 @@ impl CreatureTypeSet {
     }
     pub(super) fn contains(self, name: &str) -> bool {
         !self.is_empty()
-            && crate::cards::CREATURE_TYPES
-                .binary_search(&name)
-                .is_ok_and(|index| self.0[index / 64] & (1 << (index % 64)) != 0)
+            && crate::cards::CreatureType::from_name(name)
+                .is_some_and(|kind| self.contains_type(kind))
+    }
+    pub(super) fn contains_type(self, kind: crate::cards::CreatureType) -> bool {
+        let index = kind.index();
+        self.0[index / 64] & (1 << (index % 64)) != 0
     }
 }
 impl Serialize for CreatureTypeSet {
@@ -1306,14 +1309,8 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
     if characteristic_layers::loyalty_creature_applications(world, id)
         .next()
         .is_some()
-        || world.roles().is_some_and(|roles| {
-            roles.animations.iter().any(|row| {
-                row.object == reference
-                    && (row.creature_only
-                        || row.artifact_noncreature
-                        || row.enchantment_noncreature)
-            })
-        })
+        || ability_evaluation::animation_rows(world, reference)
+            .any(|row| row.creature_only || row.artifact_noncreature || row.enchantment_noncreature)
     {
         mask.card_types = Some(target_kinds);
     }
@@ -1977,9 +1974,10 @@ impl Game {
         );
     }
 
-    pub(super) fn set_target_basic_land_type_until_cleanup(
+    pub(super) fn choose_target_basic_land_type_until_cleanup(
         &mut self,
         kind: crate::cards::BasicLandType,
+        replace: bool,
     ) {
         let item = &self.state.active_resolution().item;
         let Some(source) = item.source else {
@@ -1991,7 +1989,7 @@ impl Game {
             .filter(|&id| self.on_battlefield(id) && self.current_kinds(id) & 2 != 0)
             .map(|id| self.object_ref(id))
             .collect();
-        self.record_basic_land_types(source.object, &recipients, &[kind], None, true, true);
+        self.record_basic_land_types(source.object, &recipients, &[kind], None, true, replace);
         self.refresh_copy_grant_availability();
     }
 

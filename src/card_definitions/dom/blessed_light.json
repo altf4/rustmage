@@ -1,0 +1,55 @@
+{
+  "name": "Blessed Light",
+  "catalogue_id": 11904,
+  "oracle_id": "918b3860-e96c-45b5-b0e6-e82cad9f304d",
+  "facts_sha256": "5221b6edee0c3955f4ade1c02c805b228453128ac31bbba54c81112546aea281",
+  "physical_metadata_sha256": "99ddab22411a0b328b604475de99d1a1077af4323d77edd3c254527e7c59dbc0",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BlessedLight.java",
+  "java_sha256": "d5a4867c9513ed71913d2112c91ce32d3c4cb94d6878918e9e9c4d8b672de403",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "4cf3eb65-0f52-49c1-8243-14ce05de9f3b",
+    "set": "dom",
+    "collector_number": "7",
+    "uri": "https://scryfall.com/card/dom/7/blessed-light?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4cf3eb65-0f52-49c1-8243-14ce05de9f3b",
+    "type_line": "Instant",
+    "oracle_text_sha256": "31e26d7f3cdab1b67fcb31b4f409616082eba1a858e8ce18900edb0cefccd804",
+    "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
+  },
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_basics.rs::blessed_light_exiles_its_union_and_seal_away_tracks_the_tapped_creature"
+}

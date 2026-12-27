@@ -1,7 +1,7 @@
 //! Real replacement choices and the deterministic part of a projected life gain.
 use super::ability_world::CharacteristicWorld;
 use super::*;
-use crate::cards::StaticAbilityFragment;
+use crate::cards::{ChoiceColor, StaticAbilityFragment};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -211,6 +211,76 @@ impl Game {
         if loser == controller && draw_controller_loss {
             self.draw_many(controller, actual_loss as u128);
         }
+    }
+
+    pub(super) fn exchange_life_with_source_power(&mut self, item: &SpellView) {
+        let Some(source) = item.source.filter(|source| {
+            self.on_battlefield(source.id)
+                && self.object_ref(source.id) == source.object
+                && self.is_creature(source.id)
+        }) else {
+            return;
+        };
+        let player = item.controller;
+        let life = self.state.players[player.index()].life;
+        let power = self.stats(source.id).power;
+        let gain = if power > life {
+            if !self.can_pay_by_gaining_life(player) {
+                return;
+            }
+            self.plan_life_gain(
+                player,
+                power
+                    .checked_sub(life)
+                    .capacity("life exchange gain exhausted"),
+            )
+        } else {
+            0
+        };
+        let loss = (life > power).then(|| {
+            let amount = life
+                .checked_sub(power)
+                .capacity("life exchange loss exhausted");
+            self.plan_life_loss(player, amount, 0)
+        });
+
+        self.set_permanent_base_stats(item, Subject::Source, Some(life), None);
+        self.commit_life_gain(player, gain);
+        if let Some(loss) = loss {
+            self.apply_single_loss_plan(player, loss);
+        }
+    }
+
+    pub(super) fn white_instant_or_sorcery(&self, item: &SpellView) -> bool {
+        let Some(source) = item.source.filter(|_| item.kind == StackKind::Spell) else {
+            return false;
+        };
+        let (kinds, colors) = if self.object_ref(source.id) == source.object
+            && self.state.objects[source.id as usize].zone == Zone::Stack
+        {
+            (
+                self.spell_face_kinds(source.object, source.card),
+                characteristic_layers::stack_colors(self, source.id, source.card),
+            )
+        } else {
+            (source.facts.kinds, source.facts.colors)
+        };
+        kinds & (4 | 8) != 0 && colors & (1 << ChoiceColor::White.index()) != 0
+    }
+
+    pub(super) fn resolving_white_spell_causes_life_gain(&self) -> bool {
+        self.state.announcing.is_none()
+            && self.state.activation_payment.is_none()
+            && self
+                .state
+                .resolving
+                .as_ref()
+                .is_some_and(|resolution| self.white_instant_or_sorcery(&resolution.item))
+    }
+
+    pub(super) fn gain_life_from_mana_ability(&mut self, player: Player, base: i128) {
+        let amount = self.plan_life_gain(player, base);
+        self.commit_life_gain_caused_by(player, amount, false);
     }
 
     pub(super) fn gain_life(&mut self, player: Player, base: i128) {

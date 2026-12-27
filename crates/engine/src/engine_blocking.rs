@@ -166,6 +166,13 @@ impl Game {
                     })
                 };
                 match *fragment {
+                    StaticAbilityFragment::CannotBeBlockedAfterHistoricCast => {
+                        let controller = self.state.objects[attacker as usize].controller;
+                        self.state.players[controller.index()]
+                            .turn_facts
+                            .historic_spell_cast
+                            && active()
+                    }
                     StaticAbilityFragment::CannotBeBlockedIfSourcePowerAtMost(maximum) => {
                         active() && self.stats(attacker).power <= maximum
                     }

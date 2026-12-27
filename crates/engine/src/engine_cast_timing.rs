@@ -98,21 +98,28 @@ impl Game {
             && self.state.resolving.is_none()
     }
 
-    pub(super) fn cast_timing_granted(&self, actor: Player, chosen: Card) -> bool {
-        self.cast_timing_granted_with_types(actor, chosen, &[])
+    pub(super) fn cast_timing_granted(
+        &self,
+        actor: Player,
+        object: ObjectRef,
+        chosen: Card,
+    ) -> bool {
+        self.cast_timing_granted_with_types(actor, object, chosen, &[])
     }
     pub(super) fn cast_timing_granted_with_types(
         &self,
         actor: Player,
+        object: ObjectRef,
         chosen: Card,
         additional_types: &[&str],
     ) -> bool {
-        self.as_though_cast_timing(actor, chosen, additional_types)
+        self.as_though_cast_timing(actor, object, chosen, additional_types)
             .available()
     }
     pub(super) fn spell_cast_timing(
         &self,
         actor: Player,
+        object: ObjectRef,
         chosen: Card,
         sorcery: bool,
         route_grants_flash: bool,
@@ -125,19 +132,22 @@ impl Game {
         {
             CastTiming::Unrestricted
         } else {
-            self.as_though_cast_timing(actor, chosen, additional_types)
+            self.as_though_cast_timing(actor, object, chosen, additional_types)
         }
     }
     fn as_though_cast_timing(
         &self,
         actor: Player,
+        object: ObjectRef,
         chosen: Card,
         additional_types: &[&str],
     ) -> CastTiming {
         // CR 601.3b permits considering declaration choices before beginning a cast.
         // Keep an X-dependent permission conditional until the declaration is made.
         let own_timing = chosen.self_cast_timing();
-        let subtypes = subtypes::spell_subtypes(self, actor, chosen, GrantedSubtypes::default());
+        let effective_kinds =
+            std::cell::LazyCell::new(|| self.spell_face_kinds_for(actor, object, chosen));
+        let legendary = std::cell::LazyCell::new(|| self.spell_face_legendary(object, chosen));
         if own_timing.is_some_and(|condition| self_cast_timing_applies(self, actor, condition))
             || chosen.is_creature()
                 && self
@@ -147,31 +157,31 @@ impl Game {
                     .is_some_and(|r| r.creature_flash_and_entry_counters[actor.index()] != 0)
             || self.temporary_flash_allows(actor, chosen)
             || self.state.static_sources.iter().any(|&source| {
-                let object = &self.state.objects[source as usize];
-                object.zone == Zone::Battlefield
+                let provider = &self.state.objects[source as usize];
+                self.on_battlefield(source)
                     && self.printed_abilities_available(source)
-                    && object.controller == actor
-                    && (!object.card.cast_timing_requires_opponent_spell()
+                    && provider.controller == actor
+                    && !provider.card.cast_timing_grants().is_empty()
+                    && (!provider.card.cast_timing_requires_opponent_spell()
                         || self.state.players[actor.other().index()].spells_cast_this_turn > 0)
                     && self.step_guard(
-                        object.card.cast_timing_guard(),
+                        provider.card.cast_timing_guard(),
                         actor,
                         self.object_ref(source),
-                        object.tapped,
+                        provider.tapped,
                     )
-                    && object.card.cast_timing_grants().iter().any(|filter| {
-                        filter.matches_characteristics(
+                    && provider.card.cast_timing_grants().iter().any(|filter| {
+                        filter.matches_characteristics_with_legendary(
                             chosen,
                             chosen.fixed_mana_value(),
-                            characteristic_layers::add_nonland_permanent_artifact(
-                                self,
-                                actor,
-                                chosen.kind_mask(),
-                            ),
+                            *effective_kinds,
                             |subtype| {
-                                additional_types.contains(&subtype) || subtypes.has(chosen, subtype)
+                                additional_types.contains(&subtype)
+                                    || self
+                                        .proposed_spell_has_subtype(actor, object, chosen, subtype)
                             },
                             |wanted| chosen.keywords().intersects(wanted),
+                            || *legendary,
                         )
                     })
             })
@@ -200,6 +210,7 @@ impl Game {
             );
         self.spell_cast_timing(
             item.controller,
+            source.object,
             source.card,
             sorcery,
             independent_timing,

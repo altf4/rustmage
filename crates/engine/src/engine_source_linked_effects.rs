@@ -35,6 +35,7 @@ pub enum SourceLinkedEffectKind {
     /// Uses the source as the permanent lifetime anchor for the player recipient.
     PreventPlayerCounters(Player),
     PreventUntap,
+    PreventControllerUntapWhileSourceControlled,
     /// The recipient cannot phase in while the resolving controller controls the source.
     PreventPhaseIn,
     /// Source-independent prohibition ending at the recipient’s first untap.
@@ -124,6 +125,7 @@ impl SourceLinkedEffectKind {
         matches!(
             self,
             Self::PreventUntap
+                | Self::PreventControllerUntapWhileSourceControlled
                 | Self::GrantKeywordsWhileSourceControlled(_)
                 | Self::PreventPhaseIn
                 | Self::ControlWhileSourceControlled
@@ -813,6 +815,7 @@ impl Game {
                     || matches!(
                         row.kind,
                         SourceLinkedEffectKind::PreventPhaseIn
+                            | SourceLinkedEffectKind::PreventControllerUntapWhileSourceControlled
                             | SourceLinkedEffectKind::ControlWhileSourceControlled
                             | SourceLinkedEffectKind::CombatLockWhileSourceControlled
                     ))

@@ -572,6 +572,7 @@ impl Game {
             self.commit_forage(
                 self.semantic_actor().or_rollback("semantic actor"),
                 &selection,
+                self.resolving_white_spell_causes_life_gain(),
             );
             self.run_program();
         }
@@ -594,7 +595,12 @@ impl Game {
         }));
         self.state.pending = Pending::Forage { player };
     }
-    pub(super) fn commit_forage(&mut self, player: Player, selection: &ForageSelection) {
+    pub(super) fn commit_forage(
+        &mut self,
+        player: Player,
+        selection: &ForageSelection,
+        from_white_spell: bool,
+    ) {
         assert!(selection.complete());
         for &r in &selection.selected {
             assert_eq!(self.object_ref(r.card), r);
@@ -614,9 +620,10 @@ impl Game {
             );
         }
         match selection.route.or_rollback("route") {
-            ForageRoute::Food => {
-                self.sacrifice_payment_batch(&[(player, selection.selected[0].card)])
-            }
+            ForageRoute::Food => self.sacrifice_payment_batch_caused_by(
+                &[(player, selection.selected[0].card)],
+                from_white_spell,
+            ),
             ForageRoute::ExileThree => {
                 let ids: Vec<_> = selection.selected.iter().map(|r| r.card).collect();
                 let events = self.move_objects_raw(&ids, Zone::Exile);

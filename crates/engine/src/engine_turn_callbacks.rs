@@ -321,6 +321,9 @@ impl Game {
             row.item.controller == caster
                 && match row.event {
                     TurnCallbackEvent::SpellCast => cast.is_some(),
+                    TurnCallbackEvent::InstantSorceryCastThisTurn => {
+                        cast.is_some_and(|event| event.kinds & (4 | 8) != 0)
+                    }
                     TurnCallbackEvent::FirstCastWithLinkedName => spell_name
                         .is_some_and(|spell| row.names.iter().any(|name| name.matches(spell))),
                     TurnCallbackEvent::SpellCastManaValueAtLeast(minimum) => {

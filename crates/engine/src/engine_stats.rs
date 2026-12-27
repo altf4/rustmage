@@ -446,6 +446,7 @@ impl Game {
                     | TriggerCondition::FirstLifeLostThisTurn
                     | TriggerCondition::LifePaid { .. }
                     | TriggerCondition::LifeGainedOrLostOwnTurn
+                    | TriggerCondition::LifeGainedFromWhiteInstantSorcery
             )
         }) {
             register(&mut self.state.life_sources);
@@ -571,6 +572,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::PermanentsCantPhaseIn
                             | crate::cards::StaticAbilityFragment::ControlledInstantSorceryKeywords(_)
                             | crate::cards::StaticAbilityFragment::ControlledInstantSorcerySubtypeKeywords { .. }
+                            | crate::cards::StaticAbilityFragment::ControlledInstantSorceryColorKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ReplaceLifePaymentWithLibraryExile
                             | crate::cards::StaticAbilityFragment::NoSpellsOrNonmanaDuringCombat
                             | crate::cards::StaticAbilityFragment::OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast
@@ -606,6 +608,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::BasicLandTapManaBonus(_)
                             | crate::cards::StaticAbilityFragment::ControlledBasicLandManaMultiplier(_)
                             | crate::cards::StaticAbilityFragment::ControlledTapManaMultiplier(_)
+                            | crate::cards::StaticAbilityFragment::LimitLandManaToOneColorless
                             | crate::cards::StaticAbilityFragment::DoubleDrawExceptFirst
                             | crate::cards::StaticAbilityFragment::DoubleDraw
                             | crate::cards::StaticAbilityFragment::ScryBeforeControlledCreatureExplores
@@ -627,6 +630,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpponentSpellTaxDuringOwnTurn(_)
                             | crate::cards::StaticAbilityFragment::OpponentSpellKindTax { .. }
                             | crate::cards::StaticAbilityFragment::NoncreatureSpellTax(_)
+                            | crate::cards::StaticAbilityFragment::SpellTaxPerPriorCast
                             | crate::cards::StaticAbilityFragment::OpponentCannotCastLinkedNames
                             | crate::cards::StaticAbilityFragment::OpponentNamedSpellTax(_)
                             | crate::cards::StaticAbilityFragment::EnchantedPlayerNamedSpellTax(_)
@@ -735,6 +739,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledAdventureCreatureEntryCounter
                             | crate::cards::StaticAbilityFragment::OtherControlledNonHumanEntryCounter
                             | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(_)
+                            | crate::cards::StaticAbilityFragment::ControlledPlaneswalkerLoyaltyTwice
                             | crate::cards::StaticAbilityFragment::AttacksEachCombat
                             | crate::cards::StaticAbilityFragment::BlocksEachCombat
                             | crate::cards::StaticAbilityFragment::MustBeBlockedByAll
@@ -755,6 +760,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledPermanentsIgnoreLegendRule
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeIgnoresLegendRule(_)
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedIfSourcePowerAtMost(_)
+                            | crate::cards::StaticAbilityFragment::CannotBeBlockedAfterHistoricCast
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesWithLessPower
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtLeast(_)
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesWithKeyword(_)
@@ -782,6 +788,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::PlayerProtectionFromOpponents
                             | crate::cards::StaticAbilityFragment::PlayerProtectionFromChosenName
                             | crate::cards::StaticAbilityFragment::ActivateControlledCreaturesAsHaste
+                            | crate::cards::StaticAbilityFragment::CantLoseGame
                             | crate::cards::StaticAbilityFragment::CantLoseGameAndOpponentsCantWin
                             | crate::cards::StaticAbilityFragment::CantLoseFromNonpositiveLife
                             | crate::cards::StaticAbilityFragment::OpposingCreatureHexproofAndWardDisabled
@@ -855,6 +862,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledCreatureBonusPerSubtype { .. }
                             | crate::cards::StaticAbilityFragment::NontokenCreatureBonusPerSameName
                             | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureBonus(_)
+                            | crate::cards::StaticAbilityFragment::OtherControlledLegendaryCreatureBonus(_)
                             | crate::cards::StaticAbilityFragment::ControlledMulticoloredCreatureBonus { .. }
                             | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureScaling { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureSubtype { .. } | crate::cards::StaticAbilityFragment::ControlledCreatureWithCounterSubtype { .. }

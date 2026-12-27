@@ -8,6 +8,31 @@ use crate::cards::{LiveStatValue, LiveStaticEffect, RoleKind, StaticAbilityFragm
 use std::cell::{LazyCell, OnceCell, RefCell};
 use std::ops::RangeBounds;
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static LAYERED_STAT_WORK: std::cell::Cell<(usize, usize)> = const { std::cell::Cell::new((0, 0)) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_layered_stat_work() -> (usize, usize) {
+        LAYERED_STAT_WORK.replace((0, 0))
+    }
+}
+
+#[cfg(feature = "test-support")]
+pub(super) fn record_legendary_creature_stat_walk() {
+    let (sources, counts) = LAYERED_STAT_WORK.get();
+    LAYERED_STAT_WORK.set((sources, counts + 1));
+}
+
+#[derive(Default)]
+struct StatProviderIndex {
+    shared: Vec<CardId>,
+    local_positions: linear::IdMap<usize>,
+    battlefield_counts: [RefCell<Vec<(CountFilter, i128)>>; 2],
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game> {
     world: &'a W,
@@ -15,6 +40,8 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     evaluation: Option<std::rc::Rc<AbilityEvaluation>>,
     attackers: OnceCell<linear::IdIndex>,
     source_terms: RefCell<linear::IdMap<Vec<(StatValue, i128)>>>,
+    stat_providers: Option<StatProviderIndex>,
+    legendary_creature_counts: [OnceCell<i128>; 2],
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<W: CharacteristicWorld + ?Sized> std::ops::Deref for CharacteristicQuery<'_, W> {
@@ -42,7 +69,66 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             evaluation: ability_evaluation::evaluate_if_needed(world),
             attackers: OnceCell::new(),
             source_terms: Default::default(),
+            stat_providers: None,
+            legendary_creature_counts: Default::default(),
         }
+    }
+
+    /// For a whole-board stat query, retain only each exact source's own
+    /// source-only modifiers in its recipient traversal. Preserve the
+    /// original provider order for signed stats and capacity checks.
+    pub(super) fn with_stat_provider_index(mut self) -> Self {
+        let sources = self.world.static_sources();
+        if sources.len() < 2 {
+            return self;
+        }
+        let mut index: Option<StatProviderIndex> = None;
+        for (slot, &source) in legality_work::rows(sources).iter().enumerate() {
+            let card = self.world.object(source).card;
+            let scaling = card.scaling_modifiers();
+            let source_only = !scaling.is_empty()
+                && scaling
+                    .iter()
+                    .all(|modifier| modifier.subject == Subject::Source)
+                && card.static_modifiers().is_empty()
+                && card.enchanted_modifiers().is_empty()
+                && card
+                    .static_ability_groups()
+                    .iter()
+                    .flat_map(|group| group.fragments)
+                    .all(|fragment| matches!(fragment, StaticAbilityFragment::ScalingModifier(..)));
+            if source_only {
+                let index = index.get_or_insert_with(|| StatProviderIndex {
+                    shared: sources[..slot].to_vec(),
+                    ..StatProviderIndex::default()
+                });
+                let key = linear::identity(Some(self.world.reference(source)));
+                *index.local_positions.entry(key) = index.shared.len();
+            } else if let Some(index) = &mut index {
+                index.shared.push(source);
+            }
+        }
+        self.stat_providers = index;
+        self
+    }
+
+    fn stat_providers_for(&self, id: CardId) -> impl Iterator<Item = CardId> + '_ {
+        let (sources, local) = self.stat_providers.as_ref().map_or_else(
+            || (self.world.static_sources(), None),
+            |index| {
+                let key = linear::identity(Some(self.world.reference(id)));
+                (
+                    index.shared.as_slice(),
+                    index.local_positions.get(key).copied(),
+                )
+            },
+        );
+        let (before, after) = sources.split_at(local.unwrap_or(sources.len()));
+        before
+            .iter()
+            .copied()
+            .chain(local.map(|_| id))
+            .chain(after.iter().copied())
     }
 
     /// The same borrowed world owns both the grants and the intrinsic
@@ -160,7 +246,54 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             })
     }
     fn stat_value(&self, value: StatValue, source: ObjectRef, owner: Player) -> i128 {
-        self.game.stat_value_in_world(self, value, source, owner)
+        let evaluate = || self.game.stat_value_in_world(self, value, source, owner);
+        if let Some(providers) = &self.stat_providers
+            && let StatValue::Count(filter) = value
+            && filter.zone == CountZone::Battlefield
+        {
+            // Share the inclusive count within this borrowed world. "Other"
+            // removes only an exact source that contributes to that count.
+            let inclusive = CountFilter {
+                other: false,
+                ..filter
+            };
+            let counts = &providers.battlefield_counts[owner.index()];
+            let cached_count = {
+                let cached = counts.borrow();
+                legality_work::charge(cached.len());
+                cached
+                    .iter()
+                    .find_map(|&(prior, count)| (prior == inclusive).then_some(count))
+            };
+            let count = cached_count.unwrap_or_else(|| {
+                let count =
+                    self.game
+                        .stat_value_in_world(self, StatValue::Count(inclusive), source, owner);
+                counts.borrow_mut().push((inclusive, count));
+                count
+            });
+            let id = source.card;
+            let excludes_source =
+                filter.other && (id as usize) < self.game.state.objects.len() && {
+                    let object = self.object(id);
+                    object.generation == source.generation
+                        && Game::count_object_matches(
+                            inclusive,
+                            source,
+                            owner,
+                            id,
+                            object,
+                            &|id| self.subtypes(id),
+                            &|id, _| self.kinds(id),
+                        )
+                };
+            return count - i128::from(excludes_source);
+        }
+        if self.stat_providers.is_some() && value == StatValue::LegendaryCreaturesYouControl {
+            *self.legendary_creature_counts[owner.index()].get_or_init(evaluate)
+        } else {
+            evaluate()
+        }
     }
     /// Only for static grants evaluated from the source and its controller.
     /// Cache leaves so different thresholds can share one count. Each exact
@@ -467,7 +600,12 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         // Only the small live-source index is traversed. Central zone transitions
         // maintain it, and snapshots own it; no derived stat cache needs invalidation.
         let mut multicolored = None;
-        for &source in self.static_sources() {
+        for source in self.stat_providers_for(id) {
+            #[cfg(feature = "test-support")]
+            {
+                let (sources, counts) = LAYERED_STAT_WORK.get();
+                LAYERED_STAT_WORK.set((sources + 1, counts));
+            }
             let object = self.object(source);
             if object.zone != Zone::Battlefield
                 && !(object.zone == Zone::Command && object.card.is_emblem())
@@ -680,7 +818,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         }
                     }
                     let legendary_bonus = match *fragment {
-                        StaticAbilityFragment::ControlledLegendaryCreatureBonus(bonus) => {
+                        StaticAbilityFragment::ControlledLegendaryCreatureBonus(bonus)
+                        | StaticAbilityFragment::OtherControlledLegendaryCreatureBonus(bonus) => {
                             Some((bonus, None))
                         }
                         StaticAbilityFragment::ControlledLegendaryCreatureScaling {
@@ -690,6 +829,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         _ => None,
                     };
                     if let Some((bonus, value)) = legendary_bonus
+                        && (source != id
+                            || !matches!(
+                                fragment,
+                                StaticAbilityFragment::OtherControlledLegendaryCreatureBonus(_)
+                            ))
                         && object.controller == self.object(id).controller
                         && self.legendary(id)
                         && self.continuous_fragment_available(source, |candidate| {
@@ -1067,6 +1211,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             definition,
             keywords,
             self.kinds(id) & (4 | 8) != 0,
+            || self.world.colors(id),
             |subtype| CharacteristicWorld::subtypes(self, id).has(definition, subtype),
         )
     }
@@ -1081,6 +1226,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             definition,
             definition.keywords(),
             definition.kind_mask() & (4 | 8) != 0,
+            || definition.colors(),
             |subtype| subtypes.has(definition, subtype),
         )
     }
@@ -1090,6 +1236,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         definition: Card,
         mut keywords: Keywords,
         instant_or_sorcery: bool,
+        colors: impl FnOnce() -> u8,
         has_subtype: impl Fn(&str) -> bool,
     ) -> Keywords {
         // The ability that grants this spell flash functions on the stack (CR 113.6e).
@@ -1106,6 +1253,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         if !instant_or_sorcery {
             return keywords;
         }
+        let spell_colors = std::cell::LazyCell::new(colors);
         for &source in self.static_sources() {
             let object = self.object(source);
             if object.zone != Zone::Battlefield || object.controller != controller {
@@ -1122,6 +1270,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         Keywords::SPLIT_SECOND
                     }
                     StaticAbilityFragment::ControlledInstantSorceryKeywords(grant) => grant,
+                    StaticAbilityFragment::ControlledInstantSorceryColorKeywords {
+                        colors,
+                        keywords: grant,
+                    } if *spell_colors & colors != 0 => grant,
                     StaticAbilityFragment::ControlledInstantSorcerySubtypeKeywords {
                         subtype,
                         keywords: grant,
@@ -2009,7 +2161,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         };
         let kinds = self.current_kinds(id);
         let entry_controller_this_turn = self.entry_controller_this_turn(self.object_ref(id));
-        let loyalty_usage = self.source_loyalty_usage(id);
+        let loyalty_usage = self.source_loyalty_usage(id, kinds);
         let (enchanted_or_equipped, modifying_attachment) =
             self.attachment_status(self.reference(id));
         let counters = self.counter_amounts(id);
@@ -2175,6 +2327,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn object(&self, id: CardId) -> &Object {
         self.world.object(id)
     }
+    fn source_loyalty_usage(&self, id: CardId, kinds: u16) -> LoyaltyUsage {
+        self.world.source_loyalty_usage(id, kinds)
+    }
     fn prospective_entrant(&self) -> Option<CardId> {
         self.world.prospective_entrant()
     }
@@ -2246,6 +2401,12 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     }
     fn roles(&self) -> Option<&roles::RoleState> {
         self.world.roles()
+    }
+    fn animation_row_owner(&self) -> Option<ability_evaluation::LayerOwner> {
+        self.world.animation_row_owner()
+    }
+    fn legendary(&self, id: CardId) -> bool {
+        self.world.legendary(id)
     }
     fn entry_rows(&self) -> &entry_choices::Rows {
         self.world.entry_rows()

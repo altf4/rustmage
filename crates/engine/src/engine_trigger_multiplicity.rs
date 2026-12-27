@@ -120,6 +120,28 @@ fn additional_triggers_for_event<W: CharacteristicWorld + ?Sized>(
         TriggerCause::Ordinary(power) => power,
         _ => None,
     };
+    // Each trigger has its own exact entrant cohort and recipient controller.
+    // Qualify the cohort once, and only when an active subtype provider asks.
+    let entry_creature_types = std::cell::LazyCell::new(|| {
+        let TriggerCause::Entry(entrants) = cause else {
+            unreachable!("entry trigger cause")
+        };
+        let mut types = subtypes::CreatureTypeSet::default();
+        for &entrant in entrants {
+            let permanent = query.object(entrant.card);
+            if permanent.zone == Zone::Battlefield
+                && permanent.controller == recipient.controller
+                && query.reference(entrant.card) == entrant
+            {
+                types.union(
+                    query
+                        .subtypes(entrant.card)
+                        .creature_type_set(permanent.card),
+                );
+            }
+        }
+        types
+    });
     for &provider in providers {
         let object = query.object(provider);
         if object.zone != Zone::Battlefield {
@@ -140,7 +162,8 @@ fn additional_triggers_for_event<W: CharacteristicWorld + ?Sized>(
                     }
                     AdditionalTriggerScope::ControlledPermanentEntry
                     | AdditionalTriggerScope::ControlledLandEntry
-                    | AdditionalTriggerScope::ControlledLandOrSubtypeEntry(_) => {
+                    | AdditionalTriggerScope::ControlledLandOrSubtypeEntry(_)
+                    | AdditionalTriggerScope::ControlledCreatureTypeEntry(_) => {
                         matches!(cause, TriggerCause::Entry(_))
                     }
                     AdditionalTriggerScope::ControlledPermanentCreatureDeath
@@ -241,6 +264,10 @@ fn additional_triggers_for_event<W: CharacteristicWorld + ?Sized>(
                                     && query.reference(entrant.card) == entrant
                                     && query.kinds(entrant.card) & 2 != 0
                             })
+                    }
+                    AdditionalTriggerScope::ControlledCreatureTypeEntry(subtype) => {
+                        recipient.controller == object.controller
+                            && entry_creature_types.contains_type(subtype)
                     }
                     AdditionalTriggerScope::ControlledLandOrSubtypeEntry(subtype) => {
                         let TriggerCause::Entry(entrants) = cause else {

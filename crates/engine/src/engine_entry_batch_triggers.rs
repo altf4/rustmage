@@ -271,17 +271,20 @@ impl Game {
                 }
             }
         }
-        equipment_subjects.sort_unstable();
-        equipment_subjects.dedup();
-        let equipment: Vec<_> = equipment_subjects
+        let mut equipment: std::collections::BTreeMap<_, Vec<_>> = equipment_subjects
             .into_iter()
-            .map(|subject| {
-                (
-                    subject,
-                    self.source_equipment_refs(subject).collect::<Vec<_>>(),
-                )
-            })
+            .map(|subject| (subject, Vec::new()))
             .collect();
+        if !equipment.is_empty() {
+            for (recipient, attachment) in self.live_equipment_links() {
+                if let Some(row) = equipment.get_mut(&recipient) {
+                    row.push(attachment);
+                }
+            }
+            for row in equipment.values_mut() {
+                row.sort_unstable();
+            }
+        }
         self.visit_owned_entry_packets(|item| {
             item.visit_with_captured_copies_mut(|packet| {
                 let Some(event) = &mut packet.event_object else {
@@ -289,10 +292,7 @@ impl Game {
                 };
                 match &mut event.facts {
                     EventObjectFacts::AttachedEquipment(saved) => {
-                        if let Some((_, current)) = equipment
-                            .iter()
-                            .find(|(subject, _)| *subject == event.object)
-                        {
+                        if let Some(current) = equipment.get(&event.object) {
                             saved.clone_from(current);
                         }
                     }
@@ -403,6 +403,13 @@ impl Game {
         if let Some(rows) = &mut self.state.delayed_returns {
             for row in rows.iter_mut() {
                 capture(&mut row.item);
+            }
+        }
+        if let Some(rows) = &mut self.state.linked_choices {
+            for row in &mut rows.delayed_steps {
+                if row.tracks_departing_equipment() {
+                    capture(&mut row.item);
+                }
             }
         }
     }

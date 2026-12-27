@@ -2191,6 +2191,7 @@ impl Game {
                 movement.tapped,
                 counters,
                 EntryIdentity {
+                    kicked: movement.kicker_count != 0,
                     controller: Some(movement.controller),
                     establishes_day: movement.establishes_day,
                     entry_emblem: movement.entry_emblem,

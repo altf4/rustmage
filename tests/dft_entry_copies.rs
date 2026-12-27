@@ -561,6 +561,15 @@ fn mana_from_a_returned_copy_requires_choosing_the_blueprint_before_casting() {
 
 #[test]
 fn foreign_as_entry_copy_that_invalidates_a_parent_cast_is_kept_with_its_mana_event() {
+    foreign_copy_interrupts_mana_payment(false);
+}
+
+#[test]
+fn ordered_land_output_finishes_after_a_foreign_copy_strands_the_parent_cast() {
+    foreign_copy_interrupts_mana_payment(true);
+}
+
+fn foreign_copy_interrupts_mana_payment(ordered_land: bool) {
     const SAC_MANA: CardRules = CardRules {
         effect: Effect::Creature(1, 1),
         activated: &[ActivatedAbility {
@@ -582,12 +591,44 @@ fn foreign_as_entry_copy_that_invalidates_a_parent_cast_is_kept_with_its_mana_ev
         }],
         ..CardRules::EMPTY
     };
+    const LAND: CardRules = CardRules {
+        effect: Effect::Land,
+        activated: &[ActivatedAbility {
+            program: &[Instruction::AddMana(ManaProduction::Fixed([
+                0, 0, 0, 0, 0, 2,
+            ]))],
+            ..SAC_MANA.activated[0]
+        }],
+        ..CardRules::EMPTY
+    };
+    const LIMIT: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::LimitLandManaToOneColorless],
+        }],
+        ..CardRules::EMPTY
+    };
+    let source_name = if ordered_land {
+        "Unknown Shores"
+    } else {
+        "Llanowar Elves"
+    };
     let _scope = fixture_rules::activate(&[
         (Card::from_name("Grizzly Bears").unwrap(), &COPY),
-        (Card::from_name("Llanowar Elves").unwrap(), &SAC_MANA),
+        (
+            Card::from_name(source_name).unwrap(),
+            if ordered_land { &LAND } else { &SAC_MANA },
+        ),
+        (Card::from_name("Candy Trail").unwrap(), &LIMIT),
     ]);
     let mut g = scenario(Player::P0);
-    let mana = put(&mut g, Player::P0, "Llanowar Elves", Zone::Battlefield);
+    let mana = put(&mut g, Player::P0, source_name, Zone::Battlefield);
+    let cap = ordered_land.then(|| {
+        put(&mut g, Player::P0, "Nyxbloom Ancient", Zone::Battlefield);
+        put(&mut g, Player::P1, "Candy Trail", Zone::Battlefield)
+    });
     let remaining_mana = put(&mut g, Player::P0, "Druid of the Cowl", Zone::Battlefield);
     let enchanted = put(&mut g, Player::P1, "Hill Giant", Zone::Battlefield);
     let blueprint = put(&mut g, Player::P1, "Witness Protection", Zone::Battlefield);
@@ -611,21 +652,28 @@ fn foreign_as_entry_copy_that_invalidates_a_parent_cast_is_kept_with_its_mana_ev
         return_zone: Zone::Battlefield,
     });
     let target = put(&mut g, Player::P0, "Savannah Lions", Zone::Battlefield);
-    let spell = put(&mut g, Player::P0, "Pacifism", Zone::Hand);
+    let spell_name = if ordered_land {
+        "Centaur Courser"
+    } else {
+        "Pacifism"
+    };
+    let spell = put(&mut g, Player::P0, spell_name, Zone::Hand);
     g.state.players[0].mana = [0; 6];
     assert!(
         g.legal_actions()
             .contains(&Action::AnnounceCast { card: spell })
     );
     act(&mut g, Action::AnnounceCast { card: spell });
-    act(
-        &mut g,
-        Action::ChooseTarget {
-            target: Target::Card(target),
-        },
-    );
-    if g.legal_actions().contains(&Action::FinishTargets) {
-        act(&mut g, Action::FinishTargets);
+    if !ordered_land {
+        act(
+            &mut g,
+            Action::ChooseTarget {
+                target: Target::Card(target),
+            },
+        );
+        if g.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut g, Action::FinishTargets);
+        }
     }
     choose(
         &mut g,
@@ -636,6 +684,14 @@ fn foreign_as_entry_copy_that_invalidates_a_parent_cast_is_kept_with_its_mana_ev
     assert!(matches!(g.state.pending, Pending::AuraEntry { .. }));
     let recipient = g.object_ref(remaining_mana);
     act(&mut g, Action::ChooseAuraAttachment { object: recipient });
+    if let Some(cap) = cap {
+        assert!(matches!(
+            g.state.pending,
+            Pending::ManaProductionReplacement { .. }
+        ));
+        let source = g.object_ref(cap);
+        act(&mut g, Action::ChooseReplacement { source, ability: 0 });
+    }
     assert_eq!(
         g.state.objects[spell as usize].zone,
         Zone::Hand,
@@ -654,6 +710,9 @@ fn foreign_as_entry_copy_that_invalidates_a_parent_cast_is_kept_with_its_mana_ev
     act(&mut g, keep);
     indexed.apply_index(actor, revision, index).unwrap();
     assert_eq!(g.snapshot(), indexed.snapshot());
+    if ordered_land {
+        assert_eq!(g.state.players[0].mana, [0, 0, 0, 0, 0, 3]);
+    }
     assert_eq!(g.state.objects[mana as usize].zone, Zone::Graveyard);
     assert_eq!(
         g.state.objects[returning as usize].zone,

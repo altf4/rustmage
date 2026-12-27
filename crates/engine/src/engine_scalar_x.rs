@@ -613,6 +613,42 @@ impl Game {
         if minimum > upper {
             return Vec::new();
         }
+        if let Some((spec, base)) = ceiling
+            && *base == TargetRule::Creature
+            && spec.min == 1
+            && spec.max == 1
+            && matches!(spec.rule, TargetRule::PowerAtMostX { x: None, .. })
+            && definition
+                .cost
+                .additional
+                .is_some_and(|cost| cost.kind == EffectChoiceKind::TapXPermanents)
+            && !a.item.has_scaled_division()
+            && self.exact_x_target_group(&a.item).is_none()
+            && !Self::activation_target_sensitive(source.card, ability)
+            && !self.item_has_equipment_activation_target_discount(&a.item)
+        {
+            // Once the first legal creature is reachable, larger X values
+            // only add targets. Payability can only shrink as the tap group
+            // grows, so every value through the payable maximum is legal.
+            let mut first = None::<u32>;
+            self.visit_item_targets(&a.item, *base, |target| {
+                if let Target::Card(card) = target
+                    && let Ok(bound) = u32::try_from(Self::target_x_bound(self, spec.rule, card))
+                    && bound <= upper
+                {
+                    let bound = bound.max(minimum);
+                    first = Some(first.map_or(bound, |old| old.min(bound)));
+                }
+                first == Some(minimum)
+            });
+            let Some(first) = first.filter(|&first| fundable(first)) else {
+                return Vec::new();
+            };
+            return vec![XInterval {
+                minimum: first,
+                maximum: last_payable(first, upper, self.state.objects.len(), fundable),
+            }];
+        }
         let end = u64::from(upper) + 1;
         let mut boundaries = vec![u64::from(minimum), end];
         if let Some((spec, base)) = ceiling {
@@ -1460,6 +1496,7 @@ impl Game {
             }
             AmountValue::DeclaredAttackerCount => item.declared_attacker_count(),
             AmountValue::SourceEquipmentCount => self.source_equipment_quantity(item),
+            AmountValue::SourceAuraOrEquipmentCount => self.source_aura_or_equipment_quantity(item),
             AmountValue::SourcePower => self.signed_source_power(item).max(0) as u128,
             AmountValue::SourceMutations => {
                 let source = item.source.or_rollback("source mutation quantity").object;

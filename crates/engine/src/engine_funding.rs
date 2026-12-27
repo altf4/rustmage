@@ -6,6 +6,8 @@ use std::rc::Rc;
 #[doc(hidden)]
 #[path = "engine_funding_planner.rs"]
 pub mod planner;
+#[path = "engine_funding_sacrifice.rs"]
+mod selected_sacrifice;
 #[path = "engine_funding_sources.rs"]
 mod sources;
 #[path = "engine_funding_tap_trace.rs"]
@@ -795,11 +797,13 @@ fn reserve_obligations<W: CharacteristicWorld + ?Sized>(
                     world, goal.actor, reference, spec.kind,
                 );
         }
-        if matches!(
-            spec.kind.payment_kind(),
-            EffectChoiceKind::ReturnSnowLands(_)
-        ) {
-            return additional_costs::snow_land_return_candidate(world, goal.actor, reference);
+        if let Some((_, require_snow)) = spec.kind.return_land_group() {
+            return additional_costs::land_return_candidate(
+                world,
+                goal.actor,
+                reference,
+                require_snow,
+            );
         }
         object.is_some_and(|o| {
             if matches!(
@@ -1113,7 +1117,10 @@ impl<'g> FundingState<'g> {
             | ManaProduction::SourceColorsWithOtherActivation
             | ManaProduction::SourceColors
             | ManaProduction::CommanderIdentity
-            | ManaProduction::TapLegendaryPermanentColor => ManaProduction::any_color(1),
+            | ManaProduction::TapLegendaryPermanentColor
+            | ManaProduction::TapLegendaryCreatureOrPlaneswalkerColor => {
+                ManaProduction::any_color(1)
+            }
             ManaProduction::ChoiceStat { colors, .. } => ManaProduction::Choice {
                 mask: colors,
                 amount: u32::MAX,
@@ -1492,6 +1499,7 @@ impl<'g> FundingState<'g> {
                             | EffectChoiceKind::SacrificeRange { .. }
                             | EffectChoiceKind::SacrificePermanents(_)
                             | EffectChoiceKind::ReturnSnowLands(_)
+                            | EffectChoiceKind::ReturnLands(_)
                             | EffectChoiceKind::ExileGraveyardRange { .. }
                             | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
                             | EffectChoiceKind::ExileGraveyardCards(_)
@@ -1675,13 +1683,30 @@ impl<'g> FundingState<'g> {
                         })
                     });
                 }
-                if matches!(
-                    spec.kind.payment_kind(),
-                    EffectChoiceKind::ReturnSnowLands(_)
-                ) {
-                    return group.iter().all(|&object| {
-                        additional_costs::snow_land_return_candidate(self, goal.actor, object)
-                    });
+                if let Some((amount, require_snow)) = spec.kind.return_land_group() {
+                    let eligible = |object| {
+                        additional_costs::land_return_candidate(
+                            self,
+                            goal.actor,
+                            object,
+                            require_snow,
+                        )
+                    };
+                    if !group.iter().copied().all(eligible) {
+                        return false;
+                    }
+                    let amount = amount as usize;
+                    return require_snow
+                        || group.len() == amount
+                        || (group.len() < amount
+                            && self
+                                .resources
+                                .iter()
+                                .map(|row| self.reference(row.id))
+                                .filter(|object| eligible(*object))
+                                .take(amount)
+                                .count()
+                                == amount);
                 }
                 group.iter().all(|r| {
                     let o = ability_world::CharacteristicWorld::object(self, r.card);
@@ -3220,6 +3245,20 @@ impl<'g> FundingState<'g> {
             mana_lots::add_bonus_lots(&mut self.lots, &bonus.lots);
         }
     }
+    fn with_completed_tap_mana(
+        &self,
+        production: Mana,
+        quality: Option<mana_lots::Quality>,
+        output: &mana_tap_bonus::TapBonusOutput,
+    ) -> Option<Self> {
+        if !self.completed_mana_fits(production, output.total) {
+            return None;
+        }
+        let mut completed = self.clone();
+        completed.add_completed_mana(production, quality);
+        completed.add_funding_tap_bonus(output);
+        Some(completed)
+    }
     fn completed_mana_fits(&self, production: Mana, tap_bonus: Mana) -> bool {
         self.mana
             .into_iter()
@@ -3264,16 +3303,15 @@ impl<'g> FundingState<'g> {
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
         let mut finish = |production| {
-            let Some(replaced) = tap_bonus.replace_production(production) else {
-                return false;
-            };
-            tap_bonus.visit(production, |bonus| {
-                if !self.completed_mana_fits(replaced, bonus.total) {
-                    return false;
-                }
-                let mut next = self.clone();
-                next.add_funding_output(step, bonus, replaced);
-                next.visit_mana_followup(followup, emit)
+            tap_bonus.visit_replaced_production(production, |replaced| {
+                tap_bonus.visit(replaced, |bonus| {
+                    if !self.completed_mana_fits(replaced, bonus.total) {
+                        return false;
+                    }
+                    let mut next = self.clone();
+                    next.add_funding_output(step, bonus, replaced);
+                    next.visit_mana_followup(followup, emit)
+                })
             })
         };
         if let Some(output) = &step.output {
@@ -3337,6 +3375,11 @@ impl<'g> FundingState<'g> {
                 .chain(copied_triggers::tap_mana_triggers(self, id))
             {
                 match *fragment {
+                    LimitLandManaToOneColorless => {
+                        // The original producers can be colored; the cap may make them useful
+                        // for a colorless payment before the exact conditional route is tried.
+                        bonus[5] = bonus[5].saturating_add(u128::from(u32::MAX));
+                    }
                     ControlledBasicLandManaMultiplier(factor)
                     | ControlledTapManaMultiplier(factor)
                         if !fixed_control || self.object(id).controller == self.actor =>
@@ -4053,6 +4096,7 @@ impl<'g> FundingState<'g> {
                         // Reading power, keywords or subtypes in combat cannot
                         // change a mana source during payment.
                         StaticAbilityFragment::CannotBeBlockedIfSourcePowerAtMost(_)
+                        | StaticAbilityFragment::CannotBeBlockedAfterHistoricCast
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithLessPower
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtLeast(_)
                         | StaticAbilityFragment::AttachedCannotBeBlockedByPowerAtLeast(_)
@@ -4325,7 +4369,10 @@ impl<'g> FundingState<'g> {
                     | ManaProduction::ChosenColor
                     | ManaProduction::ChosenColorAmount(_)
                     | ManaProduction::CommanderIdentity
-                    | ManaProduction::TapLegendaryPermanentColor => recipe.in_world(self, id),
+                    | ManaProduction::TapLegendaryPermanentColor
+                    | ManaProduction::TapLegendaryCreatureOrPlaneswalkerColor => {
+                        recipe.in_world(self, id)
+                    }
                     ManaProduction::TapChoiceAtCreaturePowerThreshold { .. }
                     | ManaProduction::TapManaAtCreaturePowerThreshold { .. } => {
                         self.production_upper(recipe)
@@ -6354,6 +6401,7 @@ impl Game {
                 spec.kind.payment_kind(),
                 EffectChoiceKind::TapPermanents(_)
                     | EffectChoiceKind::ReturnSnowLands(_)
+                    | EffectChoiceKind::ReturnLands(_)
                     | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
                     | EffectChoiceKind::ExileGraveyardCards(_)
                     | EffectChoiceKind::ExileHandCardsOfColor { .. }
@@ -7176,6 +7224,16 @@ impl Game {
                 )
             },
             emit,
+        ) || state.visit_selected_sacrifice_mana(
+            &goal,
+            proposed,
+            &mut |next| {
+                next.reachable_with_evidence(
+                    &goal,
+                    announcement.evidence.as_ref().map(|e| e.threshold),
+                )
+            },
+            emit,
         )
     }
 }
@@ -7220,7 +7278,13 @@ impl Game {
             proposed,
             |step| state.visit_applied(step, &mut |next| next.reachable(&goal)),
             emit,
-        )
+        ) || self.state.announcing.is_none()
+            && state.visit_selected_sacrifice_mana(
+                &goal,
+                proposed,
+                &mut |next| next.guided_mana_resume_fundable(&self.state.pending),
+                emit,
+            )
     }
     pub(super) fn visit_companion_payment(
         &self,
@@ -7247,7 +7311,13 @@ impl Game {
                 })
             },
             &mut emit,
-        )
+        ) || self.state.announcing.is_none()
+            && world.visit_selected_sacrifice_mana(
+                &goal,
+                proposed,
+                &mut |next| next.guided_mana_resume_fundable(&self.state.pending),
+                &mut emit,
+            )
     }
 
     pub(super) fn can_fund_room_unlock(&self, request: RoomUnlockPaymentView) -> bool {
@@ -7294,7 +7364,13 @@ impl Game {
                 })
             },
             emit,
-        )
+        ) || self.state.announcing.is_none()
+            && world.visit_selected_sacrifice_mana(
+                &goal,
+                proposed,
+                &mut |next| next.guided_mana_resume_fundable(&self.state.pending),
+                emit,
+            )
     }
 
     pub(super) fn plot_payment_fundable(&self, request: PlotPaymentView) -> bool {
@@ -7343,7 +7419,13 @@ impl Game {
                 })
             },
             emit,
-        )
+        ) || self.state.announcing.is_none()
+            && state.visit_selected_sacrifice_mana(
+                &goal,
+                proposed,
+                &mut |next| next.guided_mana_resume_fundable(&self.state.pending),
+                emit,
+            )
     }
     pub(super) fn visit_resolution_life(
         &self,
@@ -7535,7 +7617,13 @@ impl Game {
                 state.visit_applied(step, &mut |next| next.reachable(&goal))
             },
             emit,
-        )
+        ) || self.state.announcing.is_none()
+            && state.visit_selected_sacrifice_mana(
+                &goal,
+                proposed,
+                &mut |next| next.guided_mana_resume_fundable(&self.state.pending),
+                emit,
+            )
     }
 }
 
@@ -7961,7 +8049,13 @@ impl Game {
                 })
             },
             emit,
-        )
+        ) || self.state.announcing.is_none()
+            && state.visit_selected_sacrifice_mana(
+                &goal,
+                proposed,
+                &mut |next| Self::combat_funding_reachable(next, &goal),
+                emit,
+            )
     }
 }
 
@@ -8073,40 +8167,39 @@ impl FundingState<'_> {
             if selected.is_some_and(|chosen| chosen != production) {
                 return false;
             }
-            let Some(replaced) = bonus.replace_production(production) else {
-                return false;
-            };
-            bonus.visit(production, |bonus| {
-                if !self.completed_mana_fits(replaced, bonus.total) {
-                    return false;
-                }
-                let mut next = self.clone();
-                next.add_completed_mana(replaced, quality);
-                next.add_funding_tap_bonus(bonus);
-                if let Some(output) = &a.mana_output {
-                    next.project_mana_color_change(output, production);
-                }
-                next.project_paid_mana_use(&a.item);
-                let followup = match (a.item.kind, a.item.source) {
-                    (StackKind::ActivatedAbility { ability }, Some(source)) => source
-                        .card
-                        .activation(ability)
-                        .mana_followup()
-                        .map(|followup| {
-                            let lki = matches!(followup, ManaFollowup::DamageController(_))
-                                .then_some(DamageSource {
-                                    exile_damaged_if_dies_this_turn: false,
-                                    reference: source.object,
-                                    object: source.id,
-                                    controller: source.facts.controller,
-                                    facts: source.facts,
-                                    keywords: a.item.source_keywords,
-                                });
-                            (source.object, followup, lki)
-                        }),
-                    _ => None,
-                };
-                next.visit_mana_followup(followup, emit)
+            bonus.visit_replaced_production(production, |replaced| {
+                bonus.visit(replaced, |bonus| {
+                    if !self.completed_mana_fits(replaced, bonus.total) {
+                        return false;
+                    }
+                    let mut next = self.clone();
+                    next.add_completed_mana(replaced, quality);
+                    next.add_funding_tap_bonus(bonus);
+                    if let Some(output) = &a.mana_output {
+                        next.project_mana_color_change(output, production);
+                    }
+                    next.project_paid_mana_use(&a.item);
+                    let followup = match (a.item.kind, a.item.source) {
+                        (StackKind::ActivatedAbility { ability }, Some(source)) => source
+                            .card
+                            .activation(ability)
+                            .mana_followup()
+                            .map(|followup| {
+                                let lki = matches!(followup, ManaFollowup::DamageController(_))
+                                    .then_some(DamageSource {
+                                        exile_damaged_if_dies_this_turn: false,
+                                        reference: source.object,
+                                        object: source.id,
+                                        controller: source.facts.controller,
+                                        facts: source.facts,
+                                        keywords: a.item.source_keywords,
+                                    });
+                                (source.object, followup, lki)
+                            }),
+                        _ => None,
+                    };
+                    next.visit_mana_followup(followup, emit)
+                })
             })
         };
         if let Some(output) = &a.mana_output {
@@ -8303,7 +8396,48 @@ impl Game {
             Some(value) => value,
             None => return false,
         };
-        if let Some(a) = &self.state.announcing {
+        self.tapped_mana_completion_fundable(
+            choice.player,
+            choice.previous.as_ref(),
+            [0; 6],
+            None,
+            |emit| choice.visit_output(bonus, emit),
+        )
+    }
+
+    pub(super) fn tap_production_output_fundable(
+        &self,
+        actor: Player,
+        previous: Option<&Pending>,
+        production: Mana,
+        quality: Option<mana_lots::Quality>,
+        receipt: &mana_tap_bonus::ManaTapReceipt,
+    ) -> bool {
+        self.tapped_mana_completion_fundable(actor, previous, production, quality, |emit| {
+            receipt.visit(production, emit)
+        })
+    }
+
+    fn tapped_mana_completion_fundable(
+        &self,
+        actor: Player,
+        previous: Option<&Pending>,
+        production: Mana,
+        quality: Option<mana_lots::Quality>,
+        visit: impl FnOnce(&mut dyn FnMut(&mana_tap_bonus::TapBonusOutput) -> bool) -> bool,
+    ) -> bool {
+        let pool = self.state.players[actor.index()].mana;
+        if pool
+            .into_iter()
+            .zip(production)
+            .any(|(held, output)| held.checked_add(output).is_none())
+        {
+            return false;
+        }
+        // A foreign choice can strand the parent. The committed mana event
+        // still finishes with a representable output before cast rollback.
+        let guided = !self.mana_output_escaping();
+        if let Some(a) = self.state.announcing.as_ref().filter(|_| guided) {
             let goal = self.funding_goal(a);
             let mut world = FundingState::from_game_with_convoke(
                 self,
@@ -8312,35 +8446,34 @@ impl Game {
             );
             world.set_purpose(self.purpose_for_item(&a.item));
             world.set_payment_context(a);
-            choice.visit_output(bonus, |output| {
-                if !world.completed_mana_fits([0; 6], output.total) {
-                    return false;
-                }
-                let mut completed = world.clone();
-                completed.add_funding_tap_bonus(output);
-                completed.reachable_with_evidence(&goal, a.evidence.as_ref().map(|e| e.threshold))
+            visit(&mut |output| {
+                world
+                    .with_completed_tap_mana(production, quality, output)
+                    .is_some_and(|completed| {
+                        completed.reachable_with_evidence(
+                            &goal,
+                            a.evidence.as_ref().map(|e| e.threshold),
+                        )
+                    })
             })
-        } else if let Some(goal) = choice
-            .previous
-            .as_ref()
-            .and_then(|pending| self.guided_mana_goal(pending))
+        } else if let Some((pending, goal)) = previous
+            .filter(|_| guided)
+            .and_then(|pending| self.guided_mana_goal(pending).map(|goal| (pending, goal)))
         {
             let world = FundingState::from_game(self, &goal);
-            choice.visit_output(bonus, |output| {
-                if !world.completed_mana_fits([0; 6], output.total) {
-                    return false;
-                }
-                let mut completed = world.clone();
-                completed.add_funding_tap_bonus(output);
-                completed.reachable_with_evidence(&goal, None)
+            visit(&mut |output| {
+                world
+                    .with_completed_tap_mana(production, quality, output)
+                    .is_some_and(|completed| completed.guided_mana_resume_fundable(pending))
             })
         } else {
-            choice.visit_output(bonus, |output| {
-                self.state.players[choice.player.index()]
-                    .mana
-                    .into_iter()
+            visit(&mut |output| {
+                pool.into_iter()
+                    .zip(production)
                     .zip(output.total)
-                    .all(|(pool, addition)| pool.checked_add(addition).is_some())
+                    .all(|((held, base), bonus)| {
+                        u64::from(held) + u64::from(base) + u64::from(bonus) <= u64::from(u32::MAX)
+                    })
             })
         }
     }

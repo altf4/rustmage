@@ -274,6 +274,18 @@ fn tap_cost_reserves_source(goal: &FundingGoal, object: ObjectRef) -> bool {
         })
 }
 
+pub(super) fn records_sacrificed_creature_types(item: &SpellView) -> bool {
+    item.program().is_some_and(|(_, program)| {
+        program.iter().any(|instruction| {
+            matches!(
+                instruction,
+                Instruction::SearchSacrificedCreatureTypeAndManaValue { .. }
+                    | Instruction::IfSacrificedCreatureSubtype { .. }
+            )
+        })
+    })
+}
+
 // Freeze the actual objects sacrificed before any cost replacement or later effect
 // can change their characteristics. A mana-instead branch never pays this cost.
 fn records_sacrifice_outcome(a: &Announcement) -> bool {
@@ -287,6 +299,7 @@ fn records_sacrifice_outcome(a: &Announcement) -> bool {
                 | Instruction::IfSacrificedOutlaw { .. }
                 | Instruction::IfSacrificedSuspected { .. }
                 | Instruction::IfSacrificedKlingon { .. }
+                | Instruction::IfSacrificedCreatureSubtype { .. }
                 | Instruction::IfSacrificedLegendary { .. }
                 | Instruction::OpponentsSacrificeMatchingPaidCardTypes
                 | Instruction::SearchSacrificedCreatureTypeAndManaValue { .. }
@@ -304,17 +317,18 @@ fn records_sacrifice_outcome(a: &Announcement) -> bool {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn snow_land_return_candidate<W: ability_world::CharacteristicWorld + ?Sized>(
+pub(super) fn land_return_candidate<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     actor: Player,
     object: ObjectRef,
+    require_snow: bool,
 ) -> bool {
     let live = world.object(object.card);
     world.reference(object.card) == object
         && live.zone == Zone::Battlefield
         && live.controller == actor
         && world.kinds(object.card) & 2 != 0
-        && world.snow(object.card)
+        && (!require_snow || world.snow(object.card))
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -416,11 +430,8 @@ impl Game {
         if spec.kind.chooses_cost_creature() {
             return chosen_cost_creature_matches(world, actor, object, spec.kind);
         }
-        if matches!(
-            spec.kind.payment_kind(),
-            EffectChoiceKind::ReturnSnowLands(_)
-        ) {
-            return snow_land_return_candidate(world, actor, object);
+        if let Some((_, require_snow)) = spec.kind.return_land_group() {
+            return land_return_candidate(world, actor, object, require_snow);
         }
         if matches!(
             spec.kind.payment_kind(),
@@ -915,6 +926,7 @@ impl Game {
                 | EffectChoiceKind::ExileGraveyardSymbols { .. }
                 | EffectChoiceKind::SacrificePermanents(_)
                 | EffectChoiceKind::ReturnSnowLands(_)
+                | EffectChoiceKind::ReturnLands(_)
         ) {
             return self.group_cost_fundable(base, purpose, spec, self.object_ref(card), &[]);
         }
@@ -984,6 +996,11 @@ impl Game {
         ) {
             return self.can_fund_symbol_cost_group(goal, purpose, spec, source, chosen);
         }
+        if matches!(spec.kind.payment_kind(), EffectChoiceKind::ReturnLands(_)) {
+            // A mana ability may spend an unselected land. Only the player's
+            // chosen prefix is reserved until the cost choices are complete.
+            return self.can_fund_cost_group(goal, purpose, spec, chosen);
+        }
         let amount = match spec.kind.payment_kind() {
             EffectChoiceKind::ExileGraveyardCards(n) => n as usize,
             EffectChoiceKind::BeholdMany(n)
@@ -996,6 +1013,7 @@ impl Game {
             EffectChoiceKind::TapPermanents(n)
             | EffectChoiceKind::SacrificePermanents(n)
             | EffectChoiceKind::ReturnSnowLands(n)
+            | EffectChoiceKind::ReturnLands(n)
             | EffectChoiceKind::ExileHandCardsOfColor { count: n, .. } => n as usize,
             _ => unreachable!("group cost"),
         };
@@ -1173,6 +1191,7 @@ impl Game {
                 | EffectChoiceKind::ExileGraveyardSymbols { .. }
                 | EffectChoiceKind::SacrificePermanents(_)
                 | EffectChoiceKind::ReturnSnowLands(_)
+                | EffectChoiceKind::ReturnLands(_)
         ) {
             let purpose = self.funding_purpose(&goal);
             return self.group_cost_fundable(goal, purpose, spec, source, &[]);
@@ -1254,6 +1273,7 @@ impl Game {
                         | EffectChoiceKind::SacrificeDifferentNames(_)
                         | EffectChoiceKind::SacrificePermanents(_)
                         | EffectChoiceKind::ReturnSnowLands(_)
+                        | EffectChoiceKind::ReturnLands(_)
                 )
             {
                 let mut selected = a.additional_group.as_deref().cloned().unwrap_or_default();
@@ -1322,6 +1342,7 @@ impl Game {
                 | EffectChoiceKind::ExileGraveyardSymbols { .. }
                 | EffectChoiceKind::SacrificePermanents(_)
                 | EffectChoiceKind::ReturnSnowLands(_)
+                | EffectChoiceKind::ReturnLands(_)
         ) {
             let mut selected = a
                 .additional_group
@@ -1470,6 +1491,7 @@ impl Game {
             EffectChoiceKind::SacrificePermanents(n)
             | EffectChoiceKind::TapPermanents(n)
             | EffectChoiceKind::ReturnSnowLands(n)
+            | EffectChoiceKind::ReturnLands(n)
             | EffectChoiceKind::ExileHandCardsOfColor { count: n, .. } => Some(n as usize),
             _ => None,
         };
@@ -1699,15 +1721,15 @@ impl Game {
             a.additional_paid = true;
             return;
         }
-        if let EffectChoiceKind::ReturnSnowLands(amount) = spec.kind.payment_kind() {
+        if let Some((amount, require_snow)) = spec.kind.return_land_group() {
             let group = a
                 .additional_group
                 .as_deref()
-                .or_rollback("selected snow lands");
+                .or_rollback("selected lands for return");
             assert_eq!(group.len(), amount as usize);
             assert!(group.iter().enumerate().all(|(i, &object)| {
                 !group[..i].contains(&object)
-                    && snow_land_return_candidate(self, a.item.controller, object)
+                    && land_return_candidate(self, a.item.controller, object, require_snow)
             }));
             let ids: Vec<_> = group.iter().map(|object| object.card).collect();
             let events = self.move_objects_raw(&ids, Zone::Hand);
@@ -1738,18 +1760,25 @@ impl Game {
                 )
             }));
             let sacrifices: Vec<_> = group.iter().map(|r| (a.item.controller, r.card)).collect();
+            let from_white_spell = self.white_instant_or_sorcery(&a.item);
             if records_sacrifice_outcome(a) {
                 let paid = self
-                    .sacrifice_cost_batch_outcome(&sacrifices)
+                    .sacrifice_cost_outcome_and_power_caused_by(
+                        &sacrifices,
+                        None,
+                        records_sacrificed_creature_types(&a.item),
+                        from_white_spell,
+                    )
                     .or_rollback("legal sacrifice group");
                 a.item.paid_additional_cost = Some(Box::new(paid));
             } else if matches!(spec.kind, EffectChoiceKind::SacrificePermanents(_)) {
                 assert!(
-                    self.sacrifice_cost_batch_atomic(&sacrifices),
+                    self.sacrifice_cost_batch_events_caused_by(&sacrifices, from_white_spell)
+                        .is_some(),
                     "legal group sacrifice cost"
                 );
             } else {
-                self.sacrifice_payment_batch(&sacrifices);
+                self.sacrifice_payment_batch_caused_by(&sacrifices, from_white_spell);
             }
             a.additional_paid = true;
             return;
@@ -1887,7 +1916,11 @@ impl Game {
         if forage::is_forage_cost(spec) {
             let selection = a.forage.as_ref().or_rollback("forage cost selected");
             if selection.route != Some(ForageRoute::Black) {
-                self.commit_forage(a.item.controller, selection);
+                self.commit_forage(
+                    a.item.controller,
+                    selection,
+                    self.white_instant_or_sorcery(&a.item),
+                );
             }
             a.additional_paid = true;
             return;
@@ -1900,7 +1933,7 @@ impl Game {
                 life_loss::CostKind::item(&a.item),
                 i128::from(amount),
             ));
-            self.pay_life(a.item.controller, i128::from(amount));
+            self.pay_life_for_item(&a.item, i128::from(amount));
             a.additional_paid = true;
             return;
         }
@@ -1967,6 +2000,7 @@ impl Game {
             | EffectChoiceKind::DeployFromHandOrGraveyardAtMost { .. }
             | EffectChoiceKind::DeployAttachmentToSource
             | EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. }
+            | EffectChoiceKind::ReturnOwnGraveyardLands
             | EffectChoiceKind::ExileOnePerGraveyardLinked { .. }
             | EffectChoiceKind::ShuffleFromEachGraveyard
             | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
@@ -1980,6 +2014,7 @@ impl Game {
             | EffectChoiceKind::TransformAnyControlledWithSubtypes(_)
             | EffectChoiceKind::ExileControlledPermanentsRemember
             | EffectChoiceKind::ExileOwnedControlledPermanentsRemember
+            | EffectChoiceKind::ExileFromHandGraveyardOrControlledPermanent
             | EffectChoiceKind::ReturnDifferentNamedPermanents
             | EffectChoiceKind::CopyDifferentNamedPermanents
             | EffectChoiceKind::ExileControlledUntilSourceLeaves { .. }
@@ -2016,6 +2051,7 @@ impl Game {
             | EffectChoiceKind::PowerDifferenceBoost
             | EffectChoiceKind::OptionalBeholdType(_)
             | EffectChoiceKind::FilteredCost { .. }
+            | EffectChoiceKind::ExileGraveyardAsCostMatching(_)
             | EffectChoiceKind::SacrificeManaValue { .. }
             | EffectChoiceKind::DiscardHand
             | EffectChoiceKind::DiscardCards(_)
@@ -2043,6 +2079,7 @@ impl Game {
             | EffectChoiceKind::ReturnCraftedCreatureAttacking
             | EffectChoiceKind::RememberPermanents { .. }
             | EffectChoiceKind::RememberPermanentsMatching(_)
+            | EffectChoiceKind::RememberOpposingPermanentsWithoutKinds(_)
             | EffectChoiceKind::RememberAnyPermanents
             | EffectChoiceKind::CoverUpGraveyardCard
             | EffectChoiceKind::CoverUpSearch { .. }
@@ -2069,6 +2106,7 @@ impl Game {
             | EffectChoiceKind::SacrificeDifferentNames(_)
             | EffectChoiceKind::SacrificePermanents(_)
             | EffectChoiceKind::ReturnSnowLands(_)
+            | EffectChoiceKind::ReturnLands(_)
             | EffectChoiceKind::SacrificeForGenericReduction
             | EffectChoiceKind::SacrificeForGenericReductionBy(_)
             | EffectChoiceKind::TapForGenericReduction
@@ -2313,29 +2351,22 @@ impl Game {
                 }) {
                     a.item.sacrificed_power = Some(Box::new(self.stats(object.card).power));
                 }
+                let from_white_spell = self.white_instant_or_sorcery(&a.item);
                 if records_sacrifice_outcome(a) {
-                    let creature_types = a
-                        .item
-                        .program()
-                        .is_some_and(|(_, program)| {
-                            program.iter().any(|instruction| {
-                                matches!(
-                                    instruction,
-                                    Instruction::SearchSacrificedCreatureTypeAndManaValue { .. }
-                                )
-                            })
-                        })
-                        .then(|| {
-                            let permanent = self.object_view(object.card);
-                            permanent.granted_subtypes.creature_type_set(permanent.card)
-                        });
-                    let mut paid = self
-                        .sacrifice_cost_batch_outcome(&[(a.item.controller, object.card)])
+                    let paid = self
+                        .sacrifice_cost_outcome_and_power_caused_by(
+                            &[(a.item.controller, object.card)],
+                            None,
+                            records_sacrificed_creature_types(&a.item),
+                            from_white_spell,
+                        )
                         .or_rollback("legal sacrifice cost");
-                    paid.sacrificed_creature_types = creature_types.filter(|_| paid.count == 1);
                     a.item.paid_additional_cost = Some(Box::new(paid));
                 } else {
-                    self.sacrifice_payment_batch(&[(a.item.controller, object.card)]);
+                    self.sacrifice_payment_batch_caused_by(
+                        &[(a.item.controller, object.card)],
+                        from_white_spell,
+                    );
                 }
             }
         }

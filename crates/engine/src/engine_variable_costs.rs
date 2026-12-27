@@ -199,12 +199,14 @@ impl Game {
                 });
                 let mut total_power = 0;
                 let paid = self
-                    .sacrifice_cost_outcome_and_power(
+                    .sacrifice_cost_outcome_and_power_caused_by(
                         &selected
                             .iter()
                             .map(|r| (a.item.controller, r.card))
                             .collect::<Vec<_>>(),
                         captures_power.then_some(&mut total_power),
+                        additional_costs::records_sacrificed_creature_types(&a.item),
+                        self.white_instant_or_sorcery(&a.item),
                     )
                     .or_rollback("legal ranged sacrifice cost");
                 if captures_power {

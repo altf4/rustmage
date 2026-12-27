@@ -155,6 +155,58 @@ impl Game {
             }
         }
     }
+    pub(super) fn queue_countered_exile_upkeep(&mut self) {
+        let active = self.state.active;
+        let ready: Vec<_> = self
+            .state
+            .named_counters
+            .iter()
+            .flat_map(|rows| rows.iter())
+            .flat_map(|row| {
+                let reference = row.object();
+                let card = &self.state.objects[reference.card as usize];
+                (card.owner == active && self.is_exact_face_up_exile_card(reference))
+                    .then(|| card.card.triggers().iter().enumerate())
+                    .into_iter()
+                    .flatten()
+                    .filter_map(move |(ability, trigger)| match trigger.condition.event() {
+                        TriggerCondition::ExiledWithCounterAtOwnersUpkeep(kind)
+                            if row.count(kind) != 0 =>
+                        {
+                            Some((reference.card, ability))
+                        }
+                        _ => None,
+                    })
+            })
+            .collect();
+        for (card, ability) in ready {
+            self.queue_trigger(&self.object_view(card), ability);
+        }
+    }
+
+    pub(super) fn remove_exile_source_counter_then_return(
+        &mut self,
+        item: &SpellView,
+        counter: CounterKind,
+    ) {
+        let Some(source) = item
+            .source
+            .filter(|source| self.is_exact_face_up_exile_card(source.object))
+        else {
+            return;
+        };
+        let count = self.counter_count(source.id, counter);
+        if count == 0 {
+            return;
+        }
+        self.pay_counters(source.id, &Counters::of(counter, 1));
+        if count == 1 && self.is_exact_face_up_exile_card(source.object) {
+            let mut movement = self.entry_move(source.id, Zone::Battlefield, false);
+            movement.controller = movement.before.owner;
+            self.stage_entries(vec![movement], None);
+        }
+    }
+
     pub(super) fn exile_countdown_views(&self) -> Option<Vec<ExileCountdownView>> {
         let grants = &self.state.suspend.as_ref()?.countdowns;
         (!grants.is_empty()).then(|| grants.to_vec())

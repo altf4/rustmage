@@ -56,6 +56,7 @@ fn reflected_amount<W: CharacteristicWorld + ?Sized>(
 #[derive(Default)]
 struct TypeFacts {
     legendary_colors: OnceCell<u8>,
+    legendary_creature_or_planeswalker_colors: OnceCell<u8>,
     controlled_colors: OnceCell<u8>,
     monocolored: OnceCell<u8>,
     devotion: OnceCell<u8>,
@@ -262,6 +263,16 @@ impl TypeFacts {
                         .fold(0, |mask, id| mask | world.colors(id))
                 })
             }
+            ManaProduction::TapLegendaryCreatureOrPlaneswalkerColor => *self
+                .legendary_creature_or_planeswalker_colors
+                .get_or_init(|| {
+                    controlled_permanents(world, controller)
+                        .filter(|&id| {
+                            world.legendary(id)
+                                && world.kinds(id) & (1 | crate::cards::PLANESWALKER_KIND) != 0
+                        })
+                        .fold(0, |mask, id| mask | world.colors(id))
+                }),
             ManaProduction::ColorsAmongControlledPermanents => {
                 *self.controlled_colors.get_or_init(|| {
                     controlled_permanents(world, controller)

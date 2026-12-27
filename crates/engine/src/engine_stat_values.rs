@@ -3,6 +3,60 @@ use super::*;
 use crate::cards::PLANESWALKER_KIND;
 use ability_world::CharacteristicWorld;
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static BASIC_LAND_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static CONTROLLED_ARTIFACT_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static CONTROLLED_RAT_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_basic_land_count_rows() -> usize {
+        BASIC_LAND_COUNT_ROWS.replace(0)
+    }
+
+    pub fn take_controlled_artifact_count_rows() -> usize {
+        CONTROLLED_ARTIFACT_COUNT_ROWS.replace(0)
+    }
+
+    pub fn take_controlled_rat_count_rows() -> usize {
+        CONTROLLED_RAT_COUNT_ROWS.replace(0)
+    }
+}
+
+#[cfg(feature = "test-support")]
+const CONTROLLED_ARTIFACT_COUNT: CountFilter = CountFilter {
+    zone: CountZone::Battlefield,
+    relation: 0,
+    kind: 16,
+    exclude: 0,
+    subtype: None,
+    basic: false,
+    other: false,
+    cards_only: false,
+};
+
+#[cfg(feature = "test-support")]
+fn record_count_walk(filter: CountFilter, rows: usize) {
+    const CONTROLLED_RAT_COUNT: CountFilter = CountFilter {
+        kind: 0,
+        subtype: Some("Rat"),
+        ..CONTROLLED_ARTIFACT_COUNT
+    };
+
+    if filter == CONTROLLED_ARTIFACT_COUNT {
+        CONTROLLED_ARTIFACT_COUNT_ROWS.set(CONTROLLED_ARTIFACT_COUNT_ROWS.get() + rows);
+    }
+    if (CountFilter {
+        other: false,
+        ..filter
+    }) == CONTROLLED_RAT_COUNT
+    {
+        CONTROLLED_RAT_COUNT_ROWS.set(CONTROLLED_RAT_COUNT_ROWS.get() + rows);
+    }
+}
+
 /// CR 700.5a. Read the layer-one definitions and controller, before changes to
 /// card types or abilities. Calling a layer-six query here would recurse through
 /// the type of the very God whose devotion is being calculated.
@@ -471,6 +525,9 @@ impl Game {
                     })
                     .count() as i128
             }
+            StatValue::OpposingPermanentsWithCounter(kind) => {
+                live_counters::permanents_with_counter(world, owner.other(), kind).count() as i128
+            }
             StatValue::ControlledCreaturesWithCounter(kind)
             | StatValue::OtherControlledCreaturesWithCounter(kind)
             | StatValue::ControlledLandsWithCounter(kind)
@@ -592,6 +649,10 @@ impl Game {
             StatValue::LegendaryCreaturesYouControl
             | StatValue::LegendaryCreaturesOrPlaneswalkersYouControl
             | StatValue::OtherLegendaryCreaturesYouControl => {
+                #[cfg(feature = "test-support")]
+                if value == StatValue::LegendaryCreaturesYouControl {
+                    characteristic_query::record_legendary_creature_stat_walk();
+                }
                 let matching_kinds = match value {
                     StatValue::LegendaryCreaturesOrPlaneswalkersYouControl => 1 | PLANESWALKER_KIND,
                     _ => 1,
@@ -635,22 +696,43 @@ impl Game {
                     })
                     .count() as i128
             }
-            StatValue::SourceEquipmentCount | StatValue::SourceAuraOrEquipmentCount => {
-                if !objects().any(|(id, object)| {
-                    id == source.card
-                        && object.generation == source.generation
-                        && object.zone == Zone::Battlefield
-                }) {
+            StatValue::SourceBlockingCreatureCount => {
+                let game = world.game();
+                if source.card as usize >= game.state.objects.len()
+                    || !case::is_live(world, source)
+                    || !world.attacking(source.card)
+                {
                     return 0;
                 }
-                objects()
-                    .filter(|(id, object)| {
-                        object.zone == Zone::Battlefield && object.attached_to == Some(source) && {
-                            let types = subtypes(*id);
-                            types.has(object.card, "Equipment")
-                                || value == StatValue::SourceAuraOrEquipmentCount
-                                    && types.has(object.card, "Aura")
-                        }
+                let attacker = world.object(source.card);
+                if attacker.controller != game.state.objects[source.card as usize].controller
+                    || kinds(source.card, attacker) & 1 == 0
+                {
+                    return 0;
+                }
+                ability_evaluation::declared_blockers(game, source)
+                    .filter(|&blocker| {
+                        let object = world.object(blocker.card);
+                        case::is_live(world, blocker)
+                            && object.controller
+                                == game.state.objects[blocker.card as usize].controller
+                            && kinds(blocker.card, object) & 1 != 0
+                    })
+                    .count() as i128
+            }
+            StatValue::SourceEquipmentCount | StatValue::SourceAuraOrEquipmentCount => {
+                if source.card as usize >= world.game().state.objects.len()
+                    || !case::is_live(world, source)
+                {
+                    return 0;
+                }
+                ability_evaluation::attached_objects(world, source)
+                    .filter(|&id| {
+                        let card = world.object(id).card;
+                        let types = subtypes(id);
+                        types.has(card, "Equipment")
+                            || value == StatValue::SourceAuraOrEquipmentCount
+                                && types.has(card, "Aura")
                     })
                     .count() as i128
             }
@@ -1132,6 +1214,10 @@ impl Game {
             StatValue::LifeGainedThisTurn => i128::try_from(world.life_gained_amount(owner))
                 .capacity("life gain count representation exhausted"),
             StatValue::ControllerLife => world.life(owner),
+            StatValue::ControllerHalfLifeRoundedUp => {
+                let life = world.life(owner).max(0);
+                life / 2 + life % 2
+            }
             StatValue::ControllerHasMostLife => {
                 i128::from(world.life(owner) >= world.life(owner.other()))
             }
@@ -1189,12 +1275,23 @@ impl Game {
                 })
                 .count_ones()
                 as i128,
-            StatValue::NamedCount { filter, name } => objects()
-                .filter(|&(id, o)| {
-                    Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
-                        && crate::card_names::same_name(names(id), name)
-                })
-                .count() as i128,
+            StatValue::NamedCount { filter, name } => {
+                let count = || {
+                    objects()
+                        .filter(|&(id, o)| {
+                            Self::count_object_matches(
+                                filter, source, owner, id, o, subtypes, kinds,
+                            ) && crate::card_names::same_name(names(id), name)
+                        })
+                        .count()
+                };
+                let count = if filter.zone == CountZone::Battlefield && !filter.other {
+                    ability_evaluation::battlefield_count(world, filter, owner, Some(name), count)
+                } else {
+                    count()
+                };
+                count as i128
+            }
             StatValue::CountAllKinds(filter) => i128::try_from(
                 objects()
                     .filter(|&(id, o)| {
@@ -1213,13 +1310,28 @@ impl Game {
                 } else {
                     0
                 };
-                let count = objects()
-                    .filter(|&(id, object)| {
-                        Self::count_object_matches(
-                            filter, source, owner, id, object, subtypes, kinds,
-                        )
-                    })
-                    .count();
+                let share = filter.zone == CountZone::Battlefield && filter.basic && !filter.other;
+                let count = || {
+                    #[cfg(feature = "test-support")]
+                    record_count_walk(filter, self.state.objects.len());
+                    #[cfg(feature = "test-support")]
+                    if share {
+                        BASIC_LAND_COUNT_ROWS
+                            .set(BASIC_LAND_COUNT_ROWS.get() + self.state.objects.len());
+                    }
+                    objects()
+                        .filter(|&(id, object)| {
+                            Self::count_object_matches(
+                                filter, source, owner, id, object, subtypes, kinds,
+                            )
+                        })
+                        .count()
+                };
+                let count = if share {
+                    ability_evaluation::battlefield_count(world, filter, owner, None, count)
+                } else {
+                    count()
+                };
                 if count >= threshold { count as i128 } else { 0 }
             }
             StatValue::LargestControlledCreatureTypeGroup => {
@@ -1658,6 +1770,7 @@ impl Game {
             | AmountValue::SourcePower
             | AmountValue::SourceToughness
             | AmountValue::SourceEquipmentCount
+            | AmountValue::SourceAuraOrEquipmentCount
             | AmountValue::DeclaredAttackerCount
             | AmountValue::EventObjectTotalCounters
             | AmountValue::OtherZombieEntriesThisTurn

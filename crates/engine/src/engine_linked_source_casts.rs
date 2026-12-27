@@ -249,6 +249,7 @@ impl Game {
         if !self
             .spell_cast_timing(
                 player,
+                object,
                 anonymous,
                 self.linked_play_sorcery_timing(player),
                 false,
@@ -680,6 +681,20 @@ impl Game {
                         LinkedExilePaidCast {
                             source,
                             entry_counter,
+                            grants_flash: false,
+                            spend_any_mana: false,
+                            life_instead_of_mana: false,
+                            free: false,
+                            exile_on_graveyard: false,
+                            usage: None,
+                        }
+                    }
+                    StaticAbilityFragment::LinkedExilePaidCastAnyOwner(filter)
+                        if self.proposed_spell_matches(player, object, spell, filter) =>
+                    {
+                        LinkedExilePaidCast {
+                            source,
+                            entry_counter: None,
                             grants_flash: false,
                             spend_any_mana: false,
                             life_instead_of_mana: false,

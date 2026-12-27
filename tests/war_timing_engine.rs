@@ -256,7 +256,7 @@ fn temporary_flash_uses_exact_spell_kinds_and_the_granting_players_next_turn() {
     let opposing_turn = game.state.turn;
     wait_for(&mut game, |game| game.state.turn > opposing_turn);
     assert_eq!(game.state.active, player);
-    assert!(!game.cast_timing_granted(player, named("Divination")));
+    assert!(!game.cast_timing_granted(player, game.object_ref(sorcery), named("Divination")));
 
     game.restore(&midgame).unwrap();
     let observed = game.observe(player).players[player.index()]
@@ -264,5 +264,5 @@ fn temporary_flash_uses_exact_spell_kinds_and_the_granting_players_next_turn() {
         .unwrap();
     assert_eq!(observed.flash_until_cleanup, 0);
     assert_eq!(observed.flash_until_next_turn, 4);
-    assert!(game.cast_timing_granted(player, named("Divination")));
+    assert!(game.cast_timing_granted(player, game.object_ref(sorcery), named("Divination")));
 }

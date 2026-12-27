@@ -20,6 +20,7 @@ rustmage-cards-cmm = { path = "../cards/cmm", version = "=0.1.0" }
 rustmage-cards-ddg = { path = "../cards/ddg", version = "=0.1.0" }
 rustmage-cards-dft = { path = "../cards/dft", version = "=0.1.0" }
 rustmage-cards-dmu = { path = "../cards/dmu", version = "=0.1.0" }
+rustmage-cards-dom = { path = "../cards/dom", version = "=0.1.0" }
 rustmage-cards-dsk = { path = "../cards/dsk", version = "=0.1.0" }
 rustmage-cards-ecc = { path = "../cards/ecc", version = "=0.1.0" }
 rustmage-cards-ecl = { path = "../cards/ecl", version = "=0.1.0" }

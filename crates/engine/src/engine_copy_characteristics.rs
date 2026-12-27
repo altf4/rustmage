@@ -25,6 +25,30 @@ impl Game {
             recipe.with_faces(faces)
         }
     }
+    pub(super) fn recipe_for_last_equipped_creature(&self, item: &SpellView) -> Option<CopyRecipe> {
+        let source = item.source?.object;
+        if self.object_ref(source.card) == source
+            && matches!(
+                self.state.objects[source.card as usize].zone,
+                Zone::Battlefield | Zone::PhasedOut
+            )
+        {
+            return self
+                .attached_permanent(item)
+                .map(|card| self.copiable_recipe(self.object_ref(card)));
+        }
+        let event = item.event_object.as_deref()?;
+        if self.on_battlefield(event.object.card)
+            && self.object_ref(event.object.card) == event.object
+        {
+            return Some(self.copiable_recipe(event.object));
+        }
+        match event.facts {
+            EventObjectFacts::Copiable(recipe) => Some(recipe),
+            _ => None,
+        }
+    }
+
     pub(super) fn recipe_for_subject(
         &self,
         item: &SpellView,

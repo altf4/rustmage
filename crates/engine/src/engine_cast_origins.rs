@@ -72,6 +72,7 @@ impl CastOrigins for Card {
                         | StaticAbilityFragment::OwnTurnGraveyardFlashbackExceptSubtype(_)
                         | StaticAbilityFragment::OwnTurnGraveyardSubtypeFlashback { .. }
                         | StaticAbilityFragment::LinkedExilePaidCastOnOwnTurnWithFlash
+                        | StaticAbilityFragment::LinkedExilePaidCastAnyOwner(_)
                         | StaticAbilityFragment::PlayLinkedExileAnyColorAtClassLevel(_)
                         | StaticAbilityFragment::PlayCollectedExileOnceEachTurn
                         | StaticAbilityFragment::PlayOwnedExileWithCounter(_)
@@ -928,7 +929,7 @@ impl Game {
                 // such as Encroaching Mycosynth before checking available slots.
                 let disguise_types = if !casting_prohibited
                     && let Some(face) = self.disguise_cast_definition(card)
-                    && (sorcery || self.cast_timing_granted(actor, face))
+                    && (sorcery || self.cast_timing_granted(actor, self.object_ref(card), face))
                 {
                     self.spell_face_kinds_for(actor, self.object_ref(card), face) & !spent_types
                 } else {
@@ -2077,7 +2078,7 @@ impl Game {
         definition: Card,
         filter: CastFilter,
     ) -> bool {
-        filter.matches_characteristics(
+        filter.matches_characteristics_with_legendary(
             definition,
             definition.fixed_mana_value(),
             self.spell_face_kinds_for(actor, object, definition),
@@ -2092,6 +2093,7 @@ impl Game {
                     .proposed_spell_keywords(actor, definition, types)
                     .intersects(wanted)
             },
+            || self.spell_face_legendary(object, definition),
         )
     }
 
@@ -2425,14 +2427,14 @@ impl Game {
             ) => filter,
             _ => CastFilter::Any,
         };
-        let qualifies = |card: Card, kinds| {
-            let types = subtypes::spell_subtypes(self, player, card, GrantedSubtypes::default());
-            filter.matches_characteristics(
+        let qualifies = |object, card: Card, kinds| {
+            filter.matches_characteristics_with_legendary(
                 card,
                 card.fixed_mana_value(),
                 kinds,
-                |subtype| types.has(card, subtype),
+                |subtype| self.proposed_spell_has_subtype(player, object, card, subtype),
                 |wanted| card.keywords().intersects(wanted),
+                || self.spell_face_legendary(object, card),
             )
         };
         let paid_graveyard = free.paid.is_some() && free.origin == Zone::Graveyard;
@@ -2516,7 +2518,11 @@ impl Game {
                         Some(value) => value,
                         None => return false,
                     };
-                    qualifies(face, self.spell_face_kinds_for(player, object, face))
+                    qualifies(
+                        object,
+                        face,
+                        self.spell_face_kinds_for(player, object, face),
+                    )
                 })
                 && self.disguise_mana_fundable(player, object.card)
                 && emit(Action::AnnounceDisguise { card: object.card })
@@ -2535,7 +2541,7 @@ impl Game {
                     let kinds = self.spell_face_kinds_for(player, object, card);
                     !card.is_land()
                         && matching_types.is_none_or(|shared| kinds & shared != 0)
-                        && (filter == CastFilter::Any || qualifies(card, kinds))
+                        && (filter == CastFilter::Any || qualifies(object, card, kinds))
                         && (free.spell_kinds == 0 || kinds & u16::from(free.spell_kinds) != 0)
                         && (!free.permanent_spell_only || CastFilter::Permanent.matches(card))
                         && free

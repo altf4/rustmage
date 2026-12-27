@@ -47,6 +47,42 @@ impl Game {
             })
     }
 
+    pub(super) fn live_equipment_links(&self) -> impl Iterator<Item = (ObjectRef, ObjectRef)> + '_ {
+        self.state
+            .attachment_sources
+            .iter()
+            .copied()
+            .filter_map(|id| {
+                let recipient = self.state.objects[id as usize].attached_to?;
+                (self.on_battlefield(id)
+                    && self.on_battlefield(recipient.card)
+                    && self.object_ref(recipient.card) == recipient
+                    && ability_world::CharacteristicWorld::is_equipment(self, id))
+                .then(|| (recipient, self.object_ref(id)))
+            })
+    }
+
+    pub(super) fn destroy_event_equipment(&mut self, item: &SpellView) {
+        let Some(event) = &item.event_object else {
+            return;
+        };
+        let EventObjectFacts::AttachedEquipment(saved) = &event.facts else {
+            return;
+        };
+        if !self.on_battlefield(event.object.card)
+            || self.object_ref(event.object.card) != event.object
+        {
+            self.destroy_objects_outcome(saved.iter().copied());
+            return;
+        }
+        let mut equipment: Vec<_> = self
+            .live_equipment_links()
+            .filter_map(|(recipient, equipment)| (recipient == event.object).then_some(equipment))
+            .collect();
+        equipment.sort_unstable();
+        self.destroy_objects_outcome(equipment);
+    }
+
     pub(super) fn attached_permanent(&self, item: &SpellView) -> Option<CardId> {
         let target = item.attachment_reference(&self.state.objects)?;
         (self.on_battlefield(target.card) && self.object_ref(target.card) == target)
@@ -170,10 +206,14 @@ impl Game {
         if !self.on_battlefield(object.card) || self.object_ref(object.card) != object {
             return false;
         }
-        let attachment = &mut self.state.objects[object.card as usize];
+        let attachment = &self.state.objects[object.card as usize];
         if !attachment.is_attached() {
             return false;
         }
+        if let Some(target) = attachment.attached_to {
+            self.remember_equipped_copy_before_detachment(object, target);
+        }
+        let attachment = &mut self.state.objects[object.card as usize];
         attachment.attached_to = None;
         attachment.attached_to_player = None;
         self.forget_reconfigure_form(object);

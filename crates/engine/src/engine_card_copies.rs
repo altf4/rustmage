@@ -45,6 +45,7 @@ impl Game {
             summoning_sick: false,
             flashback: false,
             entered_from_cast_spell: false,
+            entered_kicked: false,
             cast_marker: None,
             damage: 0,
             damaged_this_turn: false,

@@ -119,6 +119,17 @@ impl DepartureMatch for DepartureRule {
                 .and_then(|group| group.aura_counts.get(&before.reference))
                 .is_some_and(|counts| !by_you || counts[source.controller.index()] != 0),
             DepartureSubject::AttachedToSource => source.attached_to == Some(before.reference),
+            DepartureSubject::HistoricAttachedToSource => {
+                source.attached_to == Some(before.reference)
+                    && crate::cards::historic(
+                        before.kinds,
+                        || before.is_legendary(),
+                        |subtype| before.has_subtype(subtype),
+                    )
+            }
+            DepartureSubject::AuraOrEquipment => {
+                before.has_subtype("Aura") || before.has_subtype("Equipment")
+            }
             DepartureSubject::SelfOnly => source.reference == before.reference,
         };
         related

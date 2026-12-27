@@ -451,6 +451,9 @@ pub struct TurnFactsView {
     pub main_phases_started: u8,
     #[serde(skip_serializing_if = "is_zero_kinds")]
     pub cast_card_kinds: u16,
+    /// This player completed a historic spell cast during the current turn.
+    #[serde(skip_serializing_if = "is_false")]
+    pub historic_spell_cast: bool,
     /// Card types of noncreature spells at the time they were cast this turn.
     #[serde(skip_serializing_if = "is_zero_kinds")]
     pub noncreature_spell_kinds: u16,
@@ -823,6 +826,7 @@ impl Game {
         self.has_trigger(id, trigger_uses_facts)
             || card.static_ability_groups().iter().any(|group| {
                 group.fragments.iter().any(|fragment| match fragment {
+                    StaticAbilityFragment::CannotBeBlockedAfterHistoricCast => true,
                     StaticAbilityFragment::KeywordGrant(_, grant) => {
                         grant.condition == Some(StatValue::ArtifactEnteredThisTurn)
                     }

@@ -40,7 +40,18 @@ impl Game {
         let id = self.create_command_object(controller, factory);
         // Emblems provide abilities without entering the battlefield.
         self.register_battlefield_providers(id);
-        self.object_ref(id)
+        let emblem = self.object_ref(id);
+        if factory.static_ability_groups().iter().any(|group| {
+            group.fragments.iter().any(|fragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::EmblemCastOwnGraveyardInstantSorcery
+                )
+            })
+        }) {
+            self.grant_emblem_graveyard_casts(controller, emblem);
+        }
+        emblem
     }
 
     pub(super) fn create_linked_entry_emblem(&mut self, source: ObjectRef, factory: Card) {
@@ -124,6 +135,7 @@ impl Game {
             summoning_sick: false,
             flashback: false,
             entered_from_cast_spell: false,
+            entered_kicked: false,
             cast_marker: None,
             damage: 0,
             damaged_this_turn: false,

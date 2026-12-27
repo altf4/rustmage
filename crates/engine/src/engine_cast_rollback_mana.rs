@@ -83,6 +83,7 @@ pub(super) enum ManaDamageStep {
     ConsumePrevention {
         id: u64,
         event: DamageEvent,
+        prevented: i128,
     },
     Heal {
         recipient: ObjectRef,
@@ -554,7 +555,11 @@ impl Game {
                 if !losses.iter().all(|plan| self.retained_loss_possible(plan)) {
                     return false;
                 }
-                self.commit_and_observe_loss_plans(losses, [Player::P0, Player::P1]);
+                self.commit_and_observe_loss_plans_caused_by(
+                    losses,
+                    [Player::P0, Player::P1],
+                    false,
+                );
                 for _ in 0..*lifelink_events {
                     // The event's original plan_life_gain calls froze the ordered
                     // replacement results along with all other mana-event gains.
@@ -568,7 +573,7 @@ impl Game {
                     let Some(gain) = gain else {
                         return false;
                     };
-                    self.commit_life_gain(gain.player, gain.amount);
+                    self.commit_life_gain_caused_by(gain.player, gain.amount, false);
                 }
             }
             ManaDamageStep::ExcessControllers(controllers) => {
@@ -594,14 +599,15 @@ impl Game {
                 }
                 self.pay_counters(recipient.card, &Counters::of(*kind, *amount));
             }
-            ManaDamageStep::ConsumePrevention { id, event } => {
-                if !self
-                    .chosen_source_shields()
-                    .is_some_and(|rows| rows.iter().any(|row| row.id == *id))
-                {
+            ManaDamageStep::ConsumePrevention {
+                id,
+                event,
+                prevented,
+            } => {
+                if self.source_prevention_amount(*id, event) != Some(*prevented) {
                     return false;
                 }
-                self.consume_source_prevention(*id, event);
+                self.consume_source_prevention(*id, event, *prevented);
             }
             ManaDamageStep::Heal { recipient, removed } => {
                 if !self.retained_damage_recipient_exists(*recipient)
@@ -905,7 +911,7 @@ impl Game {
                 if let Some(selection) = &evidence {
                     self.commit_evidence(selection, source, None);
                 } else if let Some(selection) = &forage {
-                    self.commit_forage(event.actor, selection);
+                    self.commit_forage(event.actor, selection, false);
                 } else if sacrifice && let Some((_, selection)) = additional {
                     self.sacrifice_payment_batch(&[(event.actor, selection.objects()[0].card)]);
                 }
@@ -935,7 +941,7 @@ impl Game {
         }
         if event.gain_followup != 0 {
             // Retaining a mana ability retains its original condition and replacement order.
-            self.gain_life(event.actor, i128::from(event.gain_followup));
+            self.gain_life_from_mana_ability(event.actor, i128::from(event.gain_followup));
         }
         if let Some(steps) = &event.damage {
             for step in steps.iter() {
