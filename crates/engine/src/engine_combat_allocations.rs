@@ -60,6 +60,9 @@ pub(super) struct CombatRulesState {
     pub blocker_subtype_prohibitions: legality_work::Rows<BlockerSubtypeProhibitionView>,
     /// Indexed by the restricted attacker's card slot; each row stores its exact incarnation.
     pub blocker_keyword_requirements: legality_work::Rows<Option<BlockerKeywordRequirementView>>,
+    /// Indexed by card slot; restrictions identify their exact recipients.
+    pub blocker_restrictions: legality_work::Rows<Option<BlockerRestrictionView>>,
+    pub controlled_creatures_unblockable: [bool; 2],
     pub sneak_entries: Option<SharedVec<ObjectRef>>,
     pub must_attack_this_combat: legality_work::Rows<ObjectRef>,
     pub cannot_block_this_combat: legality_work::Rows<ObjectRef>,
@@ -104,6 +107,13 @@ pub struct BlockerColorProhibitionView {
 pub struct BlockerSubtypeProhibitionView {
     pub attacker: ObjectRef,
     pub subtype: &'static str,
+}
+/// Independent until-cleanup restrictions on blocking this exact attacker.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct BlockerRestrictionView {
+    pub attacker: ObjectRef,
+    pub unblockable: bool,
+    pub required_subtypes: Vec<&'static str>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -182,6 +192,14 @@ impl CombatRulesState {
             + self.blocker_keyword_requirements.len()
                 * std::mem::size_of::<Option<BlockerKeywordRequirementView>>()
             + self.damaged_players.len() * std::mem::size_of::<CombatDamagePlayerView>()
+            + self.blocker_restrictions.len()
+                * std::mem::size_of::<Option<BlockerRestrictionView>>()
+            + self
+                .blocker_restrictions
+                .iter()
+                .flatten()
+                .map(|row| std::mem::size_of_val(row.required_subtypes.as_slice()))
+                .sum::<usize>()
             + self.sneak_entries.as_ref().map_or(0, |rows| {
                 std::mem::size_of::<Vec<ObjectRef>>()
                     + rows.len() * std::mem::size_of::<ObjectRef>()
@@ -884,6 +902,63 @@ impl Game {
             } else {
                 restrictions.push(BlockerColorProhibitionView { attacker, colors });
             }
+        }
+    }
+
+    pub(super) fn restrict_blocks_of_subjects(
+        &mut self,
+        item: &SpellView,
+        subject: Subject,
+        required_subtype: Option<&'static str>,
+    ) {
+        let recipients = self.keyword_subjects(item, subject);
+        for id in recipients {
+            if !self.on_battlefield(id) {
+                continue;
+            }
+            let attacker = self.object_ref(id);
+            let rows = &mut self
+                .state
+                .combat_rules
+                .get_or_insert_with(Default::default)
+                .blocker_restrictions;
+            let slot = id as usize;
+            if rows.len() <= slot {
+                rows.resize(slot + 1, None);
+            }
+            let row = &mut rows[slot];
+            if row
+                .as_ref()
+                .is_none_or(|stored| stored.attacker != attacker)
+            {
+                *row = Some(BlockerRestrictionView {
+                    attacker,
+                    unblockable: false,
+                    required_subtypes: Vec::new(),
+                });
+            }
+            let row = row.as_mut().or_rollback("blocker restriction");
+            if let Some(subtype) = required_subtype {
+                if !row.unblockable && !row.required_subtypes.contains(&subtype) {
+                    row.required_subtypes.push(subtype);
+                }
+            } else {
+                row.unblockable = true;
+                row.required_subtypes.clear();
+            }
+        }
+    }
+
+    pub(super) fn restrict_blocks_of_controlled_creatures(
+        &mut self,
+        item: &SpellView,
+        players: PlayerSet,
+    ) {
+        for player in self.program_players(players, item) {
+            self.state
+                .combat_rules
+                .get_or_insert_with(Default::default)
+                .controlled_creatures_unblockable[player.index()] = true;
         }
     }
 

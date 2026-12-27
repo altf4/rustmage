@@ -614,6 +614,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AttachedAttackerMustBeBlocked
                             | crate::cards::StaticAbilityFragment::RequireAttacksAgainstAttachedController
                             | crate::cards::StaticAbilityFragment::AttachedCreatureAttacksEachCombat
+                            | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockable
                             | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockableWhileAttackingAlone
                             | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockableWithPowerAtMost(_)
                             | crate::cards::StaticAbilityFragment::AttackControllerTax { .. }
@@ -743,6 +744,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::FlyingCombatRestriction
                             | crate::cards::StaticAbilityFragment::AuraEnchantedCantAttackController
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedBySubtype(_)
+                            | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesOfColor(_)
+                            | crate::cards::StaticAbilityFragment::OnlyBlockedByCreaturesOfSubtype(_)
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeCannotBeBlockedByKeyword { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypesBlockedOnlyByGroup(_)
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeCannotBeBlockedBySubtype { .. }

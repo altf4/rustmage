@@ -4061,6 +4061,9 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::CannotBeBlockedByEnchantedOrEnchantmentCreatures
                         | StaticAbilityFragment::CannotBeBlockedByArtifactCreatures
                         | StaticAbilityFragment::CannotBeBlockedBySubtype(_)
+                        | StaticAbilityFragment::CannotBeBlockedByCreaturesOfColor(_)
+                        | StaticAbilityFragment::OnlyBlockedByCreaturesOfSubtype(_)
+                        | StaticAbilityFragment::AttachedCreatureUnblockable
                         | StaticAbilityFragment::CanOnlyBlockOrBeBlockedBySubtype(_)
                         | StaticAbilityFragment::CanBlockOnlyFlying
                         | StaticAbilityFragment::ControlledSubtypeCannotBeBlockedByKeyword { .. }

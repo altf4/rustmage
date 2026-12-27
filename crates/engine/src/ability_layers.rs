@@ -1129,6 +1129,8 @@ pub enum StaticAbilityFragment {
     AttachmentEntryTurnKeywords(Keywords),
     AttachmentAttackingKeywords(Keywords),
     AttachedAttackerMustBeBlocked,
+    /// A restriction on blocking the bearer supplied by the attachment itself.
+    AttachedCreatureUnblockable,
     /// The attached creature cannot be blocked while it is the only attacker.
     AttachedCreatureUnblockableWhileAttackingAlone,
     /// No creature can block the equipped attacker while its current power is at most this amount.
@@ -1496,6 +1498,8 @@ pub enum StaticAbilityFragment {
     /// This attachment prevents all combat damage dealt by its bearer.
     PreventAttachedCombatDamage,
     CannotBeBlockedByCreaturesWithKeyword(Keywords),
+    CannotBeBlockedByCreaturesOfColor(u8),
+    OnlyBlockedByCreaturesOfSubtype(&'static str),
     /// This permanent can block only attacking creatures with flying.
     CanBlockOnlyFlying,
     /// Controlled creatures meeting either live stat bound cannot be blocked.

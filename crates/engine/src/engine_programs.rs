@@ -14883,6 +14883,15 @@ impl Game {
                 Instruction::ProhibitBlocksThisCombat(subject) => {
                     self.prohibit_subject_blocks_this_combat(&item, subject);
                 }
+                Instruction::CannotBeBlockedThisTurn(subject) => {
+                    self.restrict_blocks_of_subjects(&item, subject, None);
+                }
+                Instruction::OnlyBlockedBySubtypeThisTurn { subject, subtype } => {
+                    self.restrict_blocks_of_subjects(&item, subject, Some(subtype));
+                }
+                Instruction::ControlledCreaturesCannotBeBlockedThisTurn(players) => {
+                    self.restrict_blocks_of_controlled_creatures(&item, players);
+                }
                 Instruction::RequireBlockersWithKeywordsThisTurn { subject, keywords } => {
                     self.require_blocker_keywords(&item, subject, keywords);
                 }

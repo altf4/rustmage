@@ -4282,6 +4282,14 @@ pub enum Instruction {
     GrantChosenColorHexproof(Subject),
     /// This turn the exact subjects cannot be blocked by creatures of the chosen color.
     CannotBeBlockedByChosenColor(Subject),
+    /// An independent blocker restriction on each exact subject until cleanup.
+    CannotBeBlockedThisTurn(Subject),
+    OnlyBlockedBySubtypeThisTurn {
+        subject: Subject,
+        subtype: &'static str,
+    },
+    /// A live blocker restriction for creatures controlled by these players until cleanup.
+    ControlledCreaturesCannotBeBlockedThisTurn(PlayerSet),
     /// This turn creatures with this subtype cannot block the exact subjects.
     CannotBeBlockedBySubtype {
         subject: Subject,

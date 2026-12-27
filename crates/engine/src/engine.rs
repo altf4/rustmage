@@ -515,7 +515,8 @@ pub use target_library::{TargetLibraryMovement, TargetLibraryView};
 pub mod combat_allocations;
 pub use combat_allocations::{
     BlockerColorProhibitionView, BlockerKeywordRequirementView, BlockerPowerLimitView,
-    BlockerSubtypeProhibitionView, CombatDamagePlayerView, PlayerCombatDamageView,
+    BlockerRestrictionView, BlockerSubtypeProhibitionView, CombatDamagePlayerView,
+    PlayerCombatDamageView,
 };
 #[doc(hidden)]
 #[path = "engine_combat_schedule.rs"]
@@ -4596,6 +4597,10 @@ pub struct Observation {
     pub blocker_subtype_prohibitions: Vec<BlockerSubtypeProhibitionView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub blocker_keyword_requirements: Vec<BlockerKeywordRequirementView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub blocker_restrictions: Vec<BlockerRestrictionView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub controlled_creatures_unblockable: Option<[bool; 2]>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub sneak_entries: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -15449,6 +15454,8 @@ impl Game {
             rules.blocker_color_prohibitions.clear();
             rules.blocker_subtype_prohibitions.clear();
             rules.blocker_keyword_requirements.clear();
+            rules.blocker_restrictions.clear();
+            rules.controlled_creatures_unblockable = [false; 2];
             rules.must_attack_this_combat.clear();
             rules.cannot_block_this_combat.clear();
             rules.clear_phase_schedule();
@@ -17106,6 +17113,22 @@ impl Game {
                             && self.object_ref(row.attacker.card) == row.attacker
                     })
                     .collect()
+            }),
+            blocker_restrictions: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
+                rules
+                    .blocker_restrictions
+                    .iter()
+                    .flatten()
+                    .filter(|row| {
+                        self.on_battlefield(row.attacker.card)
+                            && self.object_ref(row.attacker.card) == row.attacker
+                    })
+                    .cloned()
+                    .collect()
+            }),
+            controlled_creatures_unblockable: s.combat_rules.as_ref().and_then(|rules| {
+                (rules.controlled_creatures_unblockable != [false; 2])
+                    .then_some(rules.controlled_creatures_unblockable)
             }),
             blocker_keyword_requirements: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
                 rules
