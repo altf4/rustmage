@@ -341,6 +341,9 @@ const LINKED_POWER: CardRules = CardRules {
 };
 
 fn choose_card(game: &mut Game, id: CardId) {
+    if matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(game, |action| matches!(action, Action::PutTrigger { .. }));
+    }
     act(
         game,
         Action::ChooseTarget {
