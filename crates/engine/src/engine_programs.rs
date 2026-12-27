@@ -3,8 +3,8 @@ use super::ability_world::CharacteristicWorld as _;
 use super::*;
 use crate::cards::CapturedSpellModification;
 use crate::cards::{
-    CastFilter, CastTarget, CreatureCastQualifier, ExileCastColor, LibraryPickDestination,
-    SearchFilter, StaticAbilityFragment, TriggerLimit, TurnCallbackEvent,
+    CastFilter, CastTarget, ControlledPermanentFilter, CreatureCastQualifier, ExileCastColor,
+    LibraryPickDestination, SearchFilter, StaticAbilityFragment, TriggerLimit, TurnCallbackEvent,
 };
 
 /// Effective characteristics of the committed spell face at the cast event.
@@ -7773,6 +7773,10 @@ impl Game {
                 }
                 Instruction::PlayerHexproofThisTurn => {
                     self.state.players[item.controller.index()].hexproof_until_end_turn = true;
+                }
+                Instruction::IgnoreOpposingPlayerAndCreatureHexproofThisTurn => {
+                    self.state.players[item.controller.index()]
+                        .ignore_opposing_player_and_creature_hexproof = true;
                 }
                 Instruction::PlayerHexproofFromColorsThisTurn(colors) => {
                     let mask = colors
@@ -21007,7 +21011,24 @@ impl Game {
                     stats,
                     keywords,
                 } => {
-                    self.boost_controlled_permanents(&item, filter, stats, keywords, None);
+                    self.boost_controlled_permanents(&item, filter, None, stats, keywords, None);
+                }
+                Instruction::BoostControlledCreaturesByPower {
+                    power,
+                    stats,
+                    keywords,
+                } => {
+                    self.boost_controlled_permanents(
+                        &item,
+                        ControlledPermanentFilter {
+                            all_kinds: 1,
+                            ..ControlledPermanentFilter::ANY
+                        },
+                        Some(power),
+                        stats,
+                        keywords,
+                        None,
+                    );
                 }
                 Instruction::BoostControlledPermanentsAndGrantTrigger {
                     filter,
@@ -21017,6 +21038,7 @@ impl Game {
                     self.boost_controlled_permanents(
                         &item,
                         filter,
+                        None,
                         stats,
                         Keywords::NONE,
                         Some(trigger),

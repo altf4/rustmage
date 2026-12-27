@@ -3952,6 +3952,14 @@ pub struct TransformationFilter {
     pub tokens_only: bool,
 }
 
+/// Compare each controlled creature's effective power at resolution.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CreaturePowerQualification {
+    AtLeast(i32),
+    LessThanSource,
+}
+
 /// One clause of a controlled permanent group. Every listed quality must match.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -5685,6 +5693,8 @@ pub enum Instruction {
     /// Count only spells actually cast after this instruction resolves.
     LimitFurtherControllerSpellsThisTurn(u8),
     PlayerHexproofThisTurn,
+    /// The controller's spells and abilities can ignore an opponent's and opposing creatures' hexproof.
+    IgnoreOpposingPlayerAndCreatureHexproofThisTurn,
     /// The controller gains hexproof from each specified color until cleanup.
     PlayerHexproofFromColorsThisTurn(&'static [ChoiceColor]),
     HarnessSource,
@@ -9041,6 +9051,12 @@ pub enum Instruction {
     /// Freeze controlled recipients for a stat change and keyword grant through cleanup.
     BoostControlledPermanents {
         filter: ControlledPermanentFilter,
+        stats: Stats,
+        keywords: Keywords,
+    },
+    /// Freeze one power-qualified cohort for both the temporary stats and keyword grant.
+    BoostControlledCreaturesByPower {
+        power: CreaturePowerQualification,
         stats: Stats,
         keywords: Keywords,
     },

@@ -1191,6 +1191,7 @@ struct PlayerState {
     turn_facts: TurnFactsView,
     hexproof_until_end_turn: bool,
     hexproof_colors_until_end_turn: u8,
+    ignore_opposing_player_and_creature_hexproof: bool,
     token_creation_attempted_this_turn: bool,
     mountain_mana_bonus: u32,
     jace_loyalty_anytime: bool,
@@ -3966,6 +3967,8 @@ pub struct PlayerView {
     /// Colors of opposing sources from which this player has temporary hexproof.
     #[serde(skip_serializing_if = "is_zero_u8")]
     pub hexproof_colors_until_end_turn: u8,
+    #[serde(skip_serializing_if = "is_false")]
+    pub ignore_opposing_player_and_creature_hexproof: bool,
     /// Names protected by this player's active battlefield sources.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub protection_from_card_names: Vec<crate::CardName>,
@@ -5305,6 +5308,7 @@ impl Game {
             turn_facts: TurnFactsView::default(),
             hexproof_until_end_turn: false,
             hexproof_colors_until_end_turn: 0,
+            ignore_opposing_player_and_creature_hexproof: false,
             token_creation_attempted_this_turn: false,
             mountain_mana_bonus: 0,
             jace_loyalty_anytime: false,
@@ -15497,6 +15501,7 @@ impl Game {
         for player in &mut self.state.players {
             player.hexproof_until_end_turn = false;
             player.hexproof_colors_until_end_turn = 0;
+            player.ignore_opposing_player_and_creature_hexproof = false;
             player.poison_counters_prohibited_until_cleanup = false;
             player.cannot_gain_life_until_cleanup = false;
             player.mountain_mana_bonus = 0;
@@ -17410,6 +17415,8 @@ impl Game {
                 has_begun_extra_turn_this_game: s.players[i].has_begun_extra_turn_this_game,
                 hexproof_until_end_turn: s.players[i].hexproof_until_end_turn,
                 hexproof_colors_until_end_turn: s.players[i].hexproof_colors_until_end_turn,
+                ignore_opposing_player_and_creature_hexproof: s.players[i]
+                    .ignore_opposing_player_and_creature_hexproof,
                 protection_from_card_names: ability_world::player_protections(
                     self,
                     [Player::P0, Player::P1][i],

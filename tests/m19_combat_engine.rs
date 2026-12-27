@@ -198,3 +198,216 @@ fn source_evasion_reads_live_blocker_qualities_and_attachment_rules_come_from_th
     assert!(game.can_block_pair(white, recipient));
     assert!(!game.can_block_pair(green, recipient));
 }
+
+const HEXPROOF_BYPASS: CardRules = CardRules {
+    effect: Effect::Land,
+    activated: &[ActivatedAbility {
+        origin: ActivationOrigin::Battlefield,
+        guard: ActivationGuard::Always,
+        cost: ActivationCost {
+            generic: 1,
+            tap: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::IgnoreOpposingPlayerAndCreatureHexproofThisTurn],
+        sorcery: false,
+        once_per_turn: false,
+        cycling: false,
+        exhaust: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+const QUALIFIED_HEXPROOF: CardRules = CardRules {
+    effect: Effect::Creature(2, 4),
+    keywords: Keywords::hexproof_from_color(ChoiceColor::Red),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::Ward,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::CounterRelatedUnlessPayLife(2)],
+    }],
+    ..CardRules::EMPTY
+};
+
+const SACRIFICE_DEFENSE: CardRules = CardRules {
+    effect: Effect::Creature(-2, 4),
+    activated: &[ActivatedAbility {
+        origin: ActivationOrigin::Battlefield,
+        guard: ActivationGuard::Always,
+        cost: ActivationCost {
+            sacrifice: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::BoostControlledCreaturesByPower {
+            power: CreaturePowerQualification::LessThanSource,
+            stats: Stats {
+                power: 0,
+                toughness: 0,
+            },
+            keywords: Keywords::INDESTRUCTIBLE,
+        }],
+        sorcery: false,
+        once_per_turn: false,
+        cycling: false,
+        exhaust: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+const POWER_ATTACK: CardRules = CardRules {
+    effect: Effect::Creature(4, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfAttacks,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::BoostControlledCreaturesByPower {
+            power: CreaturePowerQualification::AtLeast(4),
+            stats: Stats {
+                power: 1,
+                toughness: 1,
+            },
+            keywords: Keywords::TRAMPLE,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn announce_first_ability(game: &mut Game, card: CardId) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(game);
+    }
+}
+
+#[test]
+fn hexproof_bypass_follows_player_and_live_creatures_and_preserves_ward() {
+    let tower = Card::from_name("Blast Zone").unwrap();
+    let protected = Card::from_name("Bear Cub").unwrap();
+    let _rules =
+        fixture_rules::activate(&[(tower, &HEXPROOF_BYPASS), (protected, &QUALIFIED_HEXPROOF)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let source = spawn(&mut game, player, tower, Zone::Battlefield);
+        let spell = put(&mut game, player, "Shock", Zone::Hand);
+        game.state.players[opponent.index()].hexproof_until_end_turn = true;
+        game.state.players[opponent.index()].hexproof_colors_until_end_turn =
+            1 << ChoiceColor::Red.index();
+
+        let mut absent = game.clone();
+        act(&mut absent, Action::AnnounceCast { card: spell });
+        reject(
+            &mut absent,
+            Action::ChooseTarget {
+                target: Target::Player(opponent),
+            },
+        );
+
+        announce_first_ability(&mut game, source);
+        settle(&mut game);
+        assert!(game.object_view(source).tapped);
+        game.move_object(source, Zone::Graveyard);
+
+        // An object arriving under the opponent after activation still qualifies.
+        let late = spawn(&mut game, opponent, protected, Zone::Battlefield);
+        let mut player_target = game.clone();
+        cast(&mut player_target, spell, Some(Target::Player(opponent)));
+        settle(&mut player_target);
+        assert_eq!(
+            player_target.observe(player).players[opponent.index()].life,
+            18
+        );
+
+        let mut creature_target = game.clone();
+        cast(&mut creature_target, spell, Some(Target::Card(late)));
+        assert_eq!(creature_target.state.stack.len(), 2);
+        act(&mut creature_target, Action::Pass);
+        act(&mut creature_target, Action::Pass);
+        assert_eq!(
+            creature_target
+                .observe(player)
+                .resolution_payment
+                .unwrap()
+                .life,
+            Some(2)
+        );
+        act(&mut creature_target, Action::DeclineResolutionLife);
+        settle(&mut creature_target);
+        assert_eq!(creature_target.object_view(late).damage, 0);
+
+        let artifact = put(&mut game, opponent, "Witching Well", Zone::Battlefield);
+        game.state.objects[artifact as usize].gained_keywords = Keywords::HEXPROOF;
+        put(&mut game, player, "Candy Trail", Zone::Battlefield);
+        let disenchant = put(&mut game, player, "Disenchant", Zone::Hand);
+        let mut noncreature = game.clone();
+        act(&mut noncreature, Action::AnnounceCast { card: disenchant });
+        reject(
+            &mut noncreature,
+            Action::ChooseTarget {
+                target: Target::Card(artifact),
+            },
+        );
+
+        game.begin_step(Step::Cleanup);
+        game.finish_cleanup();
+        assert!(
+            !game.observe(player).players[player.index()]
+                .ignore_opposing_player_and_creature_hexproof
+        );
+    }
+}
+
+#[test]
+fn power_qualified_cohorts_use_resolution_power_and_signed_sacrifice_lki() {
+    let hitter = Card::from_name("Hill Giant").unwrap();
+    let guard = Card::from_name("Centaur Courser").unwrap();
+    let _rules = fixture_rules::activate(&[(hitter, &POWER_ATTACK), (guard, &SACRIFICE_DEFENSE)]);
+    let player = Player::P0;
+    let mut attack = scenario(player);
+    let source = spawn(&mut attack, player, hitter, Zone::Battlefield);
+    let high = put(&mut attack, player, "Bear Cub", Zone::Battlefield);
+    let low = put(&mut attack, player, "Grizzly Bears", Zone::Battlefield);
+    let enemy = put(&mut attack, player.other(), "Bear Cub", Zone::Battlefield);
+    attack.add_counter(high, CounterKind::PlusOne, 2);
+    attack.add_counter(enemy, CounterKind::PlusOne, 2);
+    attack.begin_step(Step::BeginCombat);
+    attack.give_priority();
+    advance_until(&mut attack, |game| game.state.pending == Pending::Attackers);
+    act(&mut attack, Action::Attack { card: source });
+    act(&mut attack, Action::FinishAttackers);
+    settle(&mut attack);
+    for creature in [source, high] {
+        assert_eq!(stats(&attack, creature).0, 5);
+        assert!(attack.keywords(creature).contains(Keywords::TRAMPLE));
+    }
+    assert_eq!(stats(&attack, low).0, 2);
+    assert!(!attack.keywords(low).contains(Keywords::TRAMPLE));
+    assert!(!attack.keywords(enemy).contains(Keywords::TRAMPLE));
+
+    let mut sacrifice = scenario(player);
+    let source = spawn(&mut sacrifice, player, guard, Zone::Battlefield);
+    let lower = put(&mut sacrifice, player, "Bear Cub", Zone::Battlefield);
+    let equal = put(&mut sacrifice, player, "Grizzly Bears", Zone::Battlefield);
+    sacrifice.state.objects[lower as usize].growth.power = -5;
+    sacrifice.state.objects[equal as usize].growth.power = -4;
+    announce_first_ability(&mut sacrifice, source);
+    assert_eq!(sacrifice.object_view(source).zone, Zone::Graveyard);
+    sacrifice.move_object(source, Zone::Battlefield);
+    sacrifice.add_counter(source, CounterKind::PlusOne, 10);
+    settle(&mut sacrifice);
+    assert!(sacrifice.keywords(lower).contains(Keywords::INDESTRUCTIBLE));
+    assert!(!sacrifice.keywords(equal).contains(Keywords::INDESTRUCTIBLE));
+    assert!(
+        !sacrifice
+            .keywords(source)
+            .contains(Keywords::INDESTRUCTIBLE)
+    );
+}

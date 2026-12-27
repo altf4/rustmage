@@ -79,7 +79,11 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             Instruction::SearchSharingSourceColor { .. } => result.colors = true,
             Instruction::IfEnteringPowerGreaterThanSource { .. }
             | Instruction::CreateTokenSizedFromSourcePower { .. }
-            | Instruction::CastLibraryTopUpToSourcePower { .. } => result.power = true,
+            | Instruction::CastLibraryTopUpToSourcePower { .. }
+            | Instruction::BoostControlledCreaturesByPower {
+                power: crate::cards::CreaturePowerQualification::LessThanSource,
+                ..
+            } => result.power = true,
             Instruction::CounterUnlessPayCosts { costs, .. }
             | Instruction::MayPayCosts { costs, .. } => {
                 for cost in costs {
