@@ -18992,6 +18992,12 @@ impl Game {
                     },
                     false,
                 ),
+                Instruction::ExileTargetsFreeCastForOwnersWhileExiled => self.exile_targets_play(
+                    &item,
+                    ExilePlayExpiry::WhileExiled,
+                    target_exile_play::Beneficiary::OwnerFreeCast,
+                    false,
+                ),
                 Instruction::ExileTargetsPlayForOwnersWithOpponentSurcharge(surcharge) => self
                     .exile_targets_play(
                         &item,

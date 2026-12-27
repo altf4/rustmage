@@ -9358,6 +9358,8 @@ pub enum Instruction {
     ExileTargetsAndTopPlayForOwners,
     /// Each physical card exiled this way can be played by its owner until it leaves exile.
     ExileTargetsPlayForOwnersWhileExiled,
+    /// Each actual exiled physical card's owner can cast it free while it remains exiled.
+    ExileTargetsFreeCastForOwnersWhileExiled,
     /// The owner may play each exact exiled card. Opposing owners pay the
     /// surcharge only for spells cast using this permission.
     ExileTargetsPlayForOwnersWithOpponentSurcharge(std::num::NonZeroU32),

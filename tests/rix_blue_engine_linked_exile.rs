@@ -120,3 +120,49 @@ fn source_departure_before_its_enter_trigger_cannot_return_the_later_pile() {
     settle(&mut game);
     assert_eq!(game.object_view(exiled).zone, Zone::Exile);
 }
+
+const FREE_CAST: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        &[Instruction::ExileTargetsFreeCastForOwnersWhileExiled],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn actual_exile_offers_only_the_owners_free_cast_of_that_incarnation() {
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(opt, &FREE_CAST)]);
+    let owner = Player::P0;
+    let caster = owner.other();
+    let mut game = scenario(owner);
+    let permanent = put(&mut game, owner, "Grizzly Bears", Zone::Battlefield);
+    game.state.objects[permanent as usize].controller = caster;
+    let spell = spawn(&mut game, caster, opt, Zone::Hand);
+    act(&mut game, Action::Pass);
+    cast(&mut game, spell, Some(Target::Card(permanent)));
+    settle(&mut game);
+
+    let exact = game.object_ref(permanent);
+    assert_eq!(game.object_view(permanent).zone, Zone::Exile);
+    assert!(!game.has_exile_free_permission(caster, permanent));
+    assert!(game.has_exile_free_permission(owner, permanent));
+    let free_cast = |action: &Action| matches!(action, Action::AnnounceFreeWithOrigin { object, .. } if *object == exact);
+
+    let mut off_turn = game.clone();
+    off_turn.state.active = caster;
+    assert!(!off_turn.legal_actions().iter().any(free_cast));
+
+    let mut stale = game.clone();
+    stale.move_object(permanent, Zone::Graveyard);
+    stale.move_object(permanent, Zone::Exile);
+    assert!(!stale.has_exile_free_permission(owner, permanent));
+
+    game.state.players[owner.index()].mana = [0; 6];
+    choose(&mut game, free_cast);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(permanent).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(permanent).controller, owner);
+    assert_eq!(game.state.players[owner.index()].mana, [0; 6]);
+}
