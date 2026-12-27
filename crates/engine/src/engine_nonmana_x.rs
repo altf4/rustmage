@@ -261,6 +261,7 @@ impl Game {
                 Some(Instruction::ActivationX | Instruction::ActivationXWithMinimum { .. })
             )
             && !a.item.has_scaled_division()
+            && self.exact_x_target_group(&a.item).is_none()
             && !definition.life_x_cost()
             && definition.cost.additional.is_none()
             && !Self::activation_target_sensitive(source.card, ability)
