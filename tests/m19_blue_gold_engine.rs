@@ -949,3 +949,61 @@ fn priest_and_resolved_uncast_creature_exile_share_one_replacement_until_cleanup
         Zone::Battlefield
     );
 }
+
+#[test]
+fn raw_attachment_copy_proposals_use_the_exact_donor_without_visiting_the_cohort() {
+    let aura_card = Card::from_name("Combat Research").unwrap();
+    let _rules = fixture_rules::activate(&[(aura_card, &COPY_AURA)]);
+    let player = Player::P0;
+    let mut allowance = None;
+    for count in [0, 128] {
+        let mut game = scenario(player);
+        let host = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        for _ in 0..count {
+            put(
+                &mut game,
+                player.other(),
+                "Grizzly Bears",
+                Zone::Battlefield,
+            );
+        }
+        let donor = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+        let aura = spawn(&mut game, player, aura_card, Zone::Hand);
+        cast(&mut game, aura, Some(Target::Card(host)));
+        pass_pair(&mut game);
+        assert_eq!(game.decision_kind(), Some(DecisionKind::EntryValue));
+        let donor = game.object_ref(donor);
+        let action = Action::ChooseEntryValue {
+            value: EntryChoiceValue::Object(donor),
+        };
+        assert_eq!(
+            game.legal_actions()
+                .iter()
+                .filter(|action| { matches!(action, Action::ChooseEntryValue { .. }) })
+                .count(),
+            count + 2
+        );
+        let probe = |budget, proposal: &Action| {
+            Game::limit_next_legality_check(budget);
+            game.check_work(|| {
+                game.visit_requested_actions(Some(proposal), |action| action == *proposal)
+            })
+        };
+
+        if let Some(limit) = allowance {
+            assert_eq!(probe(limit, &action), Some(true));
+            let stale = Action::ChooseEntryValue {
+                value: EntryChoiceValue::Object(ObjectRef {
+                    generation: donor.generation + 1,
+                    ..donor
+                }),
+            };
+            assert_eq!(probe(limit, &stale), Some(false));
+        } else {
+            let limit = (0..=256)
+                .find(|&budget| probe(budget, &action) == Some(true))
+                .unwrap();
+            allowance = Some(limit + 8);
+        }
+    }
+}
