@@ -2479,6 +2479,9 @@ impl Game {
         false
     }
     pub(super) fn library_selection_view(&self, viewer: Player) -> Option<LibrarySelectionView> {
+        if self.draw_look_pending() {
+            return self.draw_look_view(viewer);
+        }
         let resolution = self.state.resolving.as_ref()?;
         let current = resolution.selection.as_ref()?;
         let (f, chooser) =

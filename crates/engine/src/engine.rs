@@ -7707,6 +7707,11 @@ impl Game {
                             return true;
                         }
                     }
+                    for source in order.look_sources {
+                        if emit(Action::ChooseDrawLookReplacement { source }) {
+                            return true;
+                        }
+                    }
                     for (source, kinds) in order.cycling_exile_sources {
                         if emit(Action::ChooseCyclingDrawExile { source, kinds }) {
                             return true;
@@ -7723,6 +7728,9 @@ impl Game {
                         }
                     }
                     return false;
+                }
+                if self.draw_look_pending() {
+                    return self.visit_draw_look_actions(&mut emit);
                 }
                 if self.first_draw_reveal_view(player).is_some() {
                     return emit(Action::RevealDrawnCard) || emit(Action::DeclineDrawnCardReveal);
@@ -9699,22 +9707,19 @@ impl Game {
             Action::ChooseMutationPlacement { on_top } => self.merge_mutating_spell(on_top),
             Action::ChooseDrawReplacement { source } => self.choose_draw_replacement(source),
             Action::ChooseDrawExileReplacement { source } => {
-                self.choose_draw_exile_replacement(miracle::DrawExileOffer::Next(source));
+                self.choose_draw_substitution(miracle::DrawSubstitution::Next(source));
             }
             Action::ChoosePersistentDrawExile { source, amount } => {
-                self.choose_draw_exile_replacement(miracle::DrawExileOffer::Each {
-                    source,
-                    amount,
-                });
+                self.choose_draw_substitution(miracle::DrawSubstitution::Each { source, amount });
             }
             Action::ChooseFaceDownDrawExile { source } => {
-                self.choose_draw_exile_replacement(miracle::DrawExileOffer::LinkedFaceDown(source));
+                self.choose_draw_substitution(miracle::DrawSubstitution::LinkedFaceDown(source));
+            }
+            Action::ChooseDrawLookReplacement { source } => {
+                self.choose_draw_substitution(miracle::DrawSubstitution::Look(source));
             }
             Action::ChooseCyclingDrawExile { source, kinds } => {
-                self.choose_draw_exile_replacement(miracle::DrawExileOffer::Cycling {
-                    source,
-                    kinds,
-                });
+                self.choose_draw_substitution(miracle::DrawSubstitution::Cycling { source, kinds });
             }
             Action::ChooseSkipEmptyDrawReplacement { .. } => {
                 self.choose_skip_empty_draw_replacement();
@@ -12482,7 +12487,13 @@ impl Game {
             Action::ChooseSearchDestination { destination } => {
                 self.choose_search_destination(actor, destination)
             }
-            Action::SelectLibrary { card } => self.choose_library_selection(card),
+            Action::SelectLibrary { card } => {
+                if self.draw_look_pending() {
+                    self.choose_draw_look_card(card);
+                } else {
+                    self.choose_library_selection(card);
+                }
+            }
             Action::ChooseEquipmentAttachment { equipment } => {
                 self.choose_equipment_attachment(actor, equipment)
             }
@@ -17069,6 +17080,7 @@ impl Game {
                 Pending::MiracleReveal { .. } if self.draw_replacement_view().is_some() => {
                     "draw_replacement"
                 }
+                Pending::MiracleReveal { .. } if self.draw_look_pending() => "library_selection",
                 Pending::MiracleReveal { .. } if self.first_draw_reveal_pending() => {
                     "first_draw_reveal"
                 }

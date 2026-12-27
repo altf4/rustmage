@@ -166,6 +166,8 @@ pub enum StaticAbilityFragment {
     ReplaceDrawWithTopExilePlay(u16),
     /// Replace each individual draw by exiling the library top face down, linked to this exact source.
     ReplaceDrawWithLinkedFaceDownExile,
+    /// Replace each draw by looking at the top three, keeping one and putting the rest in the graveyard.
+    ReplaceDrawWithTopThreeChooseHandRestGraveyard,
     /// Replace a nonland cycling draw with a matching-type exile and optional free cast.
     ReplaceCyclingDrawWithSharedTypeCast,
     LinkedExileFreeCastBySubtypeUnion(&'static [&'static str]),

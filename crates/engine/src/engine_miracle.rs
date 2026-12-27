@@ -47,6 +47,8 @@ pub struct DrawReplacementView {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub cycling_exile_sources: Vec<(ObjectRef, u16)>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub look_sources: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub skip_empty_sources: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub win_empty_sources: Vec<ObjectRef>,
@@ -57,7 +59,7 @@ struct DrawOrder {
     request: DrawRequest,
     additional: legality_work::Rows<ObjectRef>,
     doublers: legality_work::Rows<ObjectRef>,
-    exilers: legality_work::Rows<DrawExileOffer>,
+    substitutions: legality_work::Rows<DrawSubstitution>,
     skip_empty: legality_work::Rows<ObjectRef>,
     win_empty: legality_work::Rows<ObjectRef>,
 }
@@ -110,10 +112,11 @@ struct Protection {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum DrawExileOffer {
+pub(super) enum DrawSubstitution {
     Next(ObjectRef),
     Each { source: ObjectRef, amount: u16 },
     LinkedFaceDown(ObjectRef),
+    Look(ObjectRef),
     Cycling { source: ObjectRef, kinds: u16 },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -123,8 +126,16 @@ struct DrawExileReplacement {
     source: ObjectRef,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct DrawLook {
+    player: Player,
+    cards: legality_work::Rows<ObjectRef>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct MiracleState {
+    look: Option<DrawLook>,
     choice: Option<RevealChoice>,
     draw_order: Option<DrawOrder>,
     remaining_choices: VecDeque<RevealChoice>,
@@ -139,6 +150,9 @@ pub(super) struct MiracleState {
 pub(super) fn owned_bytes(data: &Option<Box<MiracleState>>) -> usize {
     data.as_ref().map_or(0, |s| {
         std::mem::size_of::<MiracleState>()
+            + s.look
+                .as_ref()
+                .map_or(0, |look| std::mem::size_of_val(look.cards.as_slice()))
             + s.remaining_choices.len() * std::mem::size_of::<RevealChoice>()
             + s.draws
                 .iter()
@@ -154,7 +168,7 @@ pub(super) fn owned_bytes(data: &Option<Box<MiracleState>>) -> usize {
                     + r.win_empty.len()
                     + r.request.excluded_doublers.len())
                     * std::mem::size_of::<ObjectRef>()
-                    + std::mem::size_of_val(r.exilers.as_slice())
+                    + std::mem::size_of_val(r.substitutions.as_slice())
             })
             + s.exile_replacements.len() * std::mem::size_of::<DrawExileReplacement>()
             + s.protection
@@ -195,25 +209,26 @@ impl Game {
             .filter(move |effect| effect.player == player)
             .map(|effect| effect.source)
     }
-    fn draw_exile_sources(
+    fn draw_substitution_sources(
         &self,
         player: Player,
         cycled: Option<(ObjectRef, u16)>,
-    ) -> Vec<DrawExileOffer> {
+    ) -> Vec<DrawSubstitution> {
         use ability_world::CharacteristicWorld;
         let mut sources = Vec::new();
         let mut seen = linear::IdSet::default();
-        let mut fresh = |offer: DrawExileOffer| {
+        let mut fresh = |offer: DrawSubstitution| {
             let (source, kind, value) = match offer {
-                DrawExileOffer::Next(r) => (r, 0u128, 0),
-                DrawExileOffer::Each { source, amount } => (source, 1, amount),
-                DrawExileOffer::LinkedFaceDown(r) => (r, 2, 0),
-                DrawExileOffer::Cycling { source, kinds } => (source, 3, kinds),
+                DrawSubstitution::Next(r) => (r, 0u128, 0),
+                DrawSubstitution::Each { source, amount } => (source, 1, amount),
+                DrawSubstitution::LinkedFaceDown(r) => (r, 2, 0),
+                DrawSubstitution::Cycling { source, kinds } => (source, 3, kinds),
+                DrawSubstitution::Look(source) => (source, 4, 0),
             };
             seen.insert((linear::identity(Some(source)) << 18) | (kind << 16) | u128::from(value))
         };
         for source in self.draw_exile_replacements(player) {
-            let offer = DrawExileOffer::Next(source);
+            let offer = DrawSubstitution::Next(source);
             if fresh(offer) {
                 sources.push(offer);
             }
@@ -234,7 +249,7 @@ impl Game {
                 let source = self.object_ref(id);
                 let offer = match *fragment {
                     StaticAbilityFragment::ReplaceDrawWithTopExilePlay(amount) => {
-                        DrawExileOffer::Each { source, amount }
+                        DrawSubstitution::Each { source, amount }
                     }
                     StaticAbilityFragment::ReplaceCyclingDrawWithSharedTypeCast => {
                         let Some((object, kinds)) = cycled else {
@@ -243,10 +258,13 @@ impl Game {
                         if source == object || kinds & 2 != 0 {
                             continue;
                         }
-                        DrawExileOffer::Cycling { source, kinds }
+                        DrawSubstitution::Cycling { source, kinds }
+                    }
+                    StaticAbilityFragment::ReplaceDrawWithTopThreeChooseHandRestGraveyard => {
+                        DrawSubstitution::Look(source)
                     }
                     StaticAbilityFragment::ReplaceDrawWithLinkedFaceDownExile => {
-                        DrawExileOffer::LinkedFaceDown(source)
+                        DrawSubstitution::LinkedFaceDown(source)
                     }
                     _ => continue,
                 };
@@ -264,16 +282,20 @@ impl Game {
         }
         sources
     }
-    fn replace_draw_by_exiling(&mut self, player: Player, effect: DrawExileOffer) {
+    fn replace_draw(&mut self, player: Player, effect: DrawSubstitution) {
         let amount = match effect {
-            DrawExileOffer::Each { amount, .. } => amount,
-            DrawExileOffer::Cycling { kinds, .. } => {
+            DrawSubstitution::Each { amount, .. } => amount,
+            DrawSubstitution::Look(_) => {
+                self.start_draw_look(player);
+                return;
+            }
+            DrawSubstitution::Cycling { kinds, .. } => {
                 if self.exile_until_shared_type_cast(player, kinds) {
                     self.state.miracle.get_or_insert_default().cycling_cast = true;
                 }
                 return;
             }
-            DrawExileOffer::LinkedFaceDown(source) => {
+            DrawSubstitution::LinkedFaceDown(source) => {
                 if let Some(card) = self.top_library_card(player) {
                     let origin = self.copy_ability_origin(source);
                     let events = self.move_objects_raw(&[card], Zone::Exile);
@@ -286,7 +308,7 @@ impl Game {
                 }
                 return;
             }
-            DrawExileOffer::Next(source) => {
+            DrawSubstitution::Next(source) => {
                 let effects = &mut self
                     .state
                     .miracle
@@ -303,6 +325,98 @@ impl Game {
         };
         self.exile_top_play_from(player, player, u128::from(amount), false);
     }
+    fn start_draw_look(&mut self, player: Player) {
+        let cards = exile::top_library_cards(self, player, 3);
+        match cards.as_slice() {
+            [] => {}
+            &[only] => {
+                let events = self.move_objects_raw(&[only], Zone::Hand);
+                self.finish_zone_events(&events, &[]);
+            }
+            _ => {
+                let cards: Vec<_> = cards
+                    .into_iter()
+                    .map(|card| self.object_ref(card))
+                    .collect();
+                self.state.miracle.get_or_insert_default().look = Some(DrawLook {
+                    player,
+                    cards: cards.into(),
+                });
+                self.state.pending = Pending::MiracleReveal { player };
+            }
+        }
+    }
+
+    pub(super) fn draw_look_pending(&self) -> bool {
+        self.state
+            .miracle
+            .as_ref()
+            .is_some_and(|state| state.look.is_some())
+    }
+
+    pub(super) fn visit_draw_look_actions(&self, emit: &mut dyn FnMut(Action) -> bool) -> bool {
+        self.state
+            .miracle
+            .as_ref()
+            .and_then(|state| state.look.as_ref())
+            .is_some_and(|look| {
+                look.cards
+                    .iter()
+                    .any(|object| emit(Action::SelectLibrary { card: object.card }))
+            })
+    }
+
+    pub(super) fn draw_look_view(&self, viewer: Player) -> Option<LibrarySelectionView> {
+        let look = self.state.miracle.as_ref()?.look.as_ref()?;
+        if !self.shares_information(viewer, look.player)
+            || !matches!(self.state.pending, Pending::MiracleReveal { .. })
+        {
+            return None;
+        }
+        Some(LibrarySelectionView {
+            remaining: look
+                .cards
+                .iter()
+                .map(|object| self.object_view(object.card))
+                .collect(),
+            candidates: look.cards.to_vec(),
+            selected: Vec::new(),
+            bottom: Vec::new(),
+            minimum: 1,
+            maximum: 1,
+            ordering: false,
+            random: false,
+            available_colors: None,
+            reveal: false,
+            public: false,
+            simultaneous_look: false,
+            other_private_look: Vec::new(),
+            destination: "hand",
+            remainder: "graveyard",
+        })
+    }
+
+    pub(super) fn choose_draw_look_card(&mut self, card: CardId) {
+        let look = self
+            .state
+            .miracle
+            .as_mut()
+            .or_rollback("draw look")
+            .look
+            .take()
+            .or_rollback("draw look choice");
+        let remainder: Vec<_> = look
+            .cards
+            .iter()
+            .filter_map(|object| (object.card != card).then_some(object.card))
+            .collect();
+        let picked = self.move_private_library_picks_to_hand(&[card]);
+        let rest = self.move_objects_raw(&remainder, Zone::Graveyard);
+        self.finish_zone_events(&picked, &[]);
+        self.finish_zone_events(&rest, &[]);
+        self.finish_pending_draws();
+    }
+
     fn offer_draw_order(&mut self, order: DrawOrder) {
         self.state.pending = Pending::MiracleReveal {
             player: order.request.player,
@@ -313,7 +427,7 @@ impl Game {
         self.state
             .miracle
             .as_ref()
-            .is_some_and(|s| s.choice.is_some() || s.draw_order.is_some())
+            .is_some_and(|s| s.choice.is_some() || s.draw_order.is_some() || s.look.is_some())
     }
     fn private_draw_reveal(&self, viewer: Player) -> Option<&RevealChoice> {
         let choice = self.state.miracle.as_ref()?.choice.as_ref()?;
@@ -536,7 +650,9 @@ impl Game {
             && self.top_library_card(player).is_none()
             && self.skips_empty_library_draws(player)
             && self.empty_draw_win_sources(player).is_empty()
-            && self.draw_exile_sources(player, request.cycled).is_empty()
+            && self
+                .draw_substitution_sources(player, request.cycled)
+                .is_empty()
         {
             return;
         }
@@ -547,7 +663,7 @@ impl Game {
             // choose which overlapping replacement changes the event first.
             if request.amount == 1 && !additional.is_empty() {
                 let doublers = self.doubled_draw_sources(player).collect::<Vec<_>>();
-                let exilers = self.draw_exile_sources(player, request.cycled);
+                let substitutions = self.draw_substitution_sources(player, request.cycled);
                 let win_empty = self.empty_draw_win_sources(player);
                 let skip_empty = if self.top_library_card(player).is_none() {
                     self.skip_empty_draw_sources(player).collect()
@@ -555,7 +671,7 @@ impl Game {
                     Vec::new()
                 };
                 if !doublers.is_empty()
-                    || !exilers.is_empty()
+                    || !substitutions.is_empty()
                     || !win_empty.is_empty()
                     || !skip_empty.is_empty()
                 {
@@ -563,7 +679,7 @@ impl Game {
                         request,
                         additional: additional.into(),
                         doublers: doublers.into(),
-                        exilers: exilers.into(),
+                        substitutions: substitutions.into(),
                         skip_empty: skip_empty.into(),
                         win_empty: win_empty.into(),
                     });
@@ -588,9 +704,9 @@ impl Game {
             if index != 0 && self.draws_prohibited(player) {
                 return;
             }
-            let exilers = self.draw_exile_sources(player, request.cycled);
+            let substitutions = self.draw_substitution_sources(player, request.cycled);
             let win_empty = self.empty_draw_win_sources(player);
-            if !exilers.is_empty() || !win_empty.is_empty() {
+            if !substitutions.is_empty() || !win_empty.is_empty() {
                 let doublers = if request.replaced {
                     Vec::new()
                 } else {
@@ -604,7 +720,7 @@ impl Game {
                     Vec::new()
                 };
                 let remaining = request.amount - index - 1;
-                if doublers.len() + exilers.len() + skip_empty.len() + win_empty.len() > 1 {
+                if doublers.len() + substitutions.len() + skip_empty.len() + win_empty.len() > 1 {
                     self.defer_remaining_draws(&request, remaining, 0);
                     self.offer_draw_order(DrawOrder {
                         request: DrawRequest {
@@ -613,15 +729,15 @@ impl Game {
                         },
                         additional: Default::default(),
                         doublers: doublers.into(),
-                        exilers: exilers.into(),
+                        substitutions: substitutions.into(),
                         skip_empty: skip_empty.into(),
                         win_empty: win_empty.into(),
                     });
                     return;
                 }
-                if let Some(&source) = exilers.first() {
-                    self.replace_draw_by_exiling(player, source);
-                    if self.cycling_cast_pending() {
+                if let Some(&source) = substitutions.first() {
+                    self.replace_draw(player, source);
+                    if self.miracle_choice_pending() || self.cycling_cast_pending() {
                         self.defer_remaining_draws(&request, remaining, 0);
                         return;
                     }
@@ -667,7 +783,7 @@ impl Game {
                                 },
                                 additional: Default::default(),
                                 doublers: Default::default(),
-                                exilers: Default::default(),
+                                substitutions: Default::default(),
                                 skip_empty: skip_empty.into(),
                                 win_empty: win_empty.into(),
                             });
@@ -766,34 +882,42 @@ impl Game {
             additional_sources: order.additional.to_vec(),
             doubling_sources: order.doublers.to_vec(),
             exile_sources: order
-                .exilers
+                .substitutions
                 .iter()
                 .filter_map(|offer| match offer {
-                    DrawExileOffer::Next(source) => Some(*source),
+                    DrawSubstitution::Next(source) => Some(*source),
                     _ => None,
                 })
                 .collect(),
             persistent_exile_sources: order
-                .exilers
+                .substitutions
                 .iter()
                 .filter_map(|offer| match offer {
-                    DrawExileOffer::Each { source, amount } => Some((*source, *amount)),
+                    DrawSubstitution::Each { source, amount } => Some((*source, *amount)),
                     _ => None,
                 })
                 .collect(),
             face_down_exile_sources: order
-                .exilers
+                .substitutions
                 .iter()
                 .filter_map(|offer| match offer {
-                    DrawExileOffer::LinkedFaceDown(source) => Some(*source),
+                    DrawSubstitution::LinkedFaceDown(source) => Some(*source),
                     _ => None,
                 })
                 .collect(),
             cycling_exile_sources: order
-                .exilers
+                .substitutions
                 .iter()
                 .filter_map(|offer| match offer {
-                    DrawExileOffer::Cycling { source, kinds } => Some((*source, *kinds)),
+                    DrawSubstitution::Cycling { source, kinds } => Some((*source, *kinds)),
+                    _ => None,
+                })
+                .collect(),
+            look_sources: order
+                .substitutions
+                .iter()
+                .filter_map(|offer| match offer {
+                    DrawSubstitution::Look(source) => Some(*source),
                     _ => None,
                 })
                 .collect(),
@@ -801,7 +925,7 @@ impl Game {
             win_empty_sources: order.win_empty.to_vec(),
         })
     }
-    pub(super) fn choose_draw_exile_replacement(&mut self, source: DrawExileOffer) {
+    pub(super) fn choose_draw_substitution(&mut self, source: DrawSubstitution) {
         let order = self
             .state
             .miracle
@@ -810,7 +934,7 @@ impl Game {
             .draw_order
             .take()
             .or_rollback("draw order");
-        self.replace_draw_by_exiling(order.request.player, source);
+        self.replace_draw(order.request.player, source);
         self.finish_pending_draws();
     }
     pub(super) fn choose_skip_empty_draw_replacement(&mut self) {

@@ -297,44 +297,48 @@ impl Game {
     }
     pub(super) fn prepare_cast_rollback(&mut self, actor: Player, action: &Action) {
         self.capture_public_hand_exiles();
+        let private_draw_pick =
+            self.draw_look_pending() && matches!(action, Action::SelectLibrary { .. });
         if let Some(rollback) = &mut self.state.cast_rollback {
             if actor != rollback.player
-                && matches!(
-                    action,
-                    Action::ChooseEntryCopy { .. }
-                        | Action::ChooseNextEntryCopy { .. }
-                        | Action::ChooseEntryExile { .. }
-                        | Action::FinishEntryExile
-                        | Action::ChooseEntryDevour { .. }
-                        | Action::FinishEntryDevour
-                        | Action::ChooseEntryRiot { .. }
-                        | Action::ChooseEntryBehold { .. }
-                        | Action::ChooseEntryValue { .. }
-                        | Action::ChooseEntryLife { .. }
-                        | Action::ChooseAuraAttachment { .. }
-                        | Action::ChooseAuraPlayerAttachment { .. }
-                        | Action::ChooseEntryReplacement { .. }
-                        | Action::ChooseEntryReplacementEntrant { .. }
-                        | Action::ChooseEntryTimestamp { .. }
-                        | Action::ChooseReplacement { .. }
-                        | Action::ChooseResolvedDamageReplacement { .. }
-                        | Action::ChooseResolvedCounterReplacement { .. }
-                        | Action::ChooseResolvedTokenReplacement { .. }
-                        | Action::ChooseSpellCopyOrder { .. }
-                        | Action::ChooseDrawReplacement { .. }
-                        | Action::ChooseDrawExileReplacement { .. }
-                        | Action::ChoosePersistentDrawExile { .. }
-                        | Action::ChooseFaceDownDrawExile { .. }
-                        | Action::ChooseCyclingDrawExile { .. }
-                        | Action::ChooseSkipEmptyDrawReplacement { .. }
-                        | Action::ChooseWinEmptyDrawReplacement { .. }
-                        | Action::RevealDrawnCard
-                        | Action::DeclineDrawnCardReveal
-                        | Action::ChooseSelfCounterReplacement { .. }
-                        | Action::ChooseZoneReplacement { .. }
-                        | Action::ChooseMeldOrder { .. }
-                        | Action::ChooseMergeOrder { .. }
-                )
+                && (private_draw_pick
+                    || matches!(
+                        action,
+                        Action::ChooseEntryCopy { .. }
+                            | Action::ChooseNextEntryCopy { .. }
+                            | Action::ChooseEntryExile { .. }
+                            | Action::FinishEntryExile
+                            | Action::ChooseEntryDevour { .. }
+                            | Action::FinishEntryDevour
+                            | Action::ChooseEntryRiot { .. }
+                            | Action::ChooseEntryBehold { .. }
+                            | Action::ChooseEntryValue { .. }
+                            | Action::ChooseEntryLife { .. }
+                            | Action::ChooseAuraAttachment { .. }
+                            | Action::ChooseAuraPlayerAttachment { .. }
+                            | Action::ChooseEntryReplacement { .. }
+                            | Action::ChooseEntryReplacementEntrant { .. }
+                            | Action::ChooseEntryTimestamp { .. }
+                            | Action::ChooseReplacement { .. }
+                            | Action::ChooseResolvedDamageReplacement { .. }
+                            | Action::ChooseResolvedCounterReplacement { .. }
+                            | Action::ChooseResolvedTokenReplacement { .. }
+                            | Action::ChooseSpellCopyOrder { .. }
+                            | Action::ChooseDrawReplacement { .. }
+                            | Action::ChooseDrawExileReplacement { .. }
+                            | Action::ChoosePersistentDrawExile { .. }
+                            | Action::ChooseFaceDownDrawExile { .. }
+                            | Action::ChooseDrawLookReplacement { .. }
+                            | Action::ChooseCyclingDrawExile { .. }
+                            | Action::ChooseSkipEmptyDrawReplacement { .. }
+                            | Action::ChooseWinEmptyDrawReplacement { .. }
+                            | Action::RevealDrawnCard
+                            | Action::DeclineDrawnCardReveal
+                            | Action::ChooseSelfCounterReplacement { .. }
+                            | Action::ChooseZoneReplacement { .. }
+                            | Action::ChooseMeldOrder { .. }
+                            | Action::ChooseMergeOrder { .. }
+                    ))
             {
                 rollback.foreign_choice = true;
             }
