@@ -147,25 +147,26 @@ fn resolving_spell_exile_choice(audit: &mut Audit) {
 }
 
 fn damage_life_floor_replacement(audit: &mut Audit) {
-    const PROTECT: CardRules = CardRules {
-        triggers: &[TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[DamageLifeFloorThisTurn],
+    const ALTERNATE: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::TransformOnLethalLifeLoss { life: 3 }],
         }],
-        ..opener(5, 4)
+        ..opener(2, 2)
     };
+    const PROTECT: CardRules = spell(&[DamageLifeFloorThisTurn]);
     const DAMAGE: CardRules = spell(&[DamagePlayers(PlayerSet::Controller, 22)]);
-    let mut t = Deal::new(&["Enduring Angel", "Grizzly Bears", "Opt"])
-        .rules("Grizzly Bears", &PROTECT)
-        .rules("Opt", &DAMAGE)
+    let mut t = Deal::new(&["Grizzly Bears", "Opt", "Consider"])
+        .rules("Grizzly Bears", &ALTERNATE)
+        .rules("Opt", &PROTECT)
+        .rules("Consider", &DAMAGE)
         .start(audit);
-    t.resolve("Enduring Angel");
     t.resolve("Grizzly Bears");
-    t.pass();
     t.resolve("Opt");
+    t.resolve("Consider");
     assert_eq!(t.kind(), K::LifeLossReplacement);
-    let source = t.game().object_ref(t.id("Grizzly Bears"));
+    let source = t.game().observe(P0).damage_life_floors[0].source;
     t.pick(|action| matches!(action, Action::ChooseReplacement { source: exact, .. } if *exact == source));
     assert_eq!(t.game().state.players[P0.index()].life, 1);
 }
