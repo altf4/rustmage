@@ -500,3 +500,103 @@ fn canonical_negate_and_waterknot_keep_exact_existing_routes() {
     assert!(!game.untap_active_player());
     assert!(!game.object_view(bear).tapped);
 }
+
+#[test]
+fn vaults_share_one_artifact_walk_and_offer_exact_blue_mana() {
+    for (width, unrelated) in [(8, 96), (64, 224)] {
+        let mut game = scenario(P);
+        let vault = put(&mut game, P, "Storm the Vault", Zone::Hand);
+        put(&mut game, P, "Mirror Box", Zone::Battlefield);
+        let sword = put(&mut game, P, "Short Sword", Zone::Battlefield);
+        for _ in 0..3 {
+            spawn(
+                &mut game,
+                P,
+                Card::from_catalogue_id(5302),
+                Zone::Battlefield,
+            );
+        }
+        put(&mut game, O, "Witching Well", Zone::Battlefield);
+        for _ in 0..unrelated {
+            put(&mut game, O, "Plains", Zone::Battlefield);
+        }
+        cast(&mut game, vault, None);
+        settle(&mut game);
+        step(&mut game, Step::End);
+        settle(&mut game);
+        let back = game.object_view(vault).card;
+        assert_eq!(back.name(), "Vault of Catlacan");
+        let recipe = game.copiable_recipe(game.object_ref(vault));
+        let mut vaults = vec![vault];
+        for _ in 1..width {
+            let copy = spawn(&mut game, P, back, Zone::Battlefield);
+            game.set_copy_recipe(game.object_ref(copy), recipe);
+            vaults.push(copy);
+        }
+        let opposing = spawn(&mut game, O, back, Zone::Battlefield);
+        game.set_copy_recipe(game.object_ref(opposing), recipe);
+
+        Game::take_controlled_artifact_count_rows();
+        let menu = game.legal_actions();
+        let rows = Game::take_controlled_artifact_count_rows();
+        let mut paid_blue_sources = Vec::new();
+        for action in &menu {
+            if let Action::ActivateMana {
+                card,
+                ability: 1,
+                production,
+                ..
+            } = action
+            {
+                assert_eq!(*production, [0, 5, 0, 0, 0, 0]);
+                paid_blue_sources.push(*card);
+            }
+        }
+        assert_eq!(paid_blue_sources, vaults);
+        assert_eq!(
+            rows,
+            game.state.objects.len(),
+            "{width} Vaults should share one artifact walk across all {} rows",
+            game.state.objects.len(),
+        );
+
+        let menu_index = menu
+            .iter()
+            .position(|action| {
+                matches!(
+                    action, Action::ActivateMana { card, ability: 1, .. } if *card == vault
+                )
+            })
+            .unwrap();
+        let old_blue = game.observe(P).players[P.index()].mana[1];
+        let mut indexed = game.clone();
+        indexed.apply_index(P, game.revision(), menu_index).unwrap();
+        act(&mut game, menu[menu_index].clone());
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        assert!(game.object_view(vault).tapped);
+        assert_eq!(game.observe(P).players[P.index()].mana[1], old_blue + 5);
+
+        game.move_object(sword, Zone::Graveyard);
+        let remaining = vaults[1];
+        assert!(game.legal_actions().iter().any(|action| matches!(
+            action, Action::ActivateMana { card, ability: 1, production, .. }
+            if *card == remaining && *production == [0, 4, 0, 0, 0, 0]
+        )));
+        put(&mut game, P, "Bear Cub", Zone::Battlefield);
+        put(&mut game, P, "Encroaching Mycosynth", Zone::Battlefield);
+        assert!(game.legal_actions().iter().any(|action| matches!(
+            action, Action::ActivateMana { card, ability: 1, production, .. }
+            if *card == remaining && *production == [0, 6, 0, 0, 0, 0]
+        )));
+
+        act(&mut game, Action::Pass);
+        let old_blue = game.observe(O).players[O.index()].mana[1];
+        choose(&mut game, |action| {
+            matches!(
+                action, Action::ActivateMana { card, ability: 1, production, .. }
+                if *card == opposing && *production == [0, 1, 0, 0, 0, 0]
+            )
+        });
+        assert_eq!(game.observe(O).players[O.index()].mana[1], old_blue + 1);
+    }
+}
