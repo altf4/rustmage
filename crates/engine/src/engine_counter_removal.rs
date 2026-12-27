@@ -318,10 +318,10 @@ impl Game {
                     .ok_or(Error::InvalidState("counter donor"))?;
                 let amount = counters.get(choice.kind);
                 if amount != 0 {
-                    let position = choice
-                        .selected
-                        .binary_search_by_key(&object, |row| row.0)
-                        .expect_err("each donor is allocated once");
+                    let Err(position) = choice.selected.binary_search_by_key(&object, |row| row.0)
+                    else {
+                        unreachable!("each donor is allocated once")
+                    };
                     choice.selected.insert(position, (object, amount));
                 }
                 return Ok(());

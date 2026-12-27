@@ -716,6 +716,9 @@ fn opposing_land_limit_applies_to_free_and_paid_casts_during_resolution() {
         .find(|item| item.source.is_some_and(|source| source.id == free))
         .unwrap();
     assert_eq!(free_item.mana_value(), 1);
+    if matches!(game.state.pending, Pending::ResolutionCasts { .. }) {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
     settle(&mut game);
     assert_eq!(game.object_view(free).zone, Zone::Graveyard);
     assert_eq!(game.state.players[player.index()].life, 20);
@@ -740,6 +743,9 @@ fn opposing_land_limit_applies_to_free_and_paid_casts_during_resolution() {
     reject(&mut game, Action::ChooseX { value: 2 });
     act(&mut game, Action::ChooseX { value: 1 });
     pay(&mut game);
+    if matches!(game.state.pending, Pending::ResolutionCasts { .. }) {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
     settle(&mut game);
     assert_eq!(game.object_view(paid).zone, Zone::Graveyard);
     assert_eq!(game.state.players[player.index()].life, 21);
