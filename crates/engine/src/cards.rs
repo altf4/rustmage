@@ -7254,9 +7254,11 @@ pub enum Instruction {
         creature_amount: i32,
         excluded_kinds: u16,
     },
+    /// Destroy the target player's creatures and retain their exact initial cohort.
+    DestroyTargetPlayersCreaturesRememberPower(u16),
+    /// Damage the previously sampled player using signed live and departure power.
+    DamagePlayerByRememberedCreaturePower,
     /// In the same event, damage the player target and their current creatures.
-    /// Destroy the target player’s creatures, then deal their combined signed power to that player.
-    DestroyTargetPlayersCreaturesThenDamageByPower(u16),
     DamageTargetPlayerAndTheirCreatures {
         group: u16,
         player_amount: i32,

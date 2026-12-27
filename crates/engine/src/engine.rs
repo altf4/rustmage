@@ -18898,6 +18898,10 @@ impl Game {
                         + resolution.facts.as_deref().map_or(0, |facts| {
                             std::mem::size_of_val(facts)
                                 + std::mem::size_of_val(facts.targets.as_slice())
+                                + facts.creature_destruction_power.as_ref().map_or(0, |capture| {
+                                    std::mem::size_of::<programs::CreatureDestructionPower>()
+                                        + std::mem::size_of_val(capture.cohort.as_slice())
+                                })
                                 + facts.remembered_counter_distribution.as_ref().map_or(
                                     0,
                                     color_sequences::RememberedCounterDistribution::owned_bytes,

@@ -93,7 +93,7 @@ impl Game {
         (events, observers)
     }
 
-    pub(super) fn destroy_target_players_creatures_then_damage_by_power(
+    pub(super) fn destroy_target_players_creatures_remember_power(
         &mut self,
         item: &SpellView,
         group: u16,
@@ -104,9 +104,8 @@ impl Game {
         }) else {
             return;
         };
-        let source = self.program_damage_source(item);
         let query = self.characteristic_query();
-        let affected: Vec<_> = self
+        let cohort: Vec<_> = self
             .state
             .objects
             .iter()
@@ -116,28 +115,63 @@ impl Game {
                 (object.zone == Zone::Battlefield
                     && object.controller == player
                     && ability_world::CharacteristicWorld::kinds(&query, id) & 1 != 0)
-                    .then(|| query.object_ref(id))
+                    .then(|| (query.object_ref(id), None))
             })
             .collect();
-        let changes = self.destroy_objects_outcome(affected.iter().copied());
-        let mut departed = linear::IdMap::default();
-        for event in changes {
-            if event.moved {
-                *departed.entry(linear::identity(Some(event.before.reference))) =
-                    event.before.power;
+        let ids = cohort.iter().map(|(object, _)| object.card).collect();
+        self.state
+            .active_resolution_mut()
+            .facts
+            .get_or_insert_with(Default::default)
+            .creature_destruction_power = Some(Box::new(programs::CreatureDestructionPower {
+            player,
+            cohort,
+        }));
+        let (events, observers) = self.destroy_ids_batch(ids);
+        self.finish_zone_events(&events, &observers);
+    }
+
+    pub(super) fn remember_affected_creatures_departing(&mut self, events: &[ZoneChange]) {
+        let Some(capture) = self
+            .state
+            .resolving
+            .as_mut()
+            .and_then(|resolution| resolution.facts.as_mut())
+            .and_then(|facts| facts.creature_destruction_power.as_mut())
+        else {
+            return;
+        };
+        for event in events {
+            if event.moved
+                && event.before.zone == Zone::Battlefield
+                && let Ok(index) = capture
+                    .cohort
+                    .binary_search_by_key(&event.before.reference, |(object, _)| *object)
+            {
+                capture.cohort[index].1 = Some(event.before.power);
             }
         }
+    }
+
+    pub(super) fn damage_player_by_remembered_creature_power(&mut self, item: &SpellView) {
+        let Some(capture) = self
+            .state
+            .active_resolution_mut()
+            .facts
+            .as_mut()
+            .and_then(|facts| facts.creature_destruction_power.take())
+        else {
+            return;
+        };
         let live = self.characteristic_query().with_stat_provider_index();
-        let total = affected
+        let total = capture
+            .cohort
             .into_iter()
-            .map(|object| {
+            .map(|(object, departure_power)| {
                 if self.on_battlefield(object.card) && self.object_ref(object.card) == object {
                     live.stats(object.card).power
                 } else {
-                    departed
-                        .get(linear::identity(Some(object)))
-                        .copied()
-                        .unwrap_or(0)
+                    departure_power.unwrap_or(0)
                 }
             })
             .try_fold(0_i128, i128::checked_add)
@@ -145,8 +179,8 @@ impl Game {
         if total > 0 {
             self.apply_damage_batch(&[DamageEvent {
                 preventable: true,
-                source,
-                target: Target::Player(player),
+                source: self.program_damage_source(item),
+                target: Target::Player(capture.player),
                 amount: total,
                 combat: false,
             }]);

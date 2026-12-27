@@ -207,9 +207,10 @@ const SIGNED_DESTRUCTION: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Player {
             opponent_only: true,
         })),
-        &[Instruction::DestroyTargetPlayersCreaturesThenDamageByPower(
-            0,
-        )],
+        &[
+            Instruction::DestroyTargetPlayersCreaturesRememberPower(0),
+            Instruction::DamagePlayerByRememberedCreaturePower,
+        ],
     ),
     ..CardRules::EMPTY
 };

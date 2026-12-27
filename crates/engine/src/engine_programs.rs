@@ -70,12 +70,21 @@ pub(super) struct RememberedDamage {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct CreatureDestructionPower {
+    pub player: Player,
+    /// Initial exact creatures in object order, with their power on any actual departure.
+    pub cohort: Vec<(ObjectRef, Option<i128>)>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct ResolutionFacts {
     pub card_type: Option<crate::cards::CardTypeChoice>,
     pub targets: legality_work::Rows<TargetCardFacts>,
     pub copy_targets: legality_work::Rows<(ObjectRef, Option<CopyRecipe>)>,
     pub damage: Option<RememberedDamage>,
+    pub creature_destruction_power: Option<Box<CreatureDestructionPower>>,
     pub revealed_library_batch: Option<SharedVec<ObjectRef>>,
     pub remembered_controller_counts: [u64; 2],
     pub removed_counter_amount: u128,
@@ -7058,6 +7067,7 @@ impl Game {
                     | Instruction::DamageByGroup { .. }
                     | Instruction::DamageAllTargetsScaled(_)
                     | Instruction::DamageTargetAndTargetPlayersCreatures { .. }
+                    | Instruction::DestroyTargetPlayersCreaturesRememberPower(_)
                     | Instruction::DamageTargetPlayerAndTheirCreatures { .. }
                     | Instruction::DamageTargetPlayerAndTheirPermanents { .. }
                     | Instruction::GrantKeywordsToUnchosenTargets { .. }
@@ -11424,8 +11434,11 @@ impl Game {
                     creature_amount,
                     (1, excluded_kinds),
                 ),
-                Instruction::DestroyTargetPlayersCreaturesThenDamageByPower(group) => {
-                    self.destroy_target_players_creatures_then_damage_by_power(&item, group);
+                Instruction::DestroyTargetPlayersCreaturesRememberPower(group) => {
+                    self.destroy_target_players_creatures_remember_power(&item, group);
+                }
+                Instruction::DamagePlayerByRememberedCreaturePower => {
+                    self.damage_player_by_remembered_creature_power(&item);
                 }
                 Instruction::DamageTargetPlayerAndTheirCreatures {
                     group,

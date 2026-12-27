@@ -1538,6 +1538,7 @@ impl Game {
         craft_payer: Option<Player>,
         from_white_spell: bool,
     ) {
+        self.remember_affected_creatures_departing(events);
         self.refresh_continuous_designations();
         self.advance_source_prevention_permanents(events);
         for event in events {

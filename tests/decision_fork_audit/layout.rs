@@ -436,11 +436,13 @@ check_record!(
     programs::ResolutionFacts,
     switch [],
     replay [
-        card_type, targets, copy_targets, damage, revealed_library_batch,
+        card_type, targets, copy_targets, damage, creature_destruction_power, revealed_library_batch,
         remembered_controller_counts, removed_counter_amount, sacrificed_card_types,
         remembered_counter_distribution, resolution_x, die_roll
     ]
 );
+
+check_record!(programs::CreatureDestructionPower, switch [], replay [player, cohort]);
 
 check_record!(
     programs::Resolution,
