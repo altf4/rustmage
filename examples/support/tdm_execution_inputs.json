@@ -391,7 +391,7 @@
     "crates/engine/src/engine_special_mana_payments.rs": "61bb618c1cb6128d3cd44fad80bdf60e5743dcffc18c7892796508cf73d51fe7",
     "crates/engine/src/engine_spell_costs.rs": "ac6e323d90d62154deae45b025d9aaa1097f2925553715d2affb37db93b9125c",
     "crates/engine/src/engine_stack_copies.rs": "1d37c4c4d1b70962afdac53442079edccb1a55526d40782b118a5e43d6a88fe0",
-    "crates/engine/src/engine_stat_values.rs": "1e585b90195a06ac94442fcb0eb5aca5ef162f58cf6c4b5a975ef3d3233b1553",
+    "crates/engine/src/engine_stat_values.rs": "748566878dde4efc00e2b84a18512f6d8bd31b69c075685fa6657dad19f6ae62",
     "crates/engine/src/engine_stats.rs": "d8d5898ddc9701a8c24c61d63f23dd64ac7fd819ce8842dab047e1058f58a724",
     "crates/engine/src/engine_steps.rs": "69cd9e5a280bd81e267dec9b7f99afb5c1532526348729a271573d24d86fd114",
     "crates/engine/src/engine_storm.rs": "0740799c21c7582bef84d28c9692214eac5f6ef5d94a54af23bdc3028b29e845",
