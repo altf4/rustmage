@@ -1,6 +1,6 @@
 //! Shared rules exercised by Guilds of Ravnica artifacts and black cards.
 use crate::support::*;
-use rustmage_core::{cards::*, engine::*};
+use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
 
 const CREATURES_IN_OWN_GRAVEYARD: StatValue = StatValue::Count(CountFilter {
     zone: CountZone::Graveyard,
