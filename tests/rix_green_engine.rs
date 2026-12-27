@@ -121,7 +121,7 @@ fn five_distinct_current_linked_mana_values_transform_after_a_private_hand_choic
         choose_gateway_exile(&mut game, gateway, choice);
         assert_eq!(game.object_view(gateway).card, front);
         assert!(game.object_view(gateway).tapped);
-        assert_eq!(life(&game, player), 20);
+        assert_eq!(game.state.players[player.index()].life, 20);
         activate_target(&mut game, key, Some(gateway));
         settle(&mut game);
         assert!(!game.object_view(gateway).tapped);
@@ -133,11 +133,100 @@ fn five_distinct_current_linked_mana_values_transform_after_a_private_hand_choic
     choose_gateway_exile(&mut lost_link, gateway, fifth_value);
     assert_eq!(lost_link.object_view(gateway).card, front);
     assert!(lost_link.object_view(gateway).tapped);
-    assert_eq!(life(&lost_link, player), 20);
+    assert_eq!(lost_link.state.players[player.index()].life, 20);
 
     choose_gateway_exile(&mut game, gateway, fifth_value);
     assert_eq!(game.object_ref(gateway), original);
     assert_eq!(game.object_view(gateway).card, back);
     assert!(!game.object_view(gateway).tapped);
-    assert_eq!(life(&game, player), 25);
+    assert_eq!(game.state.players[player.index()].life, 25);
+}
+
+#[test]
+fn ghalta_shares_its_rat_colony_power_count_across_a_wide_cast_quote() {
+    let player = Player::P0;
+    let mut previous_walks = None;
+    for (width, unrelated) in [(8, 96), (64, 224)] {
+        let mut game = scenario(player);
+        let ghalta = put(&mut game, player, "Ghalta, Primal Hunger", Zone::Hand);
+        for _ in 0..unrelated {
+            put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+        }
+        for _ in 0..width {
+            put(&mut game, player, "Rat Colony", Zone::Battlefield);
+        }
+        game.state.players[player.index()].mana = [0, 0, 0, 0, 2, 0];
+        Game::take_controlled_rat_count_rows();
+        let offered = game.legal_actions();
+        let rows = Game::take_controlled_rat_count_rows();
+        let arena = game.state.objects.len();
+        assert_eq!(rows % arena, 0);
+        let walks = rows / arena;
+        assert!(
+            (1..=4).contains(&walks),
+            "{width} Rats took {walks} Rat count walks to quote Ghalta"
+        );
+        if let Some(previous) = previous_walks {
+            assert_eq!(walks, previous);
+        }
+        previous_walks = Some(walks);
+        assert!(offered.contains(&Action::AnnounceCast { card: ghalta }));
+
+        let mut too_little_green = game.clone();
+        too_little_green.state.players[player.index()].mana = [0, 0, 0, 0, 1, 0];
+        reject(&mut too_little_green, Action::AnnounceCast { card: ghalta });
+        cast(&mut game, ghalta, None);
+        settle(&mut game);
+        assert_eq!(stats(&game, ghalta), (12, 12));
+        assert!(game.keywords(ghalta).contains(Keywords::TRAMPLE));
+    }
+}
+
+fn sacrifice_for_red(game: &mut Game, skirk: CardId) {
+    let subject = game.object_ref(skirk);
+    choose(
+        game,
+        |action| matches!(action, Action::AnnounceMana { card, .. } if *card == skirk),
+    );
+    act(game, Action::ChooseAdditionalCost { object: subject });
+    if game.object_view(skirk).zone == Zone::Battlefield {
+        pay(game);
+    }
+    assert_eq!(game.object_view(skirk).zone, Zone::Graveyard);
+}
+
+#[test]
+fn ghalta_prices_signed_power_and_locks_its_quote_before_mana_activation() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let ghalta = put(&mut game, player, "Ghalta, Primal Hunger", Zone::Hand);
+    let small = put(&mut game, player, "Torch Courier", Zone::Battlefield);
+    let dreadmaw = put(&mut game, player, "Colossal Dreadmaw", Zone::Battlefield);
+    let skirk = put(&mut game, player, "Skirk Prospector", Zone::Battlefield);
+    let announcement = Action::AnnounceCast { card: ghalta };
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 2, 1];
+
+    let mut early_mana = game.clone();
+    sacrifice_for_red(&mut early_mana, skirk);
+    reject(&mut early_mana, announcement.clone());
+
+    act(&mut game, announcement.clone());
+    sacrifice_for_red(&mut game, skirk);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(stats(&game, ghalta), (12, 12));
+
+    early_mana.state.objects[small as usize].growth.power = -3;
+    early_mana.state.players[player.index()].mana = [0, 0, 0, 0, 2, 5];
+    reject(&mut early_mana, announcement.clone());
+    early_mana.state.players[player.index()].mana[5] = 6;
+    assert!(early_mana.legal_actions().contains(&announcement));
+    early_mana.state.objects[dreadmaw as usize].growth.power = -7;
+    early_mana.state.players[player.index()].mana[5] = 9;
+    reject(&mut early_mana, announcement.clone());
+    early_mana.state.players[player.index()].mana[5] = 10;
+    act(&mut early_mana, announcement);
+    pay(&mut early_mana);
+    settle(&mut early_mana);
+    assert_eq!(stats(&early_mana, ghalta), (12, 12));
 }
