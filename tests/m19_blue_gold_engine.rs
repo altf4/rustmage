@@ -703,6 +703,37 @@ fn attachment_copy_freezes_untargeted_creature_values_and_follows_the_aura() {
 
     game.move_object(donor, Zone::Exile);
     assert_eq!(stats(&game, first), (3, 4));
+
+    let mut phased = game.clone();
+    let copy = phased.temporary_copy_view(first_ref).unwrap();
+    phased.phase_out_batch(&[aura]);
+    assert_eq!(phased.object_view(aura).zone, Zone::PhasedOut);
+    assert_eq!(stats(&phased, first), (2, 2));
+    phased.apply_temporary_copy(
+        first_ref,
+        CopyRecipe::new(Card::GrizzlyBears),
+        CopyDeadline::EndOfTurn,
+    );
+    phased.phase_in_for_untap(player);
+    assert_eq!(phased.object_view(aura).zone, Zone::Battlefield);
+    assert_eq!(stats(&phased, first), (2, 2));
+    assert_eq!(
+        phased
+            .temporary_copy_view(first_ref)
+            .unwrap()
+            .layers
+            .first(),
+        copy.layers.first()
+    );
+    phased.expire_temporary_copies(true);
+    assert_eq!(stats(&phased, first), (3, 4));
+    phased.phase_out_batch(&[first]);
+    assert_eq!(phased.object_view(aura).zone, Zone::PhasedOut);
+    phased.phase_in_for_untap(player);
+    assert_eq!(phased.object_ref(first), first_ref);
+    assert_eq!(phased.object_view(aura).attached_to, Some(first_ref));
+    assert_eq!(phased.temporary_copy_view(first_ref).unwrap(), copy);
+
     let movement = spawn(&mut game, player, Card::Shock, Zone::Hand);
     announce(
         &mut game,

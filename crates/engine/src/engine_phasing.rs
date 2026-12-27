@@ -127,6 +127,7 @@ impl Game {
         self.state
             .first_strikers
             .retain(|&id| !affected[id as usize]);
+        self.suspend_phased_attachment_copies(&affected);
         // Source-bound copy effects cannot resume after their phased-out source
         // ceased to exist for the duration condition (CR 702.26f).
         self.prune_source_bound_copies();
@@ -331,6 +332,7 @@ impl Game {
             self.unattach(attachment);
         }
         if returning.iter().any(|&value| value) {
+            self.resume_phased_attachment_copies();
             // Duration-based control effects may have expired while their
             // recipient was treated as nonexistent.
             self.refresh_controllers_after(None);

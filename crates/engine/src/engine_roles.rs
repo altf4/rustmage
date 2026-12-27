@@ -73,7 +73,7 @@ pub(super) struct RoleState {
     /// Cold rows only for attachments that have dispatched a duration trigger.
     pub attachment_origins: legality_work::Rows<(ObjectRef, u64)>,
     /// Frozen layer-one values, keyed by the incarnation of the selecting Aura.
-    pub attachment_copy_recipes: Option<SharedVec<(ObjectRef, CopyRecipe)>>,
+    pub attachment_copy_recipes: Option<SharedVec<temporary_copy::AttachmentCopyChoice>>,
     pub base_stats: legality_work::Rows<BaseStatsEffectView>,
     pub until_next_turn_stats: legality_work::Rows<UntilNextTurnStatsView>,
     /// Indexed by card slot. An occupied row records the exact incarnation with odd parity.
@@ -174,7 +174,7 @@ impl RoleState {
             + self.attached.len() * std::mem::size_of::<RoleTimestampView>()
             + self.attachment_origins.len() * std::mem::size_of::<(ObjectRef, u64)>()
             + self.attachment_copy_recipes.as_ref().map_or(0, |rows| {
-                rows.len() * std::mem::size_of::<(ObjectRef, CopyRecipe)>()
+                rows.len() * std::mem::size_of::<temporary_copy::AttachmentCopyChoice>()
             })
             + self.base_stats.len() * std::mem::size_of::<BaseStatsEffectView>()
             + self.until_next_turn_stats.len() * std::mem::size_of::<UntilNextTurnStatsView>()

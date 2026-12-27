@@ -303,6 +303,13 @@ impl Game {
             roles
                 .attachment_origins
                 .retain(|(object, _)| *object != source);
+            if let Some(choices) = &mut roles.attachment_copy_recipes
+                && let Ok(index) =
+                    choices.binary_search_by_key(&source.card, |choice| choice.source.card)
+                && choices[index].source == source
+            {
+                choices[index].suspended = None;
+            }
         }
     }
 
