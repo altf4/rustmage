@@ -162,7 +162,10 @@ fn damage_life_floor_replacement(audit: &mut Audit) {
         .rules("Opt", &PROTECT)
         .rules("Consider", &DAMAGE)
         .start(audit);
-    t.resolve("Grizzly Bears");
+    assert_eq!(
+        t.game().object_view(t.id("Grizzly Bears")).zone,
+        Zone::Battlefield
+    );
     t.resolve("Opt");
     t.resolve("Consider");
     assert_eq!(t.kind(), K::LifeLossReplacement);
