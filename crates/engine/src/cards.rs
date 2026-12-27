@@ -8690,6 +8690,11 @@ pub enum Instruction {
     SkipNextUntapStep(PlayerSet),
     /// Tap these players' current nonlands and prevent those exact objects' next step untap.
     TapNonlandsAndSkipNextUntap(PlayerSet),
+    /// Tap the exact matching permanents, which cannot untap in each selected player's next untap step.
+    TapPermanentsAndPreventPlayersNextUntap {
+        players: PlayerSet,
+        kinds: u16,
+    },
     /// Untap the current deduplicated non-targeted battlefield recipient union.
     UntapPermanentGroup(&'static [BattlefieldFilter]),
     /// Untap and grant through cleanup to the same exact non-targeted group.

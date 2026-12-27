@@ -4822,6 +4822,8 @@ pub struct Observation {
     /// Exact permanents that will skip their current controller's next untap.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub next_controller_untap_locks: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub next_players_untap_locks: Option<[Vec<ObjectRef>; 2]>,
     /// The live kinds each player's next untap step will leave tapped.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub next_untap_kind_locks: Option<[u16; 2]>,
@@ -14363,7 +14365,7 @@ impl Game {
             self.capture_stat_subject_battlefield_power(&before);
             self.forget_vehicle_animation(before.reference);
             self.forget_exertions(before.reference);
-            self.forget_next_controller_untap_lock(before.reference);
+            self.forget_next_untap_locks(before.reference);
         }
         self.forget_adventure(before.reference);
         let generation = before
@@ -17690,6 +17692,16 @@ impl Game {
                 .roles
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.next_controller_untap_locks.to_vec()),
+            next_players_untap_locks: s.roles.as_ref().and_then(|roles| {
+                let view: [Vec<_>; 2] = std::array::from_fn(|seat| {
+                    roles.next_players_untap_locks[seat]
+                        .iter()
+                        .flatten()
+                        .copied()
+                        .collect()
+                });
+                view.iter().any(|rows| !rows.is_empty()).then_some(view)
+            }),
             next_untap_kind_locks: s.roles.as_ref().and_then(|roles| {
                 (roles.next_untap_kind_locks != [0; 2]).then_some(roles.next_untap_kind_locks)
             }),

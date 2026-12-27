@@ -19651,6 +19651,9 @@ impl Game {
                         &item,
                         SourceLinkedEffectKind::GrantManaChoiceUntilSourceCast { colors },
                     ),
+                Instruction::TapPermanentsAndPreventPlayersNextUntap { players, kinds } => {
+                    self.tap_permanents_and_prevent_players_next_untap(&item, players, kinds);
+                }
                 Instruction::TapPlayerPermanents(players)
                 | Instruction::TapNonlandsAndSkipNextUntap(players) => {
                     let lock_nonlands =

@@ -515,3 +515,91 @@ fn private_reflexive_entry_finishes_the_selection_and_damages_with_exact_lki() {
     assert_eq!(game.object_view(target).zone, Zone::Graveyard);
     assert_eq!(game.observe(player).players[player.index()].life, 24);
 }
+
+const SLEEP: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+            opponent_only: false,
+        })),
+        &[Instruction::TapPermanentsAndPreventPlayersNextUntap {
+            players: PlayerSet::Targeted,
+            kinds: 1,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+const OFF_TURN_UNTAP: CardRules = CardRules {
+    effect: Effect::Creature(2, 4),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::UntapControlledCreaturesDuringOtherUntapSteps],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_fixed_seats_next_untap_lock_tracks_exact_creatures_including_already_tapped_ones() {
+    use rustmage_core::engine::untap_rules::UntapCause;
+
+    let sleep = Card::from_name("Opt").unwrap();
+    let provider = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(sleep, &SLEEP), (provider, &OFF_TURN_UNTAP)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let spell = spawn(&mut game, player, sleep, Zone::Hand);
+    spawn(&mut game, player, provider, Zone::Battlefield);
+    let creature = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let already_tapped = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+    let stolen = put(&mut game, opponent, "Pestilent Spirit", Zone::Battlefield);
+    let flickered = put(&mut game, opponent, "Forbidding Spirit", Zone::Battlefield);
+    let land = put(&mut game, opponent, "Forest", Zone::Battlefield);
+    let unaffected = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    game.state.objects[already_tapped as usize].tapped = true;
+    cast(&mut game, spell, Some(Target::Player(opponent)));
+    settle(&mut game);
+    assert!(!game.object_view(land).tapped);
+    assert!(!game.object_view(unaffected).tapped);
+    for id in [creature, already_tapped, stolen, flickered] {
+        assert!(game.object_view(id).tapped);
+    }
+
+    assert_eq!(game.untap_objects(&[creature], UntapCause::Effect), 1);
+    game.state.objects[creature as usize].tapped = true;
+    game.add_counter(creature, CounterKind::Stun, 1);
+    game.change_controller(game.object_ref(stolen), player);
+    game.untap_active_player();
+    assert!(!game.object_view(stolen).tapped);
+    game.state.objects[stolen as usize].tapped = true;
+
+    game.move_object(flickered, Zone::Exile);
+    game.move_object(flickered, Zone::Battlefield);
+    let late = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    for id in [flickered, late, unaffected] {
+        game.state.objects[id as usize].tapped = true;
+    }
+
+    game.state.active = opponent;
+    game.skip_next_untap_step(opponent);
+    game.begin_turn();
+    assert_eq!(game.state.step, Step::Upkeep);
+    assert!(game.object_view(creature).tapped);
+    assert!(game.object_view(stolen).tapped);
+
+    game.untap_active_player();
+    assert!(game.object_view(creature).tapped);
+    assert!(game.object_view(already_tapped).tapped);
+    assert!(game.object_view(stolen).tapped);
+    assert_eq!(game.counter_count(creature, CounterKind::Stun), 1);
+    for id in [flickered, late, unaffected] {
+        assert!(!game.object_view(id).tapped);
+    }
+
+    game.untap_active_player();
+    assert!(game.object_view(creature).tapped);
+    assert_eq!(game.counter_count(creature, CounterKind::Stun), 0);
+    assert!(!game.object_view(already_tapped).tapped);
+    assert!(!game.object_view(stolen).tapped);
+}

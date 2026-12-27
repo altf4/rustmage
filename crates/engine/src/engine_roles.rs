@@ -87,6 +87,8 @@ pub(super) struct RoleState {
     pub source_linked_effects: legality_work::Rows<SourceLinkedEffectView>,
     pub phase_in_holds: Option<SharedVec<phasing::PhaseInHold>>,
     pub next_controller_untap_locks: legality_work::Rows<ObjectRef>,
+    /// Seat of the next actual untap step, then card slot of the exact locked permanent.
+    pub next_players_untap_locks: [legality_work::Rows<Option<ObjectRef>>; 2],
     pub next_untap_kind_locks: [u16; 2],
     /// Exact paid exile objects cast while their grant activation is still pending.
     pub exile_grant_cast_history: legality_work::Rows<ObjectRef>,
@@ -190,6 +192,8 @@ impl RoleState {
                 rows.iter().map(phasing::PhaseInHold::bytes).sum::<usize>()
             })
             + self.next_controller_untap_locks.len() * std::mem::size_of::<ObjectRef>()
+            + (self.next_players_untap_locks[0].len() + self.next_players_untap_locks[1].len())
+                * std::mem::size_of::<Option<ObjectRef>>()
             + self.damage_life_floors.len() * std::mem::size_of::<life_loss::DamageLifeFloorView>()
             + self.player_damage_shields.len()
                 * std::mem::size_of::<return_links::PlayerDamageShieldView>()
