@@ -14,7 +14,7 @@ use crate::cards::{AbilityLayer, StaticAbilityFragment};
 // that produced it. The board, a proposed cast and a funding projection
 // can all be live at once. Each projection gets its own scope.
 // Addresses are compared only, never dereferenced or persisted.
-use std::cell::RefCell;
+use std::cell::{OnceCell, RefCell};
 use std::rc::Rc;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -953,6 +953,7 @@ pub(super) struct AbilityEvaluation {
     /// Layer-seven portions of static abilities acquired by Equipment.
     equipped_bonuses: legality_work::Rows<Stats>,
     active_self_grants: linear::IdSet,
+    nonmana_self_activations: OnceCell<linear::IdSet>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl AbilityEvaluation {
@@ -964,6 +965,38 @@ impl AbilityEvaluation {
     pub(super) fn has_self_grant(&self, recipient: CardId, time: u64) -> bool {
         self.active_self_grants
             .contains(Self::acquisition_key(recipient, time))
+    }
+
+    pub(super) fn has_nonmana_self_activation<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        recipient: CardId,
+    ) -> bool {
+        self.nonmana_self_activations
+            .get_or_init(|| {
+                let mut sources = linear::IdSet::default();
+                if let Some(grants) = &world.game().state.self_granted_abilities {
+                    for row in grants.iter() {
+                        let id = row.recipient.card;
+                        if world.reference(id) == row.recipient
+                            && self.has_self_grant(id, row.timestamp)
+                            && row
+                                .expires_turn
+                                .is_none_or(|turn| turn == world.game().state.turn)
+                            && row.kind.activation().is_some_and(|ability| {
+                                row.granting_card
+                                    .activation(ability)
+                                    .mana_production()
+                                    .is_none()
+                            })
+                        {
+                            sources.insert(u128::from(id));
+                        }
+                    }
+                }
+                sources
+            })
+            .contains(u128::from(recipient))
     }
 
     pub fn equipped_creature_bonus(&self, recipient: CardId) -> Stats {
@@ -2935,6 +2968,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
     }
     let mut evaluation = AbilityEvaluation {
         active_self_grants,
+        nonmana_self_activations: OnceCell::new(),
         result,
         groups: groups.into(),
         first_group: first_group.into(),

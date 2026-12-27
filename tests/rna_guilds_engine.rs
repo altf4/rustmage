@@ -1467,7 +1467,7 @@ const NONMANA_LAND: TargetRule = TargetRule::Filtered {
     base: &TargetRule::Object {
         zone: TargetZone::Battlefield,
         kinds: 2,
-        relation: 2,
+        relation: -1,
         other: false,
         nonland: false,
         tapped: false,
@@ -1627,6 +1627,74 @@ fn up_to_one_entry_mode_rechecks_printed_and_granted_nonmana_abilities_on_lands(
     game.move_object(provider, Zone::Graveyard);
     settle(&mut game);
     assert_eq!(game.object_view(granted).zone, Zone::Battlefield);
+}
+
+#[test]
+fn nonmana_land_targets_budget_unrelated_activation_grants_for_raw_and_indexed_play() {
+    let definition = Card::from_name("Hill Giant").unwrap();
+    let activation = Card::from_name("Evolving Wilds").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &ENTRY_LAND_OR_FIGHT)]);
+    let player = Player::P0;
+    for total in [32, 256] {
+        let mut game = scenario(player);
+        let mut lands = Vec::new();
+        for _ in 0..total {
+            lands.push(put(&mut game, player.other(), "Forest", Zone::Battlefield));
+            let nonland = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+            let timestamp = game.next_role_timestamp();
+            game.grant_printed_activation(game.object_ref(nonland), activation, 0, timestamp);
+        }
+        let source = spawn(&mut game, player, definition, Zone::Hand);
+        cast(&mut game, source, None);
+        resolve_next(&mut game);
+        act(&mut game, Action::ChooseEntryRiot { counter: false });
+        let budget = 2_048 + 96 * total;
+        let destroy = Action::ChooseMode { mode: 2 };
+        Game::limit_next_legality_check(budget);
+        assert_eq!(
+            game.check_work(
+                || game.visit_requested_actions(Some(&destroy), |action| action == destroy)
+            ),
+            Some(false),
+            "{total} lands and unrelated grants",
+        );
+        Game::limit_next_legality_check(budget);
+        let no_witness = game.legal_action_space();
+        assert!(!no_witness.manual_actions);
+        assert_eq!(
+            no_witness.choices,
+            [Action::Concede, Action::ChooseMode { mode: 0 }]
+        );
+
+        let last = *lands.last().unwrap();
+        let timestamp = game.next_role_timestamp();
+        game.grant_printed_activation(game.object_ref(last), activation, 0, timestamp);
+        act(&mut game, destroy);
+        let choose = Action::ChooseTarget {
+            target: Target::Card(last),
+        };
+        Game::limit_next_legality_check(budget);
+        let witness = game.legal_action_space();
+        assert!(!witness.manual_actions);
+        assert_eq!(witness.choices, [Action::Concede, choose.clone()]);
+        Game::limit_next_legality_check(budget);
+        let rejected = Action::ChooseTarget {
+            target: Target::Card(lands[0]),
+        };
+        assert_eq!(
+            game.check_work(
+                || game.visit_requested_actions(Some(&rejected), |action| action == rejected)
+            ),
+            Some(false)
+        );
+        let mut raw = game.clone();
+        act(&mut raw, choose);
+        Game::limit_next_legality_check(budget);
+        game.apply_index(player, game.revision(), 1).unwrap();
+        assert!(game.snapshot() == raw.snapshot());
+        settle(&mut game);
+        assert_eq!(game.object_view(last).zone, Zone::Graveyard);
+    }
 }
 
 const COUNTERED_COMPANY: CardRules = CardRules {

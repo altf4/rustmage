@@ -4796,7 +4796,9 @@ impl Game {
                 self.visit_target_candidates(world, rule, item.controller, source, query, filter)
             });
         }
-        self.visit_target_candidates(self, rule, item.controller, source, query, filter)
+        ability_evaluation::during_visit(self, || {
+            self.visit_target_candidates(self, rule, item.controller, source, query, filter)
+        })
     }
     pub(super) fn visit_targets(
         &self,
