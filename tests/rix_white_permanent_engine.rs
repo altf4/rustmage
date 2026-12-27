@@ -527,3 +527,67 @@ fn linked_exiled_power_is_signed_current_power_of_only_the_associated_cards() {
         }
     );
 }
+
+#[test]
+fn battlefield_library_cost_accepts_a_replacement_that_moves_the_exact_source_to_exile() {
+    let navigator = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(navigator, &LIBRARY_EXTRA_TURN)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let unearthed = put(&mut game, player, "Scrapwork Rager", Zone::Graveyard);
+    let model = spawn(&mut game, player, navigator, Zone::Battlefield);
+    let polymorph = put(&mut game, player, "True Polymorph", Zone::Hand);
+    act(&mut game, activate(unearthed, 0));
+    pay(&mut game);
+    settle(&mut game);
+    let incarnation = game.object_ref(unearthed);
+    assert_eq!(game.object_view(unearthed).zone, Zone::Battlefield);
+    act(&mut game, Action::AnnounceCast { card: polymorph });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(unearthed),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(model),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_ref(unearthed), incarnation);
+    assert_eq!(game.object_view(unearthed).name, "Bear Cub");
+    assert!(
+        game.object_view(unearthed)
+            .keywords
+            .contains(Keywords::HASTE)
+    );
+
+    let library = game.state.players[player.index()].library.clone();
+    act(&mut game, activate(unearthed, 0));
+    let (index, action) = game
+        .legal_action_space()
+        .choices
+        .into_iter()
+        .enumerate()
+        .find(|(_, action)| matches!(action, Action::PayCosts { .. }))
+        .expect("replacement-modified activation payment");
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(player, indexed.revision(), index)
+        .unwrap();
+    act(&mut game, action);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.object_view(unearthed).zone, Zone::Exile);
+    assert_eq!(game.state.players[player.index()].library, library);
+    assert_ne!(game.object_ref(unearthed), incarnation);
+    assert!(game.state.turn_schedule.is_none());
+    settle(&mut game);
+    let schedule = game.state.turn_schedule.as_ref().expect("extra turn");
+    assert_eq!(schedule.pending[0].player, player);
+}
