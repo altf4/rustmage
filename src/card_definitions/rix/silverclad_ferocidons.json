@@ -60,5 +60,8 @@
     "oracle_text_sha256": "dd32bd2b2b2e86cd44ef65ec93199399afcd738850b1472acdc6a876a0cbd3cf",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rix_cards_black_red_combat.rs::shake_the_foundations_spares_flyers_and_draws_while_ferocidons_enrage"
+  ]
 }

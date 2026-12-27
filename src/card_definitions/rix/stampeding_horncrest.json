@@ -90,5 +90,8 @@
     "oracle_text_sha256": "d953053491de05a99cae880df8530ada42bc97ad1a9f19ea70e51d7a81b8197d",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rix_cards_black_red_combat.rs::rix_raptors_and_dinosaurs_have_their_printed_bodies"
+  ]
 }

@@ -90,5 +90,8 @@
     "oracle_text_sha256": "c46488a8683d53e3a1304631843be83ea99d0291f8b3161123be2ce5fab2fdc0",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rix_cards_black_red_combat.rs::forerunner_of_the_empire_tutors_then_may_damage_each_creature"
+  ]
 }

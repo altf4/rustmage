@@ -80,5 +80,8 @@
     "oracle_text_sha256": "a500c0fe0b14890ba732682af0301db6bd958639b1a08392b78eb055ae8b2593",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rix_cards_black_red_combat.rs::mutiny_uses_the_exact_dinosaur_hunter_as_its_damage_source"
+  ]
 }

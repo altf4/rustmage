@@ -65,5 +65,8 @@
     "oracle_text_sha256": "2c94d2697a43cf7ef0bc5286e7f2555344cf92cae9cef92cc549f2474ecf0a32",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rix_cards_black_red_combat.rs::reckless_rage_can_leave_only_one_target_and_enrage_fires_for_actual_damage"
+  ]
 }

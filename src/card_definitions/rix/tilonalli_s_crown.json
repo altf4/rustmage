@@ -115,5 +115,8 @@
     "oracle_text_sha256": "56ec4bd2aa59a1a0795b95041c438a9d7b7d595133a56d53c98665c2a02bd5c7",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "tests/rix_cards_black_red_combat.rs::tilonallis_crown_damages_its_current_bearer_and_triggers_enrage"
+  ]
 }
