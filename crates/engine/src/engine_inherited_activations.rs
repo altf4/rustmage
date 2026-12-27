@@ -292,15 +292,22 @@ pub(super) fn seed_merged_activations<W: CharacteristicWorld + ?Sized>(
     }
 }
 
+pub(super) fn has_local_inheritance<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+) -> bool {
+    world.definition(id).inherits_activations()
+        || world
+            .stored_recipe(id)
+            .is_some_and(|recipe| recipe.merge_activations.is_some())
+}
+
 pub(super) fn may_receive<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> bool {
     let object = world.object(id);
     if object.zone != Zone::Battlefield {
         return false;
     }
-    world.definition(id).inherits_activations()
-        || world
-            .stored_recipe(id)
-            .is_some_and(|recipe| recipe.merge_activations.is_some())
+    has_local_inheritance(world, id)
         || (world.static_sources().iter().any(|&source| {
             source != id
                 && world.object(source).controller == object.controller

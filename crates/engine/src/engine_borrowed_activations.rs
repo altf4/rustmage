@@ -479,7 +479,7 @@ pub(super) fn has_shared_links<W: CharacteristicWorld + ?Sized>(world: &W) -> bo
     links.iter().any(|link| live_shared(game, link))
 }
 
-pub(super) fn has_shared_any_player_activation(game: &Game) -> bool {
+pub(super) fn has_shared_any_player_activation(game: &Game, controller: Player) -> bool {
     game.state
         .borrowed_links
         .as_deref()
@@ -492,6 +492,10 @@ pub(super) fn has_shared_any_player_activation(game: &Game) -> bool {
                     .activations()
                     .iter()
                     .any(|ability| ability.origin == ActivationOrigin::BattlefieldAnyPlayer)
+                && game.on_battlefield(link.source.card)
+                && game.object_ref(link.source.card) == link.source
+                && game.state.objects[link.source.card as usize].controller == controller
+                && game.copy_ability_origin(link.source.card) == link.origin
         })
 }
 
@@ -1292,15 +1296,29 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        if (!self.state.objects[card as usize].card.borrows_activations()
-            && !inherited_activations::may_receive(self, card)
-            && !has_shared_links(self))
+        let object = &self.state.objects[card as usize];
+        let opposing = object.controller != actor;
+        let local_inheritance =
+            std::cell::LazyCell::new(|| inherited_activations::has_local_inheritance(self, card));
+        let may_inherit = || {
+            if opposing {
+                *local_inheritance
+            } else {
+                inherited_activations::may_receive(self, card)
+            }
+        };
+        if (!object.card.borrows_activations() && !may_inherit() && !has_shared_links(self))
             || CharacteristicWorld::activation_prohibited(self, actor, card)
         {
             return false;
         }
-        let object = &self.state.objects[card as usize];
-        let descriptors = abilities(self, card);
+        // Other permanents grant only loyalty abilities through the inherited
+        // path. An opposing actor needs a local inheritance source.
+        let descriptors = if opposing && !*local_inheritance {
+            inventory(self, card, InventoryStage::Live)
+        } else {
+            abilities(self, card)
+        };
         let mut ready_object = object.clone();
         ready_object.used_abilities = 0;
         let mut taps = linear::IdMap::<IntrinsicTap>::default();
@@ -1309,9 +1327,7 @@ impl Game {
                 continue;
             }
             let ability = descriptor.rules();
-            if object.controller != actor
-                && ability.origin != ActivationOrigin::BattlefieldAnyPlayer
-            {
+            if opposing && ability.origin != ActivationOrigin::BattlefieldAnyPlayer {
                 continue;
             }
             let mut proof = descriptor.graveyard_tap_key().map(|key| taps.entry(key));
