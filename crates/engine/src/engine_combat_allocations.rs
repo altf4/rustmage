@@ -58,6 +58,8 @@ pub(super) struct CombatRulesState {
     pub blocker_power_ceilings: legality_work::Rows<(ObjectRef, i32)>,
     pub blocker_color_prohibitions: legality_work::Rows<BlockerColorProhibitionView>,
     pub blocker_subtype_prohibitions: legality_work::Rows<BlockerSubtypeProhibitionView>,
+    /// Indexed by the restricted attacker's card slot; each row stores its exact incarnation.
+    pub blocker_keyword_requirements: legality_work::Rows<Option<BlockerKeywordRequirementView>>,
     pub sneak_entries: Option<SharedVec<ObjectRef>>,
     pub must_attack_this_combat: legality_work::Rows<ObjectRef>,
     pub cannot_block_this_combat: legality_work::Rows<ObjectRef>,
@@ -84,6 +86,12 @@ pub(super) struct CombatRulesState {
 pub struct BlockerPowerLimitView {
     pub attacker: ObjectRef,
     pub minimum: i32,
+}
+/// Effective abilities needed to block the exact recipient this turn.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct BlockerKeywordRequirementView {
+    pub attacker: ObjectRef,
+    pub keywords: Keywords,
 }
 /// Creature colors that cannot be declared blocking this exact attacker this turn.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -170,6 +178,8 @@ impl CombatRulesState {
                 * std::mem::size_of::<BlockerColorProhibitionView>()
             + self.blocker_subtype_prohibitions.len()
                 * std::mem::size_of::<BlockerSubtypeProhibitionView>()
+            + self.blocker_keyword_requirements.len()
+                * std::mem::size_of::<Option<BlockerKeywordRequirementView>>()
             + self.damaged_players.len() * std::mem::size_of::<CombatDamagePlayerView>()
             + self.sneak_entries.as_ref().map_or(0, |rows| {
                 std::mem::size_of::<Vec<ObjectRef>>()
@@ -816,6 +826,42 @@ impl Game {
                 *bound = (*bound).max(maximum);
             } else {
                 rows.push((attacker, maximum));
+            }
+        }
+    }
+
+    pub(super) fn require_blocker_keywords(
+        &mut self,
+        item: &SpellView,
+        subject: Subject,
+        keywords: Keywords,
+    ) {
+        let recipients: Vec<_> = self
+            .keyword_subjects(item, subject)
+            .into_iter()
+            .filter(|&id| self.on_battlefield(id))
+            .map(|id| self.object_ref(id))
+            .collect();
+        let Some(last) = recipients.iter().map(|object| object.card as usize).max() else {
+            return;
+        };
+        let rows = &mut self
+            .state
+            .combat_rules
+            .get_or_insert_with(Default::default)
+            .blocker_keyword_requirements;
+        if rows.len() <= last {
+            rows.resize(last + 1, None);
+        }
+        for attacker in recipients {
+            let row = &mut rows[attacker.card as usize];
+            if let Some(existing) = row
+                .as_mut()
+                .filter(|existing| existing.attacker == attacker)
+            {
+                existing.keywords = existing.keywords.union(keywords);
+            } else {
+                *row = Some(BlockerKeywordRequirementView { attacker, keywords });
             }
         }
     }

@@ -9537,6 +9537,11 @@ pub enum Instruction {
     },
     /// Exact resolved subjects cannot be declared as blockers for the rest of this combat.
     ProhibitBlocksThisCombat(Subject),
+    /// The exact creatures can be blocked only by creatures with these abilities until cleanup.
+    RequireBlockersWithKeywordsThisTurn {
+        subject: Subject,
+        keywords: Keywords,
+    },
     /// Creatures without flying cannot block until cleanup.
     ProhibitNonflyingBlocksThisTurn,
     /// Create the replacement-aware group, then register one departure clause

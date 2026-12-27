@@ -514,8 +514,8 @@ pub use target_library::{TargetLibraryMovement, TargetLibraryView};
 #[path = "engine_combat_allocations.rs"]
 pub mod combat_allocations;
 pub use combat_allocations::{
-    BlockerColorProhibitionView, BlockerPowerLimitView, BlockerSubtypeProhibitionView,
-    CombatDamagePlayerView, PlayerCombatDamageView,
+    BlockerColorProhibitionView, BlockerKeywordRequirementView, BlockerPowerLimitView,
+    BlockerSubtypeProhibitionView, CombatDamagePlayerView, PlayerCombatDamageView,
 };
 #[doc(hidden)]
 #[path = "engine_combat_schedule.rs"]
@@ -4555,6 +4555,8 @@ pub struct Observation {
     pub blocker_color_prohibitions: Vec<BlockerColorProhibitionView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub blocker_subtype_prohibitions: Vec<BlockerSubtypeProhibitionView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub blocker_keyword_requirements: Vec<BlockerKeywordRequirementView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub sneak_entries: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -15364,6 +15366,7 @@ impl Game {
             rules.blocker_power_ceilings.clear();
             rules.blocker_color_prohibitions.clear();
             rules.blocker_subtype_prohibitions.clear();
+            rules.blocker_keyword_requirements.clear();
             rules.must_attack_this_combat.clear();
             rules.cannot_block_this_combat.clear();
             rules.clear_phase_schedule();
@@ -16978,6 +16981,18 @@ impl Game {
                 rules
                     .blocker_color_prohibitions
                     .iter()
+                    .copied()
+                    .filter(|row| {
+                        self.on_battlefield(row.attacker.card)
+                            && self.object_ref(row.attacker.card) == row.attacker
+                    })
+                    .collect()
+            }),
+            blocker_keyword_requirements: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
+                rules
+                    .blocker_keyword_requirements
+                    .iter()
+                    .flatten()
                     .copied()
                     .filter(|row| {
                         self.on_battlefield(row.attacker.card)

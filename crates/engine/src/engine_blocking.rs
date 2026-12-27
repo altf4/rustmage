@@ -330,6 +330,16 @@ impl Game {
             || self.attachment_forbids_block(attacker)
             || self.blocker_power_forbidden(attacker, blocker)
             || self.blocker_color_forbidden(attacker, blocker)
+            || self.state.combat_rules.as_ref().is_some_and(|rules| {
+                rules
+                    .blocker_keyword_requirements
+                    .get(attacker as usize)
+                    .and_then(|row| *row)
+                    .is_some_and(|row| {
+                        row.attacker == self.object_ref(attacker)
+                            && !self.keywords(blocker).contains(row.keywords)
+                    })
+            })
             || keywords.contains(Keywords::CANT_BE_BLOCKED)
             || keywords.contains(Keywords::ONLY_HASTE_BLOCKERS)
                 && !self.keywords(blocker).contains(Keywords::HASTE)

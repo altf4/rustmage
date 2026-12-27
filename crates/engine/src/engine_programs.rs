@@ -14443,6 +14443,9 @@ impl Game {
                 Instruction::ProhibitBlocksThisCombat(subject) => {
                     self.prohibit_subject_blocks_this_combat(&item, subject);
                 }
+                Instruction::RequireBlockersWithKeywordsThisTurn { subject, keywords } => {
+                    self.require_blocker_keywords(&item, subject, keywords);
+                }
                 Instruction::ProhibitBlocksThisTurn(players) => {
                     self.prohibit_blocks_this_turn(&item, players);
                 }

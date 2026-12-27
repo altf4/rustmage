@@ -1328,3 +1328,120 @@ fn blocked_source_triggers_once_and_keeps_exact_departing_blockers_and_defender(
     assert_eq!(game.state.players[player.index()].life, 22);
     assert_eq!(game.state.players[opponent.index()].life, 20);
 }
+
+const DEFENDER_BLOCKERS: CardRules = CardRules {
+    effect: Effect::Creature(1, 1),
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            colored: [0, 0, 0, 1, 0, 0],
+            ..ActivationCost::ZERO
+        },
+        program: &[Instruction::RequireBlockersWithKeywordsThisTurn {
+            subject: Subject::Source,
+            keywords: Keywords::DEFENDER,
+        }],
+        ..LIFE_ABILITY
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn required_blocker_keyword_follows_effective_abilities_and_exact_attacker() {
+    let _fixture = fixture_rules::activate(&[(Card::GrizzlyBears, &DEFENDER_BLOCKERS)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let attacker = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let wall = put(&mut game, opponent, "Wall of Runes", Zone::Battlefield);
+    let ordinary = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let attacker_ref = game.object_ref(attacker);
+    let wall_ref = game.object_ref(wall);
+
+    let mut already_blocked = game.clone();
+    declare_rakdos_attacker(&mut already_blocked, attacker);
+    act(
+        &mut already_blocked,
+        Action::Block {
+            attacker,
+            blocker: ordinary,
+        },
+    );
+    act(&mut already_blocked, Action::FinishBlockers);
+    commit_fixture_activation(&mut already_blocked, attacker, 0);
+    settle(&mut already_blocked);
+    assert_eq!(already_blocked.state.blocks, [(ordinary, attacker)]);
+
+    commit_fixture_activation(&mut game, attacker, 0);
+    settle(&mut game);
+    let rule = game.observe(opponent).blocker_keyword_requirements;
+    assert_eq!(rule.len(), 1);
+    assert_eq!(rule[0].attacker, attacker_ref);
+    assert_eq!(rule[0].keywords, Keywords::DEFENDER);
+
+    let mut returned = game.clone();
+    returned.move_object(attacker, Zone::Exile);
+    returned.move_object(attacker, Zone::Battlefield);
+    let returned_attacker = returned.object_ref(attacker);
+    returned.grant_keyword_effects(&[attacker], returned_attacker, Keywords::HASTE);
+    declare_rakdos_attacker(&mut returned, attacker);
+    act(
+        &mut returned,
+        Action::Block {
+            attacker,
+            blocker: ordinary,
+        },
+    );
+
+    assert!(game.keywords(wall).contains(Keywords::DEFENDER));
+    game.remove_abilities_exact(
+        &[wall_ref, attacker_ref],
+        attacker_ref,
+        player,
+        AnimationDuration::EndOfTurn,
+    );
+    game.grant_keyword_effects(&[ordinary], attacker_ref, Keywords::DEFENDER);
+    declare_rakdos_attacker(&mut game, attacker);
+    reject(
+        &mut game,
+        Action::Block {
+            attacker,
+            blocker: wall,
+        },
+    );
+    reject(
+        &mut game,
+        Action::Block {
+            attacker,
+            blocker: second,
+        },
+    );
+    let block = Action::Block {
+        attacker,
+        blocker: ordinary,
+    };
+    let checkpoint = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == block)
+        .unwrap();
+    let mut raw = game.clone();
+    act(&mut raw, block);
+    game.apply_index(opponent, game.revision(), index).unwrap();
+    assert_eq!(game.snapshot(), raw.snapshot());
+    game.restore(&checkpoint).unwrap();
+    reject(
+        &mut game,
+        Action::Block {
+            attacker,
+            blocker: wall,
+        },
+    );
+    game.finish_cleanup();
+    assert!(
+        game.observe(opponent)
+            .blocker_keyword_requirements
+            .is_empty()
+    );
+}
