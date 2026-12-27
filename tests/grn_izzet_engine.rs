@@ -536,3 +536,90 @@ fn expansion_target_menu_checks_irrelevant_price_providers_once() {
     Game::limit_next_legality_check(low + 10 * providers);
     assert_eq!(game.legal_actions(), expected);
 }
+
+#[test]
+fn expansion_global_target_tax_shares_one_funding_quote() {
+    let mut game = scenario(P);
+    game.state.players[P.index()].mana = [0, 64, 0, 0, 0, 0];
+    let mut candidates = (0..48)
+        .map(|_| {
+            let spell = put(&mut game, P, "Opt", Zone::Hand);
+            cast(&mut game, spell, None);
+            Action::ChooseTarget {
+                target: Target::Spell(spell),
+            }
+        })
+        .collect::<Vec<_>>();
+    let begin_expansion = |game: &mut Game| {
+        let card = put(game, P, "Expansion // Explosion", Zone::Hand);
+        act(
+            game,
+            Action::AnnounceSplit {
+                card,
+                half: SplitHalf::Left,
+                method: CastMethod::Normal,
+                flash_surcharge: false,
+            },
+        );
+        if matches!(game.state.pending, Pending::SpellCost { .. }) {
+            choose(game, |action| {
+                matches!(action, Action::ChooseSpellCost { .. })
+            });
+        }
+        assert_eq!(game.state.pending, Pending::Targets { player: P });
+        card
+    };
+
+    begin_expansion(&mut game);
+    act(&mut game, candidates[0].clone());
+    pay(&mut game);
+    pass_pair(&mut game);
+    let copy = game.state.stack.last().unwrap();
+    assert!(copy.is_copy);
+    let selected = Action::ChooseTarget {
+        target: Target::Stack(copy.id),
+    };
+    candidates.push(selected.clone());
+
+    let hinata = put(
+        &mut game,
+        P.other(),
+        "Hinata, Dawn-Crowned",
+        Zone::Battlefield,
+    );
+    game.state.players[P.index()].mana = [1, 2, 0, 0, 0, 0];
+    let expansion = begin_expansion(&mut game);
+    let expected = game.legal_actions();
+    assert!(candidates.iter().all(|action| expected.contains(action)));
+
+    // One funding search can index the object records. Doing so independently
+    // for every spell cannot fit this allowance.
+    Game::limit_next_legality_check(96 * game.state.objects.len());
+    let menu = game.legal_action_space();
+    assert!(!menu.manual_actions);
+    assert_eq!(menu.choices, expected);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(hinata),
+        },
+    );
+    let index = menu
+        .choices
+        .iter()
+        .position(|action| *action == selected)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(P, game.revision(), index).unwrap();
+    act(&mut game, selected);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+
+    let payment = Action::PayCosts {
+        payment: [1, 2, 0, 0, 0, 0],
+    };
+    act(&mut game, payment.clone());
+    act(&mut indexed, payment);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    assert_eq!(game.state.players[P.index()].mana, [0; 6]);
+    assert_eq!(game.object_view(expansion).zone, Zone::Stack);
+}
