@@ -1,0 +1,59 @@
+{
+  "name": "Forbidden Alchemy",
+  "catalogue_id": 16398,
+  "oracle_id": "66d65cda-e3d1-4a00-8ff3-c6d5ef0ab0c1",
+  "facts_sha256": "f0833d0db4192333a275f606a1cc1029a906e189887c9e21eb2cf68cc3b76505",
+  "physical_metadata_sha256": "85e1096070e199f12767ea75188c198cae5fab6c9c5757555a37dc2eab17c00d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/ForbiddenAlchemy.java",
+  "java_sha256": "1960c706337d80b5dfa79b1b4c85e247d5295ac259584945ea572c55de6c931c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryAndPickControllerEffect.java",
+      "sha256": "04b0d04b69bfadc479e5237de62f058d4350086f1bba5bf577a7efc39735421e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlashbackAbility.java",
+      "sha256": "6a3cea9f6a49b61f425bf267cc280a991d4d1315322b11059cd0604e0dd76e87"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "04def7e3-10e4-4733-8c19-8fa6e4469086",
+    "set": "tdc",
+    "collector_number": "152",
+    "uri": "https://scryfall.com/card/tdc/152/forbidden-alchemy?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/04def7e3-10e4-4733-8c19-8fa6e4469086",
+    "type_line": "Instant",
+    "oracle_text_sha256": "ff5039cb04d31561739e61d4f8b7e2215aa5e064933284ce30be3ccd748f7adc",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/library_spells.rs::private_selections_choose_cards_and_order_the_unseen_remainder"
+}

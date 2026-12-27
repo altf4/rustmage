@@ -5787,6 +5787,22 @@ pub enum Instruction {
     PreventNextChosenSourceDamage {
         ability: u16,
     },
+    /// Sample the limit once. All sources share it for the same recipient until cleanup.
+    PreventNextDamageToTarget {
+        amount: AmountValue,
+    },
+    PreventNextDamageToSource(AmountValue),
+    PreventNextDamageToController(AmountValue),
+    PreventDamageToTargetsThisTurn,
+    PreventDamageFromTargetsThisTurn {
+        combat_only: bool,
+    },
+    PreventCombatDamageFromAndTo(Subject),
+    PreventAllCreatureDamageThisTurn,
+    PreventDamageFromCreaturesThisTurn,
+    PreventCombatFromCreaturesWithoutKeywordThisTurn(Keywords),
+    PreventAttackerCombatDamageThisTurn,
+    PreventCombatFromCreaturesWithoutColorThisTurn(u8),
     /// Prevent up to this much damage to one exact target from one chosen source this turn.
     PreventChosenSourceDamageToTarget {
         group: u16,
@@ -5910,6 +5926,8 @@ pub enum Instruction {
     ExileCreatureCardsFromBattlefieldThisTurn,
     /// Damage by this spell or ability records actual recipients for an until-cleanup death replacement.
     ExileDamagedIfDiesThisTurn,
+    /// Limit the death replacement to recipients that are creatures when damaged.
+    ExileDamagedCreatureIfDiesThisTurn,
     /// Queue a reflexive ability only when this exact Role actually enters attached.
     CreateTokensReflexive {
         token: Card,
@@ -8780,6 +8798,7 @@ pub enum Instruction {
         multiplier: i32,
     },
     Damage(i32),
+    DamageUnpreventable(i32),
     DamageRandomOpposingCreature(i32),
     /// Grant to still-live targets in this group other than the preceding damage choice.
     GrantKeywordsToUnchosenTargets {
@@ -12052,11 +12071,15 @@ pub enum CounterKind {
     Egg,
     Silver,
     Prey,
+    Spore,
+    Javelin,
+    Carrion,
+    Credit,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 103] = [
+    pub const ALL: [Self; 107] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -12160,6 +12183,10 @@ impl CounterKind {
         Self::Egg,
         Self::Silver,
         Self::Prey,
+        Self::Spore,
+        Self::Javelin,
+        Self::Carrion,
+        Self::Credit,
     ];
     #[doc(hidden)]
     pub const fn history_bit(self) -> u128 {
@@ -12268,6 +12295,10 @@ impl CounterKind {
                 | Self::Egg
                 | Self::Silver
                 | Self::Prey
+                | Self::Spore
+                | Self::Javelin
+                | Self::Carrion
+                | Self::Credit
         )
     }
 }
@@ -14694,6 +14725,8 @@ pub enum ActivationGuard {
     Never,
     Always,
     OwnTurn,
+    OwnUpkeep,
+    EndCombat,
     /// Both starting restrictions must already hold before announcement.
     OwnTurnAfterGraveyardDeparture,
     /// Own turn with a positive gross loss by an opponent, including their payments.
@@ -14774,6 +14807,8 @@ impl ActivationGuard {
             | Self::OpponentNoncombatDamageThisTurn
             | Self::OpponentWasDealtLegendaryCombatDamageThisTurn
             | Self::OwnTurn
+            | Self::OwnUpkeep
+            | Self::EndCombat
             | Self::OwnTurnAfterGraveyardDeparture
             | Self::OwnTurnAfterOpponentLifeLoss
             | Self::ControlLandsAtLeast(_)

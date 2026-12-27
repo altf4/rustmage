@@ -1,0 +1,54 @@
+{
+  "name": "Reinforcements",
+  "catalogue_id": 16428,
+  "oracle_id": "ff27ff96-afd2-45df-b799-3046179e27c6",
+  "facts_sha256": "cc3bfc6b585e4e7b5703370de44d6255f07979c1add9befb68181f5c35b61752",
+  "physical_metadata_sha256": "3ed03eeefb529e7533a7733d61a9b15e30cf8e528ef1a876d4b463f5a82aa11a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/Reinforcements.java",
+  "java_sha256": "24e50d079a3bfc248ef656cf7511f15449be585ff25081bb995265ba69b87ba3",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PutOnLibraryTargetEffect.java",
+      "sha256": "951bc60cfe514018c30547444de577c478547e2baba34025f149064a25c04a7f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "36f250f5-e667-458d-aed7-3ead3f3db64b",
+    "set": "me2",
+    "collector_number": "28",
+    "uri": "https://scryfall.com/card/me2/28/reinforcements?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/36f250f5-e667-458d-aed7-3ead3f3db64b",
+    "type_line": "Instant",
+    "oracle_text_sha256": "45d46d87674e6d01575bd68407a7fcbf022f1b91b73dbbdb3606cfe9cc77b58f",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/library_spells.rs::graveyard_order_is_private_and_draw_timing_is_explicit"
+}

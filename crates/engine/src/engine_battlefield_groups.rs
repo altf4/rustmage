@@ -761,14 +761,19 @@ impl Game {
             .source
             .or_rollback("damage instruction requires a source");
         let mut facts = source.facts;
-        let exile_damaged_if_dies_this_turn = item
-            .program()
-            .is_some_and(|(_, program)| program.contains(&Instruction::ExileDamagedIfDiesThisTurn));
+        let exile_damaged_creatures_only = item.program().is_some_and(|(_, program)| {
+            program.contains(&Instruction::ExileDamagedCreatureIfDiesThisTurn)
+        });
+        let exile_damaged_if_dies_this_turn = exile_damaged_creatures_only
+            || item.program().is_some_and(|(_, program)| {
+                program.contains(&Instruction::ExileDamagedIfDiesThisTurn)
+            });
         if self.object_ref(source.id) == source.object
             && self.state.objects[source.id as usize].zone != Zone::PhasedOut
         {
             let mut dealer = self.damage_source(source.id);
             dealer.exile_damaged_if_dies_this_turn = exile_damaged_if_dies_this_turn;
+            dealer.exile_damaged_creatures_only = exile_damaged_creatures_only;
             if item.kind == StackKind::Spell {
                 dealer.facts.source_mana_value = item.mana_value();
                 dealer.facts.odd_mana_value = ManaValueParity::Odd.matches(item.mana_value());
@@ -786,6 +791,7 @@ impl Game {
         }
         DamageSource {
             exile_damaged_if_dies_this_turn,
+            exile_damaged_creatures_only,
             facts,
             object: source.id,
             reference: source.object,

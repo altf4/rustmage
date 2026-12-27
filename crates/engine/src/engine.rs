@@ -2808,6 +2808,8 @@ pub struct DamageSource {
     /// This exact damage-dealing packet installs a death replacement on actual recipients.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub exile_damaged_if_dies_this_turn: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub exile_damaged_creatures_only: bool,
     pub facts: DamageFacts,
     pub object: CardId,
     pub reference: ObjectRef,
@@ -15824,6 +15826,7 @@ impl Game {
         facts.toxic = query.toxic_value(object);
         DamageSource {
             exile_damaged_if_dies_this_turn: false,
+            exile_damaged_creatures_only: false,
             facts,
             object,
             reference: self.object_ref(object),

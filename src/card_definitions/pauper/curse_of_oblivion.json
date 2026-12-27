@@ -1,0 +1,69 @@
+{
+  "name": "Curse of Oblivion",
+  "catalogue_id": 16356,
+  "oracle_id": "10b16b2b-7d7c-4f6f-932a-1f3bd30d33f1",
+  "facts_sha256": "c376a47380ea90cfd19daf896bdbf8633091944e69b510558008dce1e3c12d97",
+  "physical_metadata_sha256": "685d49e0c1f6665b1a3182a5e1efb8dceb675e49fe8cae357b1bc137d72b4ab9",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/CurseOfOblivion.java",
+  "java_sha256": "276a7f68787a9006fd03f248ae8e9921bd0be985b80a1d3769ad960123fd90a8",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "ea225063769f9f83c61c4240f4efc564449bf0db88a019cebfd3245a56de5e15"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/AttachEffect.java",
+      "sha256": "4038e453cf8a640ddab45be3104771d4e365630cee385a0e054718a60a016489"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileFromZoneTargetEffect.java",
+      "sha256": "07385217589d3065e3c6bdb4efea211f5e5ee33ded300168377012b4dd0f08ff"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EnchantAbility.java",
+      "sha256": "fe03844cf5cbe656f14eb9982418fd985fed4432daad6d12fe7eb969e84eb7fe"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfUpkeepTriggeredAbility.java",
+      "sha256": "19d54f1b78cb52ba734fba0b70e19280b8b342d8bfa9a8e49aaeb96edccd8732"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c15cbd2f-8bbf-423a-81fe-521fd99bc8bf",
+    "set": "isd",
+    "collector_number": "95",
+    "uri": "https://scryfall.com/card/isd/95/curse-of-oblivion?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c15cbd2f-8bbf-423a-81fe-521fd99bc8bf",
+    "type_line": "Enchantment — Aura Curse",
+    "oracle_text_sha256": "f32ec38b903129ed537760a4063083ad9f1e2a0c13fd6b275ce3b384019fbc4a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/permanents5.rs::curses_trigger_only_during_the_enchanted_players_upkeep"
+}

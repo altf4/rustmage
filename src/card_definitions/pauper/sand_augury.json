@@ -1,0 +1,69 @@
+{
+  "name": "Sand Augury",
+  "catalogue_id": 16561,
+  "oracle_id": "fff28b30-9903-4a0a-a723-31216abd457d",
+  "facts_sha256": "4a450acbd3af1f71ee2e0bed67c182929c675ca3839cee982dbb4cfccb07801c",
+  "physical_metadata_sha256": "8d44ecc8992250be21e64f1c69d07c5b1c0e6c0ce968c1fde2b17f74ca822208",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/y/YoungBlueDragon.java",
+  "java_sha256": "f54adbe560d6238a1b5ca8e4784092e986a95f6c813271b54a682dd0a8637c8f",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/AdventureCard.java",
+      "sha256": "b9a7b04e6575138b44c3aae159b47b1c2e11bc221bb4f2a301cc4a944dc31b8b"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "oracle_face": {
+    "oracle_id": "fff28b30-9903-4a0a-a723-31216abd457d",
+    "index": 1,
+    "sha256": "5a275340d13ab7610a6f8ef01541235516e5257c8a6fef185b35966a7e397395"
+  },
+  "scryfall_reference": {
+    "scryfall_id": "56b0f66b-dca9-4a01-9394-20a513c2b225",
+    "set": "clb",
+    "collector_number": "106",
+    "uri": "https://scryfall.com/card/clb/106/young-blue-dragon-sand-augury?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/56b0f66b-dca9-4a01-9394-20a513c2b225",
+    "type_line": "Sorcery — Adventure",
+    "oracle_text_sha256": "1ecdaa9e25dc4c0771de2cfaeaa5bc410c1080e62b276b0d1dc21518372cc84f",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/layouts.rs::augury_can_bottom_the_top_card_before_drawing"
+}

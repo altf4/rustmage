@@ -2168,6 +2168,10 @@ impl<'g> FundingState<'g> {
                 }) >= STARTING_LIFE + i128::from(extra)
             }
             ActivationGuard::OwnTurn => self.active == actor,
+            ActivationGuard::OwnUpkeep => {
+                self.active == actor && self.game.state.step == Step::Upkeep
+            }
+            ActivationGuard::EndCombat => self.game.state.step == Step::EndCombat,
             ActivationGuard::OwnTurnAfterOpponentLifeLoss => {
                 self.active == actor && self.life_lost[actor.other().index()] > 0
             }
@@ -8261,6 +8265,7 @@ impl FundingState<'_> {
                                 let lki = matches!(followup, ManaFollowup::DamageController(_))
                                     .then_some(DamageSource {
                                         exile_damaged_if_dies_this_turn: false,
+                                        exile_damaged_creatures_only: false,
                                         reference: source.object,
                                         object: source.id,
                                         controller: source.facts.controller,

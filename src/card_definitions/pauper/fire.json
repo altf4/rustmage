@@ -1,0 +1,74 @@
+{
+  "name": "Fire",
+  "catalogue_id": 16540,
+  "oracle_id": "ae92942b-919c-4ea9-b693-85fcef765d5a",
+  "facts_sha256": "db7ad11b030f7381f5dc9e23a1abd1a03b6315f3fa014954e8655a9e5c21bdff",
+  "physical_metadata_sha256": "957c5a03dd5414433f1d376759be346660ebd7fbe2aa90ec10ce479bf5a131d0",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FireIce.java",
+  "java_sha256": "5e6e53d5d62799263017ef37b13c0ccce3d1eee85e116762d63c224953539dc2",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageMultiEffect.java",
+      "sha256": "8abe9d89813203699d21532058cc5a3ffb2fc4cd247dc3cd960a076863a96818"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TapTargetEffect.java",
+      "sha256": "b5034a8802be9867ee395d5222aa4d7574fd79e9a2746ae746eb94cbc77139bb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/SplitCard.java",
+      "sha256": "c3ef91c49ed0a4c64334851d2a5f1ed3eb3e60b1d4aab43c17fe1b01a82bd3c1"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SpellAbilityType.java",
+      "sha256": "bce7fa5a7b8796b7fd1e9e7c160f7d0815b74b0f4094672b4094df1007630b5f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTargetAmount.java",
+      "sha256": "94951c7cb0e4950835abd2ac318730a5a91117712814c670fce37ab9d6e9302f"
+    }
+  ],
+  "oracle_face": {
+    "oracle_id": "ae92942b-919c-4ea9-b693-85fcef765d5a",
+    "index": 0,
+    "sha256": "c40ddc7473df0667a16da6d9c41aa4bbf2198208017a1950e0dacaed9d4ffe46"
+  },
+  "scryfall_reference": {
+    "scryfall_id": "18303862-4726-4136-814f-157aa7006579",
+    "set": "dmr",
+    "collector_number": "215",
+    "uri": "https://scryfall.com/card/dmr/215/fire-ice?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/18303862-4726-4136-814f-157aa7006579",
+    "type_line": "Instant",
+    "oracle_text_sha256": "0e92033d9c92af55ac70746ad48704e7144f9b81c0a6bb84ac3a2a3944a56ab9",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/layouts.rs::fire_divides_damage_and_ice_taps_and_draws"
+}

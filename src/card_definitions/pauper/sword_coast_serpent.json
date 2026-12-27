@@ -1,0 +1,84 @@
+{
+  "name": "Sword Coast Serpent",
+  "catalogue_id": 16552,
+  "oracle_id": "d60e14b4-f750-40cc-85b5-17c87ae8a584",
+  "facts_sha256": "f5c7483fe47c9963ab92dc1ce7355bdb83aa8e5cecdd2808382495022fa0d815",
+  "physical_metadata_sha256": "43ece0efb28698679b2ce42f1afa1dae9851e6f3399c7f178200764137f7ed6c",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SwordCoastSerpent.java",
+  "java_sha256": "bdd38eed66edf00a17b7eda291d84f43efc2a992521d4890210a1f23a75f63fc",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/CastNoncreatureSpellThisTurnCondition.java",
+      "sha256": "62f3cc950633dc3c8058e89e526e3e5d500be57f5a051269776934c868372343"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalRestrictionEffect.java",
+      "sha256": "1fa2a1d2f8bdcfdd9e3b62d643b7c07d1dd174162686bdff05615432d5e28aa8"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CantBeBlockedSourceEffect.java",
+      "sha256": "546b73507803da1667ee058a20486c5f3387357e38d1419a82f952b94ebb93d7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/AdventureCard.java",
+      "sha256": "b9a7b04e6575138b44c3aae159b47b1c2e11bc221bb4f2a301cc4a944dc31b8b"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "oracle_face": {
+    "oracle_id": "d60e14b4-f750-40cc-85b5-17c87ae8a584",
+    "index": 0,
+    "sha256": "61d4e0aec29f36d0b12d6beb61aa5eb746b694c55405275f65abfbf8ea3cfb9f"
+  },
+  "scryfall_reference": {
+    "scryfall_id": "0bbfb7ae-9a32-428d-903c-99d0d8669b8d",
+    "set": "clb",
+    "collector_number": "99",
+    "uri": "https://scryfall.com/card/clb/99/sword-coast-serpent-capsizing-wave?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0bbfb7ae-9a32-428d-903c-99d0d8669b8d",
+    "type_line": "Creature — Serpent Dragon",
+    "oracle_text_sha256": "af434847b37dc88be9539ada074aeca148cd69e54ccd2cd647c8d0fd8bc80c07",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/layouts.rs::the_wave_turns_on_serpent_evasion"
+}

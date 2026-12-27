@@ -1,0 +1,59 @@
+{
+  "name": "Frantic Salvage",
+  "catalogue_id": 16399,
+  "oracle_id": "9d2e7099-dcd5-428f-a732-2a82b8d1dd1a",
+  "facts_sha256": "23fa5f1a724568f889d921b570d300b649bbd67823f0c3f87f2b1036715a9946",
+  "physical_metadata_sha256": "66859494c838a4c112994c4d4a5848e02c3a75ccbf9bf16179899ca1d734ce25",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FranticSalvage.java",
+  "java_sha256": "7d34edaf1dfda5333240c1018a7a72860ee2f25e5210dbf20182f52c9dc5886e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PutOnLibraryTargetEffect.java",
+      "sha256": "951bc60cfe514018c30547444de577c478547e2baba34025f149064a25c04a7f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterArtifactCard.java",
+      "sha256": "b83bf74eb3350828f9e0d61a716272f06439b9752ece9b10b041b03ee0dc32d4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "aff909bc-0bda-4e8a-b7a3-ebc963552246",
+    "set": "mbs",
+    "collector_number": "6",
+    "uri": "https://scryfall.com/card/mbs/6/frantic-salvage?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/aff909bc-0bda-4e8a-b7a3-ebc963552246",
+    "type_line": "Instant",
+    "oracle_text_sha256": "b5e6d397925af6902c457fd6546e1954ea91f47098c2e3571141c1ab3b078241",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/library_spells.rs::graveyard_order_is_private_and_draw_timing_is_explicit"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Beast Hunt",
+  "catalogue_id": 16383,
+  "oracle_id": "069c8fa1-fa04-4620-9356-a618158dad3e",
+  "facts_sha256": "2570e62dbdc2045b58b5576c5539e1bf99f864b7064fc2ce02973cebf757ea29",
+  "physical_metadata_sha256": "cc38d6b2866ac056fcce8ce7bdc68eb89af601e70d4ae7af8efcc388f6bbf10a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BeastHunt.java",
+  "java_sha256": "53252870d27dac4bb6ce6126cef4425b79161f3dcde266979e5a14359d919e64",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/RevealLibraryPutIntoHandEffect.java",
+      "sha256": "55b908219b48ad0a758cd2661116d7963d26205a7f063bfca03059701d52366b"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "46465b5f-26fa-4a07-9dc9-55486edee31a",
+    "set": "zen",
+    "collector_number": "158",
+    "uri": "https://scryfall.com/card/zen/158/beast-hunt?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/46465b5f-26fa-4a07-9dc9-55486edee31a",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "4bdff4fb98bcad33882287ccc9396b51027445e8d80ed8340af6ce7d4da7a66e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/library_spells.rs::public_selections_reveal_the_pool_and_move_the_remainder"
+}

@@ -1,0 +1,69 @@
+{
+  "name": "Forktail Sweep",
+  "catalogue_id": 16538,
+  "oracle_id": "c075637a-e94c-4b8d-8a9e-20ee3dfa8fe7",
+  "facts_sha256": "7204ec914d8f798f84de716c790efe3ff153911ce6b398415373289e2823c30a",
+  "physical_metadata_sha256": "b1ea11b08beccd0ad11b64f37af99f0662f84fc43f301f540eb575de5f62f984",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FangDragon.java",
+  "java_sha256": "b6fcf1ed0d6618183cbb384459b4a3d78fe84358b06ebaaa66ef392ab2af10ff",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageAllEffect.java",
+      "sha256": "0b4150468bb32f733a8cbc6485ae511b5141e87a1efc8b744911d62a7648c313"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/AdventureCard.java",
+      "sha256": "b9a7b04e6575138b44c3aae159b47b1c2e11bc221bb4f2a301cc4a944dc31b8b"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    }
+  ],
+  "oracle_face": {
+    "oracle_id": "c075637a-e94c-4b8d-8a9e-20ee3dfa8fe7",
+    "index": 1,
+    "sha256": "8656b83e2c48b08de52a1dcd653482deff0f282c58c097aa382addfe47b85557"
+  },
+  "scryfall_reference": {
+    "scryfall_id": "3d74937b-c87f-4894-8f00-36e4d6844ebd",
+    "set": "clb",
+    "collector_number": "173",
+    "uri": "https://scryfall.com/card/clb/173/fang-dragon-forktail-sweep?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3d74937b-c87f-4894-8f00-36e4d6844ebd",
+    "type_line": "Sorcery — Adventure",
+    "oracle_text_sha256": "92aba3d78c2e341f39b9e6dd8e0706509e1178bcaa211bb97e1a9efff93575b3",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/layouts.rs::sweep_damages_only_opposing_creatures"
+}

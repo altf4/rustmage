@@ -1,0 +1,54 @@
+{
+  "name": "Seek the Wilds",
+  "catalogue_id": 16432,
+  "oracle_id": "3865d219-44b7-49ce-ab26-b833acb39765",
+  "facts_sha256": "8a68150fd271b17180d866ffda15465951420236617f70cfca675178cd7dc255",
+  "physical_metadata_sha256": "e022fbac17b2b141881e974334b901d567603257ccaf1450bf7a5c3b5966882b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SeekTheWilds.java",
+  "java_sha256": "afdde8b9dd69492e8570955c04a350ef6304e21d3ccfdb0214025e90381fa2db",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryAndPickControllerEffect.java",
+      "sha256": "04b0d04b69bfadc479e5237de62f058d4350086f1bba5bf577a7efc39735421e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "4ac58ffa-a9ea-4bc3-bd43-76b0764742bb",
+    "set": "gnt",
+    "collector_number": "49",
+    "uri": "https://scryfall.com/card/gnt/49/seek-the-wilds?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4ac58ffa-a9ea-4bc3-bd43-76b0764742bb",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "0b965181bc1477927e566da32416a7434c224f808655373280fae96c3f85d40c",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/library_spells.rs::private_selections_choose_cards_and_order_the_unseen_remainder"
+}

@@ -1,0 +1,64 @@
+{
+  "name": "Vine Snare",
+  "catalogue_id": 16520,
+  "oracle_id": "f3303d45-b3ee-4389-8172-d9ffa8bf251b",
+  "facts_sha256": "b8dbe9c34f298a9ab1a31c0e37bcec23e6af6208b29552ff85d1414092abc077",
+  "physical_metadata_sha256": "0a95033553b30e6513128f99d06a2227117ae79d2948a28d4370af6494430dcc",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/v/VineSnare.java",
+  "java_sha256": "7a051cd7becd4e90716f2d746188f666ea036c92b3e9dc59b2902309d8150052",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventAllDamageByAllPermanentsEffect.java",
+      "sha256": "4210d61ead7f3f8c90eeb6c5a80d6f10bb50cd1744f5a6a502c9a21c2d9bf040"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/ComparisonType.java",
+      "sha256": "33b0abc2b4214ece7d2f842b9f000d967dd8fb4e6cb073cb34eeab7e304731ef"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/PowerPredicate.java",
+      "sha256": "909b9038e02c0653920408059e987b6ee3cfad717900e62e78c597285f137dde"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d2241f71-4319-49bf-905a-b6b774ffcb27",
+    "set": "ori",
+    "collector_number": "205",
+    "uri": "https://scryfall.com/card/ori/205/vine-snare?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d2241f71-4319-49bf-905a-b6b774ffcb27",
+    "type_line": "Instant",
+    "oracle_text_sha256": "40606ece307d1d51077db0afd2cce4da19b3087dfb40e83a2ec70239c88de693",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/motion.rs::creature_and_player_damage_shields_obey_the_turn_rule"
+}

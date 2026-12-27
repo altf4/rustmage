@@ -1,0 +1,59 @@
+{
+  "name": "Mjölnir's Might",
+  "catalogue_id": 16416,
+  "oracle_id": "8c944733-3fb5-4d1f-af1a-3fd31377eb9a",
+  "facts_sha256": "436b0e168a7e74336b8f4d9b9f153e54c88d7c751c2eb152a58b5aa7ca9a1cea",
+  "physical_metadata_sha256": "f2677402b40b7af0c5030011dfb2c5ced29e14b990bfaf33c84b02fec5df3099",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MjolnirsMight.java",
+  "java_sha256": "332dcac462a5f926604ff42572aaafb62d797456de742a9b9b3876ac3be241d7",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTopXMayPlayUntilEffect.java",
+      "sha256": "e270e72bca1be7a70a82daf5bad12b33eb41c8ed483af58249908ffb7a4890ae"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "fbf0cc78-15e3-4924-a4c2-96db5c384a89",
+    "set": "msc",
+    "collector_number": "697",
+    "uri": "https://scryfall.com/card/msc/697/mj%C3%B6lnirs-might?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fbf0cc78-15e3-4924-a4c2-96db5c384a89",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "eddd4f36980d7754ba7a269e8f6dd6b31609054cff184caf48269bb4b1879497",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/library_spells.rs::impulse_permissions_and_teamwork_cover_both_payment_branches"
+}

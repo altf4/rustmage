@@ -65,6 +65,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     tokens(audit);
     optional_tokens(audit);
     combat_damage(audit);
+    split_damage_prevention(audit);
 }
 
 fn counters(audit: &mut Audit) {
@@ -267,4 +268,63 @@ fn combat_damage(audit: &mut Audit) {
     });
     assert_eq!(t.game().counter_count(attacker, CounterKind::Shield), 0);
     assert_eq!(t.game().object_view(attacker).damage, 0);
+}
+
+// A two-point shield can stop either hit or one point of each.
+fn split_damage_prevention(audit: &mut Audit) {
+    const ATTACKER: CardRules = opener(2, 6);
+    const BLOCKER: CardRules = opener(2, 4);
+    const SHIELD: CardRules = on_creature(&[PreventNextDamageToTarget {
+        amount: AmountValue::Fixed(2),
+    }]);
+    let mut t = Deal::new(&["Grizzly Bears", "Opt"])
+        .other(&["Hill Giant", "Bear Cub"])
+        .rules("Grizzly Bears", &ATTACKER)
+        .rules("Hill Giant", &BLOCKER)
+        .rules("Bear Cub", &BLOCKER)
+        .rules("Opt", &SHIELD)
+        .start(audit);
+    let attacker = t.id("Grizzly Bears");
+    t.cast("Opt", Some(Target::Card(attacker)));
+    t.pass();
+    t.until(K::Attackers);
+    t.act(Action::Attack { card: attacker });
+    t.act(Action::FinishAttackers);
+    t.until(K::Blockers);
+    for name in ["Hill Giant", "Bear Cub"] {
+        t.act(Action::Block {
+            blocker: t.id(name),
+            attacker,
+        });
+    }
+    t.act(Action::FinishBlockers);
+    t.until(K::Damage);
+    t.first(K::Damage);
+    let order = view(&t, "DamageEvent").damage_event_order;
+    assert_eq!(order.len(), 2);
+    t.act(Action::ChooseDamageEvent {
+        index: order[0].index,
+    });
+    let shields = view(&t, "Damage").damage_preventions;
+    assert_eq!(shields.len(), 2);
+    let split = shields
+        .iter()
+        .find(|v| {
+            matches!(
+                v.kind,
+                DamagePreventionKind::RecipientThisTurn { amount: 1, .. }
+            )
+        })
+        .unwrap();
+    let action = Action::ChooseDamagePrevention {
+        source: split.source,
+        prevention: split.kind,
+    };
+    assert_eq!(
+        serde_json::from_value::<Action>(serde_json::to_value(&action).unwrap()).unwrap(),
+        action
+    );
+    t.act(action);
+    assert_eq!(t.game().object_view(attacker).damage, 2);
+    assert!(t.game().observe(P0).creature_damage_shields.is_empty());
 }

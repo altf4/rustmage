@@ -1,0 +1,44 @@
+{
+  "name": "Index",
+  "catalogue_id": 16407,
+  "oracle_id": "613b824e-39d1-4c6e-a19c-c915abdc860b",
+  "facts_sha256": "6271fa5bb5f23266b1d15ca1ebb7bfb780100e05fbbc73e7b0c064cf54a2e617",
+  "physical_metadata_sha256": "97cfc2bc3966f2716e8668005133cbc5acd11b9dedd50ece063a2244ce0d2559",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/i/Index.java",
+  "java_sha256": "b75153c19f16695d13c93b4a685fa9e14f3763897902262a515858da9a7cfe35",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryControllerEffect.java",
+      "sha256": "cc0bb76bbe72170384f1183391f2f0eb0195335400d7ab0e5c7c374a0cffe5f7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "785fd0b8-7e98-44f5-8012-b9dadb31f9b0",
+    "set": "m13",
+    "collector_number": "55",
+    "uri": "https://scryfall.com/card/m13/55/index?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/785fd0b8-7e98-44f5-8012-b9dadb31f9b0",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "ae8f36038a16cbbb763d0ca45384d0983af201819b7dd4e67b2e2c7f3d3fbecf",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/library_spells.rs::reordering_before_a_draw_keeps_contents_private"
+}

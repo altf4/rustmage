@@ -1,0 +1,54 @@
+{
+  "name": "Ponder",
+  "catalogue_id": 16423,
+  "oracle_id": "02090581-61aa-4348-ad57-451be8ee91c2",
+  "facts_sha256": "ae2e008a4cc316c2b5b0d0f40e92314516159f67a3b6a0f13047a0b8a13897e2",
+  "physical_metadata_sha256": "ad998ae9d088868258dc5056a5afea2f091122b81c653591595648b8c6d9745e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/Ponder.java",
+  "java_sha256": "7682f3ec6801cbff3e40da9d234a2ddb06897ac512e17ddb7ace9ff9089ca6bb",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryControllerEffect.java",
+      "sha256": "cc0bb76bbe72170384f1183391f2f0eb0195335400d7ab0e5c7c374a0cffe5f7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ShuffleLibrarySourceEffect.java",
+      "sha256": "9b3c461a5894f38782972b026b88b2dc191dcd4323df4831b07fa4565bf3300d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "dc69f960-68ba-4315-8146-6a7a82047503",
+    "set": "tdc",
+    "collector_number": "159",
+    "uri": "https://scryfall.com/card/tdc/159/ponder?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/dc69f960-68ba-4315-8146-6a7a82047503",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "feeeb322307f1e219306ec98ef88267cc65533cfb73cb4015ad672078d1d6b2e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/library_spells.rs::reordering_before_a_draw_keeps_contents_private"
+}

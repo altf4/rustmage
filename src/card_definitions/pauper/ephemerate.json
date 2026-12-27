@@ -1,0 +1,54 @@
+{
+  "name": "Ephemerate",
+  "catalogue_id": 16484,
+  "oracle_id": "0fd57894-b917-41c8-a394-360d1d31b236",
+  "facts_sha256": "0311d1a2c8025947bf3e88b8c2678c4a710db72ee8b1dd53ee556c28163e0e56",
+  "physical_metadata_sha256": "90a362d69d0a5193515d1eedf87318c5eaeb1187df2a3b36cf70d6e1cfd6703e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/e/Ephemerate.java",
+  "java_sha256": "6b70d2afd71fc8bea1779c95ce630520dc595b3dc9529c24c1d3fab30187b82d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileThenReturnTargetEffect.java",
+      "sha256": "4217e01de7184be471a8a30f82298a81946260b08b239d049ab3b6700d034418"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReboundAbility.java",
+      "sha256": "0e5f5b09d23a723572534e6d8a7ad06a505fed5f14692f5ecc7f542bc85cc386"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetControlledCreaturePermanent.java",
+      "sha256": "7e4049282d7c129ce96024a1b6dc9a5b9eb0c79192307b3f53e791dc90fb719e"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "2da5f3f8-5eef-498f-ba2c-2f3fbc3745aa",
+    "set": "mh1",
+    "collector_number": "7",
+    "uri": "https://scryfall.com/card/mh1/7/ephemerate?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2da5f3f8-5eef-498f-ba2c-2f3fbc3745aa",
+    "type_line": "Instant",
+    "oracle_text_sha256": "1c66b525722298357b8a576198db5abc24173215466dd8d3b4867fd763e48d4b",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/motion.rs::blink_returns_a_new_object_and_keeps_its_printed_extras"
+}

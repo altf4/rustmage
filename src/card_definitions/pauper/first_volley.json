@@ -1,0 +1,54 @@
+{
+  "name": "First Volley",
+  "catalogue_id": 16486,
+  "oracle_id": "b6a89457-1581-46d4-b75b-c5b8704d9f6f",
+  "facts_sha256": "1ed42049de5a10cba85b2437d3acaf650a455cc8d4bd89da11972bc505d07633",
+  "physical_metadata_sha256": "8b58f6f46e46be973a9943915e9cde669c73d09915932c39f91a37506c8313a4",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FirstVolley.java",
+  "java_sha256": "bbbe7e78a77f9dd198ece8382a90095babc17d6c9688b20841ba0108886e857b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetAndTargetControllerEffect.java",
+      "sha256": "b8e94dae4ab3901d1ef3eabf4ac88909b03a90cbc0e46f6aa4122499e226bbf1"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d6e5e360-ed47-40c1-8ad7-57645c2854ca",
+    "set": "bok",
+    "collector_number": "100",
+    "uri": "https://scryfall.com/card/bok/100/first-volley?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d6e5e360-ed47-40c1-8ad7-57645c2854ca",
+    "type_line": "Instant — Arcane",
+    "oracle_text_sha256": "5ca86c1ba2fe9fb7f0599ab5a8e380f63416cc9e38c7c37620910312eb1e1577",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/motion.rs::sweepers_and_targeted_damage_preserve_the_source_and_recipient"
+}

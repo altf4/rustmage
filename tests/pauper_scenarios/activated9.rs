@@ -27,7 +27,6 @@ fn exact_cost(g: &mut Game, payment: Mana, start: Action) {
 
 const Q: Player = Player::P1;
 const W: Mana = [1, 0, 0, 0, 0, 0];
-const U: Mana = [0, 1, 0, 0, 0, 0];
 const R: Mana = [0, 0, 0, 1, 0, 0];
 const G: Mana = [0, 0, 0, 0, 1, 0];
 fn choose_material(g: &mut Game, id: CardId) {

@@ -1,0 +1,54 @@
+{
+  "name": "Omen",
+  "catalogue_id": 16420,
+  "oracle_id": "9b8c44a0-82ef-4beb-a762-c2a2a21380f3",
+  "facts_sha256": "ea877ab15afdc5365009be174d6594e2fdfadbfe7989fe80e0e0aa8462665cb4",
+  "physical_metadata_sha256": "dd4fe441b3c955a5f69095c7f87b861577a2b15d6a5760925e72823eeba48068",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/o/Omen.java",
+  "java_sha256": "2087c474501ee35b427eb983463d78265d397f6143d5e5689f2142e67a69a1b5",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryControllerEffect.java",
+      "sha256": "cc0bb76bbe72170384f1183391f2f0eb0195335400d7ab0e5c7c374a0cffe5f7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ShuffleLibrarySourceEffect.java",
+      "sha256": "9b3c461a5894f38782972b026b88b2dc191dcd4323df4831b07fa4565bf3300d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "6be1956e-c43e-4a6c-950a-5be6e6ca013f",
+    "set": "por",
+    "collector_number": "62",
+    "uri": "https://scryfall.com/card/por/62/omen?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6be1956e-c43e-4a6c-950a-5be6e6ca013f",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "feeeb322307f1e219306ec98ef88267cc65533cfb73cb4015ad672078d1d6b2e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/library_spells.rs::reordering_before_a_draw_keeps_contents_private"
+}

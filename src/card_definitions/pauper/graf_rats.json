@@ -1,0 +1,69 @@
+{
+  "name": "Graf Rats",
+  "catalogue_id": 16542,
+  "oracle_id": "852edc00-9d98-427c-9869-7d0c8c121118",
+  "facts_sha256": "1364f229b8f32f32fd9639bc605c3d726cf847b9aaea8d33075195917c57f8a1",
+  "physical_metadata_sha256": "ed55d47856aedd5589f4364d6a3a40b9c9710a6974ea855a9918b4598d4bf984",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GrafRats.java",
+  "java_sha256": "7162134ebb98b1eb368070453c521eb6a7b366390287a20160e84a45b04ba14a",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/condition/Condition.java",
+      "sha256": "2bb4954fece34ca0921d09937e43ee498d0eb55cbd1d0902df94a3cd80fd3df0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/MeldCondition.java",
+      "sha256": "7f0c3836b2e231e23e2c8da1e2204615895c70fdb7fbd4506fab8f7a69cdea01"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/MeldEffect.java",
+      "sha256": "632688b223bffd7b88344c4ef7627d7ce84cd7d1cb469000c9246a03cbeb6267"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfCombatTriggeredAbility.java",
+      "sha256": "c8f16a3b46db04f428d1bebc9c1ee8171d14dc9879ff0f6f825a2b49909f2f41"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f830ede6-ddbf-49b9-80cd-e3dbeccbf208",
+    "set": "inr",
+    "collector_number": "113",
+    "uri": "https://scryfall.com/card/inr/113/graf-rats?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f830ede6-ddbf-49b9-80cd-e3dbeccbf208",
+    "type_line": "Creature — Rat",
+    "oracle_text_sha256": "41e0da0095e72fc905028dedbe507e6d3055c05e5f064fa3deacbcb65802bb1a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/layouts.rs::rats_and_scavengers_meld_and_buff_other_attackers"
+}

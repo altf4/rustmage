@@ -80,6 +80,11 @@ pub(super) enum ManaDamageStep {
         kind: CounterKind,
         amount: u64,
     },
+    ConsumeRecipientPrevention {
+        id: u64,
+        event: DamageEvent,
+        prevented: u64,
+    },
     ConsumePrevention {
         id: u64,
         event: DamageEvent,
@@ -598,6 +603,15 @@ impl Game {
                     return false;
                 }
                 self.pay_counters(recipient.card, &Counters::of(*kind, *amount));
+            }
+            ManaDamageStep::ConsumeRecipientPrevention {
+                id,
+                event,
+                prevented,
+            } => {
+                if !self.consume_recipient_prevention(*id, event, *prevented) {
+                    return false;
+                }
             }
             ManaDamageStep::ConsumePrevention {
                 id,

@@ -1,0 +1,49 @@
+{
+  "name": "Turn to Mist",
+  "catalogue_id": 16518,
+  "oracle_id": "631f04d6-5693-4414-a378-fd839c3b6f6d",
+  "facts_sha256": "20bf0f0a7c15baf991c956a61fdd2fc8afd9fa740dfd3daf0439fe5f87dffb3e",
+  "physical_metadata_sha256": "6de7b4934050103bb84929798481ec09af89a869cc3fa0052de9110bfd4babbe",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TurnToMist.java",
+  "java_sha256": "1594eed04d65c6648d3fb50419eb86f2a5c8cd3d4eae5eb097b00c815cafbce6",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileReturnBattlefieldNextEndStepTargetEffect.java",
+      "sha256": "e99352ec388fe5d84b253f86650b40687823087cf045653115c708eed09ef786"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "8be0076c-3f9c-4120-b768-4e8985ee6a7c",
+    "set": "clu",
+    "collector_number": "214",
+    "uri": "https://scryfall.com/card/clu/214/turn-to-mist?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8be0076c-3f9c-4120-b768-4e8985ee6a7c",
+    "type_line": "Instant",
+    "oracle_text_sha256": "8e60dbae7dc7e4a015193b0d6a37d50edb5f4440a6fbca1c4d27feaba0dcd598",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/motion.rs::blink_returns_a_new_object_and_keeps_its_printed_extras"
+}

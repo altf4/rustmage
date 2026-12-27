@@ -198,11 +198,26 @@ pub struct CreatureDamageShieldView {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum CreatureDamageShieldScope {
     Source,
+    NextDamage {
+        recipient: BoundTarget,
+        remaining: u64,
+    },
+    ToPermanent(ObjectRef),
+    FromPermanent {
+        object: ObjectRef,
+        combat_only: bool,
+    },
+    CombatFromOrTo(ObjectRef),
+    CreatureSources,
+    AllCreatures,
+    CombatWithoutKeyword(Keywords),
+    CombatWithoutColor(u8),
     ControlledCreatures,
     PlayerAndCreaturesFromCreatures,
     OpposingCreatureSources,
     ControlledCreaturesFromColors(u8),
     CombatSourcesWithPowerAtMost(i128),
+    CombatFromAttackers,
     CombatExceptEnchantedOrEnchantmentCreatures,
     CombatToControlledSubtype(&'static str),
     FromOrToPermanentUntilNextTurn(ObjectRef),
@@ -839,7 +854,17 @@ enum DamageOrder {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
+struct DamageHistory {
+    index: usize,
+    used: legality_work::Rows<DamageReplacementId>,
+    preventions: legality_work::Rows<(ObjectRef, DamagePreventionKind)>,
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 struct DamageBatch {
+    // Only needed when a player switches between simultaneous hits after
+    // applying a replacement to one of them.
+    paused: Option<SharedVec<DamageHistory>>,
     events: legality_work::Rows<DamageEvent>,
     /// Exact resolving instruction which owns the player-damage result.
     remembering: Option<u64>,
@@ -865,6 +890,7 @@ enum DamageCounterReceipt {
 impl DamageBatch {
     fn ordered(events: Vec<DamageEvent>, remembering: Option<u64>, from_white_spell: bool) -> Self {
         Self {
+            paused: None,
             events: events.into(),
             remembering,
             from_white_spell,
@@ -910,6 +936,64 @@ impl DamageBatch {
                 event,
             })
             .collect()
+    }
+
+    fn take_history(&mut self, index: usize) -> Option<DamageHistory> {
+        let paused = self.paused.as_mut()?;
+        let slot = paused.iter().position(|h| h.index == index)?;
+        let history = paused.swap_remove(slot);
+        if paused.is_empty() {
+            self.paused = None;
+        }
+        Some(history)
+    }
+
+    fn resume_hit(&mut self, history: Option<DamageHistory>) {
+        if let Some(history) = history {
+            self.used = history.used;
+            self.used_preventions.extend(history.preventions);
+        }
+    }
+
+    fn select_hit(&mut self, index: usize) {
+        if index != self.next {
+            let next = self.take_history(index);
+            // A shield counter covers every simultaneous hit to its permanent.
+            // Other replacement histories belong only to their individual hit.
+            let preventions: legality_work::Rows<_> = self
+                .used_preventions
+                .iter()
+                .copied()
+                .filter(|(_, kind)| *kind != DamagePreventionKind::ShieldCounter)
+                .collect();
+            if !self.used.is_empty() || !preventions.is_empty() {
+                self.paused
+                    .get_or_insert_with(Default::default)
+                    .push(DamageHistory {
+                        index,
+                        used: std::mem::take(&mut self.used),
+                        preventions,
+                    });
+                self.used_preventions
+                    .retain(|(_, kind)| *kind == DamagePreventionKind::ShieldCounter);
+            }
+            self.resume_hit(next);
+            self.events.swap(self.next, index);
+        }
+        self.order = DamageOrder::Ordered;
+    }
+
+    fn paused_bytes(&self) -> usize {
+        self.paused
+            .iter()
+            .flat_map(|rows| rows.iter())
+            .map(|history| {
+                std::mem::size_of::<DamageHistory>()
+                    + history.used.len() * std::mem::size_of::<DamageReplacementId>()
+                    + history.preventions.len()
+                        * std::mem::size_of::<(ObjectRef, DamagePreventionKind)>()
+            })
+            .sum()
     }
 
     fn prevented_for_tokens_bytes(&self) -> usize {
@@ -1129,6 +1213,7 @@ impl ReplacementState {
                             + b.damage_mills.len() * std::mem::size_of::<(Player, u128)>()
                             + prevention_trigger_bytes(&b.prevention_triggers)
                             + b.prevented_for_tokens_bytes()
+                            + b.paused_bytes()
                             + b.used_preventions.len()
                                 * std::mem::size_of::<(ObjectRef, DamagePreventionKind)>()
                             + b.used.len() * std::mem::size_of::<DamageReplacementId>()
@@ -1181,6 +1266,7 @@ impl ReplacementState {
                             + b.damage_mills.len() * std::mem::size_of::<(Player, u128)>()
                             + prevention_trigger_bytes(&b.prevention_triggers)
                             + b.prevented_for_tokens_bytes()
+                            + b.paused_bytes()
                             + b.used_preventions.len()
                                 * std::mem::size_of::<(ObjectRef, DamagePreventionKind)>()
                             + b.used.len() * std::mem::size_of::<DamageReplacementId>()
@@ -1544,6 +1630,7 @@ fn prevention_key(source: ObjectRef, kind: DamagePreventionKind) -> Option<u128>
     use DamagePreventionKind::*;
     let (tag, value): (u8, u128) = match kind {
         ChosenSource(id) => (0, id.into()),
+        RecipientThisTurn { id, .. } => (10, id.into()),
         CombatSourceForTokens(id) => (1, id.into()),
         ControlledCreaturesThisTurn(id) => (2, id.into()),
         CreatureSourcesThisTurn(id) => (3, id.into()),
@@ -2636,6 +2723,97 @@ impl Game {
         }
         out
     }
+    fn recipient_prevention_remaining(&self, id: u64, event: &DamageEvent) -> Option<u64> {
+        let shield = self
+            .state
+            .roles
+            .as_ref()?
+            .creature_damage_shields
+            .iter()
+            .find(|s| s.id == id)?;
+        let CreatureDamageShieldScope::NextDamage {
+            recipient,
+            remaining,
+        } = shield.scope
+        else {
+            return None;
+        };
+        (event.target == recipient.target && self.same_target_object(recipient))
+            .then_some(remaining)
+    }
+
+    pub(super) fn consume_recipient_prevention(
+        &mut self,
+        id: u64,
+        event: &DamageEvent,
+        amount: u64,
+    ) -> bool {
+        if amount == 0
+            || event.amount <= 0
+            || amount > u64::try_from(event.amount).unwrap_or(u64::MAX)
+            || !self.damage_prevention_allowed(event)
+            || self
+                .recipient_prevention_remaining(id, event)
+                .is_none_or(|left| left < amount)
+        {
+            return false;
+        }
+        let rows = &mut self
+            .state
+            .roles
+            .as_mut()
+            .or_rollback("active prevention")
+            .creature_damage_shields;
+        let shield = rows
+            .iter_mut()
+            .find(|s| s.id == id)
+            .or_rollback("recipient shield");
+        let CreatureDamageShieldScope::NextDamage { remaining, .. } = &mut shield.scope else {
+            unreachable!()
+        };
+        *remaining -= amount;
+        if *remaining == 0 {
+            rows.retain(|s| s.id != id);
+        }
+        true
+    }
+
+    fn batch_damage_preventions(&self, batch: &DamageBatch) -> Vec<DamagePreventionView> {
+        let event = &batch.events[batch.next];
+        let mut options = self.damage_preventions(event, &batch.used_preventions);
+        // CR 615.7 permits splitting a shield across simultaneous hits. Ordering
+        // alone covers zero or maximum prevention, but misses partial splits.
+        if batch.order == DamageOrder::Ordered {
+            for index in 0..options.len() {
+                let choice = options[index];
+                let DamagePreventionKind::RecipientThisTurn { id, amount } = choice.kind else {
+                    continue;
+                };
+                if amount <= 1 {
+                    continue;
+                }
+                let remaining = self
+                    .recipient_prevention_remaining(id, event)
+                    .or_rollback("recipient shield");
+                let later = batch
+                    .same_recipient_hits()
+                    .skip(1)
+                    .filter(|(_, hit)| self.damage_prevention_allowed(hit))
+                    .fold(0u64, |sum, (_, hit)| {
+                        sum.saturating_add(u64::try_from(hit.amount).unwrap_or(u64::MAX))
+                    });
+                for share in remaining.saturating_sub(later).max(1)..amount {
+                    legality_work::charge(1);
+                    options.push(DamagePreventionView {
+                        kind: DamagePreventionKind::RecipientThisTurn { id, amount: share },
+                        ..choice
+                    });
+                }
+            }
+        }
+        options
+    }
+
     fn damage_preventions(
         &self,
         event: &DamageEvent,
@@ -2720,6 +2898,38 @@ impl Game {
                 out.extend(legality_work::rows(&roles.creature_damage_shields).iter().filter_map(|shield| {
                     let controlled_creature = creature_controller == Some(shield.controller);
                     let (applies, kind) = match shield.scope {
+                        CreatureDamageShieldScope::NextDamage { recipient, remaining } => (
+                            event.target == recipient.target && self.same_target_object(recipient),
+                            DamagePreventionKind::RecipientThisTurn { id:shield.id, amount:remaining.min(u64::try_from(event.amount).unwrap_or(u64::MAX)) },
+                        ),
+                        CreatureDamageShieldScope::ToPermanent(object) => (
+                            matches!(event.target, Target::Card(id) if self.object_ref(id) == object),
+                            DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
+                        ),
+                        CreatureDamageShieldScope::FromPermanent { object, combat_only } => (
+                            event.source.reference==object && (!combat_only || event.combat),
+                            DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
+                        ),
+                        CreatureDamageShieldScope::CombatFromOrTo(object) => (
+                            event.combat && (event.source.reference==object || matches!(event.target, Target::Card(id) if self.object_ref(id)==object)),
+                            DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
+                        ),
+                        CreatureDamageShieldScope::AllCreatures => (
+                            creature_controller.is_some(),
+                            DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
+                        ),
+                        CreatureDamageShieldScope::CreatureSources => (
+                            creature_source,
+                            DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
+                        ),
+                        CreatureDamageShieldScope::CombatWithoutKeyword(keyword) => (
+                            event.combat && creature_source && !event.source.keywords.contains(keyword),
+                            DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
+                        ),
+                        CreatureDamageShieldScope::CombatWithoutColor(color) => (
+                            event.combat && creature_source && event.source.facts.colors & color == 0,
+                            DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
+                        ),
                         CreatureDamageShieldScope::Source => (
                             matches!(event.target, Target::Card(id) if self.object_ref(id) == shield.source),
                             DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
@@ -2731,6 +2941,10 @@ impl Game {
                         CreatureDamageShieldScope::ControlledCreaturesFromColors(colors) => (
                             controlled_creature && event.source.facts.colors & colors != 0,
                             DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
+                        ),
+                        CreatureDamageShieldScope::CombatFromAttackers => (
+                            event.combat && creature_source && event.source.facts.attacking,
+                            DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
                         ),
                         CreatureDamageShieldScope::CombatSourcesWithPowerAtMost(maximum) => (
                             event.combat && creature_source && event.source.facts.power <= maximum,
@@ -3206,9 +3420,11 @@ impl Game {
                 Self::add_damage(&mut batch.events[batch.next], u64::from(effect.amount));
             }
         }
-        // A redirected packet may now share a recipient with another row.
-        // Keep the packet in place with its already-applied replacements.
-        if batch.events[batch.next].target != original_target {
+        // A limited shield can be allocated after applying replacements to
+        // multiple hits. Re-evaluate the affected recipient after redirection.
+        if self.has_recipient_shield(&batch.events[batch.next]) {
+            batch.order = DamageOrder::Undecided;
+        } else if batch.events[batch.next].target != original_target {
             batch.order = DamageOrder::Ordered;
         }
         batch.used.push(choice.id());
@@ -5440,7 +5656,7 @@ impl Game {
                         continue;
                     }
                     let event = batch.events[batch.next];
-                    if self.needs_damage_order(batch) {
+                    if batch.order == DamageOrder::Choosing || self.needs_damage_order(batch) {
                         batch.order = DamageOrder::Choosing;
                         self.state.pending = Pending::Replacement {
                             player: self.damage_recipient_controller(&event),
@@ -5449,7 +5665,7 @@ impl Game {
                         return true;
                     }
                     let choices = self.damage_replacements(&event, &batch.used, Some(batch));
-                    let preventions = self.damage_preventions(&event, &batch.used_preventions);
+                    let preventions = self.batch_damage_preventions(batch);
                     match choices.len() + preventions.len() {
                         0 => {
                             batch.next += 1;
@@ -5457,6 +5673,8 @@ impl Game {
                             batch
                                 .used_preventions
                                 .retain(|(_, kind)| *kind == DamagePreventionKind::ShieldCounter);
+                            let history = batch.take_history(batch.next);
+                            batch.resume_hit(history);
                             batch.order = DamageOrder::Undecided;
                         }
                         1 => {
@@ -6303,7 +6521,7 @@ impl Game {
             unreachable!()
         };
         let choice = self
-            .damage_preventions(&batch.events[batch.next], &batch.used_preventions)
+            .batch_damage_preventions(batch)
             .into_iter()
             .find(|choice| choice.source == source && choice.kind == kind)
             .or_rollback("choose damage prevention");
@@ -6335,6 +6553,17 @@ impl Game {
             let event = &mut batch.events[batch.next];
             if self.damage_prevention_allowed(event) {
                 match choice.kind {
+                    DamagePreventionKind::RecipientThisTurn { id, amount } => {
+                        self.record_mana_damage_step(
+                            cast_rollback_mana::ManaDamageStep::ConsumeRecipientPrevention {
+                                id,
+                                event: *event,
+                                prevented: amount,
+                            },
+                        );
+                        assert!(self.consume_recipient_prevention(id, event, amount));
+                        event.amount -= i128::from(amount);
+                    }
                     DamagePreventionKind::ChosenSource(id) => {
                         let prevented = self
                             .source_prevention_amount(id, event)
@@ -6372,6 +6601,15 @@ impl Game {
             batch.used_preventions.push(key);
         }
     }
+    fn has_recipient_shield(&self, event: &DamageEvent) -> bool {
+        self.state.roles.as_ref().is_some_and(|roles| {
+            roles.creature_damage_shields.iter().any(|shield| {
+                matches!(shield.scope, CreatureDamageShieldScope::NextDamage{recipient,..}
+                if recipient.target==event.target && self.same_target_object(recipient))
+            })
+        })
+    }
+
     fn needs_damage_order(&self, batch: &DamageBatch) -> bool {
         if batch.order != DamageOrder::Undecided {
             return false;
@@ -6379,6 +6617,15 @@ impl Game {
         let event = batch.events[batch.next];
         if event.amount <= 0 {
             return false;
+        }
+        if self.has_recipient_shield(&event)
+            && batch
+                .same_recipient_hits()
+                .filter(|(_, hit)| self.damage_prevention_allowed(hit))
+                .nth(1)
+                .is_some()
+        {
+            return true;
         }
         let Target::Card(id) = event.target else {
             return false;
@@ -6419,8 +6666,7 @@ impl Game {
             unreachable!()
         };
         assert!(batch.offers_damage_event(index));
-        batch.events.swap(batch.next, index as usize);
-        batch.order = DamageOrder::Ordered;
+        batch.select_hit(index as usize);
         self.state.replacements = Some(state);
         self.advance_replacements(true);
     }
@@ -6493,7 +6739,7 @@ impl Game {
                     })
                 })
                 || self
-                    .damage_preventions(event, &batch.used_preventions)
+                    .batch_damage_preventions(batch)
                     .into_iter()
                     .any(|choice| {
                         emit(Action::ChooseDamagePrevention {
@@ -6655,7 +6901,7 @@ impl Game {
                     player_or_battle_damage_increases,
                     damage: choosing_replacement.then_some(batch.events[batch.next]),
                     damage_preventions: if choosing_replacement {
-                        self.damage_preventions(&batch.events[batch.next], &batch.used_preventions)
+                        self.batch_damage_preventions(batch)
                     } else {
                         Vec::new()
                     },

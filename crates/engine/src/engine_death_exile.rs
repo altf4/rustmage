@@ -60,7 +60,9 @@ impl Game {
         let Target::Card(id) = event.target else {
             return;
         };
-        if !self.on_battlefield(id) {
+        if !self.on_battlefield(id)
+            || (event.source.exile_damaged_creatures_only && !self.is_creature(id))
+        {
             return;
         }
         let row = ExileDeathReplacementView {

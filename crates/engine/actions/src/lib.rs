@@ -261,6 +261,11 @@ pub enum DamagePreventionKind {
     ProtectionSubtype,
     SourceLinkedDamage,
     ChosenSource(u64),
+    /// The recipient allocates a limited shield across simultaneous damage sources.
+    RecipientThisTurn {
+        id: u64,
+        amount: u64,
+    },
     CombatSourceForTokens(u64),
     UntilNextTurn,
     ThisTurn,

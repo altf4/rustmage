@@ -545,13 +545,19 @@ check_record!(
 check_record!(
     DamageSource,
     switch [],
-    replay [exile_damaged_if_dies_this_turn, facts, object, reference, controller, keywords]
+    replay [exile_damaged_if_dies_this_turn, exile_damaged_creatures_only, facts, object, reference, controller, keywords]
+);
+
+check_record!(
+    replacements::DamageHistory,
+    switch [],
+    replay [index, used, preventions]
 );
 
 check_record!(
     replacements::DamageBatch,
     switch [],
-    replay [events, remembering, heals, damage_counters, damage_mills, prevention_triggers,
+    replay [paused, events, remembering, heals, damage_counters, damage_mills, prevention_triggers,
         prevented_for_tokens, used_preventions, chosen_player_redirection, order, next, used, from_white_spell]
 );
 

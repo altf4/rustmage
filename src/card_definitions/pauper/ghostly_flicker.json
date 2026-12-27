@@ -1,0 +1,59 @@
+{
+  "name": "Ghostly Flicker",
+  "catalogue_id": 16488,
+  "oracle_id": "ad0070db-6454-41cb-861f-8f5b8fc2a3b8",
+  "facts_sha256": "b4a7d328e2ae540638fc7e784b7bb4582ed238ad8aa045f9ad29192e927dfdc4",
+  "physical_metadata_sha256": "a5abe4cc61409f42bccb418e54c6d7e7c4354547ec68fdef563a8bee37a95c22",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GhostlyFlicker.java",
+  "java_sha256": "c4099f4d540bf5a0846209774b217d4d2888f3e53ee807cfb2f1485f3382b4b1",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileThenReturnTargetEffect.java",
+      "sha256": "4217e01de7184be471a8a30f82298a81946260b08b239d049ab3b6700d034418"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterControlledPermanent.java",
+      "sha256": "c92e4575c58b761ac506eb2bac05cdf956faa0bd4ab56c812dc1fe3f09a431af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/predicate/Predicates.java",
+      "sha256": "c5c8eea6d0ee1fb4d563abdf5045dce2dc779f9170cb8a476e07e0abdd9b8f98"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "dc143ba3-2a58-4980-9fa0-a05a9e9ed082",
+    "set": "cmm",
+    "collector_number": "98",
+    "uri": "https://scryfall.com/card/cmm/98/ghostly-flicker?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/dc143ba3-2a58-4980-9fa0-a05a9e9ed082",
+    "type_line": "Instant",
+    "oracle_text_sha256": "b23ad66af529f2ad0e98cb4f3a5ddafa03cfe767786d6a071b804cb91ced041d",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/motion.rs::ghostly_flicker_requires_two_controlled_permanents"
+}

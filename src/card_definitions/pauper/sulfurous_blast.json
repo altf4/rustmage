@@ -1,0 +1,54 @@
+{
+  "name": "Sulfurous Blast",
+  "catalogue_id": 16509,
+  "oracle_id": "f2b4f37b-270b-4746-83b3-51ff88ee3491",
+  "facts_sha256": "10a3b3e4bab4f4d92a74589aafd46c9d6f8fd8b67deea5bd0b757e648ca3d0f7",
+  "physical_metadata_sha256": "c6c9d7d51e1b7c3885a2bb65d0205d619ee9d2a815ff9004b52b974cf3d256bc",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SulfurousBlast.java",
+  "java_sha256": "f31104da9096568b93a63df944f7d2c84cee7bb356f446d734bcc14c16c23bba",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/AddendumCondition.java",
+      "sha256": "a58da6a063a104094fb1052bfd11bd6699dbe1be90b6673ffdc150c5be2f62ad"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalOneShotEffect.java",
+      "sha256": "f2c65781fd6b4afa9420ae66cad6d37dfa52e0bcfd6fb0ae6ad91ae6f3929c7c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageEverythingEffect.java",
+      "sha256": "07911f2bd6205cfc05311003d13f872c7851e8fa59ab3976ec1bfa1cd852107e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "dabae267-54fa-4e6d-8f7d-15152fe37397",
+    "set": "cmm",
+    "collector_number": "262",
+    "uri": "https://scryfall.com/card/cmm/262/sulfurous-blast?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/dabae267-54fa-4e6d-8f7d-15152fe37397",
+    "type_line": "Instant",
+    "oracle_text_sha256": "b75de8ee9c920efea148de58459a96bf179b5f7eb694c74af850d80a48b23177",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/motion.rs::sweepers_and_targeted_damage_preserve_the_source_and_recipient"
+}

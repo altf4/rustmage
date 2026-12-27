@@ -1,0 +1,59 @@
+{
+  "name": "Uncovered Clues",
+  "catalogue_id": 16438,
+  "oracle_id": "942d550d-4823-4db8-8197-cbf15045f4f5",
+  "facts_sha256": "fc1d9d0e9902e9ecab4411e842cf0205cc684681c35863047b4938efb5ad347c",
+  "physical_metadata_sha256": "f78ab5828939ed053a31faac44281befc4c621ea3044330e93187fdc9dcc3752",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/u/UncoveredClues.java",
+  "java_sha256": "ab58dda4986872f36645f777a2f9c4be73d4b8d2171ad8d42a17ecca32acdf67",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryAndPickControllerEffect.java",
+      "sha256": "04b0d04b69bfadc479e5237de62f058d4350086f1bba5bf577a7efc39735421e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterInstantOrSorceryCard.java",
+      "sha256": "db9067aef3b3de09992c261f493c6a4bee2e08850f8b9eec9a8a05f92674abfc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9dd24556-994f-4480-835e-11d4443f0700",
+    "set": "dgm",
+    "collector_number": "19",
+    "uri": "https://scryfall.com/card/dgm/19/uncovered-clues?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9dd24556-994f-4480-835e-11d4443f0700",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "d66c1689dbfe05dc92eb417434ad2b213f4906a26b888ec654082e3f72f4bddf",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/library_spells.rs::private_selections_choose_cards_and_order_the_unseen_remainder"
+}

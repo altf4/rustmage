@@ -1,0 +1,59 @@
+{
+  "name": "Safe Passage",
+  "catalogue_id": 16505,
+  "oracle_id": "dfa459a1-b065-4488-88d3-4da388261b52",
+  "facts_sha256": "b81f89e00f5c18477e6d94b8de920e824f602eeb89ade2b283c08a2bd67409a6",
+  "physical_metadata_sha256": "704b14c3f615653c6e522cd58d398c97c2dd8187a5232dd56513834147288af9",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SafePassage.java",
+  "java_sha256": "d9d5bf54fdcebc563bb1ac61c8d38d6e370cf5d5d17aca225b4b073c23ccb2fa",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventAllDamageToAllEffect.java",
+      "sha256": "a1f5430c82b64c3358c7961f03ded85b2526b86d45c7bef1db07b99a3fd6bf14"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterPermanentOrPlayer.java",
+      "sha256": "04c19c65a0f4981e721ccab97940fecb624699a4d58732cbda4b6676b6d673c0"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9fc65c3f-ad29-4368-bf45-8345a7ec6f31",
+    "set": "m13",
+    "collector_number": "30",
+    "uri": "https://scryfall.com/card/m13/30/safe-passage?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9fc65c3f-ad29-4368-bf45-8345a7ec6f31",
+    "type_line": "Instant",
+    "oracle_text_sha256": "114563bc05ea42d1c47dc8952abe251b9e08963133a14b248d4f8308aaaa4f6b",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/motion.rs::creature_and_player_damage_shields_obey_the_turn_rule"
+}

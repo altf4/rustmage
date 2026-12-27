@@ -565,6 +565,7 @@ fn uses_event_subtype(program: &[Instruction]) -> bool {
 fn actor(view: &ObjectView) -> DamageSource {
     DamageSource {
         exile_damaged_if_dies_this_turn: false,
+        exile_damaged_creatures_only: false,
         facts: DamageFacts::from_view(view),
         object: view.id,
         reference: view.reference,

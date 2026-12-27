@@ -2,6 +2,16 @@
 use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::StaticAbilityFragment;
+
+// A fixed removal on a granted ability is paid by its recipient, even
+// though the grantor supplies the printed ability and its cost.
+fn granted_counter_payment(ability: &ActivatedAbility) -> Counters {
+    match ability.cost.remove {
+        Some((Some(kind), count)) => Counters::of(kind, u64::from(count)),
+        _ => Counters::default(),
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn visit_source_grants(
@@ -346,7 +356,7 @@ impl Game {
                                     source: Some((
                                         source,
                                         index,
-                                        Counters::default(),
+                                        granted_counter_payment(ability),
                                         giver.card,
                                         None,
                                         ActivationCostRoute::Printed,
@@ -384,7 +394,11 @@ impl Game {
         };
         let mut item = self.activation_item(actor, source.card, ability);
         self.bind_static_activation(&mut item, source, grantor, giver, ability);
-        self.open_payment_announcement(item, Counters::default(), None);
+        self.open_payment_announcement(
+            item,
+            granted_counter_payment(giver.activation(ability)),
+            None,
+        );
     }
     pub(super) fn evolve_source(
         &mut self,

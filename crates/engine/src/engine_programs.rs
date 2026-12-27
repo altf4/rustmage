@@ -6260,6 +6260,10 @@ impl Game {
                         players: PlayerSet::TargetController,
                         ..
                     }
+                    | Instruction::MayPayCostsFor {
+                        players: PlayerSet::TargetController,
+                        ..
+                    }
                     | Instruction::DrawTargetControllerIfNotAttacking
                     | Instruction::ManifestDreadForTargetController
                     | Instruction::DrawIfTargetLegendaryKind(_)
@@ -10128,6 +10132,11 @@ impl Game {
                 Instruction::PreventPlayerDamageThisTurn => {
                     self.prevent_player_damage_this_turn(&item)
                 }
+                Instruction::PreventAttackerCombatDamageThisTurn => self
+                    .prevent_creature_damage_this_turn(
+                        &item,
+                        CreatureDamageShieldScope::CombatFromAttackers,
+                    ),
                 Instruction::PreventCombatDamageFromPowerAtMostThisTurn(maximum) => self
                     .prevent_creature_damage_this_turn(
                         &item,
@@ -10181,6 +10190,89 @@ impl Game {
                 Instruction::DoubleControlledTokenCreationThisTurn => {
                     self.double_controlled_token_creation_this_turn(&item)
                 }
+                Instruction::PreventNextDamageToTarget { amount }
+                | Instruction::PreventNextDamageToSource(amount)
+                | Instruction::PreventNextDamageToController(amount) => {
+                    let recipient = match instruction {
+                        Instruction::PreventNextDamageToTarget { .. } => item
+                            .targets
+                            .iter()
+                            .copied()
+                            .find(|bound| self.same_target_object(*bound)),
+                        Instruction::PreventNextDamageToSource(_) => item
+                            .source
+                            .filter(|s| {
+                                self.on_battlefield(s.id) && self.object_ref(s.id) == s.object
+                            })
+                            .map(|s| BoundTarget {
+                                group: 0,
+                                target: Target::Card(s.id),
+                                object: Some(s.object),
+                            }),
+                        _ => Some(BoundTarget {
+                            group: 0,
+                            target: Target::Player(item.controller),
+                            object: None,
+                        }),
+                    };
+                    if let Some(recipient) = recipient {
+                        let remaining = u64::try_from(self.item_amount(amount, &item))
+                            .capacity("prevention limit");
+                        if remaining != 0 {
+                            self.prevent_creature_damage_this_turn(
+                                &item,
+                                CreatureDamageShieldScope::NextDamage {
+                                    recipient,
+                                    remaining,
+                                },
+                            );
+                        }
+                    }
+                }
+                Instruction::PreventDamageToTargetsThisTurn
+                | Instruction::PreventDamageFromTargetsThisTurn { .. }
+                | Instruction::PreventCombatDamageFromAndTo(_) => {
+                    let subject = match instruction {
+                        Instruction::PreventCombatDamageFromAndTo(subject) => subject,
+                        _ => Subject::Targets,
+                    };
+                    for id in self.keyword_subjects(&item, subject) {
+                        let object = self.object_ref(id);
+                        let scope = match instruction {
+                            Instruction::PreventDamageFromTargetsThisTurn { combat_only } => {
+                                CreatureDamageShieldScope::FromPermanent {
+                                    object,
+                                    combat_only,
+                                }
+                            }
+                            Instruction::PreventCombatDamageFromAndTo(_) => {
+                                CreatureDamageShieldScope::CombatFromOrTo(object)
+                            }
+                            _ => CreatureDamageShieldScope::ToPermanent(object),
+                        };
+                        self.prevent_creature_damage_this_turn(&item, scope);
+                    }
+                }
+                Instruction::PreventAllCreatureDamageThisTurn => self
+                    .prevent_creature_damage_this_turn(
+                        &item,
+                        CreatureDamageShieldScope::AllCreatures,
+                    ),
+                Instruction::PreventDamageFromCreaturesThisTurn => self
+                    .prevent_creature_damage_this_turn(
+                        &item,
+                        CreatureDamageShieldScope::CreatureSources,
+                    ),
+                Instruction::PreventCombatFromCreaturesWithoutKeywordThisTurn(keyword) => self
+                    .prevent_creature_damage_this_turn(
+                        &item,
+                        CreatureDamageShieldScope::CombatWithoutKeyword(keyword),
+                    ),
+                Instruction::PreventCombatFromCreaturesWithoutColorThisTurn(color) => self
+                    .prevent_creature_damage_this_turn(
+                        &item,
+                        CreatureDamageShieldScope::CombatWithoutColor(color),
+                    ),
                 Instruction::PreventDamageFromAndToTargetsUntilNextTurn => {
                     for &bound in &item.targets {
                         if self.same_target_object(bound)
@@ -15479,6 +15571,7 @@ impl Game {
                     self.require_subject_blocked(&item, subject);
                 }
                 Instruction::ExileDamagedIfDiesThisTurn
+                | Instruction::ExileDamagedCreatureIfDiesThisTurn
                 | Instruction::EquipDiscardAlternative
                 | Instruction::EquipPayLifeForHand
                 | Instruction::ActivationX
@@ -20798,6 +20891,7 @@ impl Game {
                     }
                 }
                 Instruction::Damage(_)
+                | Instruction::DamageUnpreventable(_)
                 | Instruction::DamageRememberPlayers(_)
                 | Instruction::DamageRememberPermanents(_)
                 | Instruction::DamageRememberCreatures(_)
@@ -20810,6 +20904,7 @@ impl Game {
                 | Instruction::DamageDiscardAmount(_) => {
                     let amount = match instruction {
                         Instruction::Damage(amount)
+                        | Instruction::DamageUnpreventable(amount)
                         | Instruction::DamageRememberPlayers(amount)
                         | Instruction::DamageRememberPermanents(amount)
                         | Instruction::DamageRememberCreatures(amount)
@@ -20833,7 +20928,8 @@ impl Game {
                         _ => unreachable!(),
                     };
                     let source = self.program_damage_source(&item);
-                    let preventable = !matches!(instruction, Instruction::DamageChosenX { unpreventable_at } if item.x.is_some_and(|x| x >= unpreventable_at));
+                    let preventable = !matches!(instruction, Instruction::DamageUnpreventable(_))
+                        && !matches!(instruction, Instruction::DamageChosenX { unpreventable_at } if item.x.is_some_and(|x| x >= unpreventable_at));
                     let event = |target| DamageEvent {
                         preventable,
                         source,

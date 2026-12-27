@@ -2315,6 +2315,7 @@ impl Game {
                             Instruction::DamageScaled(amount)
                             | Instruction::DamageAllTargetsScaled(amount)
                             | Instruction::GainLifeScaled(_, amount)
+                            | Instruction::AddManaSplitScaled { amount, .. }
                             | Instruction::ExileTopPlayScaled { amount, .. } => {
                                 amount.any_leaf(|leaf| {
                                     matches!(leaf, AmountValue::SacrificeCostManaValueWithBonus(_))

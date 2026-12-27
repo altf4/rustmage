@@ -1,0 +1,59 @@
+{
+  "name": "Ancient Stirrings",
+  "catalogue_id": 16381,
+  "oracle_id": "82f18e7d-5c42-47c4-8e74-3fccc9b7b1f0",
+  "facts_sha256": "48621692043cfedc025c22190a9a70bb13a94c12a4fda37a0550d852f4462b90",
+  "physical_metadata_sha256": "e9de9baa4e07d49ff0921c5ac7e40796b3bcbdc33ecbe65004763fd656799a6d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/AncientStirrings.java",
+  "java_sha256": "4bd6f923e39e8d9bc0e194dbd0689ad8273042ef786d3d819f567c4a405eec45",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryAndPickControllerEffect.java",
+      "sha256": "04b0d04b69bfadc479e5237de62f058d4350086f1bba5bf577a7efc39735421e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/ColorlessPredicate.java",
+      "sha256": "558f338455e60452895d28d907ab7fc09eaca27affb8986c92bbfa0a7150e768"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "726039a0-6c0d-48ef-9b42-99de5d4e41d2",
+    "set": "2xm",
+    "collector_number": "151",
+    "uri": "https://scryfall.com/card/2xm/151/ancient-stirrings?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/726039a0-6c0d-48ef-9b42-99de5d4e41d2",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "22f49b59b836d1ea5b94a79ea7d1b2a6155637eadd754db40353afddd95459db",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/library_spells.rs::private_selections_choose_cards_and_order_the_unseen_remainder"
+}

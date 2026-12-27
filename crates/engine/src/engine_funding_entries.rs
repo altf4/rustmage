@@ -1524,6 +1524,7 @@ impl<'g> FundingState<'g> {
                     .object_view(source.card);
                 DamageSource {
                     exile_damaged_if_dies_this_turn: false,
+                    exile_damaged_creatures_only: false,
                     facts: DamageFacts::from_view(&view),
                     object: source.card,
                     reference: source,

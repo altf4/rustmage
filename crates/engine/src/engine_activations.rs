@@ -448,6 +448,10 @@ impl Game {
                 self.state.players[actor.index()].life >= STARTING_LIFE + i128::from(extra)
             }
             ActivationGuard::OwnTurn => self.state.active == actor,
+            ActivationGuard::OwnUpkeep => {
+                self.state.active == actor && self.state.step == Step::Upkeep
+            }
+            ActivationGuard::EndCombat => self.state.step == Step::EndCombat,
             ActivationGuard::OwnTurnAfterOpponentLifeLoss => {
                 self.state.active == actor
                     && self.state.players[actor.other().index()].life_lost_this_turn > 0
