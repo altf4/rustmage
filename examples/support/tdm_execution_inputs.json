@@ -7821,7 +7821,7 @@
     "src/card_definitions/grn/kraul_foragers.json": "2c3e8693c4d49db34621bf308ff9ea754f553fd4396babe12113ab7ef0fda41b",
     "src/card_definitions/grn/kraul_foragers.rs": "95459c83b36e322a198ea7d042438de75b698d4a9e50b8e61571672da12828f6",
     "src/card_definitions/grn/kraul_harpooner.json": "9e04942f90318f97169e53e03d8e06c1237e151b2c80d7787693b1400f2aecf6",
-    "src/card_definitions/grn/kraul_harpooner.rs": "43d7a6e17e65d0a39384c9039418f56e8f9d48c101dee5925739b3a3630312dc",
+    "src/card_definitions/grn/kraul_harpooner.rs": "cc5ef6bbd221681be8dfa81cfb5b875746dd0b1cf6f4861f3db242e01780b8d3",
     "src/card_definitions/grn/kraul_raider.json": "60428f06adedff744e560cd2aa7ab604ab04db616e4b62536aec8d26a8ed8e53",
     "src/card_definitions/grn/kraul_raider.rs": "6505b6690eb61a3c87ea459b2dc6af31b62df7ab612b2004ed5b32b6e67fc531",
     "src/card_definitions/grn/kraul_swarm.json": "438b2852cabbb04020fc71b4b0303632f697f7b3ee985968fde1d65418632eac",
@@ -23820,7 +23820,7 @@
     "src/card_definitions/znr/zulaport_duelist.rs": "e525d3d2263f311016d0cd29c60d60dada023d1f971206d29050835fc8ac303b",
     "src/catalogue.rs": "c4b3e7fcfaa6f5a43519943d2354cb20185d2f71e0f0545dd5fb7c53575a3c9a",
     "src/ffi.rs": "38832d555ba14fa50bab8179490a108c81fa01a74846ef1049fa90dc80c829b8",
-    "src/generated/catalogue.rs": "6e367474da36e70118fbee304835e2e3ed86ae9c516a4f64ad1e85f8f7296938",
+    "src/generated/catalogue.rs": "253265e9df61fbbde7e8a0ea17f11f29f443e3131cfcba6e0bedd4bb4f25ea21",
     "src/lib.rs": "1461bf3ffffc2effe1f81b341d75ac60b2f00bad37969fd895b383ac7cfb55c2",
     "tests/tdm_complete_games.rs": "c32cb72ee1eaa343fa6b4dc350fb03a2fa5401c9fc10bb3f5ff14d705cb82173"
   },
