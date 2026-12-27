@@ -1311,12 +1311,14 @@ impl Game {
                 } else {
                     0
                 };
-                let share = filter.zone == CountZone::Battlefield && filter.basic && !filter.other;
+                // With no source exclusion, the full filter and controller
+                // determine this count within one immutable world visit.
+                let share = filter.zone == CountZone::Battlefield && !filter.other;
                 let count = || {
                     #[cfg(feature = "test-support")]
                     record_count_walk(filter, self.state.objects.len());
                     #[cfg(feature = "test-support")]
-                    if share {
+                    if share && filter.basic {
                         BASIC_LAND_COUNT_ROWS
                             .set(BASIC_LAND_COUNT_ROWS.get() + self.state.objects.len());
                     }
