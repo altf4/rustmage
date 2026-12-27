@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "3e960b96a691f1d22ecce4c77db81842bd6d175a2e5f8a304f820591b07db360",
+  "catalogue_version": "cba942f654a682b5ccc10ebc2af1dca8a9703e837d923dbca03820b9aef34026",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 11040,
+  "implemented_total": 11059,
   "token_definitions": 403,
   "emblem_definitions": 49,
   "adventure_definitions": 105,
@@ -88530,8 +88530,8 @@
     {
       "name": "Blazing Hope",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/blazing_hope.rs",
       "set": "rix"
     },
@@ -88554,32 +88554,32 @@
     {
       "name": "Divine Verdict",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/divine_verdict.rs",
       "set": "rix"
     },
     {
       "name": "Everdawn Champion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/everdawn_champion.rs",
       "set": "rix"
     },
     {
       "name": "Exultant Skymarcher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/exultant_skymarcher.rs",
       "set": "rix"
     },
     {
       "name": "Famished Paladin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/famished_paladin.rs",
       "set": "rix"
     },
@@ -88594,32 +88594,32 @@
     {
       "name": "Imperial Ceratops",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/imperial_ceratops.rs",
       "set": "rix"
     },
     {
       "name": "Legion Conquistador",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/legion_conquistador.rs",
       "set": "rix"
     },
     {
       "name": "Majestic Heliopterus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/majestic_heliopterus.rs",
       "set": "rix"
     },
     {
       "name": "Martyr of Dusk",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/martyr_of_dusk.rs",
       "set": "rix"
     },
@@ -88658,16 +88658,16 @@
     {
       "name": "Raptor Companion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/raptor_companion.rs",
       "set": "rix"
     },
     {
       "name": "Sanguine Glorifier",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/sanguine_glorifier.rs",
       "set": "rix"
     },
@@ -88706,8 +88706,8 @@
     {
       "name": "Sphinx's Decree",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/sphinx_s_decree.rs",
       "set": "rix"
     },
@@ -88754,8 +88754,8 @@
     {
       "name": "Trapjaw Tyrant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/trapjaw_tyrant.rs",
       "set": "rix"
     },
@@ -89650,8 +89650,8 @@
     {
       "name": "Aggressive Urge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/aggressive_urge.rs",
       "set": "rix"
     },
@@ -89690,8 +89690,8 @@
     {
       "name": "Crested Herdcaller",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/crested_herdcaller.rs",
       "set": "rix"
     },
@@ -89706,8 +89706,8 @@
     {
       "name": "Enter the Unknown",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/enter_the_unknown.rs",
       "set": "rix"
     },
@@ -89786,16 +89786,16 @@
     {
       "name": "Knight of the Stampede",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/knight_of_the_stampede.rs",
       "set": "rix"
     },
     {
       "name": "Orazca Frillback",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/orazca_frillback.rs",
       "set": "rix"
     },
@@ -89826,8 +89826,8 @@
     {
       "name": "Strength of the Pack",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/strength_of_the_pack.rs",
       "set": "rix"
     },

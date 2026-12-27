@@ -13,6 +13,8 @@ mod rix_blue_engine_delayed_sacrifice;
 mod rix_blue_engine_linked_exile;
 mod rix_blue_engine_token_redirection;
 mod rix_blue_engine_transforms;
+mod rix_cards_green_lands;
+mod rix_cards_white_basics;
 mod rix_green_engine;
 mod rix_white_damage_engine;
 mod rix_white_engine;
