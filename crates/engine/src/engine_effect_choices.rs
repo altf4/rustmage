@@ -1076,6 +1076,7 @@ impl Game {
         if matches!(
             choice.kind,
             EffectChoiceKind::MoveOwnedGraveyardCard { .. }
+                | EffectChoiceKind::PutOwnedGraveyardCardOnTop { .. }
                 | EffectChoiceKind::ExileDiscardBatchForCast
         ) {
             if o.zone != Zone::Graveyard
@@ -1087,6 +1088,10 @@ impl Game {
                 return false;
             }
             return match choice.kind {
+                EffectChoiceKind::PutOwnedGraveyardCardOnTop { kinds } => {
+                    (kinds == 0 || self.current_kinds(object.card) & kinds != 0)
+                        && allowed_other_graveyard_card()
+                }
                 EffectChoiceKind::MoveOwnedGraveyardCard { kinds, to_bottom } => {
                     (kinds == 0 || self.current_kinds(object.card) & kinds != 0)
                         && allowed_other_graveyard_card()
@@ -1847,7 +1852,12 @@ impl Game {
         &mut self,
         item: &SpellView,
         amount: u16,
+        kinds: u16,
     ) -> bool {
+        let filter = SacrificeFilter {
+            kinds,
+            ..evidence::cost(0).filter
+        };
         let eligible = self
             .state
             .objects
@@ -1857,6 +1867,7 @@ impl Game {
                 card.zone == Zone::Graveyard
                     && card.owner == item.controller
                     && card.is_card()
+                    && (kinds == 0 || self.current_kinds(*id as CardId) & kinds != 0)
                     && !ability_world::CharacteristicWorld::graveyard_exile_prohibited(
                         self,
                         *id as CardId,
@@ -1869,7 +1880,7 @@ impl Game {
                 item,
                 EffectChoiceKind::ExileGraveyard,
                 PlayerSet::Controller,
-                evidence::cost(0).filter,
+                filter,
                 amount,
                 None,
             )
@@ -4406,20 +4417,24 @@ impl Game {
         if matches!(
             choice.kind,
             EffectChoiceKind::MoveOwnedGraveyardCard { .. }
+                | EffectChoiceKind::PutOwnedGraveyardCardOnTop { .. }
                 | EffectChoiceKind::ExileDiscardBatchForCast
         ) {
             let player = self.state.active_resolution().item.controller;
             let Some(&object) = choice.selected[player.index()].first() else {
                 return false;
             };
-            let moved = if matches!(
-                choice.kind,
-                EffectChoiceKind::MoveOwnedGraveyardCard {
-                    to_bottom: true,
-                    ..
+            let destination = match choice.kind {
+                EffectChoiceKind::PutOwnedGraveyardCardOnTop { .. } => {
+                    Some(LibraryDestination::Top)
                 }
-            ) {
-                self.move_object_to_library_position(object, LibraryDestination::Bottom)
+                EffectChoiceKind::MoveOwnedGraveyardCard {
+                    to_bottom: true, ..
+                } => Some(LibraryDestination::Bottom),
+                _ => None,
+            };
+            let moved = if let Some(destination) = destination {
+                self.move_object_to_library_position(object, destination)
                     .is_some()
             } else {
                 let event = self.move_object(object.card, Zone::Exile);

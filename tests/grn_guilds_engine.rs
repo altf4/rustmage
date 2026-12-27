@@ -334,3 +334,135 @@ fn public_library_choice_filters_color_membership_with_live_mana_value_ceiling()
     let remaining = &game.state.players[player.index()].library;
     assert!(cards.iter().all(|card| remaining[..5].contains(card)));
 }
+
+const OWN_LAND_TO_TOP: CardRules = CardRules {
+    effect: Effect::Creature(2, 1),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::PutOwnedGraveyardCardOnTop { kinds: 2 },
+                players: PlayerSet::Controller,
+                filter: SacrificeFilter {
+                    kinds: 0,
+                    keywords: Keywords::NONE,
+                    other: false,
+                    source_only: false,
+                    nonland: false,
+                    tokens: None,
+                    artifact_enchantment_or_token: false,
+                    subtype: None,
+                },
+                amount: 1,
+                optional_skip: Some(0),
+            },
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn mill_can_choose_either_old_or_fresh_owned_land_without_targeting() {
+    let bear = Card::from_name("Grizzly Bears").unwrap();
+    let _rules = fixture_rules::activate(&[(bear, &OWN_LAND_TO_TOP)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let cast_source = spawn(&mut game, p, bear, Zone::Hand);
+    put(
+        &mut game,
+        p.other(),
+        "Dennick, Pious Apprentice",
+        Zone::Battlefield,
+    );
+    let other_land = put(&mut game, p.other(), "Plains", Zone::Graveyard);
+    let old_land = put(&mut game, p, "Island", Zone::Graveyard);
+    let fresh_land = put(&mut game, p, "Swamp", Zone::Library);
+    let fresh_spell = put(&mut game, p, "Opt", Zone::Library);
+    let fresh_creature = put(&mut game, p, "Bear Cub", Zone::Library);
+
+    cast(&mut game, cast_source, None);
+    for _ in 0..4 {
+        act(&mut game, Action::Pass);
+    }
+    let action = |game: &Game, card| Action::ChooseEffectObject {
+        object: game.object_ref(card),
+    };
+    let options = game.legal_actions();
+    for land in [old_land, fresh_land] {
+        assert!(options.contains(&action(&game, land)));
+    }
+    for bad in [other_land, fresh_spell, fresh_creature] {
+        assert!(!options.contains(&action(&game, bad)));
+    }
+    let saved = game.snapshot();
+    act(&mut game, Action::ChooseOptional { accept: false });
+    assert_eq!(game.object_view(fresh_land).zone, Zone::Graveyard);
+
+    game.restore(&saved).unwrap();
+    let choose = action(&game, fresh_land);
+    act(&mut game, choose);
+    assert_eq!(game.object_view(fresh_land).zone, Zone::Library);
+    assert_eq!(game.top_library_card(p), Some(fresh_land));
+    assert!(game.observe(p.other()).known_library_top[p.index()].is_some());
+    assert_eq!(game.object_view(old_land).zone, Zone::Graveyard);
+}
+
+const QUALIFYING_UPKEEP_EXILE: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::Upkeep,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::ExileGraveyardCardsOfKindsThenSkip {
+                kinds: 1,
+                amount: 1,
+                skip: 1,
+            },
+            Instruction::SacrificeSource,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn required_upkeep_exile_cannot_pay_with_a_noncreature_or_an_opponents_card() {
+    let giant = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(giant, &QUALIFYING_UPKEEP_EXILE)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = spawn(&mut game, p, giant, Zone::Battlefield);
+    let own = put(&mut game, p, "Bear Cub", Zone::Graveyard);
+    let land = put(&mut game, p, "Forest", Zone::Graveyard);
+    let other = put(&mut game, p.other(), "Grizzly Bears", Zone::Graveyard);
+    game.begin_step(Step::Upkeep);
+    game.give_priority();
+    game.prepare_triggers();
+    let before = game.snapshot();
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert!(game.observe(p).effect_choice.is_some());
+    let action = |game: &Game, card| Action::Sacrifice {
+        object: game.object_ref(card),
+    };
+    for invalid in [land, other] {
+        assert!(!game.legal_actions().contains(&action(&game, invalid)));
+    }
+    assert!(!game.legal_actions().contains(&Action::DeclineEffectPayment));
+    let choose = action(&game, own);
+    act(&mut game, choose);
+    assert_eq!(game.object_view(own).zone, Zone::Exile);
+    assert_eq!(game.object_view(source).zone, Zone::Battlefield);
+
+    game.restore(&before).unwrap();
+    game.move_object(own, Zone::Hand);
+    settle(&mut game);
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(land).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(other).zone, Zone::Graveyard);
+}

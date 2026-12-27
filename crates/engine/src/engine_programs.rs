@@ -12818,8 +12818,13 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::ExileGraveyardCardsThenSkip { amount, skip } => {
-                    if self.start_mandatory_graveyard_exile(&item, amount) {
+                Instruction::ExileGraveyardCardsThenSkip { amount, skip }
+                | Instruction::ExileGraveyardCardsOfKindsThenSkip { amount, skip, .. } => {
+                    let kinds = match instruction {
+                        Instruction::ExileGraveyardCardsOfKindsThenSkip { kinds, .. } => kinds,
+                        _ => 0,
+                    };
+                    if self.start_mandatory_graveyard_exile(&item, amount, kinds) {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                         return Ok(());
                     }

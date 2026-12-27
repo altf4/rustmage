@@ -2736,6 +2736,10 @@ pub enum EffectChoiceKind {
         kinds: u16,
         to_bottom: bool,
     },
+    /// Choose an owned graveyard card of a matching kind and put it on top of its owner's library.
+    PutOwnedGraveyardCardOnTop {
+        kinds: u16,
+    },
     /// Choose exactly one eligible arrival from this discard event for an ordinary spell-only cast.
     ExileDiscardBatchForCast,
     ExileNoncreatureNonlandFromGraveyard {
@@ -4221,6 +4225,12 @@ pub enum Instruction {
     EachPlayerSacrificesCreatures(u16),
     /// Require exactly this many graveyard exiles and skip the failure instructions on payment.
     ExileGraveyardCardsThenSkip {
+        amount: u16,
+        skip: usize,
+    },
+    /// Require exactly this many exiles of own graveyard cards of the specified kinds.
+    ExileGraveyardCardsOfKindsThenSkip {
+        kinds: u16,
         amount: u16,
         skip: usize,
     },

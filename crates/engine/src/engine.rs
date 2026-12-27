@@ -7303,6 +7303,7 @@ impl Game {
                             | EffectChoiceKind::MoveExiledAdventureToGraveyard { .. }
                             | EffectChoiceKind::DamageChosenPermanent(_)
                             | EffectChoiceKind::MoveOwnedGraveyardCard { .. }
+                            | EffectChoiceKind::PutOwnedGraveyardCardOnTop { .. }
                             | EffectChoiceKind::ExileDiscardBatchForCast
                             | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)
                             | EffectChoiceKind::ReturnGraveyardToHand { .. }
@@ -7410,6 +7411,7 @@ impl Game {
                         | EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
                         | EffectChoiceKind::DamageChosenPermanent(_)
                         | EffectChoiceKind::MoveOwnedGraveyardCard { .. }
+                        | EffectChoiceKind::PutOwnedGraveyardCardOnTop { .. }
                         | EffectChoiceKind::ExileDiscardBatchForCast
                         | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)
                         | EffectChoiceKind::CopyOtherControlledCastTarget

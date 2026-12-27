@@ -1,6 +1,7 @@
 use super::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
+    graveyard_forms(audit);
     const LOOK: CardRules = CardRules {
         static_groups: &[StaticAbilityGroup {
             line: 0,
@@ -51,4 +52,62 @@ pub(super) fn exercise(audit: &mut Audit) {
     }
     assert_eq!(t.kind(), K::Priority);
     assert_eq!(t.game().state.players[P0.index()].cards_drawn_this_turn, 0);
+}
+
+fn graveyard_forms(audit: &mut Audit) {
+    use Instruction::*;
+    const TOP_LAND: CardRules = spell(&[
+        Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+        ChooseObjects {
+            kind: EffectChoiceKind::PutOwnedGraveyardCardOnTop { kinds: 2 },
+            players: PlayerSet::Controller,
+            filter: SacrificeFilter {
+                kinds: 0,
+                keywords: Keywords::NONE,
+                other: false,
+                source_only: false,
+                nonland: false,
+                tokens: None,
+                artifact_enchantment_or_token: false,
+                subtype: None,
+            },
+            amount: 1,
+            optional_skip: Some(0),
+        },
+    ]);
+    const MUST_EXILE: CardRules = spell(&[
+        Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+        ExileGraveyardCardsOfKindsThenSkip {
+            kinds: 1,
+            amount: 1,
+            skip: 1,
+        },
+        LoseLife(PlayerSet::Controller, 2),
+    ]);
+
+    let mut t = Deal::new(&["Opt"])
+        .rules("Opt", &TOP_LAND)
+        .top(&["Plains", "Shock", "Island"])
+        .start(audit);
+    t.resolve("Opt");
+    assert_eq!(t.kind(), K::EffectChoice);
+    let choice = t.game().observe(P0).effect_choice.unwrap();
+    assert_eq!(choice.candidates.len(), 2);
+    assert!(choice.optional);
+    let put_top = choice.candidates[0];
+    t.act(Action::ChooseEffectObject { object: put_top });
+    assert_eq!(t.game().top_library_card(P0), Some(put_top.card));
+
+    let mut t = Deal::new(&["Opt"])
+        .rules("Opt", &MUST_EXILE)
+        .top(&["Plains", "Bear Cub"])
+        .start(audit);
+    t.resolve("Opt");
+    assert_eq!(t.kind(), K::EffectChoice);
+    let choice = t.game().observe(P0).effect_choice.unwrap();
+    assert_eq!(choice.candidates.len(), 1);
+    assert!(!choice.optional);
+    let payment = choice.candidates[0];
+    t.act(Action::Sacrifice { object: payment });
+    assert_eq!(t.game().object_view(payment.card).zone, Zone::Exile);
 }

@@ -2122,6 +2122,7 @@ impl Game {
             | EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
             | EffectChoiceKind::DamageChosenPermanent(_)
             | EffectChoiceKind::MoveOwnedGraveyardCard { .. }
+            | EffectChoiceKind::PutOwnedGraveyardCardOnTop { .. }
             | EffectChoiceKind::ExileDiscardBatchForCast
             | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)
             | EffectChoiceKind::ReturnAttachmentRecipient { .. }
