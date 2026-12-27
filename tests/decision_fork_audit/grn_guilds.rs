@@ -1,6 +1,7 @@
 use super::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
+    opposite_side_activation(audit);
     graveyard_forms(audit);
     const LOOK: CardRules = CardRules {
         static_groups: &[StaticAbilityGroup {
@@ -110,4 +111,44 @@ fn graveyard_forms(audit: &mut Audit) {
     let payment = choice.candidates[0];
     t.act(Action::Sacrifice { object: payment });
     assert_eq!(t.game().object_view(payment.card).zone, Zone::Exile);
+}
+
+fn opposite_side_activation(audit: &mut Audit) {
+    const FEATURES: CardRules = CardRules {
+        activated: &[ActivatedAbility {
+            origin: ActivationOrigin::BattlefieldAnyPlayer,
+            cost: ActivationCost {
+                generic: 2,
+                mana_component: true,
+                ..ActivationCost::ZERO
+            },
+            ..ability(&[Instruction::RemoveAbilities {
+                subject: Subject::Source,
+                duration: AnimationDuration::EndOfTurn,
+            }])
+        }],
+        keywords: Keywords::HEXPROOF,
+        ..opener(6, 6)
+    };
+    const DRAW: CardRules = spell(&[Instruction::Draw(PlayerSet::Controller, 1)]);
+    let mut t = Deal::new(&["Opt"])
+        .other(&["Hill Giant"])
+        .rules("Hill Giant", &FEATURES)
+        .rules("Opt", &DRAW)
+        .start(audit);
+    let source = t.id("Hill Giant");
+    assert_eq!(t.game().object_view(source).controller, P1);
+    t.cast("Opt", None);
+    assert_eq!(t.game().state.stack.len(), 1);
+    t.announce_ability("Hill Giant", 0);
+    t.pay();
+    assert_eq!(t.game().state.stack.last().unwrap().controller, P0);
+    t.pass();
+    assert!(
+        !t.game()
+            .object_view(source)
+            .keywords
+            .contains(Keywords::HEXPROOF)
+    );
+    t.pass();
 }

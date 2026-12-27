@@ -6,9 +6,9 @@ use crate::engine::Zone;
 impl ActivatedAbility {
     pub fn source_zone(&self) -> Zone {
         match self.origin {
-            ActivationOrigin::Battlefield | ActivationOrigin::OpponentBattlefieldAsSorcery => {
-                Zone::Battlefield
-            }
+            ActivationOrigin::Battlefield
+            | ActivationOrigin::BattlefieldAnyPlayer
+            | ActivationOrigin::OpponentBattlefieldAsSorcery => Zone::Battlefield,
             ActivationOrigin::Hand => Zone::Hand,
             ActivationOrigin::Emblem => Zone::Command,
             ActivationOrigin::Graveyard | ActivationOrigin::GraveyardBottomLibrary => {

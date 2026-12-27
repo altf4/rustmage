@@ -14124,6 +14124,8 @@ impl ActivationCost {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ActivationOrigin {
     Battlefield,
+    /// Any player may activate this battlefield ability using its usual timing.
+    BattlefieldAnyPlayer,
     /// Only an opponent of the permanent's current controller, at sorcery timing.
     OpponentBattlefieldAsSorcery,
     Hand,

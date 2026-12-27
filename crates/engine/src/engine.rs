@@ -7951,9 +7951,14 @@ impl Game {
                     if obj.zone == Zone::Battlefield
                         && obj.controller != actor
                         && (self.visit_attached_activations(card, actor, sorcery, &mut emit)
-                            || sorcery
-                                && obj.card.activations().iter().any(|ability| {
-                                    ability.origin == ActivationOrigin::OpponentBattlefieldAsSorcery
+                            || obj
+                                .card
+                                .activations()
+                                .iter()
+                                .any(|ability| match ability.origin {
+                                    ActivationOrigin::BattlefieldAnyPlayer => true,
+                                    ActivationOrigin::OpponentBattlefieldAsSorcery => sorcery,
+                                    _ => false,
                                 })
                                 && self
                                     .visit_activations(card, actor, sorcery, proposed, &mut emit))

@@ -626,3 +626,116 @@ fn untap_and_keyword_grant_keep_the_same_creature_group_through_the_untap() {
         );
     }
 }
+
+const UNRESTRICTED_ABILITY_SOURCE: CardRules = CardRules {
+    effect: Effect::Creature(6, 6),
+    keywords: Keywords::HEXPROOF,
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::ControllerCannotCastNoncreatureSpells],
+    }],
+    activated: &[ActivatedAbility {
+        origin: ActivationOrigin::BattlefieldAnyPlayer,
+        guard: ActivationGuard::Always,
+        cost: ActivationCost {
+            generic: 2,
+            mana_component: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::RemoveAbilities {
+            subject: Subject::Source,
+            duration: AnimationDuration::EndOfTurn,
+        }],
+        sorcery: false,
+        once_per_turn: false,
+        cycling: false,
+        exhaust: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn either_seat_can_pay_to_remove_an_exact_sources_abilities_at_instant_speed() {
+    let giant = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(giant, &UNRESTRICTED_ABILITY_SOURCE)]);
+    let owner = Player::P0;
+    for actor in [owner, owner.other()] {
+        let mut game = scenario(owner);
+        let source = spawn(&mut game, owner, giant, Zone::Battlefield);
+        let own_spell = put(&mut game, owner, "Opt", Zone::Hand);
+        let opposing_spell = put(&mut game, owner.other(), "Shock", Zone::Hand);
+        let announce = Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        };
+        let can_cast_own = |game: &Game| {
+            game.legal_actions().iter().any(|action| {
+                matches!(action, Action::Cast { card, .. } | Action::AnnounceCast { card } if *card == own_spell)
+            })
+        };
+        let can_shock_source = |game: &Game| {
+            game.legal_actions().iter().any(|action| {
+                matches!(action, Action::Cast { card, target: Some(Target::Card(target)), .. } if *card == opposing_spell && *target == source)
+            })
+        };
+        game.state.step = Step::Upkeep;
+        assert!(
+            game.object_view(source)
+                .keywords
+                .contains(Keywords::HEXPROOF)
+        );
+        assert!(!can_cast_own(&game));
+        game.state.priority = owner.other();
+        assert!(!can_shock_source(&game));
+
+        game.state.priority = actor;
+        game.state.players[actor.index()].mana = [0; 6];
+        assert!(!game.legal_actions().contains(&announce));
+        game.state.players[actor.index()].mana[5] = 2;
+        let other_mana = game.state.players[actor.other().index()].mana;
+        act(&mut game, announce.clone());
+        pay(&mut game);
+        let packet = game.state.stack.last().unwrap();
+        assert_eq!(packet.controller, actor);
+        assert_eq!(packet.source.unwrap().object, game.object_ref(source));
+        assert_eq!(game.state.players[actor.index()].mana, [0; 6]);
+        assert_eq!(game.state.players[actor.other().index()].mana, other_mana);
+
+        let on_stack = game.snapshot();
+        game.move_object(source, Zone::Exile);
+        game.move_object(source, Zone::Battlefield);
+        settle(&mut game);
+        assert!(
+            game.object_view(source)
+                .keywords
+                .contains(Keywords::HEXPROOF)
+        );
+
+        game.restore(&on_stack).unwrap();
+        settle(&mut game);
+        assert!(
+            !game
+                .object_view(source)
+                .keywords
+                .contains(Keywords::HEXPROOF)
+        );
+        game.state.priority = owner;
+        game.state.players[owner.index()].mana[1] = 1;
+        assert!(can_cast_own(&game));
+        assert!(!game.legal_actions().contains(&announce));
+
+        game.state.priority = owner.other();
+        game.state.players[owner.other().index()].mana[3] = 2;
+        assert!(can_shock_source(&game));
+        assert!(!game.legal_actions().contains(&announce));
+        game.grant_keyword_effects(&[source], game.object_ref(source), Keywords::TRAMPLE);
+        assert!(
+            game.object_view(source)
+                .keywords
+                .contains(Keywords::TRAMPLE)
+        );
+    }
+}
