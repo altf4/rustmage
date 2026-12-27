@@ -154,3 +154,26 @@ fn choose_opposing_permanents_for_counters(audit: &mut Audit) {
         assert_eq!(t.game().counter_count(card, CounterKind::Aim), 1);
     }
 }
+
+pub(super) fn exercise_replacements(audit: &mut Audit) {
+    const CREATE: CardRules = spell(&[Instruction::CreateSizedTokenThenDamageController {
+        token: Card::DrakeToken,
+        size: AmountValue::Fixed(3),
+    }]);
+    let mut t = Deal::new(&["Doubling Season", "Divine Visitation", "Opt"])
+        .rules("Opt", &CREATE)
+        .start(audit);
+    t.resolve("Doubling Season");
+    t.resolve("Divine Visitation");
+    t.resolve("Opt");
+    assert_eq!(t.kind(), K::Replacement);
+    t.first(K::Replacement);
+    assert_eq!(t.kind(), K::Priority);
+    let tokens: Vec<_> = t.game().controlled_token_ids(P0).collect();
+    assert_eq!(tokens.len(), 2);
+    assert_eq!(t.game().state.players[P0.index()].life, 14);
+    for token in tokens {
+        assert_eq!(t.game().object_view(token).power, 4);
+        assert!(t.game().state.objects[token as usize].dealt_damage_this_turn);
+    }
+}

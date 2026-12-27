@@ -6074,6 +6074,11 @@ pub enum Instruction {
         size: AmountValue,
     },
     /// The surviving player target creates a token with a sampled copiable base size.
+    /// Sample the size once. The resulting tokens each deal that amount to their creator.
+    CreateSizedTokenThenDamageController {
+        token: Card,
+        size: AmountValue,
+    },
     CreateSizedTokenForTargetPlayer {
         token: Card,
         size: AmountValue,
@@ -10973,6 +10978,8 @@ pub enum StatValue {
     /// Signed total power of the cards still exiled by this Craft.
     CraftMaterialPower,
     ControllerLife,
+    /// Half the controller’s current life, rounded up with a floor of zero.
+    ControllerHalfLifeRoundedUp,
     /// Unspent mana of all colors and restrictions in the current world.
     UnspentMana,
     /// Whether this controller has the highest life total, including ties.

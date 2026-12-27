@@ -1135,6 +1135,10 @@ impl Game {
             StatValue::LifeGainedThisTurn => i128::try_from(world.life_gained_amount(owner))
                 .capacity("life gain count representation exhausted"),
             StatValue::ControllerLife => world.life(owner),
+            StatValue::ControllerHalfLifeRoundedUp => {
+                let life = world.life(owner).max(0);
+                life / 2 + life % 2
+            }
             StatValue::ControllerHasMostLife => {
                 i128::from(world.life(owner) >= world.life(owner.other()))
             }

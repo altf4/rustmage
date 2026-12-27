@@ -1027,3 +1027,45 @@ fn an_unkicked_incarnation_triggers_again_on_the_next_actual_end_step() {
     settle(&mut game);
     assert_eq!(game.object_view(source).zone, Zone::Graveyard);
 }
+
+#[test]
+fn sampled_token_size_and_each_actual_tokens_damage_use_the_same_original_life() {
+    const TORMENT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::CreateSizedTokenThenDamageController {
+                token: Card::DrakeToken,
+                size: AmountValue::Stat(StatValue::ControllerHalfLifeRoundedUp),
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::Shock, &TORMENT)]);
+    let player = Player::P0;
+    for (additional, number, power) in [
+        (None, 1, 6),
+        (Some("Doubling Season"), 2, 6),
+        (Some("Divine Visitation"), 1, 4),
+    ] {
+        let mut game = scenario(player);
+        game.state.players[player.index()].life = 11;
+        if let Some(provider) = additional {
+            put(&mut game, player, provider, Zone::Battlefield);
+        }
+        let spell = spawn(&mut game, player, Card::Shock, Zone::Hand);
+        cast(&mut game, spell, None);
+        settle(&mut game);
+        let tokens: Vec<_> = game.controlled_token_ids(player).collect();
+        assert_eq!(tokens.len(), number);
+        assert_eq!(
+            game.state.players[player.index()].life,
+            11 - 6 * number as i128
+        );
+        assert!(!game.state.objects[spell as usize].dealt_damage_this_turn);
+        for id in tokens {
+            assert_eq!(game.object_view(id).power, power);
+            assert_eq!(game.object_view(id).toughness, power);
+            assert!(game.state.objects[id as usize].dealt_damage_this_turn);
+        }
+    }
+}

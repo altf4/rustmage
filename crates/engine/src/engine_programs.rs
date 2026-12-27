@@ -17970,6 +17970,18 @@ impl Game {
                     let size = self.item_amount(size, &item);
                     self.create_sized_token(item.controller, token, size);
                 }
+                Instruction::CreateSizedTokenThenDamageController { token, size } => {
+                    let size = self.item_amount(size, &item);
+                    let amount = i128::try_from(size).capacity("sized token damage exhausted");
+                    let recipe = CopyRecipe::new(token)
+                        .with_sampled_size(copies::SampledTokenSize::new(size));
+                    self.stage_copy_creation_inner(
+                        item.controller,
+                        recipe,
+                        1,
+                        replacements::TokenCompletion::DamageCreator(amount),
+                    );
+                }
                 Instruction::CreateSizedTokenForTargetPlayer { token, size } => {
                     let player = item.targets.iter().find_map(|bound| match bound.target {
                         Target::Player(player) => Some(player),

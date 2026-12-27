@@ -530,6 +530,8 @@ pub(super) enum TokenCompletion {
     CounterOtherWizards,
     Suspect,
     RememberEntrants,
+    /// Each actual created object deals the original sampled amount to the creator.
+    DamageCreator(i128),
     /// Only tokens actually created from this recipe acquire these exile links.
     LinkExilesToCopiedTrigger {
         group: std::num::NonZeroU32,
@@ -828,6 +830,24 @@ enum DamageCounterReceipt {
     OncePerSource(DamageSourceCounterView),
 }
 impl DamageBatch {
+    fn ordered(events: Vec<DamageEvent>, remembering: Option<u64>, from_white_spell: bool) -> Self {
+        Self {
+            events: events.into(),
+            remembering,
+            from_white_spell,
+            heals: Default::default(),
+            damage_counters: Default::default(),
+            damage_mills: Default::default(),
+            prevention_triggers: None,
+            prevented_for_tokens: None,
+            used_preventions: Default::default(),
+            chosen_player_redirection: [None; 2],
+            order: DamageOrder::Undecided,
+            next: 0,
+            used: Default::default(),
+        }
+    }
+
     fn same_recipient_hits(&self) -> impl Iterator<Item = (usize, &DamageEvent)> + Clone {
         let target = self.events[self.next].target;
         self.events
@@ -3167,21 +3187,11 @@ impl Game {
             Target::Card(id) => self.state.objects[id as usize].controller != self.state.active,
             _ => unreachable!(),
         });
-        state.work.push_back(Work::Damage(DamageBatch {
-            events: events.into(),
+        state.work.push_back(Work::Damage(DamageBatch::ordered(
+            events,
             remembering,
             from_white_spell,
-            heals: Default::default(),
-            damage_counters: Default::default(),
-            damage_mills: Default::default(),
-            prevention_triggers: None,
-            prevented_for_tokens: None,
-            used_preventions: Default::default(),
-            chosen_player_redirection: [None; 2],
-            order: DamageOrder::Undecided,
-            next: 0,
-            used: Default::default(),
-        }));
+        )));
     }
     fn counter_replacements(
         &self,
@@ -5546,6 +5556,7 @@ impl Game {
                                     TokenCompletion::CounterOtherWizards
                                         | TokenCompletion::Suspect
                                         | TokenCompletion::RememberEntrants
+                                        | TokenCompletion::DamageCreator(_)
                                         | TokenCompletion::LinkExilesToCopiedTrigger { .. }
                                         | TokenCompletion::RecordCreatedAura
                                         | TokenCompletion::AttackThisCombat(_)
@@ -5645,6 +5656,29 @@ impl Game {
                 self.on_battlefield(object.card) && self.object_ref(object.card) == *object
             })
             .collect();
+        if let TokenCompletion::DamageCreator(amount) = completion {
+            if amount != 0 && !created.is_empty() {
+                // Distinct live creation receipts supply distinct sources.
+                // All damage has the same affected player, so this event is
+                // already grouped and ordered for replacement processing.
+                let events = created
+                    .into_iter()
+                    .map(|object| DamageEvent {
+                        source: self.damage_source(object.card),
+                        target: Target::Player(player),
+                        amount,
+                        combat: false,
+                        preventable: true,
+                    })
+                    .collect();
+                state.work.push_front(Work::Damage(DamageBatch::ordered(
+                    events,
+                    None,
+                    self.resolving_white_spell_causes_life_gain(),
+                )));
+            }
+            return;
+        }
         if let TokenCompletion::LinkExilesToCopiedTrigger { group, exiled } = completion {
             // Interning preserves cohort partitions and may reuse the original template's timestamp.
             let cohort = self
