@@ -389,6 +389,7 @@ fn linked_life_loss_play_uses_live_controller_and_exact_face_up_incarnations() {
     let spell = put(&mut game, player, "Shock", Zone::Library);
     for card in [spell, sorcery, land] {
         game.begin_step(Step::Upkeep);
+        game.prepare_triggers();
         settle(&mut game);
         assert_eq!(game.object_view(card).zone, Zone::Exile);
         assert!(game.observe(opponent).objects.iter().any(|view| {
