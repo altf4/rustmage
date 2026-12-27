@@ -379,7 +379,7 @@ impl TapBonusOutput {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) enum TapProductionReplacementKind {
     Multiply(u16),
     OneColorless,
@@ -405,32 +405,70 @@ pub(super) struct TapProductionChoice {
 }
 
 impl TapProductionChoice {
-    fn can_finish_after(&self, index: usize, pool: Mana) -> bool {
+    pub(super) fn owned_bytes(&self) -> usize {
+        std::mem::size_of::<Self>()
+            + std::mem::size_of_val(self.receipt.production_effects.as_slice())
+            + std::mem::size_of_val(self.receipt.choices.as_slice())
+            + std::mem::size_of_val(self.receipt.sources.as_slice())
+            + self.previous.as_ref().map_or(0, Pending::owned_bytes)
+    }
+
+    fn can_finish_after(&self, game: &Game, index: usize, limits: usize, guided: bool) -> bool {
         let effects = &self.receipt.production_effects;
-        let mut least = self.production;
-        effects[index].apply(&mut least);
-        let mut limit = None;
-        for (other, effect) in effects.iter().copied().enumerate() {
-            if other == index {
-                continue;
+        let remaining_limits = limits - usize::from(effects[index].is_limit());
+        let mut production = self.production;
+        effects[index].apply(&mut production);
+        let check = |output| {
+            game.tap_production_output_fundable(
+                self.actor,
+                self.previous.as_ref(),
+                output,
+                self.quality,
+                &self.receipt,
+            )
+        };
+        if remaining_limits == 0 {
+            // With no limits left, the remaining replacements commute.
+            for (other, effect) in effects.iter().copied().enumerate() {
+                if other != index {
+                    effect.apply(&mut production);
+                }
             }
-            if effect.is_limit() {
-                limit = Some(effect);
-            } else {
-                effect.apply(&mut least);
+            if production
+                .iter()
+                .any(|&amount| amount > u128::from(u32::MAX))
+            {
+                return false;
             }
+            return check(production.map(|amount| amount as u32));
         }
-        // Applying all remaining multipliers before a remaining cap attains
-        // the minimum. Any unused caps then see just one mana.
-        if let Some(limit) = limit
-            && limit.applies(&least)
-        {
-            limit.apply(&mut least);
+        if !guided {
+            // After any cap fires, every possible output is colorless.
+            // Applying all other factors before the last applicable cap yields one.
+            return check([0, 0, 0, 0, 0, 1]);
         }
-        least
-            .into_iter()
-            .zip(pool)
-            .all(|(produced, held)| produced <= u128::from(u32::MAX - held))
+
+        let mut remaining = self.receipt.clone();
+        remaining.production_effects.remove(index);
+        remaining.base.multiplier = remaining
+            .production_effects
+            .iter()
+            .filter_map(|effect| match effect.kind {
+                TapProductionReplacementKind::Multiply(factor) => Some(u64::from(factor)),
+                TapProductionReplacementKind::OneColorless => None,
+            })
+            .fold(1, u64::saturating_mul);
+        // Before the first remaining cap, only the distinction between one
+        // and more than one matters. The cap replaces the entire production.
+        let at_least_two = production.iter().any(|&amount| amount >= 2)
+            || production
+                .iter()
+                .filter(|&&amount| amount != 0)
+                .take(2)
+                .count()
+                == 2;
+        remaining
+            .visit_replaced_production([0, 0, 0, 0, 0, if at_least_two { 2 } else { 1 }], check)
     }
 }
 
@@ -862,12 +900,18 @@ impl Game {
         };
         loop {
             let effects = &choice.receipt.production_effects;
+            if !effects.iter().any(|effect| effect.is_limit()) {
+                for effect in effects.iter() {
+                    effect.apply(&mut choice.production);
+                }
+                break;
+            }
             let mut applicable = effects
                 .iter()
                 .enumerate()
                 .filter_map(|(index, effect)| effect.applies(&choice.production).then_some(index));
             match (applicable.next(), applicable.next()) {
-                (Some(_), Some(_)) if effects.iter().any(|effect| effect.is_limit()) => {
+                (Some(_), Some(_)) => {
                     if choice.previous.is_none() {
                         choice.previous = Some(self.state.pending.clone());
                     }
@@ -917,20 +961,32 @@ impl Game {
         else {
             return false;
         };
-        let pool = self.state.players[choice.actor.index()].mana;
-        choice
-            .receipt
-            .production_effects
-            .iter()
-            .enumerate()
-            .any(|(index, effect)| {
-                effect.applies(&choice.production)
-                    && choice.can_finish_after(index, pool)
-                    && emit(Action::ChooseReplacement {
-                        source: effect.source,
-                        ability: effect.ability,
-                    })
-            })
+        let effects = &choice.receipt.production_effects;
+        let limits = effects.iter().filter(|effect| effect.is_limit()).count();
+        let guided = self.state.announcing.is_some()
+            || choice
+                .previous
+                .as_ref()
+                .and_then(|pending| self.guided_mana_goal(pending))
+                .is_some();
+        let mut routes = std::collections::BTreeMap::new();
+        effects.iter().enumerate().any(|(index, effect)| {
+            if !effect.applies(&choice.production) {
+                return false;
+            }
+            let kind = if guided || effect.is_limit() {
+                effect.kind
+            } else {
+                TapProductionReplacementKind::Multiply(1)
+            };
+            *routes
+                .entry(kind)
+                .or_insert_with(|| choice.can_finish_after(self, index, limits, guided))
+                && emit(Action::ChooseReplacement {
+                    source: effect.source,
+                    ability: effect.ability,
+                })
+        })
     }
 
     pub(super) fn choose_tap_production_replacement(&mut self, source: ObjectRef, ability: u16) {

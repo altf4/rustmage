@@ -393,10 +393,11 @@ fn land_mana_replacement(audit: &mut Audit) {
         }],
         ..CardRules::EMPTY
     };
-    let mut t = Deal::new(&["Unknown Shores", "Grizzly Bears", "Bear Cub"])
+    let mut t = Deal::new(&["Unknown Shores", "Grizzly Bears", "Bear Cub", "Hill Giant"])
         .rules("Unknown Shores", &LAND)
         .rules("Grizzly Bears", &CAP)
         .rules("Bear Cub", &TRIPLE)
+        .rules("Hill Giant", &TRIPLE)
         .begin(audit);
     t.open();
     t.land("Unknown Shores");
@@ -405,6 +406,12 @@ fn land_mana_replacement(audit: &mut Audit) {
     t.pick(|action| matches!(action, Action::ActivateMana { card, .. } if *card == land));
     assert_eq!(t.kind(), K::ManaProductionReplacement);
     assert_eq!(t.game().actor(), Some(P0));
+    let first_factor = t.id("Bear Cub");
+    t.pick(|action| {
+        matches!(action, Action::ChooseReplacement { source, .. } if source.card == first_factor)
+    });
+    assert_eq!(t.kind(), K::ManaProductionReplacement);
+    assert_eq!(t.game().observe(P0).players[0].mana, [0; 6]);
     t.pick(
         |action| matches!(action, Action::ChooseReplacement { source, .. } if source.card == cap),
     );

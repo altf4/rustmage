@@ -369,6 +369,56 @@ fn mana_replacement_order_is_per_source_and_only_changes_land_ability_output() {
     );
     assert_eq!(limited_capacity.state.players[P.index()].mana[5], u32::MAX);
 
+    let mut with_triggered_mana = game.clone();
+    put(
+        &mut with_triggered_mana,
+        P,
+        "Nikya of the Old Ways",
+        Zone::Battlefield,
+    );
+    with_triggered_mana.state.players[P.index()].mana[5] = u32::MAX - 3;
+    activate_output(&mut with_triggered_mana, lotus, GREEN_THREE);
+    let cap = with_triggered_mana.object_ref(sphere);
+    reject(
+        &mut with_triggered_mana,
+        Action::ChooseReplacement {
+            source: cap,
+            ability: 0,
+        },
+    );
+    choose(
+        &mut with_triggered_mana,
+        |action| matches!(action, Action::ChooseReplacement { source, .. } if source.card == nylea),
+    );
+    assert_eq!(
+        with_triggered_mana.state.players[P.index()].mana[5],
+        u32::MAX - 1
+    );
+
+    let mut funded_spell = game.clone();
+    funded_spell.move_object(forest, Zone::Graveyard);
+    funded_spell.move_object(gilded, Zone::Graveyard);
+    funded_spell.state.players[P.index()].mana = GREEN_ONE;
+    let creature = put(&mut funded_spell, P, "Centaur Courser", Zone::Hand);
+    act(&mut funded_spell, Action::AnnounceCast { card: creature });
+    activate_output(&mut funded_spell, lotus, GREEN_THREE);
+    let factor = funded_spell.object_ref(nylea);
+    reject(
+        &mut funded_spell,
+        Action::ChooseReplacement {
+            source: factor,
+            ability: 0,
+        },
+    );
+    choose(
+        &mut funded_spell,
+        |action| matches!(action, Action::ChooseReplacement { source, .. } if source.card == sphere),
+    );
+    pay(&mut funded_spell);
+    settle(&mut funded_spell);
+    assert_eq!(funded_spell.object_view(creature).zone, Zone::Battlefield);
+    assert_eq!(funded_spell.state.players[P.index()].mana[5], 1);
+
     let mut ordinary = game.clone();
     activate_output(&mut ordinary, forest, GREEN_ONE);
     assert_eq!(ordinary.state.pending, Pending::Priority);
@@ -744,4 +794,49 @@ fn equipment_copy_uses_live_or_departed_bearer_and_grants_noncopiable_haste() {
     game.move_object(bearer, Zone::Graveyard);
     settle(&mut game);
     assert!(token(&game).is_some());
+}
+
+#[test]
+fn land_replacement_menu_shares_provider_work_and_folds_the_last_multiplier_group() {
+    let sphere = Card::from_name("Candy Trail").unwrap();
+    const LIMIT: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::LimitLandManaToOneColorless],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(sphere, &LIMIT)]);
+    let mut game = scenario(P);
+    game.state.players[P.index()].mana = [0; 6];
+    let provider = spawn(&mut game, P.other(), sphere, Zone::Battlefield);
+    let land = put(&mut game, P, "Lotus Field", Zone::Battlefield);
+    for _ in 0..18 {
+        put(&mut game, P, "Nyxbloom Ancient", Zone::Battlefield);
+    }
+    let mut wide = game.clone();
+    for _ in 0..48 {
+        spawn(&mut wide, P.other(), sphere, Zone::Battlefield);
+    }
+    activate_output(&mut wide, land, GREEN_THREE);
+    Game::limit_next_legality_check(960);
+    let count = wide.check_work(|| {
+        let mut count = 0;
+        wide.visit_tap_production_replacements(&mut |_| {
+            count += 1;
+            false
+        });
+        count
+    });
+    assert_eq!(count, Some(67));
+
+    activate_output(&mut game, land, GREEN_THREE);
+    choose(
+        &mut game,
+        |action| matches!(action, Action::ChooseReplacement { source, .. } if source.card == provider),
+    );
+    assert_eq!(game.state.pending, Pending::Priority);
+    assert_eq!(game.state.players[P.index()].mana[5], 3u32.pow(18));
 }

@@ -3243,6 +3243,20 @@ impl<'g> FundingState<'g> {
             mana_lots::add_bonus_lots(&mut self.lots, &bonus.lots);
         }
     }
+    fn with_completed_tap_mana(
+        &self,
+        production: Mana,
+        quality: Option<mana_lots::Quality>,
+        output: &mana_tap_bonus::TapBonusOutput,
+    ) -> Option<Self> {
+        if !self.completed_mana_fits(production, output.total) {
+            return None;
+        }
+        let mut completed = self.clone();
+        completed.add_completed_mana(production, quality);
+        completed.add_funding_tap_bonus(output);
+        Some(completed)
+    }
     fn completed_mana_fits(&self, production: Mana, tap_bonus: Mana) -> bool {
         self.mana
             .into_iter()
@@ -8334,6 +8348,44 @@ impl Game {
             Some(value) => value,
             None => return false,
         };
+        self.tapped_mana_completion_fundable(
+            choice.player,
+            choice.previous.as_ref(),
+            [0; 6],
+            None,
+            |emit| choice.visit_output(bonus, emit),
+        )
+    }
+
+    pub(super) fn tap_production_output_fundable(
+        &self,
+        actor: Player,
+        previous: Option<&Pending>,
+        production: Mana,
+        quality: Option<mana_lots::Quality>,
+        receipt: &mana_tap_bonus::ManaTapReceipt,
+    ) -> bool {
+        self.tapped_mana_completion_fundable(actor, previous, production, quality, |emit| {
+            receipt.visit(production, emit)
+        })
+    }
+
+    fn tapped_mana_completion_fundable(
+        &self,
+        actor: Player,
+        previous: Option<&Pending>,
+        production: Mana,
+        quality: Option<mana_lots::Quality>,
+        visit: impl FnOnce(&mut dyn FnMut(&mana_tap_bonus::TapBonusOutput) -> bool) -> bool,
+    ) -> bool {
+        let pool = self.state.players[actor.index()].mana;
+        if pool
+            .into_iter()
+            .zip(production)
+            .any(|(held, output)| held.checked_add(output).is_none())
+        {
+            return false;
+        }
         if let Some(a) = &self.state.announcing {
             let goal = self.funding_goal(a);
             let mut world = FundingState::from_game_with_convoke(
@@ -8343,35 +8395,31 @@ impl Game {
             );
             world.set_purpose(self.purpose_for_item(&a.item));
             world.set_payment_context(a);
-            choice.visit_output(bonus, |output| {
-                if !world.completed_mana_fits([0; 6], output.total) {
-                    return false;
-                }
-                let mut completed = world.clone();
-                completed.add_funding_tap_bonus(output);
-                completed.reachable_with_evidence(&goal, a.evidence.as_ref().map(|e| e.threshold))
+            visit(&mut |output| {
+                world
+                    .with_completed_tap_mana(production, quality, output)
+                    .is_some_and(|completed| {
+                        completed.reachable_with_evidence(
+                            &goal,
+                            a.evidence.as_ref().map(|e| e.threshold),
+                        )
+                    })
             })
-        } else if let Some(goal) = choice
-            .previous
-            .as_ref()
-            .and_then(|pending| self.guided_mana_goal(pending))
-        {
+        } else if let Some(goal) = previous.and_then(|pending| self.guided_mana_goal(pending)) {
             let world = FundingState::from_game(self, &goal);
-            choice.visit_output(bonus, |output| {
-                if !world.completed_mana_fits([0; 6], output.total) {
-                    return false;
-                }
-                let mut completed = world.clone();
-                completed.add_funding_tap_bonus(output);
-                completed.reachable_with_evidence(&goal, None)
+            visit(&mut |output| {
+                world
+                    .with_completed_tap_mana(production, quality, output)
+                    .is_some_and(|completed| completed.reachable_with_evidence(&goal, None))
             })
         } else {
-            choice.visit_output(bonus, |output| {
-                self.state.players[choice.player.index()]
-                    .mana
-                    .into_iter()
+            visit(&mut |output| {
+                pool.into_iter()
+                    .zip(production)
                     .zip(output.total)
-                    .all(|(pool, addition)| pool.checked_add(addition).is_some())
+                    .all(|((held, base), bonus)| {
+                        u64::from(held) + u64::from(base) + u64::from(bonus) <= u64::from(u32::MAX)
+                    })
             })
         }
     }
