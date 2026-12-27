@@ -1213,18 +1213,23 @@ impl Game {
             let counts = self.cast_creature_type_counts(&a.item, base);
             return counts.into_iter().enumerate().any(|(index, count)| {
                 count >= required
-                    && self.target_payment_announcement_fundable(
+                    && self.price_target_payment_routes(
                         &a.with_cast_creature_type(
                             crate::cards::CreatureType::from_name(crate::CREATURE_TYPES[index])
                                 .or_rollback("validated taxonomy"),
                         ),
                         cost,
+                        source.card,
                     )
             });
         }
+        self.price_target_payment_routes(a, cost, source.card)
+    }
+
+    fn price_target_payment_routes(&self, a: &Announcement, cost: ManaCost, card: Card) -> bool {
         if a.needs_kicker() {
-            let independent = source.card.independent_kicker_costs().is_some();
-            return source.card.kicker_selections().any(|slots| {
+            let independent = card.independent_kicker_costs().is_some();
+            return card.kicker_selections().any(|slots| {
                 let mut proposal = a.clone();
                 proposal
                     .item
