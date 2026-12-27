@@ -447,16 +447,26 @@ impl EntryMove {
         world: &W,
         preview: impl FnOnce(&Self) -> Option<ObjectView>,
     ) {
-        self.loses_printed_land_abilities = self.destination == Zone::Battlefield
-            && self.face_down.is_none()
-            && !self.before.card.is_basic_land()
-            && subtypes::nonbasic_land_type_setters(world).next().is_some()
-            && (if self.requires_characteristic_preview(world) {
-                preview(self).map_or_else(|| self.entry_kinds(), |view| view.kinds)
-            } else {
-                self.entry_kinds()
-            }) & 2
-                != 0;
+        self.loses_printed_land_abilities = false;
+        if self.destination != Zone::Battlefield || self.face_down.is_some() {
+            return;
+        }
+        let basic_type_setter = !self.before.card.is_basic_land()
+            && subtypes::nonbasic_land_type_setters(world).next().is_some();
+        let mut named = subtypes::opposing_named_land_blankers(world, self.controller).peekable();
+        if !basic_type_setter && named.peek().is_none() {
+            return;
+        }
+        let preview = self
+            .requires_characteristic_preview(world)
+            .then(|| preview(self))
+            .flatten();
+        let (kinds, name) = preview.as_ref().map_or_else(
+            || (self.entry_kinds(), self.before.name),
+            |entrant| (entrant.kinds, entrant.name),
+        );
+        self.loses_printed_land_abilities =
+            kinds & 2 != 0 && (basic_type_setter || named.any(|(_, chosen)| chosen.matches(name)));
     }
 
     pub(super) fn apply_impending_cost(&mut self, cast: Option<CastInfo>) {

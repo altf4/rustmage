@@ -1483,6 +1483,39 @@ pub(super) fn nonbasic_land_type_setters<W: ability_world::CharacteristicWorld +
         .map(|(_, timestamp, kind)| (timestamp, kind))
 }
 
+pub(super) fn opposing_named_land_blankers<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    controller: Player,
+) -> impl Iterator<Item = (ObjectRef, crate::CardName)> {
+    world
+        .roles()
+        .into_iter()
+        .flat_map(|roles| &roles.ability_removal_sources)
+        .copied()
+        .filter_map(move |source| {
+            let provider = world.object(source.card);
+            if provider.zone != Zone::Battlefield
+                || world.reference(source.card) != source
+                || provider.controller == controller
+                || !world
+                    .definition(source.card)
+                    .static_ability_groups()
+                    .iter()
+                    .any(|group| {
+                        group.fragments.iter().any(|fragment| {
+                            matches!(fragment, StaticAbilityFragment::BlankOpposingNamedLands)
+                        }) && entry_modes::group_enabled(world, source, group)
+                    })
+            {
+                return None;
+            }
+            let Some(EntryChoiceValue::CardName(name)) = world.entry_value(source) else {
+                return None;
+            };
+            Some((source, name))
+        })
+}
+
 pub(super) fn is_nonbasic_land<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
@@ -1584,28 +1617,11 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
             .map(|row| ((row.timestamp, row.timestamp), Event::Clear)),
     );
     if land_since.is_some() {
+        let name = std::cell::LazyCell::new(|| world.name(id));
         events.extend(
-            world
-                .roles()
-                .into_iter()
-                .flat_map(|state| &state.characteristic_sources)
-                .copied()
-                .filter(|&source| {
-                    world.chosen_opposing_land_name_matches(source, id)
-                        && world
-                            .definition(source.card)
-                            .static_ability_groups()
-                            .iter()
-                            .any(|group| {
-                                group.fragments.iter().any(|fragment| {
-                                    matches!(
-                                        fragment,
-                                        StaticAbilityFragment::BlankOpposingNamedLands
-                                    )
-                                }) && entry_modes::group_enabled(world, source, group)
-                            })
-                })
-                .filter_map(|source| ability_evaluation::provider_time(world, source))
+            opposing_named_land_blankers(world, object.controller)
+                .filter(|(_, choice)| choice.matches(*name))
+                .filter_map(|(source, _)| ability_evaluation::provider_time(world, source))
                 .map(|time| (land_effect_order(time), Event::Clear)),
         );
         let clears_land_subtypes = |fragment: &StaticAbilityFragment| {
