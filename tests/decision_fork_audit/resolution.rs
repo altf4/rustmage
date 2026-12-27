@@ -60,18 +60,19 @@ fn additive_land_type(audit: &mut Audit) {
         ),
         ..CardRules::EMPTY
     };
-    let mut t = Deal::new(&["Forest", "Shock"])
+    let mut t = Deal::new(&["Highland Forest", "Shock"])
         .rules("Shock", &LAND)
         .start(audit);
-    t.land("Forest");
-    t.cast("Shock", Some(t.target("Forest")));
+    t.land("Highland Forest");
+    t.cast("Shock", Some(t.target("Highland Forest")));
     t.pass();
     assert_eq!(t.kind(), K::ResolutionBasicLandType);
     t.act(Action::ChooseBasicLandType {
         land_type: BasicLandType::Swamp,
     });
-    let land = t.id("Forest");
+    let land = t.id("Highland Forest");
     assert!(t.game().has_subtype(land, "Forest"));
+    assert!(t.game().has_subtype(land, "Mountain"));
     assert!(t.game().has_subtype(land, "Swamp"));
 }
 
