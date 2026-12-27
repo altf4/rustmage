@@ -1118,6 +1118,12 @@ impl<'g> FundingState<'g> {
                 mask: colors,
                 amount: u32::MAX,
             },
+            ManaProduction::ControlledLandManaTypes { with_plus_one, .. } => {
+                ManaProduction::Choice {
+                    mask: 0b11_1111,
+                    amount: u32::from(with_plus_one.unwrap_or(1).max(1)),
+                }
+            }
             ManaProduction::AnyColorChangingSource(amount) => ManaProduction::any_color(amount),
             ManaProduction::SacrificeManaValue(_) => {
                 production.with_sacrifice_mana_value(u64::from(u32::MAX))
@@ -4310,6 +4316,7 @@ impl<'g> FundingState<'g> {
                 let recipe = production.base();
                 let fixed = match recipe {
                     ManaProduction::ColorsAmongControlledPermanents
+                    | ManaProduction::ControlledLandManaTypes { .. }
                     | ManaProduction::ChosenColor
                     | ManaProduction::ChosenColorAmount(_)
                     | ManaProduction::CommanderIdentity

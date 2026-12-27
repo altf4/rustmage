@@ -99,6 +99,8 @@ mod mana_tap_bonus;
 pub use mana_tap_bonus::ManaTapBonus;
 #[path = "engine_mana_output.rs"]
 pub mod mana_output;
+#[path = "engine_reflected_mana.rs"]
+mod reflected_mana;
 pub use mana_output::ManaSplitChoiceView;
 #[doc(hidden)]
 #[path = "engine_turn_facts.rs"]

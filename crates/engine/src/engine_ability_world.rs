@@ -3155,6 +3155,10 @@ impl ManaInWorld for ManaProduction {
                     Self::Choice { mask, amount: 1 }
                 }
             }
+            Self::ControlledLandManaTypes {
+                gates_only,
+                with_plus_one,
+            } => reflected_mana::production(world, controller, source, gates_only, with_plus_one),
             Self::ColorsAmongControlledPermanents => {
                 let mask = self::controlled_colors(world, controller);
                 Self::Fixed(std::array::from_fn(|i| {

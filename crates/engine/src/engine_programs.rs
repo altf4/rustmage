@@ -14907,6 +14907,7 @@ impl Game {
                         | ManaProduction::ChosenColorAmount(_)
                         | ManaProduction::CommanderIdentity
                         | ManaProduction::ColorsAmongControlledPermanents
+                        | ManaProduction::ControlledLandManaTypes { .. }
                         | ManaProduction::TapLegendaryPermanentColor
                         | ManaProduction::AnyColorChangingSource(_)
                         | ManaProduction::ChoiceStat { .. }

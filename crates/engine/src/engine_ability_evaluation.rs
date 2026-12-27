@@ -36,6 +36,7 @@ struct Layers {
     ordinary: Option<Rc<AbilityEvaluation>>,
     inherited: Option<Rc<AbilityEvaluation>>,
     controlled_subtypes: Vec<(Player, &'static [&'static str], bool)>,
+    controlled_land_mana_types: [Option<[u8; 2]>; 2],
     attackers: Option<Vec<usize>>,
     blockers: Option<Vec<usize>>,
     block_pairs: Option<linear::IdSet>,
@@ -105,6 +106,7 @@ pub(super) fn during_visit<T>(world: &impl CharacteristicWorld, visit: impl FnOn
             ordinary: None,
             inherited: None,
             controlled_subtypes: Vec::new(),
+            controlled_land_mana_types: [None; 2],
             attackers: None,
             blockers: None,
             block_pairs: None,
@@ -150,6 +152,22 @@ fn current<W: CharacteristicWorld + ?Sized, T>(
             .filter(|view| view.owner == owner)
             .map(use_layers)
     })
+}
+
+pub(super) fn controlled_land_mana_types<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    controller: Player,
+    collect: impl FnOnce() -> [u8; 2],
+) -> [u8; 2] {
+    let player = controller.index();
+    if let Some(Some(types)) = current(world, |layers| layers.controlled_land_mana_types[player]) {
+        return types;
+    }
+    let types = collect();
+    current(world, |layers| {
+        layers.controlled_land_mana_types[player] = Some(types)
+    });
+    types
 }
 
 /// Index by physical card once per immutable visit. Overlays that do not

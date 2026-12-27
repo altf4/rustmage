@@ -1637,6 +1637,12 @@ pub enum ManaProduction {
     ChosenColorAmount(u32),
     AnyColorChangingSource(u32),
     ColorsAmongControlledPermanents,
+    /// One mana of a type a controlled land could produce. The optional
+    /// alternate amount applies while the ability source has a +1/+1 counter.
+    ControlledLandManaTypes {
+        gates_only: bool,
+        with_plus_one: Option<u16>,
+    },
     /// One color from the controller's commander identity, or no mana.
     CommanderIdentity,
     /// Add one mana of a color among controlled legendary permanents after tapping the source.
@@ -1814,6 +1820,7 @@ impl ManaProduction {
             Self::ChosenColor
             | Self::ChosenColorAmount(_)
             | Self::ColorsAmongControlledPermanents
+            | Self::ControlledLandManaTypes { .. }
             | Self::CommanderIdentity
             | Self::TapLegendaryPermanentColor
             | Self::SourceColorsWithOtherActivation

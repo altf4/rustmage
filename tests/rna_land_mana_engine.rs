@@ -1,0 +1,217 @@
+use crate::support::*;
+use rustmage_core::{
+    cards::{authored::CardRules, *},
+    engine::*,
+};
+
+const fn tap(program: &'static [Instruction], guard: ActivationGuard) -> ActivatedAbility {
+    ActivatedAbility {
+        exhaust: false,
+        guard,
+        origin: ActivationOrigin::Battlefield,
+        cycling: false,
+        cost: ActivationCost {
+            tap: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program,
+        sorcery: false,
+        once_per_turn: false,
+    }
+}
+
+const PLAZA: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[tap(
+        &[Instruction::AddMana(
+            ManaProduction::ControlledLandManaTypes {
+                gates_only: true,
+                with_plus_one: None,
+            },
+        )],
+        ActivationGuard::Always,
+    )],
+    ..CardRules::EMPTY
+};
+const REFLECTING_GATE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[tap(
+        &[Instruction::AddMana(
+            ManaProduction::ControlledLandManaTypes {
+                gates_only: false,
+                with_plus_one: None,
+            },
+        )],
+        ActivationGuard::Always,
+    )],
+    ..CardRules::EMPTY
+};
+const DRUID: CardRules = CardRules {
+    effect: Effect::Creature(0, 2),
+    activated: &[tap(
+        &[Instruction::AddMana(
+            ManaProduction::ControlledLandManaTypes {
+                gates_only: false,
+                with_plus_one: Some(3),
+            },
+        )],
+        ActivationGuard::Always,
+    )],
+    ..CardRules::EMPTY
+};
+const RESTRICTED_GATE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[tap(
+        &[Instruction::AddMana(ManaProduction::Choice {
+            mask: (1 << ChoiceColor::White.index()) | (1 << ChoiceColor::Colorless.index()),
+            amount: 1,
+        })],
+        ActivationGuard::Never,
+    )],
+    ..CardRules::EMPTY
+};
+
+fn outputs(game: &Game, source: CardId) -> Vec<Mana> {
+    let mut mana: Vec<_> = game
+        .legal_actions()
+        .into_iter()
+        .filter_map(|action| match action {
+            Action::ActivateMana {
+                card, production, ..
+            }
+            | Action::AnnounceMana {
+                card, production, ..
+            } if card == source => Some(production),
+            _ => None,
+        })
+        .collect();
+    mana.sort_unstable();
+    mana.dedup();
+    mana
+}
+
+#[test]
+fn gate_mana_types_ignore_tap_and_activation_conditions_and_see_colorless() {
+    let plaza = Card::from_name("Mobilized District").unwrap();
+    let restricted_gate = Card::from_name("Azorius Guildgate").unwrap();
+    let _fixture = fixture_rules::activate(&[(plaza, &PLAZA), (restricted_gate, &RESTRICTED_GATE)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    game.state.players[player.index()].mana = [0; 6];
+    let source = spawn(&mut game, player, plaza, Zone::Battlefield);
+    let gate = spawn(&mut game, player, restricted_gate, Zone::Battlefield);
+    put(&mut game, player, "Island", Zone::Battlefield);
+    put(
+        &mut game,
+        player.other(),
+        "Orzhov Guildgate",
+        Zone::Battlefield,
+    );
+    game.state.objects[gate as usize].tapped = true;
+    let colorless = [0, 0, 0, 0, 0, 1];
+    let white = [1, 0, 0, 0, 0, 0];
+    assert_eq!(outputs(&game, source), vec![colorless, white]);
+    assert!(outputs(&game, gate).is_empty());
+
+    let before = game.snapshot();
+    let menu = game.legal_actions();
+    let index = menu.iter().position(|action| matches!(action,
+        Action::ActivateMana { card, production, .. } if *card == source && *production == colorless
+    )).unwrap();
+    let mut raw = game.clone();
+    act(&mut raw, menu[index].clone());
+    game.apply_index(player, game.revision(), index).unwrap();
+    assert_eq!(raw.snapshot(), game.snapshot());
+    assert_eq!(game.state.players[player.index()].mana, colorless);
+    game.restore(&before).unwrap();
+    assert_eq!(outputs(&game, source), vec![colorless, white]);
+    game.move_object(gate, Zone::Graveyard);
+    assert_eq!(outputs(&game, source), vec![[0; 6]]);
+}
+
+#[test]
+fn reflected_land_types_close_cycles_only_from_concrete_output() {
+    let plaza = Card::from_name("Mobilized District").unwrap();
+    let reflecting_gate = Card::from_name("Gateway Plaza").unwrap();
+    let _fixture = fixture_rules::activate(&[(plaza, &PLAZA), (reflecting_gate, &REFLECTING_GATE)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, plaza, Zone::Battlefield);
+    let gate = spawn(&mut game, player, reflecting_gate, Zone::Battlefield);
+    for card in [source, gate] {
+        assert_eq!(outputs(&game, card), vec![[0; 6]]);
+    }
+    let land = put(&mut game, player, "Island", Zone::Battlefield);
+    game.state.objects[land as usize].tapped = true;
+    for card in [source, gate] {
+        assert_eq!(outputs(&game, card), vec![[0, 1, 0, 0, 0, 0]]);
+    }
+    game.move_object(land, Zone::Graveyard);
+    assert_eq!(outputs(&game, source), vec![[0; 6]]);
+}
+
+#[test]
+fn reflected_druid_produces_three_of_one_type_for_spell_funding() {
+    let druid = Card::from_name("Paradise Druid").unwrap();
+    let _fixture = fixture_rules::activate(&[(druid, &DRUID)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, druid, Zone::Battlefield);
+    game.state.objects[source as usize].summoning_sick = false;
+    game.state.players[player.index()].mana = [0; 6];
+    let island = put(&mut game, player, "Island", Zone::Battlefield);
+    let plains = put(&mut game, player, "Plains", Zone::Battlefield);
+    for land in [island, plains] {
+        game.state.objects[land as usize].tapped = true;
+    }
+    let cloudkin = put(&mut game, player, "Cloudkin Seer", Zone::Hand);
+    let announce = Action::AnnounceCast { card: cloudkin };
+    reject(&mut game, announce.clone());
+    game.add_counter(source, CounterKind::PlusOne, 1);
+    assert_eq!(
+        outputs(&game, source),
+        vec![[0, 3, 0, 0, 0, 0], [3, 0, 0, 0, 0, 0]]
+    );
+    act(&mut game, announce);
+    pay(&mut game);
+    assert!(game.object_view(source).tapped);
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+    settle(&mut game);
+    assert_eq!(game.object_view(cloudkin).zone, Zone::Battlefield);
+}
+
+#[test]
+fn reflected_land_outputs_share_the_scoped_land_inventory() {
+    let plaza = Card::from_name("Mobilized District").unwrap();
+    let restricted_gate = Card::from_name("Azorius Guildgate").unwrap();
+    let _fixture = fixture_rules::activate(&[(plaza, &PLAZA), (restricted_gate, &RESTRICTED_GATE)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let sources: Vec<_> = (0..18)
+        .map(|_| spawn(&mut game, player, plaza, Zone::Battlefield))
+        .collect();
+    for _ in 0..140 {
+        spawn(&mut game, player, restricted_gate, Zone::Battlefield);
+    }
+    let n = game.state.objects.len();
+    Game::limit_next_legality_check(12 * n);
+    assert_eq!(
+        game.check_work(|| ability_evaluation::during_visit(&game, || {
+            sources.iter().all(|&source| {
+                matches!(
+                    ability_world::ManaInWorld::in_world(
+                        PLAZA.activated[0].mana_production().unwrap(),
+                        &game,
+                        source
+                    ),
+                    ManaProduction::Choice {
+                        mask: 0b10_0001,
+                        amount: 1
+                    }
+                )
+            })
+        })),
+        Some(true)
+    );
+}
