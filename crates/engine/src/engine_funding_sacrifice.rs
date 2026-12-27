@@ -17,6 +17,7 @@ fn selected_sacrifice(
     };
     (spec.kind == EffectChoiceKind::Sacrifice
         && spec.filter.subtype.is_some()
+        && spec.filter.keywords == Keywords::NONE
         && ability.origin == ActivationOrigin::Battlefield
         && ability.guard == ActivationGuard::Always
         && ability.targets == TargetPlan::NONE
