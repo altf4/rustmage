@@ -650,3 +650,72 @@ fn optional_surveillance_stacks_before_one_private_look() {
     settle(&mut game);
     assert_eq!(game.state.players[opponent.index()].life, 19);
 }
+
+const SELECT_GRAVEYARD_CAST: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::Surveil(1),
+            Instruction::ChooseInstantSorceryGraveyardCastThisTurn,
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn the_graveyard_cast_selection_can_choose_its_own_surveilled_spell() {
+    let _rules = fixture_rules::activate(&[(Card::Opt, &SELECT_GRAVEYARD_CAST)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let selected = put(&mut game, player, "Shock", Zone::Library);
+    let foreign = put(&mut game, opponent, "Shock", Zone::Graveyard);
+    let creature = put(&mut game, player, "Bear Cub", Zone::Graveyard);
+    let other = put(&mut game, player, "Divination", Zone::Graveyard);
+    let selection = spawn(&mut game, player, Card::Opt, Zone::Hand);
+    cast(&mut game, selection, None);
+    pass_pair(&mut game);
+    arrange(&mut game, selected, LibraryDestination::Graveyard);
+    let choose = |game: &Game, card| Action::ChooseEffectObject {
+        object: game.object_ref(card),
+    };
+    for object in [foreign, creature, selection] {
+        let action = choose(&game, object);
+        reject(&mut game, action);
+    }
+    assert!(game.legal_actions().contains(&choose(&game, other)));
+    let pick = choose(&game, selected);
+    act(&mut game, pick);
+    let view = game.observe(player);
+    let [permission] = view.paid_graveyard_cast_permissions.as_slice() else {
+        panic!("expected one exact permission");
+    };
+    assert_eq!(permission.exact_card, Some(game.object_ref(selected)));
+    let paid = |game: &Game, card| Action::AnnounceGraveyardPaid {
+        object: game.object_ref(card),
+        permission: permission.id,
+        face: CastFace::Normal,
+        method: CastMethod::Normal,
+        flash_surcharge: false,
+    };
+    let wrong = paid(&game, other);
+    reject(&mut game, wrong);
+    let mut stale = game.clone();
+    stale.move_object(selected, Zone::Exile);
+    stale.move_object(selected, Zone::Graveyard);
+    let wrong = paid(&stale, selected);
+    reject(&mut stale, wrong);
+
+    let announce = paid(&game, selected);
+    act(&mut game, announce);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(opponent),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(selected).zone, Zone::Exile);
+    assert_eq!(game.state.players[opponent.index()].life, 18);
+}

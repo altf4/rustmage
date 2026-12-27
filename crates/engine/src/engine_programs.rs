@@ -20209,6 +20209,18 @@ impl Game {
                 Instruction::GrantLegendaryGraveyardPlayThisTurn => {
                     self.grant_legendary_graveyard_play_this_turn(&item);
                 }
+                Instruction::ChooseInstantSorceryGraveyardCastThisTurn => {
+                    if self.start_effect_choice(
+                        &item,
+                        EffectChoiceKind::GrantChosenGraveyardSpellCast,
+                        PlayerSet::Controller,
+                        evidence::cost(0).filter,
+                        1,
+                        None,
+                    ) {
+                        return Ok(());
+                    }
+                }
                 Instruction::GrantTargetedGraveyardCastWithExileReplacement
                 | Instruction::GrantTargetedGraveyardPlayTapped
                 | Instruction::GrantTargetedGraveyardCastUnlessOwnCreature { .. } => {

@@ -2527,6 +2527,8 @@ pub enum EffectChoiceKind {
     ExileOwnedControlledPermanentsRemember,
     /// Return a chosen subset of the controller's graveyard permanents together.
     ReturnDifferentNamedPermanents,
+    /// Choose one instant or sorcery card in the chooser’s graveyard.
+    GrantChosenGraveyardSpellCast,
     /// Copy a chosen subset of matching controlled permanents with different names in one batch.
     CopyDifferentNamedPermanents,
     /// Select any number of qualifying permanents until the exact ability source leaves.
@@ -5210,6 +5212,8 @@ pub enum Instruction {
     GrantSourceGraveyardCast,
     /// Allow this exact targeted card to be cast this turn, redirecting its spell from graveyard to exile.
     GrantTargetedGraveyardCastWithExileReplacement,
+    /// Choose an instant or sorcery card in your graveyard to cast this turn, with exile redirection.
+    ChooseInstantSorceryGraveyardCastThisTurn,
     /// This turn the targeted graveyard card may be played; a permanent played by this route enters tapped.
     GrantTargetedGraveyardPlayTapped,
     /// Allow ordinary plays of the exact legendary cards now in the controller's graveyard.

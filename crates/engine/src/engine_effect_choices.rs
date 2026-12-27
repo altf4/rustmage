@@ -1046,6 +1046,14 @@ impl Game {
             let name = self.object_name(object.card);
             return !name.is_empty() && !picks.contains(object) && !picks.shares_name(name);
         }
+        if choice.kind == EffectChoiceKind::GrantChosenGraveyardSpellCast {
+            return o.zone == Zone::Graveyard
+                && o.owner == player
+                && o.is_card()
+                && self.object_ref(object.card) == object
+                && self.current_kinds(object.card) & (4 | 8) != 0
+                && !picks.contains(object);
+        }
         if choice.kind == EffectChoiceKind::ShuffleFromEachGraveyard {
             return o.zone == Zone::Graveyard
                 && o.is_card()
@@ -4014,6 +4022,23 @@ impl Game {
                 self.refresh_controllers();
                 self.tap_objects_as(player, &[bearer.card]);
                 self.grant_keyword_effects(&[bearer.card], source, keywords);
+            }
+            return false;
+        }
+        if choice.kind == EffectChoiceKind::GrantChosenGraveyardSpellCast {
+            let resolution = self.state.active_resolution_mut();
+            let choice = resolution.choice.take().or_rollback("pending choice");
+            let item = &resolution.item;
+            if let Some(&object) = choice.selected[item.controller.index()].first() {
+                let item = item.clone();
+                self.grant_paid_graveyard_cast_this_turn(
+                    &item,
+                    graveyard_paid_casts::PaidGraveyardGrant::ExactCard {
+                        object,
+                        own_creature_target_surcharge: 0,
+                        play_tapped: false,
+                    },
+                );
             }
             return false;
         }
