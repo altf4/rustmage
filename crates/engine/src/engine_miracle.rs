@@ -225,7 +225,7 @@ impl Game {
                 DrawSubstitution::Cycling { source, kinds } => (source, 3, kinds),
                 DrawSubstitution::Look(source) => (source, 4, 0),
             };
-            seen.insert((linear::identity(Some(source)) << 18) | (kind << 16) | u128::from(value))
+            seen.insert((linear::identity(Some(source)) << 19) | (kind << 16) | u128::from(value))
         };
         for source in self.draw_exile_replacements(player) {
             let offer = DrawSubstitution::Next(source);

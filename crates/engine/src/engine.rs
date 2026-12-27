@@ -7444,6 +7444,8 @@ impl Game {
                         | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)
                         | EffectChoiceKind::CopyOtherControlledCastTarget
                         | EffectChoiceKind::CopyCastSpellToOtherCreature
+                        | EffectChoiceKind::GrantChosenGraveyardSpellCast
+                        | EffectChoiceKind::GraveyardCreaturesOnePerManaValue { .. }
                         | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
                         | EffectChoiceKind::CopyRememberedExileCastFree { .. }
                         | EffectChoiceKind::ReturnRememberedExileToLibrary

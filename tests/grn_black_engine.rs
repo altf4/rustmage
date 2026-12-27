@@ -306,7 +306,7 @@ fn creature_or_planeswalker_sacrifices_precede_discards_and_use_active_player_or
         }
         assert_eq!(game.actor(), Some(active));
         reject(&mut game, Action::Discard { card: active_hand });
-        let take_body = Action::ChooseEffectObject {
+        let take_body = Action::Sacrifice {
             object: game.object_ref(body),
         };
         let checkpoint = game.snapshot();
@@ -314,11 +314,11 @@ fn creature_or_planeswalker_sacrifices_precede_discards_and_use_active_player_or
         assert_eq!(game.actor(), Some(other));
         assert_eq!(game.object_view(body).zone, Zone::Battlefield);
         reject(&mut game, Action::Discard { card: discard });
-        let take_land = Action::ChooseEffectObject {
+        let take_land = Action::Sacrifice {
             object: game.object_ref(land),
         };
         reject(&mut game, take_land);
-        let take_walker = Action::ChooseEffectObject {
+        let take_walker = Action::Sacrifice {
             object: game.object_ref(walker),
         };
         let index = game

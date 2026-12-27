@@ -176,7 +176,7 @@ pub(super) enum LibraryArrangement {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct SurveilIncrease {
     look: usize,
-    offers: Vec<(ObjectRef, u16)>,
+    offers: legality_work::Rows<(ObjectRef, u16)>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -351,7 +351,7 @@ impl Game {
             ..Default::default()
         };
         if choice.surveil() {
-            let mut offers = Vec::new();
+            let mut offers = legality_work::Rows::default();
             for &id in self.state.static_sources.iter().rev() {
                 let source = &self.state.objects[id as usize];
                 if source.zone != Zone::Battlefield || source.controller != player {
@@ -433,7 +433,7 @@ impl Game {
         let arrangement = &mut self.state.active_resolution_mut().library;
         let choice = arrangement.as_mut().or_rollback("library arrangement");
         let increase = choice.increase.as_mut().or_rollback("surveil increase");
-        let (_, additional_cards) = increase.offers.pop().or_rollback("surveil provider");
+        let (_, additional_cards) = increase.offers.pop_last().or_rollback("surveil provider");
         if accept {
             increase.look = increase.look.saturating_add(usize::from(additional_cards));
         }
@@ -1173,6 +1173,17 @@ impl Game {
         (self.object_ref(source.id) == source.object
             && self.state.objects[source.id as usize].zone == zone)
             .then_some(source.id)
+    }
+
+    fn exact_source_eligible_for_exile_cost(
+        &self,
+        item: &SpellView,
+        zone: TargetZone,
+    ) -> Option<CardId> {
+        self.exact_source_in_zone(item, zone).filter(|&source| {
+            zone != TargetZone::Graveyard
+                || !CharacteristicWorld::graveyard_exile_prohibited(self, source)
+        })
     }
 
     pub(super) fn zone_triggers(
@@ -18359,7 +18370,16 @@ impl Game {
                             self.transformable_source(&item).is_some()
                         }
                         Instruction::MayIfSourceInZone { zone, .. } => {
-                            self.exact_source_in_zone(&item, zone).is_some()
+                            if matches!(
+                                resolution.program.get(resolution.pc),
+                                Some(Instruction::ExileSourceFromZoneOrSkip { zone: cost_zone, .. })
+                                    if *cost_zone == zone,
+                            ) {
+                                self.exact_source_eligible_for_exile_cost(&item, zone)
+                                    .is_some()
+                            } else {
+                                self.exact_source_in_zone(&item, zone).is_some()
+                            }
                         }
                         Instruction::MayIfDepartedSourceInGraveyardOrExile { .. } => {
                             self.departed_source_public_cards(&item).next().is_some()
@@ -20423,13 +20443,10 @@ impl Game {
                     }
                 }
                 Instruction::ExileSourceFromZoneOrSkip { zone, skip } => {
-                    let exiled = self
-                        .exact_source_in_zone(&item, zone)
-                        .is_some_and(|source| {
-                            let event = self.move_object(source, Zone::Exile);
-                            event.moved && event.destination == Zone::Exile
-                        });
-                    if !exiled {
+                    if let Some(source) = self.exact_source_eligible_for_exile_cost(&item, zone) {
+                        // A replacement can change the event after this resolution cost is paid.
+                        self.move_object_as_exile_cost(source, item.controller);
+                    } else {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
