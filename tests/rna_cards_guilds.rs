@@ -1603,15 +1603,8 @@ fn rna_guild_reprints_preserve_their_canonical_ids_and_gameplay() {
             target: Target::Card(spider),
         },
     );
-    if game
-        .legal_actions()
-        .contains(&Action::AllocateTargetAmount { amount: 3 })
-    {
-        act(&mut game, Action::AllocateTargetAmount { amount: 3 });
-    }
-    if game.legal_actions().contains(&Action::FinishTargets) {
-        act(&mut game, Action::FinishTargets);
-    }
+    act(&mut game, Action::FinishTargets);
+    act(&mut game, Action::AllocateTargetAmount { amount: 3 });
     pay(&mut game);
     settle(&mut game);
     assert_eq!(game.counter_count(spider, CounterKind::PlusOne), 8);
