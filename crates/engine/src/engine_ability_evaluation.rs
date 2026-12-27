@@ -171,7 +171,9 @@ pub(super) fn named_land_effects<W: CharacteristicWorld + ?Sized>(
     if let Some(found) = current(world, |layers| layers.named_land_effects.clone()).flatten() {
         return found;
     }
-    let found = Rc::new(subtypes::NamedLandEffects::collect(world));
+    let found = during_visit(world, || {
+        Rc::new(subtypes::NamedLandEffects::collect(world))
+    });
     current(world, |layers| {
         layers.named_land_effects = Some(Rc::clone(&found))
     });
@@ -2674,21 +2676,20 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     let self_only = origin.fragments.iter().all(|fragment| {
                         matches!(fragment, StaticAbilityFragment::KeywordGrant(_, grant) if grant.source_only)
                     });
-                    let target_count = if named_only {
-                        recipients.len()
+                    let first = if self_only { i } else { 0 };
+                    let end = if named_only {
+                        first
                     } else if self_only {
-                        1
+                        i + 1
                     } else {
                         game.state.objects.len()
                     };
-                    for target in 0..target_count {
-                        let id = if named_only {
-                            recipients[target]
-                        } else if self_only {
-                            i as CardId
-                        } else {
-                            target as CardId
-                        };
+                    let named: &[CardId] = if named_only { &recipients } else { &[] };
+                    let targets = named
+                        .iter()
+                        .copied()
+                        .chain((first..end).map(|target| target as CardId));
+                    for id in targets {
                         legality_work::charge(1);
                         if removes_named_lands {
                             characteristic_layers::type_reads(1);

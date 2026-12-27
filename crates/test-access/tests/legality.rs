@@ -708,6 +708,11 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "named_land_effects",
             "current",
         ),
+        (
+            "engine_ability_evaluation.rs",
+            "named_land_effects",
+            "during_visit",
+        ),
         ("engine_subtypes.rs", "collect", "charge"),
         ("engine_subtypes.rs", "clear_times", "rows"),
         ("engine_subtypes.rs", "for_source", "rows"),
