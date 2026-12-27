@@ -1255,3 +1255,139 @@ fn legendary_queries_scan_attachment_and_animation_sources_once_per_world() {
         );
     }
 }
+
+const KNIGHT_TAP_THRESHOLD: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            colored: [0, 0, 1, 0, 0, 0],
+            mana_component: true,
+            tap: true,
+            additional: Some(AdditionalCost {
+                kind: EffectChoiceKind::TapXPermanents,
+                filter: SacrificeFilter {
+                    kinds: 0,
+                    other: true,
+                    subtype: Some("Knight"),
+                    ..HISTORIC_HAND_FILTER
+                },
+            }),
+            ..ActivationCost::ZERO
+        },
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::PowerAtMostX {
+            base: &TargetRule::Creature,
+            x: None,
+        })),
+        program: &[Instruction::Destroy],
+        cycling: false,
+        exhaust: false,
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn knight_tap_threshold_keeps_all_raw_x_and_indexes_a_wide_funding_domain() {
+    let source_identity = card("Knight of the Ebon Legion");
+    let _rules = fixture_rules::activate(&[(source_identity, &KNIGHT_TAP_THRESHOLD)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, source_identity, Zone::Battlefield);
+    let mut contributors = Vec::new();
+    for _ in 0..72 {
+        let knight = put(&mut game, player, "Cavalier of Dawn", Zone::Battlefield);
+        game.state.objects[knight as usize].summoning_sick = true;
+        contributors.push(knight);
+    }
+    let foreign = put(&mut game, opponent, "Cavalier of Dawn", Zone::Battlefield);
+    let tapped = put(&mut game, player, "Cavalier of Dawn", Zone::Battlefield);
+    game.state.objects[tapped as usize].tapped = true;
+    let ordinary = spawn(&mut game, player, Card::HillGiant, Zone::Battlefield);
+    let mut targets = Vec::new();
+    for power in 0..=82 {
+        let target = spawn(&mut game, opponent, Card::GrizzlyBears, Zone::Battlefield);
+        game.state.objects[target as usize].growth.power = power - 2;
+        targets.push(target);
+    }
+    let trick = put(&mut game, opponent, "Giant Growth", Zone::Hand);
+    game.state.players[player.index()].mana = [0, 0, 1, 0, 0, 0];
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+
+    let snapshot = game.snapshot();
+    let mut interior = game.clone();
+    act(&mut interior, Action::ChooseX { value: 37 });
+    assert_eq!(interior.state.announcing.as_ref().unwrap().item.x, Some(37));
+    assert_eq!(game.snapshot(), snapshot);
+    assert_eq!(
+        game.x_choice().unwrap().intervals,
+        vec![XInterval {
+            minimum: 0,
+            maximum: 72
+        }]
+    );
+    reject(&mut game, Action::ChooseX { value: 73 });
+    let middle = Action::ChooseX { value: 36 };
+    let menu = game.legal_actions();
+    assert!(!menu.contains(&Action::ChooseX { value: 37 }));
+    let index = menu.iter().position(|action| *action == middle).unwrap();
+    let mut indexed = game.clone();
+    indexed.restore(&snapshot).unwrap();
+    indexed
+        .apply_index(player, indexed.revision(), index)
+        .unwrap();
+    act(&mut game, middle);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+
+    let target = targets[36];
+    reject(
+        &mut indexed,
+        Action::ChooseTarget {
+            target: Target::Card(targets[37]),
+        },
+    );
+    act(
+        &mut indexed,
+        Action::ChooseTarget {
+            target: Target::Card(target),
+        },
+    );
+    pay(&mut indexed);
+    choose(&mut indexed, |action| {
+        matches!(action, Action::ChooseCastCost { .. })
+    });
+    let pay_tap = |game: &Game, card| Action::ChooseAdditionalCost {
+        object: game.object_ref(card),
+    };
+    for card in [source, foreign, tapped, ordinary] {
+        let action = pay_tap(&indexed, card);
+        reject(&mut indexed, action);
+    }
+    for &knight in &contributors[..36] {
+        let action = pay_tap(&indexed, knight);
+        act(&mut indexed, action);
+    }
+    assert!(indexed.object_view(source).tapped);
+    for (index, &knight) in contributors.iter().enumerate() {
+        assert_eq!(indexed.object_view(knight).tapped, index < 36);
+    }
+    let mut defeated = indexed.clone();
+    settle(&mut defeated);
+    assert_eq!(defeated.object_view(target).zone, Zone::Graveyard);
+
+    act(&mut indexed, Action::Pass);
+    cast(&mut indexed, trick, Some(Target::Card(target)));
+    settle(&mut indexed);
+    assert_eq!(indexed.object_view(target).zone, Zone::Battlefield);
+    assert!(indexed.object_view(source).tapped);
+}
