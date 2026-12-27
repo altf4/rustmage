@@ -11688,6 +11688,7 @@
     20,
     17,
     0,
+    0,
     0
   ],
   "aliases": [
@@ -12054,6 +12055,10 @@
     [
       "@emblem/war-nissa-who-shakes-the-world",
       11163
+    ],
+    [
+      "@face-down/artifact-5-5",
+      11683
     ],
     [
       "@face-down/disguise",
@@ -402590,6 +402595,33 @@
       "kind": 0,
       "legendary": false,
       "basic": false
+    },
+    {
+      "index": 11683,
+      "module": "card_11683",
+      "path": "synthetic/face_down_artifact_creature.rs",
+      "set": "synthetic",
+      "category": "face_down",
+      "name": "",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "mana_cost": "",
+      "type_line": "Artifact Creature",
+      "oracle_keywords": [],
+      "standard_legal": false,
+      "legendary": false,
+      "kind": 17,
+      "basic": false,
+      "mana_color": null,
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0
     }
   ]
 }

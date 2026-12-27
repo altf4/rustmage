@@ -10,6 +10,7 @@ macro_rules! hand_cases {
         fn label(form: H) -> &'static str {
             match form {
                 $(H::$kind { $($field: _,)* } => stringify!($kind),)+
+        H::DeployFaceDownArtifacts => "DeployFaceDownArtifacts",
                 H::DiscardRevealed => "DiscardRevealed",
                 H::ExileRevealedForControlledCast => "ExileRevealedForControlledCast",
                 H::ExileRevealedNonlandCast => "ExileRevealedNonlandCast",

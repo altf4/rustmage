@@ -1271,7 +1271,7 @@ fn targeted_counters_prohibited<W: super::ability_world::CharacteristicWorld + ?
     object: ObjectRef,
 ) -> bool {
     world.roles().is_some_and(|roles| {
-        legality_work::rows(&roles.source_linked_effects).any(|row| {
+        legality_work::rows(&roles.source_linked_effects).iter().any(|row| {
             row.recipient == object
                 && row.kind == SourceLinkedEffectKind::PreventPermanentCounters
                 && source_linked_effects::active(world, row)
@@ -1802,7 +1802,7 @@ impl Game {
     ) -> bool {
         let world = self.characteristic_query();
         if self.state.roles.as_ref().is_some_and(|roles| {
-            legality_work::rows(&roles.source_linked_effects).any(|row| {
+            legality_work::rows(&roles.source_linked_effects).iter().any(|row| {
                 row.kind == SourceLinkedEffectKind::PreventPlayerCounters(player)
                     && source_linked_effects::active(&world, row)
             })
@@ -3496,13 +3496,15 @@ impl Game {
         }
         for player in [Player::P0, Player::P1] {
             for kind in crate::cards::PlayerCounterKind::ALL {
-                if self.turn_poison_prohibition_applies(player, kind)
-                    || (self.player_counters_prohibited_by_continuous_effect(player, kind)
-                        && !self_effects
-                            .iter()
-                            .any(|effect| effect.player == player && effect.kind == kind))
+                let amount = &mut player_counters[player.index()][kind.index()];
+                if *amount > 0
+                    && (self.turn_poison_prohibition_applies(player, kind)
+                        || (self.player_counters_prohibited_by_continuous_effect(player, kind)
+                            && !self_effects
+                                .iter()
+                                .any(|effect| effect.player == player && effect.kind == kind)))
                 {
-                    player_counters[player.index()][kind.index()] = 0;
+                    *amount = 0;
                 }
             }
         }
