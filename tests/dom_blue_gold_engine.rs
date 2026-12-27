@@ -645,6 +645,8 @@ fn countered_death_exile_returns_only_the_exact_card_at_its_owners_upkeep() {
             game.begin_step(Step::Upkeep);
             assert_eq!(game.state.pending_triggers.len(), 1);
             game.give_priority();
+            game.prepare_triggers();
+            assert_eq!(game.state.stack.len(), 1);
             if expected == 2 {
                 let mut stale = game.clone();
                 stale.move_object(creature, Zone::Graveyard);
@@ -794,9 +796,9 @@ const WHITE_ASSIGNED_DAMAGE: CardRules = CardRules {
                 opponent_only: false,
             }),
         ]),
-        &[Instruction::PowerDamage {
+        &[Instruction::CreaturePowerDamageBatch {
             source: 0,
-            recipient: 1,
+            recipients: CreaturePowerDamageRecipients::TargetGroup(1),
         }],
     ),
     ..CardRules::EMPTY
