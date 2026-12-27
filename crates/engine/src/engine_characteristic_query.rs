@@ -542,12 +542,13 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             maximum,
                             stats,
                         } if self.world.mana_value(id) <= maximum => Some(stats),
-                        StaticAbilityFragment::OtherControlledMulticoloredCreatureBonus(stats)
-                            if source != id
-                                && object.controller == self.object(id).controller
-                                && *multicolored.get_or_insert_with(|| {
-                                    self.world.colors(id).count_ones() >= 2
-                                }) =>
+                        StaticAbilityFragment::ControlledMulticoloredCreatureBonus {
+                            other,
+                            stats,
+                        } if (!other || source != id)
+                            && object.controller == self.object(id).controller
+                            && *multicolored
+                                .get_or_insert_with(|| self.world.colors(id).count_ones() >= 2) =>
                         {
                             Some(stats)
                         }

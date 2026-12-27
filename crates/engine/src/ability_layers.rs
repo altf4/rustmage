@@ -1348,8 +1348,11 @@ pub enum StaticAbilityFragment {
     },
     /// A layer-7c bonus to the source controller's current legendary creatures.
     ControlledLegendaryCreatureBonus(Stats),
-    /// A layer-7c bonus to the source controller's other multicolored creatures.
-    OtherControlledMulticoloredCreatureBonus(Stats),
+    /// A layer-7c bonus to the source controller's multicolored creatures.
+    ControlledMulticoloredCreatureBonus {
+        other: bool,
+        stats: Stats,
+    },
     /// Each controlled nontoken creature gets +1/+1 per other controlled creature sharing a name.
     NontokenCreatureBonusPerSameName,
     /// A layer-7c bonus to controlled legendary creatures, scaled by a live quantity.
