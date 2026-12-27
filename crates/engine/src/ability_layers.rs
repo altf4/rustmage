@@ -866,6 +866,8 @@ pub enum StaticAbilityFragment {
         keywords: Keywords,
     },
     PlayerHexproof,
+    /// Grant the current controller hexproof only during their own turn.
+    PlayerHexproofOnYourTurn,
     OpponentsVentureOncePerTurn,
     AdditionalOwnedDungeonRoomTrigger,
     PlayerProtectionFromOpponents,

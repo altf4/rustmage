@@ -750,6 +750,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
                             | crate::cards::StaticAbilityFragment::PlayerHexproofIfSourceCounter { .. }
                             | crate::cards::StaticAbilityFragment::PlayerHexproof
+                            | crate::cards::StaticAbilityFragment::PlayerHexproofOnYourTurn
                             | crate::cards::StaticAbilityFragment::OpponentsVentureOncePerTurn
                             | crate::cards::StaticAbilityFragment::AdditionalOwnedDungeonRoomTrigger
                             | crate::cards::StaticAbilityFragment::PlayerProtectionFromOpponents

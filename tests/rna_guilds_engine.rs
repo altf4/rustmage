@@ -1594,3 +1594,75 @@ fn countered_creature_entry_guard_excludes_self_and_rechecks_another_live_creatu
         assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 1);
     }
 }
+
+const TURN_HEXPROOF: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::SourceConditionalKeywords {
+                condition: StatValue::ControllerTurn,
+                keywords: Keywords::HEXPROOF,
+            },
+            StaticAbilityFragment::PlayerHexproofOnYourTurn,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn own_turn_hexproof_protects_the_live_source_and_controller_from_opponents_only() {
+    let definition = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &TURN_HEXPROOF)]);
+    let allowed_target = |game: &Game, target| {
+        game.legal_actions()
+            .contains(&Action::ChooseTarget { target })
+    };
+    for player in [Player::P0, Player::P1] {
+        let other = player.other();
+        let mut game = scenario(player);
+        let source = spawn(&mut game, player, definition, Zone::Battlefield);
+        let friendly = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let own_probe = put(&mut game, player, "Shock", Zone::Hand);
+        let enemy_probe = put(&mut game, other, "Shock", Zone::Hand);
+        let protected = [Target::Card(source), Target::Player(player)];
+        let mut own = game.clone();
+        act(&mut own, Action::AnnounceCast { card: own_probe });
+        assert!(
+            protected
+                .into_iter()
+                .all(|target| allowed_target(&own, target))
+        );
+
+        let mut attack = game.clone();
+        act(&mut attack, Action::Pass);
+        act(&mut attack, Action::AnnounceCast { card: enemy_probe });
+        assert!(
+            protected
+                .into_iter()
+                .all(|target| !allowed_target(&attack, target))
+        );
+        assert!(allowed_target(&attack, Target::Card(friendly)));
+        assert!(allowed_target(&attack, Target::Player(other)));
+
+        let mut enemy_turn = game.clone();
+        enemy_turn.state.active = other;
+        enemy_turn.state.priority = other;
+        act(&mut enemy_turn, Action::AnnounceCast { card: enemy_probe });
+        assert!(
+            protected
+                .into_iter()
+                .all(|target| allowed_target(&enemy_turn, target))
+        );
+
+        game.change_controller(game.object_ref(source), other);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::AnnounceCast { card: enemy_probe });
+        assert!(
+            protected
+                .into_iter()
+                .all(|target| allowed_target(&game, target))
+        );
+    }
+}

@@ -3528,7 +3528,7 @@ impl Game {
             return false;
         }
         let protected_colors = self.state.players[player.index()].hexproof_colors_until_end_turn;
-        let has_hexproof = self.player_has_hexproof(player)
+        let has_hexproof = self.player_has_hexproof(world, player)
             || protected_colors != 0
                 && self
                     .target_source_qualities(world, controller, source, qualification)
