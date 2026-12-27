@@ -26,13 +26,14 @@ fn cabal_paladin_recognizes_artifact_legendary_and_saga_casts() {
     let mut g = scenario(p);
     put(&mut g, p, "Cabal Paladin", Zone::Battlefield);
     for (name, expected) in [
-        ("Opt", 20),
+        ("Shock", 20),
         ("Swiftfoot Boots", 18),
         ("Yargle, Glutton of Urborg", 16),
         ("The Flame of Keld", 14),
     ] {
         let spell = put(&mut g, p, name, Zone::Hand);
-        cast(&mut g, spell, None);
+        let target = (name == "Shock").then_some(Target::Player(p));
+        cast(&mut g, spell, target);
         settle(&mut g);
         assert_eq!(g.state.players[p.other().index()].life, expected);
     }

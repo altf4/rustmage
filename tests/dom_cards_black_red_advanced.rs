@@ -190,12 +190,7 @@ fn jaya_ballard_restricts_her_mana_and_her_emblem_to_spells_of_the_printed_kinds
     pay(&mut rummage);
     passes(&mut rummage);
     act(&mut rummage, Action::Discard { card: creature });
-    if rummage
-        .legal_actions()
-        .contains(&Action::FinishEffectChoice)
-    {
-        act(&mut rummage, Action::FinishEffectChoice);
-    }
+    act(&mut rummage, Action::DeclineEffectPayment);
     settle(&mut rummage);
     assert_eq!(rummage.state.players[P.index()].cards_drawn_this_turn, 1);
     activate(&mut g, jaya, 2, None);
@@ -249,7 +244,6 @@ fn legendary_sorceries_require_a_legendary_creature_or_walker_and_keep_their_dis
     assert_eq!(damage.state.players[Q.index()].life, 18);
     act(&mut g, Action::AnnounceCast { card: offering });
     pick_target(&mut g, Target::Card(returnee));
-    finish(&mut g);
     pick_target(&mut g, Target::Card(enemy));
     finish(&mut g);
     pay(&mut g);

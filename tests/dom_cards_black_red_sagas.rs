@@ -182,6 +182,9 @@ fn flame_of_keld_discards_draws_and_amplifies_red_damage_after_departure() {
     let old = put(&mut g, p, "Opt", Zone::Hand);
     let saga = put(&mut g, p, "The Flame of Keld", Zone::Hand);
     cast(&mut g, saga, None);
+    passes(&mut g);
+    passes(&mut g);
+    act(&mut g, Action::Discard { card: old });
     settle(&mut g);
     assert_eq!(g.object_view(old).zone, Zone::Graveyard);
     chapter(&mut g);
