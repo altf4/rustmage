@@ -24,7 +24,7 @@ const WAND: &str = "Chaos Wand actually cast a revealed opponent-owned card";
 struct M19Mechanics {
     events: BTreeSet<&'static str>,
     receipts: Vec<Value>,
-    wand_offer: Option<(ObjectRef, Player)>,
+    wand_offer: Option<(u64, ObjectRef, Player)>,
 }
 
 fn object(view: &Observation, id: CardId) -> Option<&ObjectView> {
@@ -33,6 +33,16 @@ fn object(view: &Observation, id: CardId) -> Option<&ObjectView> {
 
 fn exact(view: &Observation, reference: ObjectRef) -> Option<&ObjectView> {
     object(view, reference.card).filter(|row| row.reference == reference)
+}
+
+fn source_named(packet: &SpellView, name: &str) -> bool {
+    packet
+        .source_identity()
+        .is_some_and(|(_, card)| card.name() == name)
+}
+
+fn next_incarnation(before: ObjectRef, after: ObjectRef) -> bool {
+    before.card == after.card && before.generation.checked_add(1) == Some(after.generation)
 }
 
 fn finishing<'a>(
@@ -59,13 +69,20 @@ impl M19Mechanics {
 impl Mechanics for M19Mechanics {
     fn preferred_action(&self, before: &Observation, actions: &[Action]) -> Option<usize> {
         actions.iter().position(|action| match action {
-            Action::CastExiledDuringResolution { .. } => !self.events.contains(WAND),
-            Action::SelectLibrary { .. } => before.resolving.as_ref().is_some_and(|packet| {
-                packet
-                    .source_identity()
-                    .is_some_and(|(_, card)| card.name() == "Militia Bugler")
-                    && !self.events.contains(BUGLER)
-            }),
+            Action::CastExiledDuringResolution { .. } => {
+                !self.events.contains(WAND)
+                    && before
+                        .resolving
+                        .as_ref()
+                        .is_some_and(|packet| source_named(packet, "Chaos Wand"))
+            }
+            Action::SelectLibrary { .. } => {
+                !self.events.contains(BUGLER)
+                    && before
+                        .resolving
+                        .as_ref()
+                        .is_some_and(|packet| source_named(packet, "Militia Bugler"))
+            }
             Action::Activate { card, .. }
             | Action::BeginActivate { card, .. }
             | Action::AnnounceActivate { card, .. } => {
@@ -73,14 +90,27 @@ impl Mechanics for M19Mechanics {
                     source.card.name() == "Chaos Wand" && !self.events.contains(WAND)
                 })
             }
+            Action::ChooseMode { mode: 0 } => {
+                !self.events.contains(CLEANSE)
+                    && before
+                        .announcing
+                        .as_ref()
+                        .is_some_and(|packet| source_named(packet, "Suncleanser"))
+                    && before.objects.iter().any(|row| {
+                        row.zone == Zone::Battlefield
+                            && row.kinds & 1 != 0
+                            && row.counters.has_any()
+                    })
+            }
             Action::ChooseTarget {
                 target: Target::Card(card),
             } => {
-                before.stack.last().is_some_and(|packet| {
-                    packet
-                        .source_identity()
-                        .is_some_and(|(_, card)| card.name() == "Suncleanser")
-                }) && object(before, *card).is_some_and(|row| row.counters.has_any())
+                !self.events.contains(CLEANSE)
+                    && before
+                        .announcing
+                        .as_ref()
+                        .is_some_and(|packet| source_named(packet, "Suncleanser"))
+                    && object(before, *card).is_some_and(|row| row.counters.has_any())
             }
             _ => false,
         })
@@ -96,74 +126,39 @@ impl Mechanics for M19Mechanics {
         if let Action::CastExiledDuringResolution { object, .. } = action
             && let Some(card) = exact(before, *object)
             && card.owner != before.viewer
-            && before.resolving.as_ref().is_some_and(|packet| {
-                packet
-                    .source_identity()
-                    .is_some_and(|(_, source)| source.name() == "Chaos Wand")
-            })
+            && let Some(wand) = before
+                .resolving
+                .as_ref()
+                .filter(|packet| source_named(packet, "Chaos Wand"))
         {
             assert_eq!(card.zone, Zone::Exile);
-            self.wand_offer = Some((*object, before.viewer));
+            self.wand_offer = Some((wand.id, *object, before.viewer));
         }
-        if let Some((exiled, controller)) = self.wand_offer
-            && let Some(packet) = after.stack.iter().find(|packet| {
-                packet.controller == controller
-                    && packet
-                        .cast
-                        .is_some_and(|cast| cast.origin == Zone::Exile && cast.payment == [0; 6])
+        if let Some((wand, exiled, controller)) = self.wand_offer {
+            if let Some(packet) = after.stack.iter().find(|packet| {
+                packet.kind == StackKind::Spell
+                    && !packet.is_copy
+                    && packet.cast.is_some_and(|cast| {
+                        cast.origin == Zone::Exile
+                            && cast.method == CastMethod::Free
+                            && cast.caster == controller
+                    })
                     && packet
                         .source_identity()
-                        .is_some_and(|(source, _)| source.card == exiled.card)
-            })
-        {
-            self.wand_offer = None;
-            self.note(
-                coverage,
-                WAND,
-                json!({ "exiled": exiled, "caster": controller, "packet": packet.id }),
-            );
-        }
-
-        for (seat, locks) in after
-            .next_players_untap_locks
-            .as_ref()
-            .into_iter()
-            .flatten()
-            .enumerate()
-        {
-            for &reference in locks {
-                if before
-                    .next_players_untap_locks
-                    .as_ref()
-                    .is_none_or(|old| !old[seat].contains(&reference))
-                    && let Some(new) = exact(after, reference)
-                        .filter(|row| row.zone == Zone::Battlefield && row.tapped)
-                    && let Some(old) = exact(before, reference).filter(|row| !row.tapped)
-                {
-                    assert_eq!(old.owner, new.owner);
-                    self.note(
-                        coverage,
-                        SLEEP,
-                        json!({ "creature": reference, "player": seat }),
-                    );
-                }
-            }
-        }
-
-        for linked in after.source_linked_effects.iter().flatten() {
-            if linked.kind == SourceLinkedEffectKind::PreventPermanentCounters
-                && before
-                    .source_linked_effects
-                    .as_ref()
-                    .is_none_or(|old| !old.contains(linked))
-                && exact(before, linked.recipient).is_some_and(|row| row.counters.has_any())
-                && exact(after, linked.recipient).is_some_and(|row| !row.counters.has_any())
-            {
+                        .is_some_and(|(source, _)| next_incarnation(exiled, source))
+            }) {
+                self.wand_offer = None;
                 self.note(
                     coverage,
-                    CLEANSE,
-                    json!({ "source": linked.source, "protected": linked.recipient }),
+                    WAND,
+                    json!({ "wand": wand, "exiled": exiled, "caster": controller, "packet": packet.id }),
                 );
+            } else if after
+                .resolving
+                .as_ref()
+                .is_none_or(|packet| packet.id != wand)
+            {
+                self.wand_offer = None;
             }
         }
 
@@ -175,18 +170,78 @@ impl Mechanics for M19Mechanics {
         };
         match definition.name() {
             "Militia Bugler" => {
-                if let Action::SelectLibrary { card } = action
-                    && before.library_selection.as_ref().is_some_and(|look| {
-                        !look.public && look.candidates.iter().any(|row| row.card == *card)
+                if matches!(action, Action::FinishLibrarySelection)
+                    && let Some(look) = before
+                        .library_selection
+                        .as_ref()
+                        .filter(|look| !look.public && look.reveal)
+                    && let Some(chosen) = look.selected.first()
+                    && let Some(revealed) = object(after, chosen.id).filter(|row| {
+                        row.zone == Zone::Hand
+                            && next_incarnation(chosen.reference, row.reference)
+                            && after.known_hand.contains(&row.reference)
                     })
-                    && let Some(selected) =
-                        object(after, *card).filter(|row| row.zone == Zone::Hand)
                 {
                     self.note(
                         coverage,
                         BUGLER,
-                        json!({ "source": source, "card": selected.reference }),
+                        json!({ "source": source, "card": revealed.reference }),
                     );
+                }
+            }
+            "Sleep" if packet.kind == StackKind::Spell => {
+                for target in &packet.targets {
+                    let Target::Player(player) = target.target else {
+                        continue;
+                    };
+                    let Some(locks) = &after.next_players_untap_locks else {
+                        continue;
+                    };
+                    let seat = player.index();
+                    for &reference in &locks[seat] {
+                        if before
+                            .next_players_untap_locks
+                            .as_ref()
+                            .is_none_or(|old| !old[seat].contains(&reference))
+                            && exact(before, reference).is_some_and(|row| {
+                                row.zone == Zone::Battlefield
+                                    && row.controller == player
+                                    && row.kinds & 1 != 0
+                                    && !row.tapped
+                            })
+                            && exact(after, reference)
+                                .is_some_and(|row| row.zone == Zone::Battlefield && row.tapped)
+                        {
+                            self.note(
+                                coverage,
+                                SLEEP,
+                                json!({ "creature": reference, "player": seat }),
+                            );
+                        }
+                    }
+                }
+            }
+            "Suncleanser" if packet.mode == Some(0) => {
+                for linked in after.source_linked_effects.iter().flatten() {
+                    if linked.kind == SourceLinkedEffectKind::PreventPermanentCounters
+                        && linked.source == source
+                        && packet
+                            .targets
+                            .iter()
+                            .any(|target| target.object == Some(linked.recipient))
+                        && before
+                            .source_linked_effects
+                            .as_ref()
+                            .is_none_or(|old| !old.contains(linked))
+                        && exact(before, linked.recipient).is_some_and(|row| row.counters.has_any())
+                        && exact(after, linked.recipient).is_some_and(|row| !row.counters.has_any())
+                    {
+                        self.note(
+                            coverage,
+                            CLEANSE,
+                            json!({ "source": source, "protected": linked.recipient }),
+                        );
+                    }
                 }
             }
             "Ajani's Pridemate" | "Dragon's Hoard" => {
@@ -195,7 +250,7 @@ impl Mechanics for M19Mechanics {
                 } else {
                     (CounterKind::PlusOne, PRIDEMATE)
                 };
-                if matches!(packet.kind, StackKind::TriggeredAbility { .. })
+                if matches!(packet.kind, StackKind::TriggeredAbility { ability: 0 })
                     && let (Some(old), Some(new)) = (exact(before, source), exact(after, source))
                     && new.counters.get(kind) == old.counters.get(kind) + 1
                 {
@@ -206,11 +261,14 @@ impl Mechanics for M19Mechanics {
                     );
                 }
             }
-            "Sai, Master Thopterist" => {
+            "Sai, Master Thopterist"
+                if matches!(packet.kind, StackKind::TriggeredAbility { ability: 0 }) =>
+            {
                 for token in &after.objects {
                     if token.zone == Zone::Battlefield
                         && token.controller == packet.controller
                         && token.is_token()
+                        && token.card == Card::from_catalogue_id(5266)
                         && token.kinds & 17 == 17
                         && token.keywords.contains(Keywords::FLYING)
                         && exact(before, token.reference).is_none()
@@ -223,7 +281,9 @@ impl Mechanics for M19Mechanics {
                     }
                 }
             }
-            "Goreclaw, Terror of Qal Sisma" => {
+            "Goreclaw, Terror of Qal Sisma"
+                if matches!(packet.kind, StackKind::TriggeredAbility { ability: 0 }) =>
+            {
                 for &id in &before.attackers {
                     if let Some(old) = object(before, id)
                         .filter(|row| row.controller == packet.controller && row.power >= 4)
