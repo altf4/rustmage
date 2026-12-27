@@ -212,7 +212,7 @@ fn disciple_has_five_mana_outputs_and_pays_its_dragon_cost() {
         expected[color] = 1;
         choose(
             &mut fork,
-            |a| matches!(a, Action::ActivateMana { card, ability: 0, production } if *card == disciple && *production == expected),
+            |a| matches!(a, Action::ActivateMana { card, ability: 0, production, .. } if *card == disciple && *production == expected),
         );
         assert_eq!(fork.state.players[P.index()].mana[color], 9);
         assert!(fork.object_view(disciple).tapped);
