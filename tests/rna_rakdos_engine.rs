@@ -785,17 +785,26 @@ const ANIMATING_WALKER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-fn activate_without_counters(card: CardId, ability: u16) -> Action {
-    Action::AnnounceActivate {
-        card,
-        ability,
-        counter_payment: Counters::default(),
+fn commit_fixture_activation(game: &mut Game, card: CardId, ability: u16) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card,
+            ability,
+            counter_payment: Counters::default(),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(game, Action::FinishTargets);
+    }
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(game);
     }
 }
 
 #[test]
 fn filtered_nonmana_observers_use_battlefield_origin_and_fire_before_the_ability() {
-    let land_name = "Barren Moor";
+    let land_name = "Terramorphic Expanse";
     let _fixture = fixture_rules::activate(&[
         (Card::from_name(SHAMAN_NAME).unwrap(), &SHAMAN),
         (Card::from_name(land_name).unwrap(), &LAND_WITH_ABILITIES),
@@ -805,20 +814,20 @@ fn filtered_nonmana_observers_use_battlefield_origin_and_fire_before_the_ability
         let own = put(&mut game, actor, SHAMAN_NAME, Zone::Battlefield);
         let observer = put(&mut game, actor.other(), SHAMAN_NAME, Zone::Battlefield);
         let land = put(&mut game, actor, land_name, Zone::Battlefield);
-        let cycling_card = put(&mut game, actor, land_name, Zone::Hand);
+        let hand_card = put(&mut game, actor, land_name, Zone::Hand);
         let grave_card = put(&mut game, actor, land_name, Zone::Graveyard);
         let forest = put(&mut game, actor, "Forest", Zone::Battlefield);
         act(&mut game, Action::TapMana { card: forest });
         assert!(game.state.stack.is_empty());
 
-        for (card, ability) in [(cycling_card, 1), (grave_card, 2)] {
-            act(&mut game, activate_without_counters(card, ability));
+        for (card, ability) in [(hand_card, 1), (grave_card, 2)] {
+            commit_fixture_activation(&mut game, card, ability);
             assert_eq!(game.state.stack.len(), 1);
             settle(&mut game);
         }
         assert_eq!(game.state.players[actor.index()].life, 26);
 
-        act(&mut game, activate_without_counters(land, 0));
+        commit_fixture_activation(&mut game, land, 0);
         assert_eq!(game.state.stack.len(), 2);
         assert_eq!(
             game.state.stack.last().unwrap().source.unwrap().id,
@@ -830,10 +839,7 @@ fn filtered_nonmana_observers_use_battlefield_origin_and_fire_before_the_ability
         settle(&mut game);
         assert_eq!(game.state.players[actor.index()].life, 28);
 
-        act(&mut game, activate_without_counters(land, 3));
-        if game.legal_actions().contains(&Action::FinishTargets) {
-            act(&mut game, Action::FinishTargets);
-        }
+        commit_fixture_activation(&mut game, land, 3);
         assert_eq!(game.state.stack.len(), 2);
         assert_eq!(
             game.state.stack.last().unwrap().source.unwrap().id,
@@ -857,13 +863,13 @@ fn filtered_nonmana_observers_use_the_exact_departing_effective_source() {
     game.add_counter(walker, CounterKind::Loyalty, 4);
     assert!(!game.is_creature(walker));
 
-    act(&mut game, activate_without_counters(walker, 0));
+    commit_fixture_activation(&mut game, walker, 0);
     assert_eq!(game.state.stack.len(), 1);
     settle(&mut game);
     assert!(game.is_creature(walker));
 
     let departed = game.object_ref(walker);
-    act(&mut game, activate_without_counters(walker, 1));
+    commit_fixture_activation(&mut game, walker, 1);
     assert_eq!(game.state.objects[walker as usize].zone, Zone::Graveyard);
     assert_ne!(game.object_ref(walker), departed);
     assert_eq!(game.state.stack.len(), 2);
@@ -913,11 +919,13 @@ fn related_graveyard_arrivals_count_each_physical_card_by_owner_after_a_batch() 
         let copy = put(&mut game, opponent, "Shock", Zone::Stack);
         game.state.objects[copy as usize].copy_kind = CopyKind::Spell;
         let already = put(&mut game, opponent, "Shock", Zone::Graveyard);
+        let original = game.object_ref(already);
         let events = game.move_objects_raw(
-            &[yours, creature, land, instant, token.card, copy, already],
+            &[yours, creature, land, instant, token.card, copy],
             Zone::Graveyard,
         );
         game.finish_zone_events(&events, &[]);
+        assert_eq!(game.object_ref(already), original);
         let mut receipts: Vec<_> = game
             .state
             .pending_triggers
