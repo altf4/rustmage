@@ -60,5 +60,6 @@
     "oracle_text_sha256": "f45664a092035e2cebc4fe6d5d4558c190f87014b1157dcd2151a80469f0b629",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_green_lands_merfolk.rs::path_of_discovery_explores_only_for_your_untargeted_entrant"
 }

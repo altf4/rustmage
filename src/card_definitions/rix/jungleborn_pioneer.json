@@ -55,5 +55,6 @@
     "oracle_text_sha256": "d6a33aa69b6b7b1a5b5a4f5e92c2d52371fb2950c74604551fd42aee9a792142",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_green_lands_merfolk.rs::jungleborn_pioneer_makes_a_blue_merfolk_with_hexproof"
 }
