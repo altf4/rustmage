@@ -2928,6 +2928,11 @@ pub enum EffectChoiceKind {
     },
     /// Choose one of the legal targeted cards in the controller's graveyard for their hand.
     GraveyardTargetForHand,
+    /// One mandatory choice for each eligible mana value, in ascending order.
+    GraveyardCreaturesOnePerManaValue {
+        values: &'static [u64],
+        current: Option<u64>,
+    },
     /// The selected player chooses from the resolving controller's public graveyard.
     ControllerGraveyardNonlegendaryCreature {
         types: &'static [&'static str],
@@ -6803,6 +6808,8 @@ pub enum Instruction {
     ChooseGraveyardReturnFromEach {
         kinds: u16,
     },
+    /// Choose one owned creature card for each available mana value; enter all together.
+    ReturnGraveyardCreaturesOnePerManaValue(&'static [u64]),
     ReturnGraveyardManaValue {
         kinds: u16,
         value: AmountValue,

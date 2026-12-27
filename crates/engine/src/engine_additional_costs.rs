@@ -2130,6 +2130,7 @@ impl Game {
             | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)
             | EffectChoiceKind::ReturnAttachmentRecipient { .. }
             | EffectChoiceKind::GraveyardCreatures { .. }
+            | EffectChoiceKind::GraveyardCreaturesOnePerManaValue { .. }
             | EffectChoiceKind::ControllerGraveyardNonlegendaryCreature { .. }
             | EffectChoiceKind::TargetGraveyardPermanentToBattlefield { .. }
             | EffectChoiceKind::ReturnGraveyardToHand { .. }

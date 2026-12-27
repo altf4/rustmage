@@ -310,16 +310,14 @@ fn creature_or_planeswalker_sacrifices_precede_discards_and_use_active_player_or
             object: game.object_ref(body),
         };
         let checkpoint = game.snapshot();
-        act(&mut game, take_body);
+        act(&mut game, take_body.clone());
         assert_eq!(game.actor(), Some(other));
         assert_eq!(game.object_view(body).zone, Zone::Battlefield);
         reject(&mut game, Action::Discard { card: discard });
-        reject(
-            &mut game,
-            Action::ChooseEffectObject {
-                object: game.object_ref(land),
-            },
-        );
+        let take_land = Action::ChooseEffectObject {
+            object: game.object_ref(land),
+        };
+        reject(&mut game, take_land);
         let take_walker = Action::ChooseEffectObject {
             object: game.object_ref(walker),
         };
@@ -345,5 +343,87 @@ fn creature_or_planeswalker_sacrifices_precede_discards_and_use_active_player_or
         act(&mut game, Action::Discard { card: discard });
         assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
         assert_eq!(game.object_view(active_hand).zone, Zone::Hand);
+    }
+}
+
+const ORDERED_GRAVEYARD_RETURN: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ReturnGraveyardCreaturesOnePerManaValue(&[
+            1, 2, 3,
+        ])],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn exact_mana_value_graveyard_groups_skip_empty_values_and_enter_together() {
+    let source = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(source, &ORDERED_GRAVEYARD_RETURN)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let anchor = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let first = put(&mut game, player, "Llanowar Elves", Zone::Graveyard);
+        let alternate = put(&mut game, player, "Elvish Mystic", Zone::Graveyard);
+        let other_owner = put(&mut game, player.other(), "Bear Cub", Zone::Graveyard);
+        let noncreature = put(&mut game, player, "Negate", Zone::Graveyard);
+        let mimic = put(
+            &mut game,
+            player,
+            "Glasspool Mimic // Glasspool Shore",
+            Zone::Graveyard,
+        );
+        let third = put(&mut game, player, "Warden of Evos Isle", Zone::Graveyard);
+        let spell = spawn(&mut game, player, source, Zone::Hand);
+        cast(&mut game, spell, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        let pick = |game: &Game, card| Action::ChooseEffectObject {
+            object: game.object_ref(card),
+        };
+        let first_pick = pick(&game, first);
+        let alternate_pick = pick(&game, alternate);
+        let mimic_pick = pick(&game, mimic);
+        let third_pick = pick(&game, third);
+        let other_owner_pick = pick(&game, other_owner);
+        let noncreature_pick = pick(&game, noncreature);
+        assert!(game.legal_actions().contains(&alternate_pick));
+        reject(&mut game, mimic_pick.clone());
+        reject(&mut game, other_owner_pick);
+        reject(&mut game, noncreature_pick);
+        reject(&mut game, Action::FinishEffectChoice);
+        act(&mut game, first_pick);
+        assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+        reject(&mut game, alternate_pick);
+        assert!(game.legal_actions().contains(&third_pick));
+        let checkpoint = game.snapshot();
+
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|choice| *choice == mimic_pick)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, game.revision(), index).unwrap();
+        act(&mut game, mimic_pick);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+
+        let illegal_copy = Action::ChooseEntryCopy {
+            object: Some(game.object_ref(first)),
+        };
+        reject(&mut game, illegal_copy);
+        let legal_copy = Action::ChooseEntryCopy {
+            object: Some(game.object_ref(anchor)),
+        };
+        act(&mut game, legal_copy);
+        assert_eq!(game.object_view(first).zone, Zone::Battlefield);
+        assert_eq!(game.object_view(mimic).name, "Hill Giant");
+        assert_eq!(game.object_view(third).zone, Zone::Graveyard);
+
+        game.restore(&checkpoint).unwrap();
+        act(&mut game, third_pick);
+        assert_eq!(game.object_view(first).zone, Zone::Battlefield);
+        assert_eq!(game.object_view(third).zone, Zone::Battlefield);
+        assert_eq!(game.object_view(mimic).zone, Zone::Graveyard);
     }
 }

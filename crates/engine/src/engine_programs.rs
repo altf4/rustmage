@@ -10632,6 +10632,21 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::ReturnGraveyardCreaturesOnePerManaValue(values) => {
+                    if self.start_effect_choice(
+                        &item,
+                        EffectChoiceKind::GraveyardCreaturesOnePerManaValue {
+                            values,
+                            current: None,
+                        },
+                        PlayerSet::Controller,
+                        evidence::cost(0).filter,
+                        1,
+                        None,
+                    ) {
+                        return Ok(());
+                    }
+                }
                 Instruction::ReturnGraveyardManaValue { kinds, value } => {
                     self.return_graveyard_mana_value(&item, kinds, value);
                 }

@@ -1048,6 +1048,11 @@ impl Game {
                 ))
                 && picks.owners[o.owner.index()] == 0;
         }
+        if let EffectChoiceKind::GraveyardCreaturesOnePerManaValue { current, .. } = choice.kind {
+            return o.owner == player
+                && self.graveyard_return_kind_matches(object, 1)
+                && current == Some(self.object_mana_value(object.card));
+        }
         if choice.kind == EffectChoiceKind::ReturnDifferentNamedPermanents {
             if o.owner != player
                 || !self.graveyard_return_kind_matches(object, crate::cards::PERMANENT_KINDS)
@@ -3246,6 +3251,13 @@ impl Game {
             self.state.active_resolution_mut().choice = Some(Box::new(choice));
             return self.advance_effect_choice();
         }
+        if matches!(
+            kind,
+            EffectChoiceKind::GraveyardCreaturesOnePerManaValue { .. }
+        ) {
+            self.state.active_resolution_mut().choice = Some(Box::new(choice));
+            return self.advance_effect_choice();
+        }
         if kind.ordered_permanent_choice() {
             self.prepare_ordered_permanent_choices(&mut choice, item.controller);
             self.state.active_resolution_mut().choice = Some(Box::new(choice));
@@ -3706,6 +3718,47 @@ impl Game {
         false
     }
 
+    fn advance_graveyard_mana_value_returns(&mut self, values: &'static [u64]) -> bool {
+        let resolution = self.state.active_resolution();
+        let player = resolution.item.controller;
+        let choice = resolution.choice.as_ref().or_rollback("pending choice");
+        let selected = &choice.selected[player.index()];
+        let previous = selected
+            .last()
+            .map(|object| self.object_mana_value(object.card));
+        let next = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter(|(_, object)| object.zone == Zone::Graveyard && object.owner == player)
+            .filter_map(|(id, _)| {
+                let object = self.object_ref(id as CardId);
+                self.graveyard_return_kind_matches(object, 1)
+                    .then(|| self.object_mana_value(object.card))
+            })
+            .filter(|value| previous.is_none_or(|prior| prior < *value) && values.contains(value))
+            .min();
+        let Some(current) = next else {
+            self.finish_graveyard_return_selection();
+            return false;
+        };
+        let required = selected.len() as u32 + 1;
+        let choice = self
+            .state
+            .active_resolution_mut()
+            .choice
+            .as_mut()
+            .or_rollback("pending choice");
+        choice.kind = EffectChoiceKind::GraveyardCreaturesOnePerManaValue {
+            values,
+            current: Some(current),
+        };
+        choice.required[player.index()] = required;
+        self.state.pending = Pending::EffectChoice { player };
+        true
+    }
+
     pub(super) fn advance_effect_choice(&mut self) -> bool {
         if self
             .state
@@ -3805,6 +3858,9 @@ impl Game {
                 player: self.state.active_resolution().item.controller,
             };
             return true;
+        }
+        if let EffectChoiceKind::GraveyardCreaturesOnePerManaValue { values, .. } = choice.kind {
+            return self.advance_graveyard_mana_value_returns(values);
         }
         let graveyard_return_limit = match choice.kind.payment_kind() {
             EffectChoiceKind::GraveyardCreatures { maximum, .. } => Some(maximum),
