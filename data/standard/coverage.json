@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "5eb64c32675d886b1c900ee0384a16fe15ad1f1040894b3f3d1549085d02aaf8",
+  "catalogue_version": "5e5835f7435685e63be7a2a6de66d8d1cb6f3ab897da43578d9bfb693d492b61",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 10349,
+  "implemented_total": 10362,
   "token_definitions": 388,
   "emblem_definitions": 42,
   "adventure_definitions": 105,
@@ -81394,8 +81394,8 @@
     {
       "name": "Azorius Locket",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/azorius_locket.rs",
       "set": "rna"
     },
@@ -81466,8 +81466,8 @@
     {
       "name": "Depose // Deploy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/depose_deploy.rs",
       "set": "rna"
     },
@@ -81490,24 +81490,24 @@
     {
       "name": "Dovin's Dismissal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/dovin_s_dismissal.rs",
       "set": "rna"
     },
     {
       "name": "Dovin, Architect of Law",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/dovin_architect_of_law.rs",
       "set": "rna"
     },
     {
       "name": "Dovin, Grand Arbiter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/dovin_grand_arbiter.rs",
       "set": "rna"
     },
@@ -81610,8 +81610,8 @@
     {
       "name": "Lawmage's Binding",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/lawmage_s_binding.rs",
       "set": "rna"
     },
@@ -81634,8 +81634,8 @@
     {
       "name": "Mesmerizing Benthid",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/mesmerizing_benthid.rs",
       "set": "rna"
     },
@@ -81650,8 +81650,8 @@
     {
       "name": "Persistent Petitioners",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/persistent_petitioners.rs",
       "set": "rna"
     },
@@ -81770,24 +81770,24 @@
     {
       "name": "Sky Tether",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/sky_tether.rs",
       "set": "rna"
     },
     {
       "name": "Slimebind",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/slimebind.rs",
       "set": "rna"
     },
     {
       "name": "Smothering Tithe",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/smothering_tithe.rs",
       "set": "rna"
     },
@@ -81834,8 +81834,8 @@
     {
       "name": "Swirling Torrent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/swirling_torrent.rs",
       "set": "rna"
     },
@@ -81898,8 +81898,8 @@
     {
       "name": "Warrant // Warden",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/warrant_warden.rs",
       "set": "rna"
     },
