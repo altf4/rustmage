@@ -74,7 +74,8 @@ impl FundingState<'_> {
         };
         ability_evaluation::during_visit(self, || {
             let mut checked = 0;
-            let mut visit = |(resource, entry): (usize, &Resource), checked: &mut usize| {
+            let mut projected = 0;
+            let mut visit = |(resource, entry): (usize, &Resource)| {
                 let object = &entry.object;
                 if object.zone != Zone::Battlefield || object.controller != goal.actor {
                     return false;
@@ -103,10 +104,10 @@ impl FundingState<'_> {
                         if proposed.is_some_and(|wanted| *wanted != action) {
                             return false;
                         }
-                        if *checked == MAX_PROJECTED_CHOICES {
+                        if checked == MAX_PROJECTED_CHOICES {
                             legality_work::remaining_actions_manual();
                         }
-                        *checked += 1;
+                        checked += 1;
                         if self.named_activation_generic_increase(entry.id) != 0
                             || self.mana_activation_life_increase(entry.id) != 0
                             || !self.game.activation_cost_available(
@@ -120,23 +121,29 @@ impl FundingState<'_> {
                             return false;
                         }
                         let source = self.reference(entry.id);
-                        let item = self.game.activation_item(goal.actor, entry.id, index);
+                        let item = self.game.activation_packet(goal.actor, entry.id, index);
                         if item.mana_activation_key().is_some_and(|key| {
                             legality_work::rows(&self.game.active_mana_activation_keys())
                                 .contains(&key)
                         }) {
                             return false;
                         }
-                        // Find one structural witness before projecting the
-                        // cost. Full sacrifice checks can scan live providers.
-                        // The action still asks the player to select and pay.
-                        let witness = self.resources.iter().find_map(|candidate| {
-                            let object = self.reference(candidate.id);
-                            (goal.reserve.is_none_or(|(reserved, _)| reserved != object)
-                                && self.matches_sacrifice_filter(spec, source, object))
-                            .then_some(object)
-                        });
-                        witness.is_some_and(|object| {
+                        // Each candidate is one exact, separately selectable
+                        // cost. Prefer self and cap whole-world checks even if
+                        // all structurally eligible costs would strand payment.
+                        let mut witness = |object| {
+                            if !self.matches_sacrifice_filter(spec, source, object)
+                                || goal.reserve.is_some_and(|(reserved, _)| reserved == object)
+                            {
+                                return false;
+                            }
+                            if projected == MAX_PROJECTED_CHOICES {
+                                if proposed.is_none() {
+                                    legality_work::remaining_actions_manual();
+                                }
+                                return false;
+                            }
+                            projected += 1;
                             self.selected_sacrifice_preserves_payment(
                                 goal,
                                 announcement,
@@ -145,8 +152,13 @@ impl FundingState<'_> {
                                 spec,
                                 production,
                                 object,
-                            ) && emit(action)
-                        })
+                            )
+                        };
+                        (witness(source)
+                            || self.resources.iter().any(|candidate| {
+                                candidate.id != entry.id && witness(self.reference(candidate.id))
+                            }))
+                            && emit(action)
                     })
             };
             if let Some((card, _)) = only {
@@ -156,12 +168,9 @@ impl FundingState<'_> {
                 return self
                     .resources
                     .get(resource)
-                    .is_some_and(|entry| visit((resource, entry), &mut checked));
+                    .is_some_and(|entry| visit((resource, entry)));
             }
-            self.resources
-                .iter()
-                .enumerate()
-                .any(|row| visit(row, &mut checked))
+            self.resources.iter().enumerate().any(visit)
         })
     }
 
