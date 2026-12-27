@@ -6651,6 +6651,8 @@ pub enum Instruction {
     /// An all-or-nothing, simultaneous fixed exchange of exactly two legal objects.
     ExchangeControlTargets,
     ExchangeControlTargetGroup(u16),
+    /// Exchange the exact surviving source and the single legal permanent target.
+    ExchangeControlSourceAndTarget,
     TakeOpposingArtifactsUntilEndTurn,
     /// Gain lasting control of the exact current tokens with this subtype, as one batch.
     GainControlOfTokensWithSubtype(&'static str),

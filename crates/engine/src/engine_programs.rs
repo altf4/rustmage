@@ -10100,6 +10100,9 @@ impl Game {
                 Instruction::DestroyOtherPermanentsExcept { kinds, subtype } => {
                     self.destroy_other_permanents_except(&item, kinds, subtype);
                 }
+                Instruction::ExchangeControlSourceAndTarget => {
+                    self.exchange_control_source_and_target(&item);
+                }
                 Instruction::ExchangeControlTargets => self.exchange_control_targets(&item, None),
                 Instruction::ExchangeControlTargetGroup(group) => {
                     self.exchange_control_targets(&item, Some(group))

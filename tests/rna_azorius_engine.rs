@@ -1370,3 +1370,96 @@ fn a_two_capacity_blocker_assigns_in_first_strike_and_rechecks_survivors_for_dou
         assert_eq!(game.object_view(blocker).damage, 3);
     }
 }
+
+const EXCHANGE_SOURCE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            generic: 5,
+            colored: [0, 1, 0, 0, 0, 0],
+            mana_component: true,
+            ..ActivationCost::ZERO
+        },
+        sorcery: true,
+        ..test_activation(
+            TargetPlan::Single(TargetSpec::one(TargetRule::NonlandPermanent)),
+            &[Instruction::ExchangeControlSourceAndTarget],
+        )
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn source_exchange_uses_two_exact_live_incarnations_and_current_controllers() {
+    let source_card = named("Phyrexian Arena");
+    let _rules = fixture_rules::activate(&[(source_card, &EXCHANGE_SOURCE)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let source = spawn(&mut game, player, source_card, Zone::Battlefield);
+        let theirs = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+        let ours = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let land = put(&mut game, opponent, "Forest", Zone::Battlefield);
+        let start = Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        };
+        let mut off_time = game.clone();
+        off_time.state.step = Step::End;
+        reject(&mut off_time, start.clone());
+
+        act(&mut game, start);
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(land),
+            },
+        );
+        let chosen = game.clone();
+        for target in [source, ours] {
+            let mut same_controller = chosen.clone();
+            act(
+                &mut same_controller,
+                Action::ChooseTarget {
+                    target: Target::Card(target),
+                },
+            );
+            pay(&mut same_controller);
+            settle(&mut same_controller);
+            assert_eq!(same_controller.object_view(source).controller, player);
+            assert_eq!(same_controller.object_view(target).controller, player);
+        }
+
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(theirs),
+            },
+        );
+        pay(&mut game);
+        let mut third_effect = game.clone();
+        third_effect.change_controller(third_effect.object_ref(source), opponent);
+        third_effect.change_controller(third_effect.object_ref(theirs), player);
+        settle(&mut third_effect);
+        assert_eq!(third_effect.object_view(source).controller, player);
+        assert_eq!(third_effect.object_view(theirs).controller, opponent);
+
+        for departed in [source, theirs] {
+            let mut blinked = game.clone();
+            let former = blinked.object_ref(departed);
+            blinked.move_object(departed, Zone::Exile);
+            blinked.move_object(departed, Zone::Battlefield);
+            assert_ne!(blinked.object_ref(departed), former);
+            settle(&mut blinked);
+            assert_eq!(blinked.object_view(source).controller, player);
+            assert_eq!(blinked.object_view(theirs).controller, opponent);
+        }
+
+        settle(&mut game);
+        assert_eq!(game.object_view(source).controller, opponent);
+        assert_eq!(game.object_view(theirs).controller, player);
+        assert_eq!(game.object_view(source).owner, player);
+        assert_eq!(game.object_view(theirs).owner, opponent);
+    }
+}

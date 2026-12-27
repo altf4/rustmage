@@ -529,6 +529,23 @@ impl Game {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn exchange_control_source_and_target(&mut self, item: &SpellView) {
+        let Some((source, _)) = item.source_identity().filter(|(source, _)| {
+            self.on_battlefield(source.card) && self.object_ref(source.card) == *source
+        }) else {
+            return;
+        };
+        let [bound] = item.targets.as_slice() else {
+            return;
+        };
+        let (Target::Card(id), Some(target)) = (bound.target, bound.object) else {
+            return;
+        };
+        if self.on_battlefield(id) && self.same_target_object(*bound) {
+            self.record_control_exchange(source, target);
+        }
+    }
+
     pub(super) fn exchange_control_targets(&mut self, item: &SpellView, group: Option<u16>) {
         let targets: Vec<_> = item
             .targets
