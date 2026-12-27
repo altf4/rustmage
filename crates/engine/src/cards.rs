@@ -8202,6 +8202,8 @@ pub enum Instruction {
     BeginOptionalWheel(u16),
     BeginOptionalShuffleWheel(u16),
     ShuffleHandAndGraveyardThenDraw(u16),
+    /// Both players shuffle their hands and graveyards first, then draw in turn order.
+    ShuffleHandsAndGraveyardsThenDraw(u16),
     AskOptionalWheel {
         first: bool,
         skip: usize,
@@ -9112,6 +9114,8 @@ pub enum Instruction {
     ExchangeHandAndGraveyard,
     ShuffleYourLibrary,
     ShuffleGraveyardIntoLibrary,
+    /// Each selected player shuffles their graveyard into their library, even if empty.
+    ShuffleGraveyardIntoLibraryFor(PlayerSet),
     /// Each selected player shuffles their controlled nonlands into their owners’ libraries.
     ShuffleControlledNonlandsIntoOwnersLibraries(PlayerSet),
     /// Shuffle the controller's qualifying graveyard cards and record actual arrivals.

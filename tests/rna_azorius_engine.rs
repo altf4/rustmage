@@ -1472,3 +1472,156 @@ fn source_exchange_uses_two_exact_live_incarnations_and_current_controllers() {
         assert_eq!(game.object_view(theirs).owner, opponent);
     }
 }
+
+const SHUFFLE_BOTH: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::ShuffleHandsAndGraveyardsThenDraw(3),
+            Instruction::ExileResolvingSpell,
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+const SHUFFLE_TARGET_GRAVEYARD: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+            opponent_only: false,
+        })),
+        &[
+            Instruction::ShuffleGraveyardIntoLibraryFor(PlayerSet::Targeted),
+            Instruction::Draw(PlayerSet::Controller, 1),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn both_players_shuffle_before_the_first_private_draw_and_finish_in_turn_order() {
+    let spell_card = named("Quick Study");
+    let _rules = fixture_rules::activate(&[(spell_card, &SHUFFLE_BOTH)]);
+    for active in [Player::P0, Player::P1] {
+        let caster = active.other();
+        let mut game = scenario(active);
+        put(
+            &mut game,
+            active,
+            "Lorehold, the Historian",
+            Zone::Battlefield,
+        );
+        for id in game.state.players[active.index()].library.clone() {
+            game.move_object(id, Zone::Exile);
+        }
+        for _ in 0..8 {
+            put(&mut game, active, "Opt", Zone::Library);
+        }
+        let incoming = [Player::P0, Player::P1].map(|player| {
+            [
+                put(&mut game, player, "Opt", Zone::Hand),
+                put(&mut game, player, "Shock", Zone::Graveyard),
+            ]
+        });
+        let spell = spawn(&mut game, caster, spell_card, Zone::Hand);
+        let mut rng = game.state.rng;
+        let mut libraries = [Player::P0, Player::P1]
+            .map(|player| game.state.players[player.index()].library.to_vec());
+        for player in [active, caster] {
+            let library = &mut libraries[player.index()];
+            library.extend(incoming[player.index()]);
+            rng.shuffle(library);
+        }
+
+        act(&mut game, Action::Pass);
+        cast(&mut game, spell, None);
+        pass_pair(&mut game);
+        assert_eq!(game.actor(), Some(active));
+        assert!(matches!(game.state.pending, Pending::MiracleReveal { .. }));
+        assert_eq!(game.state.rng, rng);
+        let drawn = libraries[active.index()].pop().unwrap();
+        assert_eq!(game.object_view(drawn).zone, Zone::Hand);
+        assert!(
+            !game
+                .observe(caster)
+                .objects
+                .iter()
+                .any(|object| object.id == drawn)
+        );
+        assert_eq!(
+            &game.state.players[active.index()].library[..],
+            libraries[active.index()]
+        );
+        assert_eq!(
+            &game.state.players[caster.index()].library[..],
+            libraries[caster.index()]
+        );
+        assert_eq!(game.state.players[caster.index()].cards_drawn_this_turn, 0);
+        for id in incoming[caster.index()] {
+            assert_eq!(game.object_view(id).zone, Zone::Library);
+        }
+        assert_eq!(game.object_view(spell).zone, Zone::Stack);
+
+        let saved = game.snapshot();
+        let decline = Action::DeclineMiracle;
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == decline)
+            .unwrap();
+        let mut fork = game.clone();
+        fork.apply_index(active, game.revision(), index).unwrap();
+        act(&mut game, decline.clone());
+        assert!(game.snapshot() == fork.snapshot());
+        fork.restore(&saved).unwrap();
+        act(&mut fork, decline);
+        assert!(game.snapshot() == fork.snapshot());
+        settle(&mut game);
+        assert_eq!(game.object_view(spell).zone, Zone::Exile);
+        for player in [active, caster] {
+            assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 3);
+        }
+        assert_eq!(game.state.rng, rng);
+        let active_length = libraries[active.index()].len() - 2;
+        libraries[active.index()].truncate(active_length);
+        let caster_length = libraries[caster.index()].len() - 3;
+        libraries[caster.index()].truncate(caster_length);
+        assert_eq!(
+            &game.state.players[active.index()].library[..],
+            libraries[active.index()]
+        );
+        assert_eq!(
+            &game.state.players[caster.index()].library[..],
+            libraries[caster.index()]
+        );
+    }
+}
+
+#[test]
+fn a_targeted_graveyard_shuffle_includes_empty_graveyards_and_draws_for_the_caster() {
+    let spell_card = named("Divination");
+    let _rules = fixture_rules::activate(&[(spell_card, &SHUFFLE_TARGET_GRAVEYARD)]);
+    for target_has_cards in [false, true] {
+        let caster = Player::P0;
+        let target = caster.other();
+        let mut game = scenario(caster);
+        let own = put(&mut game, caster, "Shock", Zone::Graveyard);
+        let known = put(&mut game, target, "Island", Zone::Library);
+        game.remember_library_top(target, game.object_ref(known));
+        let graveyard_card =
+            target_has_cards.then(|| put(&mut game, target, "Opt", Zone::Graveyard));
+        let mut expected = game.state.players[target.index()].library.to_vec();
+        expected.extend(graveyard_card);
+        let mut rng = game.state.rng;
+        rng.shuffle(&mut expected);
+        let spell = spawn(&mut game, caster, spell_card, Zone::Hand);
+        cast(&mut game, spell, Some(Target::Player(target)));
+        settle(&mut game);
+
+        assert_eq!(game.state.rng, rng);
+        assert_eq!(&game.state.players[target.index()].library[..], expected);
+        assert!(game.observe(caster).known_library_top[target.index()].is_none());
+        assert_eq!(game.object_view(own).zone, Zone::Graveyard);
+        assert_eq!(game.state.players[caster.index()].cards_drawn_this_turn, 1);
+        assert_eq!(game.state.players[target.index()].cards_drawn_this_turn, 0);
+    }
+}

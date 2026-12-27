@@ -6316,29 +6316,25 @@ impl Game {
             .or_rollback("optional wheel")
             .next += 1;
         if wheel.next == 0 {
-            let cause = self.state.active_resolution().item.controller;
-            let cards: Vec<_> = self
-                .state
-                .objects
-                .iter()
-                .enumerate()
-                .filter_map(|(id, object)| {
-                    ((object.zone == Zone::Hand
-                        || (wheel.shuffle && object.zone == Zone::Graveyard))
-                        && object.is_card()
-                        && wheel.choices[object.owner.index()] == Some(true))
-                    .then_some(id as CardId)
-                })
-                .collect();
             if wheel.shuffle {
-                let events = self.move_objects_raw(&cards, Zone::Library);
-                for player in [wheel.first, wheel.first.other()] {
-                    if wheel.choices[player.index()] == Some(true) {
-                        self.shuffle_library_cards(player);
-                    }
-                }
-                self.finish_zone_events(&events, &[]);
+                let players = [wheel.first, wheel.first.other()]
+                    .into_iter()
+                    .filter(|player| wheel.choices[player.index()] == Some(true));
+                self.shuffle_owned_zones_into_libraries(players, true);
             } else {
+                let cause = self.state.active_resolution().item.controller;
+                let cards: Vec<_> = self
+                    .state
+                    .objects
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(id, object)| {
+                        (object.zone == Zone::Hand
+                            && object.is_card()
+                            && wheel.choices[object.owner.index()] == Some(true))
+                        .then_some(id as CardId)
+                    })
+                    .collect();
                 self.discard_batch_with_after(&cards, None, Some(cause), None);
             }
         } else {
@@ -8049,6 +8045,12 @@ impl Game {
                 Instruction::ShuffleYourLibrary => {
                     self.shuffle_library_cards(item.controller);
                 }
+                Instruction::ShuffleGraveyardIntoLibraryFor(players) => {
+                    self.shuffle_owned_zones_into_libraries(
+                        self.program_players(players, &item),
+                        false,
+                    );
+                }
                 Instruction::ShuffleGraveyardIntoLibrary => {
                     let ids: Vec<_> = self
                         .state
@@ -9125,15 +9127,24 @@ impl Game {
                 Instruction::ExileAttackingCreatures(players) => {
                     self.exile_attacking_creatures(players, &item)
                 }
-                Instruction::ShuffleHandAndGraveyardThenDraw(amount) => {
-                    let mut choices = [Some(false); 2];
-                    choices[item.controller.index()] = Some(true);
+                Instruction::ShuffleHandAndGraveyardThenDraw(amount)
+                | Instruction::ShuffleHandsAndGraveyardsThenDraw(amount) => {
+                    let (first, choices) = if matches!(
+                        instruction,
+                        Instruction::ShuffleHandsAndGraveyardsThenDraw(_)
+                    ) {
+                        (self.state.active, [Some(true); 2])
+                    } else {
+                        let mut choices = [Some(false); 2];
+                        choices[item.controller.index()] = Some(true);
+                        (item.controller, choices)
+                    };
                     self.state
                         .resolving
                         .as_mut()
                         .ok_or("active resolution")?
                         .optional_wheel = Some(OptionalWheel {
-                        first: item.controller,
+                        first,
                         choices,
                         amount,
                         next: 0,

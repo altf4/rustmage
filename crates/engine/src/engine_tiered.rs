@@ -366,6 +366,31 @@ impl Game {
             Some(u64::try_from(count).capacity("shuffled card count exhausted"));
     }
 
+    pub(super) fn shuffle_owned_zones_into_libraries(
+        &mut self,
+        players: impl Iterator<Item = Player>,
+        include_hands: bool,
+    ) {
+        let players = players.collect::<Vec<_>>();
+        let cards: Vec<_> = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(id, object)| {
+                ((object.zone == Zone::Graveyard || include_hands && object.zone == Zone::Hand)
+                    && object.is_card()
+                    && players.contains(&object.owner))
+                .then_some(id as CardId)
+            })
+            .collect();
+        let events = self.move_objects_raw(&cards, Zone::Library);
+        for player in players {
+            self.shuffle_library_cards(player);
+        }
+        self.finish_zone_events(&events, &[]);
+    }
+
     pub(super) fn shuffle_cards_into_library(
         &mut self,
         player: Player,
