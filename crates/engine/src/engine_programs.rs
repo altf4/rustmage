@@ -15299,6 +15299,9 @@ impl Game {
                     None,
                     None,
                 ),
+                Instruction::SacrificeTargetsThenRevealTopPermanent => {
+                    self.sacrifice_targets_then_reveal_top_permanent(&item);
+                }
                 Instruction::SacrificeTarget { group } => {
                     let id = item.targets.iter().find_map(|bound| {
                         (bound.group == group && self.same_target_object(*bound))

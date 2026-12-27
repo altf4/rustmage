@@ -7880,6 +7880,9 @@ pub enum Instruction {
         exclude_source: bool,
         amount: u16,
     },
+    /// The targeted permanents' controllers sacrifice them together. Each
+    /// successful player reveals their top card and puts it onto the battlefield if permanent.
+    SacrificeTargetsThenRevealTopPermanent,
     SacrificeTarget {
         group: u16,
     },

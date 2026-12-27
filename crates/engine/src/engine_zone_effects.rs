@@ -364,6 +364,40 @@ impl Game {
         self.effect_counters(changes, replacements::ResumeMode::Program);
     }
 
+    pub(super) fn sacrifice_targets_then_reveal_top_permanent(&mut self, item: &SpellView) {
+        let sacrifices: Vec<_> = self
+            .target_batch_cards(&item.targets)
+            .filter(|&id| self.on_battlefield(id))
+            .map(|id| (self.state.objects[id as usize].controller, id))
+            .collect();
+        let mut sacrificed = [false; 2];
+        for event in self.sacrifice_effect_batch_outcome(&sacrifices) {
+            if let Some(player) = event.sacrificed_by {
+                sacrificed[player.index()] = true;
+            }
+        }
+
+        let mut moves = Vec::new();
+        for player in [self.state.active, self.state.active.other()] {
+            if !sacrificed[player.index()] {
+                continue;
+            }
+            let Some(id) = self.top_library_card(player) else {
+                continue;
+            };
+            self.remember_library_top(player, self.object_ref(id));
+            self.record_zone_reveal(self.state.objects[id as usize].card, player, Zone::Library);
+            if self.current_kinds(id) & crate::cards::PERMANENT_KINDS != 0 {
+                let mut movement = self.entry_move(id, Zone::Battlefield, false);
+                movement.public_origin = true;
+                moves.push(movement);
+            }
+        }
+        if !moves.is_empty() {
+            self.stage_entries(moves, None);
+        }
+    }
+
     pub(super) fn sacrifice_other_creatures_remember_graveyard(&mut self, item: &SpellView) {
         let source = item.source.or_rollback("sacrifice effect source").object;
         let creatures: Vec<_> = self

@@ -376,3 +376,123 @@ fn resolved_entry_exile_outlives_its_sacrifice_but_expires_at_cleanup() {
     game.move_object(caller, Zone::Battlefield);
     assert_eq!(game.object_view(caller).zone, Zone::Battlefield);
 }
+
+const OWN_PERMANENT: TargetRule = TargetRule::Object {
+    zone: TargetZone::Battlefield,
+    kinds: 0,
+    relation: 0,
+    other: false,
+    nonland: false,
+    tapped: false,
+    min_mana: 0,
+    max_mana: u32::MAX,
+};
+const FOE_PERMANENT: TargetRule = TargetRule::Object {
+    zone: TargetZone::Battlefield,
+    kinds: 0,
+    relation: 1,
+    other: false,
+    nonland: false,
+    tapped: false,
+    min_mana: 0,
+    max_mana: u32::MAX,
+};
+const SACRIFICE_AND_REVEAL: CardRules = CardRules {
+    effect: Effect::Creature(6, 6),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfAttacks,
+        targets: TargetPlan::Groups(&[
+            TargetSpec::one(OWN_PERMANENT),
+            TargetSpec::one(FOE_PERMANENT),
+        ]),
+        program: &[Instruction::SacrificeTargetsThenRevealTopPermanent],
+    }],
+    ..CardRules::EMPTY
+};
+const SACRIFICE_PROTECTION: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::OpponentCausedDiscardAndSacrificeProhibited],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn only_players_who_actually_sacrifice_reveal_and_deploy_their_top_card() {
+    let shield = Card::from_name("Omniscience").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &SACRIFICE_AND_REVEAL),
+        (shield, &SACRIFICE_PROTECTION),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut base = scenario(player);
+    let source = spawn(&mut base, player, Card::GrizzlyBears, Zone::Battlefield);
+    let own = put(&mut base, player, "Forest", Zone::Library);
+    let foe = put(&mut base, opponent, "Cancel", Zone::Library);
+    base.state.step = Step::Attackers;
+    base.state.pending = Pending::Attackers;
+
+    let mut no_opponent_target = base.clone();
+    act(&mut no_opponent_target, Action::Attack { card: source });
+    act(&mut no_opponent_target, Action::FinishAttackers);
+    assert!(no_opponent_target.state.stack.is_empty());
+    assert_eq!(no_opponent_target.state.pending, Pending::Priority);
+
+    let permanent = put(&mut base, opponent, "Mountain", Zone::Battlefield);
+    act(&mut base, Action::Attack { card: source });
+    act(&mut base, Action::FinishAttackers);
+    reject(
+        &mut base,
+        Action::ChooseTarget {
+            target: Target::Card(permanent),
+        },
+    );
+    act(
+        &mut base,
+        Action::ChooseTarget {
+            target: Target::Card(source),
+        },
+    );
+    act(
+        &mut base,
+        Action::ChooseTarget {
+            target: Target::Card(permanent),
+        },
+    );
+
+    let mut departed = base.clone();
+    departed.move_object(permanent, Zone::Hand);
+    let mut protected = base.clone();
+    spawn(&mut protected, opponent, shield, Zone::Battlefield);
+    let mut replaced = base.clone();
+    put(&mut replaced, player, "Rest in Peace", Zone::Battlefield);
+
+    let mut both_deploy = base.clone();
+    let other_top = put(&mut both_deploy, opponent, "Plains", Zone::Library);
+    settle(&mut both_deploy);
+    assert_eq!(both_deploy.object_view(own).zone, Zone::Battlefield);
+    assert_eq!(both_deploy.object_view(other_top).zone, Zone::Battlefield);
+
+    for (mut game, sacrificed, destination) in [
+        (base, true, Zone::Graveyard),
+        (departed, false, Zone::Hand),
+        (protected, false, Zone::Battlefield),
+        (replaced, true, Zone::Exile),
+    ] {
+        settle(&mut game);
+        assert_eq!(game.state.step, Step::Attackers);
+        assert_eq!(game.object_view(own).zone, Zone::Battlefield);
+        assert_eq!(game.object_view(permanent).zone, destination);
+        assert_eq!(game.object_view(foe).zone, Zone::Library);
+        assert_eq!(
+            game.observe(player)
+                .objects
+                .iter()
+                .any(|row| row.id == foe && row.card.name() == "Cancel"),
+            sacrificed
+        );
+    }
+}
