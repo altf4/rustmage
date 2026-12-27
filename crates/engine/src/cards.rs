@@ -4145,6 +4145,8 @@ pub enum Instruction {
     CounterAndMillForController {
         amount: u16,
     },
+    /// Attempt to counter the target spell, then deal damage to its controller.
+    CounterAndDamageController(u16),
     ReturnToHandCounted,
     DrawChosenCreatureType,
     GrantChosenCreatureTypeKeywords {

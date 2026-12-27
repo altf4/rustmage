@@ -7786,6 +7786,21 @@ impl Game {
                         }
                     }
                 }
+                Instruction::CounterAndDamageController(amount) => {
+                    if let Some((id, controller)) = item.targets.iter().find_map(|bound| {
+                        self.bound_stack_item(bound)
+                            .map(|victim| (victim.id, victim.controller))
+                    }) {
+                        self.counter_stack_item(id, false);
+                        self.apply_damage_batch(&[DamageEvent {
+                            source: self.program_damage_source(&item),
+                            target: Target::Player(controller),
+                            amount: i128::from(amount),
+                            combat: false,
+                            preventable: true,
+                        }]);
+                    }
+                }
                 Instruction::DrawChosenCreatureType => {
                     let typ = self
                         .state
