@@ -18222,6 +18222,9 @@ impl Game {
                 Instruction::ExileUntilSourceLeavesRememberPrior => {
                     self.exile_until_source_leaves_remember_prior(&item);
                 }
+                Instruction::ExileTargetAndMatchingNonlandsUntilSourceLeaves => {
+                    self.exile_target_and_matching_nonlands_until_source_leaves(&item);
+                }
                 Instruction::ExileBattlefieldUntilSourceLeaves { filters } => {
                     self.exile_battlefield_until_source_leaves(&item, filters)
                 }

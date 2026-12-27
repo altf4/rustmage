@@ -494,6 +494,33 @@ impl Game {
             .collect();
         Some((name, controller, ids))
     }
+    pub(super) fn exile_target_and_matching_nonlands_until_source_leaves(
+        &mut self,
+        item: &SpellView,
+    ) {
+        use ability_world::CharacteristicWorld;
+        let Some(source) = item
+            .source
+            .filter(|source| self.has_not_left_battlefield(source.object))
+        else {
+            return;
+        };
+        let Some((_, _, ids)) = self.target_name_group(item, |query, id, object, controller| {
+            object.controller == controller && query.kinds(id) & 2 == 0
+        }) else {
+            return;
+        };
+        let objects = ids
+            .into_iter()
+            .map(|id| self.object_ref(id))
+            .collect::<Vec<_>>();
+        self.exile_objects_until_source_leaves_origin(
+            source.object,
+            &objects,
+            item.source_ability_origin,
+        );
+    }
+
     pub(super) fn exile_target_and_matching_tokens(&mut self, item: &SpellView) {
         let Some((_, _, ids)) = self.target_name_group(item, |_, _, object, controller| {
             object.is_token() && object.controller == controller

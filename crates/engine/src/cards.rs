@@ -8967,6 +8967,9 @@ pub enum Instruction {
     /// surcharge only for spells cast using this permission.
     ExileTargetsPlayForOwnersWithOpponentSurcharge(std::num::NonZeroU32),
     ExileUntilSourceLeaves,
+    /// Exile the target and its controller's nonland permanents sharing its live name.
+    /// Use the exact source's leave-the-battlefield return for every actual exile.
+    ExileTargetAndMatchingNonlandsUntilSourceLeaves,
     /// Exile the creature identified by this event without targeting it.
     ExileEventPermanentUntilSourceLeaves,
     /// Exile the object in target group zero until the object in group one leaves.

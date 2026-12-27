@@ -1625,3 +1625,104 @@ fn a_targeted_graveyard_shuffle_includes_empty_graveyards_and_draws_for_the_cast
         assert_eq!(game.state.players[target.index()].cards_drawn_this_turn, 0);
     }
 }
+
+const NAME_COHORT_EXILE: CardRules = CardRules {
+    effect: Effect::Creature(1, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+            zone: TargetZone::Battlefield,
+            kinds: 0,
+            relation: 1,
+            other: false,
+            nonland: true,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        })),
+        program: &[Instruction::ExileTargetAndMatchingNonlandsUntilSourceLeaves],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn matching_nonland_exile_uses_the_live_target_name_controller_and_exact_source() {
+    let deputy = named("Grizzly Bears");
+    let _rules = fixture_rules::activate(&[(deputy, &NAME_COHORT_EXILE)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let source = spawn(&mut game, player, deputy, Zone::Hand);
+        let target = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+        let own = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let borrowed = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        game.change_controller(game.object_ref(borrowed), opponent);
+        game.state.objects[borrowed as usize].gained_keywords = Keywords::HEXPROOF;
+        let unrelated = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+        let recipe = game.copiable_recipe(target);
+        let token = game.state.objects.len() as CardId;
+        game.stage_copy_recipes(opponent, vec![recipe], 1, false);
+        game.advance_entries();
+        assert!(game.state.objects[token as usize].is_token());
+
+        cast(&mut game, source, None);
+        pass_pair(&mut game);
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(own),
+            },
+        );
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(borrowed),
+            },
+        );
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(target),
+            },
+        );
+        let source_ref = game.object_ref(source);
+
+        for departed in [source, target] {
+            let mut blinked = game.clone();
+            blinked.move_object(departed, Zone::Exile);
+            if departed == target {
+                blinked.move_object(departed, Zone::Battlefield);
+            }
+            settle(&mut blinked);
+            assert_eq!(blinked.object_view(borrowed).zone, Zone::Battlefield);
+            assert_eq!(blinked.object_view(token).zone, Zone::Battlefield);
+            assert!(blinked.state.exile_links.is_empty());
+        }
+
+        let mut phased = game.clone();
+        phased.phase_out_batch(&[source]);
+        settle(&mut phased);
+        assert_eq!(phased.object_view(borrowed).zone, Zone::Exile);
+
+        settle(&mut game);
+        for card in [target, borrowed] {
+            assert_eq!(game.object_view(card).zone, Zone::Exile);
+            assert!(
+                game.state
+                    .exile_links
+                    .iter()
+                    .any(|row| { row.source == source_ref && row.exiled == game.object_ref(card) })
+            );
+        }
+        assert_eq!(game.object_view(token).zone, Zone::Outside);
+        for card in [own, unrelated] {
+            assert_eq!(game.object_view(card).zone, Zone::Battlefield);
+        }
+        game.move_object(source, Zone::Graveyard);
+        for (card, owner) in [(target, opponent), (borrowed, player)] {
+            assert_eq!(game.object_view(card).zone, Zone::Battlefield);
+            assert_eq!(game.object_view(card).controller, owner);
+        }
+        assert_eq!(game.object_view(token).zone, Zone::Outside);
+    }
+}
