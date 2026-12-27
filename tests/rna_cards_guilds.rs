@@ -189,7 +189,7 @@ fn axebane_and_rubble_creatures_keep_printed_stats_and_blocking_rules() {
         let mut hybrid = scenario(player);
         let slinger = put(&mut hybrid, player, "Rubble Slinger", Zone::Hand);
         hybrid.state.players[player.index()].mana = mana;
-        let flier = put(&mut hybrid, player.other(), "Wind Drake", Zone::Battlefield);
+        let flier = put(&mut hybrid, player.other(), "Warden of Evos Isle", Zone::Battlefield);
         act(&mut hybrid, Action::AnnounceCast { card: slinger });
         if matches!(hybrid.state.pending, Pending::SpellCost { .. }) {
             choose(&mut hybrid, |action| {
@@ -270,7 +270,7 @@ fn forerunners_and_tower_defense_freeze_the_current_creature_sets() {
     let player = Player::P0;
     let mut game = scenario(player);
     let ally = put(&mut game, player, "Bear Cub", Zone::Battlefield);
-    let enemy = put(&mut game, player.other(), "Wind Drake", Zone::Battlefield);
+    let enemy = put(&mut game, player.other(), "Warden of Evos Isle", Zone::Battlefield);
     let source = put(&mut game, player, "End-Raze Forerunners", Zone::Hand);
     cast(&mut game, source, None);
     settle(&mut game);
@@ -620,8 +620,8 @@ fn root_snare_prevents_damage_to_both_combatants_and_bypasses_noncombat() {
 fn sagittars_volley_damages_only_the_opponents_fliers_after_destruction() {
     let p = Player::P0;
     let mut game = scenario(p);
-    let own = put(&mut game, p, "Wind Drake", Zone::Battlefield);
-    let opposing = put(&mut game, p.other(), "Wind Drake", Zone::Battlefield);
+    let own = put(&mut game, p, "Warden of Evos Isle", Zone::Battlefield);
+    let opposing = put(&mut game, p.other(), "Warden of Evos Isle", Zone::Battlefield);
     let ground = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
     let volley = put(&mut game, p, "Sagittars' Volley", Zone::Hand);
     cast(&mut game, volley, Some(Target::Card(own)));
