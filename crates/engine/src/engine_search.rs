@@ -82,9 +82,10 @@ pub(super) struct SearchChoice {
     pub distinct_powers: bool,
     pub paired_qualities: Option<&'static [crate::SearchFilter; 2]>,
     pub selected: legality_work::Rows<CardId>,
-    /// Revealed cards assigned by the active distribution chooser.
+    /// Cards assigned by the active distribution chooser.
     pub distributed: Option<legality_work::Rows<CardId>>,
-    pub revealed_cohort: Option<Box<[ObjectRef]>>,
+    /// Exact selected cards across a suspended distribution.
+    pub partition_cohort: Option<Box<[ObjectRef]>>,
     pub destination_pending: bool,
 }
 
@@ -164,7 +165,27 @@ impl SearchChoice {
             .copied()
             .chain(graveyard.into_iter().flatten())
     }
-    pub(super) fn exact_revealed_card(
+    pub(super) fn private_hand_partition(&self) -> bool {
+        self.spec.destination == SearchDestination::ControllerChosenHandRestGraveyard
+    }
+
+    pub(super) fn partitions_to_hand(&self) -> bool {
+        matches!(
+            self.spec.destination,
+            SearchDestination::ControllerChosenHandRestGraveyard
+                | SearchDestination::OpponentChosenHandRestGraveyard
+        )
+    }
+
+    pub(super) fn partition_searcher(&self, chooser: Player) -> Player {
+        if self.private_hand_partition() {
+            chooser
+        } else {
+            chooser.other()
+        }
+    }
+
+    pub(super) fn exact_partition_card(
         &self,
         game: &Game,
         player: Player,
@@ -481,7 +502,10 @@ impl Game {
         let choice = resolution.search.as_mut().or_rollback("search");
         let (player, count) = match choice.spec.destination {
             SearchDestination::BattlefieldThenHand { battlefield } => (chooser, battlefield),
-            SearchDestination::OpponentChosenHandRestGraveyard => (chooser.other(), 1),
+            SearchDestination::ControllerChosenHandRestGraveyard
+            | SearchDestination::OpponentChosenHandRestGraveyard => {
+                (choice.partition_searcher(chooser), 1)
+            }
             SearchDestination::BattlefieldAndOpponentChosenGraveyard { graveyard } => {
                 (chooser.other(), graveyard)
             }
@@ -516,18 +540,20 @@ impl Game {
             return;
         }
         match choice.spec.destination {
-            SearchDestination::OpponentChosenHandRestGraveyard => {
-                if choice.revealed_cohort.is_some() {
-                    // No original candidate remains for the opponent to assign.
-                    self.commit_search(player.other());
+            SearchDestination::ControllerChosenHandRestGraveyard
+            | SearchDestination::OpponentChosenHandRestGraveyard => {
+                if choice.partition_cohort.is_some() {
+                    // No original candidate remains for the chooser to assign.
+                    let searcher = choice.partition_searcher(player);
+                    self.commit_search(searcher);
                 } else {
-                    self.reveal_search_partition(player, 1);
+                    self.start_search_partition(player, 1);
                 }
                 return;
             }
             SearchDestination::OpponentChosenShuffleRestHand { shuffle }
             | SearchDestination::OpponentChosenShuffleRestBattlefield { shuffle } => {
-                self.reveal_search_partition(player, shuffle);
+                self.start_search_partition(player, shuffle);
                 return;
             }
             SearchDestination::BattlefieldThenHand { battlefield } => {
@@ -568,7 +594,7 @@ impl Game {
         self.commit_search(player);
     }
 
-    fn reveal_search_partition(&mut self, player: Player, count: u16) {
+    fn start_search_partition(&mut self, player: Player, count: u16) {
         let choice = self
             .state
             .resolving
@@ -577,15 +603,23 @@ impl Game {
             .search
             .as_ref()
             .or_rollback("search");
-        assert!(choice.spec.reveal && !choice.defer_shuffle);
+        let private = choice.private_hand_partition();
+        assert_ne!(choice.spec.reveal, private);
+        assert!(!choice.defer_shuffle);
         let cohort: Box<[_]> = choice
             .selected
             .iter()
             .map(|&card| self.object_ref(card))
             .collect();
-        for object in &cohort {
-            let card = self.state.objects[object.card as usize].card;
-            self.record_zone_reveal(card, player, self.state.objects[object.card as usize].zone);
+        if !private {
+            for object in &cohort {
+                let card = self.state.objects[object.card as usize].card;
+                self.record_zone_reveal(
+                    card,
+                    player,
+                    self.state.objects[object.card as usize].zone,
+                );
+            }
         }
         let choice = self
             .state
@@ -601,10 +635,10 @@ impl Game {
         } else {
             choice.selected.clone()
         });
-        choice.revealed_cohort = Some(cohort);
+        choice.partition_cohort = Some(cohort);
         if needs_choice {
             self.state.pending = Pending::EffectSearch {
-                player: player.other(),
+                player: if private { player } else { player.other() },
             };
         } else {
             self.commit_search(player);
@@ -670,14 +704,14 @@ impl Game {
             SearchDestination::OpponentChosenShuffleRestBattlefield { .. }
         );
         let cohort = choice
-            .revealed_cohort
+            .partition_cohort
             .as_ref()
             .or_rollback("revealed search cohort");
         let to_library: Vec<_> = cohort
             .iter()
             .copied()
             .filter(|object| {
-                choice.exact_revealed_card(self, player, *object)
+                choice.exact_partition_card(self, player, *object)
                     && assigned.contains(&object.card)
                     && self.state.objects[object.card as usize].zone == Zone::Graveyard
             })
@@ -691,7 +725,7 @@ impl Game {
             .iter()
             .copied()
             .filter(|object| {
-                choice.exact_revealed_card(self, player, *object)
+                choice.exact_partition_card(self, player, *object)
                     && !assigned.contains(&object.card)
             })
             .map(|object| object.card)
@@ -946,7 +980,8 @@ impl Game {
         }
         // A private search does not disclose whether the previously known top
         // was chosen or shuffled away. A singleton library is still deducible.
-        if (choice.spec.destination == SearchDestination::ExileFaceDown
+        if (choice.private_hand_partition()
+            || choice.spec.destination == SearchDestination::ExileFaceDown
             || choice.spec.destination == SearchDestination::Hand && !choice.spec.reveal)
             && self.state.players[player.index()].library.len() > 1
         {
@@ -967,7 +1002,7 @@ impl Game {
             self.run_program();
             return;
         }
-        let already_revealed = choice.revealed_cohort.is_some()
+        let already_revealed = choice.partition_cohort.is_some()
             || matches!(
                 choice.spec.destination,
                 SearchDestination::BattlefieldAndOpponentChosenGraveyard { graveyard }
@@ -998,11 +1033,11 @@ impl Game {
             self.run_program();
             return;
         }
-        if let Some(cohort) = &choice.revealed_cohort {
+        if let Some(cohort) = &choice.partition_cohort {
             choice.selected = cohort
                 .iter()
                 .copied()
-                .filter(|&object| choice.exact_revealed_card(self, player, object))
+                .filter(|&object| choice.exact_partition_card(self, player, object))
                 .map(|object| object.card)
                 .collect();
         }
@@ -1076,7 +1111,8 @@ impl Game {
                             Zone::Battlefield
                         }
                     }
-                    SearchDestination::OpponentChosenHandRestGraveyard => {
+                    SearchDestination::ControllerChosenHandRestGraveyard
+                    | SearchDestination::OpponentChosenHandRestGraveyard => {
                         if choice
                             .distributed
                             .as_ref()
@@ -1453,7 +1489,7 @@ impl Game {
                 paired_qualities: None,
                 selected: Default::default(),
                 distributed: None,
-                revealed_cohort: None,
+                partition_cohort: None,
                 destination_pending: false,
             }));
             self.state.pending = Pending::EffectSearch { player };

@@ -194,3 +194,145 @@ fn mandatory_mixed_exile_stops_at_exhaustion_even_for_a_large_life_loss() {
     }
     assert_eq!(game.outcome(), Some(Outcome::Winner(player.other())));
 }
+
+const PRIVATE_SPLIT: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::SearchRequired(SearchSpec {
+            filter: SearchFilter::Any,
+            maximum: 2,
+            destination: SearchDestination::ControllerChosenHandRestGraveyard,
+            tapped: false,
+            reveal: false,
+        })],
+    ),
+    ..CardRules::EMPTY
+};
+
+const SEARCH_OBSERVER: CardRules = CardRules {
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::LibrarySearched {
+            relation: CastRelation::You,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    }],
+    ..LOSS_PROTECTION
+};
+
+#[test]
+fn private_search_split_replays_each_assignment_and_shuffles_once() {
+    let _rules = fixture_rules::activate(&[
+        (Card::Shock, &PRIVATE_SPLIT),
+        (Card::HillGiant, &SEARCH_OBSERVER),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let opponent = player.other();
+        spawn(&mut game, player, Card::HillGiant, Zone::Battlefield);
+        let a = put(&mut game, player, "Mountain", Zone::Library);
+        let b = put(&mut game, player, "Island", Zone::Library);
+        let untouched = game.state.players[player.index()].library[0];
+        let spell = spawn(&mut game, player, Card::Shock, Zone::Hand);
+        cast(&mut game, spell, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        reject(&mut game, Action::FinishSearch);
+        act(&mut game, Action::ChooseSearch { card: a });
+        reject(&mut game, Action::FinishSearch);
+        act(&mut game, Action::ChooseSearch { card: b });
+        act(&mut game, Action::FinishSearch);
+
+        assert_eq!(game.actor(), Some(player));
+        assert_eq!(game.state.players[player.index()].life, 20);
+        let exact = [game.object_ref(a), game.object_ref(b)];
+        let own = game.observe(player).search_distribution.unwrap();
+        assert_eq!(own.hand_count, Some(1));
+        assert_eq!(own.graveyard_count, Some(1));
+        assert_eq!(
+            own.candidates
+                .iter()
+                .map(|o| o.reference)
+                .collect::<Vec<_>>(),
+            exact
+        );
+        let other = game.observe(opponent);
+        assert!(other.search_distribution.is_none());
+        assert!(other.search_choice.is_none());
+        assert!(other.zone_reveals.is_empty());
+
+        let unrelated = game.object_ref(untouched);
+        reject(&mut game, Action::ChooseSearchHand { object: unrelated });
+        reject(&mut game, Action::FinishSearch);
+        let root = game.snapshot();
+        let mut expected: Vec<_> = game.state.players[player.index()]
+            .library
+            .iter()
+            .copied()
+            .filter(|id| ![a, b].contains(id))
+            .collect();
+        let mut expected_rng = game.state.rng;
+        expected_rng.shuffle(&mut expected);
+        for (index, object) in exact.into_iter().enumerate() {
+            let action = Action::ChooseSearchHand { object };
+            let action_index = game
+                .legal_actions()
+                .iter()
+                .position(|a| a == &action)
+                .unwrap();
+            let mut indexed = game.clone();
+            indexed
+                .apply_index(player, game.revision(), action_index)
+                .unwrap();
+            act(&mut game, action);
+            assert_eq!(game.snapshot(), indexed.snapshot());
+
+            settle(&mut game);
+            assert_eq!(game.object_view(object.card).zone, Zone::Hand);
+            assert_eq!(
+                game.object_view(exact[1 - index].card).zone,
+                Zone::Graveyard
+            );
+            assert!(
+                !game
+                    .observe(opponent)
+                    .known_hand
+                    .contains(&game.object_ref(object.card))
+            );
+            assert_eq!(game.state.players[player.index()].life, 21);
+            assert_eq!(
+                game.state.players[player.index()].library.as_slice(),
+                expected
+            );
+            assert_eq!(game.state.rng, expected_rng);
+            game.restore(&root).unwrap();
+        }
+    }
+}
+
+#[test]
+fn private_search_split_commits_a_single_find_to_hand_without_a_distribution_prompt() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &PRIVATE_SPLIT)]);
+    let player = Player::P1;
+    for count in [0, 1] {
+        let mut game = scenario(player);
+        for id in game.state.players[player.index()].library.clone() {
+            game.move_object(id, Zone::Exile);
+        }
+        let card = (count == 1).then(|| put(&mut game, player, "Island", Zone::Library));
+        let spell = spawn(&mut game, player, Card::Shock, Zone::Hand);
+        cast(&mut game, spell, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        if let Some(card) = card {
+            reject(&mut game, Action::FinishSearch);
+            act(&mut game, Action::ChooseSearch { card });
+        }
+        act(&mut game, Action::FinishSearch);
+        assert!(game.observe(player).search_distribution.is_none());
+        if let Some(card) = card {
+            assert_eq!(game.object_view(card).zone, Zone::Hand);
+        }
+        assert!(game.state.players[player.index()].library.is_empty());
+    }
+}

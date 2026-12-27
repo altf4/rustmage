@@ -16238,7 +16238,7 @@ impl Game {
                         paired_qualities: None,
                         selected: Default::default(),
                         distributed: None,
-                        revealed_cohort: None,
+                        partition_cohort: None,
                         destination_pending: false,
                     };
                     if self.start_library_search(item.controller, choice) {
@@ -16265,7 +16265,7 @@ impl Game {
                         paired_qualities: Some(roles),
                         selected: Default::default(),
                         distributed: None,
-                        revealed_cohort: None,
+                        partition_cohort: None,
                         destination_pending: false,
                     };
                     if self.start_library_search(item.controller, choice) {
@@ -16292,7 +16292,7 @@ impl Game {
                         paired_qualities: None,
                         selected: Default::default(),
                         distributed: None,
-                        revealed_cohort: None,
+                        partition_cohort: None,
                         destination_pending: false,
                     };
                     if self.start_library_search(item.controller, choice) {
@@ -16454,7 +16454,7 @@ impl Game {
                         paired_qualities: None,
                         selected: Default::default(),
                         distributed: None,
-                        revealed_cohort: None,
+                        partition_cohort: None,
                         destination_pending: false,
                     };
                     if self.start_library_search(player, choice) {
@@ -16527,7 +16527,7 @@ impl Game {
                         paired_qualities: None,
                         selected: Default::default(),
                         distributed: None,
-                        revealed_cohort: None,
+                        partition_cohort: None,
                         destination_pending: false,
                     };
                     if self.start_library_search(item.controller, choice) {

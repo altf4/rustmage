@@ -2415,6 +2415,8 @@ pub enum SearchDestination {
     },
     /// The opponent assigns one revealed card to hand. Put the others in the graveyard, then shuffle.
     OpponentChosenHandRestGraveyard,
+    /// Privately assign one found card to hand and put the other results in the graveyard.
+    ControllerChosenHandRestGraveyard,
     /// The opponent chooses cards to shuffle. The other revealed cards enter together.
     OpponentChosenShuffleRestBattlefield {
         shuffle: u16,

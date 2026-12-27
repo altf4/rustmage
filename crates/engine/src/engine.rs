@@ -4194,7 +4194,7 @@ pub struct SearchDestinationChoiceView {
     pub destinations: Vec<crate::SearchDestination>,
 }
 
-/// Revealed search results whose split destinations are being assigned.
+/// Search results whose split destinations are being assigned.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Serialize)]
 pub struct SearchDistributionView {
@@ -9543,12 +9543,12 @@ impl Game {
                     }
                 } else if let Some(selected) = &choice.distributed {
                     let distributed = linear::card_ids(selected);
-                    if let Some(cohort) = &choice.revealed_cohort {
-                        let to_hand = choice.spec.destination
-                            == crate::SearchDestination::OpponentChosenHandRestGraveyard;
+                    if let Some(cohort) = &choice.partition_cohort {
+                        let to_hand = choice.partitions_to_hand();
+                        let searcher = choice.partition_searcher(player);
                         let mut has_candidate = false;
                         for &object in cohort.iter() {
-                            if choice.exact_revealed_card(self, player.other(), object)
+                            if choice.exact_partition_card(self, searcher, object)
                                 && !distributed.contains(object.card)
                             {
                                 has_candidate = true;
@@ -18215,12 +18215,14 @@ impl Game {
                 .and_then(|choice| {
                     let player = search_player?;
                     let assigned = choice.distributed.as_ref()?;
-                    if let Some(cohort) = &choice.revealed_cohort {
+                    if let Some(cohort) = &choice.partition_cohort {
+                        if choice.private_hand_partition() && !owns_choice {
+                            return None;
+                        }
+                        let searcher = choice.partition_searcher(player);
                         let candidates: Vec<_> = cohort
                             .iter()
-                            .filter(|&&object| {
-                                choice.exact_revealed_card(self, player.other(), object)
-                            })
+                            .filter(|&&object| choice.exact_partition_card(self, searcher, object))
                             .map(|object| query.object_view(object.card))
                             .collect();
                         let shuffle = match choice.spec.destination {
@@ -18228,7 +18230,8 @@ impl Game {
                             | crate::SearchDestination::OpponentChosenShuffleRestBattlefield {
                                 shuffle,
                             } => Some(shuffle),
-                            crate::SearchDestination::OpponentChosenHandRestGraveyard => None,
+                            crate::SearchDestination::ControllerChosenHandRestGraveyard
+                            | crate::SearchDestination::OpponentChosenHandRestGraveyard => None,
                             _ => return None,
                         };
                         let graveyard_count = shuffle.is_none().then(|| {
@@ -18844,7 +18847,7 @@ impl Game {
                                             .map_or(0, legality_work::Rows::len))
                                         * std::mem::size_of::<CardId>()
                                     + choice
-                                        .revealed_cohort
+                                        .partition_cohort
                                         .as_deref()
                                         .map_or(0, std::mem::size_of_val)
                             })
