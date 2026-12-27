@@ -247,6 +247,62 @@ fn triumph_shares_one_artifact_count_across_karn_constructs_in_its_target_query(
 }
 
 #[test]
+fn triumph_shares_one_other_rat_count_across_rat_colony_targets() {
+    let player = Player::P0;
+    for (width, unrelated) in [(8, 96), (64, 224)] {
+        let mut game = scenario(player);
+        let triumph = put(&mut game, player, "Triumph of Gerrard", Zone::Hand);
+        let first = put(&mut game, player, "Rat Colony", Zone::Hand);
+        cast(&mut game, first, None);
+        settle(&mut game);
+
+        let kindred = put(&mut game, player, "Firdoch Core", Zone::Battlefield);
+        put(&mut game, player.other(), "Firdoch Core", Zone::Battlefield);
+        for _ in 0..unrelated {
+            put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        }
+        let others: Vec<_> = (1..width)
+            .map(|_| put(&mut game, player, "Rat Colony", Zone::Battlefield))
+            .collect();
+        let last = *others.last().unwrap();
+        let lower = others[0];
+        game.add_counter(first, CounterKind::PlusOne, 1);
+        game.add_counter(last, CounterKind::PlusOne, 1);
+        cast(&mut game, triumph, None);
+        pass_pair(&mut game);
+
+        Game::take_greatest_power_target_walks();
+        Game::take_controlled_rat_count_rows();
+        let menu = game.legal_actions();
+        assert_eq!(Game::take_greatest_power_target_walks(), 1);
+        assert_eq!(
+            Game::take_controlled_rat_count_rows(),
+            game.state.objects.len(),
+            "{width} Rat Colonies should share one Rat count walk"
+        );
+        assert_eq!(
+            menu.into_iter()
+                .filter(|action| matches!(action, Action::ChooseTarget { .. }))
+                .collect::<Vec<_>>(),
+            vec![target(first), target(last)],
+        );
+        assert!(!game.is_creature(kindred));
+        assert!(game.has_subtype(kindred, "Rat"));
+        let baseline = i128::from(width) + 2;
+        assert_eq!(stats(&game, lower), (baseline, 1));
+        assert_eq!(stats(&game, first), (baseline + 1, 2));
+        reject(&mut game, target(lower));
+        act(&mut game, target(last));
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        settle(&mut game);
+        assert_eq!(game.counter_count(first, CounterKind::PlusOne), 1);
+        assert_eq!(game.counter_count(last, CounterKind::PlusOne), 2);
+    }
+}
+
+#[test]
 fn nonlegendary_nonland_exile_uses_live_types_and_one_simultaneous_batch() {
     let spell = Card::from_name("Root Snare").unwrap();
     let _rules = fixture_rules::activate(&[(spell, &MASS_EXILE)]);
