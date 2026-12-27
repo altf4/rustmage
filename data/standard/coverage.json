@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "cba942f654a682b5ccc10ebc2af1dca8a9703e837d923dbca03820b9aef34026",
+  "catalogue_version": "0b0811ac6df9d423d2ac1fe7cc4558eeec3beea97711ed52925f21fc3cbdcc54",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 11059,
+  "implemented_total": 11095,
   "token_definitions": 403,
   "emblem_definitions": 49,
   "adventure_definitions": 105,
@@ -88762,8 +88762,8 @@
     {
       "name": "Admiral's Order",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/admiral_s_order.rs",
       "set": "rix"
     },
@@ -88826,8 +88826,8 @@
     {
       "name": "Crashing Tide",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/crashing_tide.rs",
       "set": "rix"
     },
@@ -88850,8 +88850,8 @@
     {
       "name": "Deadeye Rig-Hauler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/deadeye_rig_hauler.rs",
       "set": "rix"
     },
@@ -88874,16 +88874,16 @@
     {
       "name": "Expel from Orazca",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/expel_from_orazca.rs",
       "set": "rix"
     },
     {
       "name": "Flood of Recollection",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/flood_of_recollection.rs",
       "set": "rix"
     },
@@ -88898,8 +88898,8 @@
     {
       "name": "Hornswoggle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/hornswoggle.rs",
       "set": "rix"
     },
@@ -88938,8 +88938,8 @@
     {
       "name": "Kumena's Awakening",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/kumena_s_awakening.rs",
       "set": "rix"
     },
@@ -89034,24 +89034,24 @@
     {
       "name": "River Darter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/river_darter.rs",
       "set": "rix"
     },
     {
       "name": "Riverwise Augur",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/riverwise_augur.rs",
       "set": "rix"
     },
     {
       "name": "Sailor of Means",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/sailor_of_means.rs",
       "set": "rix"
     },
@@ -89074,8 +89074,8 @@
     {
       "name": "Secrets of the Golden City",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/secrets_of_the_golden_city.rs",
       "set": "rix"
     },
@@ -89090,40 +89090,40 @@
     {
       "name": "Silvergill Adept",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/silvergill_adept.rs",
       "set": "rix"
     },
     {
       "name": "Siren Reaver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/siren_reaver.rs",
       "set": "rix"
     },
     {
       "name": "Slippery Scoundrel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/slippery_scoundrel.rs",
       "set": "rix"
     },
     {
       "name": "Soul of the Rapids",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/soul_of_the_rapids.rs",
       "set": "rix"
     },
     {
       "name": "Spire Winder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/spire_winder.rs",
       "set": "rix"
     },
@@ -89146,8 +89146,8 @@
     {
       "name": "Sworn Guardian",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/sworn_guardian.rs",
       "set": "rix"
     },
@@ -89186,8 +89186,8 @@
     {
       "name": "Arterial Flow",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/arterial_flow.rs",
       "set": "rix"
     },
@@ -89202,8 +89202,8 @@
     {
       "name": "Brazen Freebooter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/brazen_freebooter.rs",
       "set": "rix"
     },
@@ -89218,16 +89218,16 @@
     {
       "name": "Canal Monitor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/canal_monitor.rs",
       "set": "rix"
     },
     {
       "name": "Champion of Dusk",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/champion_of_dusk.rs",
       "set": "rix"
     },
@@ -89250,8 +89250,8 @@
     {
       "name": "Dark Inquiry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/dark_inquiry.rs",
       "set": "rix"
     },
@@ -89290,24 +89290,24 @@
     {
       "name": "Dusk Charger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/dusk_charger.rs",
       "set": "rix"
     },
     {
       "name": "Dusk Legion Zealot",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/dusk_legion_zealot.rs",
       "set": "rix"
     },
     {
       "name": "Fathom Fleet Boarder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/fathom_fleet_boarder.rs",
       "set": "rix"
     },
@@ -89362,16 +89362,16 @@
     {
       "name": "Gruesome Fate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/gruesome_fate.rs",
       "set": "rix"
     },
     {
       "name": "Impale",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/impale.rs",
       "set": "rix"
     },
@@ -89434,24 +89434,24 @@
     {
       "name": "Pitiless Plunderer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/pitiless_plunderer.rs",
       "set": "rix"
     },
     {
       "name": "Ravenous Chupacabra",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/ravenous_chupacabra.rs",
       "set": "rix"
     },
     {
       "name": "Reaver Ambush",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/reaver_ambush.rs",
       "set": "rix"
     },
@@ -89466,8 +89466,8 @@
     {
       "name": "Recover",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/recover.rs",
       "set": "rix"
     },
@@ -89594,16 +89594,16 @@
     {
       "name": "Vampire Champion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/vampire_champion.rs",
       "set": "rix"
     },
     {
       "name": "Vampire Revenant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/vampire_revenant.rs",
       "set": "rix"
     },
@@ -89658,8 +89658,8 @@
     {
       "name": "Arch of Orazca",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/arch_of_orazca.rs",
       "set": "rix"
     },
@@ -89842,8 +89842,8 @@
     {
       "name": "Tendershoot Dryad",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/tendershoot_dryad.rs",
       "set": "rix"
     },
@@ -89858,8 +89858,8 @@
     {
       "name": "Wayward Swordtooth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/wayward_swordtooth.rs",
       "set": "rix"
     },
