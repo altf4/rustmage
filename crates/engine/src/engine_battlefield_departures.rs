@@ -153,6 +153,8 @@ impl DepartureMatch for DepartureRule {
 pub(super) struct DepartureObservers {
     suppress_creature_deaths: bool,
     sources: Vec<DepartureObserver>,
+    general_sources: Vec<usize>,
+    attachment_sources: Vec<Option<(ObjectRef, Vec<usize>)>>,
     mana_values: Vec<(ObjectRef, u64)>,
     equipped_creatures: Vec<(ObjectRef, Vec<ObjectRef>)>,
     aura_counts: std::collections::BTreeMap<ObjectRef, [u32; 2]>,
@@ -171,6 +173,27 @@ impl ZoneChange {
 }
 
 impl DepartureObservers {
+    fn for_departure(&self, object: ObjectRef) -> impl Iterator<Item = &DepartureObserver> {
+        let mut general = self.general_sources.iter().peekable();
+        let mut attachments = self
+            .attachment_sources
+            .get(object.card as usize)
+            .and_then(Option::as_ref)
+            .filter(|(host, _)| *host == object)
+            .map_or(&[][..], |(_, sources)| sources.as_slice())
+            .iter()
+            .peekable();
+        // Merge the two subsequences in the original death-source order.
+        std::iter::from_fn(move || {
+            let index = match (general.peek(), attachments.peek()) {
+                (Some(a), Some(b)) if a < b => general.next(),
+                (_, Some(_)) => attachments.next(),
+                _ => general.next(),
+            }?;
+            Some(&self.sources[*index])
+        })
+    }
+
     pub(super) fn mana_value(&self, object: ObjectRef) -> Option<u64> {
         self.mana_values
             .iter()
@@ -235,6 +258,9 @@ impl Game {
     ) -> Option<Arc<DepartureObservers>> {
         let mut greatest_power = None;
         let query = std::cell::OnceCell::new();
+        let mut general_sources = Vec::new();
+        let mut attachment_sources = Vec::new();
+        let mut next_source = 0;
         let sources: Vec<_> = self
             .state
             .death_sources
@@ -297,7 +323,7 @@ impl Game {
                             TriggerCondition::CreatureDies { .. }
                         )
                 });
-                (has_attachment_grant
+                let general = has_attachment_grant
                     || observes_granted_creature_deaths
                     || chosen_creature.is_some()
                     || observes_greatest_power
@@ -305,15 +331,34 @@ impl Game {
                         matches!(
                             ability.condition.event(),
                             TriggerCondition::CreatureBlockingSourceDies
-                                | TriggerCondition::SelfBecomesUnattachedFromPermanent
                                 | TriggerCondition::PermanentLeaves(_)
                                 | TriggerCondition::BattlefieldDeparture(_)
                                 | TriggerCondition::BattlefieldDepartureBatch(_)
                                 | TriggerCondition::SelfOrControlledPermanentDies(_)
                                 | TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies
                         )
-                    }))
-                .then(|| {
+                    });
+                if general {
+                    general_sources.push(next_source);
+                } else {
+                    let host = object.attached_to.filter(|host| {
+                        self.on_battlefield(host.card) && self.object_ref(host.card) == *host
+                    })?;
+                    if !self.has_trigger(id, |ability| {
+                        ability.condition.event()
+                            == TriggerCondition::SelfBecomesUnattachedFromPermanent
+                    }) {
+                        return None;
+                    }
+                    if attachment_sources.is_empty() {
+                        attachment_sources = legality_work::table(None, self.state.objects.len());
+                    }
+                    let (_, entries) = attachment_sources[host.card as usize]
+                        .get_or_insert_with(|| (host, Vec::new()));
+                    entries.push(next_source);
+                }
+                next_source += 1;
+                Some({
                     let source = self.object_view(id);
                     let blockers = if source.attacking
                         && self.has_trigger(id, |ability| {
@@ -470,6 +515,8 @@ impl Game {
         Some(Arc::new(DepartureObservers {
             suppress_creature_deaths,
             sources,
+            general_sources,
+            attachment_sources,
             mana_values,
             equipped_creatures,
             aura_counts,
@@ -485,8 +532,8 @@ impl Game {
             .equipped_creatures
             .iter()
             .find_map(|(subject, equipment)| (*subject == before.reference).then_some(equipment));
-        legality_work::departure_observer_rows(sources.sources.len());
-        for observer in &sources.sources {
+        for observer in sources.for_departure(before.reference) {
+            legality_work::departure_observer_rows(1);
             let source = &observer.source;
             if source.attached_to == Some(before.reference)
                 && self.on_battlefield(source.id)
@@ -585,8 +632,8 @@ impl Game {
             }
             dispatched.push(observers);
 
-            for observer in &observers.sources {
-                let source = &observer.source;
+            for &index in &observers.general_sources {
+                let source = &observers.sources[index].source;
                 for (index, ability) in source.trigger_templates() {
                     let TriggerCondition::BattlefieldDepartureBatch(rule) =
                         ability.condition.event()

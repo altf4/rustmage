@@ -1193,10 +1193,20 @@ impl Game {
     }
 
     pub(super) fn death_trigger_sources(&self) -> Vec<ObjectView> {
+        let detachment = |ability: &crate::cards::TriggeredAbility| {
+            ability.condition.event() == TriggerCondition::SelfBecomesUnattachedFromPermanent
+        };
         self.state
             .death_sources
             .iter()
             .map(|&id| self.object_view(id))
+            .filter(|source| {
+                // A detachment-only observer already has its own exact-host
+                // route. Preserve ordinary triggers and static death grants.
+                !source.card.static_ability_groups().is_empty()
+                    || !self.has_trigger(source.id, detachment)
+                    || self.has_trigger(source.id, |ability| !detachment(ability))
+            })
             .collect()
     }
 
