@@ -112,7 +112,7 @@ const MILL_AND_COUNT_GRAVEYARD: CardRules = CardRules {
             opponent_only: true,
         })),
         &[
-            Instruction::Mill(PlayerSet::Targeted, 3),
+            Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3)),
             Instruction::DrawScaled(
                 PlayerSet::Controller,
                 AmountValue::MilledGraveyardCardKinds(2),

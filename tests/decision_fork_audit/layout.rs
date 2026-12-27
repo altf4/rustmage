@@ -16,7 +16,7 @@ macro_rules! check_record {
 }
 
 // Resolving the earlier effect reconstructs combat_rules, including frozen power
-// ceilings and temporary blocker keyword prohibitions. CastInfo's chosen creature
+// ceilings, exact blocker restrictions and player-wide unblockability. CastInfo's chosen creature
 // type is reconstructed by the corresponding declaration, including on spell copies.
 check_record!(
     State,
@@ -249,7 +249,7 @@ check_record!(
     replay [
         commander, turns_started, has_begun_extra_turn_this_game, enduring_story,
         cannot_gain_life_for_game, cannot_gain_life_until_cleanup, speed,
-        speed_triggered_this_turn, turn_facts, hexproof_until_end_turn, hexproof_colors_until_end_turn,
+        speed_triggered_this_turn, turn_facts, hexproof_until_end_turn, hexproof_colors_until_end_turn, ignore_opposing_player_and_creature_hexproof,
         token_creation_attempted_this_turn, mountain_mana_bonus, jace_loyalty_anytime,
         planeswalker_loyalty_prohibited, library_top_life_play, library_top_play,
         opposing_library_top_play, exile_opposing_creature_deaths, no_maximum_hand_size,
@@ -295,7 +295,7 @@ check_record!(
         clock, deferred_timestamps, toughness_combat_damage, land_entry_tap_sources,
         next_enchantment_creature_entry_counters, next_entry_copies,
         creature_flash_and_entry_counters, creature_entry_counters_this_turn,
-        prohibit_opponent_nonhand_casts, opposing_noncreature_tax_until_next_turn,
+        prohibit_opponent_nonhand_casts, uncast_creature_entry_exile, opposing_noncreature_tax_until_next_turn,
         prohibited_opponent_cast_values, prohibited_opponent_cast_names, attached,
         attachment_origins, base_stats, until_next_turn_stats, power_toughness_switches,
         live_static, stat_subjects, ability_timestamps, creature_types, basic_land_types,

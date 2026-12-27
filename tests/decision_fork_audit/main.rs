@@ -32,6 +32,8 @@ mod hands;
 mod interruptions;
 mod layout;
 mod library;
+mod m19_blue_gold;
+mod m19_combat;
 mod links;
 mod mana;
 mod piles;
@@ -265,4 +267,18 @@ families! {
         UntapStepChoice,
         Discard,
     ],
+}
+
+#[test]
+fn m19_blue_gold_forks() {
+    let mut audit = Audit::default();
+    m19_blue_gold::exercise(&mut audit);
+    audit.check(&[K::ResolutionCasts, K::EntryReplacement]);
+}
+
+#[test]
+fn m19_combat_forks() {
+    let mut audit = Audit::default();
+    m19_combat::exercise(&mut audit);
+    audit.check(&[K::EffectLibrarySelection, K::Targets]);
 }
