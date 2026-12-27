@@ -565,9 +565,12 @@ impl Game {
                 if let Some(context) = instructions {
                     match context.attack {
                         temporary_tokens::TokenAttack::None => (),
-                        temporary_tokens::TokenAttack::DefendingPlayer => {
+                        temporary_tokens::TokenAttack::DefendingPlayer
+                            if self.attacking_return_combat(player) =>
+                        {
                             movement.attacking = Some(CombatDefender::Player(player.other()));
                         }
+                        temporary_tokens::TokenAttack::DefendingPlayer => (),
                         temporary_tokens::TokenAttack::ChooseDefender => {
                             movement.choose_attacking_defender =
                                 self.attacking_return_combat(player);

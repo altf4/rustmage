@@ -5114,6 +5114,8 @@ pub enum Instruction {
     RedirectPlayerAndControlledPermanentDamageToRememberedThisTurn,
     PreventDamageFromAndToTargetsUntilNextTurn,
     DoubleControlledTokenCreationThisTurn,
+    /// The effect's controller receives tokens opponents would create this turn.
+    RedirectOpponentsTokenCreationThisTurn,
     /// Until cleanup, increase the controller's noncombat damage by the paid X.
     IncreaseControlledNoncombatDamageThisTurn,
     /// Increase damage from the controller's matching sources through cleanup.

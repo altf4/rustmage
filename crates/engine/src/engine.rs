@@ -429,7 +429,7 @@ pub use replacements::{
     DamagePreventionView, DamageSourceCounterView, NoncombatDamageIncreaseView,
     PermanentCounterIncreaseView, PlayerCounterPlacementView, PlayerOrBattleDamageIncreaseView,
     ProliferateReplacementView, ReplacementChoiceView, ReplacementEffectView,
-    SelfPlayerCounterReplacement, TokenDoublerView, TokenGroupView,
+    SelfPlayerCounterReplacement, TokenDoublerView, TokenGroupView, TokenRedirectionView,
 };
 
 use crate::shared_vec::SharedVec;
@@ -4901,6 +4901,8 @@ pub struct Observation {
     pub creature_damage_redirections: Vec<CreatureDamageRedirectionView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub token_doublers: Vec<TokenDoublerView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub token_redirections: Vec<TokenRedirectionView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub noncombat_damage_increases: Vec<NoncombatDamageIncreaseView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -15673,6 +15675,7 @@ impl Game {
             roles.power_toughness_switches = None;
             roles.damage_life_floors.clear();
             roles.token_doublers.clear();
+            roles.token_redirections.clear();
             roles.noncombat_damage_increases.clear();
             roles.color_damage_increases = None;
             roles.player_or_battle_damage_increases.clear();
@@ -17998,6 +18001,10 @@ impl Game {
                 .roles
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.creature_damage_shields.to_vec()),
+            token_redirections: s
+                .roles
+                .as_ref()
+                .map_or_else(Vec::new, |roles| roles.token_redirections.to_vec()),
             token_doublers: s
                 .roles
                 .as_ref()

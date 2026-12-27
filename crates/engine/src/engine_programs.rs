@@ -10055,6 +10055,9 @@ impl Game {
                         &item,
                         CreatureDamageShieldScope::PlayerAndCreaturesFromCreatures,
                     ),
+                Instruction::RedirectOpponentsTokenCreationThisTurn => {
+                    self.redirect_opponents_token_creation_this_turn(&item);
+                }
                 Instruction::DoubleControlledTokenCreationThisTurn => {
                     self.double_controlled_token_creation_this_turn(&item)
                 }

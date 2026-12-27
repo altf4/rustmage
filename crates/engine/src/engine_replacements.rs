@@ -76,11 +76,22 @@ pub struct TokenDoublerView {
     pub controller: Player,
 }
 
+/// An independent replacement that changes who creates a token batch.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct TokenRedirectionView {
+    pub id: u64,
+    pub source: ObjectRef,
+    pub source_card: Card,
+    pub controller: Player,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 enum TokenReplacement {
     Printed(ReplacementEffectView),
     Resolved(TokenDoublerView),
+    Redirect(TokenRedirectionView),
 }
 
 impl TokenReplacement {
@@ -91,6 +102,7 @@ impl TokenReplacement {
                 ability: effect.ability,
             },
             Self::Resolved(effect) => Action::ChooseResolvedTokenReplacement { effect: effect.id },
+            Self::Redirect(effect) => Action::ChooseResolvedTokenReplacement { effect: effect.id },
         }
     }
 }
@@ -237,6 +249,8 @@ pub struct ReplacementChoiceView {
     pub effects: Vec<ReplacementEffectView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub resolved_token_effects: Vec<TokenDoublerView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub token_redirections: Vec<TokenRedirectionView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub self_counter_effects: Vec<SelfPlayerCounterReplacement>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -665,6 +679,8 @@ struct TokenBatch {
     optional: Option<ReplacementEffectView>,
     recipes: legality_work::Rows<Option<CopyRecipe>>,
     player: Player,
+    /// The intended player before any change to who creates the tokens.
+    original_player: Player,
     groups: legality_work::Rows<TokenGroupView>,
     effect: bool,
     used: legality_work::Rows<TokenReplacement>,
@@ -684,6 +700,7 @@ impl TokenBatch {
             optional: None,
             recipes: Default::default(),
             player,
+            original_player: player,
             groups: vec![TokenGroupView {
                 token,
                 amount,
@@ -707,6 +724,7 @@ impl TokenBatch {
             optional: None,
             recipes: vec![Some(recipe)].into(),
             player,
+            original_player: player,
             groups: vec![TokenGroupView {
                 token: recipe.definition,
                 amount,
@@ -2061,6 +2079,18 @@ impl Game {
         let roles = self.state.roles.get_or_insert_default();
         let id = roles.next_acquisition();
         roles.token_doublers.push(TokenDoublerView {
+            id,
+            source: source.object,
+            source_card: source.card,
+            controller: item.controller,
+        });
+    }
+
+    pub(super) fn redirect_opponents_token_creation_this_turn(&mut self, item: &SpellView) {
+        let source = item.source.or_rollback("token redirection has a source");
+        let roles = self.state.roles.get_or_insert_default();
+        let id = roles.next_acquisition();
+        roles.token_redirections.push(TokenRedirectionView {
             id,
             source: source.object,
             source_card: source.card,
@@ -4389,7 +4419,22 @@ impl Game {
         let applied = applied(&b.used, |effect| match effect {
             TokenReplacement::Printed(row) => printed_key((row.source, row.ability)),
             TokenReplacement::Resolved(row) => resolved_key(row.id),
+            TokenReplacement::Redirect(row) => resolved_key(row.id),
         });
+        if let Some(roles) = &self.state.roles {
+            out.extend(
+                legality_work::rows(&roles.token_redirections)
+                    .iter()
+                    .copied()
+                    .filter(|effect| effect.controller != b.player)
+                    .map(TokenReplacement::Redirect)
+                    .filter(|choice| !applied(*choice)),
+            );
+            // Control-changing replacements have priority over other replacements.
+            if !out.is_empty() {
+                return out;
+            }
+        }
         for &id in legality_work::rows(&self.state.static_sources) {
             let o = &self.state.objects[id as usize];
             if o.zone != Zone::Battlefield || o.controller != b.player {
@@ -4412,8 +4457,10 @@ impl Game {
                     ReplacementSpec::ReplaceCreatureTokens(_) => b.has_matching_group(1),
                     ReplacementSpec::MayReplaceTokensWithOneOf(choices) => !choices.is_empty(),
                     ReplacementSpec::FirstTokensCopyAttached => {
-                        b.first_this_turn == Some(true)
-                            && self.attached_copy_recipe(source).is_some()
+                        b.first_this_turn.unwrap_or(
+                            !self.state.players[b.player.index()]
+                                .token_creation_attempted_this_turn,
+                        ) && self.attached_copy_recipe(source).is_some()
                     }
                     ReplacementSpec::AddArtifactToken(_)
                     | ReplacementSpec::ReplaceArtifactTokens(_) => b.has_matching_group(16),
@@ -4445,9 +4492,16 @@ impl Game {
     fn modify_tokens(&self, choice: TokenReplacement, b: &mut TokenBatch) {
         b.used.push(choice);
         b.effect = true;
-        let TokenReplacement::Printed(choice) = choice else {
-            b.multiply_groups(0, 2);
-            return;
+        let choice = match choice {
+            TokenReplacement::Printed(choice) => choice,
+            TokenReplacement::Resolved(_) => {
+                b.multiply_groups(0, 2);
+                return;
+            }
+            TokenReplacement::Redirect(effect) => {
+                b.player = effect.controller;
+                return;
+            }
         };
         match choice.spec() {
             ReplacementSpec::FirstTokensCopyAttached => {
@@ -4557,6 +4611,7 @@ impl Game {
                 optional: None,
                 recipes: vec![recipe].into(),
                 player,
+                original_player: player,
                 groups: vec![group].into(),
                 effect: true,
                 used: Default::default(),
@@ -4754,6 +4809,7 @@ impl Game {
             optional: None,
             recipes: recipes.into_iter().map(Some).collect(),
             player,
+            original_player: player,
             groups,
             effect: true,
             used: Default::default(),
@@ -4779,13 +4835,13 @@ impl Game {
         if batch.groups.is_empty() {
             return;
         }
-        self.begin_token_batch(&mut batch);
         if matches!(
             batch.completion,
             TokenCompletion::None | TokenCompletion::TemporaryCopy(_)
         ) && self.state.replacements.is_none()
             && self.token_replacements(&batch).is_empty()
         {
+            self.begin_token_batch(&mut batch);
             let temporary = match &batch.completion {
                 TokenCompletion::TemporaryCopy(item) => Some(item.as_ref()),
                 _ => None,
@@ -4835,6 +4891,7 @@ impl Game {
             optional: None,
             recipes: Default::default(),
             player,
+            original_player: player,
             groups,
             effect: true,
             used: Default::default(),
@@ -4853,6 +4910,7 @@ impl Game {
             optional: None,
             recipes: legality_work::table(None, groups.len()).into(),
             player,
+            original_player: player,
             groups: groups.into(),
             effect: true,
             used: Default::default(),
@@ -4871,7 +4929,6 @@ impl Game {
         if amount == 0 {
             return;
         }
-        let first_this_turn = self.begin_token_event(player, amount);
         let entry_required = self.fixed_token_entries_required(&[TokenGroupView {
             token,
             amount,
@@ -4885,6 +4942,10 @@ impl Game {
                     .token_doublers
                     .iter()
                     .any(|effect| effect.controller == player)
+                    || roles
+                        .token_redirections
+                        .iter()
+                        .any(|effect| effect.controller != player)
             })
             && !self.state.static_sources.iter().any(|&id| {
                 let o = &self.state.objects[id as usize];
@@ -4913,17 +4974,18 @@ impl Game {
                     })
             })
         {
+            self.begin_token_event(player, amount);
             self.create_token_batch_capture(player, token, amount, tapped, None, false);
             return;
         }
 
-        let mut batch = TokenBatch::fixed(player, token, amount, tapped, completion);
-        batch.first_this_turn = Some(first_this_turn);
+        let batch = TokenBatch::fixed(player, token, amount, tapped, completion);
         if !entry_required
             && self.state.replacements.is_none()
             && matches!(batch.completion, TokenCompletion::None)
             && self.token_replacements(&batch).is_empty()
         {
+            self.begin_token_event(player, amount);
             self.create_token_batch_capture(player, token, amount, tapped, None, false);
             return;
         }
@@ -5212,6 +5274,7 @@ impl Game {
                                     optional: None,
                                     recipes: Default::default(),
                                     player,
+                                    original_player: player,
                                     groups: vec![TokenGroupView {
                                         token,
                                         amount: u128::from(amount),
@@ -5530,8 +5593,10 @@ impl Game {
                     }
                 }
                 Event::Tokens(batch) => {
-                    self.begin_token_batch(batch);
                     let choices = self.token_replacements(batch);
+                    if !matches!(choices.first(), Some(TokenReplacement::Redirect(_))) {
+                        self.begin_token_batch(batch);
+                    }
                     match choices.as_slice() {
                         [] => {
                             let Some(Event::Tokens(batch)) = state.active.take() else {
@@ -5562,7 +5627,7 @@ impl Game {
                                 if let Some(entry) = self.state.entry_batch.as_mut() {
                                     if let Some(kind) = context.post_entry_counters_from_source {
                                         state.work.push_front(Work::CreatedTokens {
-                                            player: batch.player,
+                                            player: batch.original_player,
                                             created: created.into(),
                                             completion: Box::new(
                                                 TokenCompletion::PostEntryCounters {
@@ -5591,7 +5656,7 @@ impl Game {
                                         Some(Work::RandomGraveyardCopy { .. })
                                     );
                                     state.work.push_front(Work::CreatedTokens {
-                                        player: batch.player,
+                                        player: batch.original_player,
                                         created: created.into(),
                                         completion: Box::new(batch.completion),
                                     });
@@ -5604,7 +5669,7 @@ impl Game {
                                 }
                                 self.complete_created_tokens(
                                     &mut state,
-                                    batch.player,
+                                    batch.original_player,
                                     batch.completion,
                                     created,
                                 );
@@ -5615,7 +5680,8 @@ impl Game {
                                 TokenCompletion::Mobilize
                                     | TokenCompletion::Attacking
                                     | TokenCompletion::AttackingOpponentOrPlaneswalker
-                            ) {
+                            ) && batch.player == batch.original_player
+                            {
                                 let sacrifice =
                                     matches!(batch.completion, TokenCompletion::Mobilize);
                                 self.start_mobilize_groups(
@@ -5634,7 +5700,8 @@ impl Game {
                             } else {
                                 let capture = matches!(
                                     batch.completion,
-                                    TokenCompletion::CounterOtherWizards
+                                    TokenCompletion::Mobilize
+                                        | TokenCompletion::CounterOtherWizards
                                         | TokenCompletion::Suspect
                                         | TokenCompletion::RememberEntrants
                                         | TokenCompletion::DamageCreator(_)
@@ -5685,7 +5752,7 @@ impl Game {
                                 };
                                 if let Some(entry) = self.state.entry_batch.as_mut() {
                                     state.work.push_front(Work::CreatedTokens {
-                                        player: batch.player,
+                                        player: batch.original_player,
                                         created: created.into(),
                                         completion: Box::new(batch.completion),
                                     });
@@ -5695,7 +5762,7 @@ impl Game {
                                 }
                                 self.complete_created_tokens(
                                     &mut state,
-                                    batch.player,
+                                    batch.original_player,
                                     batch.completion,
                                     created,
                                 );
@@ -6197,7 +6264,11 @@ impl Game {
         let chosen = self
             .token_replacements(batch)
             .into_iter()
-            .find(|choice| matches!(choice,TokenReplacement::Resolved(row) if row.id==effect))
+            .find(|choice| match choice {
+                TokenReplacement::Resolved(row) => row.id == effect,
+                TokenReplacement::Redirect(row) => row.id == effect,
+                TokenReplacement::Printed(_) => false,
+            })
             .or_rollback("applicable resolved token replacement");
         self.modify_tokens(chosen, batch);
         self.state.replacements = Some(state);
@@ -6494,6 +6565,7 @@ impl Game {
             Event::Proliferate(batch) => Some(ReplacementChoiceView {
                 resolved_counter_effects: Vec::new(),
                 resolved_token_effects: Vec::new(),
+                token_redirections: Vec::new(),
                 resolved_permanent_counter_effects: Vec::new(),
                 self_counter_effects: Vec::new(),
                 resolved_damage_effects: Vec::new(),
@@ -6560,6 +6632,7 @@ impl Game {
                 Some(ReplacementChoiceView {
                     resolved_counter_effects: Vec::new(),
                     resolved_token_effects: Vec::new(),
+                    token_redirections: Vec::new(),
                     resolved_permanent_counter_effects: Vec::new(),
                     self_counter_effects: Vec::new(),
                     kind: if choosing_replacement {
@@ -6631,6 +6704,7 @@ impl Game {
                     player_or_battle_damage_increases: Vec::new(),
                     resolved_counter_effects: Vec::new(),
                     resolved_token_effects: Vec::new(),
+                    token_redirections: Vec::new(),
                     resolved_permanent_counter_effects: Vec::new(),
                     self_counter_effects,
                     kind: "PlayerCounters",
@@ -6692,6 +6766,7 @@ impl Game {
                     self_counter_effects: Vec::new(),
                     resolved_counter_effects,
                     resolved_token_effects: Vec::new(),
+                    token_redirections: Vec::new(),
                     resolved_permanent_counter_effects,
                     resolved_damage_effects: Vec::new(),
                     creature_damage_redirections: Vec::new(),
@@ -6720,11 +6795,15 @@ impl Game {
             Event::Tokens(batch) => {
                 let mut effects = Vec::new();
                 let mut resolved_token_effects = Vec::new();
+                let mut token_redirections = Vec::new();
                 for choice in self.token_replacements(batch) {
                     match choice {
                         TokenReplacement::Printed(printed) => effects.push(printed),
                         TokenReplacement::Resolved(resolved) => {
                             resolved_token_effects.push(resolved)
+                        }
+                        TokenReplacement::Redirect(redirection) => {
+                            token_redirections.push(redirection)
                         }
                     }
                 }
@@ -6779,6 +6858,7 @@ impl Game {
                     },
                     effects,
                     resolved_token_effects,
+                    token_redirections,
                 })
             }
         }
@@ -7069,7 +7149,7 @@ impl Game {
                         | TokenCompletion::Attacking
                         | TokenCompletion::AttackingOpponentOrPlaneswalker
                 ) {
-                    movement.choose_attacking_defender = true;
+                    movement.choose_attacking_defender = self.attacking_return_combat(batch.player);
                     movement.attacking_only_opponent_or_planeswalker = matches!(
                         batch.completion,
                         TokenCompletion::AttackingOpponentOrPlaneswalker
@@ -7126,6 +7206,7 @@ impl Game {
             optional: None,
             recipes: vec![Some(*recipe)].into(),
             player,
+            original_player: player,
             groups: vec![TokenGroupView {
                 token: recipe.definition,
                 amount: 1,
