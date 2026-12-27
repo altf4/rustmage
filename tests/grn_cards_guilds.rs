@@ -706,8 +706,10 @@ fn packs_favor_pumps_its_convoker_and_pause_only_prevents_combat() {
     act(&mut game, Action::FinishBlockers);
     pass_pair(&mut game);
     assert_eq!(game.state.players[P.other().index()].life, 20);
+    let mountain = put(&mut game, P, "Mountain", Zone::Battlefield);
     let shock = put(&mut game, P, "Shock", Zone::Hand);
     game.state.priority = P;
+    act(&mut game, Action::TapMana { card: mountain });
     cast(&mut game, shock, Some(Target::Player(P.other())));
     settle(&mut game);
     assert_eq!(game.state.players[P.other().index()].life, 18);
@@ -736,6 +738,13 @@ fn pelt_collector_counts_greater_enters_and_deaths_and_gains_trample_at_three() 
     assert_eq!(game.counter_count(collector, CounterKind::PlusOne), 3);
     assert!(
         game.object_view(collector)
+            .keywords
+            .contains(Keywords::TRAMPLE)
+    );
+    game.pay_counters(collector, &Counters::of(CounterKind::PlusOne, 1));
+    assert!(
+        !game
+            .object_view(collector)
             .keywords
             .contains(Keywords::TRAMPLE)
     );
