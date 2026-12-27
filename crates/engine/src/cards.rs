@@ -12285,6 +12285,11 @@ pub enum CastFilter {
     SourceChosenCreatureType,
     SourceChosenCardType,
     CreaturePowerAtLeast(i32),
+    /// Signed effective power of the actual creature spell, including both bounds.
+    CreaturePowerRange {
+        minimum: i32,
+        maximum: i32,
+    },
     CreatureToughnessGreaterThanPower,
     CreatureManaValueEqualsSourcePower,
     /// A creature spell sharing no creature type with the caster's creatures or graveyard creature cards.
@@ -12469,6 +12474,7 @@ impl CastFilter {
                 | Self::SourceChosenCreatureType
                 | Self::SourceChosenCardType
                 | Self::CreaturePowerAtLeast(_)
+                | Self::CreaturePowerRange { .. }
                 | Self::CreatureToughnessGreaterThanPower
                 | Self::CreatureManaValueEqualsSourcePower
                 | Self::CreatureTypeUnsharedWithBattlefieldAndGraveyard

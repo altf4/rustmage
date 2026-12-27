@@ -444,3 +444,96 @@ fn x_reanimation_keeps_an_exact_departure_replacement_without_the_source_or_coun
         assert_eq!(branch.object_view(creature).zone, Zone::Graveyard);
     }
 }
+
+#[test]
+fn creature_spell_power_ranges_dispatch_one_trigger_at_each_committed_boundary() {
+    const OBSERVER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[
+            TriggeredAbility {
+                condition: TriggerCondition::SpellCast {
+                    relation: CastRelation::You,
+                    filter: CastFilter::CreaturePowerRange {
+                        minimum: 4,
+                        maximum: 6,
+                    },
+                    ordinal: None,
+                },
+                targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+                program: &[Instruction::Damage(4)],
+            },
+            TriggeredAbility {
+                condition: TriggerCondition::SpellCast {
+                    relation: CastRelation::You,
+                    filter: CastFilter::CreaturePowerAtLeast(7),
+                    ordinal: None,
+                },
+                targets: TargetPlan::NONE,
+                program: &[Instruction::DamageBattlefieldAndTargets {
+                    filters: &[BattlefieldFilter {
+                        kinds: 1 | PLANESWALKER_KIND,
+                        relation: 1,
+                        nonland: false,
+                        tapped: None,
+                        without: Keywords::NONE,
+                        subtype: None,
+                        max_mana: u32::MAX,
+                    }],
+                    players: Some(PlayerSet::Opponent),
+                    amount: 4,
+                    target_amount: 0,
+                }],
+            },
+        ],
+        ..CardRules::EMPTY
+    };
+    const FOUR: CardRules = CardRules {
+        effect: Effect::Creature(4, 4),
+        ..CardRules::EMPTY
+    };
+    const SEVEN: CardRules = CardRules {
+        effect: Effect::Creature(7, 7),
+        ..CardRules::EMPTY
+    };
+    let watcher = Card::from_name("Rest in Peace").unwrap();
+    let four = Card::from_name("Bear Cub").unwrap();
+    let seven = Card::from_name("Grizzly Bears").unwrap();
+    let _rules = fixture_rules::activate(&[(watcher, &OBSERVER), (four, &FOUR), (seven, &SEVEN)]);
+    let caster = Player::P0;
+    for (name, power) in [
+        ("Hill Giant", 3),
+        ("Bear Cub", 4),
+        ("Colossal Dreadmaw", 6),
+        ("Grizzly Bears", 7),
+    ] {
+        let mut game = scenario(caster);
+        spawn(&mut game, caster, watcher, Zone::Battlefield);
+        let opposing_creature = put(&mut game, caster.other(), "Hill Giant", Zone::Battlefield);
+        let allied_creature = put(&mut game, caster, "Hill Giant", Zone::Battlefield);
+        let spell = put(&mut game, caster, name, Zone::Hand);
+        cast(&mut game, spell, None);
+        if (4..=6).contains(&power) {
+            act(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Player(caster.other()),
+                },
+            );
+        }
+        assert_eq!(game.state.stack.len(), if power == 3 { 1 } else { 2 });
+        settle(&mut game);
+        assert_eq!(
+            game.state.players[caster.other().index()].life,
+            if power == 3 { 20 } else { 16 }
+        );
+        assert_eq!(
+            game.object_view(opposing_creature).zone,
+            if power == 7 {
+                Zone::Graveyard
+            } else {
+                Zone::Battlefield
+            }
+        );
+        assert_eq!(game.object_view(allied_creature).damage, 0);
+    }
+}

@@ -3073,6 +3073,13 @@ impl Game {
                             .source
                             .is_some_and(|id| self.stats(id).power >= i128::from(minimum))
                 }
+                CastFilter::CreaturePowerRange { minimum, maximum } => {
+                    spell_traits.kinds & 1 != 0
+                        && spell_traits.source.is_some_and(|id| {
+                            (i128::from(minimum)..=i128::from(maximum))
+                                .contains(&self.stats(id).power)
+                        })
+                }
                 CastFilter::CreatureTypeUnsharedWithBattlefieldAndGraveyard => {
                     let types = spell_traits.subtypes.creature_type_set(card);
                     spell_traits.kinds & 1 != 0
