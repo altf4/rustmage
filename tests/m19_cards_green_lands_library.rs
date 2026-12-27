@@ -72,6 +72,9 @@ fn dryad_greenseeker_knows_its_top_card_and_reveals_only_a_land_it_takes() {
                     .contains(&game.object_ref(top))
             );
         } else {
+            let view = game.observe(player).library_selection.unwrap();
+            assert!(view.candidates.is_empty());
+            act(&mut game, Action::FinishLibrarySelection);
             settle(&mut game);
             assert_eq!(
                 game.observe(player).known_library_top[player.index()]
