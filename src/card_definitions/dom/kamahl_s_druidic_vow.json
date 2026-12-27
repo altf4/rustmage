@@ -95,5 +95,6 @@
     "oracle_text_sha256": "5caa854d9eec6bab83fde50cf596013aabd48fe2e5d8a47358d7af535ec74dea",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands_library.rs::kamahls_druidic_vow_applies_the_legendary_gate_and_private_x_filter"
 }

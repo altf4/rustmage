@@ -70,5 +70,6 @@
     "oracle_text_sha256": "081b63c938f024aca81dc8bdb02d13c4fffd3eba190a738378e402a5b27c3748",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands_library.rs::llanowar_scout_places_an_extra_land_using_a_private_choice"
 }

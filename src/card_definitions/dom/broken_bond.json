@@ -55,5 +55,6 @@
     "oracle_text_sha256": "cb8dd1ca7bddd88e513592173f015c4ad94991c692f59a33fb269989ce4a0273",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_green_lands_library.rs::broken_bond_places_a_land_even_when_a_legal_target_survives_destruction"
 }
