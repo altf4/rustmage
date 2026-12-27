@@ -1890,11 +1890,11 @@ fn prevention_callback_can_read_both_the_damage_actor_and_its_latest_controller(
 
 #[test]
 fn source_prevention_layout_matches_the_integrated_shared_state_budget() {
-    // State includes inline payment receipts and combat assignments. RNA's
-    // shared-blocker assignments, skipped untaps and Adapt choices add 48 bytes.
+    // The integrated GRN rules add 64 fixed bytes to each owned game.
+    // The per-object budget is 160 bytes.
     assert_eq!(
         (std::mem::size_of::<Object>(), std::mem::size_of::<State>()),
-        (160, 6512)
+        (160, 6576)
     );
     if let Ok(path) = std::env::var("RUSTMAGE_TDM_WORLD_LAYOUT") {
         let layout = serde_json::json!({
