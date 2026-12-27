@@ -839,14 +839,14 @@ fn a_sacrificed_creature_subtype_is_captured_when_its_cost_is_paid() {
     };
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &OMNIVORE)]);
     let player = Player::P1;
-    for (name, gain) in [
-        ("Bear Cub", 0),
-        ("Saproling Token", 2),
-        ("Masked Vandal", 2),
+    for (definition, gain) in [
+        (Card::from_name("Bear Cub").unwrap(), 0),
+        (Card::from_catalogue_id(6979), 2),
+        (Card::from_name("Masked Vandal").unwrap(), 2),
     ] {
         let mut game = scenario(player);
         let source = spawn(&mut game, player, Card::HillGiant, Zone::Battlefield);
-        let creature = put(&mut game, player, name, Zone::Battlefield);
+        let creature = spawn(&mut game, player, definition, Zone::Battlefield);
         act(
             &mut game,
             Action::AnnounceActivate {
