@@ -4069,6 +4069,39 @@ impl Game {
         }
     }
 
+    fn target_candidate_mana_value<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        target: Target,
+        stack_item: Option<&SpellView>,
+    ) -> Option<u64> {
+        match target {
+            Target::Card(id) => self
+                .state
+                .objects
+                .get(id as usize)
+                .map(|_| world.mana_value(id)),
+            Target::Player(_) => None,
+            Target::Spell(_) | Target::Stack(_) => {
+                let mut value = None;
+                self.stack_candidate(stack_item, |item| {
+                    let matches = match target {
+                        Target::Spell(card) => item.source.is_some_and(|source| source.id == card),
+                        Target::Stack(id) => item.id == id,
+                        _ => unreachable!("a stack target"),
+                    };
+                    if item.kind == StackKind::Spell && matches {
+                        value = Some(item.mana_value());
+                        true
+                    } else {
+                        false
+                    }
+                });
+                value
+            }
+        }
+    }
+
     fn target_clause<W: CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
@@ -4131,7 +4164,9 @@ impl Game {
                 });
             }
             TargetRule::ManaValueExactly { value, .. } => {
-                return value.is_some_and(|value| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_o| world.mana_value(id) == value)));
+                return value.is_some_and(|value| {
+                    self.target_candidate_mana_value(world, target, stack_item) == Some(value)
+                });
             }
             TargetRule::PowerAtMostX { x, .. } => {
                 return x.is_some_and(|x| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_| world.power(id) <= i128::from(x))));
@@ -4153,14 +4188,15 @@ impl Game {
             } => {
                 // Grouped target plans retain borrowed specs. Resolve their
                 // numeric ceiling in the same item context as the bound target.
-                let maximum = maximum.or_else(|| {
-                    if amount == AmountValue::ChosenX {
-                        qualification.map(|facts| facts.chosen_x_ceiling)
-                    } else {
-                        None
-                    }
+                let maximum = maximum.or_else(|| match amount {
+                    AmountValue::Fixed(amount) => Some(u64::from(amount)),
+                    AmountValue::ChosenX => qualification.map(|facts| facts.chosen_x_ceiling),
+                    _ => None,
                 });
-                return maximum.is_some_and(|maximum| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_o| world.mana_value(id) <= maximum)));
+                return maximum.is_some_and(|maximum| {
+                    self.target_candidate_mana_value(world, target, stack_item)
+                        .is_some_and(|value| value <= maximum)
+                });
             }
             TargetRule::LinkedExileCreature { ability_origin }
             | TargetRule::LinkedExileCard { ability_origin } => {
@@ -4855,14 +4891,14 @@ impl Game {
         item: &SpellView,
         rule: TargetRule,
         requested: Option<Target>,
-        emit: impl FnMut(Target) -> bool,
+        mut emit: impl FnMut(Target) -> bool,
     ) -> bool {
         self.visit_qualified_item_targets(
             item,
             rule,
             TargetSourceCharacteristics::initial_selection(item),
             requested,
-            emit,
+            |target, _| emit(target),
         )
     }
     pub(super) fn visit_item_targets(
@@ -4873,19 +4909,37 @@ impl Game {
     ) -> bool {
         self.visit_requested_item_targets(item, rule, None, emit)
     }
+    pub(super) fn visit_item_target_mana_values(
+        &self,
+        item: &SpellView,
+        rule: TargetRule,
+        mut emit: impl FnMut(u64) -> bool,
+    ) -> bool {
+        self.visit_qualified_item_targets(
+            item,
+            rule,
+            TargetSourceCharacteristics::initial_selection(item),
+            None,
+            |target, stack_item| {
+                self.target_candidate_mana_value(self, target, stack_item)
+                    .is_some_and(&mut emit)
+            },
+        )
+    }
+
     pub(super) fn visit_retarget_candidates(
         &self,
         item: &SpellView,
         rule: TargetRule,
         requested: Option<Target>,
-        emit: impl FnMut(Target) -> bool,
+        mut emit: impl FnMut(Target) -> bool,
     ) -> bool {
         self.visit_qualified_item_targets(
             item,
             rule,
             TargetSourceCharacteristics::from_item(item),
             requested,
-            emit,
+            |target, _| emit(target),
         )
     }
     fn visit_qualified_item_targets(
@@ -4894,7 +4948,7 @@ impl Game {
         rule: TargetRule,
         qualification: TargetSourceCharacteristics<'_>,
         requested: Option<Target>,
-        mut emit: impl FnMut(Target) -> bool,
+        mut emit: impl FnMut(Target, Option<&SpellView>) -> bool,
     ) -> bool {
         #[cfg(feature = "test-support")]
         if requested.is_none() {
@@ -4902,10 +4956,10 @@ impl Game {
         }
         let source = item.target_source();
         let query = (Some(qualification), requested);
-        let filter = |target| {
+        let filter = |target, stack_item: Option<&SpellView>| {
             target != Target::Stack(item.id)
                 && self.paid_cost_target_matches(item, target)
-                && emit(target)
+                && emit(target, stack_item)
         };
         if item.kind == StackKind::Spell
             && let Some(world) = self.cast_departure(source, item.controller)
@@ -4951,7 +5005,7 @@ impl Game {
         controller: Player,
         source: ObjectRef,
         qualification: Option<TargetSourceCharacteristics<'_>>,
-        emit: impl FnMut(Target) -> bool,
+        mut emit: impl FnMut(Target) -> bool,
     ) -> bool {
         ability_evaluation::during_visit(world, || {
             self.visit_target_candidates(
@@ -4960,7 +5014,7 @@ impl Game {
                 controller,
                 source,
                 (qualification, None),
-                emit,
+                |target, _| emit(target),
             )
         })
     }
@@ -4972,7 +5026,7 @@ impl Game {
         controller: Player,
         source: ObjectRef,
         (qualification, requested): (Option<TargetSourceCharacteristics<'_>>, Option<Target>),
-        mut emit: impl FnMut(Target) -> bool,
+        mut emit: impl FnMut(Target, Option<&SpellView>) -> bool,
     ) -> bool {
         if rule == TargetRule::None {
             return false;
@@ -4989,7 +5043,7 @@ impl Game {
                 source,
                 target,
                 qualification,
-            ) && emit(target);
+            ) && emit(target, None);
         }
         if requested.is_none() {
             legality_work::charge(self.state.objects.len());
@@ -5002,7 +5056,7 @@ impl Game {
                     source,
                     target,
                     qualification,
-                ) && emit(target)
+                ) && emit(target, None)
                 {
                     return true;
                 }
@@ -5016,7 +5070,7 @@ impl Game {
                     source,
                     target,
                     qualification,
-                ) && emit(target)
+                ) && emit(target, None)
                 {
                     return true;
                 }
@@ -5040,7 +5094,7 @@ impl Game {
                     (target, Some(item)),
                     qualification,
                 )
-                && emit(target)
+                && emit(target, Some(item))
             {
                 return true;
             }

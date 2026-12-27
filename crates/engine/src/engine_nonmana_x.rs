@@ -233,16 +233,13 @@ impl Game {
         let minimum = definition.minimum_x();
         // Exact legal targets bound the declarations before any costs are paid.
         let mut values = Vec::new();
-        self.visit_item_targets(&a.item, *base, |target| {
-            if let Target::Card(card) = target {
-                let value = u128::from(self.object_mana_value(card));
-                if let Some(delta) = value.checked_sub(offset)
-                    && delta % factor == 0
-                    && let Ok(x) = u32::try_from(delta / factor)
-                    && x >= minimum
-                {
-                    values.push(x);
-                }
+        self.visit_item_target_mana_values(&a.item, *base, |value| {
+            if let Some(delta) = u128::from(value).checked_sub(offset)
+                && delta % factor == 0
+                && let Ok(x) = u32::try_from(delta / factor)
+                && x >= minimum
+            {
+                values.push(x);
             }
             false
         });

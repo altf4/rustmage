@@ -1156,3 +1156,189 @@ fn optional_exile_skips_a_prohibited_payment_but_honors_a_replaced_payment() {
     assert_eq!(game.state.players[player.index()].life, 23);
     assert_eq!(game.state.players[opponent.index()].life, 17);
 }
+
+const STACK_MANA_COPY: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        &[Instruction::CopyTargetSpell {
+            group: 0,
+            retarget: false,
+            exceptions: CopyExceptions::NONE,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const STACK_MANA_CEILING: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueAtMost {
+            base: &TargetRule::SpellKinds {
+                kinds: 4 | 8,
+                excluded: 0,
+            },
+            amount: AmountValue::Fixed(4),
+            maximum: None,
+        })),
+        &[Instruction::Counter],
+    ),
+    ..CardRules::EMPTY
+};
+const STACK_MANA_EXACT_X: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            mana_component: true,
+            colored: [0, 0, 0, 1, 0, 0],
+            tap: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueExactly {
+            base: &TargetRule::YourSpellKinds { kinds: 4 | 8 },
+            amount: AmountValue::ChosenX,
+            value: None,
+        })),
+        program: &[
+            Instruction::ActivationX,
+            Instruction::CopyTargetSpell {
+                group: 0,
+                retarget: false,
+                exceptions: CopyExceptions::NONE,
+            },
+        ],
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cycling: false,
+        exhaust: false,
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn stack_mana_value_targets_read_the_exact_physical_face_and_virtual_copy() {
+    let opt = Card::from_name("Opt").unwrap();
+    let cancel = Card::from_name("Cancel").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (opt, &STACK_MANA_COPY),
+        (cancel, &STACK_MANA_CEILING),
+        (Card::GrizzlyBears, &STACK_MANA_EXACT_X),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let mage = spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+    let variable = put(&mut game, player, "Silver Scrutiny", Zone::Hand);
+    let copy = spawn(&mut game, player, opt, Zone::Hand);
+    let counter = spawn(&mut game, player, cancel, Zone::Hand);
+    let cheap = put(&mut game, player, "Shock", Zone::Hand);
+    let split = put(&mut game, player, "Consecrate // Consume", Zone::Hand);
+    let grave = put(&mut game, opponent, "Forest", Zone::Graveyard);
+
+    act(&mut game, Action::AnnounceCast { card: variable });
+    act(&mut game, Action::ChooseX { value: 3 });
+    pay(&mut game);
+    cast(&mut game, copy, Some(Target::Spell(variable)));
+    pass_pair(&mut game);
+    let packet = game.state.stack.last().unwrap();
+    assert!(packet.is_copy);
+    assert_eq!(packet.mana_value(), 5);
+    let virtual_spell = Target::Stack(packet.id);
+    cast(&mut game, cheap, Some(Target::Player(opponent)));
+
+    let mut cap = game.clone();
+    act(
+        &mut cap,
+        Action::AnnounceSplit {
+            card: split,
+            half: SplitHalf::Left,
+            method: CastMethod::Normal,
+            flash_surcharge: false,
+        },
+    );
+    if matches!(cap.state.pending, Pending::SpellCost { .. }) {
+        choose(&mut cap, |action| {
+            matches!(action, Action::ChooseSpellCost { .. })
+        });
+    }
+    act(
+        &mut cap,
+        Action::ChooseTarget {
+            target: Target::Card(grave),
+        },
+    );
+    pay(&mut cap);
+    assert_eq!(cap.state.stack.last().unwrap().mana_value(), 2);
+    assert_eq!(
+        Card::from_name("Consecrate // Consume")
+            .unwrap()
+            .fixed_mana_value(),
+        6
+    );
+    act(&mut cap, Action::AnnounceCast { card: counter });
+    for target in [Target::Spell(variable), virtual_spell] {
+        reject(&mut cap, Action::ChooseTarget { target });
+    }
+    assert!(cap.legal_actions().contains(&Action::ChooseTarget {
+        target: Target::Spell(cheap)
+    }));
+    act(
+        &mut cap,
+        Action::ChooseTarget {
+            target: Target::Spell(split),
+        },
+    );
+    pay(&mut cap);
+    pass_pair(&mut cap);
+    assert_eq!(cap.object_view(split).zone, Zone::Graveyard);
+
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: mage,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    assert_eq!(
+        game.x_choice().unwrap().intervals,
+        [
+            XInterval {
+                minimum: 1,
+                maximum: 1
+            },
+            XInterval {
+                minimum: 5,
+                maximum: 5
+            },
+        ]
+    );
+    reject(&mut game, Action::ChooseX { value: 3 });
+    act(&mut game, Action::ChooseX { value: 5 });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Spell(cheap),
+        },
+    );
+    assert!(game.legal_actions().contains(&Action::ChooseTarget {
+        target: Target::Spell(variable)
+    }));
+    let choose_copy = Action::ChooseTarget {
+        target: virtual_spell,
+    };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == choose_copy)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, game.revision(), index).unwrap();
+    act(&mut game, choose_copy);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    pay(&mut game);
+    pass_pair(&mut game);
+    let new_copy = game.state.stack.last().unwrap();
+    assert!(new_copy.is_copy);
+    assert_eq!(new_copy.x, Some(3));
+    assert_eq!(new_copy.mana_value(), 5);
+}
