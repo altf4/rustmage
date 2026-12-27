@@ -1540,7 +1540,7 @@ impl Game {
         }
         self.queue_exile_landfall_returns(&entered);
         let first_entry_trigger = self.state.pending_triggers.len();
-        self.temporary_land_entry_triggers(event, &entered, entry_rules);
+        self.temporary_entry_triggers(event, &entered, entry_rules);
         for provider in sources {
             for (index, ability) in provider.trigger_templates() {
                 let granted = if ability.condition.is_granted() {

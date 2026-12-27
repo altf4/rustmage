@@ -396,13 +396,16 @@ impl Game {
             })
     }
 
-    pub(super) fn temporary_land_entry_triggers(
+    pub(super) fn temporary_entry_triggers(
         &mut self,
         event: &ZoneChange,
         entered: &ObjectView,
         entry_rules: entry_batch_triggers::EntryTriggerRules,
     ) {
-        if entered.kinds & 2 == 0 {
+        let land_entry = entered.kinds & 2 != 0;
+        // These are the two origins that can carry an exact grant through entry.
+        let can_inherit_grant = matches!(event.before.zone, Zone::Stack | Zone::Graveyard);
+        if !land_entry && !can_inherit_grant {
             return;
         }
         let grants: Vec<_> = self
@@ -413,15 +416,25 @@ impl Game {
             .flatten()
             .copied()
             .filter(|grant| {
-                (grant.permanent || grant.expires_turn == self.state.turn)
-                    && self.on_battlefield(grant.recipient.card)
-                    && self.object_ref(grant.recipient.card) == grant.recipient
-                    && self.state.objects[grant.recipient.card as usize].controller
-                        == entered.controller
-                    && grant.granting_card.triggers()[usize::from(grant.ability)]
-                        .condition
-                        .event()
-                        == TriggerCondition::LandEntersYou
+                if !grant.permanent && grant.expires_turn != self.state.turn {
+                    return false;
+                }
+                match grant.granting_card.triggers()[usize::from(grant.ability)]
+                    .condition
+                    .event()
+                {
+                    TriggerCondition::SelfEnters => {
+                        can_inherit_grant && grant.recipient == entered.reference
+                    }
+                    TriggerCondition::LandEntersYou => {
+                        land_entry
+                            && self.on_battlefield(grant.recipient.card)
+                            && self.object_ref(grant.recipient.card) == grant.recipient
+                            && self.state.objects[grant.recipient.card as usize].controller
+                                == entered.controller
+                    }
+                    _ => false,
+                }
             })
             .collect();
         for grant in grants {
@@ -440,20 +453,17 @@ impl Game {
                 &source,
                 usize::from(grant.ability),
                 event,
-                Some(Box::new(AttachmentTriggerView {
-                    grantor: grant.grantor,
-                    granting_card: grant.granting_card,
-                    recipient: grant.recipient,
-                    defender: None,
-                    static_origin: None,
-                    granted: true,
-                    origin: grant.origin,
-                })),
+                Some(Box::new(grant.context())),
             ) {
                 self.add_entry_trigger_multiplicity(
                     &source,
                     std::slice::from_ref(&entered.reference),
                 );
+                let packet = self.state.pending_trigger_mut();
+                packet.entering_object = Some(entered.reference);
+                if source.reference == entered.reference {
+                    packet.cast_event = event.cast_event.clone();
+                }
             }
         }
     }

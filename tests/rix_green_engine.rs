@@ -501,6 +501,14 @@ fn a_dead_source_grants_dinosaur_spells_flash_timing_and_each_its_own_fight() {
     reject(&mut game, Action::AnnounceCast { card: ordinary });
     cast(&mut game, dinosaur, None);
     target_granted_fight(&mut game, first_opponent);
+    assert!(
+        game.observe(opponent)
+            .temporary_abilities
+            .iter()
+            .any(|grant| {
+                grant.recipient == game.object_ref(dinosaur) && grant.grantor.card == hatchling
+            })
+    );
 
     let mut departed = game.clone();
     if departed.actor() != Some(opponent) {
