@@ -3973,7 +3973,12 @@ impl Game {
             self.queue_hand_cascade(index);
             self.queue_instant_sorcery_storm(index);
         }
-        self.queue_cast_turn_callbacks(caster, cast_event.as_ref(), card.kind_mask() & 1 == 0);
+        self.queue_cast_turn_callbacks(
+            caster,
+            cast_event.as_ref(),
+            spell_subtypes,
+            card.kind_mask() & 1 == 0,
+        );
         self.temporary_cast_triggers(caster, card, stack, spell_traits);
         self.capture_cast_creature_subjects(stack, first_trigger);
         self.capture_cast_callbacks(stack, first_trigger, cast_event, spell_subtypes);
@@ -7599,6 +7604,7 @@ impl Game {
                             | TurnCallbackEvent::OpponentCreatureDealtDamage
                             | TurnCallbackEvent::SpellCastManaValueAtLeast(_)
                             | TurnCallbackEvent::InstantSorceryCastThisTurn
+                            | TurnCallbackEvent::SpellCastSubtypeThisTurn(_)
                     )
                     .then_some(TurnCallbackExpiry::EndOfTurn(self.state.turn));
                     self.schedule_turn_callback(&item, event, ability, once, expiry);
@@ -19866,6 +19872,9 @@ impl Game {
                 }
                 Instruction::GrantCastAsThoughFlash { kinds, duration } => {
                     self.grant_cast_as_though_flash(item.controller, kinds, duration);
+                }
+                Instruction::GrantSubtypeCastAsThoughFlashThisTurn(subtype) => {
+                    self.grant_subtype_cast_as_though_flash_this_turn(item.controller, subtype);
                 }
                 Instruction::GrantNextSpellUncounterable => {
                     self.grant_next_spell_uncounterable(item.controller)

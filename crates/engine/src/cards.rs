@@ -4156,6 +4156,8 @@ pub enum TurnCallbackEvent {
     /// One event for each creature actually declared as a blocker.
     AnyCreatureBlocks,
     SpellCast,
+    /// The controller's committed spells with this effective subtype through the current turn.
+    SpellCastSubtypeThisTurn(&'static str),
     /// The controller's committed instant and sorcery casts through the current turn.
     InstantSorceryCastThisTurn,
     SpellCastManaValueAtLeast(u64),
@@ -7325,6 +7327,8 @@ pub enum Instruction {
         kinds: u16,
         duration: CastFlashDuration,
     },
+    /// Cast spells of this effective subtype as though they had flash until cleanup.
+    GrantSubtypeCastAsThoughFlashThisTurn(&'static str),
     /// Until the controller’s next turn, permit creature spells as though they had flash and add one counter to each creature entering under that player’s control.
     CreatureFlashAndEntryCounterUntilNextTurn,
     /// Each creature that enters under this controller gets these additional +1/+1 counters.

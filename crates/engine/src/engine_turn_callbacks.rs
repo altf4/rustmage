@@ -302,6 +302,7 @@ impl Game {
         &mut self,
         caster: Player,
         cast: Option<&CastPaymentEvent>,
+        spell_subtypes: GrantedSubtypes,
         noncreature: bool,
     ) {
         let spell_name = cast
@@ -317,22 +318,31 @@ impl Game {
                 names.push((caster, name));
             }
         }
-        self.queue_matching_turn_callbacks(cast.map(|event| event.object), None, |row| {
-            row.item.controller == caster
-                && match row.event {
-                    TurnCallbackEvent::SpellCast => cast.is_some(),
-                    TurnCallbackEvent::InstantSorceryCastThisTurn => {
-                        cast.is_some_and(|event| event.kinds & (4 | 8) != 0)
+        self.queue_turn_callbacks_for_event(
+            cast.map(|event| event.object),
+            None,
+            &[],
+            cast,
+            |row| {
+                row.item.controller == caster
+                    && match row.event {
+                        TurnCallbackEvent::SpellCast => cast.is_some(),
+                        TurnCallbackEvent::SpellCastSubtypeThisTurn(subtype) => {
+                            cast.is_some_and(|event| spell_subtypes.has(event.card, subtype))
+                        }
+                        TurnCallbackEvent::InstantSorceryCastThisTurn => {
+                            cast.is_some_and(|event| event.kinds & (4 | 8) != 0)
+                        }
+                        TurnCallbackEvent::FirstCastWithLinkedName => spell_name
+                            .is_some_and(|spell| row.names.iter().any(|name| name.matches(spell))),
+                        TurnCallbackEvent::SpellCastManaValueAtLeast(minimum) => {
+                            cast.is_some_and(|event| event.mana_value >= minimum)
+                        }
+                        TurnCallbackEvent::NoncreatureCast => noncreature,
+                        _ => false,
                     }
-                    TurnCallbackEvent::FirstCastWithLinkedName => spell_name
-                        .is_some_and(|spell| row.names.iter().any(|name| name.matches(spell))),
-                    TurnCallbackEvent::SpellCastManaValueAtLeast(minimum) => {
-                        cast.is_some_and(|event| event.mana_value >= minimum)
-                    }
-                    TurnCallbackEvent::NoncreatureCast => noncreature,
-                    _ => false,
-                }
-        });
+            },
+        );
     }
 
     pub(super) fn entry_turn_callbacks(
@@ -410,6 +420,17 @@ impl Game {
         object: Option<ObjectRef>,
         event_player: Option<Player>,
         cohort: &[ObjectRef],
+        matches: impl FnMut(&TurnCallbackView) -> bool,
+    ) {
+        self.queue_turn_callbacks_for_event(object, event_player, cohort, None, matches);
+    }
+
+    fn queue_turn_callbacks_for_event(
+        &mut self,
+        object: Option<ObjectRef>,
+        event_player: Option<Player>,
+        cohort: &[ObjectRef],
+        cast_event: Option<&CastPaymentEvent>,
         mut matches: impl FnMut(&TurnCallbackView) -> bool,
     ) {
         let Some(rules) = self.state.combat_rules.as_mut() else {
@@ -427,6 +448,9 @@ impl Game {
             item.id = self.next_stack_id();
             item.entering_object = object;
             item.event_player = event_player.or(item.event_player);
+            if matches!(event, TurnCallbackEvent::SpellCastSubtypeThisTurn(_)) {
+                item.cast_event = cast_event.copied().map(Box::new);
+            }
             if let Some((&first, others)) = cohort.split_first() {
                 item.reflexive_subject = Some(Box::new(ReflexiveSubjectView {
                     object: first,

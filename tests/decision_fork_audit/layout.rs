@@ -251,7 +251,7 @@ check_record!(
 check_record!(
     turn_cast_grants::PlayerTurnCastGrants,
     switch [],
-    replay [ordinary, colored, kinds, next_subtypes]
+    replay [ordinary, colored, kinds, next_subtypes, flash_subtypes]
 );
 
 check_record!(

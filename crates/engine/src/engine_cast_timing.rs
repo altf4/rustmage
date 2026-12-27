@@ -148,6 +148,10 @@ impl Game {
         let effective_kinds =
             std::cell::LazyCell::new(|| self.spell_face_kinds_for(actor, object, chosen));
         let legendary = std::cell::LazyCell::new(|| self.spell_face_legendary(object, chosen));
+        let has_subtype = |subtype: &str| {
+            additional_types.contains(&subtype)
+                || self.proposed_spell_has_subtype(actor, object, chosen, subtype)
+        };
         if own_timing.is_some_and(|condition| self_cast_timing_applies(self, actor, condition))
             || chosen.is_creature()
                 && self
@@ -156,6 +160,12 @@ impl Game {
                     .as_ref()
                     .is_some_and(|r| r.creature_flash_and_entry_counters[actor.index()] != 0)
             || self.temporary_flash_allows(actor, chosen)
+            || (!chosen.is_land()
+                && self
+                    .temporary_flash_subtypes(actor.index())
+                    .iter()
+                    .copied()
+                    .any(has_subtype))
             || self.state.static_sources.iter().any(|&source| {
                 let provider = &self.state.objects[source as usize];
                 self.on_battlefield(source)
@@ -175,11 +185,7 @@ impl Game {
                             chosen,
                             chosen.fixed_mana_value(),
                             *effective_kinds,
-                            |subtype| {
-                                additional_types.contains(&subtype)
-                                    || self
-                                        .proposed_spell_has_subtype(actor, object, chosen, subtype)
-                            },
+                            has_subtype,
                             |wanted| chosen.keywords().intersects(wanted),
                             || *legendary,
                         )

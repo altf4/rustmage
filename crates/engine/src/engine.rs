@@ -3983,6 +3983,8 @@ pub struct PlayerView {
     pub kind_spell_reductions: Vec<KindSpellReductionView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub next_subtype_spell_reductions: Vec<NextSubtypeSpellReductionView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub flash_subtypes_until_cleanup: Vec<&'static str>,
     pub hexproof_until_end_turn: bool,
     /// Colors of opposing sources from which this player has temporary hexproof.
     #[serde(skip_serializing_if = "is_zero_u8")]
@@ -17631,6 +17633,7 @@ impl Game {
                 colored_spell_reductions: self.colored_spell_reductions_view(i),
                 kind_spell_reductions: self.kind_spell_reductions_view(i),
                 next_subtype_spell_reductions: self.next_subtype_spell_reductions_view(i),
+                flash_subtypes_until_cleanup: self.temporary_flash_subtypes(i).to_vec(),
                 turns_to_skip: s.turn_skips.as_ref().map_or(0, |v| v[i]),
                 untap_steps_to_skip: s.untap_skips.as_ref().map_or(0, |v| v[i]),
                 turns_started: s.players[i].turns_started,

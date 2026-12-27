@@ -404,3 +404,144 @@ fn ghalta_prices_signed_power_and_locks_its_quote_before_mana_activation() {
     settle(&mut early_mana);
     assert_eq!(stats(&early_mana, ghalta), (12, 12));
 }
+
+const HATCHLING: CardRules = CardRules {
+    effect: Effect::Creature(2, 1),
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::SelfDies,
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::GrantSubtypeCastAsThoughFlashThisTurn("Dinosaur"),
+                Instruction::ScheduleTurnTrigger {
+                    event: TurnCallbackEvent::SpellCastSubtypeThisTurn("Dinosaur"),
+                    ability: 1,
+                    once: false,
+                },
+            ],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::DelayedTargetEvent,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GrantCastSpellTrigger(2)],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::Granted(&TriggerCondition::SelfEnters),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+                base: &TargetRule::Creature,
+                predicate: &TargetPredicate::OtherThanSource,
+            })),
+            program: &[
+                Instruction::If {
+                    guard: StepGuard::SourceCreature,
+                    skip: 2,
+                },
+                Instruction::MayIfTargetGroupsPresent {
+                    groups: &[0],
+                    skip: 1,
+                },
+                Instruction::FightSource,
+            ],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+fn advance_to_resolution_action(game: &mut Game, wanted: &Action) {
+    for _ in 0..16 {
+        if game.legal_actions().contains(wanted) {
+            return;
+        }
+        choose(game, |action| {
+            matches!(action, Action::Pass | Action::PutTrigger { .. })
+        });
+    }
+    panic!("missing resolution action {wanted:?}");
+}
+
+fn target_granted_fight(game: &mut Game, creature: CardId) {
+    let action = Action::ChooseTarget {
+        target: Target::Card(creature),
+    };
+    advance_to_resolution_action(game, &action);
+    act(game, action);
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(game, Action::FinishTargets);
+    }
+}
+
+#[test]
+fn a_dead_source_grants_dinosaur_spells_flash_timing_and_each_its_own_fight() {
+    let _rules = fixture_rules::activate(&[(card("Torch Courier"), &HATCHLING)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(opponent);
+    let hatchling = put(&mut game, player, "Torch Courier", Zone::Battlefield);
+    let destroy = put(&mut game, player, "Murder", Zone::Hand);
+    let dinosaur = put(&mut game, player, "Colossal Dreadmaw", Zone::Hand);
+    let kindred = put(&mut game, player, "Firdoch Core", Zone::Hand);
+    let ordinary = put(&mut game, player, "Bear Cub", Zone::Hand);
+    let first_opponent = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    let second_opponent = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let bounce = put(&mut game, opponent, "Unsummon", Zone::Hand);
+
+    act(&mut game, Action::Pass);
+    reject(&mut game, Action::AnnounceCast { card: dinosaur });
+    cast(&mut game, destroy, Some(Target::Card(hatchling)));
+    settle(&mut game);
+    assert_eq!(game.object_view(hatchling).zone, Zone::Graveyard);
+    assert_eq!(
+        game.observe(opponent).players[player.index()].flash_subtypes_until_cleanup,
+        vec!["Dinosaur"],
+    );
+
+    act(&mut game, Action::Pass);
+    reject(&mut game, Action::AnnounceCast { card: ordinary });
+    cast(&mut game, dinosaur, None);
+    target_granted_fight(&mut game, first_opponent);
+
+    let mut departed = game.clone();
+    if departed.actor() != Some(opponent) {
+        act(&mut departed, Action::Pass);
+    }
+    cast(&mut departed, bounce, Some(Target::Card(dinosaur)));
+    settle(&mut departed);
+    assert_eq!(departed.object_view(dinosaur).zone, Zone::Hand);
+    assert_eq!(departed.object_view(first_opponent).zone, Zone::Battlefield);
+
+    let accept = Action::ChooseOptional { accept: true };
+    advance_to_resolution_action(&mut game, &accept);
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == accept)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, game.revision(), index).unwrap();
+    act(&mut game, accept);
+    settle(&mut game);
+    settle(&mut indexed);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.object_view(first_opponent).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(dinosaur).damage, 3);
+
+    act(&mut game, Action::Pass);
+    assert!(
+        game.legal_actions()
+            .contains(&Action::AnnounceCast { card: kindred })
+    );
+    cast(&mut game, kindred, None);
+    target_granted_fight(&mut game, second_opponent);
+    settle(&mut game);
+    assert!(!game.is_creature(kindred));
+    assert!(game.has_subtype(kindred, "Dinosaur"));
+    assert_eq!(game.object_view(second_opponent).damage, 0);
+
+    game.begin_step(Step::Cleanup);
+    game.finish_cleanup();
+    assert!(
+        game.observe(opponent).players[player.index()]
+            .flash_subtypes_until_cleanup
+            .is_empty()
+    );
+}

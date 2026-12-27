@@ -87,6 +87,7 @@ pub(super) struct PlayerTurnCastGrants {
     colored: legality_work::Rows<ColoredSpellReductionView>,
     kinds: legality_work::Rows<KindSpellReductionView>,
     next_subtypes: legality_work::Rows<NextSubtypeSpellReductionView>,
+    flash_subtypes: legality_work::Rows<&'static str>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -100,6 +101,7 @@ pub(super) fn owned_bytes(rows: &Option<Box<[PlayerTurnCastGrants; 2]>>) -> usiz
                         + row.kinds.len() * std::mem::size_of::<KindSpellReductionView>()
                         + row.next_subtypes.len()
                             * std::mem::size_of::<NextSubtypeSpellReductionView>()
+                        + row.flash_subtypes.len() * std::mem::size_of::<&'static str>()
                 })
                 .sum::<usize>()
     })
@@ -211,6 +213,24 @@ impl Game {
             CastFlashDuration::UntilControllerNextTurn => &mut grants.flash_until_next_turn,
         };
         *mask |= if kinds == 0 { u16::MAX } else { kinds };
+    }
+
+    pub(super) fn grant_subtype_cast_as_though_flash_this_turn(
+        &mut self,
+        player: Player,
+        subtype: &'static str,
+    ) {
+        let subtypes = &mut self.player_turn_cast_grants_mut(player).flash_subtypes;
+        if !subtypes.contains(&subtype) {
+            subtypes.push(subtype);
+        }
+    }
+
+    pub(super) fn temporary_flash_subtypes(&self, index: usize) -> &[&'static str] {
+        self.state
+            .turn_cast_grants
+            .as_ref()
+            .map_or(&[], |rows| rows[index].flash_subtypes.as_slice())
     }
 
     pub(super) fn temporary_flash_allows(&self, actor: Player, chosen: Card) -> bool {
