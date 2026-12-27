@@ -207,12 +207,17 @@ impl Game {
         item: &SpellView,
         controller: Player,
     ) -> bool {
-        let spell_kinds = || {
+        let spell_kinds = |relevant_kinds| {
             if item.kind != StackKind::Spell {
                 return None;
             }
             let source = item.source?;
-            Some(self.spell_face_kinds_for(item.controller, source.object, source.card))
+            // The controller's stack type effect can only add artifact.
+            Some(if relevant_kinds & PermanentType::Artifact.mask() == 0 {
+                self.spell_face_kinds(source.object, source.card)
+            } else {
+                self.spell_face_kinds_for(item.controller, source.object, source.card)
+            })
         };
         match rule {
             TargetRule::YourAbilityFromSourceKinds { kinds } => {
@@ -243,8 +248,9 @@ impl Game {
                 item.kind == StackKind::Spell && item.controller == controller && item.is_copy
             }
             TargetRule::YourSpellKinds { kinds } => {
+                let kinds = u16::from(kinds);
                 item.controller == controller
-                    && spell_kinds().is_some_and(|current| current & u16::from(kinds) != 0)
+                    && spell_kinds(kinds).is_some_and(|current| current & kinds != 0)
             }
             TargetRule::SpellTargetsControlledArtifactOrCreature
             | TargetRule::SpellTargetsControlledPermanent => {
@@ -288,16 +294,17 @@ impl Game {
                         .card
                         .is_legendary())
             }
-            TargetRule::SpellKinds { kinds, excluded } => spell_kinds().is_some_and(|current| {
-                (kinds == 0 || current & kinds != 0) && current & excluded == 0
-            }),
+            TargetRule::SpellKinds { kinds, excluded } => spell_kinds(kinds | excluded)
+                .is_some_and(|current| {
+                    (kinds == 0 || current & kinds != 0) && current & excluded == 0
+                }),
             TargetRule::SpellKindsControlled {
                 kinds,
                 excluded,
                 relation,
             } => {
                 (relation < 0 || (item.controller == controller) == (relation == 0))
-                    && spell_kinds().is_some_and(|current| {
+                    && spell_kinds(kinds | excluded).is_some_and(|current| {
                         (kinds == 0 || current & kinds != 0) && current & excluded == 0
                     })
             }
