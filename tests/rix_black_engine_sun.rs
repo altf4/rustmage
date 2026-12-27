@@ -181,3 +181,48 @@ fn land_nonmana_removal_keeps_a_triggered_mana_ability_from_a_land() {
     assert_eq!(game.state.players[player.index()].mana[4], before + 2);
     assert!(game.state.stack.is_empty());
 }
+
+#[test]
+fn the_active_sun_keeps_printed_land_mana_in_spell_funding() {
+    let definition = Card::from_name("Impact Tremors").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &SUN)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let sun = spawn(&mut game, player, definition, Zone::Hand);
+    let forests = [0, 1].map(|_| put(&mut game, player, "Forest", Zone::Battlefield));
+    let gate = put(&mut game, player, "Gateway Plaza", Zone::Hand);
+    let spell = put(&mut game, player, "Divination", Zone::Hand);
+    cast(&mut game, sun, None);
+    settle(&mut game);
+    act(&mut game, Action::PlayLand { card: gate });
+    game.state.players[player.index()].mana = [0; 6];
+
+    act(&mut game, Action::AnnounceCast { card: spell });
+    for card in forests {
+        act(&mut game, Action::TapMana { card });
+    }
+    choose(&mut game, |action| {
+        matches!(
+            action,
+            Action::ActivateMana { card, production, .. } | Action::AnnounceMana { card, production, .. }
+                if *card == gate && *production == [0, 1, 0, 0, 0, 0]
+        )
+    });
+    if game
+        .state
+        .announcing
+        .as_ref()
+        .is_some_and(|candidate| matches!(candidate.item.kind, StackKind::ActivatedAbility { .. }))
+    {
+        pay(&mut game);
+    }
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
+    assert!(
+        game.state.players[player.index()]
+            .mana
+            .iter()
+            .all(|&amount| amount == 0)
+    );
+}

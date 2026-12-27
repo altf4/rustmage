@@ -2380,7 +2380,7 @@ impl<'g> FundingState<'g> {
             let source = self.reference(id);
             let origin = self.ability_origin(id);
             let definition = object.card;
-            let printed = query.printed_abilities_available(id);
+            let printed = query.printed_mana_abilities_available(id);
             let tap_ready = !object.tapped
                 && !goal.reserves_source_tap(source)
                 && (!object.summoning_sick
@@ -4399,7 +4399,9 @@ impl<'g> FundingState<'g> {
                 // The route audit above uses all printed templates. In
                 // this fixed world a removed printed ability cannot return.
                 if (cost.tap && object.tapped)
-                    || !ability_world::CharacteristicWorld::printed_abilities_available(self, id)
+                    || !ability_world::CharacteristicWorld::printed_mana_abilities_available(
+                        self, id,
+                    )
                 {
                     continue;
                 }

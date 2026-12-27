@@ -397,7 +397,7 @@ impl Game {
             if tap_ready
                 && !purpose.treasure_only()
                 && let Some(color) = self.intrinsic_mana_color(id)
-                && self.printed_abilities_available(id)
+                && ability_world::CharacteristicWorld::printed_mana_abilities_available(self, id)
             {
                 let mut mana = [0; 6];
                 mana[color] = 1;
