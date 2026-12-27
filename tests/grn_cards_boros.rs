@@ -61,6 +61,10 @@ fn pass_to(game: &mut Game, pending: Pending) {
 fn attack(game: &mut Game, attackers: &[CardId]) {
     game.begin_step(Step::BeginCombat);
     game.give_priority();
+    declare_attackers(game, attackers);
+}
+
+fn declare_attackers(game: &mut Game, attackers: &[CardId]) {
     pass_to(game, Pending::Attackers);
     for &card in attackers {
         act(game, Action::Attack { card });
@@ -92,6 +96,12 @@ fn mentor_uses_the_actual_declared_attacker_and_live_power() {
             Keywords::FLYING.union(Keywords::VIGILANCE),
         ),
         ("Sunhome Stalwart", Keywords::FIRST_STRIKE),
+        ("Aurelia, Exemplar of Justice", Keywords::FLYING),
+        ("Boros Challenger", Keywords::NONE),
+        ("Light of the Legion", Keywords::FLYING),
+        ("Legion Warboss", Keywords::NONE),
+        ("Tajic, Legion's Edge", Keywords::HASTE),
+        ("Truefire Captain", Keywords::NONE),
     ] {
         let mut game = scenario(P);
         let mentor = put(&mut game, P, name, Zone::Battlefield);
@@ -101,7 +111,24 @@ fn mentor_uses_the_actual_declared_attacker_and_live_power() {
         game.state.objects[equal as usize].growth.power =
             game.object_view(mentor).power - game.object_view(equal).power;
         assert!(game.keywords(mentor).contains(printed_keywords), "{name}");
-        attack(&mut game, &[mentor, recruit, equal]);
+        let mut attackers = vec![mentor, recruit, equal];
+        game.begin_step(Step::BeginCombat);
+        game.give_priority();
+        match name {
+            "Aurelia, Exemplar of Justice" => {
+                act(&mut game, Action::Pass);
+                act(&mut game, Action::FinishTargets);
+                settle(&mut game);
+            }
+            "Legion Warboss" => {
+                act(&mut game, Action::Pass);
+                settle(&mut game);
+                let [goblin]: [ObjectView; 1] = tokens(&game, GOBLIN).try_into().unwrap();
+                attackers.push(goblin.id);
+            }
+            _ => {}
+        }
+        declare_attackers(&mut game, &attackers);
         assert!(!game.object_view(mentor).tapped || name != "Parhelion Patrol");
         reject(&mut game, select(equal));
         reject(&mut game, select(idle));
@@ -533,6 +560,35 @@ fn red_mentor_pump_and_attack_requirements_use_declared_attackers() {
     settle(&mut game);
     assert_eq!(game.object_view(courier).zone, Zone::Graveyard);
     assert!(game.can_declare_attacker(P, ally));
+}
+
+#[test]
+fn wojek_bodyguard_requires_a_second_blocker_even_on_a_different_attacker() {
+    let mut game = scenario(Q);
+    let bodyguard = put(&mut game, P, "Wojek Bodyguard", Zone::Battlefield);
+    let partner = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let first = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let second = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    attack(&mut game, &[first, second]);
+    pass_to(&mut game, Pending::Blockers);
+
+    act(
+        &mut game,
+        Action::Block {
+            blocker: bodyguard,
+            attacker: first,
+        },
+    );
+    reject(&mut game, Action::FinishBlockers);
+    act(
+        &mut game,
+        Action::Block {
+            blocker: partner,
+            attacker: second,
+        },
+    );
+    act(&mut game, Action::FinishBlockers);
+    assert_eq!(game.state.blocks, [(bodyguard, first), (partner, second)]);
 }
 
 #[test]
