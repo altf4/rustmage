@@ -70,5 +70,6 @@
     "oracle_text_sha256": "fb22adb4f0fab76d1c7e06c0011c9c918511bd369fd8270d31cae50a54cd9a93",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_green_lands_combat.rs::world_shaper_mills_on_attack_and_returns_only_its_graveyard_lands_tapped"
 }

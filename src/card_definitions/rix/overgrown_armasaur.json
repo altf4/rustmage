@@ -65,5 +65,6 @@
     "oracle_text_sha256": "7b182985bbc660b2648e9016e5ae6cedfc8cd517dba01f595bbe8a7eb74b44e9",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_green_lands_combat.rs::overgrown_armasaur_makes_one_saproling_even_after_lethal_damage"
 }

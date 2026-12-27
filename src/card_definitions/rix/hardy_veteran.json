@@ -90,5 +90,6 @@
     "oracle_text_sha256": "884920f7a29cab34eaeb145b4da6a2ddae0b73a86099ce72fede8a327d6c4150",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_green_lands_combat.rs::hardy_veteran_has_two_extra_toughness_only_on_your_turn"
 }

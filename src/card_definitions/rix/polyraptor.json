@@ -60,5 +60,6 @@
     "oracle_text_sha256": "26bec7f91ed6727a633f345a46bee412a68fc466a340d8492647d8f0238d21cd",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_green_lands_combat.rs::polyraptor_copies_its_printed_characteristics_and_the_copy_has_enrage"
 }
