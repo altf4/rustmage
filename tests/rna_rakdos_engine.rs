@@ -268,7 +268,6 @@ fn spectacle_creature_spell_copy_inherits_selection_and_reentry_starts_fresh() {
     act(&mut game, Action::AnnounceCast { card });
     pick_cost(&mut game, player, true);
     pay(&mut game);
-    let original = game.state.stack.last().unwrap().id;
     act(
         &mut game,
         Action::AnnounceActivate {
@@ -280,7 +279,7 @@ fn spectacle_creature_spell_copy_inherits_selection_and_reentry_starts_fresh() {
     act(
         &mut game,
         Action::ChooseTarget {
-            target: Target::Stack(original),
+            target: Target::Spell(card),
         },
     );
     pay(&mut game);
