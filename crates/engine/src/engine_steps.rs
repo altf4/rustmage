@@ -550,6 +550,13 @@ impl Game {
         {
             return false;
         }
+        if condition.event() == TriggerCondition::SelfEntersIfCastDuringOwnMainPhase
+            && !item.cast_event.as_ref().is_some_and(|cast| {
+                cast.controller == item.controller && cast.cast_during_casters_main_phase
+            })
+        {
+            return false;
+        }
         if let TriggerCondition::SelfAttacksUnlessDefenderControlsCreatureSubtype(subtype) =
             condition.event()
             && item

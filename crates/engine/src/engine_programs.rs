@@ -18,6 +18,7 @@ pub(super) struct SpellCastTraits {
     convoke: bool,
     kicked: bool,
     no_mana_spent: bool,
+    cast_during_casters_main_phase: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1362,6 +1363,13 @@ impl Game {
                                 .cast_event
                                 .as_ref()
                                 .is_some_and(|cast| cast.controller == source.controller)
+                    }
+                    TriggerCondition::SelfEntersIfCastDuringOwnMainPhase => {
+                        same && event.was_cast
+                            && event.cast_event.as_ref().is_some_and(|cast| {
+                                cast.controller == source.controller
+                                    && cast.cast_during_casters_main_phase
+                            })
                     }
                     TriggerCondition::SelfEntersIfCastOrdinal(ordinal) => {
                         same && event.was_cast
@@ -2751,6 +2759,9 @@ impl Game {
                 CastFilter::CasterOffTurn { filter } => {
                     linear::Term::Require(self.state.active != caster, *filter)
                 }
+                CastFilter::CasterMainPhase { filter } => {
+                    linear::Term::Require(spell_traits.cast_during_casters_main_phase, *filter)
+                }
                 CastFilter::TargetCount { filter, count } => {
                     linear::Term::Require(targets.len() == usize::from(count), *filter)
                 }
@@ -2991,6 +3002,7 @@ impl Game {
                     current = Some(*inner);
                 }
                 CastFilter::CasterOffTurn { filter }
+                | CastFilter::CasterMainPhase { filter }
                 | CastFilter::TargetCount { filter, .. }
                 | CastFilter::Colors { filter, .. }
                 | CastFilter::ManaSymbols { filter, .. }
@@ -3226,6 +3238,8 @@ impl Game {
             subtypes: spell_subtypes,
             kicked: payment.is_some_and(|cast| cast.kicker_count() > 0),
             no_mana_spent: payment.is_some_and(|cast| cast.payment == [0; 6]),
+            cast_during_casters_main_phase: payment
+                .is_some_and(|cast| cast.cast_during_casters_main_phase),
             convoke: stack.map_or_else(
                 || card.has_convoke(),
                 |index| self.item_convoke(&self.state.stack[index]),

@@ -69,6 +69,7 @@ impl ScalarXFilter for CastFilter {
                 | Self::ManaSymbols { filter, .. }
                 | Self::TargetCount { filter, .. }
                 | Self::Targeted { filter, .. }
+                | Self::CasterMainPhase { filter }
                 | Self::CasterOffTurn { filter } => pending.push(*filter),
                 _ => {}
             }

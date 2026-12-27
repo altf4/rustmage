@@ -11978,6 +11978,10 @@ pub enum CastFilter {
     CasterOffTurn {
         filter: &'static CastFilter,
     },
+    /// The committed spell was cast during either of its caster's main phases.
+    CasterMainPhase {
+        filter: &'static CastFilter,
+    },
     HasX,
     SourceChosenColor,
     SourceChosenManaValueParity,
@@ -12140,6 +12144,7 @@ impl CastFilter {
                 | Self::NotOwnedByYou
                 | Self::NotOwnedByCaster
                 | Self::CasterOffTurn { .. }
+                | Self::CasterMainPhase { .. }
                 | Self::SourceChosenColor
                 | Self::SourceChosenCreatureType
                 | Self::SourceChosenCardType
@@ -12878,6 +12883,8 @@ pub enum TriggerCondition {
     SelfEntersEscaped,
     /// This entrant was actually cast by the trigger's controller.
     SelfEntersIfCastByController,
+    /// This entrant was cast by the trigger's controller during their main phase.
+    SelfEntersIfCastDuringOwnMainPhase,
     SelfEntersIfCastFromOwnHand,
     /// The entrant is the exact spell this player cast at this ordinal this turn.
     SelfEntersIfCastOrdinal(u64),

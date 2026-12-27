@@ -800,6 +800,7 @@ fn target_count_counts_repeated_target_instances() {
                     convoke: false,
                     kicked: false,
                     no_mana_spent: false,
+                    cast_during_casters_main_phase: false,
                     source: None,
                 },
             ),
