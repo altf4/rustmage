@@ -612,7 +612,7 @@ impl ManaTapReceipt {
         auto_tap::limits::manual_only();
         // Product values that fit a mana component are sparse. Keep the
         // fewest factors needed to produce each value, never permutations.
-        factors.sort_unstable();
+        linear::order(&mut factors, |&factor| u128::from(factor));
         let mut products = std::collections::BTreeMap::from([(1u32, 0usize)]);
         for factor in factors {
             legality_work::charge(products.len());
@@ -963,12 +963,13 @@ impl Game {
         };
         let effects = &choice.receipt.production_effects;
         let limits = effects.iter().filter(|effect| effect.is_limit()).count();
-        let guided = self.state.announcing.is_some()
-            || choice
-                .previous
-                .as_ref()
-                .and_then(|pending| self.guided_mana_goal(pending))
-                .is_some();
+        let guided = !self.mana_output_escaping()
+            && (self.state.announcing.is_some()
+                || choice
+                    .previous
+                    .as_ref()
+                    .and_then(|pending| self.guided_mana_goal(pending))
+                    .is_some());
         let mut routes = std::collections::BTreeMap::new();
         effects.iter().enumerate().any(|(index, effect)| {
             if !effect.applies(&choice.production) {

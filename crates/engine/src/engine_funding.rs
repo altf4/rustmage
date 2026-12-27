@@ -8386,7 +8386,10 @@ impl Game {
         {
             return false;
         }
-        if let Some(a) = &self.state.announcing {
+        // A foreign choice can strand the parent. The committed mana event
+        // still finishes with a representable output before cast rollback.
+        let guided = !self.mana_output_escaping();
+        if let Some(a) = self.state.announcing.as_ref().filter(|_| guided) {
             let goal = self.funding_goal(a);
             let mut world = FundingState::from_game_with_convoke(
                 self,
@@ -8405,12 +8408,15 @@ impl Game {
                         )
                     })
             })
-        } else if let Some(goal) = previous.and_then(|pending| self.guided_mana_goal(pending)) {
+        } else if let Some((pending, goal)) = previous
+            .filter(|_| guided)
+            .and_then(|pending| self.guided_mana_goal(pending).map(|goal| (pending, goal)))
+        {
             let world = FundingState::from_game(self, &goal);
             visit(&mut |output| {
                 world
                     .with_completed_tap_mana(production, quality, output)
-                    .is_some_and(|completed| completed.reachable_with_evidence(&goal, None))
+                    .is_some_and(|completed| completed.guided_mana_resume_fundable(pending))
             })
         } else {
             visit(&mut |output| {

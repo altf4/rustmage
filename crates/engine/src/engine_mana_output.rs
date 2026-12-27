@@ -384,7 +384,7 @@ impl ManaAtStart for ManaProduction {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    fn mana_output_escaping(&self) -> bool {
+    pub(super) fn mana_output_escaping(&self) -> bool {
         self.foreign_cast_choice_pending()
             && self
                 .state
