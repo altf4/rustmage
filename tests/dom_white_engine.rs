@@ -352,6 +352,23 @@ fn mana_replacement_order_is_per_source_and_only_changes_land_ability_output() {
         assert_eq!(state.state.players[P.index()].mana, [0, 0, 0, 0, 0, amount]);
         assert!(state.object_view(lotus).tapped);
     }
+    let mut limited_capacity = game.clone();
+    limited_capacity.state.players[P.index()].mana[5] = u32::MAX - 1;
+    activate_output(&mut limited_capacity, lotus, GREEN_THREE);
+    let cap = limited_capacity.object_ref(sphere);
+    reject(
+        &mut limited_capacity,
+        Action::ChooseReplacement {
+            source: cap,
+            ability: 0,
+        },
+    );
+    choose(
+        &mut limited_capacity,
+        |action| matches!(action, Action::ChooseReplacement { source, .. } if source.card == nylea),
+    );
+    assert_eq!(limited_capacity.state.players[P.index()].mana[5], u32::MAX);
+
     let mut ordinary = game.clone();
     activate_output(&mut ordinary, forest, GREEN_ONE);
     assert_eq!(ordinary.state.pending, Pending::Priority);

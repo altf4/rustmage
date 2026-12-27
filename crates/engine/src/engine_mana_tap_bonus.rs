@@ -404,6 +404,36 @@ pub(super) struct TapProductionChoice {
     previous: Option<Pending>,
 }
 
+impl TapProductionChoice {
+    fn can_finish_after(&self, index: usize, pool: Mana) -> bool {
+        let effects = &self.receipt.production_effects;
+        let mut least = self.production;
+        effects[index].apply(&mut least);
+        let mut limit = None;
+        for (other, effect) in effects.iter().copied().enumerate() {
+            if other == index {
+                continue;
+            }
+            if effect.is_limit() {
+                limit = Some(effect);
+            } else {
+                effect.apply(&mut least);
+            }
+        }
+        // Applying all remaining multipliers before a remaining cap attains
+        // the minimum. Any unused caps then see just one mana.
+        if let Some(limit) = limit
+            && limit.applies(&least)
+        {
+            limit.apply(&mut least);
+        }
+        least
+            .into_iter()
+            .zip(pool)
+            .all(|(produced, held)| produced <= u128::from(u32::MAX - held))
+    }
+}
+
 impl TapProductionReplacement {
     fn is_limit(self) -> bool {
         self.kind == TapProductionReplacementKind::OneColorless
@@ -887,13 +917,20 @@ impl Game {
         else {
             return false;
         };
-        choice.receipt.production_effects.iter().any(|effect| {
-            effect.applies(&choice.production)
-                && emit(Action::ChooseReplacement {
-                    source: effect.source,
-                    ability: effect.ability,
-                })
-        })
+        let pool = self.state.players[choice.actor.index()].mana;
+        choice
+            .receipt
+            .production_effects
+            .iter()
+            .enumerate()
+            .any(|(index, effect)| {
+                effect.applies(&choice.production)
+                    && choice.can_finish_after(index, pool)
+                    && emit(Action::ChooseReplacement {
+                        source: effect.source,
+                        ability: effect.ability,
+                    })
+            })
     }
 
     pub(super) fn choose_tap_production_replacement(&mut self, source: ObjectRef, ability: u16) {
