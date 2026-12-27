@@ -12573,6 +12573,11 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::RepeatExileNonlandToHandThenDamageController {
+                    repeat_at_mana_value,
+                } => {
+                    self.repeat_exile_nonland_to_hand_then_damage(&item, repeat_at_mana_value);
+                }
                 Instruction::ExileUntilNonlandsCastOneThenHand {
                     count,
                     maximum_mana_value,

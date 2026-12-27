@@ -7613,6 +7613,11 @@ pub enum Instruction {
     ExileUntilNonlandCastOrHand {
         maximum_mana_value: u64,
     },
+    /// Move actually exiled nonlands into hand, repeating at the stated mana value.
+    /// Then deal one damage per actual hand arrival in a single damage instance.
+    RepeatExileNonlandToHandThenDamageController {
+        repeat_at_mana_value: u64,
+    },
     /// Exile through this many qualifying nonlands. Offer one free cast, put
     /// one remaining qualifying card into hand, and randomly bottom the misses.
     ExileUntilNonlandsCastOneThenHand {

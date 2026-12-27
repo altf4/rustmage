@@ -1069,3 +1069,102 @@ fn sampled_token_size_and_each_actual_tokens_damage_use_the_same_original_life()
         }
     }
 }
+
+const BELZENLOK_EFFECT: CardRules = CardRules {
+    effect: Effect::Creature(6, 6),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::RepeatExileNonlandToHandThenDamageController {
+            repeat_at_mana_value: 4,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+const TWO_LIFE_LOSS: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::LifeLostExactly {
+            relation: CastRelation::You,
+            amount: 2,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn repeated_exile_reveals_only_the_consumed_prefix_and_deals_one_aggregate_damage_instance() {
+    let witness = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &BELZENLOK_EFFECT),
+        (witness, &TWO_LIFE_LOSS),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let opponent = player.other();
+        spawn(&mut game, player, witness, Zone::Battlefield);
+        let untouched = put(&mut game, player, "Terror of the Peaks", Zone::Library);
+        let stopping = put(&mut game, player, "Llanowar Elves", Zone::Library);
+        let inner_land = put(&mut game, player, "Island", Zone::Library);
+        let repeating = put(&mut game, player, "Discovery // Dispersal", Zone::Library);
+        let outer_land = put(&mut game, player, "Mountain", Zone::Library);
+        let source = spawn(&mut game, player, Card::HillGiant, Zone::Hand);
+        cast(&mut game, source, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+
+        let mut protected = game.clone();
+        let wanderer = put(&mut protected, player, "The Wanderer", Zone::Battlefield);
+        protected.add_counter(wanderer, CounterKind::Loyalty, 5);
+        settle(&mut protected);
+        assert_eq!(protected.state.players[player.index()].life, 20);
+        assert_eq!(protected.object_view(repeating).zone, Zone::Hand);
+        assert_eq!(protected.object_view(stopping).zone, Zone::Hand);
+
+        let mut departed = game.clone();
+        departed.move_object(source, Zone::Exile);
+        for branch in [&mut game, &mut departed] {
+            settle(branch);
+            assert_eq!(branch.state.players[player.index()].life_lost_this_turn, 2);
+            assert_eq!(branch.state.players[player.index()].life, 19);
+            assert_eq!(branch.object_view(inner_land).zone, Zone::Exile);
+            assert_eq!(branch.object_view(outer_land).zone, Zone::Exile);
+            let public = branch.observe(opponent);
+            for found in [repeating, stopping] {
+                assert_eq!(branch.object_view(found).zone, Zone::Hand);
+                assert!(public.known_hand.contains(&branch.object_ref(found)));
+            }
+            assert_eq!(public.zone_reveals.len(), 4);
+            assert_eq!(branch.top_library_card(player), Some(untouched));
+            assert!(!public.objects.iter().any(|object| object.id == untouched));
+        }
+    }
+}
+
+#[test]
+fn repeated_exile_finishes_at_an_exhausted_library_with_only_actual_arrivals() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &BELZENLOK_EFFECT)]);
+    let player = Player::P0;
+    for include_nonland in [false, true] {
+        let mut game = scenario(player);
+        for id in game.state.players[player.index()].library.clone() {
+            game.move_object(id, Zone::Exile);
+        }
+        let land = put(&mut game, player, "Island", Zone::Library);
+        if include_nonland {
+            put(&mut game, player, "Terror of the Peaks", Zone::Library);
+        }
+        let source = spawn(&mut game, player, Card::HillGiant, Zone::Hand);
+        cast(&mut game, source, None);
+        settle(&mut game);
+        assert_eq!(game.top_library_card(player), None);
+        assert_eq!(game.object_view(land).zone, Zone::Exile);
+        assert_eq!(
+            game.state.players[player.index()].life,
+            20 - i128::from(include_nonland)
+        );
+    }
+}

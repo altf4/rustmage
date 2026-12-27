@@ -384,6 +384,37 @@ impl Game {
         }
     }
 
+    pub(super) fn repeat_exile_nonland_to_hand_then_damage(
+        &mut self,
+        item: &SpellView,
+        repeat_at_mana_value: u64,
+    ) {
+        let player = item.controller;
+        let mut arrivals = 0i128;
+        self.exile_library_prefix(player, |game, object, definition| {
+            game.record_zone_reveal(definition, player, Zone::Library);
+            if game.current_kinds(object.card) & 2 != 0 {
+                return false;
+            }
+            let repeat = game.object_mana_value(object.card) >= repeat_at_mana_value;
+            let event = game.move_object(object.card, Zone::Hand);
+            if event.moved && event.destination == Zone::Hand {
+                game.remember_public_hand(event.after);
+                arrivals += 1;
+            }
+            !repeat
+        });
+        if arrivals != 0 {
+            self.apply_damage_batch(&[DamageEvent {
+                source: self.program_damage_source(item),
+                target: Target::Player(player),
+                amount: arrivals,
+                combat: false,
+                preventable: true,
+            }]);
+        }
+    }
+
     pub(super) fn offer_each_library_first_nonland_free_cast(&mut self, caster: Player) -> bool {
         let mut remaining = Vec::new();
         for player in [self.state.active, self.state.active.other()] {
