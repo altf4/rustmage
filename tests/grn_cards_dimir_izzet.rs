@@ -746,8 +746,8 @@ fn guildmages_offer_both_printed_activations() {
     finish_targets(&mut game);
     pay(&mut game);
     pass_pair(&mut game);
-    if game.legal_actions().contains(&Action::FinishTargets) {
-        finish_targets(&mut game);
+    if game.legal_actions().contains(&Action::FinishStackTargets) {
+        act(&mut game, Action::FinishStackTargets);
     }
     settle(&mut game);
     assert_eq!(game.state.players[O.index()].life, 16);
@@ -762,7 +762,13 @@ fn hypothesizzle_draws_and_discard_creates_a_separate_damage_trigger() {
     cast(&mut game, spell, None);
     pass_pair(&mut game);
     assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 2);
-    act(&mut game, Action::Discard { card: discard });
+    let object = game.object_ref(discard);
+    act(
+        &mut game,
+        Action::ChooseHandCard {
+            object: Some(object),
+        },
+    );
     assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
     target(&mut game, Target::Card(target_body));
     finish_targets(&mut game);
@@ -1218,8 +1224,8 @@ fn split_faces_use_exact_costs_and_independent_programs() {
     target(&mut left, Target::Spell(spell));
     pay(&mut left);
     pass_pair(&mut left);
-    if left.legal_actions().contains(&Action::FinishTargets) {
-        finish_targets(&mut left);
+    if left.legal_actions().contains(&Action::FinishStackTargets) {
+        act(&mut left, Action::FinishStackTargets);
     }
     settle(&mut left);
     assert_eq!(left.state.players[P.index()].cards_drawn_this_turn, 4);
