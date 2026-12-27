@@ -1129,3 +1129,63 @@ fn boros_split_faces_use_their_distinct_costs_targets_and_effects() {
     );
     assert_eq!(game.object_view(attacker).zone, Zone::Graveyard);
 }
+
+#[test]
+fn canonical_boros_reprints_use_their_existing_combat_rules() {
+    let mut game = scenario(P);
+    game.state.players[P.index()].mana = [0, 0, 0, 3, 0, 0];
+    let halberdier = play(&mut game, P, "Fearless Halberdier", None);
+    assert_eq!(stats(&game, halberdier), (3, 2));
+    assert_eq!(game.state.players[P.index()].mana, [0; 6]);
+
+    let mut game = scenario(P);
+    let hawk = put(&mut game, P, "Healer's Hawk", Zone::Battlefield);
+    let vindicator = put(&mut game, P, "Swiftblade Vindicator", Zone::Battlefield);
+    let halberdier = put(&mut game, P, "Fearless Halberdier", Zone::Battlefield);
+    assert!(
+        game.keywords(hawk)
+            .contains(Keywords::FLYING.union(Keywords::LIFELINK))
+    );
+    assert!(
+        game.keywords(vindicator).contains(
+            Keywords::DOUBLE_STRIKE
+                .union(Keywords::VIGILANCE)
+                .union(Keywords::TRAMPLE)
+        )
+    );
+    attack(&mut game, &[hawk, vindicator, halberdier]);
+    assert!(!game.object_view(vindicator).tapped);
+    let mut damage_totals = vec![player_life(&game, Q)];
+    for _ in 0..36 {
+        if game.state.step == Step::Main2 && game.state.pending == Pending::Priority {
+            break;
+        }
+        match game.state.pending {
+            Pending::Priority => act(&mut game, Action::Pass),
+            Pending::Blockers => act(&mut game, Action::FinishBlockers),
+            Pending::Damage => {
+                let range = game.damage_assignment_range().unwrap();
+                act(
+                    &mut game,
+                    Action::AssignDamage {
+                        target: range.target,
+                        amount: range.maximum,
+                    },
+                );
+            }
+            ref other => panic!("unexpected combat state {other:?}"),
+        }
+        let next = player_life(&game, Q);
+        if damage_totals.last() != Some(&next) {
+            damage_totals.push(next);
+        }
+    }
+    assert_eq!(game.state.step, Step::Main2);
+    assert_eq!(damage_totals, [20, 19, 14]);
+    assert_eq!(player_life(&game, P), 21);
+
+    game.state.players[P.index()].mana = [0, 0, 0, 2, 0, 0];
+    play(&mut game, P, "Sure Strike", Some(Target::Card(halberdier)));
+    assert_eq!(stats(&game, halberdier), (6, 2));
+    assert!(game.keywords(halberdier).contains(Keywords::FIRST_STRIKE));
+}
