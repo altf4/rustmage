@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "0b0811ac6df9d423d2ac1fe7cc4558eeec3beea97711ed52925f21fc3cbdcc54",
+  "catalogue_version": "007edfc695e0f5bd71d8c30ecc2eac3568c48cfff5351c1043e991c4cbfda700",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 11095,
+  "implemented_total": 11127,
   "token_definitions": 403,
   "emblem_definitions": 49,
   "adventure_definitions": 105,
@@ -89210,8 +89210,8 @@
     {
       "name": "Buccaneer's Bravado",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/buccaneer_s_bravado.rs",
       "set": "rix"
     },
@@ -89234,8 +89234,8 @@
     {
       "name": "Charging Tuskodon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/charging_tuskodon.rs",
       "set": "rix"
     },
@@ -89266,8 +89266,8 @@
     {
       "name": "Dinosaur Hunter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/dinosaur_hunter.rs",
       "set": "rix"
     },
@@ -89282,8 +89282,8 @@
     {
       "name": "Dire Fleet Poisoner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/dire_fleet_poisoner.rs",
       "set": "rix"
     },
@@ -89322,8 +89322,8 @@
     {
       "name": "Forerunner of the Empire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/forerunner_of_the_empire.rs",
       "set": "rix"
     },
@@ -89338,16 +89338,16 @@
     {
       "name": "Frilled Deathspitter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/frilled_deathspitter.rs",
       "set": "rix"
     },
     {
       "name": "Goblin Trailblazer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/goblin_trailblazer.rs",
       "set": "rix"
     },
@@ -89394,16 +89394,16 @@
     {
       "name": "Mutiny",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/mutiny.rs",
       "set": "rix"
     },
     {
       "name": "Needletooth Raptor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/needletooth_raptor.rs",
       "set": "rix"
     },
@@ -89418,8 +89418,8 @@
     {
       "name": "Orazca Raptor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/orazca_raptor.rs",
       "set": "rix"
     },
@@ -89458,8 +89458,8 @@
     {
       "name": "Reckless Rage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/reckless_rage.rs",
       "set": "rix"
     },
@@ -89490,64 +89490,64 @@
     {
       "name": "See Red",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/see_red.rs",
       "set": "rix"
     },
     {
       "name": "Shake the Foundations",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/shake_the_foundations.rs",
       "set": "rix"
     },
     {
       "name": "Shatter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/shatter.rs",
       "set": "rix"
     },
     {
       "name": "Silverclad Ferocidons",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/silverclad_ferocidons.rs",
       "set": "rix"
     },
     {
       "name": "Stampeding Horncrest",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/stampeding_horncrest.rs",
       "set": "rix"
     },
     {
       "name": "Storm Fleet Swashbuckler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/storm_fleet_swashbuckler.rs",
       "set": "rix"
     },
     {
       "name": "Sun-Collared Raptor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/sun_collared_raptor.rs",
       "set": "rix"
     },
     {
       "name": "Swaggering Corsair",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/swaggering_corsair.rs",
       "set": "rix"
     },
@@ -89562,8 +89562,8 @@
     {
       "name": "Tilonalli's Crown",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/tilonalli_s_crown.rs",
       "set": "rix"
     },
@@ -89618,8 +89618,8 @@
     {
       "name": "Voracious Vampire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/voracious_vampire.rs",
       "set": "rix"
     },
@@ -89666,8 +89666,8 @@
     {
       "name": "Azor's Gateway // Sanctum of the Sun",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/azor_s_gateway_sanctum_of_the_sun.rs",
       "set": "rix"
     },
@@ -89682,8 +89682,8 @@
     {
       "name": "Cherished Hatchling",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/cherished_hatchling.rs",
       "set": "rix"
     },
@@ -89698,8 +89698,8 @@
     {
       "name": "Deeproot Elite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/deeproot_elite.rs",
       "set": "rix"
     },
@@ -89714,8 +89714,8 @@
     {
       "name": "Forerunner of the Heralds",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/forerunner_of_the_heralds.rs",
       "set": "rix"
     },
@@ -89730,8 +89730,8 @@
     {
       "name": "Golden Guardian // Gold-Forge Garrison",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/golden_guardian_gold_forge_garrison.rs",
       "set": "rix"
     },
@@ -89754,32 +89754,32 @@
     {
       "name": "Jade Bearer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/jade_bearer.rs",
       "set": "rix"
     },
     {
       "name": "Jadecraft Artisan",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/jadecraft_artisan.rs",
       "set": "rix"
     },
     {
       "name": "Jadelight Ranger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/jadelight_ranger.rs",
       "set": "rix"
     },
     {
       "name": "Jungleborn Pioneer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/jungleborn_pioneer.rs",
       "set": "rix"
     },
@@ -89810,8 +89810,8 @@
     {
       "name": "Path of Discovery",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/path_of_discovery.rs",
       "set": "rix"
     },
@@ -89834,8 +89834,8 @@
     {
       "name": "Swift Warden",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rix/swift_warden.rs",
       "set": "rix"
     },
