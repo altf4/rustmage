@@ -22,12 +22,12 @@ pub(super) fn exercise(audit: &mut Audit) {
         ..CardRules::EMPTY
     };
     for play in [true, false] {
-        let mut trial = Deal::new(&["Mind Stone"])
-            .rules("Mind Stone", &WAND)
+        let mut trial = Deal::new(&["Arcane Signet"])
+            .rules("Arcane Signet", &WAND)
             .other_top(&["Island", "Grizzly Bears", "Opt", "Shock"])
             .start(audit);
-        trial.resolve("Mind Stone");
-        trial.announce_ability("Mind Stone", 0);
+        trial.resolve("Arcane Signet");
+        trial.announce_ability("Arcane Signet", 0);
         trial.act(Action::ChooseTarget {
             target: Target::Player(P1),
         });

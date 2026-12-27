@@ -58,7 +58,7 @@ fn resolve_top(game: &mut Game) {
 
 #[test]
 fn opponent_exile_prefix_can_cast_the_exact_hit_or_return_it_with_the_rest() {
-    let artifact = Card::from_name("Mind Stone").unwrap();
+    let artifact = Card::from_name("Arcane Signet").unwrap();
     let _rules = fixture_rules::activate(&[(artifact, &EXILE_PREFIX)]);
     for player in [Player::P0, Player::P1] {
         let opponent = player.other();
@@ -128,7 +128,7 @@ fn opponent_exile_prefix_can_cast_the_exact_hit_or_return_it_with_the_rest() {
 
 #[test]
 fn opponent_exile_prefix_without_an_instant_or_sorcery_returns_the_entire_library() {
-    let artifact = Card::from_name("Mind Stone").unwrap();
+    let artifact = Card::from_name("Arcane Signet").unwrap();
     let _rules = fixture_rules::activate(&[(artifact, &EXILE_PREFIX)]);
     let player = Player::P0;
     let opponent = player.other();
@@ -195,7 +195,7 @@ const TARGET_TAX: CardRules = CardRules {
 
 #[test]
 fn targeted_player_tax_tracks_the_exact_spell_and_ability_and_live_tokens() {
-    let artifact = Card::from_name("Mind Stone").unwrap();
+    let artifact = Card::from_name("Arcane Signet").unwrap();
     let wand = Card::from_name("Goblin Piker").unwrap();
     let _rules = fixture_rules::activate(&[(artifact, &TARGET_TAX), (wand, &EXILE_PREFIX)]);
     for defender in [Player::P0, Player::P1] {
@@ -405,4 +405,122 @@ fn counter_removal_resolves_even_if_its_source_leaves_before_it_can_prohibit() {
     );
     assert!(!game.player_counters_prohibited(opponent, PlayerCounterKind::Energy));
     assert!(game.observe(opponent).source_linked_effects.is_none());
+}
+#[test]
+fn counter_rules_for_other_recipients_do_not_multiply_board_query_work() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let unrelated: Vec<_> = (0..96)
+        .map(|_| put(&mut game, player, "Hill Giant", Zone::Battlefield))
+        .collect();
+    let probed: Vec<_> = (0..64)
+        .map(|_| put(&mut game, player, "Goblin Piker", Zone::Battlefield))
+        .collect();
+    let under_fixed_budget = |game: &Game| {
+        Game::limit_next_legality_check(256);
+        game.check_work(|| {
+            for &card in &probed {
+                assert!(!replacements::counters_prohibited(
+                    game,
+                    game.object_ref(card)
+                ));
+            }
+        })
+        .is_some()
+    };
+    assert!(under_fixed_budget(&game));
+    let source = game.object_ref(source);
+    let recipients = unrelated
+        .into_iter()
+        .map(|id| game.object_ref(id))
+        .collect();
+    game.install_source_linked_effects(
+        source,
+        player,
+        SourceLinkedEffectKind::PreventPermanentCounters,
+        recipients,
+    );
+    assert!(
+        under_fixed_budget(&game),
+        "unrelated prohibitions spent the fixed 256-unit query budget"
+    );
+}
+
+#[test]
+fn targeted_player_tax_charges_the_associated_stacks_current_controller() {
+    let artifact = Card::from_name("Arcane Signet").unwrap();
+    let _rules = fixture_rules::activate(&[(artifact, &TARGET_TAX)]);
+    let defender = Player::P0;
+    let attacker = defender.other();
+    let mut game = scenario(attacker);
+    spawn(&mut game, defender, artifact, Zone::Battlefield);
+    let shock = put(&mut game, attacker, "Shock", Zone::Hand);
+    cast(&mut game, shock, Some(Target::Player(defender)));
+    let original = game.state.stack[0].id;
+    assert_eq!(
+        game.state.stack[1].related_stack.unwrap().controller,
+        attacker
+    );
+    // Apply a change in control to the same live stack incarnation.
+    game.state.stack[0].controller = defender;
+    resolve_top(&mut game);
+    assert_eq!(game.actor(), Some(defender));
+    act(&mut game, Action::DeclineResolutionMana);
+    assert!(game.state.stack.iter().all(|packet| packet.id != original));
+}
+
+#[test]
+fn opponent_exile_cast_pays_the_hit_cards_mandatory_additional_cost() {
+    let artifact = Card::from_name("Arcane Signet").unwrap();
+    let _rules = fixture_rules::activate(&[(artifact, &EXILE_PREFIX)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let wand = spawn(&mut game, player, artifact, Zone::Battlefield);
+    let own_discard = put(&mut game, player, "Forest", Zone::Hand);
+    let opposing_hand = put(&mut game, opponent, "Swamp", Zone::Hand);
+    let deeper = put(&mut game, opponent, "Shock", Zone::Library);
+    let hit = put(&mut game, opponent, "Thrill of Possibility", Zone::Library);
+    let prefix = put(&mut game, opponent, "Island", Zone::Library);
+    activate_exile_prefix(&mut game, player, wand);
+    game.state.players[player.index()].mana = [0; 6];
+    resolve_top(&mut game);
+
+    let offer = Action::CastExiledDuringResolution {
+        object: game.object_ref(hit),
+        face: CastFace::Normal,
+    };
+    act(&mut game, offer);
+    for _ in 0..10 {
+        if game.state.pending == Pending::Priority {
+            break;
+        }
+        if matches!(game.state.pending, Pending::ResolutionCasts { .. }) {
+            act(&mut game, Action::FinishResolutionCasts);
+            break;
+        }
+        choose(&mut game, |action| {
+            matches!(
+                action,
+                Action::PayCosts { .. }
+                    | Action::BeginOrderedCosts
+                    | Action::ChooseAdditionalCost { .. }
+                    | Action::ChooseSpellCost { .. }
+            )
+        });
+    }
+    assert_eq!(game.object_view(own_discard).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(opposing_hand).zone, Zone::Hand);
+    assert_eq!(game.object_view(hit).zone, Zone::Stack);
+    assert_eq!(game.state.stack.last().unwrap().controller, player);
+    let cast = game.state.stack.last().unwrap().cast.unwrap();
+    assert_eq!(cast.method, CastMethod::Free);
+    assert_eq!(cast.origin, Zone::Exile);
+    assert_eq!(cast.payment, [0; 6]);
+    assert_eq!(
+        game.state.players[opponent.index()].library.first(),
+        Some(&prefix)
+    );
+    assert_eq!(game.top_library_card(opponent), Some(deeper));
 }
