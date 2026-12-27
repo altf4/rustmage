@@ -36,6 +36,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::ScalingModifier(0, LANDS)],
     }],
+    extras: &CardExtras {
+        scaling_modifiers: &[LANDS],
+        ..CardExtras::EMPTY
+    },
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Graveyard,
         guard: ActivationGuard::Always,

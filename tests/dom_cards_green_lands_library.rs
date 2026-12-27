@@ -31,9 +31,12 @@ fn finish_library(game: &mut Game) {
     }
 }
 
-fn choose_effect_card(game: &mut Game, card: CardId) {
+fn return_graveyard_card(game: &mut Game, card: CardId) {
     let object = game.object_ref(card);
-    act(game, Action::ChooseEffectObject { object });
+    act(game, Action::SelectGraveyardReturn { object });
+    if game.legal_actions().contains(&Action::FinishEffectChoice) {
+        act(game, Action::FinishEffectChoice);
+    }
 }
 
 #[test]
@@ -177,7 +180,7 @@ fn the_mending_recovers_creatures_then_returns_lands_and_shuffles_the_rest() {
     pass_pair(&mut game);
     pass_pair(&mut game);
     assert_eq!(game.object_view(first_creature).zone, Zone::Graveyard);
-    choose_effect_card(&mut game, older_creature);
+    return_graveyard_card(&mut game, older_creature);
     assert_eq!(game.object_view(older_creature).zone, Zone::Hand);
     let second_land = put(&mut game, P, "Forest", Zone::Library);
     let spell = put(&mut game, P, "Shock", Zone::Library);
@@ -186,7 +189,7 @@ fn the_mending_recovers_creatures_then_returns_lands_and_shuffles_the_rest() {
     game.give_priority();
     game.prepare_triggers();
     pass_pair(&mut game);
-    choose_effect_card(&mut game, first_creature);
+    return_graveyard_card(&mut game, first_creature);
     assert_eq!(game.object_view(first_creature).zone, Zone::Hand);
 
     game.begin_step(Step::Main1);

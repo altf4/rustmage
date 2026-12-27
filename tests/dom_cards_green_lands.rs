@@ -226,6 +226,8 @@ fn marwyn_observes_other_own_elf_entries_and_uses_live_power() {
     let own_elf = put(&mut game, P, "Llanowar Elves", Zone::Hand);
     let rival = put(&mut game, P.other(), "Llanowar Elves", Zone::Hand);
     let growth = put(&mut game, P, "Titanic Growth", Zone::Hand);
+    let forest = put(&mut game, P, "Forest", Zone::Hand);
+    act(&mut game, Action::PlayLand { card: forest });
     cast(&mut game, marwyn, None);
     settle(&mut game);
     assert_eq!(game.counter_count(marwyn, PLUS), 0);
@@ -237,6 +239,8 @@ fn marwyn_observes_other_own_elf_entries_and_uses_live_power() {
     assert_eq!(game.counter_count(marwyn, PLUS), 1);
     let previous = game.state.turn;
     advance_turn(&mut game, P, previous);
+    act(&mut game, Action::TapMana { card: forest });
+    act(&mut game, Action::TapMana { card: own_elf });
     cast(&mut game, growth, Some(Target::Card(marwyn)));
     settle(&mut game);
     assert_eq!(stats(&game, marwyn).0, 6);
