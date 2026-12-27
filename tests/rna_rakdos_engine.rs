@@ -982,3 +982,144 @@ fn related_graveyard_arrivals_use_post_move_observers_and_real_destinations() {
     assert_eq!(game.object_view(dying).zone, Zone::Graveyard);
     assert!(game.state.pending_triggers.is_empty());
 }
+
+const RUIN: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ProhibitBlocksByPowerThisTurn {
+            players: PlayerSet::Opponent,
+            maximum: AmountValue::Stat(StatValue::ControlledPermanentCounters {
+                kinds: 1,
+                kind: CounterKind::PlusOne,
+            }),
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn enter_ruin(game: &mut Game, controller: Player) -> CardId {
+    let ruin = put(game, controller, "Grizzly Bears", Zone::Hand);
+    game.move_object(ruin, Zone::Battlefield);
+    game.prepare_triggers();
+    settle(game);
+    ruin
+}
+
+fn declare_rakdos_attacker(game: &mut Game, attacker: CardId) {
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(game, Action::Attack { card: attacker });
+    act(game, Action::FinishAttackers);
+    pass_pair(game);
+    assert_eq!(game.state.pending, Pending::Blockers);
+}
+
+#[test]
+fn blocker_power_ceiling_freezes_counter_total_and_uses_live_opposing_power_and_control() {
+    let _fixture = fixture_rules::activate(&[(Card::GrizzlyBears, &RUIN)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let opponent = player.other();
+        let attacker = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let holder = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        game.add_counter(holder, CounterKind::PlusOne, 2);
+        game.add_counter(holder, CounterKind::Shield, 4);
+        let artifact = put(&mut game, player, "Short Bow", Zone::Battlefield);
+        game.add_counter(artifact, CounterKind::PlusOne, 9);
+        let rising = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+        let falling = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+        let ruin = enter_ruin(&mut game, player);
+        let mut ceilings = [None; 2];
+        ceilings[opponent.index()] = Some(2);
+        for viewer in [player, opponent] {
+            assert_eq!(
+                game.observe(viewer)
+                    .blocker_power_ceiling_by_controller_this_turn,
+                Some(ceilings)
+            );
+        }
+
+        let late = put(&mut game, opponent, "Bear Cub", Zone::Hand);
+        game.move_object(late, Zone::Battlefield);
+        game.move_object(ruin, Zone::Exile);
+        game.add_counter(holder, CounterKind::PlusOne, 7);
+        game.add_counter(rising, CounterKind::PlusOne, 1);
+        let shrink = put(&mut game, player, "Disfigure", Zone::Hand);
+        cast(&mut game, shrink, Some(Target::Card(falling)));
+        settle(&mut game);
+        assert_eq!(game.stats(falling).power, 1);
+
+        let required = put(&mut game, player, "Joraga Invocation", Zone::Hand);
+        cast(&mut game, required, None);
+        settle(&mut game);
+        declare_rakdos_attacker(&mut game, attacker);
+        let block = |blocker| Action::Block { attacker, blocker };
+        reject(&mut game, block(late));
+        reject(&mut game, block(falling));
+
+        let checkpoint = game.snapshot();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == block(rising))
+            .unwrap();
+        let mut indexed = game.clone();
+        act(&mut game, block(rising));
+        indexed
+            .apply_index(opponent, indexed.revision(), index)
+            .unwrap();
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        act(&mut game, Action::FinishBlockers);
+        indexed.restore(&checkpoint).unwrap();
+        assert_eq!(indexed.snapshot(), checkpoint);
+        reject(&mut indexed, block(late));
+
+        indexed.change_controller(indexed.object_ref(late), player);
+        indexed.state.active = opponent;
+        assert!(indexed.can_be_blocker(late));
+
+        game.finish_cleanup();
+        assert_eq!(
+            game.observe(opponent)
+                .blocker_power_ceiling_by_controller_this_turn,
+            None
+        );
+    }
+}
+
+#[test]
+fn zero_blocker_power_ceiling_handles_signed_power_without_undoing_prior_blocks() {
+    let _fixture = fixture_rules::activate(&[(Card::GrizzlyBears, &RUIN)]);
+    let mut game = scenario(Player::P0);
+    let attacker = put(&mut game, Player::P0, "Hill Giant", Zone::Battlefield);
+    let blocker = put(&mut game, Player::P1, "Bear Cub", Zone::Battlefield);
+    let other = put(&mut game, Player::P1, "Bear Cub", Zone::Battlefield);
+    game.state.objects[blocker as usize].growth.power = -3;
+    game.state.objects[other as usize].growth.power = -2;
+    assert_eq!(game.stats(blocker).power, -1);
+    assert_eq!(game.stats(other).power, 0);
+
+    let mut before_declaration = game.clone();
+    enter_ruin(&mut before_declaration, Player::P0);
+    declare_rakdos_attacker(&mut before_declaration, attacker);
+    reject(&mut before_declaration, Action::Block { attacker, blocker });
+    reject(
+        &mut before_declaration,
+        Action::Block {
+            attacker,
+            blocker: other,
+        },
+    );
+    act(&mut before_declaration, Action::FinishBlockers);
+
+    declare_rakdos_attacker(&mut game, attacker);
+    act(&mut game, Action::Block { attacker, blocker });
+    act(&mut game, Action::FinishBlockers);
+    let declared = game.state.blocks.clone();
+    assert_eq!(declared.len(), 1);
+    enter_ruin(&mut game, Player::P0);
+    assert_eq!(game.state.blocks, declared);
+    assert!(game.state.attackers[0].blocked);
+}

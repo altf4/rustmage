@@ -488,14 +488,21 @@ impl Game {
                     })
                     .count() as i128
             }
-            StatValue::ControlledLandCounters(kind) => objects()
-                .filter(|&(id, object)| {
-                    object.zone == Zone::Battlefield
-                        && object.controller == owner
-                        && kinds(id, object) & 2 != 0
-                })
-                .map(|(id, _)| i128::from(counter_count(id, kind)))
-                .sum(),
+            StatValue::ControlledLandCounters(kind)
+            | StatValue::ControlledPermanentCounters { kind, .. } => {
+                let required = match value {
+                    StatValue::ControlledPermanentCounters { kinds, .. } => kinds,
+                    _ => 2,
+                };
+                objects()
+                    .filter(|&(id, object)| {
+                        object.zone == Zone::Battlefield
+                            && object.controller == owner
+                            && kinds(id, object) & required != 0
+                    })
+                    .map(|(id, _)| i128::from(counter_count(id, kind)))
+                    .sum()
+            }
             StatValue::ControlledCreatureCounterTotal => objects()
                 .filter(|&(id, object)| {
                     object.zone == Zone::Battlefield

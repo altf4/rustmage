@@ -165,6 +165,13 @@ impl Game {
                 && self.is_creature(id)
                 && self.current_kinds(id) & crate::cards::BATTLE_KIND == 0
                 && !b.tapped
+                && rules
+                    .and_then(|rules| {
+                        rules.blocker_power_ceiling_by_controller_this_turn[b.controller.index()]
+                    })
+                    .is_none_or(|ceiling| {
+                        self.stats(id).power > i128::try_from(ceiling).unwrap_or(i128::MAX)
+                    })
                 && {
                     let keywords = self.keywords(id);
                     !keywords.intersects(Keywords::CANT_BLOCK.union(Keywords::DECAYED))

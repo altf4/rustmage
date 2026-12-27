@@ -4571,6 +4571,9 @@ pub struct Observation {
     pub attack_taxes_until_next_turn: Option<[u32; 2]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cannot_block_this_turn: Option<[bool; 2]>,
+    /// Frozen until-cleanup blocker power ceilings, indexed by current controller.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub blocker_power_ceiling_by_controller_this_turn: Option<[Option<u128>; 2]>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub nonflying_cannot_block_this_turn: bool,
     pub combat_damaged_players: Vec<combat_allocations::CombatDamagePlayerView>,
@@ -15354,6 +15357,7 @@ impl Game {
             rules.player_attack_prohibitions = [0; 2];
             rules.cannot_attack_this_turn = [false; 2];
             rules.cannot_block_this_turn = [false; 2];
+            rules.blocker_power_ceiling_by_controller_this_turn = [None; 2];
             rules.nonflying_cannot_block_this_turn = false;
         }
         self.state.casting_prohibited = false;
@@ -16869,6 +16873,12 @@ impl Game {
             cannot_block_this_turn: s.combat_rules.as_ref().and_then(|rules| {
                 (rules.cannot_block_this_turn != [false; 2]).then_some(rules.cannot_block_this_turn)
             }),
+            blocker_power_ceiling_by_controller_this_turn: s.combat_rules.as_ref().and_then(
+                |rules| {
+                    let ceilings = rules.blocker_power_ceiling_by_controller_this_turn;
+                    (ceilings != [None; 2]).then_some(ceilings)
+                },
+            ),
             nonflying_cannot_block_this_turn: s
                 .combat_rules
                 .as_ref()

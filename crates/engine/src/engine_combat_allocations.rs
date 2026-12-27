@@ -72,6 +72,8 @@ pub(super) struct CombatRulesState {
     pub cannot_attack_this_turn: [bool; 2],
     /// Blocking prohibitions follow the defending creature's current controller.
     pub cannot_block_this_turn: [bool; 2],
+    /// Per controller seat, the highest frozen power ceiling that forbids declaration.
+    pub blocker_power_ceiling_by_controller_this_turn: [Option<u128>; 2],
     pub nonflying_cannot_block_this_turn: bool,
     pub damaged_players: legality_work::Rows<CombatDamagePlayerView>,
     pub player_damage_this_turn: PlayerCombatDamageView,

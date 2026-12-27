@@ -193,6 +193,33 @@ impl Game {
         }
     }
 
+    pub(super) fn prohibit_blocks_by_power_this_turn(
+        &mut self,
+        item: &SpellView,
+        players: PlayerSet,
+        maximum: AmountValue,
+    ) {
+        let affected = self
+            .program_players(players, item)
+            .fold([false; 2], |mut seats, player| {
+                seats[player.index()] = true;
+                seats
+            });
+        if affected != [false; 2] {
+            let maximum = self.item_amount(maximum, item);
+            let rules = self.state.combat_rules.get_or_insert_with(Default::default);
+            for (ceiling, affected) in rules
+                .blocker_power_ceiling_by_controller_this_turn
+                .iter_mut()
+                .zip(affected)
+            {
+                if affected {
+                    *ceiling = (*ceiling).max(Some(maximum));
+                }
+            }
+        }
+    }
+
     pub(super) fn require_created_attacks_this_combat(&mut self, created: &[ObjectRef]) {
         if !matches!(
             self.state.step,

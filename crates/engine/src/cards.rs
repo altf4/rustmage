@@ -9517,6 +9517,11 @@ pub enum Instruction {
     ProhibitAttacksThisTurn(PlayerSet),
     /// Creatures controlled by these players can't block until cleanup.
     ProhibitBlocksThisTurn(PlayerSet),
+    /// Freeze the maximum once; affected creatures use their live power when declaring blocks.
+    ProhibitBlocksByPowerThisTurn {
+        players: PlayerSet,
+        maximum: AmountValue,
+    },
     /// Exact resolved subjects cannot be declared as blockers for the rest of this combat.
     ProhibitBlocksThisCombat(Subject),
     /// Creatures without flying cannot block until cleanup.
@@ -10376,6 +10381,11 @@ pub enum StatValue {
     ControlsEachPermanentType(u16),
     /// Total counters of this kind on the controller's lands.
     ControlledLandCounters(CounterKind),
+    /// Total counters of one kind on controlled permanents with any of these effective types.
+    ControlledPermanentCounters {
+        kinds: u16,
+        kind: CounterKind,
+    },
     /// Total individual counters of all kinds on the controller’s creatures.
     ControlledCreatureCounterTotal,
     /// Union of positive counter kinds among current controlled creatures.

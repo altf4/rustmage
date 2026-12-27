@@ -14408,6 +14408,9 @@ impl Game {
                 Instruction::ProhibitBlocksThisTurn(players) => {
                     self.prohibit_blocks_this_turn(&item, players);
                 }
+                Instruction::ProhibitBlocksByPowerThisTurn { players, maximum } => {
+                    self.prohibit_blocks_by_power_this_turn(&item, players, maximum);
+                }
                 Instruction::ProhibitNonflyingBlocksThisTurn => {
                     self.state
                         .combat_rules
