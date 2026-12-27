@@ -508,6 +508,7 @@ impl Game {
                     return;
                 }
                 self.apply_single_loss_plan(player, receipt.loss.clone());
+                // Mana rollback restores the original observed trigger packets.
                 return;
             }
         }
@@ -564,6 +565,24 @@ impl Game {
         let plan = self.plan_life_loss(player, amount, 0);
         self.record_cast_mana_life_payment(player, amount, plan.clone(), None);
         self.apply_single_loss_plan(player, plan);
+        // The paid amount survives a replacement that changes the resulting
+        // life loss. Replacing the payment itself already returned above.
+        self.life_paid_event(player, amount);
+    }
+
+    fn life_paid_event(&mut self, player: Player, amount: i128) {
+        let sources = self.indexed_trigger_sources(&self.state.life_sources);
+        for (source, grant) in sources {
+            for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
+                if let TriggerCondition::LifePaid { relation } = ability.condition.event()
+                    && relation.matches(source.controller, player)
+                    && self.queue_trigger_from(&source, index, grant.map(Box::new))
+                {
+                    self.state.pending_trigger_mut().life_event =
+                        Some(LifeTriggerView { player, amount });
+                }
+            }
+        }
     }
 
     pub(super) fn lose_life_unobserved(&mut self, player: Player, amount: i128) {
@@ -1695,6 +1714,7 @@ impl Game {
                     | TriggerCondition::LifeLost { .. }
                     | TriggerCondition::LifeLostExactly { .. }
                     | TriggerCondition::FirstLifeLostThisTurn
+                    | TriggerCondition::LifePaid { .. }
                     | TriggerCondition::LifeGainedOrLostOwnTurn
                     | TriggerCondition::SelfCountersAdded { .. }
                     | TriggerCondition::FirstSelfCountersAddedThisTurn { .. }

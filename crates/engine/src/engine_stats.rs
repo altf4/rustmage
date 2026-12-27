@@ -421,6 +421,7 @@ impl Game {
                     | TriggerCondition::LifeLost { .. }
                     | TriggerCondition::LifeLostExactly { .. }
                     | TriggerCondition::FirstLifeLostThisTurn
+                    | TriggerCondition::LifePaid { .. }
                     | TriggerCondition::LifeGainedOrLostOwnTurn
             )
         }) {

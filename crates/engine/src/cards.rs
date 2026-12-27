@@ -11420,11 +11420,12 @@ pub enum CounterKind {
     Task,
     Knowledge,
     Hour,
+    Blood,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 94] = [
+    pub const ALL: [Self; 95] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -11519,6 +11520,7 @@ impl CounterKind {
         Self::Task,
         Self::Knowledge,
         Self::Hour,
+        Self::Blood,
     ];
     #[doc(hidden)]
     pub const fn history_bit(self) -> u128 {
@@ -11618,6 +11620,7 @@ impl CounterKind {
                 | Self::Task
                 | Self::Knowledge
                 | Self::Hour
+                | Self::Blood
         )
     }
 }
@@ -13121,6 +13124,10 @@ pub enum TriggerCondition {
     },
     /// This controller’s first actual life loss event this turn, including payments.
     FirstLifeLostThisTurn,
+    /// A positive life payment, distinct from damage or incidental life loss.
+    LifePaid {
+        relation: CastRelation,
+    },
     /// Match the actual life loss after replacements and simultaneous damage.
     LifeLostExactly {
         relation: CastRelation,

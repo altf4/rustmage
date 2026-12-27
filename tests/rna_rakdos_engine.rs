@@ -467,3 +467,247 @@ fn linked_life_loss_play_uses_live_controller_and_exact_face_up_incarnations() {
     assert_eq!(game.state.players[player.index()].life, 17);
     assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
 }
+
+const FONT_NAME: &str = "Deeproot Pilgrimage";
+const FONT: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::LifePaid {
+            relation: CastRelation::You,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::PutCountersScaled {
+            subject: Subject::Source,
+            kind: CounterKind::Blood,
+            amount: AmountValue::LifeEventAmount,
+        }],
+    }],
+    activated: &[ActivatedAbility {
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cost: ActivationCost {
+            colored: BLACK,
+            generic: 1,
+            remove: Some((Some(CounterKind::Blood), 4)),
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        program: &[Instruction::Destroy],
+        cycling: false,
+        exhaust: false,
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+const LIFE_MANA: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cost: ActivationCost {
+            tap: true,
+            life: 1,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::AddMana(ManaProduction::Fixed(BLACK))],
+        cycling: false,
+        exhaust: false,
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+fn activate_font(font: CardId) -> Action {
+    Action::AnnounceActivate {
+        card: font,
+        ability: 0,
+        counter_payment: Counters::of(CounterKind::Blood, 4),
+    }
+}
+
+#[test]
+fn blood_counters_follow_actual_entry_and_phyrexian_payments_and_pay_the_named_cost() {
+    let _fixture = fixture_rules::activate(&[(Card::from_name(FONT_NAME).unwrap(), &FONT)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let font = put(&mut game, player, FONT_NAME, Zone::Battlefield);
+        let crypt = put(&mut game, player, "Blood Crypt", Zone::Hand);
+        let victim = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+        act(&mut game, Action::PlayLand { card: crypt });
+        let mut declined = game.clone();
+        act(&mut declined, Action::ChooseEntryLife { pay: false });
+        settle(&mut declined);
+        assert_eq!(declined.counter_count(font, CounterKind::Blood), 0);
+
+        act(&mut game, Action::ChooseEntryLife { pay: true });
+        settle(&mut game);
+        assert_eq!(game.counter_count(font, CounterKind::Blood), 2);
+        game.add_counter(font, CounterKind::Bloodstain, 4);
+        game.lose_life(player, 3);
+        let damage = game.damage_source(victim);
+        game.apply_damage_batch(&[DamageEvent {
+            source: damage,
+            target: Target::Player(player),
+            amount: 1,
+            combat: false,
+            preventable: true,
+        }]);
+        game.pay_life(player.other(), 2);
+        game.pay_life(player, 0);
+        assert!(game.state.pending_triggers.is_empty());
+        reject(&mut game, activate_font(font));
+
+        let jace = put(&mut game, player, "Jace, the Perfected Mind", Zone::Hand);
+        act(&mut game, Action::AnnounceCast { card: jace });
+        let cost = game
+            .observe(player)
+            .cost_choices
+            .iter()
+            .find(|option| option.phyrexian_life == Some(2))
+            .unwrap()
+            .index;
+        act(&mut game, Action::ChooseSpellCost { cost });
+        act(&mut game, Action::BeginOrderedCosts);
+        for clause in [CastCostClause::Life(2), CastCostClause::Mana] {
+            let index = game
+                .state
+                .announcing
+                .as_ref()
+                .unwrap()
+                .cast_costs
+                .as_ref()
+                .unwrap()
+                .clauses
+                .iter()
+                .position(|row| row.clause == clause && !row.paid)
+                .unwrap() as u16;
+            act(&mut game, Action::ChooseCastCost { clause: index });
+        }
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.counter_count(font, CounterKind::Blood), 4);
+
+        act(&mut game, activate_font(font));
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(victim),
+            },
+        );
+        pay(&mut game);
+        assert_eq!(game.counter_count(font, CounterKind::Blood), 0);
+        assert_eq!(game.counter_count(font, CounterKind::Bloodstain), 4);
+        settle(&mut game);
+        assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
+fn life_payment_observers_distinguish_replacement_of_payment_from_doubled_loss() {
+    let _fixture = fixture_rules::activate(&[(Card::from_name(FONT_NAME).unwrap(), &FONT)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(opponent);
+    let observer = put(&mut game, player, FONT_NAME, Zone::Battlefield);
+    put(
+        &mut game,
+        opponent,
+        "Bloodletter of Aclazotz",
+        Zone::Battlefield,
+    );
+    game.pay_life(player, 2);
+    assert_eq!(game.state.players[player.index()].life, 16);
+    let trigger = game.state.pending_triggers.last().unwrap();
+    assert_eq!(trigger.life_event.unwrap().amount, 2);
+    game.prepare_triggers();
+    settle(&mut game);
+    assert_eq!(game.counter_count(observer, CounterKind::Blood), 2);
+
+    let ashiok = put(
+        &mut game,
+        player,
+        "Ashiok, Wicked Manipulator",
+        Zone::Battlefield,
+    );
+    game.add_counter(ashiok, CounterKind::Loyalty, 5);
+    let library_before = game.state.players[player.index()].library.len();
+    game.pay_life(player, 3);
+    assert_eq!(game.state.players[player.index()].life, 16);
+    assert_eq!(
+        game.state.players[player.index()].library.len(),
+        library_before - 3
+    );
+    assert!(game.state.pending_triggers.is_empty());
+    assert_eq!(game.counter_count(observer, CounterKind::Blood), 2);
+
+    let counters = Counters::of(CounterKind::Blood, 8);
+    let encoded = serde_json::to_value(&counters).unwrap();
+    assert_eq!(
+        serde_json::from_value::<Counters>(encoded).unwrap(),
+        counters
+    );
+    let action = Action::ChooseCreatureCounterCost {
+        object: game.object_ref(observer),
+        counter: CounterKind::Blood,
+    };
+    let encoded = serde_json::to_value(&action).unwrap();
+    assert_eq!(encoded["counter"], "Blood");
+    assert_eq!(serde_json::from_value::<Action>(encoded).unwrap(), action);
+}
+
+#[test]
+fn retained_mana_replays_life_payment_once_and_funding_quotes_emit_no_payment() {
+    let _fixture = fixture_rules::activate(&[
+        (Card::from_name(FONT_NAME).unwrap(), &FONT),
+        (Card::from_name("Short Bow").unwrap(), &LIFE_MANA),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let font = put(&mut game, player, FONT_NAME, Zone::Battlefield);
+    let source = put(&mut game, player, "Short Bow", Zone::Battlefield);
+    let spell = put(&mut game, player, "Shock", Zone::Hand);
+    put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    game.state.players[player.index()].mana = [0; 6];
+    let saved = game.snapshot();
+    reject(&mut game, activate_font(font));
+    assert_eq!(game.snapshot(), saved);
+    assert_eq!(game.state.players[player.index()].life, 20);
+    assert_eq!(game.counter_count(font, CounterKind::Blood), 0);
+
+    game.state.cast_rollback = Some(Box::new(cast_rollback::CastRollback::new(
+        game.state.clone(),
+        player,
+        spell,
+    )));
+    record_mana_receipt(
+        &mut game,
+        Action::ActivateMana {
+            card: source,
+            ability: 0,
+            payment: [0; 6],
+            counter_payment: Counters::default(),
+            production: BLACK,
+        },
+    );
+    assert_eq!(game.state.players[player.index()].life, 19);
+    assert_eq!(game.state.pending_triggers.len(), 1);
+    let receipt = game.state.pending_triggers[0].life_event.unwrap();
+    assert_eq!(receipt.amount, 1);
+    game.finish_cast_rollback(false);
+    for keep in [false, true] {
+        let mut branch = game.clone();
+        act(&mut branch, Action::ChooseManaRollback { keep });
+        settle(&mut branch);
+        assert_eq!(
+            branch.state.players[player.index()].life,
+            20 - i128::from(keep)
+        );
+        assert_eq!(
+            branch.counter_count(font, CounterKind::Blood),
+            u64::from(keep)
+        );
+    }
+}
