@@ -119,8 +119,8 @@ fn redirected_mobilize_tokens_are_tapped_but_do_not_attack_or_get_sacrificed_by_
     let player = Player::P0;
     let other = player.other();
     let mut game = scenario(player);
-    let commander = put(&mut game, player, "Voice of Victory", Zone::Battlefield);
     resolve_for(&mut game, other, Card::Shock);
+    let commander = put(&mut game, player, "Voice of Victory", Zone::Battlefield);
     game.state.step = Step::Attackers;
     game.state.pending = Pending::Attackers;
     act(&mut game, Action::Attack { card: commander });
