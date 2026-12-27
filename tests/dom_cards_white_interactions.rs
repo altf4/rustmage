@@ -265,7 +265,7 @@ fn healing_grace_chooses_its_source_separately_from_the_spell_target() {
     settle(&mut game);
     assert_eq!(game.state.players[P.index()].life, life + 3);
     let shields = game.observe(P).chosen_source_shields.unwrap();
-    assert_eq!(shields[0].source, source);
+    assert_eq!(shields[0].chosen, DamageSourceRef::Object(source));
     let limit = shields[0].limit.unwrap();
     assert_eq!(limit.remaining, 3);
     assert_eq!(limit.recipient.target, Target::Card(target));
@@ -381,4 +381,134 @@ fn tome_draws_then_exiles_the_eligible_historic_card_or_requires_a_discard() {
         }
         settle(&mut game);
     }
+}
+#[test]
+fn sorcerers_wand_taps_the_bearer_and_deals_the_printed_one_or_two_as_its_damage() {
+    for (name, expected) in [("Grizzly Bears", 1), ("Tolarian Scholar", 2)] {
+        let mut game = scenario(P);
+        let wand = put(&mut game, P, "Sorcerer's Wand", Zone::Battlefield);
+        let bearer = put(&mut game, P, name, Zone::Battlefield);
+        let not_a_target = put(&mut game, P.other(), "Grizzly Bears", Zone::Battlefield);
+        pay_activation(&mut game, wand, 1, Some(bearer));
+        settle(&mut game);
+        let grantor = game.object_ref(wand);
+        let life = game.state.players[P.other().index()].life;
+        act(
+            &mut game,
+            Action::AnnounceAttachedAbility {
+                grantor,
+                ability: 0,
+            },
+        );
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(not_a_target),
+            },
+        );
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Player(P.other()),
+            },
+        );
+        finish_targets(&mut game);
+        if matches!(game.state.pending, Pending::PayCosts { .. }) {
+            pay(&mut game);
+        }
+        assert!(game.object_view(bearer).tapped);
+        assert!(!game.object_view(wand).tapped);
+        settle(&mut game);
+        assert_eq!(game.state.players[P.other().index()].life, life - expected);
+    }
+}
+
+#[test]
+fn canonical_gilded_lotus_short_sword_dub_and_invoke_the_divine_resolve_their_printed_effects() {
+    let mut game = scenario(P);
+    let lotus = put(&mut game, P, "Gilded Lotus", Zone::Battlefield);
+    let sword = put(&mut game, P, "Short Sword", Zone::Battlefield);
+    let creature = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let dub = put(&mut game, P, "Dub", Zone::Hand);
+    let invoke = put(&mut game, P, "Invoke the Divine", Zone::Hand);
+    let white_before = game.state.players[P.index()].mana[0];
+    choose(
+        &mut game,
+        |action| matches!(action, Action::ActivateMana { card, production, .. } if *card == lotus && *production == [3, 0, 0, 0, 0, 0]),
+    );
+    assert_eq!(game.state.players[P.index()].mana[0], white_before + 3);
+    pay_activation(&mut game, sword, 0, Some(creature));
+    settle(&mut game);
+    assert_eq!(stats(&game, creature), (3, 3));
+    cast(&mut game, dub, Some(Target::Card(creature)));
+    settle(&mut game);
+    assert_eq!(stats(&game, creature), (5, 5));
+    assert!(game.has_subtype(creature, "Knight"));
+    assert!(game.keywords(creature).contains(Keywords::FIRST_STRIKE));
+    let life = game.state.players[P.index()].life;
+    cast(&mut game, invoke, Some(Target::Card(lotus)));
+    settle(&mut game);
+    assert_eq!(game.object_view(lotus).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[P.index()].life, life + 4);
+}
+
+#[test]
+fn canonical_knight_of_grace_and_lyra_use_live_color_and_subtype() {
+    let mut game = scenario(P.other());
+    let knight = put(&mut game, P, "Knight of Grace", Zone::Battlefield);
+    let lyra = put(&mut game, P, "Lyra Dawnbringer", Zone::Battlefield);
+    let angel = put(&mut game, P, "Serra Angel", Zone::Battlefield);
+    assert_eq!(stats(&game, knight), (2, 2));
+    assert!(game.keywords(knight).contains(Keywords::FIRST_STRIKE));
+    assert_eq!(stats(&game, lyra), (5, 5));
+    assert!(
+        game.keywords(lyra).contains(
+            Keywords::FLYING
+                .union(Keywords::FIRST_STRIKE)
+                .union(Keywords::LIFELINK)
+        )
+    );
+    assert_eq!(stats(&game, angel), (5, 5));
+    assert!(game.keywords(angel).contains(Keywords::LIFELINK));
+    put(&mut game, P.other(), "Dread Shade", Zone::Battlefield);
+    assert_eq!(stats(&game, knight), (3, 2));
+    let removal = put(&mut game, P.other(), "Eviscerate", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: removal });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(knight),
+        },
+    );
+    assert!(game.legal_actions().contains(&Action::ChooseTarget {
+        target: Target::Card(angel)
+    }));
+}
+
+#[test]
+fn canonical_juggernaut_cannot_decline_an_available_attack_or_be_blocked_by_a_wall() {
+    let mut game = scenario(P);
+    let juggernaut = put(&mut game, P, "Juggernaut", Zone::Battlefield);
+    let wall = put(&mut game, P.other(), "Amaranthine Wall", Zone::Battlefield);
+    let bear = put(&mut game, P.other(), "Grizzly Bears", Zone::Battlefield);
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    reject(&mut game, Action::FinishAttackers);
+    act(&mut game, Action::Attack { card: juggernaut });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::Block {
+            blocker: wall,
+            attacker: juggernaut,
+        },
+    );
+    act(
+        &mut game,
+        Action::Block {
+            blocker: bear,
+            attacker: juggernaut,
+        },
+    );
 }

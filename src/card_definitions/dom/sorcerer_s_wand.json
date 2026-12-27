@@ -115,5 +115,6 @@
     "oracle_text_sha256": "6389846d37fae6cc3d815f3f0360122410ea01495218015696cb050f58c4b081",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_white_interactions.rs::sorcerers_wand_taps_the_bearer_and_deals_the_printed_one_or_two_as_its_damage"
 }

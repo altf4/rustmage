@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "c318189e63c0fae12378bf4966fb55baa229a173a0aeed7b3d91939be1e45968",
+  "catalogue_version": "272ef623ddbe5fd353210d56e66313ad5dfff972f58f12d92ed50607367558a9",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 11039,
+  "implemented_total": 11040,
   "token_definitions": 400,
   "emblem_definitions": 48,
   "adventure_definitions": 105,
@@ -87106,8 +87106,8 @@
     {
       "name": "Sorcerer's Wand",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dom/sorcerer_s_wand.rs",
       "set": "dom"
     },
