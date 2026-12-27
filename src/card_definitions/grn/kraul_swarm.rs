@@ -29,6 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     other: false,
                     tokens: None,
                     artifact_enchantment_or_token: false,
+                    subtype: None,
                 },
             }),
             ..ActivationCost::ZERO

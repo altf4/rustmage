@@ -361,6 +361,14 @@ fn chromatic_lantern_grants_exact_lands_mana_and_only_forum_mana_pays_for_the_co
     let our_land = put(&mut lantern_game, P, "Forest", Zone::Battlefield);
     let their_land = put(&mut lantern_game, Q, "Forest", Zone::Battlefield);
     let output = [0, 1, 0, 0, 0, 0];
+    let mut own_tap = lantern_game.clone();
+    choose(&mut own_tap, |action| {
+        matches!(action, Action::ActivateMana { card, production, .. }
+            if *card == lantern && *production == output)
+    });
+    assert!(own_tap.object_view(lantern).tapped);
+    assert_eq!(own_tap.state.players[P.index()].mana[1], 9);
+
     let grant = Action::TapGrantedMana {
         card: our_land,
         grantor: lantern_game.object_ref(lantern),
