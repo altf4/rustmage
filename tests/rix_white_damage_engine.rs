@@ -269,3 +269,76 @@ fn damage_after_group_destruction_uses_signed_lki_and_live_survivors() {
     assert_eq!(game.object_view(friendly).zone, Zone::Battlefield);
     assert_eq!(game.state.players[opponent.index()].life, 14);
 }
+
+#[test]
+fn damage_after_destruction_waits_for_the_linked_entry_choices() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &SIGNED_DESTRUCTION)]);
+    let mut game = scenario(opponent);
+    let survivor = put(
+        &mut game,
+        opponent,
+        "Zetalpa, Primal Dawn",
+        Zone::Battlefield,
+    );
+    let icon = put(&mut game, opponent, "Icon of Ancestry", Zone::Hand);
+    cast(&mut game, icon, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::ChooseEntryValue {
+            value: EntryChoiceValue::CreatureType(CreatureType::printed("Bird")),
+        },
+    );
+    settle(&mut game);
+
+    game.record_control(game.object_ref(icon), player, None);
+    let deputy = put(&mut game, opponent, "Deputy of Detention", Zone::Hand);
+    cast(&mut game, deputy, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(icon),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(icon).zone, Zone::Exile);
+    assert_eq!(stats(&game, survivor).0, 4);
+
+    let attack = spawn(&mut game, player, spell, Zone::Hand);
+    act(&mut game, Action::Pass);
+    cast(&mut game, attack, Some(Target::Player(opponent)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.object_view(deputy).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[opponent.index()].life, 20);
+
+    let dinosaur = Action::ChooseEntryValue {
+        value: EntryChoiceValue::CreatureType(CreatureType::printed("Dinosaur")),
+    };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == dinosaur)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(opponent, game.revision(), index)
+        .unwrap();
+    act(&mut game, dinosaur);
+    settle(&mut game);
+    settle(&mut indexed);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.object_view(icon).controller, opponent);
+    assert_eq!(game.object_view(survivor).zone, Zone::Battlefield);
+    assert_eq!(stats(&game, survivor).0, 5);
+    assert_eq!(game.state.players[opponent.index()].life, 14);
+}
