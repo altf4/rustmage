@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "f926abd8f46a71f79053838f3d745e6428cc425dd1a2516d7660eba1a02f7fd2",
+  "catalogue_version": "1fe09fa95e05df4c97b49f44655a5679a49350e5c8813f8b4bb599fa19f7b867",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 10552,
+  "implemented_total": 10612,
   "token_definitions": 391,
   "emblem_definitions": 44,
   "adventure_definitions": 105,
@@ -84290,480 +84290,480 @@
     {
       "name": "Arboretum Elemental",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/arboretum_elemental.rs",
       "set": "grn"
     },
     {
       "name": "Assure // Assemble",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/assure_assemble.rs",
       "set": "grn"
     },
     {
       "name": "Attendant of Vraska",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/attendant_of_vraska.rs",
       "set": "grn"
     },
     {
       "name": "Beast Whisperer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/beast_whisperer.rs",
       "set": "grn"
     },
     {
       "name": "Bounty of Might",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/bounty_of_might.rs",
       "set": "grn"
     },
     {
       "name": "Camaraderie",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/camaraderie.rs",
       "set": "grn"
     },
     {
       "name": "Centaur Peacemaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/centaur_peacemaker.rs",
       "set": "grn"
     },
     {
       "name": "Charnel Troll",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/charnel_troll.rs",
       "set": "grn"
     },
     {
       "name": "Conclave Cavalier",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/conclave_cavalier.rs",
       "set": "grn"
     },
     {
       "name": "Conclave Guildmage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/conclave_guildmage.rs",
       "set": "grn"
     },
     {
       "name": "Devkarin Dissident",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/devkarin_dissident.rs",
       "set": "grn"
     },
     {
       "name": "District Guide",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/district_guide.rs",
       "set": "grn"
     },
     {
       "name": "Emmara, Soul of the Accord",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/emmara_soul_of_the_accord.rs",
       "set": "grn"
     },
     {
       "name": "Erstwhile Trooper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/erstwhile_trooper.rs",
       "set": "grn"
     },
     {
       "name": "Find // Finality",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/find_finality.rs",
       "set": "grn"
     },
     {
       "name": "Flower // Flourish",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/flower_flourish.rs",
       "set": "grn"
     },
     {
       "name": "Generous Stray",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/generous_stray.rs",
       "set": "grn"
     },
     {
       "name": "Glowspore Shaman",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/glowspore_shaman.rs",
       "set": "grn"
     },
     {
       "name": "Golgari Findbroker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/golgari_findbroker.rs",
       "set": "grn"
     },
     {
       "name": "Golgari Raiders",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/golgari_raiders.rs",
       "set": "grn"
     },
     {
       "name": "Grappling Sundew",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/grappling_sundew.rs",
       "set": "grn"
     },
     {
       "name": "Hatchery Spider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/hatchery_spider.rs",
       "set": "grn"
     },
     {
       "name": "Hitchclaw Recluse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/hitchclaw_recluse.rs",
       "set": "grn"
     },
     {
       "name": "Impervious Greatwurm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/impervious_greatwurm.rs",
       "set": "grn"
     },
     {
       "name": "Ironshell Beetle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/ironshell_beetle.rs",
       "set": "grn"
     },
     {
       "name": "Izoni, Thousand-Eyed",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/izoni_thousand_eyed.rs",
       "set": "grn"
     },
     {
       "name": "Join Shields",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/join_shields.rs",
       "set": "grn"
     },
     {
       "name": "Knight of Autumn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/knight_of_autumn.rs",
       "set": "grn"
     },
     {
       "name": "Kraul Foragers",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/kraul_foragers.rs",
       "set": "grn"
     },
     {
       "name": "Kraul Harpooner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/kraul_harpooner.rs",
       "set": "grn"
     },
     {
       "name": "Ledev Champion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/ledev_champion.rs",
       "set": "grn"
     },
     {
       "name": "March of the Multitudes",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/march_of_the_multitudes.rs",
       "set": "grn"
     },
     {
       "name": "Molderhulk",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/molderhulk.rs",
       "set": "grn"
     },
     {
       "name": "Nullhide Ferox",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/nullhide_ferox.rs",
       "set": "grn"
     },
     {
       "name": "Ochran Assassin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/ochran_assassin.rs",
       "set": "grn"
     },
     {
       "name": "Pack's Favor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/pack_s_favor.rs",
       "set": "grn"
     },
     {
       "name": "Pause for Reflection",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/pause_for_reflection.rs",
       "set": "grn"
     },
     {
       "name": "Pelt Collector",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/pelt_collector.rs",
       "set": "grn"
     },
     {
       "name": "Pitiless Gorgon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/pitiless_gorgon.rs",
       "set": "grn"
     },
     {
       "name": "Prey Upon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/prey_upon.rs",
       "set": "grn"
     },
     {
       "name": "Rhizome Lurcher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/rhizome_lurcher.rs",
       "set": "grn"
     },
     {
       "name": "Rosemane Centaur",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/rosemane_centaur.rs",
       "set": "grn"
     },
     {
       "name": "Siege Wurm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/siege_wurm.rs",
       "set": "grn"
     },
     {
       "name": "Sprouting Renewal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/sprouting_renewal.rs",
       "set": "grn"
     },
     {
       "name": "Status // Statue",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/status_statue.rs",
       "set": "grn"
     },
     {
       "name": "Sumala Woodshaper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/sumala_woodshaper.rs",
       "set": "grn"
     },
     {
       "name": "Swarm Guildmage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/swarm_guildmage.rs",
       "set": "grn"
     },
     {
       "name": "Trostani Discordant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/trostani_discordant.rs",
       "set": "grn"
     },
     {
       "name": "Undercity Uprising",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/undercity_uprising.rs",
       "set": "grn"
     },
     {
       "name": "Underrealm Lich",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/underrealm_lich.rs",
       "set": "grn"
     },
     {
       "name": "Urban Utopia",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/urban_utopia.rs",
       "set": "grn"
     },
     {
       "name": "Vernadi Shieldmate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/vernadi_shieldmate.rs",
       "set": "grn"
     },
     {
       "name": "Vigorspore Wurm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/vigorspore_wurm.rs",
       "set": "grn"
     },
     {
       "name": "Vivid Revival",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/vivid_revival.rs",
       "set": "grn"
     },
     {
       "name": "Vraska's Stoneglare",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/vraska_s_stoneglare.rs",
       "set": "grn"
     },
     {
       "name": "Vraska, Golgari Queen",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/vraska_golgari_queen.rs",
       "set": "grn"
     },
     {
       "name": "Vraska, Regal Gorgon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/vraska_regal_gorgon.rs",
       "set": "grn"
     },
     {
       "name": "Wary Okapi",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/wary_okapi.rs",
       "set": "grn"
     },
     {
       "name": "Wild Ceratok",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/wild_ceratok.rs",
       "set": "grn"
     },
     {
       "name": "Worldsoul Colossus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/grn/worldsoul_colossus.rs",
       "set": "grn"
     },
