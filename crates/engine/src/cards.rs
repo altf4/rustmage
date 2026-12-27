@@ -9316,6 +9316,8 @@ pub enum Instruction {
     ReturnToBattlefieldWithAttackTrigger(u16),
     /// Return legal target cards with an additional entry counter.
     ReturnToBattlefieldWithCounter(CounterKind),
+    /// Return exact graveyard targets with this counter and exile them if they would leave.
+    ReturnGraveyardTargetsWithCounterAndExileOnExit(CounterKind),
     /// Apply this entry counter only to an entrant with one of these prospective kinds.
     ReturnToBattlefieldWithCounterIfKinds {
         kind: CounterKind,

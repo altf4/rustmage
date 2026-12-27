@@ -354,3 +354,93 @@ fn death_baron_grants_deathtouch_to_a_controlled_noncreature_kindred_zombie() {
     game.move_object(lord, Zone::Exile);
     assert!(!game.keywords(owned).contains(Keywords::DEATHTOUCH));
 }
+
+#[test]
+fn x_reanimation_keeps_an_exact_departure_replacement_without_the_source_or_counter() {
+    const REANIMATOR: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[
+            TriggeredAbility {
+                condition: TriggerCondition::SelfAttacks,
+                targets: TargetPlan::NONE,
+                program: &[Instruction::PayXReflexive { ability: 1 }],
+            },
+            TriggeredAbility {
+                condition: TriggerCondition::Reflexive,
+                targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueExactly {
+                    base: &TargetRule::Object {
+                        zone: TargetZone::Graveyard,
+                        kinds: 1,
+                        relation: 0,
+                        other: false,
+                        nonland: false,
+                        tapped: false,
+                        min_mana: 0,
+                        max_mana: u32::MAX,
+                    },
+                    amount: AmountValue::ChosenX,
+                    value: None,
+                })),
+                program: &[
+                    Instruction::ReturnGraveyardTargetsWithCounterAndExileOnExit(
+                        CounterKind::Corpse,
+                    ),
+                ],
+            },
+        ],
+        ..CardRules::EMPTY
+    };
+    let definition = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &REANIMATOR)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, definition, Zone::Battlefield);
+    let creature = put(&mut game, player, "Grizzly Bears", Zone::Graveyard);
+    let wrong_amount = put(&mut game, player, "Hill Giant", Zone::Graveyard);
+    let wrong_owner = put(&mut game, player.other(), "Grizzly Bears", Zone::Graveyard);
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 0, 2];
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(&mut game, Action::Attack { card: source });
+    act(&mut game, Action::FinishAttackers);
+    assert!(game.state.stack.last().unwrap().targets.is_empty());
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::ChooseX { value: 2 });
+    act(
+        &mut game,
+        Action::PayResolutionMana {
+            payment: [0, 0, 0, 0, 0, 2],
+        },
+    );
+    for wrong in [wrong_amount, wrong_owner] {
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(wrong),
+            },
+        );
+    }
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(creature),
+        },
+    );
+    game.move_object(source, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(game.object_view(creature).zone, Zone::Battlefield);
+    assert_eq!(game.counter_count(creature, CounterKind::Corpse), 1);
+    assert!(game.object_view(creature).exile_on_exit);
+    game.remove_all_counters(creature);
+
+    for attempted in [Zone::Hand, Zone::Graveyard, Zone::Library, Zone::Exile] {
+        let mut branch = game.clone();
+        branch.move_object(creature, attempted);
+        assert_eq!(branch.object_view(creature).zone, Zone::Exile);
+        branch.move_object(creature, Zone::Battlefield);
+        assert!(!branch.object_view(creature).exile_on_exit);
+        branch.move_object(creature, Zone::Graveyard);
+        assert_eq!(branch.object_view(creature).zone, Zone::Graveyard);
+    }
+}
