@@ -1,0 +1,54 @@
+{
+  "name": "Mana Tithe",
+  "catalogue_id": 14360,
+  "oracle_id": "948217ac-289e-455f-8c7c-519aa75fa345",
+  "facts_sha256": "65acd34835deb90c006a1c8bd6f23bc3e0ed305f968dbc85d5f68688b8278226",
+  "physical_metadata_sha256": "cbcfb77ab086cf101ee815425736b1ecc0c41eaa209a9c85eda473a06404e5d7",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/ManaTithe.java",
+  "java_sha256": "fa46f1b509ba46eeebc653a9194a8a8687671789892d75bac66193706ca50c57",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/GenericManaCost.java",
+      "sha256": "aa33b85567960c3a5eba6e72ee50b1ca29b7d26281235e3e1d4d5403f94029b5"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterUnlessPaysEffect.java",
+      "sha256": "5ffa921304ee0b483a705a1348d308bcfcbfd5f6093ab59e679b0d8f858a34e4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9ae707d5-d81d-4320-b947-6016dc188898",
+    "set": "tsr",
+    "collector_number": "26",
+    "uri": "https://scryfall.com/card/tsr/26/mana-tithe?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9ae707d5-d81d-4320-b947-6016dc188898",
+    "type_line": "Instant",
+    "oracle_text_sha256": "3a0b8061274b0df3eeed8aa556f4f8ab16f4f13fc99945d1eef6827bd7f17cad",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counterspells.rs::counterspells_respect_spell_type_payment_and_secondary_effects"
+}

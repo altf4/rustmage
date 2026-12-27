@@ -38,6 +38,8 @@ fn stack_only_target_rule(mut rule: TargetRule) -> bool {
             | TargetRule::LegendarySpell
             | TargetRule::CreatureOrLegendarySpell
             | TargetRule::SpellTargetsYou
+            | TargetRule::SpellTargetsCreature
+            | TargetRule::SpellTargetsPlayer
             | TargetRule::SpellTargetsControlledArtifactOrCreature
             | TargetRule::SpellTargetsControlledPermanent
             | TargetRule::SpellKinds { .. }
@@ -4765,6 +4767,7 @@ impl Game {
                         stats.power.saturating_add(stats.toughness) <= i128::from(n)
                     }
                     TargetPredicate::Colors(mask) => world.colors(id) & mask != 0,
+                    TargetPredicate::WithoutColors(mask) => world.colors(id) & mask == 0,
                     TargetPredicate::ColorCount(count) => count.matches(world.colors(id)),
                     TargetPredicate::Keyword(keyword) => {
                         characteristics().keywords(id).contains(keyword)
@@ -4783,6 +4786,7 @@ impl Game {
                     TargetPredicate::Legendary => world.legendary(id),
                     TargetPredicate::Historic => world.historic(id),
                     TargetPredicate::Snow => world.snow(id),
+                    TargetPredicate::Nonsnow => !world.snow(id),
                     TargetPredicate::Nonlegendary => !world.legendary(id),
                     TargetPredicate::Nonbasic => !object.card.is_basic_land(),
                     TargetPredicate::Outlaw | TargetPredicate::NonOutlaw => {

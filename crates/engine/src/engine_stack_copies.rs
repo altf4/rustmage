@@ -269,6 +269,19 @@ impl Game {
                         .source
                         .is_some_and(|source| self.spell_face_legendary(source.object, source.card))
             }
+            TargetRule::SpellTargetsCreature => {
+                item.kind == StackKind::Spell
+                    && legality_work::rows(&item.targets).iter().any(|bound| {
+                        matches!(bound.target, Target::Card(id) if self.same_target_object(*bound)
+                            && self.on_battlefield(id) && self.current_kinds(id) & 1 != 0)
+                    })
+            }
+            TargetRule::SpellTargetsPlayer => {
+                item.kind == StackKind::Spell
+                    && legality_work::rows(&item.targets)
+                        .iter()
+                        .any(|bound| matches!(bound.target, Target::Player(_)))
+            }
             TargetRule::SpellTargetsYou => {
                 // The candidate visitor already holds this stack item. Each
                 // target row is visited only for the spell it belongs to.

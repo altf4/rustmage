@@ -1,0 +1,59 @@
+{
+  "name": "Offering to Asha",
+  "catalogue_id": 14364,
+  "oracle_id": "d061972e-6f4f-41a7-966a-88839f105f19",
+  "facts_sha256": "02f4d4edf2896f3652aa5a5da6618090798bea018687bbb86e7dc23e45969625",
+  "physical_metadata_sha256": "eaaf0ca38e37fba8b4ec3436a8c1c6cf0107ed0712fa249aaada20cb3280ce17",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/o/OfferingToAsha.java",
+  "java_sha256": "b43eecf7dee6fdb6d6236d7e1393cf427a999e3267bd4f0bb3386eb1fb58d5d6",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/GenericManaCost.java",
+      "sha256": "aa33b85567960c3a5eba6e72ee50b1ca29b7d26281235e3e1d4d5403f94029b5"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterUnlessPaysEffect.java",
+      "sha256": "5ffa921304ee0b483a705a1348d308bcfcbfd5f6093ab59e679b0d8f858a34e4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "260fe443-ca03-42b1-bcee-86e5173c1aaf",
+    "set": "arb",
+    "collector_number": "9",
+    "uri": "https://scryfall.com/card/arb/9/offering-to-asha?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/260fe443-ca03-42b1-bcee-86e5173c1aaf",
+    "type_line": "Instant",
+    "oracle_text_sha256": "28a02cb67a6a712006b80a84e545eeeeeb0fafdbc6dbdaf2fb890374aa33b4e6",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counterspells.rs::counterspells_respect_spell_type_payment_and_secondary_effects"
+}

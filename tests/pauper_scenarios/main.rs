@@ -10,6 +10,7 @@ mod activated;
 mod activated2;
 mod batch;
 mod combat_spells;
+mod counterspells;
 mod games;
 mod interactions;
 mod keywords;

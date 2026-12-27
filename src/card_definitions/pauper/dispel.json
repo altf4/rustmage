@@ -1,0 +1,54 @@
+{
+  "name": "Dispel",
+  "catalogue_id": 14349,
+  "oracle_id": "6d7be242-a072-40ce-b540-95880506cccd",
+  "facts_sha256": "c9a27469c61202c02dd045ac2ab991cad37f6830b603813a83a316a12554622b",
+  "physical_metadata_sha256": "55f67329d28349af73d14f526ad99770c86597341b6049ecd7e52505e63a6cc8",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/Dispel.java",
+  "java_sha256": "ed3a3dd25b4f4324d64fee548e632dc88e7577876e92cee2d1a4271b12b7a16b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetEffect.java",
+      "sha256": "49282767e8f8d631bb38ae1d35bc91a29ab2ae8173030e3a89d3da495c1cf233"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterSpell.java",
+      "sha256": "50fd3169b7ed9ae7f81bce450a44155f4326c657186c1ba6713e2d0f8c3e3a6c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "bceab6b3-6b64-4964-a501-ce806a6c13ad",
+    "set": "bfz",
+    "collector_number": "76",
+    "uri": "https://scryfall.com/card/bfz/76/dispel?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/bceab6b3-6b64-4964-a501-ce806a6c13ad",
+    "type_line": "Instant",
+    "oracle_text_sha256": "6e95249408b40058d5d470cd6e9edc2694825d3bac6e58ae0110b26551f020c1",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counterspells.rs::counterspells_respect_spell_type_payment_and_secondary_effects"
+}

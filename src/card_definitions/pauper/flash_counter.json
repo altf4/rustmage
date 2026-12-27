@@ -1,0 +1,54 @@
+{
+  "name": "Flash Counter",
+  "catalogue_id": 14355,
+  "oracle_id": "75b2dd64-a2f5-4032-a19f-5b485dc44b16",
+  "facts_sha256": "af729b589ef28b6e67b0c6e8bd0a8f91c3821d9d2fa350638bcc817cc415e73b",
+  "physical_metadata_sha256": "e6c5ea7b7ff3a608ba80afeb18f6787016d7ad0ef9a99315a1049d46f803d1fc",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FlashCounter.java",
+  "java_sha256": "4a4dd00cbde6cc890d5b06884720c32ea0da5f7ad1cdddd20d2e554e43373850",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetEffect.java",
+      "sha256": "49282767e8f8d631bb38ae1d35bc91a29ab2ae8173030e3a89d3da495c1cf233"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterSpell.java",
+      "sha256": "50fd3169b7ed9ae7f81bce450a44155f4326c657186c1ba6713e2d0f8c3e3a6c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "dc14e61f-481a-4bfa-aca0-fb63dc952be6",
+    "set": "8ed",
+    "collector_number": "78",
+    "uri": "https://scryfall.com/card/8ed/78/flash-counter?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/dc14e61f-481a-4bfa-aca0-fb63dc952be6",
+    "type_line": "Instant",
+    "oracle_text_sha256": "6e95249408b40058d5d470cd6e9edc2694825d3bac6e58ae0110b26551f020c1",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counterspells.rs::counterspells_respect_spell_type_payment_and_secondary_effects"
+}

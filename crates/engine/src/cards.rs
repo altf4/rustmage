@@ -582,6 +582,8 @@ pub enum TargetRule {
     CreatureOrLegendarySpell,
     /// A spell with at least one player target equal to the choosing player.
     SpellTargetsYou,
+    SpellTargetsPlayer,
+    SpellTargetsCreature,
     SpellTargetsControlledArtifactOrCreature,
     /// A spell with a live target binding to any permanent you control.
     SpellTargetsControlledPermanent,
@@ -782,6 +784,7 @@ pub enum TargetPredicate {
     EnteredBattlefieldThisTurn,
     Basic,
     Snow,
+    Nonsnow,
     CrewedSourceThisTurn,
     SaddledSourceThisTurn,
     ManaValueAtMostLifeGained,
@@ -869,6 +872,7 @@ pub enum TargetPredicate {
     PowerOrToughnessAtLeast(i32),
     PowerPlusToughnessAtMost(i32),
     Colors(u8),
+    WithoutColors(u8),
     ColorCount(ColorCount),
     Keyword(Keywords),
     WithoutKeyword(Keywords),

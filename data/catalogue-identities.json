@@ -2,7 +2,7 @@
   "schema": 1,
   "baseline_revision": "e287b66bab60272ac7c043510fc0051a87a6b68a",
   "source_catalogue_sha256": "fc523880211a2f576ec8f37f6eab5a392cb02bfc8ca2bb488ebb352922e26914",
-  "physical_count": 13241,
+  "physical_count": 13273,
   "token_base": 5236,
   "emblem_base": 5333,
   "colors": [
@@ -14349,7 +14349,39 @@
     4,
     2,
     1,
-    12
+    12,
+    8,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    2,
+    2,
+    2,
+    3,
+    3,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
   ],
   "aliases": [
     [
@@ -19007,6 +19039,10 @@
     [
       "Artful Takedown",
       11503
+    ],
+    [
+      "Artifact Blast",
+      14344
     ],
     [
       "Artificer's Assistant",
@@ -25969,6 +26005,10 @@
       9612
     ],
     [
+      "Condescend",
+      14345
+    ],
+    [
       "Conduct Electricity",
       825
     ],
@@ -26167,6 +26207,10 @@
     [
       "Contract Killing",
       14223
+    ],
+    [
+      "Contradict",
+      14346
     ],
     [
       "Convenient Target",
@@ -26439,6 +26483,10 @@
     [
       "Counterspell",
       13
+    ],
+    [
+      "Countervailing Winds",
+      14347
     ],
     [
       "Country Roads",
@@ -28405,6 +28453,10 @@
       8371
     ],
     [
+      "Deny Entry",
+      14348
+    ],
+    [
       "Deny the Divine",
       10136
     ],
@@ -29045,6 +29097,10 @@
       13750
     ],
     [
+      "Dispel",
+      14349
+    ],
+    [
       "Dispelling Exhale",
       1095
     ],
@@ -29059,6 +29115,10 @@
     [
       "Displacer Beast",
       8475
+    ],
+    [
+      "Disrupt",
+      14350
     ],
     [
       "Disruption Protocol",
@@ -29095,6 +29155,10 @@
     [
       "Dissipate",
       8179
+    ],
+    [
+      "Dissolve",
+      14351
     ],
     [
       "Distorted Curiosity",
@@ -29959,6 +30023,10 @@
     [
       "Dream Eater",
       11520
+    ],
+    [
+      "Dream Fracture",
+      14352
     ],
     [
       "Dream Harvest",
@@ -31677,6 +31745,10 @@
       5200
     ],
     [
+      "Envelop",
+      14353
+    ],
+    [
       "Environmental Sciences",
       8696
     ],
@@ -32403,6 +32475,10 @@
     [
       "Extinction Event",
       9926
+    ],
+    [
+      "Extinguish",
+      14354
     ],
     [
       "Extinguish the Light",
@@ -33925,6 +34001,10 @@
       1547
     ],
     [
+      "Flash Counter",
+      14355
+    ],
+    [
       "Flash Thompson, Spider-Fan",
       1548
     ],
@@ -34347,6 +34427,10 @@
     [
       "Forbidding Spirit",
       11192
+    ],
+    [
+      "Force Spike",
+      14356
     ],
     [
       "Forced Landing",
@@ -34931,6 +35015,10 @@
     [
       "Fry",
       10738
+    ],
+    [
+      "Fuel for the Cause",
+      14357
     ],
     [
       "Fuel the Flames",
@@ -45425,6 +45513,10 @@
       2537
     ],
     [
+      "Logic Knot",
+      14358
+    ],
+    [
       "Loki Laufeyson",
       2538
     ],
@@ -46465,12 +46557,20 @@
       11055
     ],
     [
+      "Mana Leak",
+      14359
+    ],
+    [
       "Mana Prism",
       12921
     ],
     [
       "Mana Sculpt",
       2648
+    ],
+    [
+      "Mana Tithe",
+      14360
     ],
     [
       "Manaform Hellkite",
@@ -47389,6 +47489,10 @@
       2729
     ],
     [
+      "Metallic Rebuke",
+      14361
+    ],
+    [
       "Metallic Sliver",
       13184
     ],
@@ -47721,6 +47825,10 @@
       2770
     ],
     [
+      "Mindstatic",
+      14362
+    ],
+    [
       "Mindwhisker",
       2771
     ],
@@ -47915,6 +48023,10 @@
     [
       "Mirrorshell Crab",
       7578
+    ],
+    [
+      "Miscalculation",
+      14363
     ],
     [
       "Miscast",
@@ -50421,6 +50533,10 @@
       2992
     ],
     [
+      "Offering to Asha",
+      14364
+    ],
+    [
       "Officious Interrogation",
       2993
     ],
@@ -51315,6 +51431,10 @@
     [
       "Overprotect",
       3075
+    ],
+    [
+      "Overrule",
+      14365
     ],
     [
       "Overrun",
@@ -53465,6 +53585,10 @@
       7289
     ],
     [
+      "Psychic Barrier",
+      14366
+    ],
+    [
       "Psychic Corrosion",
       11766
     ],
@@ -54351,6 +54475,10 @@
     [
       "Rakshasa's Bargain",
       3356
+    ],
+    [
+      "Rakshasa's Disdain",
+      14367
     ],
     [
       "Ral Zarek, Guest Lecturer",
@@ -55957,6 +56085,10 @@
       10123
     ],
     [
+      "Revolutionary Rebuff",
+      14368
+    ],
+    [
       "Rewind",
       9660
     ],
@@ -57145,6 +57277,10 @@
       3623
     ],
     [
+      "Runeboggle",
+      14369
+    ],
+    [
       "Runebound Wolf",
       8008
     ],
@@ -58119,6 +58255,10 @@
     [
       "Scathing Shadelock // Venomous Words",
       3716
+    ],
+    [
+      "Scatter Arc",
+      14370
     ],
     [
       "Scatter Ray",
@@ -61909,6 +62049,10 @@
       4004
     ],
     [
+      "Spell Blast",
+      14371
+    ],
+    [
       "Spell Pierce",
       4005
     ],
@@ -61919,6 +62063,10 @@
     [
       "Spell Snare",
       4006
+    ],
+    [
+      "Spell Snip",
+      14372
     ],
     [
       "Spell Stutter",
@@ -63663,6 +63811,10 @@
     [
       "Stuffed Bear",
       8419
+    ],
+    [
+      "Stymied Hopes",
+      14373
     ],
     [
       "Su-Chi Cave Guard",
@@ -67033,6 +67185,10 @@
       4549
     ],
     [
+      "Thoughtbind",
+      14374
+    ],
+    [
       "Thoughtbound Phantasm",
       11563
     ],
@@ -68691,6 +68847,10 @@
     [
       "Tura Kennerüd, Skyknight",
       7191
+    ],
+    [
+      "Turn Aside",
+      14375
     ],
     [
       "Turn Inside Out",
@@ -490698,6 +490858,888 @@
         0
       ],
       "generic": 2,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14344,
+      "module": "card_14344",
+      "path": "pauper/artifact_blast.rs",
+      "set": "me4",
+      "category": "physical",
+      "oracle_id": "2d4aedc5-31c5-4281-98e1-b0c2233c3c8a",
+      "facts_sha256": "f4a6b1d8c61c196aabcddf8b4910d73e58b3fe131f090180d0fd6dc1aac341c4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Artifact Blast",
+      "mana_cost": "{R}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14345,
+      "module": "card_14345",
+      "path": "pauper/condescend.rs",
+      "set": "ima",
+      "category": "physical",
+      "oracle_id": "96cf3c10-733d-4110-9dab-43d0cd4e6629",
+      "facts_sha256": "aa5204e9334388228d7c7cffd697d6d071622234479f09ec2c50f62898e8c555",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Condescend",
+      "mana_cost": "{X}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Scry"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14346,
+      "module": "card_14346",
+      "path": "pauper/contradict.rs",
+      "set": "dtk",
+      "category": "physical",
+      "oracle_id": "a48f259a-99a0-49c7-a11b-6e796f8a12f4",
+      "facts_sha256": "cb17666ac5850c2c8e784a4e41e62a2c87176a696b894ae5bb11528bf60b6632",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Contradict",
+      "mana_cost": "{3}{U}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14347,
+      "module": "card_14347",
+      "path": "pauper/countervailing_winds.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "2c51e20b-07b2-4c96-8d73-87379aafbc7c",
+      "facts_sha256": "1bd4acda2f02c4bbb4a2f08b73f6bd00998b5755cb7f35b4eec0807a8481c528",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Countervailing Winds",
+      "mana_cost": "{2}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Cycling"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14348,
+      "module": "card_14348",
+      "path": "pauper/deny_entry.rs",
+      "set": "tle",
+      "category": "physical",
+      "oracle_id": "a7dad8fe-b0b8-4c6d-ad11-76b402952799",
+      "facts_sha256": "2d2847ab74f009dbe2c437d8e9fb5cd1b28bed3489d9b7c0188bb15d9bdec68b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Deny Entry",
+      "mana_cost": "{2}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14349,
+      "module": "card_14349",
+      "path": "pauper/dispel.rs",
+      "set": "bfz",
+      "category": "physical",
+      "oracle_id": "6d7be242-a072-40ce-b540-95880506cccd",
+      "facts_sha256": "c9a27469c61202c02dd045ac2ab991cad37f6830b603813a83a316a12554622b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dispel",
+      "mana_cost": "{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14350,
+      "module": "card_14350",
+      "path": "pauper/disrupt.rs",
+      "set": "inv",
+      "category": "physical",
+      "oracle_id": "76347258-71d5-4874-adde-ff7aa932b808",
+      "facts_sha256": "9a517f91bd86b9dd2a72dbafb3d3996653200b4a9ae6cc06dc0b97c2df5e821f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Disrupt",
+      "mana_cost": "{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14351,
+      "module": "card_14351",
+      "path": "pauper/dissolve.rs",
+      "set": "ima",
+      "category": "physical",
+      "oracle_id": "2f0741f9-802b-4761-8094-7b1f3ea1a424",
+      "facts_sha256": "b7e339073b71d86456337438a64f5bfe7387eaaa271f4d49ab50cf4949fb6d37",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dissolve",
+      "mana_cost": "{1}{U}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Scry"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14352,
+      "module": "card_14352",
+      "path": "pauper/dream_fracture.rs",
+      "set": "clb",
+      "category": "physical",
+      "oracle_id": "c5843d13-855f-41dd-ac13-3c7f7e18bb39",
+      "facts_sha256": "aab52508723a45f4c0940bd96ed3e244baba8a6a8dfd4c5cdfd782d54da94753",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dream Fracture",
+      "mana_cost": "{1}{U}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14353,
+      "module": "card_14353",
+      "path": "pauper/envelop.rs",
+      "set": "jud",
+      "category": "physical",
+      "oracle_id": "30062dd0-c049-4872-8011-8b4810a3fa26",
+      "facts_sha256": "769e17ec2dc8a5c0517db3789e33c87988e3bff09efcb8dbe3c7d148c29d98ce",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Envelop",
+      "mana_cost": "{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14354,
+      "module": "card_14354",
+      "path": "pauper/extinguish.rs",
+      "set": "s99",
+      "category": "physical",
+      "oracle_id": "b2c9f074-57ca-4709-976d-f432f632483f",
+      "facts_sha256": "c30dbc3924903e3652f1b7c61de8b477a83c5a59c61003058bcf32046faee0bb",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Extinguish",
+      "mana_cost": "{1}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14355,
+      "module": "card_14355",
+      "path": "pauper/flash_counter.rs",
+      "set": "8ed",
+      "category": "physical",
+      "oracle_id": "75b2dd64-a2f5-4032-a19f-5b485dc44b16",
+      "facts_sha256": "af729b589ef28b6e67b0c6e8bd0a8f91c3821d9d2fa350638bcc817cc415e73b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Flash Counter",
+      "mana_cost": "{1}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14356,
+      "module": "card_14356",
+      "path": "pauper/force_spike.rs",
+      "set": "ddj",
+      "category": "physical",
+      "oracle_id": "896ea218-3019-47e4-b0a0-2487335872bb",
+      "facts_sha256": "597893195b382cacd2f082ec251d008bd99e8e3e89f5bd05eecd2920c416aa6b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Force Spike",
+      "mana_cost": "{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14357,
+      "module": "card_14357",
+      "path": "pauper/fuel_for_the_cause.rs",
+      "set": "mbs",
+      "category": "physical",
+      "oracle_id": "667cffdd-8951-4223-8895-fa46e9f14b96",
+      "facts_sha256": "ebd6f9bba9b84ec5b4ee1c63a9e25829d715993f2d33b85d888dbcf0afbd3713",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Fuel for the Cause",
+      "mana_cost": "{2}{U}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Proliferate"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14358,
+      "module": "card_14358",
+      "path": "pauper/logic_knot.rs",
+      "set": "tsr",
+      "category": "physical",
+      "oracle_id": "b2da7acb-d80c-414c-9f7d-753a5d6ccad9",
+      "facts_sha256": "9298bae8720e9a54fedebdbcbc9805e14184a6773a1ed148b2e3d7a75f861ef6",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Logic Knot",
+      "mana_cost": "{X}{U}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Delve"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14359,
+      "module": "card_14359",
+      "path": "pauper/mana_leak.rs",
+      "set": "2x2",
+      "category": "physical",
+      "oracle_id": "c61fe162-2202-4e56-9ba0-393547f9875f",
+      "facts_sha256": "8251f06480100f62218a175f283c8c3cc4822d1f05665dc893adcd3e79d63c2f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Mana Leak",
+      "mana_cost": "{1}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14360,
+      "module": "card_14360",
+      "path": "pauper/mana_tithe.rs",
+      "set": "tsr",
+      "category": "physical",
+      "oracle_id": "948217ac-289e-455f-8c7c-519aa75fa345",
+      "facts_sha256": "65acd34835deb90c006a1c8bd6f23bc3e0ed305f968dbc85d5f68688b8278226",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Mana Tithe",
+      "mana_cost": "{W}",
+      "type_line": "Instant",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14361,
+      "module": "card_14361",
+      "path": "pauper/metallic_rebuke.rs",
+      "set": "2xm",
+      "category": "physical",
+      "oracle_id": "c4920e95-a6fc-4373-a0d6-244f51851364",
+      "facts_sha256": "986664b911a5efa067b154e5bf040c230fce2a7caf49ab3c16f29a4b9e1af01d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Metallic Rebuke",
+      "mana_cost": "{2}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Improvise"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14362,
+      "module": "card_14362",
+      "path": "pauper/mindstatic.rs",
+      "set": "dgm",
+      "category": "physical",
+      "oracle_id": "880e0177-f1d2-4bdc-83b4-cae6a0706ef9",
+      "facts_sha256": "86098d517733923b361c98c8da43f5b7cf2b766acb201d84a1fb6abaf113932a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Mindstatic",
+      "mana_cost": "{3}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14363,
+      "module": "card_14363",
+      "path": "pauper/miscalculation.rs",
+      "set": "ulg",
+      "category": "physical",
+      "oracle_id": "9078db26-3a54-4a11-9aae-e45c38da7226",
+      "facts_sha256": "90caa73df1254a660e3e7f74b0852f96f4b48c8c5bd74b5272de9568b0316e97",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Miscalculation",
+      "mana_cost": "{1}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Cycling"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14364,
+      "module": "card_14364",
+      "path": "pauper/offering_to_asha.rs",
+      "set": "arb",
+      "category": "physical",
+      "oracle_id": "d061972e-6f4f-41a7-966a-88839f105f19",
+      "facts_sha256": "02f4d4edf2896f3652aa5a5da6618090798bea018687bbb86e7dc23e45969625",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Offering to Asha",
+      "mana_cost": "{2}{W}{U}",
+      "type_line": "Instant",
+      "colored": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14365,
+      "module": "card_14365",
+      "path": "pauper/overrule.rs",
+      "set": "ddi",
+      "category": "physical",
+      "oracle_id": "fa43d688-99de-4774-ac2d-2d01866eef58",
+      "facts_sha256": "a5a9a67397b1ba7f1c2ced84e73d7070dfd53b35dceee984ea9ecab869c144c1",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Overrule",
+      "mana_cost": "{X}{W}{U}",
+      "type_line": "Instant",
+      "colored": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14366,
+      "module": "card_14366",
+      "path": "pauper/psychic_barrier.rs",
+      "set": "nph",
+      "category": "physical",
+      "oracle_id": "2e712090-2284-4325-8ee8-38cd0e2bedd8",
+      "facts_sha256": "af98af47cda50134bba7a1a52141dcb9fa24ef21e65d7a372b715f71b1a4ac30",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Psychic Barrier",
+      "mana_cost": "{U}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14367,
+      "module": "card_14367",
+      "path": "pauper/rakshasa_s_disdain.rs",
+      "set": "frf",
+      "category": "physical",
+      "oracle_id": "a8fe6204-9f55-45e5-99b3-43f2761ce8a3",
+      "facts_sha256": "245cfee679ade00112fe07ab027122730cd2e7f6269522eba3f6759b3f8be3b6",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Rakshasa's Disdain",
+      "mana_cost": "{2}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14368,
+      "module": "card_14368",
+      "path": "pauper/revolutionary_rebuff.rs",
+      "set": "kld",
+      "category": "physical",
+      "oracle_id": "879c8663-5058-4998-9a59-f2e9ea8914dc",
+      "facts_sha256": "e5ef313e8117e93a185741c1cff05eb6f9f5403ede05a19b9411313407d6f26e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Revolutionary Rebuff",
+      "mana_cost": "{1}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14369,
+      "module": "card_14369",
+      "path": "pauper/runeboggle.rs",
+      "set": "gpt",
+      "category": "physical",
+      "oracle_id": "22000392-99e9-4927-a488-1bcb576f6275",
+      "facts_sha256": "876814be22a2da0f365d1ccc1257d8f3d0e715c8262b929a7e4b51281a18e3be",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Runeboggle",
+      "mana_cost": "{2}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14370,
+      "module": "card_14370",
+      "path": "pauper/scatter_arc.rs",
+      "set": "gtc",
+      "category": "physical",
+      "oracle_id": "424683a5-d239-400d-af2b-9c00d1d32d7f",
+      "facts_sha256": "74c196220b3f975c64deceaee9d00e1fa3a4cad109989f6aa1b681d09fba3a1d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Scatter Arc",
+      "mana_cost": "{3}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14371,
+      "module": "card_14371",
+      "path": "pauper/spell_blast.rs",
+      "set": "tpr",
+      "category": "physical",
+      "oracle_id": "04477339-7ed5-4770-9e5c-6e481ffcc858",
+      "facts_sha256": "ab51ec1c18547e9762514ab8129ae6cc8131e0ea6b2a9e9ac650f572b8f9dd25",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Spell Blast",
+      "mana_cost": "{X}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14372,
+      "module": "card_14372",
+      "path": "pauper/spell_snip.rs",
+      "set": "ala",
+      "category": "physical",
+      "oracle_id": "cfdae813-7241-4f6c-99f0-c772af34af91",
+      "facts_sha256": "84c8383b0815dd76e3bf3db47220a0288b6e9458ffa0a076c1a9a5876215a2d6",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Spell Snip",
+      "mana_cost": "{2}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Cycling"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14373,
+      "module": "card_14373",
+      "path": "pauper/stymied_hopes.rs",
+      "set": "ths",
+      "category": "physical",
+      "oracle_id": "b081726f-0ed6-4ab0-833e-f510ac6fbeaa",
+      "facts_sha256": "1aa6de027359bb02b3a99d39213cbfb33d65565c04c26b7f84d56a7c3d9acfb0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Stymied Hopes",
+      "mana_cost": "{1}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Scry"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14374,
+      "module": "card_14374",
+      "path": "pauper/thoughtbind.rs",
+      "set": "chk",
+      "category": "physical",
+      "oracle_id": "f31bb2b4-061c-4ba6-9f91-374f40fe6b05",
+      "facts_sha256": "375fe786a3779ca880ac50a048eab833cf3a6e9f8fd51868507f216e8083c124",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Thoughtbind",
+      "mana_cost": "{2}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 14375,
+      "module": "card_14375",
+      "path": "pauper/turn_aside.rs",
+      "set": "emn",
+      "category": "physical",
+      "oracle_id": "4325ae73-af43-4a7d-a552-9909f0dc77db",
+      "facts_sha256": "291b6c658f94b9d251f2eeac5c73eb324bc571fdde51dd7d258e834d1b1a0fd8",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Turn Aside",
+      "mana_cost": "{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
       "oracle_keywords": [],
       "kind": 8,
       "legendary": false,

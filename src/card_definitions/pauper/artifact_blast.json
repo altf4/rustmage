@@ -1,0 +1,54 @@
+{
+  "name": "Artifact Blast",
+  "catalogue_id": 14344,
+  "oracle_id": "2d4aedc5-31c5-4281-98e1-b0c2233c3c8a",
+  "facts_sha256": "f4a6b1d8c61c196aabcddf8b4910d73e58b3fe131f090180d0fd6dc1aac341c4",
+  "physical_metadata_sha256": "1c5e4ccb4a42841a38fecd80c5919f5a602133a687b70421d5c9f8bdeaf8ec57",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/ArtifactBlast.java",
+  "java_sha256": "78d3284490b470ea0a168ac309d833573434606e68eb0aa15bd82ee73af8beaa",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetEffect.java",
+      "sha256": "49282767e8f8d631bb38ae1d35bc91a29ab2ae8173030e3a89d3da495c1cf233"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterSpell.java",
+      "sha256": "50fd3169b7ed9ae7f81bce450a44155f4326c657186c1ba6713e2d0f8c3e3a6c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9ccecb44-a697-44dd-afd2-3d2546c4595f",
+    "set": "me4",
+    "collector_number": "108",
+    "uri": "https://scryfall.com/card/me4/108/artifact-blast?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9ccecb44-a697-44dd-afd2-3d2546c4595f",
+    "type_line": "Instant",
+    "oracle_text_sha256": "e731f5a6ca5d9058aab1f740f0dd7d0664e9491acdc881385852750ccfce19cc",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counterspells.rs::counterspells_respect_spell_type_payment_and_secondary_effects"
+}

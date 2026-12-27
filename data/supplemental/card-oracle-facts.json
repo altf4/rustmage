@@ -270767,6 +270767,956 @@
         },
         "oracle_text_sha256": "6b53fd8c4f84307f52e39f0f4a4ed675575958fdeeb7aaf02b8930f2f5e20dab"
       }
+    },
+    {
+      "facts_sha256": "f4a6b1d8c61c196aabcddf8b4910d73e58b3fe131f090180d0fd6dc1aac341c4",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "2d4aedc5-31c5-4281-98e1-b0c2233c3c8a",
+        "name": "Artifact Blast",
+        "layout": "normal",
+        "mana_cost": "{R}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "9ccecb44-a697-44dd-afd2-3d2546c4595f",
+          "set": "me4",
+          "collector_number": "108",
+          "released_at": "2011-01-10"
+        },
+        "oracle_text_sha256": "e731f5a6ca5d9058aab1f740f0dd7d0664e9491acdc881385852750ccfce19cc"
+      }
+    },
+    {
+      "facts_sha256": "aa5204e9334388228d7c7cffd697d6d071622234479f09ec2c50f62898e8c555",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "96cf3c10-733d-4110-9dab-43d0cd4e6629",
+        "name": "Condescend",
+        "layout": "normal",
+        "mana_cost": "{X}{U}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Scry"
+        ],
+        "reference_printing": {
+          "id": "5ba16c0f-dd42-4a2a-8f08-bc8c8478952b",
+          "set": "ima",
+          "collector_number": "46",
+          "released_at": "2017-11-17"
+        },
+        "oracle_text_sha256": "3443cf21ba1a56d8b453f4c21a8af9cdea1828e21dacce57d76bb1636fc2c9ea"
+      }
+    },
+    {
+      "facts_sha256": "cb17666ac5850c2c8e784a4e41e62a2c87176a696b894ae5bb11528bf60b6632",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "a48f259a-99a0-49c7-a11b-6e796f8a12f4",
+        "name": "Contradict",
+        "layout": "normal",
+        "mana_cost": "{3}{U}{U}",
+        "cmc": 5.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "a0b3d4ff-09d1-4d9f-8c83-cdfbd7bb1079",
+          "set": "dtk",
+          "collector_number": "49",
+          "released_at": "2015-03-27"
+        },
+        "oracle_text_sha256": "2ad2c7849c896e1c17860fed445c0339f7b6bc5bdff4f78e3ba65c6eab563204"
+      }
+    },
+    {
+      "facts_sha256": "1bd4acda2f02c4bbb4a2f08b73f6bd00998b5755cb7f35b4eec0807a8481c528",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "2c51e20b-07b2-4c96-8d73-87379aafbc7c",
+        "name": "Countervailing Winds",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Cycling"
+        ],
+        "reference_printing": {
+          "id": "de1c0ef3-b32c-403a-93cb-29cf05795711",
+          "set": "hou",
+          "collector_number": "32",
+          "released_at": "2017-07-14"
+        },
+        "oracle_text_sha256": "cd30450be3c9e5f454bdf1f77c217886acb2761616a1f19c0a417d9733ab8e67"
+      }
+    },
+    {
+      "facts_sha256": "2d2847ab74f009dbe2c437d8e9fb5cd1b28bed3489d9b7c0188bb15d9bdec68b",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "a7dad8fe-b0b8-4c6d-ad11-76b402952799",
+        "name": "Deny Entry",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "9c6a20a8-7869-4b5d-aa22-acf232cc2d41",
+          "set": "tle",
+          "collector_number": "222",
+          "released_at": "2025-11-21"
+        },
+        "oracle_text_sha256": "54ba6483bc755a01bcf83c491e8efed33395c9e6765a244e6a9af3b558c69f02"
+      }
+    },
+    {
+      "facts_sha256": "c9a27469c61202c02dd045ac2ab991cad37f6830b603813a83a316a12554622b",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "6d7be242-a072-40ce-b540-95880506cccd",
+        "name": "Dispel",
+        "layout": "normal",
+        "mana_cost": "{U}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "bceab6b3-6b64-4964-a501-ce806a6c13ad",
+          "set": "bfz",
+          "collector_number": "76",
+          "released_at": "2015-10-02"
+        },
+        "oracle_text_sha256": "6e95249408b40058d5d470cd6e9edc2694825d3bac6e58ae0110b26551f020c1"
+      }
+    },
+    {
+      "facts_sha256": "9a517f91bd86b9dd2a72dbafb3d3996653200b4a9ae6cc06dc0b97c2df5e821f",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "76347258-71d5-4874-adde-ff7aa932b808",
+        "name": "Disrupt",
+        "layout": "normal",
+        "mana_cost": "{U}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "c000a02f-6b7e-4925-a938-59e645e980d7",
+          "set": "inv",
+          "collector_number": "51",
+          "released_at": "2000-10-02"
+        },
+        "oracle_text_sha256": "7c0291973b7ddf26239d65890fdea5daac35dc3f44121aa1b76f984c16398425"
+      }
+    },
+    {
+      "facts_sha256": "b7e339073b71d86456337438a64f5bfe7387eaaa271f4d49ab50cf4949fb6d37",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "2f0741f9-802b-4761-8094-7b1f3ea1a424",
+        "name": "Dissolve",
+        "layout": "normal",
+        "mana_cost": "{1}{U}{U}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Scry"
+        ],
+        "reference_printing": {
+          "id": "b4fb87ab-8595-459a-a5f2-087296d9b120",
+          "set": "ima",
+          "collector_number": "51",
+          "released_at": "2017-11-17"
+        },
+        "oracle_text_sha256": "88e414f92ac98fedb0fe9d59b49679dbff0d4ad8d4172ab746750ebbd9a082a9"
+      }
+    },
+    {
+      "facts_sha256": "aab52508723a45f4c0940bd96ed3e244baba8a6a8dfd4c5cdfd782d54da94753",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "c5843d13-855f-41dd-ac13-3c7f7e18bb39",
+        "name": "Dream Fracture",
+        "layout": "normal",
+        "mana_cost": "{1}{U}{U}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "daca6a57-38b7-4547-9174-a7f548ea1258",
+          "set": "clb",
+          "collector_number": "66",
+          "released_at": "2022-06-10"
+        },
+        "oracle_text_sha256": "911829011689a647a5b150a39eb07162c80c5ce709df85add58e06b1638cc0b9"
+      }
+    },
+    {
+      "facts_sha256": "769e17ec2dc8a5c0517db3789e33c87988e3bff09efcb8dbe3c7d148c29d98ce",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "30062dd0-c049-4872-8011-8b4810a3fa26",
+        "name": "Envelop",
+        "layout": "normal",
+        "mana_cost": "{U}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "e7ed250e-12d0-4ebc-9410-5711e71c6d1f",
+          "set": "jud",
+          "collector_number": "39",
+          "released_at": "2002-05-27"
+        },
+        "oracle_text_sha256": "e38618d5da37ef7e1c3bc78a3b09846b3edfbce9e97814ae99d04b0cb811cef9"
+      }
+    },
+    {
+      "facts_sha256": "c30dbc3924903e3652f1b7c61de8b477a83c5a59c61003058bcf32046faee0bb",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "b2c9f074-57ca-4709-976d-f432f632483f",
+        "name": "Extinguish",
+        "layout": "normal",
+        "mana_cost": "{1}{U}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "8194b7c8-74d1-488a-9d8e-8d9421a63bae",
+          "set": "s99",
+          "collector_number": "37",
+          "released_at": "1999-07-01"
+        },
+        "oracle_text_sha256": "e38618d5da37ef7e1c3bc78a3b09846b3edfbce9e97814ae99d04b0cb811cef9"
+      }
+    },
+    {
+      "facts_sha256": "af729b589ef28b6e67b0c6e8bd0a8f91c3821d9d2fa350638bcc817cc415e73b",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "75b2dd64-a2f5-4032-a19f-5b485dc44b16",
+        "name": "Flash Counter",
+        "layout": "normal",
+        "mana_cost": "{1}{U}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "dc14e61f-481a-4bfa-aca0-fb63dc952be6",
+          "set": "8ed",
+          "collector_number": "78",
+          "released_at": "2003-07-28"
+        },
+        "oracle_text_sha256": "6e95249408b40058d5d470cd6e9edc2694825d3bac6e58ae0110b26551f020c1"
+      }
+    },
+    {
+      "facts_sha256": "597893195b382cacd2f082ec251d008bd99e8e3e89f5bd05eecd2920c416aa6b",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "896ea218-3019-47e4-b0a0-2487335872bb",
+        "name": "Force Spike",
+        "layout": "normal",
+        "mana_cost": "{U}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "97a6c6c9-dd26-4ce7-850f-0b3fc49245bd",
+          "set": "ddj",
+          "collector_number": "14",
+          "released_at": "2012-09-07"
+        },
+        "oracle_text_sha256": "3a0b8061274b0df3eeed8aa556f4f8ab16f4f13fc99945d1eef6827bd7f17cad"
+      }
+    },
+    {
+      "facts_sha256": "ebd6f9bba9b84ec5b4ee1c63a9e25829d715993f2d33b85d888dbcf0afbd3713",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "667cffdd-8951-4223-8895-fa46e9f14b96",
+        "name": "Fuel for the Cause",
+        "layout": "normal",
+        "mana_cost": "{2}{U}{U}",
+        "cmc": 4.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Proliferate"
+        ],
+        "reference_printing": {
+          "id": "4126e0e5-9b23-496f-8a09-7a35499f9a09",
+          "set": "mbs",
+          "collector_number": "25",
+          "released_at": "2011-02-04"
+        },
+        "oracle_text_sha256": "eb2b6fb7645f9b15b4b235d98cf9211f84111dfb56b4dfab604fd970259f99cb"
+      }
+    },
+    {
+      "facts_sha256": "9298bae8720e9a54fedebdbcbc9805e14184a6773a1ed148b2e3d7a75f861ef6",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "b2da7acb-d80c-414c-9f7d-753a5d6ccad9",
+        "name": "Logic Knot",
+        "layout": "normal",
+        "mana_cost": "{X}{U}{U}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Delve"
+        ],
+        "reference_printing": {
+          "id": "624feb0e-f683-4eb6-a63b-7872d0e28f1f",
+          "set": "tsr",
+          "collector_number": "73",
+          "released_at": "2021-03-19"
+        },
+        "oracle_text_sha256": "cfd5c5982ae5ba349ad8a35536d923e21a95dc1343cbcbc0f5cda475cfa07663"
+      }
+    },
+    {
+      "facts_sha256": "8251f06480100f62218a175f283c8c3cc4822d1f05665dc893adcd3e79d63c2f",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "c61fe162-2202-4e56-9ba0-393547f9875f",
+        "name": "Mana Leak",
+        "layout": "normal",
+        "mana_cost": "{1}{U}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "179236d9-6fe2-4db6-bdfb-f851e8d531a2",
+          "set": "2x2",
+          "collector_number": "58",
+          "released_at": "2022-07-08"
+        },
+        "oracle_text_sha256": "d9c333febe909c6242ca125c47507735441811bdd40654e70ed7416a5e51f7d5"
+      }
+    },
+    {
+      "facts_sha256": "65acd34835deb90c006a1c8bd6f23bc3e0ed305f968dbc85d5f68688b8278226",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "948217ac-289e-455f-8c7c-519aa75fa345",
+        "name": "Mana Tithe",
+        "layout": "normal",
+        "mana_cost": "{W}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "9ae707d5-d81d-4320-b947-6016dc188898",
+          "set": "tsr",
+          "collector_number": "26",
+          "released_at": "2021-03-19"
+        },
+        "oracle_text_sha256": "3a0b8061274b0df3eeed8aa556f4f8ab16f4f13fc99945d1eef6827bd7f17cad"
+      }
+    },
+    {
+      "facts_sha256": "986664b911a5efa067b154e5bf040c230fce2a7caf49ab3c16f29a4b9e1af01d",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "c4920e95-a6fc-4373-a0d6-244f51851364",
+        "name": "Metallic Rebuke",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Improvise"
+        ],
+        "reference_printing": {
+          "id": "34785944-7b51-48a9-855c-3e656cd78251",
+          "set": "2xm",
+          "collector_number": "59",
+          "released_at": "2020-08-07"
+        },
+        "oracle_text_sha256": "a66df473d6f116c41bb2ac2e99bd9e78341d167a139fcf82b56b68d8127abf8c"
+      }
+    },
+    {
+      "facts_sha256": "86098d517733923b361c98c8da43f5b7cf2b766acb201d84a1fb6abaf113932a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "880e0177-f1d2-4bdc-83b4-cae6a0706ef9",
+        "name": "Mindstatic",
+        "layout": "normal",
+        "mana_cost": "{3}{U}",
+        "cmc": 4.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "55d3fad5-a12a-4b41-9c7b-c1af5e0b5ca8",
+          "set": "dgm",
+          "collector_number": "14",
+          "released_at": "2013-05-03"
+        },
+        "oracle_text_sha256": "18aba727a3bdde05354d3cc2f58e60e2bb760e4f79241325c7741c8ba22756d3"
+      }
+    },
+    {
+      "facts_sha256": "90caa73df1254a660e3e7f74b0852f96f4b48c8c5bd74b5272de9568b0316e97",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "9078db26-3a54-4a11-9aae-e45c38da7226",
+        "name": "Miscalculation",
+        "layout": "normal",
+        "mana_cost": "{1}{U}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Cycling"
+        ],
+        "reference_printing": {
+          "id": "4b4956a2-9a39-4152-9c98-70e4b2acfa26",
+          "set": "ulg",
+          "collector_number": "36",
+          "released_at": "1999-02-15"
+        },
+        "oracle_text_sha256": "ada29727f92e5290a7bcb0f9b2653e2c2fbf9a8dbb52371ce9210192d7d125fa"
+      }
+    },
+    {
+      "facts_sha256": "02f4d4edf2896f3652aa5a5da6618090798bea018687bbb86e7dc23e45969625",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "d061972e-6f4f-41a7-966a-88839f105f19",
+        "name": "Offering to Asha",
+        "layout": "normal",
+        "mana_cost": "{2}{W}{U}",
+        "cmc": 4.0,
+        "type_line": "Instant",
+        "colors": [
+          "U",
+          "W"
+        ],
+        "color_identity": [
+          "U",
+          "W"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "260fe443-ca03-42b1-bcee-86e5173c1aaf",
+          "set": "arb",
+          "collector_number": "9",
+          "released_at": "2009-04-30"
+        },
+        "oracle_text_sha256": "28a02cb67a6a712006b80a84e545eeeeeb0fafdbc6dbdaf2fb890374aa33b4e6"
+      }
+    },
+    {
+      "facts_sha256": "a5a9a67397b1ba7f1c2ced84e73d7070dfd53b35dceee984ea9ecab869c144c1",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "fa43d688-99de-4774-ac2d-2d01866eef58",
+        "name": "Overrule",
+        "layout": "normal",
+        "mana_cost": "{X}{W}{U}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [
+          "U",
+          "W"
+        ],
+        "color_identity": [
+          "U",
+          "W"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "cef45820-34d9-448e-b38b-176774d3ae49",
+          "set": "ddi",
+          "collector_number": "32",
+          "released_at": "2012-03-30"
+        },
+        "oracle_text_sha256": "30d19596f7ab32f5599880fc4f25c99de6286457f5a690df7dcd89f7fe9e00a7"
+      }
+    },
+    {
+      "facts_sha256": "af98af47cda50134bba7a1a52141dcb9fa24ef21e65d7a372b715f71b1a4ac30",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "2e712090-2284-4325-8ee8-38cd0e2bedd8",
+        "name": "Psychic Barrier",
+        "layout": "normal",
+        "mana_cost": "{U}{U}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "1cba7d67-5c6c-4738-8907-7cce503e3180",
+          "set": "nph",
+          "collector_number": "43",
+          "released_at": "2011-05-13"
+        },
+        "oracle_text_sha256": "0c100dbe76e4086c158e9c6112a73cdc58cf86abff6405a44ccaafa24ca8ea59"
+      }
+    },
+    {
+      "facts_sha256": "245cfee679ade00112fe07ab027122730cd2e7f6269522eba3f6759b3f8be3b6",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "a8fe6204-9f55-45e5-99b3-43f2761ce8a3",
+        "name": "Rakshasa's Disdain",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "bd9e8a25-2e71-431b-897f-8b62520a3ce9",
+          "set": "frf",
+          "collector_number": "45",
+          "released_at": "2015-01-23"
+        },
+        "oracle_text_sha256": "9fb3b1e41a42436d71dba663d97b7d6e07506724e5dbb3ffc01d7f098ae4b6a6"
+      }
+    },
+    {
+      "facts_sha256": "e5ef313e8117e93a185741c1cff05eb6f9f5403ede05a19b9411313407d6f26e",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "879c8663-5058-4998-9a59-f2e9ea8914dc",
+        "name": "Revolutionary Rebuff",
+        "layout": "normal",
+        "mana_cost": "{1}{U}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "6ea63dad-6afe-464e-ab19-fabd9709c6f9",
+          "set": "kld",
+          "collector_number": "61",
+          "released_at": "2016-09-30"
+        },
+        "oracle_text_sha256": "9489b966df1de406d985b680b9e41fc9c8e3a942edda40f98b219cc6980aa507"
+      }
+    },
+    {
+      "facts_sha256": "876814be22a2da0f365d1ccc1257d8f3d0e715c8262b929a7e4b51281a18e3be",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "22000392-99e9-4927-a488-1bcb576f6275",
+        "name": "Runeboggle",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "37b2fb23-f8b5-4f83-9b29-b18507acaa1a",
+          "set": "gpt",
+          "collector_number": "33",
+          "released_at": "2006-02-03"
+        },
+        "oracle_text_sha256": "bd91fdc4cee1ef37aeea0c018f9825b2f0a6fba87d55564f61549c85be1c3b30"
+      }
+    },
+    {
+      "facts_sha256": "74c196220b3f975c64deceaee9d00e1fa3a4cad109989f6aa1b681d09fba3a1d",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "424683a5-d239-400d-af2b-9c00d1d32d7f",
+        "name": "Scatter Arc",
+        "layout": "normal",
+        "mana_cost": "{3}{U}",
+        "cmc": 4.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "32ed969f-2c8e-4421-9448-dc5a2afdc81d",
+          "set": "gtc",
+          "collector_number": "48",
+          "released_at": "2013-02-01"
+        },
+        "oracle_text_sha256": "77f3b57ce5250a510e1af36112f821ce39e7f1e787e8192670368b7ba9d66d73"
+      }
+    },
+    {
+      "facts_sha256": "ab51ec1c18547e9762514ab8129ae6cc8131e0ea6b2a9e9ac650f572b8f9dd25",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "04477339-7ed5-4770-9e5c-6e481ffcc858",
+        "name": "Spell Blast",
+        "layout": "normal",
+        "mana_cost": "{X}{U}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "26fb30a8-9f6b-425b-95d3-0719319dbb3f",
+          "set": "tpr",
+          "collector_number": "69",
+          "released_at": "2015-05-06"
+        },
+        "oracle_text_sha256": "602794f988673ead0e4389fee13241fe635f8354988e37c2d87c2e50af60bfa3"
+      }
+    },
+    {
+      "facts_sha256": "84c8383b0815dd76e3bf3db47220a0288b6e9458ffa0a076c1a9a5876215a2d6",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "cfdae813-7241-4f6c-99f0-c772af34af91",
+        "name": "Spell Snip",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Cycling"
+        ],
+        "reference_printing": {
+          "id": "d6870203-ece9-4fe0-912b-2dcf685f3eb0",
+          "set": "ala",
+          "collector_number": "57",
+          "released_at": "2008-10-03"
+        },
+        "oracle_text_sha256": "480f5b113ea6ff5ca2fdb669602b9d23ddbe300561fb58694385cb38f6061310"
+      }
+    },
+    {
+      "facts_sha256": "1aa6de027359bb02b3a99d39213cbfb33d65565c04c26b7f84d56a7c3d9acfb0",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "b081726f-0ed6-4ab0-833e-f510ac6fbeaa",
+        "name": "Stymied Hopes",
+        "layout": "normal",
+        "mana_cost": "{1}{U}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Scry"
+        ],
+        "reference_printing": {
+          "id": "5702b757-5be5-4a48-bc73-a87ec4f3193b",
+          "set": "ths",
+          "collector_number": "64",
+          "released_at": "2013-09-27"
+        },
+        "oracle_text_sha256": "c7cd617f13a76973a3bde05755295e12ae9f0f247b35b54f863494f334fb3208"
+      }
+    },
+    {
+      "facts_sha256": "375fe786a3779ca880ac50a048eab833cf3a6e9f8fd51868507f216e8083c124",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "f31bb2b4-061c-4ba6-9f91-374f40fe6b05",
+        "name": "Thoughtbind",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "7919cf41-67bb-4dc4-90de-cf3fa2096c2e",
+          "set": "chk",
+          "collector_number": "96",
+          "released_at": "2004-10-01"
+        },
+        "oracle_text_sha256": "71ae90a8c395b69e934ce45f526e4da1e4f37e6822dfcf8ebf72ab7ca526e226"
+      }
+    },
+    {
+      "facts_sha256": "291b6c658f94b9d251f2eeac5c73eb324bc571fdde51dd7d258e834d1b1a0fd8",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "4325ae73-af43-4a7d-a552-9909f0dc77db",
+        "name": "Turn Aside",
+        "layout": "normal",
+        "mana_cost": "{U}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "3b7573c2-484c-4b4e-9c26-0f005bd1daee",
+          "set": "emn",
+          "collector_number": "78",
+          "released_at": "2016-07-22"
+        },
+        "oracle_text_sha256": "e9302b9868cc47a63f80174a6e6bfaadadb99106900ce6d04e76ae171b46cc90"
+      }
     }
   ]
 }

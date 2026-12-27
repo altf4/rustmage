@@ -1,0 +1,54 @@
+{
+  "name": "Spell Blast",
+  "catalogue_id": 14371,
+  "oracle_id": "04477339-7ed5-4770-9e5c-6e481ffcc858",
+  "facts_sha256": "ab51ec1c18547e9762514ab8129ae6cc8131e0ea6b2a9e9ac650f572b8f9dd25",
+  "physical_metadata_sha256": "f3df05f720e6d7d21cbf20136916cd2b48e518332ebcfe8a08c8dcb73fd1e277",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SpellBlast.java",
+  "java_sha256": "2c704bde00abc8b76364acd1dd352ef607e902cb10093dd369cf85fef7863b52",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetEffect.java",
+      "sha256": "49282767e8f8d631bb38ae1d35bc91a29ab2ae8173030e3a89d3da495c1cf233"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/targetadjustment/XManaValueTargetAdjuster.java",
+      "sha256": "241eabf96a448f77958abd814d89b97268d0996edfc443cdb176b1b24b80161f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "26fb30a8-9f6b-425b-95d3-0719319dbb3f",
+    "set": "tpr",
+    "collector_number": "69",
+    "uri": "https://scryfall.com/card/tpr/69/spell-blast?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/26fb30a8-9f6b-425b-95d3-0719319dbb3f",
+    "type_line": "Instant",
+    "oracle_text_sha256": "602794f988673ead0e4389fee13241fe635f8354988e37c2d87c2e50af60bfa3",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counterspells.rs::counterspells_respect_spell_type_payment_and_secondary_effects"
+}

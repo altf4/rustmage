@@ -181,3 +181,87 @@ fn creature_tokens_trigger_per_object_but_treasures_do_not() {
         assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, count);
     }
 }
+
+#[test]
+fn excluded_characteristics_check_the_live_creature() {
+    const RULES: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+                base: &TargetRule::Filtered {
+                    base: &TargetRule::Creature,
+                    predicate: &TargetPredicate::Nonsnow,
+                },
+                predicate: &TargetPredicate::WithoutColors(4),
+            })),
+            &[Instruction::Destroy],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _guard = fixture_rules::activate(&[(Card::from_name("Murder").unwrap(), &RULES)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let spell = put(&mut g, p, "Murder", Zone::Hand);
+    let snow = put(&mut g, p.other(), "Ascendant Spirit", Zone::Battlefield);
+    let black = put(&mut g, p.other(), "Bloodghast", Zone::Battlefield);
+    let colorless = put(&mut g, p.other(), "Ornithopter", Zone::Battlefield);
+    act(&mut g, Action::AnnounceCast { card: spell });
+    for id in [snow, black] {
+        reject(
+            &mut g,
+            Action::ChooseTarget {
+                target: Target::Card(id),
+            },
+        );
+    }
+    crate::flows::choose_targets(&mut g, &[Target::Card(colorless)]);
+    pay(&mut g);
+    settle(&mut g);
+    assert_eq!(g.object_view(colorless).zone, Zone::Graveyard);
+}
+
+#[test]
+fn stack_filters_distinguish_targeted_players_and_creatures() {
+    const fn counter(rule: TargetRule) -> CardRules {
+        CardRules {
+            effect: Effect::Spell(
+                TargetPlan::Single(TargetSpec::one(rule)),
+                &[Instruction::Counter],
+            ),
+            ..CardRules::EMPTY
+        }
+    }
+    const CREATURE: CardRules = counter(TargetRule::SpellTargetsCreature);
+    const PLAYER: CardRules = counter(TargetRule::SpellTargetsPlayer);
+    let _guard = fixture_rules::activate(&[
+        (Card::from_name("Cancel").unwrap(), &CREATURE),
+        (Card::from_name("Negate").unwrap(), &PLAYER),
+    ]);
+    let p = Player::P0;
+    for aims_at_player in [false, true] {
+        let mut g = scenario(p);
+        let damage = put(&mut g, p, "Shock", Zone::Hand);
+        let victim = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+        let creature = put(&mut g, p.other(), "Cancel", Zone::Hand);
+        let player = put(&mut g, p.other(), "Negate", Zone::Hand);
+        cast(
+            &mut g,
+            damage,
+            Some(if aims_at_player {
+                Target::Player(p)
+            } else {
+                Target::Card(victim)
+            }),
+        );
+        act(&mut g, Action::Pass);
+        let (legal, illegal) = if aims_at_player {
+            (player, creature)
+        } else {
+            (creature, player)
+        };
+        reject(&mut g, Action::AnnounceCast { card: illegal });
+        cast(&mut g, legal, Some(Target::Spell(damage)));
+        settle(&mut g);
+        assert_eq!(g.state.players[p.index()].life, 20);
+        assert_eq!(g.object_view(victim).zone, Zone::Battlefield);
+    }
+}

@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "f75881e9df6970ad398a35a11d6dc2bd4742edc77446b17ea84a8ec7e5e1b2c8",
+  "catalogue_version": "7b4326ae8bda8538dbe09cd8af8949604055b820618c2dfe8f600d892a435d74",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 13245,
+  "implemented_total": 13277,
   "token_definitions": 405,
   "emblem_definitions": 49,
   "adventure_definitions": 105,
@@ -106142,6 +106142,262 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/pauper/wrecking_ball.rs",
       "set": "cma"
+    },
+    {
+      "name": "Artifact Blast",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/artifact_blast.rs",
+      "set": "me4"
+    },
+    {
+      "name": "Condescend",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/condescend.rs",
+      "set": "ima"
+    },
+    {
+      "name": "Contradict",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/contradict.rs",
+      "set": "dtk"
+    },
+    {
+      "name": "Countervailing Winds",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/countervailing_winds.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Deny Entry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/deny_entry.rs",
+      "set": "tle"
+    },
+    {
+      "name": "Dispel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/dispel.rs",
+      "set": "bfz"
+    },
+    {
+      "name": "Disrupt",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/disrupt.rs",
+      "set": "inv"
+    },
+    {
+      "name": "Dissolve",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/dissolve.rs",
+      "set": "ima"
+    },
+    {
+      "name": "Dream Fracture",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/dream_fracture.rs",
+      "set": "clb"
+    },
+    {
+      "name": "Envelop",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/envelop.rs",
+      "set": "jud"
+    },
+    {
+      "name": "Extinguish",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/extinguish.rs",
+      "set": "s99"
+    },
+    {
+      "name": "Flash Counter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/flash_counter.rs",
+      "set": "8ed"
+    },
+    {
+      "name": "Force Spike",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/force_spike.rs",
+      "set": "ddj"
+    },
+    {
+      "name": "Fuel for the Cause",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/fuel_for_the_cause.rs",
+      "set": "mbs"
+    },
+    {
+      "name": "Logic Knot",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/logic_knot.rs",
+      "set": "tsr"
+    },
+    {
+      "name": "Mana Leak",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/mana_leak.rs",
+      "set": "2x2"
+    },
+    {
+      "name": "Mana Tithe",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/mana_tithe.rs",
+      "set": "tsr"
+    },
+    {
+      "name": "Metallic Rebuke",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/metallic_rebuke.rs",
+      "set": "2xm"
+    },
+    {
+      "name": "Mindstatic",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/mindstatic.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Miscalculation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/miscalculation.rs",
+      "set": "ulg"
+    },
+    {
+      "name": "Offering to Asha",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/offering_to_asha.rs",
+      "set": "arb"
+    },
+    {
+      "name": "Overrule",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/overrule.rs",
+      "set": "ddi"
+    },
+    {
+      "name": "Psychic Barrier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/psychic_barrier.rs",
+      "set": "nph"
+    },
+    {
+      "name": "Rakshasa's Disdain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/rakshasa_s_disdain.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Revolutionary Rebuff",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/revolutionary_rebuff.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Runeboggle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/runeboggle.rs",
+      "set": "gpt"
+    },
+    {
+      "name": "Scatter Arc",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/scatter_arc.rs",
+      "set": "gtc"
+    },
+    {
+      "name": "Spell Blast",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/spell_blast.rs",
+      "set": "tpr"
+    },
+    {
+      "name": "Spell Snip",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/spell_snip.rs",
+      "set": "ala"
+    },
+    {
+      "name": "Stymied Hopes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/stymied_hopes.rs",
+      "set": "ths"
+    },
+    {
+      "name": "Thoughtbind",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/thoughtbind.rs",
+      "set": "chk"
+    },
+    {
+      "name": "Turn Aside",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/turn_aside.rs",
+      "set": "emn"
     }
   ]
 }
