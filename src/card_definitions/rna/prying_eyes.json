@@ -45,5 +45,6 @@
     "oracle_text_sha256": "6ce97c7aa0b6fe32ab09f020c0b6b43830f684747aacaac82723583d880fefa4",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::prying_eyes_shimmer_and_guildmage_have_their_own_private_hand_choices"
 }

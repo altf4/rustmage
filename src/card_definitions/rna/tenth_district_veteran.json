@@ -75,5 +75,6 @@
     "oracle_text_sha256": "d9ab66ffd3c29d6e9c5cb3faac33a5455a7407955c968c2b2d64f563eaf9c8ca",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::knight_veteran_and_exaltation_use_the_actual_attack_declaration"
 }

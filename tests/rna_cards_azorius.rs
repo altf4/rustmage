@@ -795,3 +795,394 @@ fn watchful_giant_and_hero_of_precinct_one_make_humans_for_their_distinct_events
         }
     }
 }
+
+#[test]
+fn adapt_creatures_place_their_own_counters_loot_and_grant_flying_only_when_qualified() {
+    let player = Player::P0;
+    for (name, count) in [
+        ("Benthic Biomancer", 1),
+        ("Skitter Eel", 2),
+        ("Skatewing Spy", 2),
+        ("Pteramander", 4),
+    ] {
+        let mut game = scenario(player);
+        let creature = put(&mut game, player, name, Zone::Hand);
+        let ally = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let enemy = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+        game.add_counter(enemy, CounterKind::PlusOne, 1);
+        cast(&mut game, creature, None);
+        settle(&mut game);
+        if name == "Pteramander" {
+            game.state.players[player.index()].mana = [0, 1, 0, 0, 0, 0];
+            reject(
+                &mut game,
+                Action::AnnounceActivate {
+                    card: creature,
+                    ability: 0,
+                    counter_payment: Counters::default(),
+                },
+            );
+            for _ in 0..7 {
+                put(&mut game, player, "Opt", Zone::Graveyard);
+            }
+            assert!(game.keywords(creature).contains(Keywords::FLYING));
+        }
+        activate(&mut game, creature, 0, None);
+        if name == "Benthic Biomancer" {
+            pass_pair(&mut game);
+            pass_pair(&mut game);
+            assert_eq!(game.hand_count(player), 1);
+            choose(&mut game, |action| matches!(action, Action::Discard { .. }));
+            assert_eq!(game.hand_count(player), 0);
+        }
+        settle(&mut game);
+        assert_eq!(game.counter_count(creature, CounterKind::PlusOne), count);
+        if name == "Skatewing Spy" {
+            assert!(game.keywords(creature).contains(Keywords::FLYING));
+            assert!(!game.keywords(ally).contains(Keywords::FLYING));
+            assert!(!game.keywords(enemy).contains(Keywords::FLYING));
+            game.add_counter(ally, CounterKind::PlusOne, 1);
+            assert!(game.keywords(ally).contains(Keywords::FLYING));
+        }
+        if name == "Skitter Eel" {
+            activate(&mut game, creature, 0, None);
+            settle(&mut game);
+            assert_eq!(game.counter_count(creature, CounterKind::PlusOne), 2);
+        }
+    }
+}
+
+#[test]
+fn three_flying_lords_use_live_controller_and_recipient_characteristics() {
+    let player = Player::P0;
+    for (name, delta) in [
+        ("Azorius Skyguard", (-1, 0)),
+        ("Spirit of the Spires", (0, 1)),
+        ("Windstorm Drake", (1, 0)),
+    ] {
+        let mut game = scenario(player);
+        let lord = put(&mut game, player, name, Zone::Hand);
+        let ally = put(&mut game, player, "Healer's Hawk", Zone::Battlefield);
+        let ground = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let enemy = put(
+            &mut game,
+            player.other(),
+            "Healer's Hawk",
+            Zone::Battlefield,
+        );
+        cast(&mut game, lord, None);
+        settle(&mut game);
+        assert!(game.keywords(lord).contains(Keywords::FLYING));
+        assert_eq!(stats(&game, ground), (2, 2));
+        if name == "Azorius Skyguard" {
+            assert_eq!(stats(&game, ally), (1, 1));
+            assert_eq!(stats(&game, enemy), (1 + delta.0, 1 + delta.1));
+            assert!(game.keywords(lord).contains(Keywords::FIRST_STRIKE));
+        } else {
+            assert_eq!(stats(&game, ally), (1 + delta.0, 1 + delta.1));
+            assert_eq!(stats(&game, enemy), (1, 1));
+            assert_eq!(
+                stats(&game, lord),
+                if name == "Windstorm Drake" {
+                    (3, 3)
+                } else {
+                    (2, 4)
+                }
+            );
+        }
+    }
+}
+
+fn attack_step(game: &mut Game) {
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+}
+
+#[test]
+fn knight_veteran_and_exaltation_use_the_actual_attack_declaration() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let knight = put(&mut game, player, "Azorius Knight-Arbiter", Zone::Hand);
+    let victim = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let exaltation = put(&mut game, player, "Angelic Exaltation", Zone::Hand);
+    let _ally = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    for spell in [exaltation, knight] {
+        cast(&mut game, spell, None);
+        settle(&mut game);
+    }
+    game.state.objects[knight as usize].summoning_sick = false;
+    attack_step(&mut game);
+    act(&mut game, Action::Attack { card: knight });
+    act(&mut game, Action::FinishAttackers);
+    settle(&mut game);
+    assert_eq!(stats(&game, knight), (4, 7));
+    assert!(!game.object_view(knight).tapped);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::Block {
+            blocker: victim,
+            attacker: knight,
+        },
+    );
+
+    let mut game = scenario(player);
+    let veteran = put(&mut game, player, "Tenth District Veteran", Zone::Hand);
+    cast(&mut game, veteran, None);
+    settle(&mut game);
+    let ally_card = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    game.state.objects[ally_card as usize].tapped = true;
+    game.state.objects[veteran as usize].summoning_sick = false;
+    attack_step(&mut game);
+    act(&mut game, Action::Attack { card: veteran });
+    act(&mut game, Action::FinishAttackers);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(veteran),
+        },
+    );
+    choose_target(&mut game, Target::Card(ally_card));
+    settle(&mut game);
+    assert!(!game.object_view(veteran).tapped);
+    assert!(!game.object_view(ally_card).tapped);
+    assert_ne!(ally_card, veteran);
+}
+
+#[test]
+fn high_alert_untaps_and_lets_a_defender_attack_using_its_toughness() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let wall = put(
+        &mut game,
+        player,
+        "Wall of Lost Thoughts",
+        Zone::Battlefield,
+    );
+    let high_alert = put(&mut game, player, "High Alert", Zone::Hand);
+    let enemy = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    game.state.objects[wall as usize].tapped = true;
+    cast(&mut game, high_alert, None);
+    settle(&mut game);
+    activate(&mut game, high_alert, 0, Some(Target::Card(wall)));
+    settle(&mut game);
+    assert!(!game.object_view(wall).tapped);
+    attack_step(&mut game);
+    act(&mut game, Action::Attack { card: wall });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::Block {
+            blocker: enemy,
+            attacker: wall,
+        },
+    );
+    act(&mut game, Action::FinishBlockers);
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(enemy).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(wall).damage, 2);
+}
+
+#[test]
+fn lavinia_rejects_the_unaffordable_mana_value_and_counters_a_zero_mana_cast() {
+    let player = Player::P0;
+    let caster = player.other();
+    let mut game = scenario(caster);
+    let _lavinia = put(
+        &mut game,
+        player,
+        "Lavinia, Azorius Renegade",
+        Zone::Battlefield,
+    );
+    put(&mut game, caster, "Island", Zone::Battlefield);
+    let spell = put(&mut game, caster, "Divination", Zone::Hand);
+    reject(&mut game, Action::AnnounceCast { card: spell });
+    let free = put(&mut game, caster, "Ornithopter", Zone::Hand);
+    cast(&mut game, free, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(free).zone, Zone::Graveyard);
+    let paid = put(&mut game, caster, "Bear Cub", Zone::Hand);
+    cast(&mut game, paid, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(paid).zone, Zone::Battlefield);
+}
+
+#[test]
+fn mass_manipulation_pays_double_x_and_takes_the_distinct_creature_and_planeswalker_targets() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Mass Manipulation", Zone::Hand);
+    let creature = put(
+        &mut game,
+        player.other(),
+        "Grizzly Bears",
+        Zone::Battlefield,
+    );
+    let walker = put(
+        &mut game,
+        player.other(),
+        "Oko, the Ringleader",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 5);
+    let land = put(&mut game, player.other(), "Forest", Zone::Battlefield);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::ChooseX { value: 2 });
+    choose_target(&mut game, Target::Card(creature));
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(creature),
+        },
+    );
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(land),
+        },
+    );
+    choose_target(&mut game, Target::Card(walker));
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
+    assert_eq!(game.state.stack.last().unwrap().mana_value(), 8);
+    settle(&mut game);
+    assert_eq!(game.object_view(creature).controller, player);
+    assert_eq!(game.object_view(walker).controller, player);
+}
+
+#[test]
+fn prying_eyes_shimmer_and_guildmage_have_their_own_private_hand_choices() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let eyes = put(&mut game, player, "Prying Eyes", Zone::Hand);
+    cast(&mut game, eyes, None);
+    pass_pair(&mut game);
+    assert_eq!(game.hand_count(player), 4);
+    for _ in 0..2 {
+        choose(&mut game, |action| matches!(action, Action::Discard { .. }));
+    }
+    assert_eq!(game.hand_count(player), 2);
+    let shimmer = put(&mut game, player, "Shimmer of Possibility", Zone::Hand);
+    cast(&mut game, shimmer, None);
+    pass_pair(&mut game);
+    assert_eq!(
+        game.observe(player)
+            .library_selection
+            .unwrap()
+            .remaining
+            .len(),
+        4
+    );
+    assert!(game.observe(player.other()).library_selection.is_none());
+    choose(&mut game, |action| {
+        matches!(action, Action::SelectLibrary { .. })
+    });
+    if game
+        .legal_actions()
+        .contains(&Action::FinishLibrarySelection)
+    {
+        act(&mut game, Action::FinishLibrarySelection);
+    }
+    settle(&mut game);
+    assert_eq!(game.hand_count(player), 3);
+
+    let guildmage = put(&mut game, player, "Senate Guildmage", Zone::Battlefield);
+    activate(&mut game, guildmage, 0, None);
+    settle(&mut game);
+    assert_eq!(life(&game, player), 22);
+    game.state.objects[guildmage as usize].tapped = false;
+    activate(&mut game, guildmage, 1, None);
+    pass_pair(&mut game);
+    assert_eq!(game.hand_count(player), 4);
+    choose(&mut game, |action| matches!(action, Action::Discard { .. }));
+    settle(&mut game);
+    assert_eq!(game.hand_count(player), 3);
+}
+
+#[test]
+fn elite_arrester_and_verity_circle_tap_and_draw_through_the_printed_routes() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let arrester = put(&mut game, player, "Elite Arrester", Zone::Hand);
+    let circle = put(&mut game, player, "Verity Circle", Zone::Hand);
+    let first = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    let flier = put(
+        &mut game,
+        player.other(),
+        "Healer's Hawk",
+        Zone::Battlefield,
+    );
+    for spell in [circle, arrester] {
+        cast(&mut game, spell, None);
+        settle(&mut game);
+    }
+    game.state.objects[arrester as usize].summoning_sick = false;
+    activate(&mut game, arrester, 0, Some(Target::Card(first)));
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseOptional { accept: true });
+    settle(&mut game);
+    assert_eq!(game.hand_count(player), 1);
+    assert!(game.object_view(first).tapped);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: circle,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(flier),
+        },
+    );
+    choose_target(&mut game, Target::Card(second));
+    pay(&mut game);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseOptional { accept: false });
+    settle(&mut game);
+    assert_eq!(game.hand_count(player), 1);
+    assert!(game.object_view(second).tapped);
+}
+
+#[test]
+fn targeting_new_prahv_taxes_an_opposing_spell_without_putting_ward_on_the_stack() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(opponent);
+    let sphinx = put(&mut game, player, "Sphinx of New Prahv", Zone::Battlefield);
+    let shock = put(&mut game, opponent, "Shock", Zone::Hand);
+    game.state.players[opponent.index()].mana = [0, 0, 0, 2, 0, 0];
+    act(&mut game, Action::AnnounceCast { card: shock });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(sphinx),
+        },
+    );
+    assert!(
+        game.keywords(sphinx)
+            .contains(Keywords::FLYING.union(Keywords::VIGILANCE))
+    );
+    let mut enough = scenario(opponent);
+    let sphinx = put(
+        &mut enough,
+        player,
+        "Sphinx of New Prahv",
+        Zone::Battlefield,
+    );
+    let shock = put(&mut enough, opponent, "Shock", Zone::Hand);
+    enough.state.players[opponent.index()].mana = [0, 0, 0, 3, 0, 0];
+    cast(&mut enough, shock, Some(Target::Card(sphinx)));
+    assert_eq!(enough.state.stack.len(), 1);
+    assert_eq!(enough.state.players[opponent.index()].mana, [0; 6]);
+    settle(&mut enough);
+    assert_eq!(enough.object_view(sphinx).damage, 2);
+}

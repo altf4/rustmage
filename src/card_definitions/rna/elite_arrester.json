@@ -75,5 +75,6 @@
     "oracle_text_sha256": "595accbde7f6f7d10a8e0d03010d6cad1ca3f86dab8dab3bdd4c4a23a572faea",
     "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::elite_arrester_and_verity_circle_tap_and_draw_through_the_printed_routes"
 }

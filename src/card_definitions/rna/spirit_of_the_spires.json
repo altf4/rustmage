@@ -80,5 +80,6 @@
     "oracle_text_sha256": "fdaeffbef60d5c8db6edcded0e89f220a7f6fa3991ae26a10d96c49dbc88e378",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::three_flying_lords_use_live_controller_and_recipient_characteristics"
 }

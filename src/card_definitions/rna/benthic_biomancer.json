@@ -70,5 +70,6 @@
     "oracle_text_sha256": "7f299ba5c1c53f524ca2bbec615572750fde7f4fc635e90a6504a1cf3904e655",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::adapt_creatures_place_their_own_counters_loot_and_grant_flying_only_when_qualified"
 }
