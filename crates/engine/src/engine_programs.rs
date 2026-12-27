@@ -3567,11 +3567,12 @@ impl Game {
         let player = &mut self.state.players[caster.index()];
         let first_kinds = cast_kinds & !player.turn_facts.cast_card_kinds;
         player.turn_facts.cast_card_kinds |= cast_kinds;
-        player.turn_facts.historic_spell_cast |= crate::cards::historic(
-            cast_kinds,
-            || spell_traits.legendary,
-            |subtype| spell_subtypes.has(card, subtype),
-        );
+        player.turn_facts.historic_spell_cast = player.turn_facts.historic_spell_cast
+            || crate::cards::historic(
+                cast_kinds,
+                || spell_traits.legendary,
+                |subtype| spell_subtypes.has(card, subtype),
+            );
         if cast_kinds & 1 == 0 {
             player.turn_facts.noncreature_spell_kinds |= cast_kinds;
         }

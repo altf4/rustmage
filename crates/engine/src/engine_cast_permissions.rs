@@ -348,17 +348,20 @@ impl Game {
             })
     }
     fn controls_legendary_spell_enabler(&self, actor: Player) -> bool {
-        self.state
-            .objects
-            .iter()
-            .enumerate()
-            .any(|(index, object)| {
-                let id = index as CardId;
-                object.zone == Zone::Battlefield
-                    && object.controller == actor
-                    && self.current_kinds(id) & (1 | crate::cards::PLANESWALKER_KIND) != 0
-                    && ability_world::CharacteristicWorld::legendary(self, id)
-            })
+        ability_evaluation::legendary_cast_enabler(self, actor, || {
+            self.state
+                .objects
+                .iter()
+                .enumerate()
+                .any(|(index, object)| {
+                    legality_work::relation_reads(1);
+                    let id = index as CardId;
+                    object.zone == Zone::Battlefield
+                        && object.controller == actor
+                        && self.current_kinds(id) & (1 | crate::cards::PLANESWALKER_KIND) != 0
+                        && ability_world::CharacteristicWorld::legendary(self, id)
+                })
+        })
     }
 
     pub(super) fn spell_cast_requirements_hold(

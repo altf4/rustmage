@@ -963,3 +963,49 @@ fn turn_callback_copies_only_actual_instant_sorcery_casts_until_turn_end() {
         assert_eq!(game.state.stack.len(), 1);
     }
 }
+
+#[test]
+fn a_wide_legendary_cast_menu_checks_the_board_once_per_immutable_traversal() {
+    let player = Player::P0;
+    let legendary_spell = card("Divination");
+    for scale in [10, 60] {
+        let mut game = scenario(player);
+        for _ in 0..scale {
+            spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+            let spell = spawn(&mut game, player, legendary_spell, Zone::Hand);
+            set_legendary(&mut game, spell, true);
+        }
+        Game::take_relation_reads();
+        let menu = game.legal_actions();
+        assert!(
+            !menu
+                .iter()
+                .any(|action| matches!(action, Action::Cast { .. } | Action::AnnounceCast { .. }))
+        );
+        let inspected = Game::take_relation_reads();
+        assert!(inspected >= 2 * scale);
+        assert!(
+            inspected < 6 * scale + 64,
+            "{inspected} relation rows for {scale} casts"
+        );
+
+        let last_legend = put(
+            &mut game,
+            player,
+            "Jhoira, Ageless Innovator",
+            Zone::Battlefield,
+        );
+        assert!(
+            game.legal_actions()
+                .iter()
+                .any(|action| matches!(action, Action::Cast { .. } | Action::AnnounceCast { .. }))
+        );
+        game.move_object(last_legend, Zone::Graveyard);
+        assert!(
+            !game
+                .legal_actions()
+                .iter()
+                .any(|action| matches!(action, Action::Cast { .. } | Action::AnnounceCast { .. }))
+        );
+    }
+}

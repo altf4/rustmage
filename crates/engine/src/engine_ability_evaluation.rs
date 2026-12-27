@@ -48,6 +48,7 @@ struct Layers {
     named_battlefield_counts: Vec<NamedBattlefieldCount>,
     controlled_land_mana_types: [Option<[u8; 2]>; 2],
     noncreature_cast_limits: [Option<cast_permissions::NoncreatureCastLimit>; 2],
+    legendary_cast_enablers: [Option<bool>; 2],
     return_linked_exile_counts: Option<linear::IdMap<u64>>,
     attackers: Option<Vec<usize>>,
     blockers: Option<Vec<usize>>,
@@ -126,6 +127,7 @@ pub(super) fn during_visit<T>(
             named_battlefield_counts: Vec::new(),
             controlled_land_mana_types: [None; 2],
             noncreature_cast_limits: [None; 2],
+            legendary_cast_enablers: [None; 2],
             return_linked_exile_counts: None,
             attackers: None,
             blockers: None,
@@ -287,6 +289,23 @@ pub(super) fn noncreature_cast_limit(
         scope.noncreature_cast_limits[actor.index()] = Some(limit)
     });
     limit
+}
+
+pub(super) fn legendary_cast_enabler(
+    game: &Game,
+    actor: Player,
+    compute: impl FnOnce() -> bool,
+) -> bool {
+    if let Some(present) =
+        current(game, |scope| scope.legendary_cast_enablers[actor.index()]).flatten()
+    {
+        return present;
+    }
+    let present = compute();
+    current(game, |scope| {
+        scope.legendary_cast_enablers[actor.index()] = Some(present)
+    });
+    present
 }
 
 pub(super) fn return_linked_exile_count<W: CharacteristicWorld + ?Sized>(
