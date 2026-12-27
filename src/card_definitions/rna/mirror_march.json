@@ -85,5 +85,6 @@
     "oracle_text_sha256": "969b92b209ab9865c9b222e06c032a454cf189613f3754e6dc5cc3bc1fe08dc0",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::mirror_march_creates_one_hasty_copy_per_consecutive_win_and_exiles_them"
 }

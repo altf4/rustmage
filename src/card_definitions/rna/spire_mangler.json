@@ -90,5 +90,6 @@
     "oracle_text_sha256": "58528d208bee740f2e7ca38615492de930cb98f3b9cecfd28e9cd588a1dfe19f",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::spire_mangler_has_flash_and_can_target_itself_but_not_an_opposing_flier"
 }

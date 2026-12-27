@@ -125,5 +125,6 @@
     "oracle_text_sha256": "45a237256f2093ee88515d5fc703a8bf7aa57545395f57b6080284da7775d782",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::immolation_shaman_punishes_opposing_equip_and_buys_menace_for_itself"
 }

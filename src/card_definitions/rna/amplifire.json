@@ -55,5 +55,6 @@
     "oracle_text_sha256": "5c0f95c72b603ebd62973b2bd9ce6589756c858aaa4c9dd12324643e2d2c2642",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::amplifire_reveals_through_the_first_creature_and_keeps_base_stats_until_next_turn"
 }

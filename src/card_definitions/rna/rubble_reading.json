@@ -50,5 +50,6 @@
     "oracle_text_sha256": "390df0cd18c2fcdb6379bac1b4e7258d321d2b15259912086879d0637504cd07",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::rubble_reading_destroys_a_basic_land_then_scries_two"
 }

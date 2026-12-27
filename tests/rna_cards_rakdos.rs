@@ -470,3 +470,501 @@ fn bedevil_can_destroy_artifacts_creatures_and_planeswalkers() {
         assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
     }
 }
+
+fn begin_attackers(game: &mut Game) {
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+}
+
+fn attack(game: &mut Game, card: CardId) {
+    begin_attackers(game);
+    act(game, Action::Attack { card });
+    act(game, Action::FinishAttackers);
+}
+
+fn finish_scry(game: &mut Game) {
+    while let Some(next) = game.legal_actions().into_iter().find(|action| {
+        matches!(
+            action,
+            Action::ArrangeLibrary {
+                destination: LibraryDestination::Top,
+                ..
+            }
+        )
+    }) {
+        act(game, next);
+    }
+    settle(game);
+}
+
+fn seed_coins(game: &mut Game, faces: &[bool]) {
+    for _ in 0..128 {
+        let mut rng = game.state.rng;
+        if faces.iter().all(|&heads| (rng.below(2) == 1) == heads) {
+            return;
+        }
+        game.state.rng.next();
+    }
+    panic!("short coin fixture missing");
+}
+
+#[test]
+fn amplifire_reveals_through_the_first_creature_and_keeps_base_stats_until_next_turn() {
+    let mut game = scenario(P);
+    let fire = enter(&mut game, "Amplifire");
+    let hit = put(&mut game, P, "Hill Giant", Zone::Library);
+    let shown = put(&mut game, P, "Shock", Zone::Library);
+    upkeep(&mut game);
+    settle(&mut game);
+    assert_eq!(
+        game.stats(fire),
+        Stats {
+            power: 6,
+            toughness: 6
+        }
+    );
+    assert_eq!(
+        game.observe(Q)
+            .zone_reveals
+            .iter()
+            .map(|row| row.card)
+            .collect::<Vec<_>>(),
+        [shown, hit].map(|id| game.object_view(id).card)
+    );
+    assert!(game.state.players[0].library[..2].contains(&shown));
+    assert!(game.state.players[0].library[..2].contains(&hit));
+    game.finish_cleanup();
+    assert_eq!(
+        game.stats(fire),
+        Stats {
+            power: 6,
+            toughness: 6
+        }
+    );
+    game.begin_turn();
+    assert_eq!(
+        game.stats(fire),
+        Stats {
+            power: 1,
+            toughness: 1
+        }
+    );
+}
+
+#[test]
+fn cavalcade_and_roustabout_keep_the_attacked_player_and_planeswalker_separate() {
+    let mut game = scenario(P);
+    enter(&mut game, "Cavalcade of Calamity");
+    let small = put(&mut game, P, "Tin Street Dodger", Zone::Battlefield);
+    let large = put(&mut game, P, "Rakdos Roustabout", Zone::Battlefield);
+    let walker = put(
+        &mut game,
+        Q,
+        "Ajani, Strength of the Pride",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 4);
+    let walker = game.object_ref(walker);
+    let first = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    begin_attackers(&mut game);
+    act(&mut game, Action::Attack { card: small });
+    act(
+        &mut game,
+        Action::AttackPlaneswalker {
+            card: large,
+            defender: walker,
+        },
+    );
+    act(&mut game, Action::FinishAttackers);
+    assert_eq!(game.state.stack.len(), 1);
+    settle(&mut game);
+    assert_eq!(game.state.players[1].life, 19);
+    pass_pair(&mut game);
+    for blocker in [first, second] {
+        act(
+            &mut game,
+            Action::Block {
+                attacker: large,
+                blocker,
+            },
+        );
+    }
+    act(&mut game, Action::FinishBlockers);
+    assert_eq!(game.state.stack.len(), 1);
+    game.move_object(large, Zone::Exile);
+    settle(&mut game);
+    assert_eq!(game.counter_count(walker.card, CounterKind::Loyalty), 3);
+    assert_eq!(game.state.players[1].life, 19);
+}
+
+#[test]
+fn clamor_shaman_uses_riot_haste_to_stop_only_its_chosen_opposing_blocker() {
+    let mut game = scenario(P);
+    let shaman = put(&mut game, P, "Clamor Shaman", Zone::Hand);
+    let cannot = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let can = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    cast(&mut game, shaman, None);
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseEntryRiot { counter: false });
+    assert!(game.keywords(shaman).contains(Keywords::HASTE));
+    attack(&mut game, shaman);
+    target(&mut game, Target::Card(cannot));
+    settle(&mut game);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::Block {
+            attacker: shaman,
+            blocker: cannot,
+        },
+    );
+    act(
+        &mut game,
+        Action::Block {
+            attacker: shaman,
+            blocker: can,
+        },
+    );
+}
+
+#[test]
+fn dagger_caster_damages_the_opponent_and_only_their_creatures() {
+    let mut game = scenario(P);
+    let ally = put(&mut game, P, "Tin Street Dodger", Zone::Battlefield);
+    let victim = put(&mut game, Q, "Tin Street Dodger", Zone::Battlefield);
+    let survivor = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let dagger = enter(&mut game, "Dagger Caster");
+    assert_eq!(
+        game.stats(dagger),
+        Stats {
+            power: 2,
+            toughness: 3
+        }
+    );
+    assert_eq!(game.state.players[1].life, 19);
+    assert_eq!(game.object_view(survivor).damage, 1);
+    assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(ally).damage, 0);
+}
+
+#[test]
+fn ghor_clan_wrecker_takes_either_riot_benefit_and_retains_menace() {
+    for counter in [false, true] {
+        let mut game = scenario(P);
+        let wrecker = put(&mut game, P, "Ghor-Clan Wrecker", Zone::Hand);
+        cast(&mut game, wrecker, None);
+        pass_pair(&mut game);
+        act(&mut game, Action::ChooseEntryRiot { counter });
+        assert_eq!(
+            game.counter_count(wrecker, CounterKind::PlusOne),
+            u64::from(counter)
+        );
+        assert_eq!(game.keywords(wrecker).contains(Keywords::HASTE), !counter);
+        assert!(game.keywords(wrecker).contains(Keywords::MENACE));
+    }
+}
+
+#[test]
+fn immolation_shaman_punishes_opposing_equip_and_buys_menace_for_itself() {
+    let mut game = scenario(Q);
+    let shaman = put(&mut game, P, "Immolation Shaman", Zone::Battlefield);
+    let bow = put(&mut game, Q, "Short Bow", Zone::Battlefield);
+    let creature = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let forest = put(&mut game, Q, "Forest", Zone::Battlefield);
+    act(&mut game, Action::TapMana { card: forest });
+    assert!(game.state.stack.is_empty());
+    act(&mut game, activate(bow, 0));
+    target(&mut game, Target::Card(creature));
+    pay_open(&mut game);
+    assert_eq!(game.state.stack.last().unwrap().source.unwrap().id, shaman);
+    settle(&mut game);
+    assert_eq!(game.state.players[1].life, 19);
+    game.state.priority = P;
+    act(&mut game, activate(shaman, 0));
+    pay_open(&mut game);
+    settle(&mut game);
+    assert!(game.keywords(shaman).contains(Keywords::MENACE));
+    assert_eq!(
+        game.stats(shaman),
+        Stats {
+            power: 4,
+            toughness: 6
+        }
+    );
+}
+
+#[test]
+fn mirror_march_creates_one_hasty_copy_per_consecutive_win_and_exiles_them() {
+    let mut game = scenario(P);
+    let march = enter(&mut game, "Mirror March");
+    let creature = put(&mut game, P, "Hill Giant", Zone::Hand);
+    seed_coins(&mut game, &[true, true, false]);
+    cast(&mut game, creature, None);
+    pass_pair(&mut game);
+    game.move_object(march, Zone::Exile);
+    settle(&mut game);
+    let copies: Vec<_> = game.controlled_token_ids(P).collect();
+    assert_eq!(copies.len(), 2);
+    for &copy in &copies {
+        assert_eq!(game.object_view(copy).card, game.object_view(creature).card);
+        assert!(game.keywords(copy).contains(Keywords::HASTE));
+    }
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    settle(&mut game);
+    assert!(copies.into_iter().all(|copy| !game.on_battlefield(copy)));
+    assert!(game.on_battlefield(creature));
+}
+
+#[test]
+fn noxious_groodion_destroys_a_bigger_combat_blocker_with_deathtouch() {
+    let mut game = scenario(P);
+    let groodion = put(&mut game, P, "Noxious Groodion", Zone::Battlefield);
+    let blocker = put(&mut game, Q, "Colossal Dreadmaw", Zone::Battlefield);
+    attack(&mut game, groodion);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::Block {
+            attacker: groodion,
+            blocker,
+        },
+    );
+    act(&mut game, Action::FinishBlockers);
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(blocker).zone, Zone::Graveyard);
+}
+
+#[test]
+fn plague_wight_shrinks_both_creatures_once_after_the_wight_leaves() {
+    let mut game = scenario(P);
+    let wight = put(&mut game, P, "Plague Wight", Zone::Battlefield);
+    let first = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    attack(&mut game, wight);
+    pass_pair(&mut game);
+    for blocker in [first, second] {
+        act(
+            &mut game,
+            Action::Block {
+                attacker: wight,
+                blocker,
+            },
+        );
+    }
+    act(&mut game, Action::FinishBlockers);
+    assert_eq!(game.state.stack.len(), 1);
+    game.move_object(wight, Zone::Exile);
+    settle(&mut game);
+    assert_eq!(
+        game.stats(first),
+        Stats {
+            power: 1,
+            toughness: 1
+        }
+    );
+    assert_eq!(
+        game.stats(second),
+        Stats {
+            power: 2,
+            toughness: 2
+        }
+    );
+}
+
+#[test]
+fn ragefire_deals_three_only_to_a_creature() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "Ragefire", Zone::Hand);
+    let victim = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let walker = put(
+        &mut game,
+        Q,
+        "Ajani, Strength of the Pride",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 4);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(Q),
+        },
+    );
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(walker),
+        },
+    );
+    target(&mut game, Target::Card(victim));
+    pay_open(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[1].life, 20);
+}
+
+#[test]
+fn rakdos_the_showstopper_skips_devils_and_changelings_and_destroys_tails() {
+    let mut game = scenario(P);
+    let first = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let devil = put(&mut game, Q, "Mayhem Devil", Zone::Battlefield);
+    let changeling = put(&mut game, Q, "Realmwalker", Zone::Battlefield);
+    seed_coins(&mut game, &[false, true]);
+    let rakdos = enter(&mut game, "Rakdos, the Showstopper");
+    assert!(
+        game.keywords(rakdos)
+            .contains(Keywords::FLYING.union(Keywords::TRAMPLE))
+    );
+    assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+    for survivor in [second, devil, changeling, rakdos] {
+        assert!(game.on_battlefield(survivor));
+    }
+}
+
+#[test]
+fn rubble_reading_destroys_a_basic_land_then_scries_two() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "Rubble Reading", Zone::Hand);
+    let forest = put(&mut game, Q, "Forest", Zone::Battlefield);
+    let bottom = put(&mut game, P, "Shock", Zone::Library);
+    let top = put(&mut game, P, "Island", Zone::Library);
+    cast(&mut game, spell, Some(Target::Card(forest)));
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(forest).zone, Zone::Graveyard);
+    for card in [bottom, top] {
+        assert!(game.legal_actions().iter().any(|action| matches!(action,
+            Action::ArrangeLibrary { card: candidate, .. } if *candidate == card)));
+    }
+    finish_scry(&mut game);
+}
+
+#[test]
+fn rumbling_ruin_uses_total_counters_at_resolution_and_live_blocker_power() {
+    let mut game = scenario(P);
+    let attacker = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    game.add_counter(attacker, CounterKind::PlusOne, 2);
+    let legal = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    enter(&mut game, "Rumbling Ruin");
+    let late = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    game.add_counter(attacker, CounterKind::PlusOne, 2);
+    attack(&mut game, attacker);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::Block {
+            attacker,
+            blocker: late,
+        },
+    );
+    act(
+        &mut game,
+        Action::Block {
+            attacker,
+            blocker: legal,
+        },
+    );
+}
+
+#[test]
+fn spire_mangler_has_flash_and_can_target_itself_but_not_an_opposing_flier() {
+    let mut game = scenario(P);
+    game.state.active = Q;
+    game.state.step = Step::Upkeep;
+    let card = put(&mut game, P, "Spire Mangler", Zone::Hand);
+    let opponent = put(&mut game, Q, "Serra Angel", Zone::Battlefield);
+    cast(&mut game, card, None);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(opponent),
+        },
+    );
+    target(&mut game, Target::Card(card));
+    settle(&mut game);
+    assert!(game.keywords(card).contains(Keywords::FLYING));
+    assert_eq!(
+        game.stats(card),
+        Stats {
+            power: 4,
+            toughness: 1
+        }
+    );
+}
+
+#[test]
+fn storm_strike_grants_first_strike_and_power_before_scrying() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "Storm Strike", Zone::Hand);
+    let bear = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    cast(&mut game, spell, Some(Target::Card(bear)));
+    pass_pair(&mut game);
+    assert!(game.keywords(bear).contains(Keywords::FIRST_STRIKE));
+    assert_eq!(
+        game.stats(bear),
+        Stats {
+            power: 3,
+            toughness: 2
+        }
+    );
+    assert!(
+        game.legal_actions()
+            .iter()
+            .any(|a| matches!(a, Action::ArrangeLibrary { .. }))
+    );
+    finish_scry(&mut game);
+}
+
+#[test]
+fn thirsting_shade_pumps_and_gains_life_equal_to_its_combat_damage() {
+    let mut game = scenario(P);
+    let shade = put(&mut game, P, "Thirsting Shade", Zone::Battlefield);
+    act(&mut game, activate(shade, 0));
+    pay_open(&mut game);
+    settle(&mut game);
+    assert_eq!(
+        game.stats(shade),
+        Stats {
+            power: 2,
+            toughness: 2
+        }
+    );
+    attack(&mut game, shade);
+    pass_pair(&mut game);
+    act(&mut game, Action::FinishBlockers);
+    pass_pair(&mut game);
+    assert_eq!(
+        (game.state.players[0].life, game.state.players[1].life),
+        (22, 18)
+    );
+}
+
+#[test]
+fn tin_street_dodger_can_be_blocked_only_by_a_creature_with_defender() {
+    let mut game = scenario(P);
+    let dodger = enter(&mut game, "Tin Street Dodger");
+    let wall = put(&mut game, Q, "Wall of Runes", Zone::Battlefield);
+    let bear = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    act(&mut game, activate(dodger, 0));
+    pay_open(&mut game);
+    settle(&mut game);
+    attack(&mut game, dodger);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::Block {
+            attacker: dodger,
+            blocker: bear,
+        },
+    );
+    act(
+        &mut game,
+        Action::Block {
+            attacker: dodger,
+            blocker: wall,
+        },
+    );
+}

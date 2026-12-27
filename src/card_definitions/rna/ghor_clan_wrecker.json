@@ -55,5 +55,6 @@
     "oracle_text_sha256": "8c8569d63ac779d9f61c3ddd121c1264eb0844cfa7ef27143d583d4429f663c3",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::ghor_clan_wrecker_takes_either_riot_benefit_and_retains_menace"
 }

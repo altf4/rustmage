@@ -90,5 +90,6 @@
     "oracle_text_sha256": "bf453eaac15c744f2372fe69921a5639658ae92d8023d038385a2003505a16eb",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::tin_street_dodger_can_be_blocked_only_by_a_creature_with_defender"
 }

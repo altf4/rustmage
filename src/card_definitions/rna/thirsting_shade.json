@@ -70,5 +70,6 @@
     "oracle_text_sha256": "6de07c4899cef3d05e896c1a47cf28a069d2c4041d833253515c5731d4219a68",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::thirsting_shade_pumps_and_gains_life_equal_to_its_combat_damage"
 }

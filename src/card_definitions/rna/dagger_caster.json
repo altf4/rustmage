@@ -90,5 +90,6 @@
     "oracle_text_sha256": "8b46cde412059c45fc2f2c821c43e6c4fca10c36e479cb00ee304a2522a053fc",
     "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::dagger_caster_damages_the_opponent_and_only_their_creatures"
 }
