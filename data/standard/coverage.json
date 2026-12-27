@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "c6d9f738065de463d04070c9b380ca30992369cd3117166dea9251ab6568f93e",
+  "catalogue_version": "1ce4dc202e5df9fffff9d538ee7026bf861ff686854fa0eb8d29555952d3a2d2",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 10145,
+  "implemented_total": 10204,
   "token_definitions": 388,
   "emblem_definitions": 42,
   "adventure_definitions": 105,
@@ -81346,16 +81346,16 @@
     {
       "name": "Absorb",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/absorb.rs",
       "set": "rna"
     },
     {
       "name": "Angel of Grace",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/angel_of_grace.rs",
       "set": "rna"
     },
@@ -81370,16 +81370,16 @@
     {
       "name": "Arrester's Admonition",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/arrester_s_admonition.rs",
       "set": "rna"
     },
     {
       "name": "Arrester's Zeal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/arrester_s_zeal.rs",
       "set": "rna"
     },
@@ -81442,16 +81442,16 @@
     {
       "name": "Clear the Mind",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/clear_the_mind.rs",
       "set": "rna"
     },
     {
       "name": "Code of Constraint",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/code_of_constraint.rs",
       "set": "rna"
     },
@@ -81482,8 +81482,8 @@
     {
       "name": "Dovin's Acuity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/dovin_s_acuity.rs",
       "set": "rna"
     },
@@ -81538,8 +81538,8 @@
     {
       "name": "Eyes Everywhere",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/eyes_everywhere.rs",
       "set": "rna"
     },
@@ -81554,8 +81554,8 @@
     {
       "name": "Forbidding Spirit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/forbidding_spirit.rs",
       "set": "rna"
     },
@@ -81594,8 +81594,8 @@
     {
       "name": "Knight of Sorrows",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/knight_of_sorrows.rs",
       "set": "rna"
     },
@@ -81658,8 +81658,8 @@
     {
       "name": "Precognitive Perception",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/precognitive_perception.rs",
       "set": "rna"
     },
@@ -81682,8 +81682,8 @@
     {
       "name": "Quench",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/quench.rs",
       "set": "rna"
     },
@@ -81738,8 +81738,8 @@
     {
       "name": "Sentinel's Mark",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/sentinel_s_mark.rs",
       "set": "rna"
     },
@@ -81810,8 +81810,8 @@
     {
       "name": "Sphinx's Insight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/sphinx_s_insight.rs",
       "set": "rna"
     },
@@ -81826,8 +81826,8 @@
     {
       "name": "Summary Judgment",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/summary_judgment.rs",
       "set": "rna"
     },
@@ -81858,8 +81858,8 @@
     {
       "name": "Thought Collapse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/thought_collapse.rs",
       "set": "rna"
     },
@@ -81954,16 +81954,16 @@
     {
       "name": "Bedevil",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/bedevil.rs",
       "set": "rna"
     },
     {
       "name": "Blade Juggler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/blade_juggler.rs",
       "set": "rna"
     },
@@ -82010,8 +82010,8 @@
     {
       "name": "Catacomb Crocodile",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/catacomb_crocodile.rs",
       "set": "rna"
     },
@@ -82074,8 +82074,8 @@
     {
       "name": "Dead Revels",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/dead_revels.rs",
       "set": "rna"
     },
@@ -82098,8 +82098,8 @@
     {
       "name": "Drill Bit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/drill_bit.rs",
       "set": "rna"
     },
@@ -82114,8 +82114,8 @@
     {
       "name": "Feral Maaka",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/feral_maaka.rs",
       "set": "rna"
     },
@@ -82138,8 +82138,8 @@
     {
       "name": "Font of Agonies",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/font_of_agonies.rs",
       "set": "rna"
     },
@@ -82194,16 +82194,16 @@
     {
       "name": "Gutterbones",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/gutterbones.rs",
       "set": "rna"
     },
     {
       "name": "Hackrobat",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/hackrobat.rs",
       "set": "rna"
     },
@@ -82234,8 +82234,8 @@
     {
       "name": "Light Up the Stage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/light_up_the_stage.rs",
       "set": "rna"
     },
@@ -82306,8 +82306,8 @@
     {
       "name": "Rafter Demon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/rafter_demon.rs",
       "set": "rna"
     },
@@ -82362,8 +82362,8 @@
     {
       "name": "Rix Maadi Reveler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/rix_maadi_reveler.rs",
       "set": "rna"
     },
@@ -82402,8 +82402,8 @@
     {
       "name": "Skewer the Critics",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/skewer_the_critics.rs",
       "set": "rna"
     },
@@ -82418,8 +82418,8 @@
     {
       "name": "Spawn of Mayhem",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/spawn_of_mayhem.rs",
       "set": "rna"
     },
@@ -82434,8 +82434,8 @@
     {
       "name": "Spikewheel Acrobat",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/spikewheel_acrobat.rs",
       "set": "rna"
     },
@@ -82466,8 +82466,8 @@
     {
       "name": "Theater of Horrors",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/theater_of_horrors.rs",
       "set": "rna"
     },
@@ -82514,8 +82514,8 @@
     {
       "name": "Aeromunculus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/aeromunculus.rs",
       "set": "rna"
     },
@@ -82530,8 +82530,8 @@
     {
       "name": "Axebane Beast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/axebane_beast.rs",
       "set": "rna"
     },
@@ -82642,16 +82642,16 @@
     {
       "name": "End-Raze Forerunners",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/end_raze_forerunners.rs",
       "set": "rna"
     },
     {
       "name": "Enraged Ceratok",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/enraged_ceratok.rs",
       "set": "rna"
     },
@@ -82674,8 +82674,8 @@
     {
       "name": "Frenzied Arynx",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/frenzied_arynx.rs",
       "set": "rna"
     },
@@ -82714,8 +82714,8 @@
     {
       "name": "Gravel-Hide Goblin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/gravel_hide_goblin.rs",
       "set": "rna"
     },
@@ -82882,8 +82882,8 @@
     {
       "name": "Rampaging Rendhorn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/rampaging_rendhorn.rs",
       "set": "rna"
     },
@@ -82938,16 +82938,16 @@
     {
       "name": "Rubble Slinger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/rubble_slinger.rs",
       "set": "rna"
     },
     {
       "name": "Rubblebelt Runner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/rubblebelt_runner.rs",
       "set": "rna"
     },
@@ -82970,8 +82970,8 @@
     {
       "name": "Sauroform Hybrid",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/sauroform_hybrid.rs",
       "set": "rna"
     },
@@ -82986,8 +82986,8 @@
     {
       "name": "Scuttlegator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/scuttlegator.rs",
       "set": "rna"
     },
@@ -83042,16 +83042,16 @@
     {
       "name": "Steeple Creeper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/steeple_creeper.rs",
       "set": "rna"
     },
     {
       "name": "Stony Strength",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/stony_strength.rs",
       "set": "rna"
     },
@@ -83066,8 +83066,8 @@
     {
       "name": "Sylvan Brushstrider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/sylvan_brushstrider.rs",
       "set": "rna"
     },
@@ -83082,8 +83082,8 @@
     {
       "name": "Territorial Boar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/territorial_boar.rs",
       "set": "rna"
     },
@@ -83114,24 +83114,24 @@
     {
       "name": "Tower Defense",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/tower_defense.rs",
       "set": "rna"
     },
     {
       "name": "Trollbred Guardian",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/trollbred_guardian.rs",
       "set": "rna"
     },
     {
       "name": "Twilight Panther",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/twilight_panther.rs",
       "set": "rna"
     },
@@ -83154,8 +83154,8 @@
     {
       "name": "Wrecking Beast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/wrecking_beast.rs",
       "set": "rna"
     },
@@ -83170,64 +83170,64 @@
     {
       "name": "Zhur-Taa Goblin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/zhur_taa_goblin.rs",
       "set": "rna"
     },
     {
       "name": "Dovin's Automaton",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/dovin_s_automaton.rs",
       "set": "rna"
     },
     {
       "name": "Glass of the Guildpact",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/glass_of_the_guildpact.rs",
       "set": "rna"
     },
     {
       "name": "Junktroller",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/junktroller.rs",
       "set": "rna"
     },
     {
       "name": "Plaza of Harmony",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/plaza_of_harmony.rs",
       "set": "rna"
     },
     {
       "name": "Scrabbling Claws",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/scrabbling_claws.rs",
       "set": "rna"
     },
     {
       "name": "Screaming Shield",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/screaming_shield.rs",
       "set": "rna"
     },
     {
       "name": "Tome of the Guildpact",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/rna/tome_of_the_guildpact.rs",
       "set": "rna"
     }
