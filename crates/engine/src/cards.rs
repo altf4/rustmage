@@ -13563,6 +13563,8 @@ pub enum TriggerCondition {
         filter: CreatureFilter,
         power_min: i32,
     },
+    /// One event for each controlled attacker with at most this signed power at declaration.
+    ControlledCreatureAttacksWithPowerAtMost(i32),
     /// Once per declaration with a qualifying attacker, retaining the cohort.
     ControlledCreatureWithKeywordAttackDeclaration(Keywords),
     /// Once per declaration with at least this many creatures with the effective keyword.

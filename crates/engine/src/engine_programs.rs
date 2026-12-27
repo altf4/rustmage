@@ -1808,6 +1808,7 @@ impl Game {
                     | TriggerCondition::ControlledCreatureAttacksWithKeyword(_)
                     | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
                     | TriggerCondition::ControlledCreatureAttacksMatching { .. }
+                    | TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(_)
                     | TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(_)
                     | TriggerCondition::ControlledCreatureWithKeywordAttackDeclarationAtLeast {
                         ..
@@ -4182,6 +4183,7 @@ impl Game {
                         toxic: bool,
                     },
                     EqualPowerToughness,
+                    PowerAtMost(i32),
                     Matching {
                         filter: crate::cards::CreatureFilter,
                         power_min: i32,
@@ -4210,6 +4212,9 @@ impl Game {
                     TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness => {
                         Some(AttackRequirement::EqualPowerToughness)
                     }
+                    TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(maximum) => {
+                        Some(AttackRequirement::PowerAtMost(maximum))
+                    }
                     TriggerCondition::ControlledCreatureAttacksMatching { filter, power_min } => {
                         Some(AttackRequirement::Matching { filter, power_min })
                     }
@@ -4230,6 +4235,7 @@ impl Game {
                     _ => None,
                 };
                 if let Some(requirement) = each_attacker {
+                    let needs_defender = uses_attacked_defender(ability.program);
                     for attacker in declared {
                         let qualifies = match requirement {
                             AttackRequirement::Any => true,
@@ -4244,6 +4250,9 @@ impl Game {
                             AttackRequirement::EqualPowerToughness => {
                                 let stats = self.stats(attacker.card);
                                 stats.power == stats.toughness
+                            }
+                            AttackRequirement::PowerAtMost(maximum) => {
+                                self.stats(attacker.card).power <= i128::from(maximum)
                             }
                             AttackRequirement::Matching { filter, power_min } => {
                                 let query = self.characteristic_query();
@@ -4272,7 +4281,9 @@ impl Game {
                             continue;
                         }
                         let object = self.object_ref(attacker.card);
-                        let facts = if condition
+                        let facts = if needs_defender {
+                            EventObjectFacts::DefenderAttackDepartures(Vec::new())
+                        } else if condition
                             == TriggerCondition::ControlledCreatureAttacksOrEntersAttacking
                         {
                             EventObjectFacts::BattlefieldManaValue(
@@ -4288,7 +4299,8 @@ impl Game {
                                 TriggerCondition::ControlledSubtypeAttacksAny(_)
                                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
                                     | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
-                    | TriggerCondition::ControlledCreatureAttacksMatching { .. }
+                                    | TriggerCondition::ControlledCreatureAttacksMatching { .. }
+                                    | TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(_)
                                     | TriggerCondition::OtherControlledToxicCreatureAttacks
                                     | TriggerCondition::OtherControlledCreatureAttacks
                             ) {
@@ -4996,12 +5008,21 @@ impl Game {
             }
             packet.entering_object = Some(object);
             packet.refer_objects([object]);
-            if let Some(controller) = controller {
+            let facts = if uses_attacked_defender(program) {
+                Some(EventObjectFacts::DefenderAttackDepartures(Vec::new()))
+            } else if linear::instructions(program).any(|instruction| {
+                matches!(instruction, Instruction::GrowCreaturesBlockingSource { .. })
+            }) {
+                Some(EventObjectFacts::BlockersAtSourceDeparture(Vec::new()))
+            } else {
+                controller.map(EventObjectFacts::Controller)
+            };
+            if let Some(facts) = facts {
                 packet
                     .event_object
                     .as_mut()
                     .or_rollback("event object")
-                    .facts = EventObjectFacts::Controller(controller);
+                    .facts = facts;
             }
         }
     }
@@ -5300,12 +5321,7 @@ impl Game {
                 if let Some(player) = event_player {
                     packet.event_player = Some(player);
                 }
-                if ability.program.iter().any(|instruction| {
-                    matches!(
-                        instruction,
-                        Instruction::DamageAttackedPlayerOrPlaneswalker(_)
-                    )
-                }) {
+                if uses_attacked_defender(ability.program) {
                     packet.set_event_object(EventObjectView {
                         object: source.reference,
                         facts: EventObjectFacts::DefenderAttackDepartures(Vec::new()),
@@ -7018,14 +7034,31 @@ impl Game {
                 }
                 Instruction::GrowCreaturesBlockingSource { power, toughness } => {
                     let source = item.source.ok_or("blocked ability has a source")?.object;
-                    if self.object_ref(source.card) == source && self.on_battlefield(source.card) {
-                        let blockers = self.live_blockers_of(source.card);
-                        for id in blockers {
-                            self.state.objects[id as usize].growth += Stats {
-                                power: i128::from(power),
-                                toughness: i128::from(toughness),
-                            };
-                        }
+                    let blockers = if self.object_ref(source.card) == source
+                        && self.on_battlefield(source.card)
+                    {
+                        self.live_blockers_of(source.card)
+                    } else if let Some(event) = &item.event_object
+                        && let EventObjectFacts::BlockersAtSourceDeparture(ref blockers) =
+                            event.facts
+                    {
+                        blockers
+                            .iter()
+                            .filter_map(|&blocker| {
+                                (self.on_battlefield(blocker.card)
+                                    && self.object_ref(blocker.card) == blocker
+                                    && self.is_creature(blocker.card))
+                                .then_some(blocker.card)
+                            })
+                            .collect()
+                    } else {
+                        Vec::new()
+                    };
+                    for id in blockers {
+                        self.state.objects[id as usize].growth += Stats {
+                            power: i128::from(power),
+                            toughness: i128::from(toughness),
+                        };
                     }
                 }
                 Instruction::GrowDeclaredAttackers {
@@ -22130,4 +22163,13 @@ impl Game {
     pub(super) fn resolution_chosen_color(&self) -> Option<crate::cards::ChoiceColor> {
         self.state.resolving.as_ref().and_then(|r| r.chosen_color)
     }
+}
+
+fn uses_attacked_defender(program: &[Instruction]) -> bool {
+    linear::instructions(program).any(|instruction| {
+        matches!(
+            instruction,
+            Instruction::DamageAttackedPlayerOrPlaneswalker(_)
+        )
+    })
 }

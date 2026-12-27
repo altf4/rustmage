@@ -90,6 +90,8 @@ pub enum EventObjectFacts {
     },
     /// The departed attacker, its exact last defender, and a planeswalker's controller in LKI.
     DefenderAttackDepartures(Vec<(ObjectRef, CombatDefender, Option<Player>)>),
+    /// Exact combat blockers as the attacked creature last existed on the battlefield.
+    BlockersAtSourceDeparture(Vec<ObjectRef>),
     /// Frozen amount of one counter kind placed in the triggering event.
     CountersPlaced {
         amount: u64,
@@ -302,7 +304,8 @@ impl EventObjectView {
                 EventObjectFacts::AttachedEquipment(equipment) => {
                     equipment.len() * std::mem::size_of::<ObjectRef>()
                 }
-                EventObjectFacts::MergedGraveyardArrivals(arrivals)
+                EventObjectFacts::BlockersAtSourceDeparture(arrivals)
+                | EventObjectFacts::MergedGraveyardArrivals(arrivals)
                 | EventObjectFacts::LinkedExileCost(arrivals)
                 | EventObjectFacts::DiscardGraveyardArrivals(arrivals) => {
                     arrivals.len() * std::mem::size_of::<ObjectRef>()
@@ -811,6 +814,7 @@ impl Game {
                     | EventObjectFacts::DamageActorAtEvent(_)
                     | EventObjectFacts::CombatDamageCohort { .. }
                     | EventObjectFacts::DefenderAttackDepartures(_)
+                    | EventObjectFacts::BlockersAtSourceDeparture(_)
                     | EventObjectFacts::DepartureManaValue(_)
                     | EventObjectFacts::DepartureAuras(_)
                     | EventObjectFacts::InstantSorcerySpell { .. }
@@ -1437,14 +1441,22 @@ impl Game {
             _ => None,
         }
     }
-    /// A surviving source uses its current combat assignment; only an object
-    /// that left the battlefield uses its last attacking assignment.
+    /// A surviving attacker uses its current combat assignment; an attacker
+    /// that left the battlefield uses its last assignment. The damage dealer
+    /// remains the source of this ability.
     pub(super) fn damage_attacked_player_or_planeswalker(
         &mut self,
         item: &SpellView,
         amount: i128,
     ) {
-        let source = item.source.or_rollback("attack damage source").object;
+        let event = item
+            .event_object
+            .as_ref()
+            .filter(|event| matches!(event.facts, EventObjectFacts::DefenderAttackDepartures(_)));
+        let source = event.map_or_else(
+            || item.source.or_rollback("attack damage source").object,
+            |event| event.object,
+        );
         let defender = if self.has_not_left_battlefield(source) {
             if !self.on_battlefield(source.card) || !self.is_creature(source.card) {
                 return;
@@ -1454,7 +1466,7 @@ impl Game {
                 .iter()
                 .find(|attack| attack.card == source.card)
                 .and_then(|attack| attack.defender)
-        } else if let Some(event) = &item.event_object
+        } else if let Some(event) = event
             && let EventObjectFacts::DefenderAttackDepartures(saved) = &event.facts
         {
             saved

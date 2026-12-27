@@ -1131,3 +1131,200 @@ fn zero_blocker_power_ceiling_handles_signed_power_without_undoing_prior_blocks(
     assert_eq!(game.state.blocks, declared);
     assert!(game.state.attackers[0].blocked);
 }
+
+const SMALL_ATTACKS: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(1),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::DamageAttackedPlayerOrPlaneswalker(1)],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn order_rakdos_triggers(game: &mut Game) {
+    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(game, |action| matches!(action, Action::PutTrigger { .. }));
+    }
+}
+
+#[test]
+fn signed_small_attack_triggers_use_each_exact_attackers_defender() {
+    let observer_name = "Short Bow";
+    let _fixture =
+        fixture_rules::activate(&[(Card::from_name(observer_name).unwrap(), &SMALL_ATTACKS)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let opponent = player.other();
+        let source = put(&mut game, player, observer_name, Zone::Battlefield);
+        let negative = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let zero = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let one = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let two = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        for (card, delta) in [(negative, -3), (zero, -2), (one, -1)] {
+            game.state.objects[card as usize].growth.power = delta;
+        }
+        let walker = put(
+            &mut game,
+            opponent,
+            "Ajani, Strength of the Pride",
+            Zone::Battlefield,
+        );
+        game.add_counter(walker, CounterKind::Loyalty, 4);
+        let defender = game.object_ref(walker);
+        let battle = put(&mut game, player, "@fixture/siege-front", Zone::Battlefield);
+        game.add_counter(battle, CounterKind::Defense, 5);
+        let battle_defender = game.object_ref(battle);
+        game.set_battle_protector(battle_defender, opponent);
+
+        game.state.step = Step::Attackers;
+        game.state.pending = Pending::Attackers;
+        act(&mut game, Action::Attack { card: negative });
+        act(
+            &mut game,
+            Action::AttackBattle {
+                card: zero,
+                defender: battle_defender,
+            },
+        );
+        act(
+            &mut game,
+            Action::AttackPlaneswalker {
+                card: one,
+                defender,
+            },
+        );
+        act(&mut game, Action::Attack { card: two });
+        act(&mut game, Action::FinishAttackers);
+        order_rakdos_triggers(&mut game);
+        let mut attackers: Vec<_> = game
+            .state
+            .stack
+            .iter()
+            .map(|item| {
+                assert_eq!(item.source.unwrap().id, source);
+                assert!(item.targets.is_empty());
+                item.event_object.as_ref().unwrap().object.card
+            })
+            .collect();
+        attackers.sort_unstable();
+        assert_eq!(attackers, [negative, zero, one]);
+
+        game.add_counter(one, CounterKind::PlusOne, 2);
+        game.move_object(negative, Zone::Exile);
+        game.move_object(source, Zone::Exile);
+        let mut returned_walker = game.clone();
+        returned_walker.move_object(walker, Zone::Exile);
+        returned_walker.move_object(walker, Zone::Battlefield);
+        let loyalty = returned_walker.counter_count(walker, CounterKind::Loyalty);
+        settle(&mut returned_walker);
+        assert_eq!(
+            returned_walker.counter_count(walker, CounterKind::Loyalty),
+            loyalty
+        );
+        assert_eq!(returned_walker.state.players[opponent.index()].life, 19);
+
+        settle(&mut game);
+        assert_eq!(game.state.players[opponent.index()].life, 19);
+        assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 3);
+        assert_eq!(game.counter_count(battle, CounterKind::Defense), 5);
+    }
+}
+
+const BLOCKED_COMBATANT: CardRules = CardRules {
+    effect: Effect::Creature(3, 2),
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::SelfBecomesBlocked,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GrowCreaturesBlockingSource {
+                power: -1,
+                toughness: -1,
+            }],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::SelfBecomesBlocked,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::DamageAttackedPlayerOrPlaneswalker(1)],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::SelfBecomesBlockedByCreature,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn blocked_source_triggers_once_and_keeps_exact_departing_blockers_and_defender() {
+    let _fixture = fixture_rules::activate(&[(Card::GrizzlyBears, &BLOCKED_COMBATANT)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let attacker = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let first = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let walker = put(
+        &mut game,
+        opponent,
+        "Ajani, Strength of the Pride",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 4);
+    let defender = game.object_ref(walker);
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(
+        &mut game,
+        Action::AttackPlaneswalker {
+            card: attacker,
+            defender,
+        },
+    );
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::Block {
+            attacker,
+            blocker: first,
+        },
+    );
+    act(
+        &mut game,
+        Action::Block {
+            attacker,
+            blocker: second,
+        },
+    );
+    act(&mut game, Action::FinishBlockers);
+    order_rakdos_triggers(&mut game);
+    let mut triggers = [0; 3];
+    for item in &game.state.stack {
+        let StackKind::TriggeredAbility { ability } = item.kind else {
+            panic!("expected only combat triggers");
+        };
+        triggers[usize::from(ability)] += 1;
+    }
+    assert_eq!(triggers, [1, 1, 2]);
+
+    let mut staying = game.clone();
+    staying.remove_from_combat(second, staying.object_ref(second));
+    settle(&mut staying);
+    assert_eq!(staying.stats(first).power, 1);
+    assert_eq!(staying.stats(second).power, 2);
+    assert_eq!(staying.counter_count(walker, CounterKind::Loyalty), 3);
+
+    let original = game.object_ref(second);
+    game.move_object(attacker, Zone::Exile);
+    game.move_object(second, Zone::Exile);
+    game.move_object(second, Zone::Battlefield);
+    assert_ne!(game.object_ref(second), original);
+    settle(&mut game);
+    assert_eq!(game.stats(first).power, 1);
+    assert_eq!(game.stats(second).power, 2);
+    assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 3);
+    assert_eq!(game.state.players[player.index()].life, 22);
+    assert_eq!(game.state.players[opponent.index()].life, 20);
+}

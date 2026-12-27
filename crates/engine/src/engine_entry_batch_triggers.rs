@@ -196,6 +196,7 @@ impl Game {
     }
     pub(super) fn capture_owned_event_object_departures(&mut self, before: &[&ObjectView]) {
         let mut equipment_subjects = Vec::new();
+        let mut blocked_subjects = Vec::new();
         let mut attack_subjects = Vec::new();
         self.visit_owned_entry_packets(|item| {
             item.capture_entering_explorer_departure(before);
@@ -218,6 +219,13 @@ impl Game {
                     })
                 {
                     equipment_subjects.push(event.object);
+                }
+                if matches!(event.facts, EventObjectFacts::BlockersAtSourceDeparture(_))
+                    && before.iter().any(|view| {
+                        view.zone == Zone::Battlefield && view.reference == event.object
+                    })
+                {
+                    blocked_subjects.push(event.object);
                 }
                 event.capture_subject_characteristics(before);
                 if let EventObjectFacts::DefenderAttackDepartures(saved) = &mut event.facts {
@@ -246,8 +254,22 @@ impl Game {
         if !attack_subjects.is_empty() {
             self.capture_departing_attack_defenders(attack_subjects);
         }
-        if equipment_subjects.is_empty() {
+        if equipment_subjects.is_empty() && blocked_subjects.is_empty() {
             return;
+        }
+        let mut blockers: std::collections::BTreeMap<_, Vec<_>> = blocked_subjects
+            .into_iter()
+            .map(|subject| (subject, Vec::new()))
+            .collect();
+        if !blockers.is_empty() {
+            for &(blocker, attacker) in &self.state.blocks {
+                if let Some(row) = blockers.get_mut(&self.object_ref(attacker))
+                    && self.on_battlefield(blocker)
+                    && self.is_creature(blocker)
+                {
+                    row.push(self.object_ref(blocker));
+                }
+            }
         }
         equipment_subjects.sort_unstable();
         equipment_subjects.dedup();
@@ -262,13 +284,24 @@ impl Game {
             .collect();
         self.visit_owned_entry_packets(|item| {
             item.visit_with_captured_copies_mut(|packet| {
-                if let Some(event) = &mut packet.event_object
-                    && let EventObjectFacts::AttachedEquipment(saved) = &mut event.facts
-                    && let Some((_, current)) = equipment
-                        .iter()
-                        .find(|(subject, _)| *subject == event.object)
-                {
-                    saved.clone_from(current);
+                let Some(event) = &mut packet.event_object else {
+                    return;
+                };
+                match &mut event.facts {
+                    EventObjectFacts::AttachedEquipment(saved) => {
+                        if let Some((_, current)) = equipment
+                            .iter()
+                            .find(|(subject, _)| *subject == event.object)
+                        {
+                            saved.clone_from(current);
+                        }
+                    }
+                    EventObjectFacts::BlockersAtSourceDeparture(saved) => {
+                        if let Some(current) = blockers.get(&event.object) {
+                            saved.clone_from(current);
+                        }
+                    }
+                    _ => (),
                 }
             });
         });
