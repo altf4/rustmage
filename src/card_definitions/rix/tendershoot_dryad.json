@@ -85,5 +85,6 @@
     "oracle_text_sha256": "b478c904d600819faeb1d26def221cc06586d434f25c07a973caea430258be3b",
     "response_sha256": "eac2f6b4391b16cf8fb222546079e42f4c12bfc6541f78ca36c3bb5d851d1b08"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_green_lands_ascend.rs::tendershoot_dryad_grows_its_own_saprolings_on_either_upkeep"
 }

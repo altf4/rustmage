@@ -80,5 +80,6 @@
     "oracle_text_sha256": "c121af8c412b474e3103967e0b99be70873baed99667409ebc52a6ec97d82f12",
     "response_sha256": "c9e5e9628afa4028d94a6a01408fb20e8a14dcf4b63dbba13575ac703f83a200"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/rix_cards_green_lands_ascend.rs::arch_of_orazca_draws_only_after_the_tenth_permanent"
 }
