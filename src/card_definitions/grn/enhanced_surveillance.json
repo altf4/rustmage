@@ -90,5 +90,6 @@
     "oracle_text_sha256": "d2b72069638c73fecb2de864d93adb4e29b23e138fbf3e089f6fa50bf7899981",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::enhanced_surveillance_changes_one_look_and_exiles_as_cost"
 }

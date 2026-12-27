@@ -50,5 +50,6 @@
     "oracle_text_sha256": "82fb1bed5cbb5191f11940d1bf5ff66bfc525e3a1240f378da31d4574f7ec797",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::targeted_spells_preserve_their_surveil_and_other_effect"
 }

@@ -105,5 +105,6 @@
     "oracle_text_sha256": "844501af76da60b3d98e402cd95b047716a3e17066f271571664a6dcb6cf935e",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::guild_summit_counts_gates_tapped_and_entered"
 }

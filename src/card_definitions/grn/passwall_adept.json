@@ -75,5 +75,6 @@
     "oracle_text_sha256": "dba64f960dca5123c9642f63da6c961130de079112d93b03f31f6f34a8a9826a",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::adepts_offer_a_free_spell_or_prevent_blocking"
 }

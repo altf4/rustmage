@@ -120,5 +120,6 @@
     "oracle_text_sha256": "58aaddc62df7dff8e6fb5453e6791c55d642d44418d3a0e82377723cbdfac6f7",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::dream_eater_targets_after_the_private_look"
 }

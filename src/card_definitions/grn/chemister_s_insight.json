@@ -45,5 +45,6 @@
     "oracle_text_sha256": "ce4b9792bb65ba06948ffef27cddb9230d9a81ebfe3f58467c100001dbf7d909",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::printed_jump_start_pays_discard_and_exiles"
 }

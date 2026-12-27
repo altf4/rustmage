@@ -60,5 +60,6 @@
     "oracle_text_sha256": "9eea42d884dfcf5c865d2479aca9fc2bcf0d2430068c19d4799e07419daa6765",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_dimir_izzet.rs::surveil_creatures_use_their_printed_events"
 }
