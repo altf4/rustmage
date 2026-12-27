@@ -15958,6 +15958,7 @@ impl Card {
                             | F::ControlledPermanentColorlessTapManaBonus
                             | F::ControlledArtifactTokenTapManaBonus
                             | F::ControlledNonlandTapManaBonus
+                            | F::ControlledLandProducedTypeTapManaBonus
                             | F::AttachmentManaBonus(_)
                             | F::BasicLandTapManaBonus(_)
                     )

@@ -906,6 +906,7 @@ impl FundingState<'_> {
                                 | ControlledLandColorlessTapManaBonus
                                 | ControlledPermanentColorlessTapManaBonus
                                 | ControlledNonlandTapManaBonus
+                                | ControlledLandProducedTypeTapManaBonus
                                 | ControlledArtifactTokenTapManaBonus => false,
                                 ChosenBasicLandType | ChosenBasicLandTypeInAddition if material => {
                                     false

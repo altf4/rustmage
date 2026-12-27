@@ -243,6 +243,8 @@ pub enum StaticAbilityFragment {
     ControlledArtifactTokenTapManaBonus,
     /// Add one mana of a type actually produced by a nonland tapped for mana.
     ControlledNonlandTapManaBonus,
+    /// When the controller taps a land for mana, add one type it actually produced.
+    ControlledLandProducedTypeTapManaBonus,
     AttachedChosenColor,
     AttachmentManaBonus(ManaProduction),
     BasicLandTapManaBonus(u16),

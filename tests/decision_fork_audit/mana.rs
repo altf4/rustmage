@@ -5,6 +5,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     waiting_trigger(audit);
     variable_cost(audit);
     riot_payment(audit);
+    land_tap_bonus(audit);
     expiry(audit);
     let mut t = Deal::new(&[])
         .companion("Keruga, the Macrosage")
@@ -188,6 +189,40 @@ fn riot_payment(audit: &mut Audit) {
     }
     t.pass();
     t.first(K::EntryRiot);
+}
+
+fn land_tap_bonus(audit: &mut Audit) {
+    const BONUS: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::ControlledLandProducedTypeTapManaBonus],
+        }],
+        ..CardRules::EMPTY
+    };
+    const LAND: CardRules = CardRules {
+        effect: Effect::Land,
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                tap: true,
+                ..ActivationCost::ZERO
+            },
+            ..ability(&[Instruction::AddMana(ManaProduction::Fixed([
+                0, 1, 0, 0, 0, 1,
+            ]))])
+        }],
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Goblin Piker", "Evolving Wilds"])
+        .rules("Goblin Piker", &BONUS)
+        .rules("Evolving Wilds", &LAND)
+        .start(audit);
+    t.resolve("Goblin Piker");
+    t.land("Evolving Wilds");
+    let land = t.id("Evolving Wilds");
+    t.pick(|a| matches!(a, Action::ActivateMana { card, .. } if *card == land));
+    t.first(K::EffectMana);
 }
 
 fn expiry(audit: &mut Audit) {

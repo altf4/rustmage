@@ -904,3 +904,141 @@ fn optional_counter_removal_spans_owned_creatures_before_awarding_twice_the_actu
         assert_eq!(game.counter_count(receiver, CounterKind::PlusOne), 0);
     }
 }
+
+const LAND_MANA_BONUS: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::ControlledLandProducedTypeTapManaBonus],
+    }],
+    ..CardRules::EMPTY
+};
+
+const MIXED_LAND_MANA: Mana = [0, 1, 0, 0, 0, 1];
+const BLUE_BONUS: Mana = [0, 1, 0, 0, 0, 0];
+const COLORLESS_BONUS: Mana = [0, 0, 0, 0, 0, 1];
+
+const MIXED_LAND: CardRules = CardRules {
+    effect: Effect::Land,
+    activated: &[ActivatedAbility {
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cost: ActivationCost {
+            tap: true,
+            sacrifice: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::AddMana(ManaProduction::Tagged {
+            production: &ManaProduction::Fixed(MIXED_LAND_MANA),
+            quality: &ManaQuality {
+                restriction: ManaRestriction::ArtifactSpell,
+                spell_bonus: ManaSpellBonus::None,
+                retention: ManaRetention::Step,
+            },
+        })],
+        sorcery: false,
+        once_per_turn: false,
+        cycling: false,
+        exhaust: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn each_land_mana_provider_chooses_one_actual_type_without_the_base_restriction() {
+    let bonus = Card::from_name("Goblin Piker").unwrap();
+    let land = Card::from_name("Evolving Wilds").unwrap();
+    let _scope = fixture_rules::activate(&[(bonus, &LAND_MANA_BONUS), (land, &MIXED_LAND)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        game.state.players[player.index()].mana = [0; 6];
+        let first = spawn(&mut game, player, bonus, Zone::Battlefield);
+        let second = spawn(&mut game, player, bonus, Zone::Battlefield);
+        spawn(&mut game, player.other(), bonus, Zone::Battlefield);
+        let land = spawn(&mut game, player, land, Zone::Battlefield);
+        let land_ref = game.object_ref(land);
+        let elf = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+        let spell = put(&mut game, player, "Opt", Zone::Hand);
+        let mut nonland = game.clone();
+        choose(
+            &mut nonland,
+            |a| matches!(a, Action::TapMana { card } | Action::ActivateMana { card, .. } if *card == elf),
+        );
+        assert_eq!(
+            nonland.state.players[player.index()].mana,
+            [0, 0, 0, 0, 1, 0]
+        );
+        assert!(!nonland.mana_tap_bonus_pending());
+
+        let tap = Action::ActivateMana {
+            card: land,
+            ability: 0,
+            payment: [0; 6],
+            counter_payment: Counters::default(),
+            production: MIXED_LAND_MANA,
+        };
+        let mut no_bonus = game.clone();
+        no_bonus.move_object(first, Zone::Exile);
+        no_bonus.move_object(second, Zone::Exile);
+        act(&mut no_bonus, tap.clone());
+        assert_eq!(
+            no_bonus.available_mana(player, mana_lots::Purpose::Other),
+            [0; 6]
+        );
+        assert!(!no_bonus.mana_tap_bonus_pending());
+
+        act(&mut game, tap);
+        assert_eq!(game.object_view(land).zone, Zone::Graveyard);
+        assert_eq!(
+            game.observe(player).mana_tap_bonus_source,
+            Some(game.object_ref(first))
+        );
+        reject(
+            &mut game,
+            Action::ChooseMana {
+                production: [0, 0, 0, 0, 1, 0],
+            },
+        );
+        let checkpoint = game.snapshot();
+        let blue = Action::ChooseMana {
+            production: BLUE_BONUS,
+        };
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|a| a == &blue)
+            .unwrap();
+        act(&mut game, blue);
+        let raw = game.snapshot();
+        game.restore(&checkpoint).unwrap();
+        game.apply_index(player, game.revision(), index).unwrap();
+        assert!(game.snapshot() == raw);
+        assert_eq!(
+            game.observe(player).mana_tap_bonus_source,
+            Some(game.object_ref(second))
+        );
+        act(
+            &mut game,
+            Action::ChooseMana {
+                production: COLORLESS_BONUS,
+            },
+        );
+        assert!(!game.mana_tap_bonus_pending());
+        assert_eq!(
+            game.available_mana(player, mana_lots::Purpose::Other),
+            MIXED_LAND_MANA
+        );
+        assert!(game.mana_lots(player).iter().any(|lot| {
+            lot.quality.producer == Some(land_ref)
+                && lot.quality.restriction == ManaRestrictionView::ArtifactSpell
+        }));
+        act(&mut game, Action::AnnounceCast { card: spell });
+        pay(&mut game);
+        assert_eq!(
+            game.available_mana(player, mana_lots::Purpose::Other),
+            COLORLESS_BONUS
+        );
+    }
+}

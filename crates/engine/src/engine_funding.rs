@@ -3373,7 +3373,9 @@ impl<'g> FundingState<'g> {
                             *total = total.saturating_add(u128::from(amount));
                         }
                     }
-                    ControlledArtifactTokenTapManaBonus | ControlledNonlandTapManaBonus
+                    ControlledArtifactTokenTapManaBonus
+                    | ControlledNonlandTapManaBonus
+                    | ControlledLandProducedTypeTapManaBonus
                         if !fixed_control || self.object(id).controller == self.actor =>
                     {
                         for total in &mut bonus {

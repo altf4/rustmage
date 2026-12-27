@@ -577,6 +577,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledPermanentColorlessTapManaBonus
                             | crate::cards::StaticAbilityFragment::ControlledArtifactTokenTapManaBonus
                             | crate::cards::StaticAbilityFragment::ControlledNonlandTapManaBonus
+                            | crate::cards::StaticAbilityFragment::ControlledLandProducedTypeTapManaBonus
                             | crate::cards::StaticAbilityFragment::AttachmentManaBonus(_)
                             | crate::cards::StaticAbilityFragment::BasicLandTapManaBonus(_)
                             | crate::cards::StaticAbilityFragment::ControlledBasicLandManaMultiplier(_)
