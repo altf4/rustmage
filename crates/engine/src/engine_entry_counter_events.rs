@@ -250,21 +250,39 @@ impl Game {
                     continue;
                 }
                 for (index, ability) in source.trigger_templates() {
-                    let matches = match ability.condition.event() {
-                        TriggerCondition::ControlledCreatureCountersPlaced { first_only } => {
-                            !first_only || first
+                    let amount = match ability.condition.event() {
+                        TriggerCondition::ControlledCreatureCountersPlaced { first_only }
+                            if !first_only || first =>
+                        {
+                            None
                         }
                         TriggerCondition::ControlledCreatureCounterPlaced(kind) => {
-                            placements.clone().any(|(affected, amounts, _)| {
-                                affected == object && amounts.get(kind) > 0
-                            })
+                            let amount = placements
+                                .clone()
+                                .filter(|(affected, _, _)| *affected == object)
+                                .map(|(_, counters, _)| u128::from(counters.get(kind)))
+                                .sum::<u128>();
+                            if amount == 0 {
+                                continue;
+                            }
+                            Some(amount)
                         }
-                        _ => false,
+                        _ => continue,
                     };
-                    if matches && self.queue_trigger(source, index) {
+                    if self.queue_trigger(source, index) {
                         // This is an untargeted event-bound exact recipient. The
                         // historical first qualification is never rechecked.
-                        self.state.pending_trigger_mut().entering_object = Some(object);
+                        let trigger = self.state.pending_trigger_mut();
+                        trigger.entering_object = Some(object);
+                        if let Some(amount) = amount {
+                            trigger.set_event_object(EventObjectView {
+                                object,
+                                facts: EventObjectFacts::CounterPlacementGroup { amount },
+                                semantic_objects: None,
+                                conniver_creature: None,
+                                subtype_lki: None,
+                            });
+                        }
                     }
                 }
             }

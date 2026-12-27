@@ -1254,3 +1254,77 @@ fn greatest_power_sacrifice_compares_signed_power_and_gains_zero_when_impossible
     assert_eq!(game.object_view(lesser).zone, Zone::Battlefield);
     assert_eq!(game.state.players[caster.index()].life, 20);
 }
+
+const COUNT_PLACED_COUNTERS: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::ControlledCreatureCounterPlaced(CounterKind::PlusOne),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::PutCountersScaled {
+            subject: Subject::Source,
+            kind: CounterKind::Growth,
+            amount: AmountValue::CounterPlacementAmount,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn controlled_creature_counter_trigger_remembers_actual_entry_and_batch_amounts() {
+    const ENTRANT: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        enters: InitialCounters {
+            plus_one: 3,
+            ..CardRules::EMPTY.enters
+        },
+        ..CardRules::EMPTY
+    };
+    let provider = Card::from_name("Glorious Anthem").unwrap();
+    let creature = Card::from_name("Grizzly Bears").unwrap();
+    let _rules =
+        fixture_rules::activate(&[(provider, &COUNT_PLACED_COUNTERS), (creature, &ENTRANT)]);
+    for controller in [Player::P0, Player::P1] {
+        let mut game = scenario(controller);
+        let observer = spawn(&mut game, controller, provider, Zone::Battlefield);
+        let own = spawn(&mut game, controller, creature, Zone::Hand);
+        let other = put(&mut game, controller, "Bear Cub", Zone::Battlefield);
+        let opposing = put(
+            &mut game,
+            controller.other(),
+            "Hill Giant",
+            Zone::Battlefield,
+        );
+        let ajani = put(
+            &mut game,
+            controller,
+            "Ajani, the Greathearted",
+            Zone::Battlefield,
+        );
+        cast(&mut game, own, None);
+        resolve_next(&mut game);
+        assert_eq!(game.counter_count(own, CounterKind::PlusOne), 3);
+        // A pending trigger does not sample the recipient's later counters.
+        game.add_counter(own, CounterKind::PlusOne, 2);
+        settle(&mut game);
+        assert_eq!(game.counter_count(observer, CounterKind::Growth), 3);
+        assert_eq!(game.counter_count(own, CounterKind::PlusOne), 5);
+        activate_with_targets(&mut game, ajani, 1, &[]);
+        resolve_next(&mut game);
+        assert_eq!(game.counter_count(own, CounterKind::PlusOne), 6);
+        assert_eq!(game.counter_count(other, CounterKind::PlusOne), 1);
+        assert_eq!(game.counter_count(opposing, CounterKind::PlusOne), 0);
+        for _ in 0..2 {
+            if game
+                .legal_actions()
+                .iter()
+                .any(|action| matches!(action, Action::PutTrigger { .. }))
+            {
+                choose(&mut game, |action| {
+                    matches!(action, Action::PutTrigger { .. })
+                });
+            }
+        }
+        settle(&mut game);
+        assert_eq!(game.counter_count(observer, CounterKind::Growth), 5);
+    }
+}
