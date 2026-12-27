@@ -1182,7 +1182,7 @@ impl Game {
     ) -> Option<CardId> {
         self.exact_source_in_zone(item, zone).filter(|&source| {
             zone != TargetZone::Graveyard
-                || !CharacteristicWorld::graveyard_exile_prohibited(self, source)
+                || !ability_world::CharacteristicWorld::graveyard_exile_prohibited(self, source)
         })
     }
 

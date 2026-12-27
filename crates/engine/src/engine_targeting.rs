@@ -5159,6 +5159,7 @@ impl Game {
         payment: Mana,
         purpose: mana_lots::Purpose,
     ) {
+        let purpose = purpose.with_spell_source(item.source.map(|source| source.object));
         let outcome = self.spend_mana_for(item.controller, payment, purpose);
         if outcome.haste {
             self.grant_stack_keywords(
@@ -5979,11 +5980,10 @@ impl Game {
                     return;
                 }
             } else {
-                let outcome = self.spend_mana_for(
-                    announcement.item.controller,
-                    payment,
-                    self.purpose_for_item(&announcement.item),
-                );
+                let purpose = self
+                    .purpose_for_item(&announcement.item)
+                    .with_spell_source(announcement.item.source.map(|source| source.object));
+                let outcome = self.spend_mana_for(announcement.item.controller, payment, purpose);
                 if outcome.uncounterable {
                     self.mark_spell_uncounterable(announcement.item.id);
                 }

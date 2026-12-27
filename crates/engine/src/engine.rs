@@ -11772,7 +11772,10 @@ impl Game {
                         .last()
                         .ok_or(Error::InvalidState("stack item"))?
                         .clone();
-                    let outcome = self.spend_mana_for(actor, payment, self.purpose_for_item(&item));
+                    let purpose = self
+                        .purpose_for_item(&item)
+                        .with_spell_source(item.source.map(|source| source.object));
+                    let outcome = self.spend_mana_for(actor, payment, purpose);
                     if outcome.haste {
                         self.grant_stack_keywords(
                             item.source

@@ -625,6 +625,16 @@ impl Purpose {
         matches!(self, Self::Spell(source) if source.opposing_ice_exile)
     }
 
+    pub(super) fn with_spell_source(self, source: Option<ObjectRef>) -> Self {
+        match self {
+            Self::Spell(mut spell) => {
+                spell.source_object = source;
+                Self::Spell(spell)
+            }
+            _ => self,
+        }
+    }
+
     fn qualifying_for_paid_entry_counter(self, game: &Game) -> bool {
         let Self::Spell(spell) = self else {
             return false;
@@ -1964,7 +1974,6 @@ impl Game {
         if item.kind == StackKind::Spell && !item.is_copy {
             let mut source = Source::printed(identity.card);
             source.kinds = self.spell_face_kinds(identity.object, identity.card);
-            source.source_object = Some(identity.object);
             source.legendary = self.spell_face_legendary(identity.object, identity.card);
             source.mana_value = item.mana_value();
             source.kicked = item.cast.is_some_and(|cast| cast.kicker_count() != 0);
@@ -2017,7 +2026,6 @@ impl Game {
         let mut source = Source::printed(definition);
         let object = self.object_ref(card);
         source.kinds = self.spell_face_kinds(object, definition);
-        source.source_object = Some(object);
         source.legendary = self.spell_face_legendary(object, definition);
         if let Some(a) = self.state.announcing.as_ref().filter(|a| {
             a.item.kind == StackKind::Spell
