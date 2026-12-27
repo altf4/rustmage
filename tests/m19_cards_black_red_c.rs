@@ -246,6 +246,7 @@ fn lilianas_spoils_discards_from_its_target_then_privately_selects_a_black_card(
     assert!(game.observe(Q).library_selection.is_none());
     reject(&mut game, Action::SelectLibrary { card: red });
     act(&mut game, Action::SelectLibrary { card: black });
+    act(&mut game, Action::FinishLibrarySelection);
     settle(&mut game);
     assert_eq!(game.object_view(card).zone, Zone::Graveyard);
     assert_eq!(game.object_view(black).zone, Zone::Hand);
@@ -452,6 +453,7 @@ fn sarkhans_dragonfire_damages_then_reveals_only_the_selected_red_card() {
     assert!(game.observe(Q).library_selection.is_none());
     reject(&mut game, Action::SelectLibrary { card: black });
     act(&mut game, Action::SelectLibrary { card: red });
+    act(&mut game, Action::FinishLibrarySelection);
     settle(&mut game);
     assert_eq!(game.object_view(red).zone, Zone::Hand);
     assert_eq!(game.object_view(black).zone, Zone::Library);
