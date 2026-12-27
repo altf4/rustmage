@@ -486,6 +486,7 @@ pub(super) fn shared_any_player_activation_counters(
     use crate::cards::StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter;
 
     let mut kinds = Vec::new();
+    let mut seen = [false; CounterKind::ALL.len()];
     let mut providers = linear::IdSet::default();
     let query = std::cell::LazyCell::new(|| game.characteristic_query());
     for link in game.state.borrowed_links.as_deref().into_iter().flatten() {
@@ -515,9 +516,10 @@ pub(super) fn shared_any_player_activation_counters(
         for (index, group) in provider.card.static_ability_groups().iter().enumerate() {
             for fragment in group.fragments {
                 if let GrantLinkedExileCreatureActivationsWithCounter(kind) = *fragment
-                    && !kinds.contains(&kind)
+                    && !seen[kind as usize]
                     && query.continuous_group_available(link.source, index, group)
                 {
+                    seen[kind as usize] = true;
                     kinds.push(kind);
                 }
             }

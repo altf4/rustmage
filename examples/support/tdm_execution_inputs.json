@@ -184,7 +184,7 @@
     "crates/engine/src/engine_block_requirements.rs": "bc88399fb8847bb1b48c04a6d41206da67a27fa44fe33ca85ae4445bc2637b60",
     "crates/engine/src/engine_blocking.rs": "7914874324c9de7951426889c49d9f4ef7bf5886e25d42667e6882540cbd6ec7",
     "crates/engine/src/engine_boast.rs": "c58264dcafd26692d3a1a60d607b55ae89037c7a30ae01902f9d603f8483123f",
-    "crates/engine/src/engine_borrowed_activations.rs": "e2c96c36fcf767ec51cd01f1ebd574145f46fbf0ad7e6c58190035d8b623ec1b",
+    "crates/engine/src/engine_borrowed_activations.rs": "7584eaa7ea2c10d7aaf17c590b7600efcba42b22038223617fc03e20157fa8d2",
     "crates/engine/src/engine_card_copies.rs": "cf6015c161099bf94b7a48e7846d509852cbf029dd5faa1c57e048dfd2f32aa2",
     "crates/engine/src/engine_card_quantities.rs": "02650126b18340c22cf0a79763f845a79fff77f853e738cb094a987337660cc5",
     "crates/engine/src/engine_card_type_assignment.rs": "977717fc7d734b949fc73a061aebc40f5fc7ec6d18517631333a34434a90baea",
