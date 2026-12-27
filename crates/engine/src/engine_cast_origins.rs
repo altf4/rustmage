@@ -72,6 +72,7 @@ impl CastOrigins for Card {
                         | StaticAbilityFragment::OwnTurnGraveyardFlashbackExceptSubtype(_)
                         | StaticAbilityFragment::OwnTurnGraveyardSubtypeFlashback { .. }
                         | StaticAbilityFragment::LinkedExilePaidCastOnOwnTurnWithFlash
+                        | StaticAbilityFragment::LinkedExilePaidCastAnyOwner(_)
                         | StaticAbilityFragment::PlayLinkedExileAnyColorAtClassLevel(_)
                         | StaticAbilityFragment::PlayCollectedExileOnceEachTurn
                         | StaticAbilityFragment::PlayOwnedExileWithCounter(_)

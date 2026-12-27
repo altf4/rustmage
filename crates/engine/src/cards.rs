@@ -7020,6 +7020,8 @@ pub enum Instruction {
     ReturnOwnedGraveyardLegendaryPermanents,
     /// Return all physical cards of these kinds from your graveyard to your hand together.
     ReturnOwnGraveyardKindsToHand(u16),
+    /// Return exact current graveyard cards of the given kinds put there this turn.
+    ReturnOwnGraveyardKindsEnteredThisTurnToHand(u16),
     /// Simultaneously return the controller's nonland permanent cards.
     ReturnOwnedGraveyardNonlandPermanents,
     /// Simultaneously return the controller's nonland permanent cards up to this mana value.
@@ -13112,6 +13114,8 @@ pub enum DepartureSubject {
     AttachedToSource,
     /// The exact attached permanent was historic immediately before departing.
     HistoricAttachedToSource,
+    /// The departing permanent was an Aura or Equipment before the event.
+    AuraOrEquipment,
     SelfOnly,
     /// The source itself with the required counters, or another object that meets every filter.
     SelfOrOtherMatching,

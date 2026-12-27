@@ -153,6 +153,7 @@ impl Game {
                         | F::IntrinsicKeywords(_)
                         | F::ControlledCreatureScaling { .. }
                         | F::ControlledLegendaryCreatureBonus(_)
+                        | F::OtherControlledLegendaryCreatureBonus(_)
                         | F::ControlledMulticoloredCreatureBonus { .. }
                         | F::ControlledCreatureBonusPerSubtype { .. }
                         | F::CreatureGroupBonus { .. }

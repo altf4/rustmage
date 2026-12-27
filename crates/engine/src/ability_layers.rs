@@ -185,6 +185,8 @@ pub enum StaticAbilityFragment {
         filter: CastFilter,
         entry_counter: Option<CounterKind>,
     },
+    /// The source's current controller may pay to cast its linked cards, regardless of ownership.
+    LinkedExilePaidCastAnyOwner(CastFilter),
     /// Cast linked cards on your turn as though they had flash, spending mana of any type.
     LinkedExilePaidCastOnOwnTurnWithFlash,
     /// Play an eligible card exiled by one of your abilities once each turn.
@@ -925,6 +927,8 @@ pub enum StaticAbilityFragment {
     /// This permanent cannot be the target of an ability from an artifact source
     /// controlled by an opponent; this is not hexproof and cannot be disabled as such.
     CannotBeTargetedByOpposingArtifactAbilities,
+    /// Spells and abilities controlled by this permanent's controller may still target it.
+    CannotBeTargetedByOpposingAbilities,
     /// Opposing spells or opposing ability sources must have this color to target the permanent.
     CannotBeTargetedByOpposingSourcesWithoutColor(ChoiceColor),
     CannotBeBlockedByArtifactCreatures,
@@ -1382,6 +1386,8 @@ pub enum StaticAbilityFragment {
     },
     /// A layer-7c bonus to the source controller's current legendary creatures.
     ControlledLegendaryCreatureBonus(Stats),
+    /// A layer-7c bonus to other legendary creatures controlled by this source's controller.
+    OtherControlledLegendaryCreatureBonus(Stats),
     /// A layer-7c bonus to the source controller's multicolored creatures.
     ControlledMulticoloredCreatureBonus {
         other: bool,

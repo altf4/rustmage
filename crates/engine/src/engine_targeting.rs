@@ -3602,7 +3602,7 @@ impl Game {
         qualification: Option<TargetSourceCharacteristics<'_>>,
     ) -> bool {
         use crate::cards::StaticAbilityFragment::{
-            CannotBeTargetedByOpposingArtifactAbilities,
+            CannotBeTargetedByOpposingAbilities, CannotBeTargetedByOpposingArtifactAbilities,
             CannotBeTargetedByOpposingSourcesWithoutColor,
         };
         let object = world.object(id);
@@ -3619,7 +3619,8 @@ impl Game {
                 .filter(|fragment| {
                     matches!(
                         fragment,
-                        CannotBeTargetedByOpposingArtifactAbilities
+                        CannotBeTargetedByOpposingAbilities
+                            | CannotBeTargetedByOpposingArtifactAbilities
                             | CannotBeTargetedByOpposingSourcesWithoutColor(_)
                     )
                 })
@@ -3634,22 +3635,26 @@ impl Game {
         } else {
             self.ability_source_controller(world, source, qualification)
         };
-        let Some(opposing_controller) =
-            opposing_controller.filter(|&controller| object.controller != controller)
-        else {
-            return false;
-        };
         let ability = qualification.is_some_and(|q| q.snapshot.is_some() && q.spell.is_none());
         let qualities = std::cell::OnceCell::new();
-        let source_qualities =
-            || self.target_source_qualities(world, opposing_controller, source, qualification);
+        let source_qualities = || {
+            opposing_controller.and_then(|opponent| {
+                self.target_source_qualities(world, opponent, source, qualification)
+            })
+        };
+        let opposing_source = opposing_controller.is_some_and(|actor| actor != object.controller);
         let query = characteristic_query::CharacteristicQuery::in_world(world);
         restrictions().any(|fragment| {
             let blocks = match *fragment {
-                CannotBeTargetedByOpposingArtifactAbilities if ability => qualities
-                    .get_or_init(source_qualities)
-                    .is_some_and(|(_, kinds)| kinds & 16 != 0),
-                CannotBeTargetedByOpposingSourcesWithoutColor(color) if spell || ability => {
+                CannotBeTargetedByOpposingAbilities => ability && controller != object.controller,
+                CannotBeTargetedByOpposingArtifactAbilities if ability && opposing_source => {
+                    qualities
+                        .get_or_init(source_qualities)
+                        .is_some_and(|(_, kinds)| kinds & 16 != 0)
+                }
+                CannotBeTargetedByOpposingSourcesWithoutColor(color)
+                    if (spell || ability) && opposing_source =>
+                {
                     qualities
                         .get_or_init(source_qualities)
                         .is_some_and(|(colors, _)| colors & (1 << color.index()) == 0)

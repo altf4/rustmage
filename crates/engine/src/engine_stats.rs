@@ -860,6 +860,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledCreatureBonusPerSubtype { .. }
                             | crate::cards::StaticAbilityFragment::NontokenCreatureBonusPerSameName
                             | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureBonus(_)
+                            | crate::cards::StaticAbilityFragment::OtherControlledLegendaryCreatureBonus(_)
                             | crate::cards::StaticAbilityFragment::ControlledMulticoloredCreatureBonus { .. }
                             | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureScaling { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureSubtype { .. } | crate::cards::StaticAbilityFragment::ControlledCreatureWithCounterSubtype { .. }

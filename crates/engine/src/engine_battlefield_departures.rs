@@ -127,6 +127,9 @@ impl DepartureMatch for DepartureRule {
                         |subtype| before.has_subtype(subtype),
                     )
             }
+            DepartureSubject::AuraOrEquipment => {
+                before.has_subtype("Aura") || before.has_subtype("Equipment")
+            }
             DepartureSubject::SelfOnly => source.reference == before.reference,
         };
         related

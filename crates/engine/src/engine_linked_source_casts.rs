@@ -689,6 +689,20 @@ impl Game {
                             usage: None,
                         }
                     }
+                    StaticAbilityFragment::LinkedExilePaidCastAnyOwner(filter)
+                        if self.proposed_spell_matches(player, object, spell, filter) =>
+                    {
+                        LinkedExilePaidCast {
+                            source,
+                            entry_counter: None,
+                            grants_flash: false,
+                            spend_any_mana: false,
+                            life_instead_of_mana: false,
+                            free: false,
+                            exile_on_graveyard: false,
+                            usage: None,
+                        }
+                    }
                     StaticAbilityFragment::LinkedExilePaidCastOnOwnTurnWithFlash
                         if self.state.active == player =>
                     {

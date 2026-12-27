@@ -11061,6 +11061,27 @@ impl Game {
                     let events = self.move_objects_raw(&cards, Zone::Hand);
                     self.finish_zone_events(&events, &[]);
                 }
+                Instruction::ReturnOwnGraveyardKindsEnteredThisTurnToHand(kinds) => {
+                    let cards = self
+                        .state
+                        .graveyard_entries
+                        .as_ref()
+                        .into_iter()
+                        .flat_map(|rows| rows.iter())
+                        .filter_map(|&reference| {
+                            let id = reference.card;
+                            let object = &self.state.objects[id as usize];
+                            (object.zone == Zone::Graveyard
+                                && object.owner == item.controller
+                                && object.is_card()
+                                && self.object_ref(id) == reference
+                                && self.object_kinds(id, object) & kinds != 0)
+                                .then_some(id)
+                        })
+                        .collect::<Vec<_>>();
+                    let events = self.move_objects_raw(&cards, Zone::Hand);
+                    self.finish_zone_events(&events, &[]);
+                }
                 Instruction::ReturnOwnedGraveyardPermanentsOfKinds(kinds) => {
                     self.return_owned_graveyard_permanents(
                         &item,

@@ -680,7 +680,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         }
                     }
                     let legendary_bonus = match *fragment {
-                        StaticAbilityFragment::ControlledLegendaryCreatureBonus(bonus) => {
+                        StaticAbilityFragment::ControlledLegendaryCreatureBonus(bonus)
+                        | StaticAbilityFragment::OtherControlledLegendaryCreatureBonus(bonus) => {
                             Some((bonus, None))
                         }
                         StaticAbilityFragment::ControlledLegendaryCreatureScaling {
@@ -690,6 +691,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         _ => None,
                     };
                     if let Some((bonus, value)) = legendary_bonus
+                        && (source != id
+                            || !matches!(
+                                fragment,
+                                StaticAbilityFragment::OtherControlledLegendaryCreatureBonus(_)
+                            ))
                         && object.controller == self.object(id).controller
                         && self.legendary(id)
                         && self.continuous_fragment_available(source, |candidate| {
