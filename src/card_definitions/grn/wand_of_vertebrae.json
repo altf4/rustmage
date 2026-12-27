@@ -110,5 +110,6 @@
     "oracle_text_sha256": "2e30614e376f4f6c7c9ae1b155dc4ba6d3a0bfede705549437e21977d762462b",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_black.rs::wand_of_vertebrae_pays_exact_exile_and_shuffles_selected_owned_grave_cards"
 }

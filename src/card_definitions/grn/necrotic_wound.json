@@ -80,5 +80,6 @@
     "oracle_text_sha256": "74d77dab8ca234f5ac22cd1fbbaa2867317cc6e12fca46cd84e477fb25b6be95",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_black.rs::necrotic_wound_shrinks_an_exact_target_and_replaces_its_later_death"
 }

@@ -75,5 +75,6 @@
     "oracle_text_sha256": "967662ed1ef8102d825f53152b98e69999fed7aa44232914d2eb7a68c1052a6c",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_black.rs::each_locket_taps_for_both_colors_and_supports_all_five_hybrid_payments"
 }

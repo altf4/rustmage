@@ -50,5 +50,6 @@
     "oracle_text_sha256": "1a3c963b3c089d7d6a6ec3848e8caff20dfc0c3706e3406f422d1ab4c9d5cfae",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_black.rs::black_creatures_enter_with_printed_stats_and_keywords"
 }

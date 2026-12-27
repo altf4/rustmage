@@ -90,5 +90,6 @@
     "oracle_text_sha256": "0f0e9dccbefacc1fce11e56ff26fb179aba05499b697742fa6db5079f78333db",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_black.rs::kraul_swarm_discards_only_a_creature_and_returns_from_the_graveyard"
 }

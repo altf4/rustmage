@@ -65,5 +65,6 @@
     "oracle_text_sha256": "e82c3352838b88eb1d4c827a27b81f879ed99c87bec4eadec0a6ed64adf45cb0",
     "response_sha256": "00dfcc48b2f504caab25ce8bb3f4a6d88076b5dc14945b663698fb4e132438c9"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_black.rs::grn_factories_preserve_their_colors_keywords_and_command_triggers"
 }

@@ -95,5 +95,6 @@
     "oracle_text_sha256": "67a93c2aeb3090c7815d5b0ab1918ee0f991625aa6db08926c211b90148305dd",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_black.rs::undercity_necrolisk_sacrifices_another_creature_for_its_counter_and_menace"
 }

@@ -150,5 +150,6 @@
     "oracle_text_sha256": "73d47d36f7aaaa45e8016b89c159622f1c94b91dbbbb7ccafaf4f076c64b1a30",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_black.rs::chamber_sentry_counts_paid_colors_and_couples_the_two_printed_x_costs"
 }

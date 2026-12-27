@@ -60,5 +60,6 @@
     "oracle_text_sha256": "c0ec032eee58720c841d310d69a9b400a5fa8a80eae7901a565034c0d489e4ef",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_black.rs::monument_grows_for_cast_gold_spells_and_ritual_of_soot_checks_creature_mana_value"
 }

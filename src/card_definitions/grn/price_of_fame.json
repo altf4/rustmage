@@ -80,5 +80,6 @@
     "oracle_text_sha256": "0bdab2e2a17eebf3ec6e3f0567f54e02ce2032073e4a15b58adefa47de8e93b4",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_black.rs::price_of_fame_discounts_the_legendary_creature_and_keeps_surveil"
 }

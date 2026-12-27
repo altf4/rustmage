@@ -75,5 +75,6 @@
     "oracle_text_sha256": "0bd2133da44cdb2eb1ba409dfda98e2510ffbf7c599581121f0c3d9df815e93f",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_black.rs::gatekeeper_and_glaive_count_only_the_relevant_controllers_actual_gates"
 }

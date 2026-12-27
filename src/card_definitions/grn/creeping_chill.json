@@ -65,5 +65,6 @@
     "oracle_text_sha256": "bae083577c27d0fc12fff185850c0d1897683270749b652aac776703be96eb55",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_black.rs::creeping_chill_uses_the_same_life_and_damage_on_cast_and_paid_self_mill"
 }

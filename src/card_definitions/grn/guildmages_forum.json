@@ -95,5 +95,6 @@
     "oracle_text_sha256": "fba17527cb91bef48570c5a4aa07f3c5040fb9ce8028faf6eec5aa993733715a",
     "response_sha256": "cf6ed10b2336ecd726b63acf56144e4fe072e5ed7a79829dd24e5e93be099c9c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_black.rs::chromatic_lantern_grants_exact_lands_mana_and_only_forum_mana_pays_for_the_counter"
 }

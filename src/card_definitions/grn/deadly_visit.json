@@ -50,5 +50,6 @@
     "oracle_text_sha256": "fe34a86b694ffe725f24fcd86cdee4a24271793e253d20d44eb21784f3200408",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_black.rs::deadly_visit_and_mephitic_vapors_change_the_board_before_surveil"
 }

@@ -70,5 +70,6 @@
     "oracle_text_sha256": "619a29d139794c7aa8d4627996bf5d5d33221886a0da39cc17eddb533343454d",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_black.rs::severed_strands_uses_sacrificed_toughness_and_spinal_centipede_targets_an_ally"
 }

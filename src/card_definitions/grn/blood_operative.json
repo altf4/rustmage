@@ -100,5 +100,6 @@
     "oracle_text_sha256": "06e8c23de2d7839ad877a1bf1e7359abf876a7fad81dd512d6c7858f05c184bb",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_black.rs::surveil_from_the_battlefield_drains_once_and_can_return_blood_operative"
 }

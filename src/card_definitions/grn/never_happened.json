@@ -95,5 +95,6 @@
     "oracle_text_sha256": "45fd1efd65395d0f5e452b94ad4edcc04ddbc0b7d69631d7bc797b665e384d25",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_black.rs::never_happened_and_pilfering_imp_separate_revealed_hand_and_graveyard"
 }

@@ -60,5 +60,6 @@
     "oracle_text_sha256": "145f6f76bfe9f499141a8ec22f9184752a243fec7e304ba3a3510733db08b2f5",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_black.rs::barrier_and_doom_whisperer_offer_actual_private_surveil_choices"
 }

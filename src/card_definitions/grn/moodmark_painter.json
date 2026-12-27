@@ -105,5 +105,6 @@
     "oracle_text_sha256": "9e1c2d2a3255b134ce1f945f15ab06d34a14aa831291b96e93aa2e8ee23fe0f0",
     "response_sha256": "6aed18ce399e7668270c5e902a46cb743e1506f2e3904c9f7aad561d24d1689f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/grn_cards_black.rs::black_undergrowth_uses_only_owned_creature_cards_in_the_current_graveyard"
 }
