@@ -198,3 +198,139 @@ fn greater_power_collector_uses_the_entrants_latest_departure_and_signed_power()
     settle(&mut game);
     assert_eq!(game.counter_count(collector, CounterKind::PlusOne), 1);
 }
+
+const CREATURE_OWNERS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::OwnersGainControlOfOwnedCreatures],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn creature_owners_receive_current_creatures_from_both_sides_with_a_new_timestamp() {
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(opt, &CREATURE_OWNERS)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let own = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let theirs = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    let returned = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let artifact = put(&mut game, player, "Springleaf Drum", Zone::Battlefield);
+    let land = put(&mut game, opponent, "Plains", Zone::Battlefield);
+    game.record_fixed_control_batch([
+        (game.object_ref(own), opponent),
+        (game.object_ref(theirs), player),
+        (game.object_ref(returned), opponent),
+        (game.object_ref(artifact), opponent),
+        (game.object_ref(land), player),
+    ]);
+    game.record_control(game.object_ref(returned), player, Some(game.state.turn));
+
+    let effect = spawn(&mut game, player, opt, Zone::Hand);
+    cast(&mut game, effect, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(own).controller, player);
+    assert_eq!(game.object_view(theirs).controller, opponent);
+    assert_eq!(game.object_view(returned).controller, player);
+    assert_eq!(game.object_view(artifact).controller, opponent);
+    assert_eq!(game.object_view(land).controller, player);
+    game.finish_cleanup();
+    assert_eq!(game.object_view(returned).controller, player);
+    assert_eq!(game.object_view(artifact).controller, opponent);
+}
+
+const GRAVEYARD_CREATURES: AmountValue = AmountValue::Stat(StatValue::Count(CountFilter {
+    zone: CountZone::Graveyard,
+    relation: 0,
+    kind: 1,
+    exclude: 0,
+    subtype: None,
+    basic: false,
+    other: false,
+    cards_only: true,
+}));
+
+const GREEN_PERMANENT_LOOK: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfCast,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            spec: LibrarySelectionSpec {
+                look: 0,
+                count: LibrarySelectionCount::Fixed(1),
+                filter: LibrarySelectionFilter::AllOf(&[
+                    LibrarySelectionFilter::Permanent,
+                    LibrarySelectionFilter::Color(ChoiceColor::Green),
+                ]),
+                optional: true,
+                reveal: true,
+                remainder: LibraryRemainder::BottomRandom,
+            },
+            look: LibraryLook::Amount(GRAVEYARD_CREATURES),
+            destination: LibraryPickDestination::Battlefield,
+            public: true,
+            maximum_mana_value: Some(GRAVEYARD_CREATURES),
+        })],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn public_library_choice_filters_color_membership_with_live_mana_value_ceiling() {
+    let giant = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(giant, &GREEN_PERMANENT_LOOK)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let effect = spawn(&mut game, player, giant, Zone::Hand);
+    for _ in 0..4 {
+        put(&mut game, player, "Bear Cub", Zone::Graveyard);
+    }
+    let cards = [
+        "Tatyova, Benthic Druid",
+        "Colossal Dreadmaw",
+        "Cultivate",
+        "Shock",
+        "Pollenbright Druid",
+    ]
+    .map(|name| put(&mut game, player, name, Zone::Library));
+    cast(&mut game, effect, None);
+    assert_eq!(game.state.stack.len(), 2);
+    let late_card = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+    game.move_object(late_card, Zone::Graveyard);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+
+    let choice = game.observe(player).library_selection.unwrap();
+    assert_eq!(
+        choice.candidates,
+        [cards[4], cards[0]].map(|card| game.object_ref(card))
+    );
+    assert_eq!(
+        game.observe(player.other())
+            .library_selection
+            .unwrap()
+            .remaining
+            .len(),
+        5
+    );
+    assert!(
+        game.legal_actions()
+            .contains(&Action::FinishLibrarySelection)
+    );
+    let start = game.snapshot();
+    act(&mut game, Action::SelectLibrary { card: cards[0] });
+    act(&mut game, Action::FinishLibrarySelection);
+    assert_eq!(game.object_view(effect).zone, Zone::Stack);
+    assert_eq!(game.object_view(cards[0]).zone, Zone::Battlefield);
+    let remaining = &game.state.players[player.index()].library;
+    assert!(cards[1..].iter().all(|card| remaining[..4].contains(card)));
+
+    game.restore(&start).unwrap();
+    act(&mut game, Action::FinishLibrarySelection);
+    assert_eq!(game.object_view(effect).zone, Zone::Stack);
+    let remaining = &game.state.players[player.index()].library;
+    assert!(cards.iter().all(|card| remaining[..5].contains(card)));
+}

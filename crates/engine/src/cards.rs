@@ -1957,6 +1957,8 @@ pub enum LibrarySelectionFilter {
     NonSubtype(&'static str),
     Keyword(Keywords),
     ColorCount(ColorCount),
+    /// A card's current colors include this color.
+    Color(ChoiceColor),
     AnyOf(&'static [LibrarySelectionFilter]),
     AllOf(&'static [LibrarySelectionFilter]),
     CreaturePowerAtMost(i32),
@@ -9272,6 +9274,8 @@ pub enum Instruction {
     GainControlTargetsWhileSourceControlled,
     /// All owners gain control simultaneously, including of permanents they already control.
     OwnersGainControlOfOwnedPermanents,
+    /// All owners gain control of their current creatures with one timestamp.
+    OwnersGainControlOfOwnedCreatures,
     GrantKeywordsWhileSourceControlled(Keywords),
     /// Take the untargeted event permanent while the exact event Aura remains attached.
     GainControlWhileEventAuraAttached,

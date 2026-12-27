@@ -21642,7 +21642,10 @@ impl Game {
                         SourceLinkedEffectKind::BlockLockUntilCleanup,
                     );
                 }
-                Instruction::OwnersGainControlOfOwnedPermanents => {
+                Instruction::OwnersGainControlOfOwnedPermanents
+                | Instruction::OwnersGainControlOfOwnedCreatures => {
+                    let creatures_only =
+                        matches!(instruction, Instruction::OwnersGainControlOfOwnedCreatures);
                     let recipients: Vec<_> = self
                         .state
                         .objects
@@ -21650,7 +21653,7 @@ impl Game {
                         .enumerate()
                         .filter_map(|(i, object)| {
                             let id = i as CardId;
-                            self.on_battlefield(id)
+                            (self.on_battlefield(id) && (!creatures_only || self.is_creature(id)))
                                 .then(|| (self.object_ref(id), object.owner))
                         })
                         .collect();
