@@ -1,0 +1,64 @@
+{
+  "name": "Giant Dustwasp",
+  "catalogue_id": 16844,
+  "oracle_id": "5f4e45c1-2bd2-4741-bb97-b6a324c574ba",
+  "facts_sha256": "f63feaf6190ceeb68a52e80423e2e7ed70f27bf2ee4d1ebafc1466f2c064aadc",
+  "physical_metadata_sha256": "5d7da4dd007cf0c6a86dd0471a5e7cefd00eb317d750a39b8e30a96341551a88",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GiantDustwasp.java",
+  "java_sha256": "3e393a9c47adbd1ae3d6e70d849db2541fa5843f7ddfa4e88ab3282104281ac3",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/SuspendAbility.java",
+      "sha256": "a274a7e7a0b7e2f5509691be21be5b47e04c69992c38e22a6de1081c4ba58abf"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c8aec78a-9fd4-4cf9-a9ec-e234f6a552e4",
+    "set": "tsr",
+    "collector_number": "206",
+    "uri": "https://scryfall.com/card/tsr/206/giant-dustwasp?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c8aec78a-9fd4-4cf9-a9ec-e234f6a552e4",
+    "type_line": "Creature — Insect",
+    "oracle_text_sha256": "f8f6dc0bce043697c71306d00086b94cf28363e50f7d3464026f646b615af504",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered15.rs::suspended_creatures_keep_their_keywords_and_gain_haste"
+}

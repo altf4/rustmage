@@ -581,6 +581,12 @@ impl Game {
                 {
                     PaidCastAlternative::PrintedGraveyardExile { mana, kinds }
                 }
+                StaticAbilityFragment::SelfAlternativeWithPayment { mana, guard, .. }
+                    if offers_normal_mana
+                        && self.step_guard(*guard, actor, self.object_ref(card), false) =>
+                {
+                    PaidCastAlternative::Printed(mana)
+                }
                 StaticAbilityFragment::SelfAlternativeManaCost(cost)
                 | StaticAbilityFragment::SelfAlternativeManaAndTapPermanents {
                     mana: cost, ..

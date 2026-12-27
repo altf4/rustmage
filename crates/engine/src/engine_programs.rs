@@ -7072,6 +7072,7 @@ impl Game {
                     | Instruction::ExtraTurnForTargetPlayer { .. }
                     | Instruction::UntapOwnAndTapOtherTargets
                     | Instruction::DestroyAllTargets
+                    | Instruction::DestroyWithoutRegeneration
                     | Instruction::DestroyTargetsRememberCopies { .. }
                     | Instruction::CastTargetedGraveyardFreeRemembering
                     | Instruction::ReturnGraveyardTargetsToHandOrBattlefield { .. }
@@ -11477,6 +11478,11 @@ impl Game {
                 Instruction::ReturnBattlefieldCountOpposingControllers(filters) => {
                     self.return_battlefield_group(&item, filters, false, None, true);
                 }
+                Instruction::AffectBattlefieldGroup {
+                    filters,
+                    predicate,
+                    effect,
+                } => self.affect_battlefield_group(&item, filters, predicate, effect),
                 Instruction::DamageBattlefield {
                     filters,
                     players,
@@ -15536,6 +15542,28 @@ impl Game {
                 }
                 Instruction::ProhibitBlocksByPowerThisTurn { players, maximum } => {
                     self.prohibit_blocks_by_power_this_turn(&item, players, maximum);
+                }
+                Instruction::ProhibitBlocksWithColorsThisTurn(colors) => {
+                    self.state
+                        .combat_rules
+                        .get_or_insert_with(Default::default)
+                        .blocker_colors_prohibited_this_turn |= colors;
+                }
+                Instruction::ProhibitMonocoloredBlocksThisTurn => {
+                    self.state
+                        .combat_rules
+                        .get_or_insert_with(Default::default)
+                        .monocolored_cannot_block_this_turn = true;
+                }
+                Instruction::ProhibitBlocksWithSubtypeThisTurn(subtype) => {
+                    let subtypes = &mut self
+                        .state
+                        .combat_rules
+                        .get_or_insert_with(Default::default)
+                        .blocker_subtypes_prohibited_this_turn;
+                    if !subtypes.contains(&subtype) {
+                        subtypes.push(subtype);
+                    }
                 }
                 Instruction::ProhibitNonflyingBlocksThisTurn => {
                     self.state
@@ -20419,7 +20447,9 @@ impl Game {
                     self.tap_permanents_and_prevent_players_next_untap(&item, players, kinds);
                 }
                 Instruction::TapPlayerPermanents(players)
+                | Instruction::TapPlayerLands(players)
                 | Instruction::TapNonlandsAndSkipNextUntap(players) => {
+                    let lands_only = matches!(instruction, Instruction::TapPlayerLands(_));
                     let lock_nonlands =
                         matches!(instruction, Instruction::TapNonlandsAndSkipNextUntap(_));
                     let selected = self.program_players(players, &item).collect::<Vec<_>>();
@@ -20432,6 +20462,7 @@ impl Game {
                             let id = id as CardId;
                             (o.zone == Zone::Battlefield
                                 && selected.contains(&o.controller)
+                                && (!lands_only || self.current_kinds(id) & 2 != 0)
                                 && (!lock_nonlands || self.current_kinds(id) & 2 == 0))
                                 .then_some(id)
                         })
@@ -20572,8 +20603,12 @@ impl Game {
                         self.untap_objects(&ids, untap_rules::UntapCause::Effect);
                     }
                 }
+                Instruction::TapCreaturesWithoutColor { filter, color } => {
+                    let recipients = self.creature_group_by_color(&item, filter, color, false);
+                    self.tap_objects_as(item.controller, &recipients);
+                }
                 Instruction::UntapColoredCreatures { filter, color } => {
-                    let recipients = self.colored_creature_group(&item, filter, color);
+                    let recipients = self.creature_group_by_color(&item, filter, color, true);
                     self.untap_objects(&recipients, untap_rules::UntapCause::Effect);
                 }
                 Instruction::TapEventObjectAndSkipNextUntap => {
@@ -21541,13 +21576,18 @@ impl Game {
                         keywords,
                     );
                 }
-                Instruction::GrantChosenColorHexproof(subject) => {
-                    let color = self
-                        .resolution_chosen_color()
-                        .ok_or("hexproof color chosen")?;
+                Instruction::GrantChosenColorHexproof(subject)
+                | Instruction::GrantChosenColorProtection(subject) => {
+                    let color = self.resolution_chosen_color().ok_or("grant color chosen")?;
                     let ids = self.keyword_subjects(&item, subject);
-                    let source = item.source.ok_or("hexproof grant source")?.object;
-                    self.grant_keyword_effects(&ids, source, Keywords::hexproof_from_color(color));
+                    let source = item.source.ok_or("keyword grant source")?.object;
+                    let keywords =
+                        if matches!(instruction, Instruction::GrantChosenColorProtection(_)) {
+                            Keywords::protection_from_color(color)
+                        } else {
+                            Keywords::hexproof_from_color(color)
+                        };
+                    self.grant_keyword_effects(&ids, source, keywords);
                 }
                 Instruction::CannotBeBlockedByChosenColor(subject) => {
                     let color = self
@@ -21750,7 +21790,7 @@ impl Game {
                     color,
                     keywords,
                 } => {
-                    let recipients = self.colored_creature_group(&item, filter, color);
+                    let recipients = self.creature_group_by_color(&item, filter, color, true);
                     let source = item.source.ok_or("keyword grant has a source")?.object;
                     self.grant_keyword_effects(&recipients, source, keywords);
                 }
@@ -22852,6 +22892,12 @@ impl Game {
                 Instruction::PreventDamagedCreaturesBlockingThisTurn => {
                     self.prevent_damaged_creatures_blocking(&item)
                 }
+                Instruction::PreventTargetAttackAndBlockThisTurn => {
+                    self.resolve_source_linked_effect(
+                        &item,
+                        SourceLinkedEffectKind::CombatLockUntilCleanup,
+                    );
+                }
                 Instruction::PreventTargetsBlockingThisTurn => {
                     self.resolve_source_linked_effect(
                         &item,
@@ -23576,6 +23622,12 @@ impl Game {
                         );
                     }
                     self.move_target_batch(&targets, destination);
+                }
+                Instruction::Regenerate(subject) => {
+                    self.grant_regeneration(&item, subject);
+                }
+                Instruction::DestroyWithoutRegeneration => {
+                    self.destroy_without_regeneration(&item.targets);
                 }
                 Instruction::DestroySource => {
                     self.destroy_objects_outcome(item.source.map(|source| source.object));

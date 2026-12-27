@@ -1,0 +1,79 @@
+{
+  "name": "Devoted Druid",
+  "catalogue_id": 16868,
+  "oracle_id": "cb814e16-acf7-41d5-a357-1323dcc369f3",
+  "facts_sha256": "203f7eb95c9e7776dfe773253a16d82d91d8408614f21218e7fff23fbb7f3a31",
+  "physical_metadata_sha256": "9883473aae24ef1d5647bf36d0e29194bc63bb0990b1531ae2008b2108a43f3e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DevotedDruid.java",
+  "java_sha256": "cf0c4120057a253d10200e9f8e2549fe613c8bb34e6aaec146078115d4fbb29b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleActivatedAbility.java",
+      "sha256": "db94fb83e343cb87799b0b9f07f487e017d17a8d0b4252abadf57d4cbefbff89"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/PutCountersSourceCost.java",
+      "sha256": "6ee6f6dcdd9c90ead2c8eed813fc89ed3236b8e6b8c3d1686fe0d23e8aff96da"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/UntapSourceEffect.java",
+      "sha256": "8c7620af194cc7b4085783cc6bc7d8644e670a0c96931c087ecb4a3b7bd6ac71"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/GreenManaAbility.java",
+      "sha256": "77cae7fc213823ee0bdb2f8447f60c1323776dae061b5062edacc26fd304808c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/counters/CounterType.java",
+      "sha256": "d64dd5cd9a6f3818e7f21ef2d09bc1917b61352ce8650b37e69c2a1a37456753"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "22589a81-3ea8-4e78-98c9-c015e7539cf9",
+    "set": "ecc",
+    "collector_number": "104",
+    "uri": "https://scryfall.com/card/ecc/104/devoted-druid?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/22589a81-3ea8-4e78-98c9-c015e7539cf9",
+    "type_line": "Creature — Elf Druid",
+    "oracle_text_sha256": "c3f8ea799f8fa5b646a4746079bd04132ababbae4edb84130596d6b978a82e47",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/activated17.rs::the_druid_can_untap_then_pay_a_lethal_counter"
+}

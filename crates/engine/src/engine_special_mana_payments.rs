@@ -10,6 +10,7 @@ pub enum ManaPaymentAction {
     PayRoomUnlock,
     PayPlot,
     PayForetell,
+    PaySuspend,
     PayResolutionMana,
     PayCompanion,
 }
@@ -30,6 +31,7 @@ impl From<ManaPaymentChoice> for Action {
             ManaPaymentAction::PayRoomUnlock => Self::PayRoomUnlock { payment },
             ManaPaymentAction::PayPlot => Self::PayPlot { payment },
             ManaPaymentAction::PayForetell => Self::PayForetell { payment },
+            ManaPaymentAction::PaySuspend => Self::PaySuspend { payment },
             ManaPaymentAction::PayResolutionMana => Self::PayResolutionMana { payment },
             ManaPaymentAction::PayCompanion => Self::PayCompanion { payment },
         }
@@ -45,6 +47,7 @@ pub(super) fn special_mana_payments(actions: &[Action]) -> Vec<ManaPaymentChoice
                 Action::PayRoomUnlock { payment } => (ManaPaymentAction::PayRoomUnlock, payment),
                 Action::PayPlot { payment } => (ManaPaymentAction::PayPlot, payment),
                 Action::PayForetell { payment } => (ManaPaymentAction::PayForetell, payment),
+                Action::PaySuspend { payment } => (ManaPaymentAction::PaySuspend, payment),
                 Action::PayResolutionMana { payment } => {
                     (ManaPaymentAction::PayResolutionMana, payment)
                 }

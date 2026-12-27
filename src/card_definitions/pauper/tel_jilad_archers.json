@@ -1,0 +1,64 @@
+{
+  "name": "Tel-Jilad Archers",
+  "catalogue_id": 16859,
+  "oracle_id": "939203ec-3de4-44d8-932e-63a32e5f2d47",
+  "facts_sha256": "06e41e9951782cd4fca4532937d0650232edf052f0fcc378688012bfbd12d140",
+  "physical_metadata_sha256": "4b6161edaeb9d3df3fe8b24e93e53716a91b2b33d0e0acaa549c55c4489b52a1",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TelJiladArchers.java",
+  "java_sha256": "d5489b279f88f4068c2009aeeda79480574441e4b0a930b59c897b1a6c0f4dbb",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ProtectionAbility.java",
+      "sha256": "9e9e989ed896c2061243d8db26a7d6a364116b654a8477bbeb52c613e9d943cd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReachAbility.java",
+      "sha256": "99cf1067899dff68c26a4d403159b7f70653df59b029831c5b4979f4e2afc559"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterArtifactCard.java",
+      "sha256": "b83bf74eb3350828f9e0d61a716272f06439b9752ece9b10b041b03ee0dc32d4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3a1fde33-e86a-4146-9c90-4616a5fc0868",
+    "set": "mrd",
+    "collector_number": "131",
+    "uri": "https://scryfall.com/card/mrd/131/tel-jilad-archers?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3a1fde33-e86a-4146-9c90-4616a5fc0868",
+    "type_line": "Creature — Elf Archer",
+    "oracle_text_sha256": "bb2c44751bb5569089a980223bacfce1e6616440239925fc3c092707af1d6d5f",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered16.rs::artifacts_cannot_equip_or_block_protected_creatures"
+}

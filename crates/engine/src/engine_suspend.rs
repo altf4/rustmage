@@ -49,25 +49,41 @@ impl Game {
         }
     }
     fn has_suspend(&self, object: ObjectRef) -> bool {
-        self.object_ref(object.card) == object
-            && self.state.objects[object.card as usize].zone == Zone::Exile
-            && self.state.objects[object.card as usize].is_card()
-            && self
-                .state
-                .suspend
-                .as_ref()
-                .is_some_and(|state| state.cards.contains(&object))
+        self.is_exact_face_up_exile_card(object)
+            && (self.state.objects[object.card as usize]
+                .card
+                .suspend_cost()
+                .is_some()
+                || self
+                    .state
+                    .suspend
+                    .as_ref()
+                    .is_some_and(|state| state.cards.contains(&object)))
     }
     pub(super) fn suspend_views(&self) -> Option<Vec<ObjectRef>> {
-        let cards: Vec<_> = self
+        let mut cards: Vec<_> = self
             .state
             .suspend
-            .as_ref()?
-            .cards
             .iter()
-            .copied()
+            .flat_map(|state| state.cards.iter().copied())
             .filter(|&object| self.has_suspend(object))
             .collect();
+        // An unrelated effect may put time counters on a card already in
+        // exile. Its printed ability applies independently of how it got there.
+        for row in self
+            .state
+            .named_counters
+            .iter()
+            .flat_map(|rows| rows.iter())
+        {
+            let object = row.object();
+            if row.count(CounterKind::Time) != 0
+                && self.has_suspend(object)
+                && !cards.contains(&object)
+            {
+                cards.push(object);
+            }
+        }
         (!cards.is_empty()).then_some(cards)
     }
     pub(super) fn forget_suspend_card(&mut self, object: ObjectRef) {
@@ -98,8 +114,16 @@ impl Game {
         {
             return;
         }
-        let physical = self.state.objects[source.id as usize].is_card();
-        let moved = self.move_object(source.id, Zone::Exile);
+        self.exile_with_suspend(source.id, time, replacements::ResumeMode::Program);
+    }
+    pub(super) fn exile_with_suspend(
+        &mut self,
+        card: CardId,
+        time: u16,
+        mode: replacements::ResumeMode,
+    ) {
+        let physical = self.state.objects[card as usize].is_card();
+        let moved = self.move_object(card, Zone::Exile);
         if !physical || !moved.moved || moved.destination != Zone::Exile {
             return;
         }
@@ -107,12 +131,7 @@ impl Game {
         if !state.cards.contains(&moved.after) {
             state.cards.push(moved.after);
         }
-        self.effect_counter(
-            source.id,
-            CounterKind::Time,
-            u64::from(time),
-            replacements::ResumeMode::Program,
-        );
+        self.effect_counter(card, CounterKind::Time, u64::from(time), mode);
     }
     fn queue_suspend_trigger(&mut self, object: ObjectRef, kind: StackKind) {
         let owner = self.state.objects[object.card as usize].owner;
@@ -124,20 +143,12 @@ impl Game {
         self.state.pending_triggers.push(item);
     }
     pub(super) fn queue_suspend_upkeep(&mut self) {
-        let cards: Vec<_> = self.state.suspend.as_ref().map_or_else(Vec::new, |state| {
-            state
-                .cards
-                .iter()
-                .copied()
-                .filter(|&object| {
-                    self.has_suspend(object)
-                        && self.state.objects[object.card as usize].owner == self.state.active
-                        && self.counter_count(object.card, CounterKind::Time) > 0
-                })
-                .collect()
-        });
-        for object in cards {
-            self.queue_suspend_trigger(object, StackKind::SuspendTick);
+        for object in self.suspend_views().into_iter().flatten() {
+            if self.state.objects[object.card as usize].owner == self.state.active
+                && self.counter_count(object.card, CounterKind::Time) > 0
+            {
+                self.queue_suspend_trigger(object, StackKind::SuspendTick);
+            }
         }
         let grants = self
             .state
@@ -411,7 +422,7 @@ impl Game {
         if !self.has_suspend(source.object) {
             return false;
         }
-        self.state.suspend.as_mut().or_rollback("suspend").offering = Some(source.object);
+        self.state.suspend.get_or_insert_default().offering = Some(source.object);
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
             additional_origin: None,
             include_owned_viewable_exile: false,

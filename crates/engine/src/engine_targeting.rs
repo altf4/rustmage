@@ -525,7 +525,7 @@ impl Announcement {
             _ => self.printed_additional_cost(),
         }
     }
-    pub(super) fn printed_alternative_tap_cost(&self) -> Option<AdditionalCost> {
+    pub(super) fn printed_alternative_payment(&self) -> Option<AdditionalCost> {
         let cost = self.item.cast?.printed_mana_alternative?;
         self.item
             .source?
@@ -534,6 +534,11 @@ impl Announcement {
             .iter()
             .flat_map(|group| group.fragments)
             .find_map(|fragment| match *fragment {
+                StaticAbilityFragment::SelfAlternativeWithPayment { mana, payment, .. }
+                    if mana == cost =>
+                {
+                    Some(*payment)
+                }
                 StaticAbilityFragment::SelfAlternativeManaAndTapPermanents {
                     mana,
                     count,
@@ -666,7 +671,7 @@ impl Announcement {
                     .cast
                     .filter(|cast| cast.kicker == Some(true))
                     .and_then(|_| card.kicker_additional_cost())
-                    .or_else(|| self.printed_alternative_tap_cost())
+                    .or_else(|| self.printed_alternative_payment())
                     .or_else(|| {
                         (self.item.cast?.additional_cost_route != Some(AdditionalCostRoute::Mana))
                             .then(|| card.additional_cost())
@@ -4195,6 +4200,37 @@ impl Game {
         }
     }
 
+    /// Evaluate just the characteristic or state predicate for a member of
+    /// a non-targeted group. No shroud, protection or targeting restrictions.
+    pub(super) fn filter_permanent_group(
+        &self,
+        item: &SpellView,
+        ids: &mut Vec<CardId>,
+        predicate: &'static TargetPredicate,
+    ) {
+        let query = self.characteristic_query();
+        let rule = TargetRule::Filtered {
+            base: &TargetRule::Any,
+            predicate,
+        };
+        let greatest_power = OnceCell::new();
+        let source = item.source.or_rollback("group effect has a source").object;
+        ids.retain(|&id| {
+            self.target_clause(
+                &query,
+                rule,
+                item.controller,
+                source,
+                TargetCandidate {
+                    target: Target::Card(id),
+                    stack_item: None,
+                    greatest_power: &greatest_power,
+                },
+                None,
+            )
+        });
+    }
+
     fn target_clause<W: CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
@@ -4632,6 +4668,8 @@ impl Game {
                             attached.is_some_and(|r| self.object_ref(id) != r)
                         }
                     }
+                    TargetPredicate::Blocked => ability_evaluation::attacker(self, id)
+                        .is_some_and(|attacker| attacker.blocked),
                     TargetPredicate::Blocking => ability_evaluation::blocking(self, id),
                     TargetPredicate::BlockingSource => {
                         ability_evaluation::blocking_source(self, id, source.card)
@@ -4871,25 +4909,38 @@ impl Game {
                 }
                 if obj.zone == Zone::Battlefield {
                     let source_subtypes = std::cell::OnceCell::new();
-                    if world.protected_from_source_subtype(
-                        id,
-                        || {
-                            self.target_source_qualities(world, controller, source, qualification)
-                                .is_some_and(|(_, kinds)| kinds & 1 != 0)
-                        },
-                        |subtype| {
-                            source_subtypes
-                                .get_or_init(|| {
-                                    self.target_source_subtypes(
-                                        world,
-                                        source,
-                                        controller,
-                                        qualification,
-                                    )
-                                })
-                                .is_some_and(|(card, types)| types.has(card, subtype))
-                        },
-                    ) {
+                    if world
+                        .protections_from_source(
+                            id,
+                            || {
+                                let context = self.target_source_context(source, qualification);
+                                let (colors, kinds) = self
+                                    .target_source_qualities(world, controller, source, context)?;
+                                // A creature can change control after its ability has been activated.
+                                // Consult the source itself, including its last known controller.
+                                let owner = if context.is_some_and(|q| q.spell.is_some()) {
+                                    controller
+                                } else {
+                                    self.ability_source_controller(world, source, context)
+                                        .unwrap_or(controller)
+                                };
+                                Some((colors, kinds, owner))
+                            },
+                            |subtype| {
+                                source_subtypes
+                                    .get_or_init(|| {
+                                        self.target_source_subtypes(
+                                            world,
+                                            source,
+                                            controller,
+                                            qualification,
+                                        )
+                                    })
+                                    .is_some_and(|(card, types)| types.has(card, subtype))
+                            },
+                        )
+                        .any()
+                    {
                         return false;
                     }
                 }

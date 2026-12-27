@@ -1,0 +1,69 @@
+{
+  "name": "Binding Agony",
+  "catalogue_id": 16931,
+  "oracle_id": "dcd41ed1-4a12-416b-8ba0-51a9c0927ddb",
+  "facts_sha256": "62084d371926f33a71e071d9649bb7d7db5b61d89d64068ffd95bcade25c6682",
+  "physical_metadata_sha256": "25c1d503c20955e85d937b93acfe77aa55694fa6bdb5719a2f076e0d28c18a8f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BindingAgony.java",
+  "java_sha256": "30bf9a54414edc9ff20c5a1e53f12ddfd6c71cf136f6176595e77c32b10d2f4a",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DealtDamageAttachedTriggeredAbility.java",
+      "sha256": "aaecc7b1355a3be8e19c41220e24848e0831efb047bb27f49f28dce4336e780f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/SavedDamageValue.java",
+      "sha256": "2198ea2d400af0d1b03071469d9f85f92660dbe5101725ecb428a059d4264d26"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/AttachEffect.java",
+      "sha256": "4038e453cf8a640ddab45be3104771d4e365630cee385a0e054718a60a016489"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageAttachedControllerEffect.java",
+      "sha256": "f796f5468a56800e2be03a4723a26368d1cffb74534f267f22c5d5792c1a7469"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EnchantAbility.java",
+      "sha256": "fe03844cf5cbe656f14eb9982418fd985fed4432daad6d12fe7eb969e84eb7fe"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b620a9f4-358d-4436-85b8-b0c16602ff57",
+    "set": "mir",
+    "collector_number": "106",
+    "uri": "https://scryfall.com/card/mir/106/binding-agony?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b620a9f4-358d-4436-85b8-b0c16602ff57",
+    "type_line": "Enchantment — Aura",
+    "oracle_text_sha256": "d74cd48c2484cec8e98b80f7f8904690f747e0624b1424aaea2f522551b0d744",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/utility_spells2.rs::binding_agony_uses_the_actual_damage_and_the_bearers_controller"
+}

@@ -1,0 +1,37 @@
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Creature(0, 2),
+    activated: &[
+        ActivatedAbility {
+            origin: ActivationOrigin::Battlefield,
+            guard: ActivationGuard::Always,
+            cost: ActivationCost {
+                tap: true,
+                ..ActivationCost::ZERO
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::AddMana(ManaProduction::Fixed([
+                0, 0, 0, 0, 1, 0,
+            ]))],
+            once_per_turn: false,
+            sorcery: false,
+            cycling: false,
+            exhaust: false,
+        },
+        ActivatedAbility {
+            origin: ActivationOrigin::Battlefield,
+            guard: ActivationGuard::Always,
+            cost: ActivationCost::ZERO,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::UntapSource],
+            once_per_turn: false,
+            sorcery: false,
+            cycling: false,
+            exhaust: false,
+        },
+    ],
+    extras: &CardExtras {
+        activation_put_counters: &[(1, CounterKind::MinusOne, 1)],
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};

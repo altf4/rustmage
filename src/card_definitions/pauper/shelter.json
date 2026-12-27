@@ -1,0 +1,59 @@
+{
+  "name": "Shelter",
+  "catalogue_id": 16938,
+  "oracle_id": "c1909d70-d8f4-4c54-8587-0a910f123238",
+  "facts_sha256": "06eb9f53f617bee3f585b876f25d893714f622fc758e532fdb8d44423755eced",
+  "physical_metadata_sha256": "9694cac90f8ee5487737304192d1cb3d1f944554e6e379f49a8163d1feebf359",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/Shelter.java",
+  "java_sha256": "8a90bcb2fe7fe1b5f57f7c61ec0cc87e727a169a7d14beb758b1926dfd0e98b0",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainProtectionFromColorTargetEffect.java",
+      "sha256": "6f0c9335034c6949b69c4bd1c936e7501794a848289e4319d7207dae4240ee15"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetControlledCreaturePermanent.java",
+      "sha256": "7e4049282d7c129ce96024a1b6dc9a5b9eb0c79192307b3f53e791dc90fb719e"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "1f4fedc9-6dd1-4190-a0c9-e9d10fd91315",
+    "set": "cmm",
+    "collector_number": "56",
+    "uri": "https://scryfall.com/card/cmm/56/shelter?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1f4fedc9-6dd1-4190-a0c9-e9d10fd91315",
+    "type_line": "Instant",
+    "oracle_text_sha256": "f26a939da3fc95c647202913ea1c9df9f31d66c937891d44c760eaae39030b16",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/protection_spells.rs::protection_color_is_chosen_at_resolution_and_again_on_rebound"
+}

@@ -1553,6 +1553,7 @@ impl Game {
                 ZoneReplacementKind::Battlefield => Zone::Battlefield,
                 ZoneReplacementKind::DestructionShield
                 | ZoneReplacementKind::DestructionHeal
+                | ZoneReplacementKind::Regeneration { .. }
                 | ZoneReplacementKind::SacrificeAttachment { .. } => {
                     unreachable!("destruction replacement is not a zone-move plan")
                 }

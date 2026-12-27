@@ -1,0 +1,64 @@
+{
+  "name": "Ideas Unbound",
+  "catalogue_id": 16885,
+  "oracle_id": "6b4d34bc-fa64-4c42-90e0-190671a5b988",
+  "facts_sha256": "68ae0afc823bd688ea1b8eac128cbefcf703194391bf2d4510ea812f996c4aff",
+  "physical_metadata_sha256": "08f35931a280e363546b1a82bd7fbc24c975f4eb646760f2c4b94a2fe026bbd6",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/i/IdeasUnbound.java",
+  "java_sha256": "bb4abd2764d1215bfa1d2157caaba813469d1f6c913e28473ac62b13c783ba5d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/delayed/AtTheBeginOfNextEndStepDelayedTriggeredAbility.java",
+      "sha256": "dd87ee66bf900dca4ee19836fb5dce93fcb498ad2d81188633df4dd1bd5ec7b5"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateDelayedTriggeredAbilityEffect.java",
+      "sha256": "537fdb546ad334c8e75d07346e68cf02ee4fa38bf830cbbd041ef491234f0661"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardControllerEffect.java",
+      "sha256": "48291599ed7d9537f89672284579f8c07f14b4ac974a3f482efa6ef593837717"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "1b0fe46d-08d6-48c3-be0d-650d8d3d66af",
+    "set": "sok",
+    "collector_number": "40",
+    "uri": "https://scryfall.com/card/sok/40/ideas-unbound?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1b0fe46d-08d6-48c3-be0d-650d8d3d66af",
+    "type_line": "Sorcery — Arcane",
+    "oracle_text_sha256": "cee1bc6a433d36199a0ae0c70e78e02ecd1f96c0a838aec9ba6aa180ce8036cd",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/groups.rs::delayed_discard_and_non_aura_destruction"
+}

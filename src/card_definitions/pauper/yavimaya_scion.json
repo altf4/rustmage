@@ -1,0 +1,59 @@
+{
+  "name": "Yavimaya Scion",
+  "catalogue_id": 16862,
+  "oracle_id": "6e06b5cc-444c-49c9-b08a-81ef8d97c9ab",
+  "facts_sha256": "6d49d3054bd0b5d3b5a5e62e32099350972e329cd2edd075bc1210af5fe99e3f",
+  "physical_metadata_sha256": "6c01adbd0f2fa8dc9aa616745817dd93cdb1b439a6b77c106f1feba4a5cc0448",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/y/YavimayaScion.java",
+  "java_sha256": "60ba91e66c3797011887332da7715da01427d468abae5ce719e6c69978f403da",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ProtectionAbility.java",
+      "sha256": "9e9e989ed896c2061243d8db26a7d6a364116b654a8477bbeb52c613e9d943cd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterArtifactCard.java",
+      "sha256": "b83bf74eb3350828f9e0d61a716272f06439b9752ece9b10b041b03ee0dc32d4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "a2f80036-1058-4513-8549-0557df9b5d61",
+    "set": "ulg",
+    "collector_number": "119",
+    "uri": "https://scryfall.com/card/ulg/119/yavimaya-scion?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a2f80036-1058-4513-8549-0557df9b5d61",
+    "type_line": "Creature — Treefolk",
+    "oracle_text_sha256": "1bd6efb27d050c8708c6b2be041e6c9cd9999b612539569fa91b4ec1c2ce2478",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered16.rs::artifacts_cannot_equip_or_block_protected_creatures"
+}

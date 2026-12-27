@@ -202,7 +202,7 @@ impl Game {
         world: &W,
         source: ObjectRef,
         allowed: Keywords,
-    ) -> (Keywords, Vec<ability_order::SubtypeProtection>) {
+    ) -> (Keywords, Vec<ability_order::SourceProtection>) {
         let origin = world.ability_origin(source.card);
         let mut keywords = Keywords::NONE;
         let mut protection = Vec::new();
@@ -234,8 +234,7 @@ impl Game {
                         });
                     }
                     _ if allowed.contains(Keywords::PROTECTION_ABILITIES) => {
-                        if let Some(rule) =
-                            ability_order::SubtypeProtection::from_fragment(fragment)
+                        if let Some(rule) = ability_order::SourceProtection::from_fragment(fragment)
                             && !legality_work::rows(&protection).contains(&rule)
                         {
                             protection.push(rule);

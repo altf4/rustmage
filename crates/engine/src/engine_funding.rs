@@ -5151,6 +5151,7 @@ impl<'g> FundingState<'g> {
                 | Action::PayRoomUnlock { payment }
                 | Action::PayPlot { payment }
                 | Action::PayForetell { payment }
+                | Action::PaySuspend { payment }
                 | Action::PayCompanion { payment }
                 | Action::PayResolutionMana { payment }
                 | Action::PayAttackCost { payment }
@@ -7229,7 +7230,7 @@ impl Game {
                 .additional_cost()
                 .is_some_and(|s| matches!(s.kind.payment_kind(), EffectChoiceKind::BlightCost(_)))
             || announcement.has_compound_sneak_cost()
-            || announcement.printed_alternative_tap_cost().is_some()
+            || announcement.printed_alternative_payment().is_some()
             || announcement.item.cast.is_some_and(|cast| {
                 matches!(
                     cast.method,
@@ -7478,6 +7479,8 @@ impl Game {
                 let payment = concrete_payment(payment);
                 emit(if request.foretell {
                     Action::PayForetell { payment }
+                } else if request.suspend_time.is_some() {
+                    Action::PaySuspend { payment }
                 } else {
                     Action::PayPlot { payment }
                 })

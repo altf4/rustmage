@@ -564,9 +564,13 @@ impl Game {
         // Player loss looks back before all simultaneous state-based actions
         // (CR 603.10f), including death of the observing permanent.
         self.chosen_player_loss_triggers(batch.lost);
-        let mut protections = Vec::new();
+        let mut replacements = shield_harness::DestructionReplacements::default();
         for id in batch.destruction_deaths {
-            if !self.replace_destruction(id, false, &mut protections) {
+            if !self.replace_destruction(
+                id,
+                shield_harness::DestructionCause::LethalDamage,
+                &mut replacements,
+            ) {
                 batch.deaths.push(id);
             }
         }
@@ -592,7 +596,7 @@ impl Game {
         }
         batch.deaths.sort_unstable();
         batch.deaths.dedup();
-        let sources = if batch.deaths.is_empty() && protections.is_empty() {
+        let sources = if batch.deaths.is_empty() && replacements.attachments.is_empty() {
             Vec::new()
         } else {
             self.death_trigger_sources()
@@ -609,7 +613,7 @@ impl Game {
                 )
             })
             .collect();
-        let mut events = self.move_destruction_batch(batch.deaths.into(), &protections);
+        let mut events = self.move_destruction_batch(batch.deaths.into(), &replacements);
         for event in &mut events {
             if let Some(&(actor, _, mana_value)) =
                 sacrifices.iter().find(|&&(_, id, _)| id == event.before.id)

@@ -280,6 +280,18 @@ impl Game {
                 && b.controller == self.state.active.other()
                 && !rules.is_some_and(|rules| {
                     rules.cannot_block_this_turn[b.controller.index()]
+                        || ((rules.blocker_colors_prohibited_this_turn != 0
+                            || rules.monocolored_cannot_block_this_turn)
+                            && {
+                                let colors = ability_world::CharacteristicWorld::colors(self, id);
+                                colors & rules.blocker_colors_prohibited_this_turn != 0
+                                    || (rules.monocolored_cannot_block_this_turn
+                                        && colors.count_ones() == 1)
+                            })
+                        || rules
+                            .blocker_subtypes_prohibited_this_turn
+                            .iter()
+                            .any(|subtype| self.has_subtype(id, subtype))
                         || ability_evaluation::cannot_block(self, id)
                 })
                 && self.is_creature(id)
@@ -371,12 +383,19 @@ impl Game {
             )
             || ability_world::CharacteristicWorld::protection_exception(self, attacker)
                 .is_some_and(|allowed| allowed != self.object_mana_value(blocker))
-            || ability_world::CharacteristicWorld::protected_from_source_subtype(
+            || ability_world::CharacteristicWorld::protections_from_source(
                 self,
                 attacker,
-                || self.current_kinds(blocker) & 1 != 0,
+                || {
+                    Some((
+                        ability_world::CharacteristicWorld::colors(self, blocker),
+                        self.current_kinds(blocker),
+                        b.controller,
+                    ))
+                },
                 |subtype| self.has_subtype(blocker, subtype),
             )
+            .any()
             || keywords.contains(Keywords::NO_HUMAN_BLOCKERS) && self.has_subtype(blocker, "Human")
             || keywords.contains(Keywords::NO_TOKEN_BLOCKERS) && b.is_token()
             || keywords.intersects(Keywords::FLYING.union(Keywords::ONLY_FLYING_OR_REACH_BLOCKERS))

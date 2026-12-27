@@ -1656,8 +1656,8 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             toxic: 0,
             condition: GrantCondition::Always,
             keywords: Keywords::NONE,
-            abilities: vec![key(GrantedAbilityKind::ProtectionFromSubtype(
-                ability_order::SubtypeProtection::Any(subtype),
+            abilities: vec![key(GrantedAbilityKind::ProtectionFrom(
+                ability_order::SourceProtection::Any(subtype),
             ))],
             mana: Vec::new(),
         });
@@ -1680,7 +1680,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 keywords,
                 abilities: protection
                     .into_iter()
-                    .map(|subtype| key(GrantedAbilityKind::ProtectionFromSubtype(subtype)))
+                    .map(|subtype| key(GrantedAbilityKind::ProtectionFrom(subtype)))
                     .collect(),
                 mana: Vec::new(),
             });
@@ -3550,6 +3550,7 @@ pub enum GrantedStaticRule {
     TargetTax(u32),
     ProtectionFromSubtype(&'static str),
     ProtectionFromCreatureSubtype(&'static str),
+    ProtectionFrom(crate::cards::ProtectionQuality),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

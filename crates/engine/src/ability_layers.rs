@@ -126,6 +126,13 @@ pub enum StaticAbilityFragment {
     },
     /// This spell may be cast for the specified fixed alternative mana cost.
     SelfAlternativeManaCost(ManaCost),
+    /// An intrinsic alternative price, checked when declaring the spell.
+    /// The nonmana payment is additional to taxes and other cost modifiers.
+    SelfAlternativeWithPayment {
+        mana: ManaCost,
+        guard: &'static StepGuard,
+        payment: &'static AdditionalCost,
+    },
     /// This fixed base also requires tapping the specified group of untapped permanents.
     SelfAlternativeManaAndTapPermanents {
         mana: ManaCost,
@@ -908,6 +915,8 @@ pub enum StaticAbilityFragment {
     ProtectionFromSubtype(&'static str),
     /// The source must also be a creature at the relevant rules event.
     ProtectionFromCreatureSubtype(&'static str),
+    /// Protection against the source's effective characteristics at each rules event.
+    ProtectionFrom(ProtectionQuality),
     /// Grant a separate instance to the exact enchanted or equipped permanent.
     AttachmentProtectionFromSubtype(&'static str),
     /// Other controlled permanents of this subtype have protection from the source subtype.

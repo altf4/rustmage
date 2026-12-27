@@ -553,25 +553,23 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             } else {
                 "toughness representation exhausted"
             };
+            // Only +1/+1 and -1/-1 counters cancel each other as a state-based action.
+            // Other power/toughness counters remain distinct through layer 7c.
+            let counters = self.counter_amounts(id);
+            let symmetric = i128::from(counters.get(CounterKind::PlusOne))
+                - i128::from(counters.get(CounterKind::MinusOne));
+            let armor = i128::from(counters.get(CounterKind::PlusOnePlusTwo));
+            let penalty = i128::from(counters.get(CounterKind::ZeroMinusOne))
+                + 2 * i128::from(counters.get(CounterKind::ZeroMinusTwo));
             stats.power = stats
                 .power
                 .checked_add(object.growth.power)
-                .and_then(|v| {
-                    v.checked_add(
-                        i128::from(self.counter_count(id, CounterKind::PlusOne))
-                            - i128::from(self.counter_count(id, CounterKind::MinusOne)),
-                    )
-                })
+                .and_then(|v| v.checked_add(symmetric + armor))
                 .capacity(power_resource);
             stats.toughness = stats
                 .toughness
                 .checked_add(object.growth.toughness)
-                .and_then(|v| {
-                    v.checked_add(
-                        i128::from(self.counter_count(id, CounterKind::PlusOne))
-                            - i128::from(self.counter_count(id, CounterKind::MinusOne)),
-                    )
-                })
+                .and_then(|v| v.checked_add(symmetric + 2 * armor - penalty))
                 .capacity(toughness_resource);
         }
         if !battlefield_creature {
@@ -2114,16 +2112,18 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
     }
 
-    pub(super) fn granted_subtype_protection(
+    pub(super) fn visit_granted_protections(
         &self,
         id: CardId,
-        mut matches: impl FnMut(ability_order::SubtypeProtection) -> bool,
-    ) -> bool {
-        self.evaluation.as_ref().is_some_and(|evaluation| {
-            evaluation.result.objects[id as usize].grants.iter().any(|grant| {
-                matches!(grant.kind, ability_order::GrantedAbilityKind::ProtectionFromSubtype(rule) if matches(rule))
-            })
-        })
+        mut visit: impl FnMut(ability_order::SourceProtection),
+    ) {
+        if let Some(evaluation) = &self.evaluation {
+            for grant in &evaluation.result.objects[id as usize].grants {
+                if let ability_order::GrantedAbilityKind::ProtectionFrom(rule) = grant.kind {
+                    visit(rule);
+                }
+            }
+        }
     }
 
     pub(super) fn ability_availability(&self, id: CardId) -> Option<Box<AbilityAvailabilityView>> {
@@ -2173,11 +2173,13 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         ability_order::GrantedAbilityKind::LookAtLibraryTop => {
                             Some(ability_evaluation::GrantedStaticRule::LookAtLibraryTop)
                         }
-                        ability_order::GrantedAbilityKind::ProtectionFromSubtype(rule) => Some(match rule {
-                            ability_order::SubtypeProtection::Any(subtype) =>
+                        ability_order::GrantedAbilityKind::ProtectionFrom(rule) => Some(match rule {
+                            ability_order::SourceProtection::Any(subtype) =>
                                 ability_evaluation::GrantedStaticRule::ProtectionFromSubtype(subtype),
-                            ability_order::SubtypeProtection::Creature(subtype) =>
+                            ability_order::SourceProtection::Creature(subtype) =>
                                 ability_evaluation::GrantedStaticRule::ProtectionFromCreatureSubtype(subtype),
+                            ability_order::SourceProtection::Quality(quality) =>
+                                ability_evaluation::GrantedStaticRule::ProtectionFrom(quality),
                         }),
                         _ => None,
                     },

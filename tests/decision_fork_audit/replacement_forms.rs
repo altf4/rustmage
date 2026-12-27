@@ -58,6 +58,7 @@ fn choose_second(t: &mut Trial<'_>, kind: &str) {
 pub(super) fn exercise(audit: &mut Audit) {
     dom_black_red::exercise_replacements(audit);
     counters(audit);
+    regeneration(audit);
     entrant_counters(audit);
     player_counters(audit);
     proliferate(audit);
@@ -82,6 +83,56 @@ fn counters(audit: &mut Audit) {
     t.pass();
     choose_second(&mut t, "Counters");
     assert_eq!(t.game().counter_count(id, CounterKind::PlusOne), 4);
+}
+
+fn regeneration(audit: &mut Audit) {
+    const BEAR: CardRules = CardRules {
+        activated: &[ability(&[Regenerate(Subject::Source)])],
+        ..opener(2, 2)
+    };
+    const SHIELD: CardRules = on_creature(&[PutCounters {
+        subject: Subject::Targets,
+        kind: CounterKind::Shield,
+        amount: 1,
+    }]);
+    const DESTROY: CardRules = on_creature(&[Destroy]);
+    let mut t = Deal::new(&["Grizzly Bears", "Opt", "Shock", "Unsummon"])
+        .rules("Grizzly Bears", &BEAR)
+        .rules("Opt", &SHIELD)
+        .rules("Shock", &DESTROY)
+        .rules("Unsummon", &DESTROY)
+        .start(audit);
+    let id = t.id("Grizzly Bears");
+    let exact = t.game().object_ref(id);
+    for _ in 0..2 {
+        t.activate("Grizzly Bears", 0);
+        t.pass();
+    }
+    t.cast("Opt", Some(Target::Card(id)));
+    t.pass();
+    let regen = ZoneReplacementKind::Regeneration {
+        source: Some(exact),
+        controller: P0,
+    };
+    for (name, effect) in [
+        ("Shock", regen),
+        ("Unsummon", ZoneReplacementKind::DestructionShield),
+    ] {
+        t.cast(name, Some(Target::Card(id)));
+        t.pass();
+        assert_eq!(t.kind(), K::ZoneReplacement);
+        let view = t.game().observe(P0).zone_replacement_choice.unwrap();
+        assert_eq!(
+            view.choices,
+            [ZoneReplacementKind::DestructionShield, regen]
+        );
+        assert!(t.game().observe(P1).zone_replacement_choice.is_none());
+        t.act(Action::ChooseZoneReplacement { effect });
+        assert_eq!(t.game().object_ref(id), exact);
+        assert!(t.game().object_view(id).tapped);
+        assert_eq!(t.game().observe(P1).regeneration_shields.len(), 1);
+    }
+    assert_eq!(t.game().counter_count(id, CounterKind::Shield), 0);
 }
 
 fn entrant_counters(audit: &mut Audit) {

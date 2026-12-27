@@ -182,3 +182,45 @@ fn the_activation_rule_applies_to_actual_and_projected_mana_without_blanking_tri
     assert_eq!(game.state.players[player.index()].life, 21);
     assert_eq!(game.object_view(aura).zone, Zone::Battlefield);
 }
+
+#[test]
+fn attached_damage_tracks_the_recipient_controller_through_departure() {
+    const REFLECT: CardRules = CardRules {
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::AttachedCreatureDamaged,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::DamagePlayersScaled(
+                PlayerSet::EventObjectController,
+                AmountValue::DamageReceivedAmount,
+            )],
+        }],
+        static_groups: &[],
+        ..SLEEP
+    };
+    let sleep = Card::from_name("Sleep Magic").unwrap();
+    let _rules = fixture_rules::activate(&[(sleep, &REFLECT)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let bearer = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    let aura = spawn(&mut game, player, sleep, Zone::Hand);
+    cast(&mut game, aura, Some(Target::Card(bearer)));
+    settle(&mut game);
+    let burn = put(&mut game, player, "Shock", Zone::Hand);
+    cast(&mut game, burn, Some(Target::Card(bearer)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.object_view(bearer).damage, 2);
+
+    for (controller, leaves) in [(player.other(), false), (player, false), (player, true)] {
+        let mut branch = game.clone();
+        if controller == player {
+            branch.change_controller(branch.object_ref(bearer), player);
+        }
+        if leaves {
+            branch.move_object(bearer, Zone::Graveyard);
+        }
+        settle(&mut branch);
+        assert_eq!(branch.state.players[controller.index()].life, 18);
+        assert_eq!(branch.state.players[controller.other().index()].life, 20);
+    }
+}

@@ -354,6 +354,7 @@ impl Game {
             action,
             Action::BeginRoomUnlock { .. }
                 | Action::AnnounceForetell { .. }
+                | Action::AnnounceSuspend { .. }
                 | Action::BeginCompanion
         ) {
             let rollback = CastRollback::new(self.state.clone(), actor, CardId::MAX);
@@ -619,7 +620,10 @@ impl Game {
         } else if self.face_up_payment().is_some() {
             (foreign || matches!(pending, Pending::FaceUpPayment { .. }))
                 .then(|| self.face_up_payment_fundable())
-        } else if let Some(request) = self.plot_payment().filter(|r| r.foretell) {
+        } else if let Some(request) = self
+            .plot_payment()
+            .filter(|r| r.foretell || r.suspend_time.is_some())
+        {
             (foreign || matches!(pending, Pending::PlotPayment { .. }))
                 .then(|| self.plot_payment_fundable(*request))
         } else if let Some(request) = self.state.room_unlock_payment() {

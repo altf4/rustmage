@@ -61,6 +61,7 @@ pub enum SourceLinkedEffectKind {
     AttackLockUntilNextTurn,
     /// The exact recipient cannot block until cleanup, independent of the source.
     BlockLockUntilCleanup,
+    CombatLockUntilCleanup,
     /// Exact player-qualified attack requirement until the captured controller's next turn.
     AttackPlayerUntilNextTurn,
 }
@@ -158,6 +159,7 @@ impl SourceLinkedEffectKind {
                 | Self::PreventActivationsUntilCleanup
                 | Self::CombatLockUntilNextTurn
                 | Self::AttackLockUntilNextTurn
+                | Self::CombatLockUntilCleanup
                 | Self::BlockLockUntilCleanup
                 | Self::AttackPlayerUntilNextTurn
         )
@@ -741,7 +743,8 @@ impl Game {
                     abilities_changed = true;
                     false
                 }
-                SourceLinkedEffectKind::BlockLockUntilCleanup
+                SourceLinkedEffectKind::CombatLockUntilCleanup
+                | SourceLinkedEffectKind::BlockLockUntilCleanup
                 | SourceLinkedEffectKind::PreventActivationsUntilCleanup => false,
                 _ => true,
             });

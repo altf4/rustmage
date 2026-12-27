@@ -245,7 +245,9 @@ impl Game {
                 rules
                     .creature_requirements
                     .iter()
-                    .filter(|row| row.blocker == blocker && row.attacker.is_none())
+                    .filter(|row| {
+                        row.require_block && row.blocker == blocker && row.attacker.is_none()
+                    })
                     .count()
             })
     }
@@ -263,7 +265,11 @@ impl Game {
                 rules
                     .creature_requirements
                     .iter()
-                    .filter(|row| row.blocker == blocker && row.attacker == Some(attacker))
+                    .filter(|row| {
+                        row.require_block
+                            && row.blocker == blocker
+                            && row.attacker == Some(attacker)
+                    })
                     .count()
                     + rules
                         .all_blockers_required
@@ -538,7 +544,8 @@ impl Game {
                 score += blocks(attacker);
             }
             for row in &rules.creature_requirements {
-                if self.object_ref(row.blocker.card) == row.blocker
+                if row.require_block
+                    && self.object_ref(row.blocker.card) == row.blocker
                     && row.attacker.map_or_else(
                         || selections.used(row.blocker.card) != 0,
                         |required| {

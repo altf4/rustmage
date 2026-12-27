@@ -331,7 +331,7 @@ check_record!(
         next_controller_untap_locks, next_players_untap_locks, next_untap_kind_locks, exile_grant_cast_history,
         resolved_ability_modifications, ability_removal_sources, characteristic_sources,
         control_change_sources, melded_permanents, merge_departure_orders, merged,
-        merge_activations, meld_departure_orders, harnessed, source_prevention, damage_life_floors,
+        merge_activations, meld_departure_orders, harnessed, regeneration_shields, source_prevention, damage_life_floors,
         player_damage_shields, creature_damage_shields, damage_doublers,
         creature_damage_redirections, token_doublers, token_redirections, noncombat_damage_increases,
         color_damage_increases,

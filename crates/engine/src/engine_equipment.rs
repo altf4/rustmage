@@ -768,13 +768,21 @@ fn can_attach_with_target_kinds<W: ability_world::CharacteristicWorld + ?Sized>(
         && world
             .protection_exception(target.card)
             .is_none_or(|allowed| allowed == world.mana_value(source.card))
-        && !world.protected_from_source_subtype(
-            target.card,
-            || world.kinds(source.card) & 1 != 0,
-            |subtype| {
-                world
-                    .subtypes(source.card)
-                    .has(world.definition(source.card), subtype)
-            },
-        )
+        && !world
+            .protections_from_source(
+                target.card,
+                || {
+                    Some((
+                        world.colors(source.card),
+                        world.kinds(source.card),
+                        controller,
+                    ))
+                },
+                |subtype| {
+                    world
+                        .subtypes(source.card)
+                        .has(world.definition(source.card), subtype)
+                },
+            )
+            .any()
 }

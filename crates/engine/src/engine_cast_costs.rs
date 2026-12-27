@@ -332,7 +332,7 @@ impl Announcement {
         }
         if self.nonmana_x()
             || self.cost_discount_count().is_some_and(|count| count != 0)
-            || self.printed_alternative_tap_cost().is_some()
+            || self.printed_alternative_payment().is_some()
         {
             self.add_cast_cost_clause(CastCostClause::Mana);
         }

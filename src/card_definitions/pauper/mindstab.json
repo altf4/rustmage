@@ -1,0 +1,59 @@
+{
+  "name": "Mindstab",
+  "catalogue_id": 16925,
+  "oracle_id": "338c06ec-47b5-47e7-9fe1-39ff381b36a5",
+  "facts_sha256": "49e851619cd1c58e9ffb660acad30945eb91a8c66bf96ac92192e5cf015b9a68",
+  "physical_metadata_sha256": "83e4591763696f7e42fe83c0c793cfdf095ee23d632c913b8b203be2a4c0fa0e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/Mindstab.java",
+  "java_sha256": "96b09b2f3953e46460f6ea7b2e7debc8838afa392287510bedf692f986745915",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardTargetEffect.java",
+      "sha256": "1011f870b5768153b7d9d7d194431db724bfc61844195b66efc06e759dae57a3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/SuspendAbility.java",
+      "sha256": "a274a7e7a0b7e2f5509691be21be5b47e04c69992c38e22a6de1081c4ba58abf"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "542f97fa-6295-4c87-86a8-7ff2bc8b5e81",
+    "set": "tsr",
+    "collector_number": "123",
+    "uri": "https://scryfall.com/card/tsr/123/mindstab?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/542f97fa-6295-4c87-86a8-7ff2bc8b5e81",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "9c6faa21a06e105f67270dcf5bd0750b1357d8db1231ece28eae99e050a7bc02",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/suspend_spells.rs::noncreature_suspend_matches_normal_casting_and_defers_targets"
+}

@@ -292,3 +292,249 @@ fn protection_prevents_actual_damage_only_when_prevention_is_allowed() {
     }]);
     assert_eq!(g.state.objects[target as usize].damage, 2);
 }
+
+#[test]
+fn protection_from_artifacts_and_enchantments_refuses_and_detaches_each_type() {
+    const BOTH: CardRules = CardRules {
+        effect: Effect::Creature(3, 4),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[
+                StaticAbilityFragment::ProtectionFrom(ProtectionQuality::Artifacts),
+                StaticAbilityFragment::ProtectionFrom(ProtectionQuality::Enchantments),
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &BOTH)]);
+    let player = Player::P0;
+    let mut g = scenario(player);
+    let id = put(&mut g, player, "Bear Cub", Zone::Battlefield);
+    let recipient = g.object_ref(id);
+    let aura = put(&mut g, player, "Cooped Up", Zone::Hand);
+    cast(&mut g, aura, Some(Target::Card(id)));
+    settle(&mut g);
+    let boots = put(&mut g, player, "Swiftfoot Boots", Zone::Battlefield);
+    let equipment = g.object_ref(boots);
+    assert!(g.attach_equipment(equipment, recipient));
+    g.apply_temporary_copy(
+        recipient,
+        CopyRecipe::new(Card::HillGiant),
+        CopyDeadline::EndOfTurn,
+    );
+    g.state_based_actions();
+    assert!(g.state.objects[boots as usize].attached_to.is_none());
+    assert!(!g.equipment_can_attach(equipment, recipient));
+    assert_eq!(g.object_view(aura).zone, Zone::Graveyard);
+    g.move_object(aura, Zone::Hand);
+    reject(&mut g, Action::AnnounceCast { card: aura });
+    let attacker = put(&mut g, player.other(), "Gingerbrute", Zone::Battlefield);
+    let damage = DamageEvent {
+        source: g.damage_source(attacker),
+        target: Target::Card(id),
+        amount: 1,
+        preventable: true,
+        combat: false,
+    };
+    g.apply_damage_batch(&[damage]);
+    assert_eq!(g.object_view(id).damage, 0);
+    g.apply_damage_batch(&[DamageEvent {
+        preventable: false,
+        ..damage
+    }]);
+    assert_eq!(g.object_view(id).damage, 1);
+}
+
+#[test]
+fn protection_from_monocolored_uses_the_sources_effective_color_count_and_lki() {
+    const MONO: CardRules = CardRules {
+        effect: Effect::Creature(3, 4),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::ProtectionFrom(
+                ProtectionQuality::Monocolored,
+            )],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[
+        (Card::HillGiant, &MONO),
+        (Card::GoblinPiker, &DAMAGE_SOURCE),
+    ]);
+    for (colors, amount) in [(0, 2), (1, 0), (3, 2)] {
+        let p = Player::P0;
+        let mut g = scenario(p);
+        let target = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        let source = put(&mut g, p, "Goblin Piker", Zone::Battlefield);
+        g.set_color_effects(&[source], 3, AnimationDuration::Permanent);
+        activate(&mut g, source, 0);
+        act(
+            &mut g,
+            Action::ChooseTarget {
+                target: Target::Card(target),
+            },
+        );
+        if matches!(g.state.pending, Pending::PayCosts { .. }) {
+            pay(&mut g);
+        }
+        g.set_color_effects(&[source], colors, AnimationDuration::Permanent);
+        g.move_object(source, Zone::Hand);
+        settle(&mut g);
+        assert_eq!(g.object_view(target).damage, amount);
+    }
+}
+
+#[test]
+fn temporary_creature_protection_distinguishes_humans_and_opposing_controllers() {
+    const OPPOSING: CardRules = CardRules {
+        effect: Effect::Spell(
+            CREATURE,
+            &[Instruction::GrantTargetSelfAbilityUntilEndOfTurn(
+                SelfGrantedAbilityKind::ProtectionFrom(ProtectionQuality::OpposingCreatures),
+            )],
+        ),
+        ..CardRules::EMPTY
+    };
+    const NON_HUMAN: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::GrantControlledCreatureSelfAbilityUntilEndOfTurn(
+                    SelfGrantedAbilityKind::ProtectionFrom(ProtectionQuality::NonHumanCreatures),
+                ),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let p = Player::P0;
+    for opposing in [false, true] {
+        let _scope = fixture_rules::activate(&[(
+            Card::GiantGrowth,
+            if opposing { &OPPOSING } else { &NON_HUMAN },
+        )]);
+        let mut g = scenario(p);
+        let target = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        let own = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+        let foe = put(&mut g, p.other(), "Goblin Piker", Zone::Battlefield);
+        let human = put(&mut g, p.other(), "Youthful Knight", Zone::Battlefield);
+        g.set_color_effects(&[foe], 0, AnimationDuration::Permanent);
+        let spell = put(&mut g, p, "Giant Growth", Zone::Hand);
+        cast(&mut g, spell, opposing.then_some(Target::Card(target)));
+        settle(&mut g);
+        for (source, amount) in [
+            (own, i128::from(opposing)),
+            (foe, 0),
+            (human, i128::from(!opposing)),
+        ] {
+            let mut branch = g.clone();
+            let event = DamageEvent {
+                source: branch.damage_source(source),
+                target: Target::Card(target),
+                amount: 1,
+                preventable: true,
+                combat: false,
+            };
+            branch.apply_damage_batch(&[event]);
+            assert_eq!(branch.object_view(target).damage, amount);
+        }
+        let mut late = g.clone();
+        let new = put(&mut late, p, "Bear Cub", Zone::Battlefield);
+        let event = DamageEvent {
+            source: late.damage_source(foe),
+            target: Target::Card(new),
+            amount: 1,
+            preventable: true,
+            combat: false,
+        };
+        late.apply_damage_batch(&[event]);
+        assert_eq!(late.object_view(new).damage, 1);
+        setup_blocks(&mut g, target);
+        reject(
+            &mut g,
+            Action::Block {
+                attacker: target,
+                blocker: foe,
+            },
+        );
+        let block = Action::Block {
+            attacker: target,
+            blocker: human,
+        };
+        if opposing {
+            reject(&mut g, block);
+        } else {
+            act(&mut g, block);
+        }
+    }
+}
+
+#[test]
+fn protection_color_is_chosen_during_resolution_and_ends_at_cleanup() {
+    const COLOR: CardRules = CardRules {
+        effect: Effect::Spell(
+            CREATURE,
+            &[
+                Instruction::ChooseColor,
+                Instruction::GrantChosenColorProtection(Subject::Targets),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(Card::GiantGrowth, &COLOR)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let target = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let card = put(&mut g, p, "Giant Growth", Zone::Hand);
+    cast(&mut g, card, Some(Target::Card(target)));
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    assert!(matches!(g.state.pending, Pending::ResolutionColor { .. }));
+    let before = g.snapshot();
+    let mut indexed = g.clone();
+    let choice = Action::ChooseResolutionColor {
+        color: ChoiceColor::Red,
+    };
+    let index = g
+        .legal_actions()
+        .iter()
+        .position(|action| action == &choice)
+        .unwrap();
+    act(&mut g, choice);
+    indexed.apply_index(p, indexed.revision(), index).unwrap();
+    assert_eq!(g.snapshot(), indexed.snapshot());
+    indexed.restore(&before).unwrap();
+    act(
+        &mut indexed,
+        Action::ChooseResolutionColor {
+            color: ChoiceColor::White,
+        },
+    );
+    assert!(
+        indexed
+            .keywords(target)
+            .contains(Keywords::PROTECTION_WHITE)
+    );
+    assert!(g.keywords(target).contains(Keywords::PROTECTION_RED));
+    let shock = put(&mut g, p, "Shock", Zone::Hand);
+    act(&mut g, Action::AnnounceCast { card: shock });
+    reject(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(target),
+        },
+    );
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    pay(&mut g);
+    settle(&mut g);
+    g.state.step = Step::End;
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    assert!(!g.keywords(target).contains(Keywords::PROTECTION_RED));
+}

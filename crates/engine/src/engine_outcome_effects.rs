@@ -1,4 +1,5 @@
 //! Resolution effects whose followups depend on legal choices or actual outcomes.
+use super::shield_harness::{DestructionCause, DestructionReplacements};
 use super::*;
 use crate::cards::{CostAction, CostMatch};
 
@@ -63,6 +64,18 @@ impl Game {
         &mut self,
         objects: impl IntoIterator<Item = ObjectRef>,
     ) -> (Vec<ZoneChange>, Vec<ObjectView>) {
+        let ids = self.destruction_ids(objects);
+        self.destroy_ids_batch(ids)
+    }
+
+    pub(super) fn destroy_without_regeneration(&mut self, targets: &[BoundTarget]) {
+        let ids = self.destruction_ids(Self::destruction_targets(targets));
+        let (events, observers) =
+            self.destroy_ids_with_cause(ids, DestructionCause::EffectWithoutRegeneration);
+        self.finish_zone_events(&events, &observers);
+    }
+
+    fn destruction_ids(&self, objects: impl IntoIterator<Item = ObjectRef>) -> Vec<CardId> {
         let objects = objects.into_iter();
         let multiple = objects.size_hint().1.is_none_or(|maximum| maximum > 1);
         let mut ids = Vec::new();
@@ -76,18 +89,26 @@ impl Game {
                 ids.push(id);
             }
         }
-        self.destroy_ids_batch(ids)
+        ids
     }
 
     pub(super) fn destroy_ids_batch(
         &mut self,
-        mut ids: Vec<CardId>,
+        ids: Vec<CardId>,
     ) -> (Vec<ZoneChange>, Vec<ObjectView>) {
-        let mut protections = Vec::new();
-        ids.retain(|&id| !self.replace_destruction(id, true, &mut protections));
+        self.destroy_ids_with_cause(ids, DestructionCause::Effect)
+    }
+
+    fn destroy_ids_with_cause(
+        &mut self,
+        mut ids: Vec<CardId>,
+        cause: DestructionCause,
+    ) -> (Vec<ZoneChange>, Vec<ObjectView>) {
+        let mut replacements = DestructionReplacements::default();
+        ids.retain(|&id| !self.replace_destruction(id, cause, &mut replacements));
         let observers = self.death_trigger_sources();
-        let events = self.move_destruction_batch(ids, &protections);
-        if !protections.is_empty() {
+        let events = self.move_destruction_batch(ids, &replacements);
+        if !replacements.attachments.is_empty() {
             self.food_sacrifice_triggers(&events, &observers);
         }
         (events, observers)

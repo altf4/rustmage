@@ -652,6 +652,7 @@ pub struct CardExtras {
     pub role: Option<RoleKind>,
     pub plot_cost: Option<ManaCost>,
     pub foretell_cost: Option<ManaCost>,
+    pub suspend: Option<SuspendCost>,
     /// Number of X symbols in the intrinsic foretell alternative.
     pub foretell_x_symbols: u8,
     pub adventure_identity: Option<&'static str>,
@@ -876,6 +877,7 @@ impl CardExtras {
         role: None,
         plot_cost: None,
         foretell_cost: None,
+        suspend: None,
         foretell_x_symbols: 0,
         adventure_identity: None,
         adventure_spell: None,

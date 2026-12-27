@@ -94,6 +94,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                     power, toughness, ..
                 } => Some(*power >= 0 && *toughness >= 0),
                 Instruction::Untap
+                | Instruction::Regenerate(crate::cards::Subject::Targets)
                 | Instruction::BlinkUntilEndStep { .. }
                 | Instruction::BlinkExiledTargetsUntilEndStep
                 | Instruction::ReturnToBattlefield
@@ -117,6 +118,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 | Instruction::ExileUntilSourceLeavesLinked(_) => Some(false),
                 Instruction::Counter
                 | Instruction::Destroy
+                | Instruction::DestroyWithoutRegeneration
                 | Instruction::Damage(_)
                 | Instruction::Tap
                 | Instruction::LoseLife(PlayerSet::Targeted, _)
@@ -542,6 +544,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::SelectOutsideSourcePlay { .. }
             | Action::SelectGrantedOutsidePlay { .. }
             | Action::AnnounceForetell { .. }
+            | Action::AnnounceSuspend { .. }
             | Action::AnnounceLibraryTopPlot { .. }
             | Action::BeginFaceUp { .. }
             | Action::BeginFaceUpX { .. }
@@ -577,6 +580,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::PayCosts { .. }
             | Action::PayPlot { .. }
             | Action::PayForetell { .. }
+            | Action::PaySuspend { .. }
             | Action::PayFaceUp { .. }
             | Action::PayRoomUnlock { .. }
             | Action::PayCompanion { .. }

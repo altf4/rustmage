@@ -1135,6 +1135,7 @@ impl Game {
                     SourceLinkedEffectKind::ControlAndCombatLockWhileControlled
                         | SourceLinkedEffectKind::ControlWithoutAbilitiesOrCombat
                         | SourceLinkedEffectKind::CombatLockWhileSourceControlled
+                        | SourceLinkedEffectKind::CombatLockUntilCleanup
                         | SourceLinkedEffectKind::CombatLockUntilNextTurn
                 ) || (attack && row.kind == SourceLinkedEffectKind::AttackLockUntilNextTurn)
                     || (!attack && row.kind == SourceLinkedEffectKind::BlockLockUntilCleanup))

@@ -1,0 +1,49 @@
+{
+  "name": "Sandstorm",
+  "catalogue_id": 16898,
+  "oracle_id": "7bb41690-f8ec-462a-ba29-be453eb86fca",
+  "facts_sha256": "7337836b0f49667ce8991628a344850ba5babce09db6ddfd2f132a5f2033a040",
+  "physical_metadata_sha256": "20089f6b1dce535731377f39af6dbd08b364e2cadffe71b789b997a23ec719c9",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/Sandstorm.java",
+  "java_sha256": "ab7c643487669a4d4e474bc28919271e1c3e2c7a07c319229f590440d4dd3253",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageAllEffect.java",
+      "sha256": "0b4150468bb32f733a8cbc6485ae511b5141e87a1efc8b744911d62a7648c313"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterAttackingCreature.java",
+      "sha256": "e42cf80f6c0414aa1547a092102896d5149783e7179f782d77f2e1e0263ad191"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "25fb3d07-a128-455a-a632-c1aba4a4ceb8",
+    "set": "dmr",
+    "collector_number": "174",
+    "uri": "https://scryfall.com/card/dmr/174/sandstorm?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/25fb3d07-a128-455a-a632-c1aba4a4ceb8",
+    "type_line": "Instant",
+    "oracle_text_sha256": "76fc34e7b84c9d7274ff24ad13b4ae70b5b61076953d93be39fcde37789c9741",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/groups.rs::damage_groups_use_turn_history_subtypes_and_live_attackers"
+}

@@ -370,3 +370,80 @@ fn a_printed_mana_and_tap_alternative_reserves_only_its_eligible_group() {
         assert_eq!(game.object_view(spell).zone, Zone::Battlefield);
     }
 }
+
+#[test]
+fn alternative_materials_still_require_the_guard_and_cost_modifiers() {
+    const MATERIAL: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::Draw(PlayerSet::Controller, 1)],
+        ),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::SelfAlternativeWithPayment {
+                mana: ManaCost::ZERO,
+                guard: &StepGuard::ControlsPermanentSubtypeAny(&["Swamp"]),
+                payment: &AdditionalCost {
+                    kind: EffectChoiceKind::PayLife(4),
+                    filter: SacrificeFilter {
+                        keywords: Keywords::NONE,
+                        source_only: false,
+                        kinds: 0,
+                        nonland: false,
+                        other: false,
+                        tokens: None,
+                        artifact_enchantment_or_token: false,
+                        subtype: None,
+                    },
+                },
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &MATERIAL)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        game.state.players[player.index()].mana = [0; 6];
+        let card = put(&mut game, player, "Opt", Zone::Hand);
+        let action = Action::AnnouncePrintedManaAlternative {
+            object: game.object_ref(card),
+            face: CastFace::Normal,
+            cost: ManaCost::ZERO,
+            flash_surcharge: false,
+            origin: PaidCastOrigin::Ordinary,
+        };
+        put(&mut game, player.other(), "Swamp", Zone::Battlefield);
+        reject(&mut game, action.clone());
+        let swamp = put(&mut game, player, "Swamp", Zone::Battlefield);
+        game.state.objects[swamp as usize].tapped = true;
+        game.state.players[player.index()].life = 3;
+        reject(&mut game, action.clone());
+        game.state.players[player.index()].life = 5;
+        assert!(game.legal_actions().contains(&action));
+        game.increase_spell_generic_cost_this_turn(player, 1);
+        reject(&mut game, action.clone());
+        game.state.players[player.index()].mana[5] = 1;
+        let before = game.snapshot();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|row| row == &action)
+            .unwrap();
+        let mut other = game.clone();
+        other.apply_index(player, other.revision(), index).unwrap();
+        act(&mut game, action.clone());
+        assert_eq!(game.snapshot(), other.snapshot());
+        game.restore(&before).unwrap();
+        act(&mut game, action);
+        assert_eq!(game.snapshot(), other.snapshot());
+        act(&mut game, Action::BeginOrderedCosts);
+        ordered_clause(&mut game, CastCostClause::Mana);
+        pay(&mut game);
+        ordered_clause(&mut game, CastCostClause::Additional);
+        act(&mut game, Action::ChooseAdditionalLife);
+        assert_eq!(game.state.players[player.index()].life, 1);
+        settle(&mut game);
+        assert_eq!(game.hand_count(player), 1);
+    }
+}

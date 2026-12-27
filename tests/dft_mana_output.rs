@@ -604,6 +604,77 @@ fn a_retained_late_choice_replays_its_concrete_output_and_quality_exactly_once()
 }
 
 #[test]
+fn nonstandard_stat_counters_survive_cancellation_and_modify_only_their_axes() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let id = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let mut counters = Counters::of(CounterKind::PlusOnePlusTwo, 2);
+    counters.add(CounterKind::ZeroMinusOne, 3);
+    counters.add(CounterKind::PlusOne, 1);
+    counters.add(CounterKind::MinusOne, 1);
+    g.set_counters(id, counters);
+    act(&mut g, Action::Pass);
+    assert_eq!(g.counter_count(id, CounterKind::PlusOne), 0);
+    assert_eq!(g.counter_count(id, CounterKind::MinusOne), 0);
+    assert_eq!(g.counter_count(id, CounterKind::PlusOnePlusTwo), 2);
+    assert_eq!(g.counter_count(id, CounterKind::ZeroMinusOne), 3);
+    assert_eq!(
+        g.stats(id),
+        Stats {
+            power: 4,
+            toughness: 3
+        }
+    );
+    g.add_counter(id, CounterKind::Arrowhead, 3);
+    g.add_counter(id, CounterKind::ZeroMinusTwo, 1);
+    assert_eq!(
+        g.stats(id),
+        Stats {
+            power: 4,
+            toughness: 1
+        }
+    );
+    g.pay_counters(id, &Counters::of(CounterKind::ZeroMinusTwo, 1));
+    g.pay_counters(id, &Counters::of(CounterKind::ZeroMinusOne, 1));
+    assert_eq!(
+        g.stats(id),
+        Stats {
+            power: 4,
+            toughness: 4
+        }
+    );
+}
+
+#[test]
+fn lethal_source_counter_payment_still_produces_mana_before_state_based_actions() {
+    const GREEN: Mana = [0, 0, 0, 0, 1, 0];
+    const SOURCE: CardRules = CardRules {
+        effect: Effect::Creature(1, 1),
+        activated: &[ActivatedAbility {
+            program: &[Instruction::AddMana(ManaProduction::Fixed(GREEN))],
+            once_per_turn: true,
+            ..BASE
+        }],
+        extras: &CardExtras {
+            activation_put_counters: &[(0, CounterKind::ZeroMinusOne, 1)],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOURCE)]);
+    let mut g = scenario(Player::P0);
+    let source = put(&mut g, Player::P0, "Grizzly Bears", Zone::Battlefield);
+    g.state.players[0].mana = [0; 6];
+    let action = direct(source, GREEN);
+    let mut branch = g.clone();
+    indexed(&mut branch, action.clone());
+    act(&mut g, action);
+    assert_eq!(g.snapshot(), branch.snapshot());
+    assert_eq!(g.state.players[0].mana, GREEN);
+    assert_eq!(g.object_view(source).zone, Zone::Graveyard);
+}
+
+#[test]
 fn removing_a_negative_counter_can_raise_power_mana_enough_to_fund_the_parent() {
     const SOURCE: CardRules = CardRules {
         effect: Effect::Creature(2, 2),

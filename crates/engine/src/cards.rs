@@ -752,6 +752,8 @@ impl ColorCount {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TargetPredicate {
+    /// Current blocked status persists after the blocker leaves combat.
+    Blocked,
     /// A physical card with available Adventure characteristics (CR 715.2a).
     HasAdventure,
     /// The card currently has foretell.
@@ -1158,6 +1160,17 @@ pub enum PlayerSet {
     /// Each player whose own persistent speed is strictly below this threshold.
     SpeedBelow(u8),
     Targeted,
+}
+
+/// Source qualities used by protection abilities independent of the named subtype masks.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ProtectionQuality {
+    Artifacts,
+    Enchantments,
+    Monocolored,
+    OpposingCreatures,
+    NonHumanCreatures,
 }
 
 /// A color choice excludes colorless (CR105.2).
@@ -3773,6 +3786,14 @@ pub struct ManaCost {
     pub generic: u32,
 }
 
+/// The fixed mana cost and initial time counters for a printed suspend ability.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SuspendCost {
+    pub time: u16,
+    pub cost: ManaCost,
+}
+
 /// Mana paid for the disguise special action, independently of casting face down.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -4070,6 +4091,18 @@ impl ControlledPermanentFilter {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BattlefieldGroupEffect {
+    Grow { power: i32, toughness: i32 },
+    Grant(Keywords),
+    Tap,
+    Damage(i32),
+    DamageAndPlayers { amount: i32, players: PlayerSet },
+    AddCounter(CounterKind),
+    Destroy,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PermanentGroupCounters {
     Add { kind: CounterKind, amount: u32 },
     DoubleEachKind,
@@ -4220,6 +4253,7 @@ pub enum ColorValue {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CombatRequirement {
+    Attack,
     Block,
     AttackOrBlock,
     BlockEventAttacker,
@@ -4384,6 +4418,8 @@ pub enum Instruction {
     },
     /// Grant hexproof from the chosen color to the exact subjects until cleanup.
     GrantChosenColorHexproof(Subject),
+    /// Grant protection from the chosen color to the exact subjects until cleanup.
+    GrantChosenColorProtection(Subject),
     /// This turn the exact subjects cannot be blocked by creatures of the chosen color.
     CannotBeBlockedByChosenColor(Subject),
     /// An independent blocker restriction on each exact subject until cleanup.
@@ -7554,6 +7590,11 @@ pub enum Instruction {
         maximum: u16,
     },
     TapCreatures(CreatureFilter),
+    /// Tap all matching creatures that lack this color, including colorless ones.
+    TapCreaturesWithoutColor {
+        filter: CreatureFilter,
+        color: ChoiceColor,
+    },
     Mill(PlayerSet, MillAmount),
     /// Draw once and repeat the preceding mill when two cards it milled share a card type.
     DrawAndRepeatMillingIfSharedType,
@@ -8978,9 +9019,17 @@ pub enum Instruction {
     /// Untap every land currently controlled by the resolving player.
     UntapControlledLands,
     /// Tap the current deduplicated non-targeted battlefield recipient union.
+    /// Freeze matching, untargeted permanents at resolution, before affecting any of them.
+    AffectBattlefieldGroup {
+        filters: &'static [BattlefieldFilter],
+        predicate: &'static TargetPredicate,
+        effect: BattlefieldGroupEffect,
+    },
     TapPermanentGroup(&'static [BattlefieldFilter]),
     /// Tap the chosen players' current permanents as one event.
     TapPlayerPermanents(PlayerSet),
+    /// Tap all lands controlled by the selected players as one event.
+    TapPlayerLands(PlayerSet),
     /// Skip the next actual untap step for each chosen player.
     SkipNextUntapStep(PlayerSet),
     /// Tap these players' current nonlands and prevent those exact objects' next step untap.
@@ -9712,6 +9761,10 @@ pub enum Instruction {
     ReturnSourceTappedAttackingWithCounter(CounterKind),
     ReturnTargetAttackingWithCounter(CounterKind),
     Destroy,
+    /// Destroy all surviving target groups together, excluding regeneration for this destruction only.
+    DestroyWithoutRegeneration,
+    /// Create one regeneration shield per exact permanent until cleanup.
+    Regenerate(Subject),
     /// Attempt to destroy a live target and gain life from its pre-destruction toughness.
     DestroyTargetGainLifeEqualToughness,
     /// Destroy this exact permanent without targeting it.
@@ -9736,6 +9789,7 @@ pub enum Instruction {
     GainControlAndPreventCombatWhileSourceControlled,
     /// Exact target restriction that ends as the resolving controller's next turn starts.
     PreventTargetAttackAndBlockUntilNextTurn,
+    PreventTargetAttackAndBlockThisTurn,
     PreventTargetActivationsUntilNextTurn,
     PreventTargetActivationsUntilCleanup,
     /// The exact recipient cannot attack until the resolving controller's next turn.
@@ -10085,6 +10139,9 @@ pub enum Instruction {
     },
     /// Creatures without flying cannot block until cleanup.
     ProhibitNonflyingBlocksThisTurn,
+    ProhibitBlocksWithColorsThisTurn(u8),
+    ProhibitMonocoloredBlocksThisTurn,
+    ProhibitBlocksWithSubtypeThisTurn(&'static str),
     /// Creatures with any of these live abilities cannot block until cleanup.
     ProhibitBlocksWithKeywordsThisTurn(Keywords),
     /// Create the replacement-aware group, then register one departure clause
@@ -12075,11 +12132,15 @@ pub enum CounterKind {
     Javelin,
     Carrion,
     Credit,
+    ZeroMinusOne,
+    PlusOnePlusTwo,
+    ZeroMinusTwo,
+    Arrowhead,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 107] = [
+    pub const ALL: [Self; 111] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -12187,6 +12248,10 @@ impl CounterKind {
         Self::Javelin,
         Self::Carrion,
         Self::Credit,
+        Self::ZeroMinusOne,
+        Self::PlusOnePlusTwo,
+        Self::ZeroMinusTwo,
+        Self::Arrowhead,
     ];
     #[doc(hidden)]
     pub const fn history_bit(self) -> u128 {
@@ -12299,6 +12364,10 @@ impl CounterKind {
                 | Self::Javelin
                 | Self::Carrion
                 | Self::Credit
+                | Self::ZeroMinusOne
+                | Self::PlusOnePlusTwo
+                | Self::ZeroMinusTwo
+                | Self::Arrowhead
         )
     }
 }
@@ -15998,6 +16067,9 @@ impl Card {
     #[doc(hidden)]
     pub fn foretell_x_symbols(self) -> u8 {
         authored::rules(self).map_or(0, |rules| rules.extras.foretell_x_symbols)
+    }
+    pub fn suspend_cost(self) -> Option<SuspendCost> {
+        authored::rules(self).and_then(|rules| rules.extras.suspend)
     }
     pub fn foretell_cost(self) -> Option<ManaCost> {
         authored::rules(self).and_then(|rules| rules.extras.foretell_cost)

@@ -11,6 +11,7 @@ pub(super) struct CombatRequirementRow {
     pub blocker: ObjectRef,
     attacker: Option<ObjectRef>,
     pub require_attack: bool,
+    pub require_block: bool,
     pub duration: CombatRequirementDuration,
 }
 
@@ -80,6 +81,9 @@ pub(super) struct CombatRulesState {
     /// Per controller seat, the highest frozen power ceiling that forbids declaration.
     pub blocker_power_ceiling_by_controller_this_turn: [Option<u128>; 2],
     pub nonflying_cannot_block_this_turn: bool,
+    pub blocker_colors_prohibited_this_turn: u8,
+    pub monocolored_cannot_block_this_turn: bool,
+    pub blocker_subtypes_prohibited_this_turn: legality_work::Rows<&'static str>,
     pub blocker_keywords_prohibited_this_turn: Option<Keywords>,
     pub damaged_players: legality_work::Rows<CombatDamagePlayerView>,
     pub player_damage_this_turn: PlayerCombatDamageView,
@@ -143,6 +147,7 @@ impl CombatRulesState {
     }
     pub(super) fn owned_bytes(&self) -> usize {
         std::mem::size_of::<Self>()
+            + self.blocker_subtypes_prohibited_this_turn.len() * std::mem::size_of::<&str>()
             + self.subtype_damage.as_ref().map_or(0, |damage| {
                 std::mem::size_of::<SubtypeDamage>()
                     + damage.recipients.len() * std::mem::size_of::<ObjectRef>()
@@ -788,7 +793,11 @@ impl Game {
             .map(|id| CombatRequirementRow {
                 blocker: self.object_ref(id),
                 attacker,
-                require_attack: requirement == CombatRequirement::AttackOrBlock,
+                require_attack: matches!(
+                    requirement,
+                    CombatRequirement::Attack | CombatRequirement::AttackOrBlock
+                ),
+                require_block: requirement != CombatRequirement::Attack,
                 duration,
             })
             .collect();
@@ -1016,6 +1025,7 @@ impl Game {
                     blocker,
                     attacker: Some(attacker),
                     require_attack: false,
+                    require_block: true,
                     duration: CombatRequirementDuration::ThisTurn,
                 });
         }
