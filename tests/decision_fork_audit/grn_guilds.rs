@@ -157,6 +157,7 @@ fn opposite_side_activation(audit: &mut Audit) {
 }
 
 fn greatest_mana_value_return(audit: &mut Audit) {
+    const CREATURE: CardRules = opener(2, 2);
     const DISCARD_AFTER_RETURN: CardRules = spell(&[
         Instruction::ChooseObjects {
             kind: EffectChoiceKind::ReturnGreatestManaValueNonlandToHand,
@@ -179,8 +180,8 @@ fn greatest_mana_value_return(audit: &mut Audit) {
     let mut t = Deal::new(&["Opt"])
         .other(&["Grizzly Bears", "Bear Cub", "Shock"])
         .rules("Opt", &DISCARD_AFTER_RETURN)
-        .rules("Grizzly Bears", &opener(2, 2))
-        .rules("Bear Cub", &opener(2, 2))
+        .rules("Grizzly Bears", &CREATURE)
+        .rules("Bear Cub", &CREATURE)
         .start(audit);
     t.resolve("Opt");
     assert_eq!(t.kind(), K::EffectChoice);
