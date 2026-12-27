@@ -380,7 +380,9 @@ fn power_qualified_cohorts_use_resolution_power_and_signed_sacrifice_lki() {
     attack.add_counter(enemy, CounterKind::PlusOne, 2);
     attack.begin_step(Step::BeginCombat);
     attack.give_priority();
-    advance_until(&mut attack, |game| game.state.pending == Pending::Attackers);
+    act(&mut attack, Action::Pass);
+    act(&mut attack, Action::Pass);
+    assert_eq!(attack.state.pending, Pending::Attackers);
     act(&mut attack, Action::Attack { card: source });
     act(&mut attack, Action::FinishAttackers);
     settle(&mut attack);
