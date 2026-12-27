@@ -584,7 +584,7 @@ fn attacking_white_creatures_and_sword_bind_the_declared_attack_and_token_entry(
     assert_eq!(factory_count(&game, P, 5259), 1);
     for id in game.controlled_token_ids(P) {
         let view = game.object_view(id);
-        assert!(game.state.attackers.contains(&id));
+        assert!(game.state.attackers.iter().any(|attack| attack.card == id));
         assert_eq!(view.tapped, view.card == Card::from_catalogue_id(5252));
     }
 }

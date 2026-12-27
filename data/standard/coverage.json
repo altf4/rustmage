@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "ee2c93a37c63b9501b1e15e48f43e694e612dfe2b0eee31b7277b16ba2804c49",
+  "catalogue_version": "0e47b471f17e49343aca18e42929a58a3f00eaf63600fe329128bc44934d0106",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 10765,
+  "implemented_total": 10777,
   "token_definitions": 394,
   "emblem_definitions": 46,
   "adventure_definitions": 105,
@@ -86402,8 +86402,8 @@
     {
       "name": "Colossal Majesty",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/colossal_majesty.rs",
       "set": "m19"
     },
@@ -86434,8 +86434,8 @@
     {
       "name": "Druid of Horns",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/druid_of_horns.rs",
       "set": "m19"
     },
@@ -86514,8 +86514,8 @@
     {
       "name": "Highland Game",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/highland_game.rs",
       "set": "m19"
     },
@@ -86546,24 +86546,24 @@
     {
       "name": "Naturalize",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/naturalize.rs",
       "set": "m19"
     },
     {
       "name": "Prodigious Growth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/prodigious_growth.rs",
       "set": "m19"
     },
     {
       "name": "Recollect",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/recollect.rs",
       "set": "m19"
     },
@@ -86578,16 +86578,16 @@
     {
       "name": "Rhox Oracle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/rhox_oracle.rs",
       "set": "m19"
     },
     {
       "name": "Runic Armasaur",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/runic_armasaur.rs",
       "set": "m19"
     },
@@ -86634,16 +86634,16 @@
     {
       "name": "Talons of Wildwood",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/talons_of_wildwood.rs",
       "set": "m19"
     },
     {
       "name": "Thorn Lieutenant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/thorn_lieutenant.rs",
       "set": "m19"
     },
@@ -86698,8 +86698,8 @@
     {
       "name": "Vivien of the Arkbow",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/vivien_of_the_arkbow.rs",
       "set": "m19"
     },
@@ -86714,8 +86714,8 @@
     {
       "name": "Vivien's Jaguar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m19/vivien_s_jaguar.rs",
       "set": "m19"
     },

@@ -5,6 +5,7 @@ mod m19_blue_gold_engine;
 mod m19_cards_black_red_a;
 mod m19_cards_black_red_b;
 mod m19_cards_blue_gold;
+mod m19_cards_green_lands;
 mod m19_cards_green_lands_combat;
 mod m19_cards_green_lands_lands;
 mod m19_cards_green_lands_library;
