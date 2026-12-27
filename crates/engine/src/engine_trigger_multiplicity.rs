@@ -120,7 +120,28 @@ fn additional_triggers_for_event<W: CharacteristicWorld + ?Sized>(
         TriggerCause::Ordinary(power) => power,
         _ => None,
     };
-    let mut entry_qualifications = Vec::new();
+    // Each trigger has its own exact entrant cohort and recipient controller.
+    // Qualify the cohort once, and only when an active subtype provider asks.
+    let entry_creature_types = std::cell::LazyCell::new(|| {
+        let TriggerCause::Entry(entrants) = cause else {
+            unreachable!("entry trigger cause")
+        };
+        let mut types = subtypes::CreatureTypeSet::default();
+        for &entrant in entrants {
+            let permanent = query.object(entrant.card);
+            if permanent.zone == Zone::Battlefield
+                && permanent.controller == recipient.controller
+                && query.reference(entrant.card) == entrant
+            {
+                types.union(
+                    query
+                        .subtypes(entrant.card)
+                        .creature_type_set(permanent.card),
+                );
+            }
+        }
+        types
+    });
     for &provider in providers {
         let object = query.object(provider);
         if object.zone != Zone::Battlefield {
@@ -245,26 +266,8 @@ fn additional_triggers_for_event<W: CharacteristicWorld + ?Sized>(
                             })
                     }
                     AdditionalTriggerScope::ControlledSubtypeEntry(subtype) => {
-                        let TriggerCause::Entry(entrants) = cause else {
-                            unreachable!("entry trigger cause")
-                        };
                         recipient.controller == object.controller
-                            && if let Some((_, qualifies)) = entry_qualifications
-                                .iter()
-                                .find(|&&(kind, _)| kind == subtype)
-                            {
-                                *qualifies
-                            } else {
-                                let qualifies = entrants.iter().any(|&entrant| {
-                                    let permanent = query.object(entrant.card);
-                                    permanent.zone == Zone::Battlefield
-                                        && permanent.controller == recipient.controller
-                                        && query.reference(entrant.card) == entrant
-                                        && query.subtypes(entrant.card).has(permanent.card, subtype)
-                                });
-                                entry_qualifications.push((subtype, qualifies));
-                                qualifies
-                            }
+                            && entry_creature_types.contains(subtype)
                     }
                     AdditionalTriggerScope::ControlledLandOrSubtypeEntry(subtype) => {
                         let TriggerCause::Entry(entrants) = cause else {

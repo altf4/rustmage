@@ -67,7 +67,7 @@ pub enum AdditionalTriggerScope {
     ControlledLandEntry,
     /// A land or this subtype entering caused a controlled permanent's trigger.
     ControlledLandOrSubtypeEntry(&'static str),
-    /// A controlled permanent of this subtype caused a controlled permanent's trigger.
+    /// A controlled entrant with this creature subtype caused a controlled permanent's trigger.
     ControlledSubtypeEntry(&'static str),
     /// Any permanent entering caused a controlled permanent's ability to trigger.
     ControlledPermanentEntry,
