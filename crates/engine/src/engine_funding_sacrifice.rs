@@ -35,6 +35,28 @@ fn selected_sacrifice(
 }
 
 impl FundingState<'_> {
+    fn matches_sacrifice_filter(
+        &self,
+        spec: AdditionalCost,
+        source: ObjectRef,
+        object: ObjectRef,
+    ) -> bool {
+        let candidate = self.object(object.card);
+        let filter = spec.filter;
+        self.reference(object.card) == object
+            && candidate.zone == Zone::Battlefield
+            && candidate.controller == self.actor
+            && (!filter.source_only || source == object)
+            && (!filter.other || source != object)
+            && filter
+                .subtype
+                .is_none_or(|subtype| self.subtypes(object.card).has(candidate.card, subtype))
+            && filter.matches_kinds_and_token(
+                CharacteristicWorld::kinds(self, object.card),
+                candidate.is_token(),
+            )
+    }
+
     pub(super) fn visit_selected_sacrifice_mana(
         &self,
         goal: &FundingGoal,
@@ -105,19 +127,13 @@ impl FundingState<'_> {
                         }) {
                             return false;
                         }
-                        let query = characteristic_query::CharacteristicQuery::in_world(self);
-                        // This is an existence witness only. Applying the action
-                        // opens the ordinary additional-cost prompt for the player.
+                        // Find one structural witness before projecting the
+                        // cost. Full sacrifice checks can scan live providers.
+                        // The action still asks the player to select and pay.
                         let witness = self.resources.iter().find_map(|candidate| {
-                            if candidate.object.zone != Zone::Battlefield
-                                || candidate.object.controller != goal.actor
-                            {
-                                return None;
-                            }
                             let object = self.reference(candidate.id);
-                            (!goal.reserve.is_some_and(|(reserved, _)| reserved == object)
-                                && self.cost_object_with_query(spec, object, source, Some(&query))
-                                && !self.zone_move_prevented(object, Zone::Graveyard))
+                            (goal.reserve.is_none_or(|(reserved, _)| reserved != object)
+                                && self.matches_sacrifice_filter(spec, source, object))
                             .then_some(object)
                         });
                         witness.is_some_and(|object| {
@@ -222,14 +238,13 @@ impl Game {
             return Some(false);
         }
         let done = ability_evaluation::during_visit(&world, || {
-            let query = characteristic_query::CharacteristicQuery::in_world(&world);
             let mut checked = 0;
             let mut visit = |object| {
-                if !world.cost_object_with_query(spec, object, source.object, Some(&query))
-                    || world.zone_move_prevented(object, Zone::Graveyard)
-                {
+                if !world.matches_sacrifice_filter(spec, source.object, object) {
                     return false;
                 }
+                // The exact projection includes the full prohibition and
+                // replacement queries, even when it rejects the candidate.
                 if checked == MAX_PROJECTED_CHOICES {
                     legality_work::remaining_actions_manual();
                 }
