@@ -340,3 +340,43 @@ fn triumph_greatest_power_uses_one_legendary_count_for_a_wide_honor_guard_cohort
         assert_eq!(game.counter_count(guards[0], CounterKind::PlusOne), 0);
     }
 }
+#[test]
+fn triumph_and_honor_guard_share_one_inventory_of_aura_granted_legendaries() {
+    const WIDTH: usize = 36;
+    let mut game = scenario(P);
+    put(&mut game, P, "Mirror Box", Zone::Battlefield);
+    for _ in 0..WIDTH {
+        let creature = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+        let aura = put(&mut game, P, "On Serra's Wings", Zone::Battlefield);
+        game.state.objects[aura as usize].attached_to = Some(game.object_ref(creature));
+    }
+    let guard = put(&mut game, P, "Benalish Honor Guard", Zone::Battlefield);
+    let saga = put(&mut game, P, "Triumph of Gerrard", Zone::Hand);
+    assert_eq!(stats(&game, guard), (WIDTH as i128 + 2, 2));
+    cast(&mut game, saga, None);
+    advance_to_choice(&mut game, |pending| {
+        matches!(pending, Pending::Targets { .. })
+    });
+    Game::take_legendary_grant_rows();
+    let offered = game.legal_actions();
+    let read = Game::take_legendary_grant_rows();
+    assert!(
+        read <= WIDTH * 4,
+        "{WIDTH} aura grants required {read} provider rows"
+    );
+    assert_eq!(
+        offered
+            .into_iter()
+            .filter(|action| matches!(action, Action::ChooseTarget { .. }))
+            .collect::<Vec<_>>(),
+        vec![Action::ChooseTarget {
+            target: Target::Card(guard)
+        }],
+    );
+    target_card(&mut game, guard);
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    settle(&mut game);
+    assert_eq!(game.counter_count(guard, CounterKind::PlusOne), 1);
+}

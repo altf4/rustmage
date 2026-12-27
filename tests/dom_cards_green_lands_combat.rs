@@ -333,6 +333,15 @@ fn sylvan_awakening_wide_board_checks_only_exact_animation_rows() {
     settle(&mut game);
     act(&mut game, Action::PlayLand { card: late });
 
+    let mut settled = game.clone();
+    Game::take_animation_reads();
+    settled.state_based_actions();
+    let checked_sbas = Game::take_animation_reads();
+    assert!(
+        checked_sbas <= WIDTH * 24,
+        "state-based actions inspected {checked_sbas} animation rows for {WIDTH} lands"
+    );
+
     cast(&mut game, triumph, None);
     pass_pair(&mut game);
     Game::take_animation_reads();
