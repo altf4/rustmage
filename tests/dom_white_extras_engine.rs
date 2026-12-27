@@ -338,7 +338,16 @@ fn named_artifact_mana_counts_live_copies_and_uses_the_post_cost_payment_world()
     let affordable = put(&mut game, player, "Steel Overseer", Zone::Hand);
     let three = Action::AnnounceCast { card: expensive };
     assert!(game.legal_actions().contains(&named_mana(source, 3)));
-    reject(&mut game, three.clone());
+    let mut undersupplied = game.clone();
+    // The actual mana continuation must use the post-cost output even if
+    // the initial allocation quotes enough mana to open the announcement.
+    if undersupplied.legal_actions().contains(&three) {
+        act(&mut undersupplied, three.clone());
+        reject(&mut undersupplied, named_mana(source, 3));
+        reject(&mut undersupplied, named_mana(source, 0));
+    } else {
+        reject(&mut undersupplied, three.clone());
+    }
 
     let mut control_changed = game.clone();
     control_changed.change_controller(control_changed.object_ref(opponent_shard), player);
@@ -348,6 +357,14 @@ fn named_artifact_mana_counts_live_copies_and_uses_the_post_cost_payment_world()
             .contains(&named_mana(source, 4))
     );
     act(&mut control_changed, three);
+    act(&mut control_changed, named_mana(source, 4));
+    assert_eq!(control_changed.state.players[player.index()].mana[5], 3);
+    pay(&mut control_changed);
+    settle(&mut control_changed);
+    assert_eq!(
+        control_changed.object_view(expensive).zone,
+        Zone::Battlefield
+    );
 
     act(&mut game, Action::AnnounceCast { card: affordable });
     act(&mut game, named_mana(source, 3));
