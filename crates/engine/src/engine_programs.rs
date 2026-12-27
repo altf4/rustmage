@@ -1974,6 +1974,7 @@ impl Game {
                     | TriggerCondition::ControlledSubtypeAttacksAny(_)
                     | TriggerCondition::ControlledSubtypeAttackAtLeast { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithKeyword(_)
+                    | TriggerCondition::CreatureAttacksWithKeyword { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
                     | TriggerCondition::ControlledCreatureAttacksMatching { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(_)
@@ -1996,6 +1997,7 @@ impl Game {
                     | TriggerCondition::GrantedAttacks
                     | TriggerCondition::AttachedAttacks
                     | TriggerCondition::AttachedAttacksOrBlocks
+                    | TriggerCondition::AttachedBlocks
                     | TriggerCondition::AttachedCreatureBecomesTapped
                     | TriggerCondition::AttachedBecomesUntapped
                     | TriggerCondition::SelfBecomesTapped
@@ -4284,21 +4286,29 @@ impl Game {
                 self.state.pending_triggers.push(packet);
             }
         }
-        let sources: Vec<_> = self
-            .state
-            .attack_sources
-            .iter()
-            .copied()
-            .filter(|&id| {
-                let object = &self.state.objects[id as usize];
-                match object.zone {
-                    Zone::Battlefield => object.controller == actor,
-                    Zone::Graveyard => object.owner == actor && object.is_card(),
-                    _ => false,
-                }
-            })
-            .map(|id| self.object_view(id))
-            .collect();
+        let sources: Vec<_> =
+            self.state
+                .attack_sources
+                .iter()
+                .copied()
+                .filter(|&id| {
+                    let object = &self.state.objects[id as usize];
+                    match object.zone {
+                        Zone::Battlefield => {
+                            object.controller == actor || self.has_trigger(id, |ability| {
+                                matches!(ability.condition.event(),
+                                    TriggerCondition::CreatureAttacksWithKeyword { relation, .. }
+                                        if relation.matches(object.controller, actor)
+                                )
+                            })
+                        }
+                        Zone::Graveyard => object.owner == actor && object.is_card(),
+                        _ => false,
+                    }
+                })
+                .map(|id| self.object_view(id))
+                .collect();
+        let mut keyword_facts = None::<Vec<Option<(bool, Keywords)>>>;
         for source in sources {
             for (index, ability) in source.trigger_templates() {
                 if source.zone == Zone::Graveyard
@@ -4306,8 +4316,17 @@ impl Game {
                 {
                     continue;
                 }
-                if let TriggerCondition::FirstAttackWithTotalPowerAtLeast(minimum) =
-                    ability.condition.event()
+                let condition = ability.condition.event();
+                if source.zone == Zone::Battlefield
+                    && source.controller != actor
+                    && !matches!(condition,
+                        TriggerCondition::CreatureAttacksWithKeyword { relation, .. }
+                            if relation.matches(source.controller, actor)
+                    )
+                {
+                    continue;
+                }
+                if let TriggerCondition::FirstAttackWithTotalPowerAtLeast(minimum) = condition
                     && power_event
                         .previous_maximum
                         .is_none_or(|prior| prior < i128::from(minimum))
@@ -4318,7 +4337,6 @@ impl Game {
                         declared.iter().map(|a| self.object_ref(a.card)).collect();
                     self.state.pending_trigger_mut().refer_objects(objects);
                 }
-                let condition = ability.condition.event();
                 if let TriggerCondition::ControlledAttackWithExactly(count) = condition
                     && !declared.is_empty()
                     && declared.len() == usize::from(count)
@@ -4416,7 +4434,10 @@ impl Game {
                         filter: crate::cards::CreatureFilter,
                         power_min: i32,
                     },
-                    Keyword(Keywords),
+                    Keyword {
+                        keyword: Keywords,
+                        creature_only: bool,
+                    },
                     Counter(CounterKind),
                     Subtype {
                         subtype: &'static str,
@@ -4447,7 +4468,18 @@ impl Game {
                         Some(AttackRequirement::Matching { filter, power_min })
                     }
                     TriggerCondition::ControlledCreatureAttacksWithKeyword(keyword) => {
-                        Some(AttackRequirement::Keyword(keyword))
+                        Some(AttackRequirement::Keyword {
+                            keyword,
+                            creature_only: false,
+                        })
+                    }
+                    TriggerCondition::CreatureAttacksWithKeyword { relation, keyword }
+                        if relation.matches(source.controller, actor) =>
+                    {
+                        Some(AttackRequirement::Keyword {
+                            keyword,
+                            creature_only: true,
+                        })
                     }
                     TriggerCondition::ControlledCreatureAttacksWithCounter(kind) => {
                         Some(AttackRequirement::Counter(kind))
@@ -4464,7 +4496,7 @@ impl Game {
                 };
                 if let Some(requirement) = each_attacker {
                     let needs_defender = uses_attacked_defender(ability.program);
-                    for attacker in declared {
+                    for (declaration, attacker) in declared.iter().enumerate() {
                         let qualifies = match requirement {
                             AttackRequirement::Any => true,
                             AttackRequirement::Other { toxic } => {
@@ -4491,9 +4523,24 @@ impl Game {
                                     attacker.card,
                                 ) && query.stats(attacker.card).power >= i128::from(power_min)
                             }
-                            AttackRequirement::Keyword(keyword) => {
-                                keyword == Keywords::NONE
-                                    || self.keywords(attacker.card).contains(keyword)
+                            AttackRequirement::Keyword {
+                                keyword,
+                                creature_only,
+                            } => {
+                                if keyword == Keywords::NONE && !creature_only {
+                                    true
+                                } else {
+                                    let (is_creature, keywords) = *keyword_facts
+                                        .get_or_insert_with(|| vec![None; declared.len()])
+                                        [declaration]
+                                        .get_or_insert_with(|| {
+                                            (
+                                                self.is_creature(attacker.card),
+                                                self.keywords(attacker.card),
+                                            )
+                                        });
+                                    (!creature_only || is_creature) && keywords.contains(keyword)
+                                }
                             }
                             AttackRequirement::Counter(kind) => {
                                 self.counter_count(attacker.card, kind) > 0
@@ -4525,6 +4572,7 @@ impl Game {
                             if matches!(
                                 condition,
                                 TriggerCondition::ControlledSubtypeAttacksAny(_)
+                                    | TriggerCondition::CreatureAttacksWithKeyword { .. }
                                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
                                     | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
                                     | TriggerCondition::ControlledCreatureAttacksMatching { .. }
@@ -5344,6 +5392,7 @@ impl Game {
                 let granted = match ability.condition.event() {
                     TriggerCondition::AttachedAttacksOrBlocks => false,
                     TriggerCondition::AttachedAttacks if !blocking => false,
+                    TriggerCondition::AttachedBlocks if blocking => false,
                     TriggerCondition::EquippedAttacks if !blocking => false,
                     TriggerCondition::EquippedAttacksAlone
                         if !blocking && alone == Some(recipient) =>
@@ -15112,7 +15161,12 @@ impl Game {
                         .damage_received
                         .as_ref()
                         .map(|event| event.recipient)
-                        .or_else(|| item.event_object.as_ref().map(|event| event.object));
+                        .or_else(|| item.event_object.as_ref().map(|event| event.object))
+                        .or_else(|| {
+                            item.attachment_trigger
+                                .as_ref()
+                                .map(|event| event.recipient)
+                        });
                     if let Some(object) = recipient {
                         self.destroy_objects_outcome([object]);
                     }

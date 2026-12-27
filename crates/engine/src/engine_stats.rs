@@ -321,6 +321,7 @@ impl Game {
                     | TriggerCondition::ControlledSubtypeAttacksAny(_)
                     | TriggerCondition::ControlledSubtypeAttackAtLeast { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithKeyword(_)
+                    | TriggerCondition::CreatureAttacksWithKeyword { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
                     | TriggerCondition::ControlledCreatureAttacksMatching { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(_)
@@ -972,6 +973,7 @@ impl Game {
                     | crate::cards::StaticAbilityFragment::ControlledModifiedAttackWithoutDefender
                     | crate::cards::StaticAbilityFragment::ControlledCombatDamageByGreaterToughness
                     | crate::cards::StaticAbilityFragment::ControlledCombatDamageByToughness
+                    | crate::cards::StaticAbilityFragment::ControlledCombatDamageByToughnessWithKeyword(_)
                     | crate::cards::StaticAbilityFragment::ControlledCombatDamageAsUnblocked { .. }
                     | crate::cards::StaticAbilityFragment::ControlledStationWithGreaterToughness
                     | crate::cards::StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_))))

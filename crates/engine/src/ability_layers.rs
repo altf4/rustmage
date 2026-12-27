@@ -386,6 +386,7 @@ pub enum StaticAbilityFragment {
     ControlledCombatDamageByGreaterToughness,
     /// Controlled creatures assign combat damage using toughness even if lower than power.
     ControlledCombatDamageByToughness,
+    ControlledCombatDamageByToughnessWithKeyword(Keywords),
     /// Controlled attackers may assign their combat damage as though unblocked.
     ControlledCombatDamageAsUnblocked {
         excluded_subtype: Option<&'static str>,

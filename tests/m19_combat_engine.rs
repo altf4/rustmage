@@ -605,3 +605,181 @@ fn a_fixed_seats_next_untap_lock_tracks_exact_creatures_including_already_tapped
     assert!(!game.object_view(already_tapped).tapped);
     assert!(!game.object_view(stolen).tapped);
 }
+
+const DEFENDER_OBSERVER: CardRules = CardRules {
+    effect: Effect::Creature(3, 5),
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[
+            StaticAbilityFragment::ControlledCombatDamageByToughnessWithKeyword(Keywords::DEFENDER),
+            StaticAbilityFragment::ControlledAttackWithoutDefender,
+        ],
+    }],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::CreatureWithKeyword(
+            Keywords::DEFENDER,
+        )),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    }],
+    ..CardRules::EMPTY
+};
+
+const FLYING_OBSERVER: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::CreatureAttacksWithKeyword {
+            relation: CastRelation::Any,
+            keyword: Keywords::FLYING,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    }],
+    ..CardRules::EMPTY
+};
+
+const ATTACHED_BLOCKS: CardRules = CardRules {
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    aura: Some(AuraSpec {
+        kinds: 1,
+        relation: -1,
+        bonus: EquipmentSpec {
+            stats: Stats {
+                power: -6,
+                toughness: 0,
+            },
+            keywords: Keywords::NONE,
+        },
+    }),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AttachedBlocks,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::DestroyEventPermanent],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn advance_combat(game: &mut Game, ready: impl Fn(&Game) -> bool) {
+    for _ in 0..24 {
+        if ready(game) {
+            return;
+        }
+        choose(game, |action| {
+            matches!(
+                action,
+                Action::Pass | Action::PutTrigger { .. } | Action::AssignDamage { .. }
+            )
+        });
+    }
+    panic!("combat decision not reached");
+}
+
+#[test]
+fn defender_entry_and_toughness_damage_only_apply_to_the_qualified_creatures() {
+    let source = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(source, &DEFENDER_OBSERVER)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    spawn(&mut game, player, source, Zone::Battlefield);
+    let wall = put(&mut game, player, "Wall of Mist", Zone::Battlefield);
+    let reprint = put(&mut game, player, "Wall of Mist", Zone::Hand);
+    let normal = put(&mut game, player, "Goblin Locksmith", Zone::Battlefield);
+    let ordinary = put(&mut game, player, "Bear Cub", Zone::Hand);
+
+    let card = game.top_library_card(player).unwrap();
+    cast(&mut game, ordinary, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(card).zone, Zone::Library);
+    cast(&mut game, reprint, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(card).zone, Zone::Hand);
+    assert!(game.keywords(wall).contains(Keywords::DEFENDER));
+    assert_eq!(stats(&game, wall), (0, 5));
+    assert_eq!(stats(&game, normal), (2, 1));
+
+    game.begin_step(Step::BeginCombat);
+    game.give_priority();
+    advance_combat(&mut game, |game| game.state.pending == Pending::Attackers);
+    act(&mut game, Action::Attack { card: wall });
+    act(&mut game, Action::Attack { card: normal });
+    act(&mut game, Action::FinishAttackers);
+    advance_combat(&mut game, |game| game.state.pending == Pending::Blockers);
+    act(&mut game, Action::FinishBlockers);
+    advance_combat(&mut game, |game| game.state.step == Step::Main2);
+    assert_eq!(
+        game.observe(player).players[player.other().index()].life,
+        13
+    );
+}
+
+#[test]
+fn flying_observer_triggers_for_each_declared_flyer_on_either_seat() {
+    let observer = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(observer, &FLYING_OBSERVER)]);
+    for actor in [Player::P0, Player::P1] {
+        let owner = Player::P0;
+        let mut game = scenario(actor);
+        spawn(&mut game, owner, observer, Zone::Battlefield);
+        let one = put(&mut game, actor, "Healer's Hawk", Zone::Battlefield);
+        let two = put(&mut game, actor, "Watcher in the Mist", Zone::Battlefield);
+        let ground = put(&mut game, actor, "Bear Cub", Zone::Battlefield);
+        let _held_back = put(&mut game, actor, "Healer's Hawk", Zone::Battlefield);
+
+        game.begin_step(Step::BeginCombat);
+        game.give_priority();
+        advance_combat(&mut game, |g| g.state.pending == Pending::Attackers);
+        for card in [one, two, ground] {
+            act(&mut game, Action::Attack { card });
+        }
+        act(&mut game, Action::FinishAttackers);
+        advance_combat(&mut game, |g| g.state.pending == Pending::Blockers);
+        assert_eq!(game.state.players[owner.index()].cards_drawn_this_turn, 2);
+        assert_eq!(
+            game.state.players[owner.other().index()].cards_drawn_this_turn,
+            0
+        );
+    }
+}
+
+#[test]
+fn attachment_blocks_trigger_keeps_the_exact_blocker_after_the_aura_is_destroyed() {
+    let aura = Card::from_name("Oakenform").unwrap();
+    let _rules = fixture_rules::activate(&[(aura, &ATTACHED_BLOCKS)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let blocker = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let attacker = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+    let aura = spawn(&mut game, player, aura, Zone::Hand);
+    let answer = put(&mut game, opponent, "Disenchant", Zone::Hand);
+    cast(&mut game, aura, Some(Target::Card(blocker)));
+    settle(&mut game);
+
+    let mut attacking = game.clone();
+    attacking.begin_step(Step::BeginCombat);
+    attacking.give_priority();
+    advance_combat(&mut attacking, |g| g.state.pending == Pending::Attackers);
+    act(&mut attacking, Action::Attack { card: blocker });
+    act(&mut attacking, Action::FinishAttackers);
+    advance_combat(&mut attacking, |g| g.state.pending == Pending::Blockers);
+    assert_eq!(attacking.object_view(blocker).zone, Zone::Battlefield);
+
+    game.state.active = opponent;
+    game.begin_step(Step::BeginCombat);
+    game.give_priority();
+    advance_combat(&mut game, |g| g.state.pending == Pending::Attackers);
+    act(&mut game, Action::Attack { card: attacker });
+    act(&mut game, Action::FinishAttackers);
+    advance_combat(&mut game, |g| g.state.pending == Pending::Blockers);
+    act(&mut game, Action::Block { blocker, attacker });
+    act(&mut game, Action::FinishBlockers);
+    assert_eq!(game.state.stack.len(), 1);
+    game.state.players[opponent.index()].mana = [2; 6];
+    cast(&mut game, answer, Some(Target::Card(aura)));
+    settle(&mut game);
+    assert_eq!(game.object_view(aura).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(blocker).zone, Zone::Graveyard);
+    advance_combat(&mut game, |g| g.state.step == Step::Main2);
+    assert_eq!(game.observe(player).players[player.index()].life, 20);
+}

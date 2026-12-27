@@ -16189,8 +16189,13 @@ impl Game {
             || self.state.static_sources.iter().copied().any(|source| {
                 let provider = &self.state.objects[source as usize];
                 if provider.controller == self.state.objects[id as usize].controller
-                    && self.active_rule_fragment(source, |fragment| matches!(fragment,
-                        crate::cards::StaticAbilityFragment::ControlledCombatDamageByToughness))
+                    && self.active_rule_fragment(source, |fragment| match *fragment {
+                        crate::cards::StaticAbilityFragment::ControlledCombatDamageByToughness => true,
+                        crate::cards::StaticAbilityFragment::ControlledCombatDamageByToughnessWithKeyword(required) => {
+                            keywords.contains(required)
+                        }
+                        _ => false,
+                    })
                     && self.is_creature(id)
                 {
                     return true;

@@ -271,6 +271,7 @@ impl Game {
                     | TriggerCondition::EquippedAttacksAlone
                     | TriggerCondition::AttachedAttacks
                     | TriggerCondition::AttachedAttacksOrBlocks
+                    | TriggerCondition::AttachedBlocks
             )
         );
         if uses_attachment || attachment_event {

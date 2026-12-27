@@ -13857,6 +13857,11 @@ pub enum TriggerCondition {
     ControlledSuspectedCreaturesAttack,
     /// One event for each declared attacker with the live keyword.
     ControlledCreatureAttacksWithKeyword(Keywords),
+    /// One event per creature with the effective keyword that is actually declared as an attacker.
+    CreatureAttacksWithKeyword {
+        relation: CastRelation,
+        keyword: Keywords,
+    },
     ControlledCreatureAttacksWithEqualPowerToughness,
     /// One event per matching creature with at least this signed power at declaration.
     ControlledCreatureAttacksMatching {
@@ -13912,6 +13917,7 @@ pub enum TriggerCondition {
     ControlledCounteredCreaturesAttackDeclaration,
     GrantedAttacks,
     AttachedAttacks,
+    AttachedBlocks,
     AttachedAttacksOrBlocks,
     SelfBecomesTapped,
     /// This exact permanent changed from tapped to untapped.
