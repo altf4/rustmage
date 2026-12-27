@@ -4534,8 +4534,9 @@ impl Game {
                                     true
                                 } else {
                                     let (is_creature, keywords) = *keyword_facts
-                                        .get_or_insert_with(|| vec![None; declared.len()])
-                                        [declaration]
+                                        .get_or_insert_with(|| {
+                                            legality_work::table(None, declared.len())
+                                        })[declaration]
                                         .get_or_insert_with(|| {
                                             (
                                                 self.is_creature(attacker.card),

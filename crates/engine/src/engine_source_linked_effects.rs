@@ -857,7 +857,7 @@ impl Game {
             .collect();
         if let Some(prohibitions) = &roles.counter_prohibitions {
             rows.extend(prohibitions.rows().filter(|row| active(self, row)).copied());
-            rows.sort_by_key(|row| row.timestamp);
+            linear::order(&mut rows, |row| u128::from(row.timestamp));
         }
         (!rows.is_empty()).then_some(rows)
     }
