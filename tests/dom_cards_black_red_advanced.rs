@@ -268,25 +268,18 @@ fn attacking_hound_and_warcaller_qualify_different_exact_objects() {
     walker(&mut g, P, "Chandra, Bold Pyromancer", 5);
     let saga = put(&mut g, P, "The Flame of Keld", Zone::Battlefield);
     g.add_counter(saga, CounterKind::Lore, 1);
-    declare(&mut g, &[hound, caller]);
-    for _ in 0..4 {
-        let menu = g.legal_actions();
-        if menu.contains(&Action::ChooseTarget {
-            target: Target::Player(Q),
-        }) {
-            pick_target(&mut g, Target::Player(Q));
-            finish(&mut g);
-        } else if menu.contains(&Action::ChooseTarget {
-            target: Target::Card(saga),
-        }) {
-            pick_target(&mut g, Target::Card(saga));
-            finish(&mut g);
-        } else {
-            break;
-        }
-    }
+    let mut hound_attack = g.clone();
+    declare(&mut hound_attack, &[hound]);
+    pick_target(&mut hound_attack, Target::Player(Q));
+    finish(&mut hound_attack);
+    settle(&mut hound_attack);
+    assert_eq!(hound_attack.state.players[Q.index()].life, 18);
+
+    declare(&mut g, &[caller]);
+    pick_target(&mut g, Target::Card(saga));
+    finish(&mut g);
     settle(&mut g);
-    assert_eq!(g.state.players[Q.index()].life, 18);
+    assert_eq!(g.state.players[Q.index()].life, 20);
     assert_eq!(g.counter_count(saga, CounterKind::Lore), 2);
     assert_eq!(g.state.players[P.index()].cards_drawn_this_turn, 2);
 }
