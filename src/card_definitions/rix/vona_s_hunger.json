@@ -117,6 +117,7 @@
   },
   "complete": true,
   "rules_tests": [
-    "tests/rix_cards_black_red_advanced.rs::vonas_hunger_lets_the_opponent_choose_one_or_half_rounded_up"
+    "tests/rix_cards_black_red_advanced.rs::vonas_hunger_lets_the_opponent_choose_one_or_half_rounded_up",
+    "tests/rix_cards_black_red_advanced.rs::vonas_hunger_keeps_its_single_sacrifice_when_the_deputy_returns_an_ascender"
   ]
 }
