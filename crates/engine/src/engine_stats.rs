@@ -482,6 +482,7 @@ impl Game {
                     | TriggerCondition::AttachedCreatureDies
                     | TriggerCondition::PermanentToGraveyard { .. }
                     | TriggerCondition::CreatureDiesWithPowerGreaterThanSource
+                    | TriggerCondition::OtherControlledCreatureEntersOrDiesIfGreaterPower
                     | TriggerCondition::CreatureDiesWithMaximumStat { .. }
                     | TriggerCondition::CreatureDiesWithMaximumToughness { .. }
                     | TriggerCondition::CreatureDiesBatch { .. }

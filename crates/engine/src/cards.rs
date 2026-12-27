@@ -13796,6 +13796,9 @@ pub enum TriggerCondition {
     TokensEnterOpponent,
     OtherCreatureEntersYou,
     OtherCreatureEntersYouIfGreaterStats,
+    /// Another creature you control enters or dies and its power exceeds this permanent's power.
+    /// The exact event creature's power is checked again when the ability resolves.
+    OtherControlledCreatureEntersOrDiesIfGreaterPower,
     CreatureEnters {
         relation: CastRelation,
         other: bool,

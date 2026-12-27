@@ -125,3 +125,76 @@ fn draw_step_replacement_works_without_a_spell_and_when_the_library_is_empty() {
     assert!(game.outcome().is_none());
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
 }
+
+const POWER_COLLECTOR: CardRules = CardRules {
+    effect: Effect::Creature(1, 1),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::OtherControlledCreatureEntersOrDiesIfGreaterPower,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::PutCounters {
+            subject: Subject::Source,
+            kind: CounterKind::PlusOne,
+            amount: 1,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn greater_power_collector_rechecks_the_two_events_against_its_current_power() {
+    let collector_def = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(collector_def, &POWER_COLLECTOR)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let collector = spawn(&mut game, player, collector_def, Zone::Battlefield);
+        let defender = put(&mut game, player, "Portcullis Vine", Zone::Hand);
+        cast(&mut game, defender, None);
+        settle(&mut game);
+        assert_eq!(game.counter_count(collector, CounterKind::PlusOne), 0);
+
+        let opponent = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+        game.move_object(opponent, Zone::Graveyard);
+        game.prepare_triggers();
+        assert!(game.state.stack.is_empty());
+
+        let entering = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+        let dying = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        cast(&mut game, entering, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.state.stack.len(), 1);
+        game.move_object(dying, Zone::Graveyard);
+        game.prepare_triggers();
+        assert_eq!(game.state.stack.len(), 2);
+        settle(&mut game);
+        assert_eq!(game.counter_count(collector, CounterKind::PlusOne), 1);
+    }
+}
+
+#[test]
+fn greater_power_collector_uses_the_entrants_latest_departure_and_signed_power() {
+    let collector_def = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(collector_def, &POWER_COLLECTOR)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let collector = spawn(&mut game, player, collector_def, Zone::Battlefield);
+    game.state.objects[collector as usize].growth.power = -3;
+    let entrant = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+    cast(&mut game, entrant, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.stack.len(), 1);
+
+    let at_trigger = game.snapshot();
+    game.state.objects[entrant as usize].growth.power = -5;
+    game.move_object(entrant, Zone::Exile);
+    game.move_object(entrant, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(game.counter_count(collector, CounterKind::PlusOne), 0);
+
+    game.restore(&at_trigger).unwrap();
+    game.state.objects[entrant as usize].growth.power = -3;
+    game.move_object(entrant, Zone::Exile);
+    settle(&mut game);
+    assert_eq!(game.counter_count(collector, CounterKind::PlusOne), 1);
+}

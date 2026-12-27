@@ -1153,6 +1153,13 @@ impl Game {
                                     CastRelation::Any => true,
                                 }
                         }
+                        TriggerCondition::OtherControlledCreatureEntersOrDiesIfGreaterPower => {
+                            source.reference != event.before.reference
+                                && source.controller == event.before.controller
+                                && event.before.is_creature()
+                                && CreatureComparisonFacts::from_view(&event.before)
+                                    .has_greater_power_than(CreatureComparisonFacts::from_view(source))
+                        }
                         TriggerCondition::CreatureDiesWithPowerGreaterThanSource => {
                             event.before.is_creature() && event.before.power > source.power
                         }
@@ -1289,7 +1296,18 @@ impl Game {
                         _ => false,
                     };
                     if matched && self.queue_zone_trigger(source, index, event) {
-                        self.capture_battlefield_departure_facts(event, ability.program);
+                        if ability.condition.event()
+                            == TriggerCondition::OtherControlledCreatureEntersOrDiesIfGreaterPower
+                        {
+                            self.bind_creature_comparison(source, &event.before);
+                            self.bind_event_subtype_lki(
+                                &event.before,
+                                Some(event.after),
+                                ability.program,
+                            );
+                        } else {
+                            self.capture_battlefield_departure_facts(event, ability.program);
+                        }
                         if let TriggerCondition::ReturnDeath(filter) = ability.condition.event() {
                             self.capture_return_death(event, filter);
                         }
@@ -1910,6 +1928,13 @@ impl Game {
                                 )
                             })
                     }
+                    TriggerCondition::OtherControlledCreatureEntersOrDiesIfGreaterPower => {
+                        yours
+                            && !same
+                            && entered.is_creature()
+                            && CreatureComparisonFacts::from_view(&entered)
+                                .has_greater_power_than(CreatureComparisonFacts::from_view(source))
+                    }
                     TriggerCondition::OtherCreatureEntersYouIfGreaterStats => {
                         yours
                             && !same
@@ -2011,9 +2036,11 @@ impl Game {
                     {
                         self.state.pending_trigger_mut().event_player = Some(entered.controller);
                     }
-                    if ability.condition.event()
-                        == TriggerCondition::OtherCreatureEntersYouIfGreaterStats
-                    {
+                    if matches!(
+                        ability.condition.event(),
+                        TriggerCondition::OtherCreatureEntersYouIfGreaterStats
+                            | TriggerCondition::OtherControlledCreatureEntersOrDiesIfGreaterPower
+                    ) {
                         self.bind_creature_comparison(source, &entered);
                     }
                     if same
