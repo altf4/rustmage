@@ -300,16 +300,18 @@ fn creature_or_planeswalker_sacrifices_precede_discards_and_use_active_player_or
         let land = put(&mut game, other, "Forest", Zone::Battlefield);
         let discard = put(&mut game, other, "Opt", Zone::Hand);
         let active_hand = put(&mut game, active, "Shock", Zone::Hand);
+        let removal = put(&mut game, active, "Hero's Downfall", Zone::Hand);
         cast(&mut game, body, None);
-        for _ in 0..4 {
-            act(&mut game, Action::Pass);
-        }
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        let checkpoint = game.snapshot();
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
         assert_eq!(game.actor(), Some(active));
         reject(&mut game, Action::Discard { card: active_hand });
         let take_body = Action::Sacrifice {
             object: game.object_ref(body),
         };
-        let checkpoint = game.snapshot();
         act(&mut game, take_body.clone());
         assert_eq!(game.actor(), Some(other));
         assert_eq!(game.object_view(body).zone, Zone::Battlefield);
@@ -335,7 +337,10 @@ fn creature_or_planeswalker_sacrifices_precede_discards_and_use_active_player_or
         assert_eq!(game.object_view(discard).zone, Zone::Hand);
 
         game.restore(&checkpoint).unwrap();
-        game.move_object(walker, Zone::Exile);
+        cast(&mut game, removal, Some(Target::Card(walker)));
+        for _ in 0..4 {
+            act(&mut game, Action::Pass);
+        }
         act(&mut game, take_body);
         assert_eq!(game.object_view(body).zone, Zone::Graveyard);
         assert_eq!(game.actor(), Some(other));
