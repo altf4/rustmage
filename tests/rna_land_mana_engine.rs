@@ -253,3 +253,106 @@ fn reflected_land_outputs_share_the_scoped_land_inventory() {
         "{all} work for all sources after {first} for one"
     );
 }
+
+#[test]
+fn a_reflected_druid_sees_a_land_that_can_convert_an_artifact_to_red_mana() {
+    let card = Card::from_name("Paradise Druid").unwrap();
+    let _fixture = fixture_rules::activate(&[(card, &DRUID)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    game.state.players[player.index()].mana = [0; 6];
+    let druid = spawn(&mut game, player, card, Zone::Battlefield);
+    put(
+        &mut game,
+        player,
+        "Ashaya, Soul of the Wild",
+        Zone::Battlefield,
+    );
+    let slobad = put(&mut game, player, "Slobad, Iron Goblin", Zone::Battlefield);
+    game.state.objects[slobad as usize].tapped = true;
+    put(
+        &mut game,
+        player.other(),
+        "Arcane Signet",
+        Zone::Battlefield,
+    );
+    let mana_value_zero = spawn(
+        &mut game,
+        player,
+        Card::from_catalogue_id(5302),
+        Zone::Battlefield,
+    );
+    let green = [0, 0, 0, 0, 1, 0];
+    let red = [0, 0, 0, 1, 0, 0];
+    assert_eq!(outputs(&game, druid), vec![green]);
+    let payable_object = put(&mut game, player, "Arcane Signet", Zone::Battlefield);
+    assert_eq!(outputs(&game, druid), vec![green, red]);
+    let old = game.snapshot();
+    let menu = game.legal_actions();
+    let index = menu.iter().position(|action| matches!(action,
+        Action::ActivateMana { card, production, .. } if *card == druid && *production == red
+    )).unwrap();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(player, indexed.revision(), index)
+        .unwrap();
+    act(&mut game, menu[index].clone());
+    assert!(indexed.snapshot() == game.snapshot());
+    let payment = game.state.players[player.index()].mana;
+    assert_eq!(payment, red);
+    game.restore(&old).unwrap();
+    game.move_object(payable_object, Zone::Graveyard);
+    assert_eq!(outputs(&game, druid), vec![green]);
+    assert!(game.on_battlefield(mana_value_zero));
+}
+
+#[test]
+fn reflected_land_queries_share_the_legendary_color_scan_among_land_copies() {
+    let card = Card::from_name("Paradise Druid").unwrap();
+    let _fixture = fixture_rules::activate(&[(card, &DRUID)]);
+    let player = Player::P0;
+    let needed = |lands| {
+        let mut game = scenario(player);
+        let source = spawn(&mut game, player, card, Zone::Battlefield);
+        for _ in 0..lands {
+            let land = put(&mut game, player, "Plaza of Heroes", Zone::Battlefield);
+            game.state.objects[land as usize].tapped = true;
+        }
+        let query = |budget| {
+            Game::limit_next_legality_check(budget);
+            game.check_work(|| {
+                ability_evaluation::during_visit(&game, || {
+                    matches!(
+                        ability_world::ManaInWorld::in_world(
+                            DRUID.activated[0].mana_production().unwrap(),
+                            &game,
+                            source,
+                        ),
+                        ManaProduction::Choice {
+                            mask: 32,
+                            amount: 1
+                        }
+                    )
+                })
+            })
+        };
+        let mut lower = 0;
+        let mut upper = 96 * game.state.objects.len();
+        assert_eq!(query(upper), Some(true));
+        while lower < upper {
+            let budget = lower + (upper - lower) / 2;
+            match query(budget) {
+                Some(true) => upper = budget,
+                Some(false) => panic!("no effective color was available from the copied lands"),
+                None => lower = budget + 1,
+            }
+        }
+        upper
+    };
+    let small = needed(16);
+    let large = needed(128);
+    assert!(
+        large <= 8 * small,
+        "16 lands used {small}, 128 used {large}"
+    );
+}

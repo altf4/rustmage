@@ -1,7 +1,9 @@
 //! Mana types the controller's lands could produce, irrespective of activation costs.
 use super::ability_world::{CharacteristicWorld, ManaInWorld};
 use super::*;
-use crate::cards::ActivationOrigin;
+use crate::cards::{ActivationOrigin, CREATURE_TYPES};
+use std::cell::OnceCell;
+use std::collections::BTreeMap;
 
 pub(super) fn production<W: CharacteristicWorld + ?Sized>(
     world: &W,
@@ -47,9 +49,199 @@ fn reflected_amount<W: CharacteristicWorld + ?Sized>(
     )
 }
 
+/// Discard activation costs and riders while sampling production effects from
+/// the same borrowed world. Share board-wide facts between copies of an ability.
+#[derive(Default)]
+struct TypeFacts {
+    legendary_colors: OnceCell<u8>,
+    controlled_colors: OnceCell<u8>,
+    monocolored: OnceCell<u8>,
+    devotion: OnceCell<u8>,
+    greatest_power: OnceCell<Option<i128>>,
+    creature_types: OnceCell<[bool; CREATURE_TYPES.len()]>,
+    subtype_presence: BTreeMap<&'static str, bool>,
+    controller_statistics: BTreeMap<usize, bool>,
+    valuable_artifact: OnceCell<bool>,
+}
+
+fn controlled_permanents<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    controller: Player,
+) -> impl Iterator<Item = CardId> + '_ {
+    legality_work::charge(world.game().state.objects.len());
+    (0..world.game().state.objects.len() as CardId).filter(move |&id| {
+        let object = world.object(id);
+        object.zone == Zone::Battlefield && object.controller == controller
+    })
+}
+
+fn controller_statistic(value: StatValue) -> bool {
+    match value {
+        StatValue::Fixed(_)
+        | StatValue::LargestControlledCreatureTypeGroup
+        | StatValue::LifeGainedThisTurn => true,
+        StatValue::Count(filter)
+        | StatValue::CountAllKinds(filter)
+        | StatValue::OwnTurnCountAtLeast { filter, .. } => !filter.other,
+        StatValue::ControlledCreaturePowerAtLeast { other, .. } => !other,
+        StatValue::AtLeast { value, .. } => controller_statistic(*value),
+        StatValue::Sum(values) => values.iter().copied().all(controller_statistic),
+        _ => false,
+    }
+}
+
+impl TypeFacts {
+    fn controller_highest_power<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        controller: Player,
+    ) -> Option<i128> {
+        *self.greatest_power.get_or_init(|| {
+            controlled_permanents(world, controller)
+                .filter(|&id| world.kinds(id) & 1 != 0)
+                .map(|id| world.power(id))
+                .max()
+        })
+    }
+
+    fn positive_stat<W: CharacteristicWorld + ?Sized>(
+        &mut self,
+        world: &W,
+        controller: Player,
+        source: CardId,
+        statistic: &'static StatValue,
+    ) -> bool {
+        if matches!(statistic, StatValue::CreaturesOfChosenType) {
+            let Some(EntryChoiceValue::CreatureType(kind)) =
+                world.entry_value(world.reference(source))
+            else {
+                return false;
+            };
+            let present = self.creature_types.get_or_init(|| {
+                let mut present = [false; CREATURE_TYPES.len()];
+                for id in
+                    controlled_permanents(world, controller).filter(|&id| world.kinds(id) & 1 != 0)
+                {
+                    for index in world
+                        .subtypes(id)
+                        .creature_type_set(world.definition(id))
+                        .indices()
+                    {
+                        present[index] = true;
+                    }
+                }
+                present
+            });
+            return present[kind.index()];
+        }
+        let evaluate = || {
+            world
+                .game()
+                .stat_value_in_world(world, *statistic, world.reference(source), controller)
+                > 0
+        };
+        if controller_statistic(*statistic) {
+            *self
+                .controller_statistics
+                .entry(std::ptr::from_ref(statistic).addr())
+                .or_insert_with(evaluate)
+        } else {
+            evaluate()
+        }
+    }
+
+    fn production_mask<W: CharacteristicWorld + ?Sized>(
+        &mut self,
+        world: &W,
+        controller: Player,
+        source: CardId,
+        recipe: ManaProduction,
+    ) -> u8 {
+        let when = |active: bool, mask| if active { mask } else { 0 };
+        match recipe {
+            ManaProduction::TapLegendaryPermanentColor => {
+                *self.legendary_colors.get_or_init(|| {
+                    controlled_permanents(world, controller)
+                        .filter(|&id| world.legendary(id))
+                        .fold(0, |mask, id| mask | world.colors(id))
+                })
+            }
+            ManaProduction::ColorsAmongControlledPermanents => {
+                *self.controlled_colors.get_or_init(|| {
+                    controlled_permanents(world, controller)
+                        .fold(0, |mask, id| mask | world.colors(id))
+                })
+            }
+            ManaProduction::MonocoloredPermanentColors => *self.monocolored.get_or_init(|| {
+                controlled_permanents(world, controller)
+                    .map(|id| world.colors(id))
+                    .filter(|colors| colors.count_ones() == 1)
+                    .fold(0, |mask, colors| mask | colors)
+            }),
+            ManaProduction::Devotion => *self.devotion.get_or_init(|| {
+                mana_mask(recipe.nonreflecting_mana_in_world(world, source, controller))
+            }),
+            ManaProduction::TapSourcePowerChoice { mask } => when(world.power(source) > 0, mask),
+            ManaProduction::TapGreatestControlledCreaturePower { colors } => when(
+                self.controller_highest_power(world, controller)
+                    .is_some_and(|power| power > 0),
+                colors,
+            ),
+            ManaProduction::TapChoiceAtCreaturePowerThreshold {
+                colors,
+                power,
+                below,
+                at_least,
+            } => {
+                let meets = self
+                    .controller_highest_power(world, controller)
+                    .is_some_and(|greatest| greatest >= i128::from(power));
+                when(if meets { at_least } else { below } > 0, colors)
+            }
+            ManaProduction::TapManaAtCreaturePowerThreshold {
+                color,
+                power,
+                below,
+                at_least,
+            } => {
+                let meets = self
+                    .controller_highest_power(world, controller)
+                    .is_some_and(|greatest| greatest >= i128::from(power));
+                when(if meets { at_least } else { below } > 0, 1 << color)
+            }
+            ManaProduction::DistinctCreaturePowers => when(
+                self.controller_highest_power(world, controller).is_some(),
+                31,
+            ),
+            ManaProduction::ChoiceStat { colors, amount } => when(
+                self.positive_stat(world, controller, source, amount),
+                colors,
+            ),
+            ManaProduction::CountSubtype { color, subtype } => {
+                let present = *self.subtype_presence.entry(subtype).or_insert_with(|| {
+                    controlled_permanents(world, controller)
+                        .any(|id| world.subtypes(id).has(world.definition(id), subtype))
+                });
+                when(present, 1 << color)
+            }
+            // The existing variable-sacrifice recipe uses the mana value of
+            // the sacrifice selected by the effect's printed artifact cost.
+            ManaProduction::SacrificeManaValue(color) => {
+                let produces_mana = *self.valuable_artifact.get_or_init(|| {
+                    controlled_permanents(world, controller)
+                        .any(|id| world.kinds(id) & 16 != 0 && world.mana_value(id) > 0)
+                });
+                when(produces_mana, 1 << color.index())
+            }
+            _ => mana_mask(recipe.nonreflecting_mana_in_world(world, source, controller)),
+        }
+    }
+}
+
 fn collect_types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player) -> [u8; 2] {
     let query = characteristic_query::CharacteristicQuery::in_world(world);
     let mut all_types = 0;
+    let mut facts = TypeFacts::default();
     let mut gate_types = 0;
     let mut gate_can_reflect_all_lands = false;
     let has_borrowing =
@@ -80,7 +272,7 @@ fn collect_types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player)
                 gate_can_reflect_all_lands |=
                     gate && !gates_only && reflected_amount(world, id, with_plus_one) > 0;
             } else {
-                land_types |= mana_mask(base.nonreflecting_mana_in_world(world, id, controller));
+                land_types |= facts.production_mask(world, controller, id, base);
             }
         };
         if query.printed_abilities_available(id) {
