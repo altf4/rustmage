@@ -150,7 +150,7 @@ fn chromium_pays_a_discard_to_change_form_without_losing_its_evasion() {
     cast(&mut game, dragon, None);
     let spell = game.state.stack.last().unwrap().source.unwrap().id;
     act(&mut game, Action::Pass);
-    cast(&mut game, counter, Some(Target::Card(spell)));
+    cast(&mut game, counter, Some(Target::Spell(spell)));
     settle(&mut game);
     assert_eq!(game.object_view(dragon).zone, Zone::Battlefield);
     assert_eq!(stats(&game, dragon), (7, 7));
@@ -744,7 +744,7 @@ fn reprinted_counters_check_stack_kinds_and_bone_to_ash_draws() {
         cast(&mut game, creature, None);
         let stack = game.state.stack.last().unwrap().source.unwrap().id;
         act(&mut game, Action::Pass);
-        cast(&mut game, interrupt, Some(Target::Card(stack)));
+        cast(&mut game, interrupt, Some(Target::Spell(stack)));
         settle(&mut game);
         assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
         assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, count);
