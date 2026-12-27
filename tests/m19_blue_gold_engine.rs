@@ -236,6 +236,27 @@ fn revealed_library_play_keeps_its_exact_exile_or_paid_land_result() {
     assert!(game.state.resolving.is_none());
     assert!(game.observe(player.other()).library_cast_look.is_none());
 
+    let mut needs_choice = scenario(player);
+    let land = put(&mut needs_choice, player, "Watery Grave", Zone::Library);
+    let spell = spawn(&mut needs_choice, player, Card::Shock, Zone::Hand);
+    cast(&mut needs_choice, spell, None);
+    pass_pair(&mut needs_choice);
+    act(&mut needs_choice, Action::PlayLand { card: land });
+    assert_eq!(needs_choice.decision_kind(), Some(DecisionKind::EntryLife));
+    let land_played = needs_choice.state.land_played;
+    assert!(land_played);
+    assert!(needs_choice.state.resolving.is_some());
+    assert!(
+        needs_choice
+            .observe(player.other())
+            .library_cast_look
+            .is_none()
+    );
+    act(&mut needs_choice, Action::ChooseEntryLife { pay: false });
+    assert_eq!(needs_choice.object_view(land).zone, Zone::Battlefield);
+    assert!(needs_choice.object_view(land).tapped);
+    assert!(needs_choice.state.resolving.is_none());
+
     let mut off_turn = scenario(player.other());
     let land = put(&mut off_turn, player, "Mountain", Zone::Library);
     let card = spawn(&mut off_turn, player, Card::Shock, Zone::Hand);
