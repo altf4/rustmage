@@ -75,5 +75,6 @@
     "oracle_text_sha256": "c42c24fd0be85afc232b2bee6e16f21bfb1563bd77ba14e3eb12c22127c1a4fd",
     "response_sha256": "05750c98ccf14a1bb1f7f1343dbc7ddf38d6170ee416e1648e3d71bfb5e6a1fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_blue_gold.rs::adeliz_buffs_only_current_friendly_wizards_on_spell_cast"
 }

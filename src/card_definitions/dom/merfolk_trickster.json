@@ -80,5 +80,6 @@
     "oracle_text_sha256": "7036197aa09c2a2ca1d4ecaf15911953137a71a111f1f330e5081de09466346d",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_blue_gold.rs::trickster_can_tap_and_blank_the_opponents_creature_off_turn"
 }

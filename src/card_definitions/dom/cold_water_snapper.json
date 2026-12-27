@@ -50,5 +50,6 @@
     "oracle_text_sha256": "c4368931a6bfb4eda8ba006e6420a1466c621ccb96cbf075422e91c3d23c0f05",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_blue_gold.rs::ordinary_creature_entry_resolves_mill_scry_and_intrinsic_hexproof"
 }

@@ -105,5 +105,6 @@
     "oracle_text_sha256": "ccf0febb684a7aaad0aeeb570caf76e47af9092b958e7725f538c0f4002cce00",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_blue_gold.rs::wizard_only_discounts_journeymage_and_retort"
 }

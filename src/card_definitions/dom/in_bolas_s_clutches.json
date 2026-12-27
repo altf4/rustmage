@@ -100,5 +100,6 @@
     "oracle_text_sha256": "6105b8f89a460286f5358e3049872e88f7a06044f82b0a22544b48b2dd189780",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_blue_gold.rs::arvad_buffs_other_friendly_legends_including_newly_legendary_hosts"
 }

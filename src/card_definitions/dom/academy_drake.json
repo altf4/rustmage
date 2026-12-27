@@ -75,5 +75,6 @@
     "oracle_text_sha256": "59866c3c6c4b843b73c1a516d9b73a187c69282454bf4acba21490efcd8a1a21",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_blue_gold.rs::kicked_drake_and_blink_follow_the_paid_receipt"
 }

@@ -50,5 +50,6 @@
     "oracle_text_sha256": "c95c9af4130d402a668ed5f6c461001b2ac935d0e945cbbe8e813d6ae5e7656e",
     "response_sha256": "8d9422e6786681018912ce57a9545b60f50ea204644f567d84e3279ffa537bf1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": "tests/dom_cards_blue_gold.rs::bounce_spells_and_weight_of_memory_apply_results_in_order"
 }
