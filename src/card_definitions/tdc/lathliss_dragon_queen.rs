@@ -1,4 +1,4 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
+// Direct typed behavior, reviewed against the pinned M19 Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     triggers: &[TriggeredAbility {
@@ -35,16 +35,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::GrowCreatures {
-            filter: CreatureFilter {
+        program: &[Instruction::GrowPermanentGroup {
+            filters: &[BattlefieldFilter {
+                kinds: 0,
                 relation: 0,
-                other: false,
+                nonland: false,
+                tapped: None,
+                without: Keywords::NONE,
                 subtype: Some("Dragon"),
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
+                max_mana: u32::MAX,
+            }],
             power: 1,
             toughness: 0,
         }],
