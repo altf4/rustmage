@@ -488,12 +488,46 @@ fn time_of_ice_locks_opposing_creatures_and_returns_both_tapped_sides() {
     let saga = put(&mut game, P, "Time of Ice", Zone::Hand);
     cast(&mut game, saga, None);
     target(&mut game, Target::Card(first));
+    let mut control_lost_before_resolution = game.clone();
     settle(&mut game);
     assert!(game.object_view(first).tapped);
     let mut enemy_untap = game.clone();
     enemy_untap.state.active = O;
     enemy_untap.untap_active_player();
     assert!(enemy_untap.object_view(first).tapped);
+
+    let mut effect_untap = game.clone();
+    effect_untap.restore(&game.snapshot()).unwrap();
+    let teferi = put(
+        &mut effect_untap,
+        P,
+        "Teferi, Timebender",
+        Zone::Battlefield,
+    );
+    effect_untap.add_counter(teferi, CounterKind::Loyalty, 5);
+    loyalty(&mut effect_untap, teferi, 0, Some(Target::Card(first)));
+    settle(&mut effect_untap);
+    assert!(
+        !effect_untap.object_view(first).tapped,
+        "Teferi's ability can untap a creature locked by Time of Ice",
+    );
+
+    let saga_ref = game.object_ref(saga);
+    control_lost_before_resolution.change_controller(saga_ref, O);
+    control_lost_before_resolution.change_controller(saga_ref, P);
+    settle(&mut control_lost_before_resolution);
+    assert!(control_lost_before_resolution.object_view(first).tapped);
+    control_lost_before_resolution.state.active = O;
+    control_lost_before_resolution.untap_active_player();
+    assert!(!control_lost_before_resolution.object_view(first).tapped);
+
+    let mut control_lost_after_resolution = game.clone();
+    control_lost_after_resolution.change_controller(saga_ref, O);
+    control_lost_after_resolution.change_controller(saga_ref, P);
+    control_lost_after_resolution.state.active = O;
+    control_lost_after_resolution.untap_active_player();
+    assert!(!control_lost_after_resolution.object_view(first).tapped);
+
     step(&mut game, Step::Main1);
     target(&mut game, Target::Card(second));
     settle(&mut game);
