@@ -508,13 +508,30 @@ fn targeted_player_exiles_from_their_own_graveyard(audit: &mut Audit) {
     t.cast("Shock", Some(Target::Player(P1)));
     t.pass();
     assert_eq!(t.game().actor(), Some(P1));
-    let actions = t.game().legal_actions();
+    assert_eq!(t.kind(), K::EffectChoice);
+    let candidates: Vec<_> = t
+        .game()
+        .legal_actions()
+        .into_iter()
+        .filter_map(|action| match action {
+            Action::Sacrifice { object } => Some(object),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(candidates.len(), 2);
+    for candidate in &candidates {
+        let view = t.game().object_view(candidate.card);
+        assert_eq!(
+            (view.reference, view.owner, view.zone),
+            (*candidate, P1, Zone::Graveyard)
+        );
+    }
+    t.act(Action::Sacrifice {
+        object: candidates[0],
+    });
+    assert_eq!(t.game().object_view(candidates[0].card).zone, Zone::Exile);
     assert_eq!(
-        actions
-            .iter()
-            .filter(|action| matches!(action, Action::ChooseEffectObject { .. }))
-            .count(),
-        2
+        t.game().object_view(candidates[1].card).zone,
+        Zone::Graveyard
     );
-    t.first(K::EffectChoice);
 }
