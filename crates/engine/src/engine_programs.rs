@@ -12950,6 +12950,21 @@ impl Game {
                     };
                     return Ok(());
                 }
+                Instruction::EachPlayerSacrificesOneOfKindsElseDiscards(kinds) => {
+                    if self.start_effect_choice(
+                        &item,
+                        EffectChoiceKind::SacrificeElseDiscard,
+                        PlayerSet::Each,
+                        SacrificeFilter {
+                            kinds,
+                            ..evidence::cost(0).filter
+                        },
+                        1,
+                        None,
+                    ) {
+                        return Ok(());
+                    }
+                }
                 Instruction::EachPlayerSacrificesCreatures(amount) => {
                     if self.start_each_player_creature_sacrifice(&item, amount) {
                         return Ok(());

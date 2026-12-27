@@ -268,3 +268,82 @@ fn unrestricted_tagged_mana_only_awards_counters_for_actual_multicolored_creatur
         }
     }
 }
+
+const SACRIFICE_CREATURE_OR_PLANESWALKER_ELSE_DISCARD: Instruction =
+    Instruction::EachPlayerSacrificesOneOfKindsElseDiscards(1 | PLANESWALKER_KIND as u8);
+
+const SACRIFICE_OR_DISCARD_BODY: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[SACRIFICE_CREATURE_OR_PLANESWALKER_ELSE_DISCARD],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn creature_or_planeswalker_sacrifices_precede_discards_and_use_active_player_order() {
+    let source = Card::from_name("Grizzly Bears").unwrap();
+    let _rules = fixture_rules::activate(&[(source, &SACRIFICE_OR_DISCARD_BODY)]);
+    for active in [Player::P0, Player::P1] {
+        let other = active.other();
+        let mut game = scenario(active);
+        let body = spawn(&mut game, active, source, Zone::Hand);
+        let walker = put(
+            &mut game,
+            other,
+            "Domri, Anarch of Bolas",
+            Zone::Battlefield,
+        );
+        game.add_counter(walker, CounterKind::Loyalty, 3);
+        let land = put(&mut game, other, "Forest", Zone::Battlefield);
+        let discard = put(&mut game, other, "Opt", Zone::Hand);
+        let active_hand = put(&mut game, active, "Shock", Zone::Hand);
+        cast(&mut game, body, None);
+        for _ in 0..4 {
+            act(&mut game, Action::Pass);
+        }
+        assert_eq!(game.actor(), Some(active));
+        reject(&mut game, Action::Discard { card: active_hand });
+        let take_body = Action::ChooseEffectObject {
+            object: game.object_ref(body),
+        };
+        let checkpoint = game.snapshot();
+        act(&mut game, take_body);
+        assert_eq!(game.actor(), Some(other));
+        assert_eq!(game.object_view(body).zone, Zone::Battlefield);
+        reject(&mut game, Action::Discard { card: discard });
+        reject(
+            &mut game,
+            Action::ChooseEffectObject {
+                object: game.object_ref(land),
+            },
+        );
+        let take_walker = Action::ChooseEffectObject {
+            object: game.object_ref(walker),
+        };
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|choice| *choice == take_walker)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(other, game.revision(), index).unwrap();
+        act(&mut game, take_walker);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        assert_eq!(game.object_view(body).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(walker).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(discard).zone, Zone::Hand);
+
+        game.restore(&checkpoint).unwrap();
+        game.move_object(walker, Zone::Exile);
+        act(&mut game, take_body);
+        assert_eq!(game.object_view(body).zone, Zone::Graveyard);
+        assert_eq!(game.actor(), Some(other));
+        assert!(game.observe(active).effect_discards.is_empty());
+        act(&mut game, Action::Discard { card: discard });
+        assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(active_hand).zone, Zone::Hand);
+    }
+}

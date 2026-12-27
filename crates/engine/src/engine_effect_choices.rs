@@ -5249,6 +5249,14 @@ impl Game {
                 self.state.active_resolution_mut().sacrificed_power = Some(Box::new(power));
                 return false;
             }
+            if choice.kind == EffectChoiceKind::SacrificeElseDiscard {
+                // Save which players could select before any simultaneous departure.
+                // The regular discard continuation runs after the entire sacrifice event.
+                self.state.active_resolution_mut().discards =
+                    choice.required.map(|amount| usize::from(amount == 0));
+                self.sacrifice_batch(&sacrifices);
+                return false;
+            }
             if choice.kind == EffectChoiceKind::SacrificeAndCount {
                 let actual = self
                     .sacrifice_effect_batch_outcome(&sacrifices)

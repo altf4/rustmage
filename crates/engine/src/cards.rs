@@ -2983,6 +2983,8 @@ pub enum EffectChoiceKind {
     SacrificeSelection,
     /// A mandatory sacrifice batch that remembers how many events actually succeeded.
     SacrificeAndCount,
+    /// Resolve simultaneous mandatory sacrifices, followed by the unable players' discards.
+    SacrificeElseDiscard,
     /// An unbounded selection whose actual sacrifices supply their total power.
     SacrificeSelectionForPower,
     /// A creature sacrifice selection that excludes one effective creature subtype.
@@ -3367,6 +3369,7 @@ impl EffectChoiceKind {
             | Self::SacrificeAmongTargetGroup(_)
             | Self::SacrificeSelection
             | Self::SacrificeAndCount
+            | Self::SacrificeElseDiscard
             | Self::SacrificeSelectionForPower
             | Self::SacrificeExceptAttackingAttachment
             | Self::SacrificeExceptSourceAttachment => Self::Sacrifice,
@@ -4227,6 +4230,8 @@ pub enum Instruction {
         maximum: u16,
     },
     EachPlayerSacrificesCreatures(u16),
+    /// Each player sacrifices one matching permanent. Players unable to do so then discard.
+    EachPlayerSacrificesOneOfKindsElseDiscards(u8),
     /// Require exactly this many graveyard exiles and skip the failure instructions on payment.
     ExileGraveyardCardsThenSkip {
         amount: u16,
