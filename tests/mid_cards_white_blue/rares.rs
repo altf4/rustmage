@@ -251,7 +251,7 @@ fn enduring_angel_replaces_lethal_life_loss_and_enforcer_doubles_life() {
     let angel = put(&mut g, p, "Enduring Angel", Zone::Hand);
     cast(&mut g, angel, None);
     settle(&mut g);
-    assert!(g.player_has_hexproof(p));
+    assert!(g.player_has_hexproof(&g, p));
     assert!(
         g.keywords(angel)
             .contains(Keywords::FLYING.union(Keywords::DOUBLE_STRIKE))
@@ -263,7 +263,7 @@ fn enduring_angel_replaces_lethal_life_loss_and_enforcer_doubles_life() {
     );
     g.lose_life(p, 6);
     assert_eq!(g.state.players[0].life, 3);
-    assert!(g.player_has_hexproof(p));
+    assert!(g.player_has_hexproof(&g, p));
     assert_eq!(
         g.object_view(angel).card,
         Card::from_name("Angelic Enforcer").unwrap()

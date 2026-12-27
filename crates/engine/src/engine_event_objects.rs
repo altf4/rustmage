@@ -90,6 +90,8 @@ pub enum EventObjectFacts {
     },
     /// The departed attacker, its exact last defender, and a planeswalker's controller in LKI.
     DefenderAttackDepartures(Vec<(ObjectRef, CombatDefender, Option<Player>)>),
+    /// Exact combat blockers as the attacked creature last existed on the battlefield.
+    BlockersAtSourceDeparture(Vec<ObjectRef>),
     /// Frozen amount of one counter kind placed in the triggering event.
     CountersPlaced {
         amount: u64,
@@ -118,6 +120,8 @@ pub enum EventObjectFacts {
     RevealedCreatureType(crate::cards::CreatureType),
     /// The live entrant's value, refreshed immediately before it departs.
     BattlefieldManaValue(u64),
+    /// Current or last-known public battlefield name of an exact entrant.
+    BattlefieldName(&'static str),
     /// The event subject's exact Equipment at its last battlefield departure.
     AttachedEquipment(Vec<ObjectRef>),
     /// Copiable values of the hand card publicly revealed by this draw trigger.
@@ -300,7 +304,8 @@ impl EventObjectView {
                 EventObjectFacts::AttachedEquipment(equipment) => {
                     equipment.len() * std::mem::size_of::<ObjectRef>()
                 }
-                EventObjectFacts::MergedGraveyardArrivals(arrivals)
+                EventObjectFacts::BlockersAtSourceDeparture(arrivals)
+                | EventObjectFacts::MergedGraveyardArrivals(arrivals)
                 | EventObjectFacts::LinkedExileCost(arrivals)
                 | EventObjectFacts::DiscardGraveyardArrivals(arrivals) => {
                     arrivals.len() * std::mem::size_of::<ObjectRef>()
@@ -341,6 +346,7 @@ impl SpellView {
         self.event_object = None;
         self.counter_placement = None;
         self.entering_object = None;
+        self.entry_spectacle = false;
         self.entering_explorer = None;
         self.source_move = None;
         self.reflexive_subject = None;
@@ -808,6 +814,7 @@ impl Game {
                     | EventObjectFacts::DamageActorAtEvent(_)
                     | EventObjectFacts::CombatDamageCohort { .. }
                     | EventObjectFacts::DefenderAttackDepartures(_)
+                    | EventObjectFacts::BlockersAtSourceDeparture(_)
                     | EventObjectFacts::DepartureManaValue(_)
                     | EventObjectFacts::DepartureAuras(_)
                     | EventObjectFacts::InstantSorcerySpell { .. }
@@ -824,6 +831,7 @@ impl Game {
                     | EventObjectFacts::ChosenCostCreaturePower(_)
                     | EventObjectFacts::LinkedExileCost(_)
                     | EventObjectFacts::Controller(_)
+                    | EventObjectFacts::BattlefieldName(_)
                     | EventObjectFacts::RevealedCostCreature { .. } => {
                         continue;
                     }
@@ -1067,11 +1075,26 @@ impl Game {
         let StackKind::TriggeredAbility { ability } = p.kind else {
             return true;
         };
-        if p.trigger_definition().triggers()[usize::from(ability)]
+        let condition = p.trigger_definition().triggers()[usize::from(ability)]
             .condition
-            .event()
-            != TriggerCondition::OtherCreatureEntersYouIfGreaterStats
-        {
+            .event();
+        if condition == TriggerCondition::NontokenCreatureEntersYouWithoutSameName {
+            let Some(event) = p.event_object.as_deref() else {
+                return false;
+            };
+            let EventObjectFacts::BattlefieldName(last_name) = event.facts else {
+                return false;
+            };
+            let subject = event.object;
+            let name =
+                if self.on_battlefield(subject.card) && self.object_ref(subject.card) == subject {
+                    self.object_name(subject.card)
+                } else {
+                    last_name
+                };
+            return self.no_other_creature_shares_entrant_name(p.controller, subject, name);
+        }
+        if condition != TriggerCondition::OtherCreatureEntersYouIfGreaterStats {
             return true;
         }
         let Some(e) = p.event_object.as_ref() else {
@@ -1418,14 +1441,22 @@ impl Game {
             _ => None,
         }
     }
-    /// A surviving source uses its current combat assignment; only an object
-    /// that left the battlefield uses its last attacking assignment.
+    /// A surviving attacker uses its current combat assignment; an attacker
+    /// that left the battlefield uses its last assignment. The damage dealer
+    /// remains the source of this ability.
     pub(super) fn damage_attacked_player_or_planeswalker(
         &mut self,
         item: &SpellView,
         amount: i128,
     ) {
-        let source = item.source.or_rollback("attack damage source").object;
+        let event = item
+            .event_object
+            .as_ref()
+            .filter(|event| matches!(event.facts, EventObjectFacts::DefenderAttackDepartures(_)));
+        let source = event.map_or_else(
+            || item.source.or_rollback("attack damage source").object,
+            |event| event.object,
+        );
         let defender = if self.has_not_left_battlefield(source) {
             if !self.on_battlefield(source.card) || !self.is_creature(source.card) {
                 return;
@@ -1435,7 +1466,7 @@ impl Game {
                 .iter()
                 .find(|attack| attack.card == source.card)
                 .and_then(|attack| attack.defender)
-        } else if let Some(event) = &item.event_object
+        } else if let Some(event) = event
             && let EventObjectFacts::DefenderAttackDepartures(saved) = &event.facts
         {
             saved

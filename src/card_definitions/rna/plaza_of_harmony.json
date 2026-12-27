@@ -1,0 +1,85 @@
+{
+  "name": "Plaza of Harmony",
+  "catalogue_id": 11416,
+  "oracle_id": "5ff1d6d8-8cea-4a25-90d9-b575f4c99bc8",
+  "facts_sha256": "57615bcb0d34977161ee2131817ef6043d6e639c79caac7955e5cf778012f491",
+  "physical_metadata_sha256": "2bc4070f91eaaa7a43bc3fcea09eccdf87f85c0b68b710ecef25b673f27f83d2",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PlazaOfHarmony.java",
+  "java_sha256": "689d685ffb0895b3061b9d286dbfa30538b0b7e09c21b8d554aede576374c22e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/YouControlTwoOrMoreGatesCondition.java",
+      "sha256": "65e4c72a5449f89c4d273320fa38d3332ecaa150d78af1aed23d61b31afd2688"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/GatesYouControlHint.java",
+      "sha256": "f1488f11f13fb28e2418d3a88699e614cdd3b198ce3fc664dea7adcb8a35a849"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/AnyColorLandsProduceManaAbility.java",
+      "sha256": "7be11908e01eeb2bfce03dee1f3fb25866b46d4b54c348be69ae9533128b88a2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/ColorlessManaAbility.java",
+      "sha256": "4987cb71ee89f496075de0f3a30824281e53300d701d9c7442230e7a7ec2e03a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "07f2ae00-206d-4984-84eb-d10ab75d3791",
+    "set": "rna",
+    "collector_number": "254",
+    "uri": "https://scryfall.com/card/rna/254/plaza-of-harmony?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/07f2ae00-206d-4984-84eb-d10ab75d3791",
+    "type_line": "Land",
+    "oracle_text_sha256": "4417fc8b2f676647c117280fd03f0bc32130c9dc8a4dffba4600787739d3f86d",
+    "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
+  },
+  "complete": true,
+  "rules_tests": "tests/rna_cards_artifacts_orzhov.rs::plaza_rechecks_two_current_gates_and_reflects_their_actual_mana_types"
+}

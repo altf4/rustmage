@@ -1041,6 +1041,16 @@ impl Game {
     pub(super) fn exiled_face_down(&self, object: ObjectRef) -> bool {
         self.hidden_exile(object).is_some()
     }
+    pub(super) fn face_down_exile_identities(&self) -> linear::IdSet {
+        let mut hidden = linear::IdSet::default();
+        if let Some(choices) = &self.state.linked_choices {
+            for &object in choices.hidden.keys() {
+                legality_work::charge(1);
+                hidden.insert(linear::identity(Some(object)));
+            }
+        }
+        hidden
+    }
     pub(super) fn can_view_hideaway(&self, viewer: Player, object: ObjectRef) -> bool {
         if self.outcome().is_some() && self.is_foretold(object) {
             return true;

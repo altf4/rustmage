@@ -1,0 +1,50 @@
+{
+  "name": "Prying Eyes",
+  "catalogue_id": 11206,
+  "oracle_id": "06b60766-a1fb-4ed0-93f6-8423008f75b4",
+  "facts_sha256": "1b16ea241973de259efb441ab7ef59dfc192686575fda28ad238f4ad10bd652b",
+  "physical_metadata_sha256": "2cd6cd6df6072ff381d58cf2f9138dc55cdc77fd6dbb629fa7169baf43aced8c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PryingEyes.java",
+  "java_sha256": "e03f2d0d3d159449a2103175a90f351332a3c511271c40aceb60dc52b97c846a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardControllerEffect.java",
+      "sha256": "48291599ed7d9537f89672284579f8c07f14b4ac974a3f482efa6ef593837717"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "11ee2c64-68f1-434b-8092-ae80d6575666",
+    "set": "rna",
+    "collector_number": "46",
+    "uri": "https://scryfall.com/card/rna/46/prying-eyes?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/11ee2c64-68f1-434b-8092-ae80d6575666",
+    "type_line": "Instant",
+    "oracle_text_sha256": "6ce97c7aa0b6fe32ab09f020c0b6b43830f684747aacaac82723583d880fefa4",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::prying_eyes_shimmer_and_guildmage_have_their_own_private_hand_choices"
+}

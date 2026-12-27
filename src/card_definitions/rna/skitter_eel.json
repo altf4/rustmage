@@ -1,0 +1,55 @@
+{
+  "name": "Skitter Eel",
+  "catalogue_id": 11218,
+  "oracle_id": "75132177-0881-4158-9d65-73f5ba9d4402",
+  "facts_sha256": "d046dc56ead6bc32208800a3f8196cd53ac163109193e4df0cac4b43afc13c35",
+  "physical_metadata_sha256": "4f9c966407778d0706ac51862852f040a848cc54d756fc7877dd09abc105b0e3",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SkitterEel.java",
+  "java_sha256": "53bc46ccc0e274540fd2fb08a02cafb78ca2fc6ec54dd888380f7f18111e6877",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AdaptAbility.java",
+      "sha256": "79d718c3c7120129a2536bdd28f885f2e22c62f5aa556587f241fc6853c3ff69"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "db328f03-7dae-445b-8e71-99dd88f26a9e",
+    "set": "rna",
+    "collector_number": "53",
+    "uri": "https://scryfall.com/card/rna/53/skitter-eel?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/db328f03-7dae-445b-8e71-99dd88f26a9e",
+    "type_line": "Creature — Fish Crab",
+    "oracle_text_sha256": "190cc6bf7307768433b7f3256f2919d6a1b556f8cdabfa806ef0748381377ebb",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::adapt_creatures_place_their_own_counters_loot_and_grant_flying_only_when_qualified"
+}

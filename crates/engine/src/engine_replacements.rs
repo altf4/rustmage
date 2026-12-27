@@ -1924,18 +1924,33 @@ impl Game {
                 .any(|g| g.fragments.iter().any(&predicate))
             && self.continuous_fragment_available(id, predicate)
     }
-    pub(super) fn player_has_hexproof(&self, player: Player) -> bool {
+    pub(super) fn player_has_hexproof<W: ability_world::CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        player: Player,
+    ) -> bool {
+        use crate::cards::StaticAbilityFragment;
         self.state.players[player.index()].hexproof_until_end_turn
-            || self.state.static_sources.iter().any(|&id| {
-                self.state.objects[id as usize].controller == player
-                    && self.active_rule_fragment(id, |f| match *f {
-                        crate::cards::StaticAbilityFragment::PlayerHexproof => true,
-                        crate::cards::StaticAbilityFragment::PlayerHexproofIfSourceCounter {
-                            kind,
-                            minimum,
-                        } => self.counter_count(id, kind) >= minimum,
-                        _ => false,
-                    })
+            || world.static_sources().iter().any(|&id| {
+                let source = world.object(id);
+                if source.zone != Zone::Battlefield || source.controller != player {
+                    return false;
+                }
+                let grants = |fragment: &StaticAbilityFragment| match *fragment {
+                    StaticAbilityFragment::PlayerHexproof => true,
+                    StaticAbilityFragment::PlayerHexproofOnYourTurn => self.state.active == player,
+                    StaticAbilityFragment::PlayerHexproofIfSourceCounter { kind, minimum } => {
+                        world.counter_count(id, kind) >= minimum
+                    }
+                    _ => false,
+                };
+                world
+                    .definition(id)
+                    .static_ability_groups()
+                    .iter()
+                    .any(|group| group.fragments.iter().any(grants))
+                    && characteristic_query::CharacteristicQuery::in_world(world)
+                        .continuous_fragment_available(id, grants)
             })
     }
     pub(super) fn controlled_spells_uncounterable(

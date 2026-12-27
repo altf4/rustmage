@@ -684,11 +684,12 @@ pub(super) trait CharacteristicWorld {
     }
 
     fn named_activation_generic_increase(&self, id: CardId) -> u32 {
-        self.activation_generic_increase_for(id, true, false)
+        self.activation_generic_increase_for(self.object(id).controller, id, true, false)
     }
 
     fn activation_generic_increase_for(
         &self,
+        actor: Player,
         id: CardId,
         mana_ability: bool,
         loyalty: bool,
@@ -696,6 +697,7 @@ pub(super) trait CharacteristicWorld {
         let walker =
             loyalty && self.object(id).zone == Zone::Battlefield && self.kinds(id) & 64 != 0;
         let query = std::cell::OnceCell::new();
+        let active = self.game().state.active;
         self.static_sources()
             .iter()
             .copied()
@@ -720,6 +722,13 @@ pub(super) trait CharacteristicWorld {
                         use crate::cards::StaticAbilityFragment::*;
                         let amount = match *fragment {
                             OpponentPlaneswalkerLoyaltyActivationTax(amount) if opposing_walker => {
+                                amount
+                            }
+                            OpponentNonmanaActivationTaxDuringOwnTurn(amount)
+                                if !mana_ability
+                                    && provider.controller == active
+                                    && actor != active =>
+                            {
                                 amount
                             }
                             NamedActivationGenericIncrease(amount) if named() => amount,
@@ -3029,6 +3038,12 @@ pub(super) trait ManaInWorld {
         source: CardId,
         controller: Player,
     ) -> Self;
+    fn nonreflecting_mana_in_world<W: CharacteristicWorld + ?Sized>(
+        self,
+        world: &W,
+        source: CardId,
+        controller: Player,
+    ) -> Self;
 }
 
 impl ManaInWorld for ManaProduction {
@@ -3049,6 +3064,27 @@ impl ManaInWorld for ManaProduction {
         self.in_world_for_controller(world, source, world.object(source).controller)
     }
     fn in_world_for_controller<W: CharacteristicWorld + ?Sized>(
+        self,
+        world: &W,
+        source: CardId,
+        controller: Player,
+    ) -> Self {
+        if let Self::ControlledLandManaTypes {
+            gates_only,
+            with_plus_one,
+        } = self.base()
+        {
+            return reflected_mana::production(
+                world,
+                controller,
+                source,
+                gates_only,
+                with_plus_one,
+            );
+        }
+        self.nonreflecting_mana_in_world(world, source, controller)
+    }
+    fn nonreflecting_mana_in_world<W: CharacteristicWorld + ?Sized>(
         self,
         world: &W,
         source: CardId,
@@ -3154,6 +3190,9 @@ impl ManaInWorld for ManaProduction {
                 } else {
                     Self::Choice { mask, amount: 1 }
                 }
+            }
+            Self::ControlledLandManaTypes { .. } => {
+                unreachable!("reflected mana uses the land type inventory")
             }
             Self::ColorsAmongControlledPermanents => {
                 let mask = self::controlled_colors(world, controller);

@@ -1,0 +1,60 @@
+{
+  "name": "Spikewheel Acrobat",
+  "catalogue_id": 11308,
+  "oracle_id": "e9b403db-8981-440f-a451-aa77ae3cf006",
+  "facts_sha256": "b1a48b5cd76bea792eebdc308f4e0f26737dbde510e3d85e1cb60959cf0807b5",
+  "physical_metadata_sha256": "e6385c5419926be2fe6ba0997d047c622f80d053f8c0ba9cf3fbd06bba10a49b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SpikewheelAcrobat.java",
+  "java_sha256": "c85653a9e780fa2ee4830b8e5570594723aeaa7e423b0c7c25693c987bda2d49",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/SpectacleAbility.java",
+      "sha256": "edf3fe1ba70147dc2a2b1e321ab8c7c5e3810a38f5d1d203a25e43626b1935d6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "58f70b8a-62ec-4ae6-97d2-3c6ae86a3602",
+    "set": "rna",
+    "collector_number": "118",
+    "uri": "https://scryfall.com/card/rna/118/spikewheel-acrobat?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/58f70b8a-62ec-4ae6-97d2-3c6ae86a3602",
+    "type_line": "Creature — Human Rogue",
+    "oracle_text_sha256": "0574cc524529470f8a4d82501af2b8b748b138cbaa0488b4869dc793fa48b1b2",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::spikewheel_acrobat_casts_for_spectacle_only_after_opposing_gross_life_loss"
+}

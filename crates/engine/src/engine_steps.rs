@@ -313,6 +313,7 @@ impl Game {
             cast: None,
             entering_object: None,
             entry_kicker_count: None,
+            entry_spectacle: false,
             entering_explorer: None,
             evidence_collected: false,
             id,
@@ -547,6 +548,13 @@ impl Game {
                 .cast_event
                 .as_ref()
                 .is_some_and(|cast| cast.controller == item.controller && cast.cast_from_own_hand)
+        {
+            return false;
+        }
+        if condition.event() == TriggerCondition::SelfEntersIfCastDuringOwnMainPhase
+            && !item.cast_event.as_ref().is_some_and(|cast| {
+                cast.controller == item.controller && cast.cast_during_casters_main_phase
+            })
         {
             return false;
         }

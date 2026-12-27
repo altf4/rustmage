@@ -1,6 +1,7 @@
 //! Distinct ways a resolving effect can pause, transfer or hide a selection.
 use super::*;
 use Instruction::*;
+use rustmage_core::cards::authored::one;
 
 pub(super) fn exercise(audit: &mut Audit) {
     exact_combat_graveyard_arrivals(audit);
@@ -16,6 +17,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     move_adventure_and_damage_ally(audit);
     sacrifice_before_reflexive_target(audit);
     simultaneous_survivors(audit);
+    targeted_greatest_power_sacrifice(audit);
     choose_amassed_army(audit);
     choose_a_walker_after_destruction(audit);
     choose_announced_graveyard_targets_to_keep(audit);
@@ -656,6 +658,41 @@ fn simultaneous_survivors(audit: &mut Audit) {
     assert_eq!(t.kind(), K::Priority);
     assert_eq!(t.game().prohibited_spell_kinds(), 1 | PLANESWALKER_KIND);
     t.act(Action::Pass);
+}
+
+fn targeted_greatest_power_sacrifice(audit: &mut Audit) {
+    const SACRIFICE: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(TargetRule::Player {
+                opponent_only: false,
+            }),
+            &[
+                SacrificeGreatestPowerFor(PlayerSet::Targeted),
+                GainLifeScaled(PlayerSet::Controller, AmountValue::SacrificedPower),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    const OPEN_CREATURE: CardRules = opener(3, 3);
+    let mut t = Deal::new(&["Shock"])
+        .other(&["Bear Cub", "Grizzly Bears"])
+        .rules("Shock", &SACRIFICE)
+        .rules("Bear Cub", &OPEN_CREATURE)
+        .rules("Grizzly Bears", &OPEN_CREATURE)
+        .start(audit);
+    let chosen = t.id("Bear Cub");
+    let other = t.id("Grizzly Bears");
+    let life = t.game().observe(P0).players[P0.index()].life;
+    t.cast("Shock", Some(Target::Player(P1)));
+    t.pass();
+    assert_eq!(t.kind(), K::EffectChoice);
+    assert_eq!(t.game().semantic_actor(), Some(P1));
+    t.act(Action::Sacrifice {
+        object: t.game().object_ref(chosen),
+    });
+    assert_eq!(t.game().object_view(chosen).zone, Zone::Graveyard);
+    assert_eq!(t.game().object_view(other).zone, Zone::Battlefield);
+    assert_eq!(t.game().observe(P0).players[P0.index()].life, life + 3);
 }
 
 fn choose_announced_graveyard_targets_to_keep(audit: &mut Audit) {

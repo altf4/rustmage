@@ -45,6 +45,23 @@ pub(super) fn owned_bytes(rows: &Rows) -> usize {
             + rows.len() * std::mem::size_of::<GraveyardCastPermissionView>()
     })
 }
+#[derive(Clone, Copy)]
+pub(super) enum NoncreatureCastLimit {
+    Unlimited,
+    Forbidden,
+    Maximum(u64),
+}
+
+impl NoncreatureCastLimit {
+    fn allows(self, value: u64) -> bool {
+        match self {
+            Self::Unlimited => true,
+            Self::Forbidden => false,
+            Self::Maximum(maximum) => value <= maximum,
+        }
+    }
+}
+
 pub(super) trait FreeHandCast {
     fn has_own_turn_free_hand_cast(self) -> bool;
     fn has_creature_count_free_hand_cast(self) -> bool;
@@ -85,7 +102,12 @@ impl FreeHandCast for Card {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn noncreature_casting_prohibited_for(&self, actor: Player) -> bool {
-        if self.state.noncreature_casting_prohibited {
+        if self.state.noncreature_casting_prohibited
+            || matches!(
+                self.noncreature_cast_limit(actor),
+                NoncreatureCastLimit::Forbidden
+            )
+        {
             return true;
         }
         let player = &self.state.players[actor.index()];
@@ -99,13 +121,113 @@ impl Game {
         })
     }
 
-    /// The source is already on the stack when casting restrictions are checked.
+    fn noncreature_cast_limit(&self, actor: Player) -> NoncreatureCastLimit {
+        use StaticAbilityFragment::{
+            ControllerCannotCastNoncreatureSpells, OpponentNoncreatureSpellManaValueLimitedByLands,
+        };
+        ability_evaluation::noncreature_cast_limit(self, actor, || {
+            let mut limited_by_lands = false;
+            for &source in legality_work::rows(&self.state.static_sources) {
+                let same_controller = self.state.objects[source as usize].controller == actor;
+                if same_controller {
+                    if self.active_rule_fragment(source, |f| {
+                        matches!(f, ControllerCannotCastNoncreatureSpells)
+                    }) {
+                        return NoncreatureCastLimit::Forbidden;
+                    }
+                } else if !limited_by_lands {
+                    limited_by_lands = self.active_rule_fragment(source, |f| {
+                        matches!(f, OpponentNoncreatureSpellManaValueLimitedByLands)
+                    });
+                }
+            }
+            if !limited_by_lands {
+                return NoncreatureCastLimit::Unlimited;
+            }
+            legality_work::charge(self.state.objects.len());
+            let lands = self
+                .state
+                .objects
+                .iter()
+                .enumerate()
+                .filter(|&(id, permanent)| {
+                    permanent.zone == Zone::Battlefield
+                        && permanent.controller == actor
+                        && self.current_kinds(id as CardId) & 2 != 0
+                })
+                .count();
+            NoncreatureCastLimit::Maximum(u64::try_from(lands).capacity("controlled land count"))
+        })
+    }
+
+    pub(super) fn spell_kind_and_value_allowed(
+        &self,
+        actor: Player,
+        kinds: u16,
+        value: u64,
+    ) -> bool {
+        kinds & 1 != 0 || self.noncreature_cast_limit(actor).allows(value)
+    }
+
+    /// Use the transforming spell's physical front for mana value only.
+    fn spell_mana_value_face(&self, object: ObjectRef, definition: Card) -> Card {
+        let physical = self.state.objects[object.card as usize].card;
+        if physical.transforming_double_face()
+            && CastFace::Back.definition(physical) == Some(definition)
+        {
+            physical
+        } else {
+            definition
+        }
+    }
+
+    pub(super) fn chosen_cast_value_allowed(&self, item: &SpellView) -> bool {
+        if item.kind != StackKind::Spell || item.is_copy {
+            return true;
+        }
+        item.source.is_none_or(|source| {
+            self.spell_kind_and_value_allowed(
+                item.controller,
+                self.spell_face_kinds(source.object, source.card),
+                item.mana_value(),
+            )
+        })
+    }
+
+    /// Largest admissible printed X. A cost route's other variable amounts
+    /// (kicker, casualty, discounts) do not change printed mana value.
+    pub(super) fn cast_x_ceiling(
+        &self,
+        actor: Player,
+        object: ObjectRef,
+        definition: Card,
+    ) -> Option<u32> {
+        match self.noncreature_cast_limit(actor) {
+            NoncreatureCastLimit::Unlimited => Some(u32::MAX),
+            _ if self.spell_face_kinds(object, definition) & 1 != 0 => Some(u32::MAX),
+            NoncreatureCastLimit::Forbidden => None,
+            NoncreatureCastLimit::Maximum(maximum) => {
+                let mana_face = self.spell_mana_value_face(object, definition);
+                let remaining = maximum.checked_sub(mana_face.fixed_mana_value())?;
+                let ceiling = remaining
+                    .checked_div(u64::from(mana_face.x_symbols()))
+                    .unwrap_or(u64::MAX);
+                Some(u32::try_from(ceiling).unwrap_or(u32::MAX))
+            }
+        }
+    }
+
+    /// Check origin and the minimum possible announced spell characteristics.
     pub(super) fn spell_origin_prohibited(
         &self,
         actor: Player,
         card: CardId,
         definition: Card,
     ) -> bool {
+        let object = self.object_ref(card);
+        if self.cast_x_ceiling(actor, object, definition).is_none() {
+            return true;
+        }
         let prohibited_kinds = self.prohibited_spell_kinds();
         if prohibited_kinds != 0
             && self.spell_face_kinds_for(actor, self.object_ref(card), definition)
@@ -1382,6 +1504,9 @@ impl Game {
         {
             return false;
         }
+        if !chooses_scalar_x && !self.chosen_cast_value_allowed(&item) {
+            return false;
+        }
         let declared_x = item.x;
         let available = |plan| {
             // A free spell or another fixed alternative already has a value
@@ -1451,6 +1576,7 @@ impl Game {
             && cleave.is_none()
             && timing.maximum_x().is_none()
             && !definition.has_kicker()
+            && definition.spectacle_cost().is_none()
             && !waterbend_x
             && definition.explicit_additional_mana().is_none()
             && !self.has_defiler_offer(actor, card, definition)
@@ -1491,6 +1617,7 @@ impl Game {
             origin_alternative_cost: granted_warp
                 .or(mana_base)
                 .or_else(|| self.origin_alternative_cost_for(&item)),
+            spectacle_cost: self.spectacle_cost_for(&item),
             item,
             spec: TargetSpec::NONE,
             plan: TargetPlan::Single(TargetSpec::NONE),

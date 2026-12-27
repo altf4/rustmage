@@ -6,6 +6,7 @@ const BODY: CardRules = opener(3, 3);
 pub(super) fn exercise(audit: &mut Audit) {
     private_library_return_association(audit);
     order_deaths_after_a_registered_sweep(audit);
+    targeted_player_exiles_from_their_own_graveyard(audit);
     {
         // Venture Deeper puts the full-size creature into our graveyard. The
         // small prototype is the spell that qualifies for the finality grant.
@@ -471,4 +472,66 @@ fn private_library_return_association(audit: &mut Audit) {
     assert!(opposing.stack[0].return_link.is_none());
     t.pass();
     assert_eq!(t.game().object_view(object.card).zone, Zone::Hand);
+}
+
+fn targeted_player_exiles_from_their_own_graveyard(audit: &mut Audit) {
+    const MILL: CardRules = spell(&[Mill(PlayerSet::Each, MillAmount::Fixed(2))]);
+    const EXILE_ONE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+                opponent_only: false,
+            })),
+            &[ChooseObjects {
+                kind: EffectChoiceKind::ExileGraveyard,
+                players: PlayerSet::Targeted,
+                filter: SacrificeFilter {
+                    keywords: Keywords::NONE,
+                    source_only: false,
+                    kinds: 0,
+                    nonland: false,
+                    other: false,
+                    tokens: None,
+                    artifact_enchantment_or_token: false,
+                    subtype: None,
+                },
+                amount: 1,
+                optional_skip: None,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Opt", "Shock"])
+        .rules("Opt", &MILL)
+        .rules("Shock", &EXILE_ONE)
+        .start(audit);
+    t.resolve("Opt");
+    t.cast("Shock", Some(Target::Player(P1)));
+    t.pass();
+    assert_eq!(t.game().actor(), Some(P1));
+    assert_eq!(t.kind(), K::EffectChoice);
+    let candidates: Vec<_> = t
+        .game()
+        .legal_actions()
+        .into_iter()
+        .filter_map(|action| match action {
+            Action::Sacrifice { object } => Some(object),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(candidates.len(), 2);
+    for candidate in &candidates {
+        let view = t.game().object_view(candidate.card);
+        assert_eq!(
+            (view.reference, view.owner, view.zone),
+            (*candidate, P1, Zone::Graveyard)
+        );
+    }
+    t.act(Action::Sacrifice {
+        object: candidates[0],
+    });
+    assert_eq!(t.game().object_view(candidates[0].card).zone, Zone::Exile);
+    assert_eq!(
+        t.game().object_view(candidates[1].card).zone,
+        Zone::Graveyard
+    );
 }

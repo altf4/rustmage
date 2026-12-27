@@ -89,7 +89,7 @@ impl Game {
                 let card = group.token;
                 group.amount != 0
                     && (self.has_entry_counter_replacements(card)
-                        || self.may_enter_with_riot(card)
+                        || self.may_enter_with_riot(card, true)
                         || card.kind_mask() & crate::cards::BATTLE_KIND != 0
                             && (card.aura().is_some() || card.enchants_player())
                         || card.enters_counters().total() != 0
@@ -97,6 +97,7 @@ impl Game {
                         || card.x_complement_entry_counters().is_some()
                         || card.x_entry_counters()
                         || card.entry_choice().is_some()
+                        || card.enters_under_opponent_control()
                         || card.entry_copy().is_some()
                         || card.devour().is_some()
                         || card.entry_exile_counters().is_some()
@@ -342,6 +343,7 @@ impl Game {
                     was_cast: false,
                     cast_origin: None,
                     evoked: false,
+                    spectacle: false,
                     gift: None,
                     before,
                     after: self.object_ref(id),

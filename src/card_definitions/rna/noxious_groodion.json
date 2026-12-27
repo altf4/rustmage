@@ -1,0 +1,55 @@
+{
+  "name": "Noxious Groodion",
+  "catalogue_id": 11286,
+  "oracle_id": "aed587bf-c6e5-4850-baeb-2715cb27bf4c",
+  "facts_sha256": "8a39ae1d1d6fc7a4defb89185063eb440f63246db0e492f18bfb9bfda3b740f6",
+  "physical_metadata_sha256": "fb77d3745b3d77569254b5a18d27545742783278a0c85b90f5d3e971f593b867",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NoxiousGroodion.java",
+  "java_sha256": "b7498ed5c3608c3cc66beb8c043b241b6e9bfb53bf728f95c4089780aa049a58",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DeathtouchAbility.java",
+      "sha256": "91bcdfd332027572587c22810e00d6b86f80e5a336abb17687586c3ffedbe902"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "b6cb3d78-1a60-4e9b-b387-afeb58677536",
+    "set": "rna",
+    "collector_number": "78",
+    "uri": "https://scryfall.com/card/rna/78/noxious-groodion?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b6cb3d78-1a60-4e9b-b387-afeb58677536",
+    "type_line": "Creature — Beast",
+    "oracle_text_sha256": "344d4bec5f4050f7acd8e796cc64a31760610909ba3070b1b70f36a77aeb7afc",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::noxious_groodion_destroys_a_bigger_combat_blocker_with_deathtouch"
+}

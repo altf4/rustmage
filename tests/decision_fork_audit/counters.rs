@@ -26,6 +26,7 @@ const SOURCE: CardRules = CardRules {
 pub(super) fn exercise(audit: &mut Audit) {
     source(audit);
     distribution(audit);
+    distributed_removal(audit);
     recipient(audit);
     player_recipient(audit);
     const TOKENS: CardRules = spell(&[
@@ -116,6 +117,62 @@ fn recipient(audit: &mut Audit) {
     };
     t.raw(remove(23), remove(200));
     t.first(K::TargetCounterRemoval);
+}
+
+fn distributed_removal(audit: &mut Audit) {
+    const DONOR: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        enters: InitialCounters {
+            plus_one: 130,
+            ..CardRules::EMPTY.enters
+        },
+        ..CardRules::EMPTY
+    };
+    const RECEIVER: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::NONE,
+            program: &[
+                RemoveControlledCreatureCounters(CounterKind::PlusOne),
+                PutCountersScaled {
+                    subject: Subject::Source,
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::Multiple {
+                        value: &AmountValue::ResolutionRemovedCounters,
+                        factor: 2,
+                    },
+                },
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Grizzly Bears", "Bear Cub", "Hill Giant"])
+        .rules("Grizzly Bears", &DONOR)
+        .rules("Bear Cub", &DONOR)
+        .rules("Hill Giant", &RECEIVER)
+        .start(audit);
+    t.resolve("Grizzly Bears");
+    t.resolve("Bear Cub");
+    t.resolve("Hill Giant");
+    t.pass();
+    assert_eq!(t.kind(), K::TargetCounterRemoval);
+    let donor = t.game().object_ref(t.id("Grizzly Bears"));
+    let second = t.game().object_ref(t.id("Bear Cub"));
+    t.act(Action::ChooseEffectObject { object: donor });
+    let remove = |amount| Action::ChooseCounterRemoval {
+        counters: Counters::of(CounterKind::PlusOne, amount),
+    };
+    t.raw(remove(65), remove(131));
+    t.act(remove(130));
+    t.act(Action::ChooseEffectObject { object: second });
+    t.act(remove(1));
+    t.act(Action::FinishTargetCounterRemoval);
+    assert_eq!(
+        t.game()
+            .counter_count(t.id("Hill Giant"), CounterKind::PlusOne),
+        262
+    );
 }
 
 fn player_recipient(audit: &mut Audit) {

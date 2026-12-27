@@ -14,7 +14,7 @@ use crate::cards::{AbilityLayer, StaticAbilityFragment};
 // that produced it. The board, a proposed cast and a funding projection
 // can all be live at once. Each projection gets its own scope.
 // Addresses are compared only, never dereferenced or persisted.
-use std::cell::RefCell;
+use std::cell::{OnceCell, RefCell};
 use std::rc::Rc;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -36,6 +36,9 @@ struct Layers {
     ordinary: Option<Rc<AbilityEvaluation>>,
     inherited: Option<Rc<AbilityEvaluation>>,
     controlled_subtypes: Vec<(Player, &'static [&'static str], bool)>,
+    controlled_land_mana_types: [Option<[u8; 2]>; 2],
+    noncreature_cast_limits: [Option<cast_permissions::NoncreatureCastLimit>; 2],
+    return_linked_exile_counts: Option<linear::IdMap<u64>>,
     attackers: Option<Vec<usize>>,
     blockers: Option<Vec<usize>>,
     block_pairs: Option<linear::IdSet>,
@@ -83,7 +86,10 @@ impl LayerOwner {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn during_visit<T>(world: &impl CharacteristicWorld, visit: impl FnOnce() -> T) -> T {
+pub(super) fn during_visit<T>(
+    world: &(impl CharacteristicWorld + ?Sized),
+    visit: impl FnOnce() -> T,
+) -> T {
     let Some(owner) = world.layer_owner() else {
         return visit();
     };
@@ -105,6 +111,9 @@ pub(super) fn during_visit<T>(world: &impl CharacteristicWorld, visit: impl FnOn
             ordinary: None,
             inherited: None,
             controlled_subtypes: Vec::new(),
+            controlled_land_mana_types: [None; 2],
+            noncreature_cast_limits: [None; 2],
+            return_linked_exile_counts: None,
             attackers: None,
             blockers: None,
             block_pairs: None,
@@ -150,6 +159,98 @@ fn current<W: CharacteristicWorld + ?Sized, T>(
             .filter(|view| view.owner == owner)
             .map(use_layers)
     })
+}
+
+pub(super) fn controlled_land_mana_types<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    controller: Player,
+    collect: impl FnOnce() -> [u8; 2],
+) -> [u8; 2] {
+    let player = controller.index();
+    if let Some(Some(types)) = current(world, |layers| layers.controlled_land_mana_types[player]) {
+        return types;
+    }
+    let types = collect();
+    current(world, |layers| {
+        layers.controlled_land_mana_types[player] = Some(types)
+    });
+    types
+}
+
+/// The derivation can look at other cached layers, so leave the cache borrow
+/// before making that query.
+pub(super) fn noncreature_cast_limit(
+    game: &Game,
+    actor: Player,
+    compute: impl FnOnce() -> cast_permissions::NoncreatureCastLimit,
+) -> cast_permissions::NoncreatureCastLimit {
+    if let Some(limit) =
+        current(game, |scope| scope.noncreature_cast_limits[actor.index()]).flatten()
+    {
+        return limit;
+    }
+    let limit = compute();
+    current(game, |scope| {
+        scope.noncreature_cast_limits[actor.index()] = Some(limit)
+    });
+    limit
+}
+
+pub(super) fn return_linked_exile_count<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    source: ObjectRef,
+) -> u64 {
+    let rows = &world.game().state.exile_links;
+    if rows.is_empty()
+        || world.reference(source.card) != source
+        || world.object(source.card).zone != Zone::Battlefield
+    {
+        return 0;
+    }
+    let key = linear::identity(Some(source));
+    if let Some(count) = current(world, |layers| {
+        layers
+            .return_linked_exile_counts
+            .as_ref()
+            .map(|rows| rows.get(key).copied().unwrap_or(0))
+    })
+    .flatten()
+    {
+        return count;
+    }
+    let exiled_card = |row: &ExileLink| {
+        let object = world.object(row.exiled.card);
+        object.zone == Zone::Exile
+            && object.is_card()
+            && world.reference(row.exiled.card) == row.exiled
+    };
+    if current(world, |_| ()).is_none() {
+        let origin = world.ability_origin(source.card);
+        let count = legality_work::rows(rows)
+            .iter()
+            .filter(|row| row.source == source && row.ability_origin == origin && exiled_card(row))
+            .count();
+        return u64::try_from(count).capacity("linked exile card count");
+    }
+
+    // A large board can have many independent cohorts, each with many cards.
+    // Index live counts once per borrowed world, including funding overlays.
+    let mut counts = linear::IdMap::<u64>::default();
+    for row in legality_work::rows(rows) {
+        if world.reference(row.source.card) == row.source
+            && world.object(row.source.card).zone == Zone::Battlefield
+            && world.ability_origin(row.source.card) == row.ability_origin
+            && exiled_card(row)
+        {
+            let count = counts.entry(linear::identity(Some(row.source)));
+            *count = count.checked_add(1).capacity("linked exile card count");
+        }
+    }
+    let count = counts.get(key).copied().unwrap_or(0);
+    current(world, |layers| {
+        layers.return_linked_exile_counts = Some(counts)
+    });
+    count
 }
 
 /// Index by physical card once per immutable visit. Overlays that do not
@@ -855,6 +956,8 @@ pub(super) struct AbilityEvaluation {
     /// Layer-seven portions of static abilities acquired by Equipment.
     equipped_bonuses: legality_work::Rows<Stats>,
     active_self_grants: linear::IdSet,
+    nonmana_self_activations: OnceCell<linear::IdSet>,
+    shared_borrowed: OnceCell<linear::IdMap<borrowed_activations::SharedBorrowedCapabilities>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl AbilityEvaluation {
@@ -866,6 +969,57 @@ impl AbilityEvaluation {
     pub(super) fn has_self_grant(&self, recipient: CardId, time: u64) -> bool {
         self.active_self_grants
             .contains(Self::acquisition_key(recipient, time))
+    }
+
+    pub(super) fn has_nonmana_self_activation<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        recipient: CardId,
+    ) -> bool {
+        self.nonmana_self_activations
+            .get_or_init(|| {
+                let mut sources = linear::IdSet::default();
+                if let Some(grants) = &world.game().state.self_granted_abilities {
+                    for row in grants.iter() {
+                        let id = row.recipient.card;
+                        if world.reference(id) == row.recipient
+                            && self.has_self_grant(id, row.timestamp)
+                            && row
+                                .expires_turn
+                                .is_none_or(|turn| turn == world.game().state.turn)
+                            && row.kind.activation().is_some_and(|ability| {
+                                row.granting_card
+                                    .activation(ability)
+                                    .mana_production()
+                                    .is_none()
+                            })
+                        {
+                            sources.insert(u128::from(id));
+                        }
+                    }
+                }
+                sources
+            })
+            .contains(u128::from(recipient))
+    }
+
+    pub(super) fn shared_borrowed_capabilities<'a, W: CharacteristicWorld + ?Sized>(
+        &'a self,
+        world: &'a W,
+        recipient: CardId,
+    ) -> impl Iterator<Item = &'a borrowed_activations::SharedBorrowedCapabilities> + 'a {
+        let shared = &self.shared_borrowed;
+        self.result.objects[recipient as usize]
+            .grants
+            .iter()
+            .filter_map(move |grant| {
+                if grant.kind != GrantedAbilityKind::LinkedExileActivations {
+                    return None;
+                }
+                shared
+                    .get_or_init(|| borrowed_activations::shared_capabilities(world))
+                    .get(linear::identity(Some(grant.source)))
+            })
     }
 
     pub fn equipped_creature_bonus(&self, recipient: CardId) -> Stats {
@@ -1998,6 +2152,8 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
                         | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
                             | StaticAbilityFragment::OpponentPlayerAttackerKeywords(_) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(_)
                     ) || (matches!(fragment, StaticAbilityFragment::EntryMode(_)) && source.card.has_layer6_provider())
+                        || (matches!(fragment, StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_))
+                            && borrowed_activations::has_shared_links(world))
                         || (matches!(fragment, StaticAbilityFragment::SourceCelebrationCreatureForm { .. })
                             && world.celebrating(source.controller)))
                 })
@@ -2837,6 +2993,8 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
     }
     let mut evaluation = AbilityEvaluation {
         active_self_grants,
+        nonmana_self_activations: OnceCell::new(),
+        shared_borrowed: OnceCell::new(),
         result,
         groups: groups.into(),
         first_group: first_group.into(),

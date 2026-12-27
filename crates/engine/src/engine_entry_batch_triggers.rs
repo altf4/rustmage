@@ -100,15 +100,26 @@ impl SpellView {
 }
 
 impl EventObjectView {
-    fn capture_controller_and_creature_kind(&mut self, before: &[&ObjectView]) {
-        if let EventObjectFacts::Controller(controller) = &mut self.facts
-            && let Some(view) = before.iter().find(|view| {
-                matches!(view.zone, Zone::Battlefield | Zone::Stack)
-                    && view.reference == self.object
-            })
-        {
-            *controller = view.controller;
-            self.conniver_creature = Some(view.is_creature());
+    fn capture_subject_characteristics(&mut self, before: &[&ObjectView]) {
+        match &mut self.facts {
+            EventObjectFacts::Controller(controller) => {
+                if let Some(view) = before.iter().find(|view| {
+                    matches!(view.zone, Zone::Battlefield | Zone::Stack)
+                        && view.reference == self.object
+                }) {
+                    *controller = view.controller;
+                    self.conniver_creature = Some(view.is_creature());
+                }
+            }
+            EventObjectFacts::BattlefieldName(name) => {
+                if let Some(view) = before
+                    .iter()
+                    .find(|view| view.zone == Zone::Battlefield && view.reference == self.object)
+                {
+                    *name = view.name();
+                }
+            }
+            _ => {}
         }
     }
 }
@@ -185,6 +196,7 @@ impl Game {
     }
     pub(super) fn capture_owned_event_object_departures(&mut self, before: &[&ObjectView]) {
         let mut equipment_subjects = Vec::new();
+        let mut blocked_subjects = Vec::new();
         let mut attack_subjects = Vec::new();
         self.visit_owned_entry_packets(|item| {
             item.capture_entering_explorer_departure(before);
@@ -208,7 +220,14 @@ impl Game {
                 {
                     equipment_subjects.push(event.object);
                 }
-                event.capture_controller_and_creature_kind(before);
+                if matches!(event.facts, EventObjectFacts::BlockersAtSourceDeparture(_))
+                    && before.iter().any(|view| {
+                        view.zone == Zone::Battlefield && view.reference == event.object
+                    })
+                {
+                    blocked_subjects.push(event.object);
+                }
+                event.capture_subject_characteristics(before);
                 if let EventObjectFacts::DefenderAttackDepartures(saved) = &mut event.facts {
                     for (_, defender, controller) in saved {
                         if let CombatDefender::Planeswalker(object) = *defender
@@ -235,8 +254,22 @@ impl Game {
         if !attack_subjects.is_empty() {
             self.capture_departing_attack_defenders(attack_subjects);
         }
-        if equipment_subjects.is_empty() {
+        if equipment_subjects.is_empty() && blocked_subjects.is_empty() {
             return;
+        }
+        let mut blockers: std::collections::BTreeMap<_, Vec<_>> = blocked_subjects
+            .into_iter()
+            .map(|subject| (subject, Vec::new()))
+            .collect();
+        if !blockers.is_empty() {
+            for &(blocker, attacker) in &self.state.blocks {
+                if let Some(row) = blockers.get_mut(&self.object_ref(attacker))
+                    && self.on_battlefield(blocker)
+                    && self.is_creature(blocker)
+                {
+                    row.push(self.object_ref(blocker));
+                }
+            }
         }
         equipment_subjects.sort_unstable();
         equipment_subjects.dedup();
@@ -251,13 +284,24 @@ impl Game {
             .collect();
         self.visit_owned_entry_packets(|item| {
             item.visit_with_captured_copies_mut(|packet| {
-                if let Some(event) = &mut packet.event_object
-                    && let EventObjectFacts::AttachedEquipment(saved) = &mut event.facts
-                    && let Some((_, current)) = equipment
-                        .iter()
-                        .find(|(subject, _)| *subject == event.object)
-                {
-                    saved.clone_from(current);
+                let Some(event) = &mut packet.event_object else {
+                    return;
+                };
+                match &mut event.facts {
+                    EventObjectFacts::AttachedEquipment(saved) => {
+                        if let Some((_, current)) = equipment
+                            .iter()
+                            .find(|(subject, _)| *subject == event.object)
+                        {
+                            saved.clone_from(current);
+                        }
+                    }
+                    EventObjectFacts::BlockersAtSourceDeparture(saved) => {
+                        if let Some(current) = blockers.get(&event.object) {
+                            saved.clone_from(current);
+                        }
+                    }
+                    _ => (),
                 }
             });
         });
@@ -313,7 +357,7 @@ impl Game {
             item.capture_chosen_cost_creature_departure(before);
             item.visit_with_captured_copies_mut(|packet| {
                 if let Some(event) = &mut packet.event_object {
-                    event.capture_controller_and_creature_kind(before);
+                    event.capture_subject_characteristics(before);
                 }
             });
         });
@@ -428,6 +472,34 @@ impl Game {
             subtype_lki: None,
         });
         packet.refer_objects(entrants.iter().copied());
+    }
+
+    pub(super) fn no_other_creature_shares_entrant_name(
+        &self,
+        player: Player,
+        entrant: ObjectRef,
+        name: &str,
+    ) -> bool {
+        use crate::card_names::same_name;
+        name.is_empty()
+            || !self.state.objects.iter().enumerate().any(|(id, object)| {
+                let id = id as CardId;
+                match object.zone {
+                    Zone::Battlefield => {
+                        object.controller == player
+                            && self.object_ref(id) != entrant
+                            && same_name(name, self.object_name(id))
+                            && self.is_creature(id)
+                    }
+                    Zone::Graveyard => {
+                        object.owner == player
+                            && object.is_card()
+                            && object.card.is_creature()
+                            && same_name(name, self.object_name(id))
+                    }
+                    _ => false,
+                }
+            })
     }
 
     pub(super) fn entry_predicate_matches(

@@ -1118,6 +1118,12 @@ impl<'g> FundingState<'g> {
                 mask: colors,
                 amount: u32::MAX,
             },
+            ManaProduction::ControlledLandManaTypes { with_plus_one, .. } => {
+                ManaProduction::Choice {
+                    mask: 0b11_1111,
+                    amount: u32::from(with_plus_one.unwrap_or(1).max(1)),
+                }
+            }
             ManaProduction::AnyColorChangingSource(amount) => ManaProduction::any_color(amount),
             ManaProduction::SacrificeManaValue(_) => {
                 production.with_sacrifice_mana_value(u64::from(u32::MAX))
@@ -2124,6 +2130,9 @@ impl<'g> FundingState<'g> {
                 }) >= STARTING_LIFE + i128::from(extra)
             }
             ActivationGuard::OwnTurn => self.active == actor,
+            ActivationGuard::OwnTurnAfterOpponentLifeLoss => {
+                self.active == actor && self.life_lost[actor.other().index()] > 0
+            }
             ActivationGuard::OwnTurnAfterGraveyardDeparture => {
                 self.active == actor
                     && ability_world::CharacteristicWorld::card_left_graveyard(self, actor)
@@ -3364,7 +3373,9 @@ impl<'g> FundingState<'g> {
                             *total = total.saturating_add(u128::from(amount));
                         }
                     }
-                    ControlledArtifactTokenTapManaBonus | ControlledNonlandTapManaBonus
+                    ControlledArtifactTokenTapManaBonus
+                    | ControlledNonlandTapManaBonus
+                    | ControlledLandProducedTypeTapManaBonus
                         if !fixed_control || self.object(id).controller == self.actor =>
                     {
                         for total in &mut bonus {
@@ -4086,7 +4097,7 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::ScalingModifier(..)
                         | StaticAbilityFragment::ControlledCreatureScaling { .. }
                         | StaticAbilityFragment::ControlledCreatureRecipientScaling { .. }
-                        | StaticAbilityFragment::OtherControlledMulticoloredCreatureBonus(_)
+                        | StaticAbilityFragment::ControlledMulticoloredCreatureBonus { .. }
                         | StaticAbilityFragment::AttachedUntap(_)
                         | StaticAbilityFragment::CostReduction(..)
                         | StaticAbilityFragment::Replacement(
@@ -4307,6 +4318,7 @@ impl<'g> FundingState<'g> {
                 let recipe = production.base();
                 let fixed = match recipe {
                     ManaProduction::ColorsAmongControlledPermanents
+                    | ManaProduction::ControlledLandManaTypes { .. }
                     | ManaProduction::ChosenColor
                     | ManaProduction::ChosenColorAmount(_)
                     | ManaProduction::CommanderIdentity
@@ -5807,6 +5819,9 @@ impl Game {
     pub(super) fn blight_x_cost_fundable(&self, a: &Announcement, cost: ManaCost, x: u32) -> bool {
         let mut proposal = a.clone();
         proposal.item.x = Some(x);
+        if !self.chosen_cast_value_allowed(&proposal.item) {
+            return false;
+        }
         proposal.cost = Some(cost);
         proposal.total_cost = None;
         proposal.initialize_cast_costs(convoke::item_cost_potential(self, &proposal.item));
@@ -6000,8 +6015,10 @@ impl Game {
         self.price_chosen_announcement(a, cost)
     }
     fn price_chosen_announcement(&self, a: &Announcement, cost: ManaCost) -> bool {
-        self.defiler_completion_fundable(a, cost)
-            .unwrap_or_else(|| self.price_after_defilers(a, cost))
+        self.chosen_cast_value_allowed(&a.item)
+            && self
+                .defiler_completion_fundable(a, cost)
+                .unwrap_or_else(|| self.price_after_defilers(a, cost))
     }
 
     pub(super) fn price_after_defilers(&self, a: &Announcement, cost: ManaCost) -> bool {

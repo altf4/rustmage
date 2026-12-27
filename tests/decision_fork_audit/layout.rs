@@ -15,15 +15,16 @@ macro_rules! check_record {
     };
 }
 
+// Resolving the earlier effect reconstructs combat_rules, including frozen power ceilings.
 check_record!(
     State,
     switch [rng, search_chance, cast_rollback, entry_batch, transform_choices, zone_rules],
     replay [
         outside_game, library_top, paradigm, linked_choices, combat_rules, combat_payment,
-        attack_enlist, ending_turn, turn_skips, player_control, turn_schedule, day_night,
+        attack_enlist, ending_turn, turn_skips, untap_skips, player_control, turn_schedule, day_night,
         dungeons, bound_sources, mana_lots, controls, temporary_controls, casting_prohibited,
         noncreature_casting_prohibited, spell_allowance_until_cleanup, damage_prevention_prohibited,
-        life_gain_prohibited, temporary_abilities, self_granted_abilities, suspected,
+        life_gain_prohibited, temporary_abilities, adapt_counter_overrides, self_granted_abilities, suspected,
         solved_cases, death_exile_replacements, roles, hand_size, replacements,
         activation_payment, delayed_sacrifices, delayed_returns, earthbend_returns, mobilize,
         exertions, saddle_history, saddle_payment, crew, objects, named_counters,
@@ -56,6 +57,21 @@ check_record!(
         attackers, blocking, blocks, selected_attackers, selected_blocks, hits, damage_choices,
         first_strikers, outcome
     ]
+);
+
+check_record!(
+    DamageChoice,
+    switch [],
+    replay [
+        source, defender, recipients, next_recipient, remaining, reserved, trample,
+        tracks_other_damage, prior_blockers_lethal, as_unblocked_available
+    ]
+);
+
+check_record!(
+    DamageRecipient,
+    switch [],
+    replay [card, lethal, minimum]
 );
 
 check_record!(
@@ -103,6 +119,7 @@ check_record!(
     ]
 );
 
+// Replaying entry moves reconstructs the prospective controller and its once-only replacement.
 check_record!(
     entries::EntryBatch,
     switch [atomic_cost, resume_entry],
@@ -263,7 +280,7 @@ check_record!(
         activation_began_as_artifact, is_copy, ninjutsu_defender, delayed_sacrifice,
         delayed_warp_exile, return_link, x, loyalty_x, modal_choice_limit,
         reflexive_target_limit, attachment_trigger, acquired_trigger_definition, cast,
-        entering_object, entry_kicker_count, entering_explorer, evidence_collected, id, kind,
+        entering_object, entry_kicker_count, entry_spectacle, entering_explorer, evidence_collected, id, kind,
         source_transform, split_second, source_keywords, source_tapped, mana_tap_bonus,
         source_attachment, source_attached_player, damage_event, damage_received,
         creature_combat_event, discard_event, draw_event, life_event, scried_to_bottom,
@@ -307,6 +324,12 @@ check_record!(
 );
 
 check_record!(
+    counter_removal::DistributedCounterRemoval,
+    switch [],
+    replay [kind, recipient, selected]
+);
+
+check_record!(
     TargetPlayerCounterRemovalView,
     switch [],
     replay [target, maximum, selected]
@@ -316,6 +339,16 @@ check_record!(
     TurnCallbackView,
     switch [],
     replay [event, once, names, expiry, item]
+);
+
+check_record!(
+    programs::ResolutionFacts,
+    switch [],
+    replay [
+        card_type, targets, copy_targets, damage, revealed_library_batch,
+        remembered_controller_counts, removed_counter_amount, sacrificed_card_types,
+        remembered_counter_distribution, resolution_x, die_roll
+    ]
 );
 
 check_record!(
@@ -357,7 +390,7 @@ check_record!(
     targeting::Announcement,
     switch [],
     replay [
-        behold_required, maximum_timing_x, origin_alternative_cost, item, spec, plan, group,
+        behold_required, maximum_timing_x, origin_alternative_cost, spectacle_cost, item, spec, plan, group,
         trigger, payment, cost, equip_zero_available, exhaust_reuse_authorized,
         activation_cost_route, total_cost, activation_discount, activation_generic_increase,
         activation_choice, activation_reductions, spell_order_costs, foretold_face,

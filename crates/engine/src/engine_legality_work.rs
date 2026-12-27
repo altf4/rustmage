@@ -81,6 +81,11 @@ impl<T> Rows<T> {
         charge(1);
         <[T]>::get(&self.0, index)
     }
+    /// Popping the last row reads no other element in the owned list.
+    pub(super) fn pop_last(&mut self) -> Option<T> {
+        charge(1);
+        self.0.pop()
+    }
     pub fn get_mut(&mut self, index: usize) -> Option<&mut T> {
         charge(1);
         <[T]>::get_mut(&mut self.0, index)

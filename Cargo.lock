@@ -351,6 +351,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmage-cards-rna"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
 name = "rustmage-cards-snc"
 version = "0.1.0"
 dependencies = [
@@ -529,6 +536,7 @@ dependencies = [
  "rustmage-cards-otj",
  "rustmage-cards-pspl",
  "rustmage-cards-rix",
+ "rustmage-cards-rna",
  "rustmage-cards-snc",
  "rustmage-cards-soc",
  "rustmage-cards-sos",

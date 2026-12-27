@@ -1746,13 +1746,18 @@ impl Game {
         }));
         self.advance_effect_choice()
     }
-    pub(super) fn start_greatest_power_choice(&mut self, item: &SpellView) -> bool {
+    pub(super) fn start_greatest_power_choice(
+        &mut self,
+        item: &SpellView,
+        players: PlayerSet,
+    ) -> bool {
+        self.state.active_resolution_mut().sacrificed_power = None;
         let mut filter = evidence::cost(0).filter;
         filter.kinds = 1;
         self.start_effect_choice_inner(
             item,
             EffectChoiceKind::Sacrifice,
-            PlayerSet::Opponent,
+            players,
             filter,
             1,
             None,
@@ -5139,6 +5144,19 @@ impl Game {
                         .map(move |object| (p, object.card))
                 })
                 .collect();
+            if choice.kind == EffectChoiceKind::Sacrifice
+                && choice.greatest_value.iter().any(Option::is_some)
+            {
+                let power = self
+                    .sacrifice_effect_batch_outcome(&sacrifices)
+                    .into_iter()
+                    .filter(|event| event.sacrificed_by.is_some())
+                    .map(|event| event.before.power)
+                    .try_fold(0i128, |sum, power| sum.checked_add(power))
+                    .capacity("sacrificed power exhausted");
+                self.state.active_resolution_mut().sacrificed_power = Some(Box::new(power));
+                return false;
+            }
             if choice.kind == EffectChoiceKind::SacrificeAndCount {
                 let actual = self
                     .sacrifice_effect_batch_outcome(&sacrifices)

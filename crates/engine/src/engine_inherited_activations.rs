@@ -385,6 +385,44 @@ pub(super) fn has_ability_other_than_flattened_mana<W: CharacteristicWorld + ?Si
     })
 }
 
+/// Inspect the final ordered ability layer without constructing donor inventories
+/// for an entire target pool. Ability restrictions do not affect possession.
+pub(super) fn has_nonmana_activated_ability<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+) -> bool {
+    let evaluation = ability_evaluation::evaluate_inherited(world);
+    let state = &evaluation.result.objects[id as usize];
+    let nonmana = |definition: Card, ability: u16| {
+        definition
+            .try_activation(ability)
+            .is_some_and(|ability| ability.mana_production().is_none())
+    };
+    (state.printed
+        && (world.definition(id).has_printed_activation(true)
+            || world
+                .recipe(id)
+                .exceptions
+                .retained_activation
+                .is_some_and(|retained| nonmana(retained.definition, retained.ability))))
+        || state.grants.iter().any(|grant| {
+            matches!(grant.kind, GrantedAbilityKind::ActivatedTemplate(ability)
+                if nonmana(grant.granting_card, ability))
+        })
+        || state
+            .inherited
+            .iter()
+            .any(|ability| ability.mana_production().is_none())
+        || evaluation.has_nonmana_self_activation(world, id)
+        || evaluation
+            .shared_borrowed_capabilities(world, id)
+            .any(|grant| grant.nonmana)
+        || state.printed
+            && borrowed_activations::local_abilities(world, id)
+                .into_iter()
+                .any(|ability| ability.mana_production().is_none())
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn descriptor<W: CharacteristicWorld + ?Sized>(
     world: &W,

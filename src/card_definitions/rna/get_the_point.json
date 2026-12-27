@@ -1,0 +1,55 @@
+{
+  "name": "Get the Point",
+  "catalogue_id": 11274,
+  "oracle_id": "57c704bc-8dff-4b90-b4e1-38d12e41b3d1",
+  "facts_sha256": "9e3033e56f12501a41a63076ef3fc3d08f49c031c573f721804731f7371c9de0",
+  "physical_metadata_sha256": "79bca5a57fe28be6545ef8ce86151e7bed061db70303145d8a2cc50b8367f951",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GetThePoint.java",
+  "java_sha256": "dacddcef97c071fd2654274a69b5fb1f46c27b0045f248ea24fa6dceedf2f16d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "821c4ab5-eb75-445a-bbec-e50af54dba7a",
+    "set": "rna",
+    "collector_number": "176",
+    "uri": "https://scryfall.com/card/rna/176/get-the-point?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/821c4ab5-eb75-445a-bbec-e50af54dba7a",
+    "type_line": "Instant",
+    "oracle_text_sha256": "e7f8c82683f68244a707464566accbe0fbb33afe13f61230f664863483a592bb",
+    "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
+  },
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::get_the_point_still_scries_after_attempting_to_destroy_an_indestructible_target"
+}

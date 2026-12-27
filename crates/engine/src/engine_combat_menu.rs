@@ -137,10 +137,9 @@ impl Game {
     ) -> bool {
         let s = &self.state;
         let plain = pair.is_none() && self.plain_armies();
-        let mut taken = legality_work::table(false, s.objects.len());
+        let selected = blocking::BlockSelections::from_pairs(&s.selected_blocks);
         let mut started = legality_work::table(false, s.objects.len());
-        for &(b, a) in &s.selected_blocks {
-            taken[b as usize] = true;
+        for &(_, a) in &s.selected_blocks {
             started[a as usize] = true;
         }
         let mut attackers = Groups::default();
@@ -158,11 +157,9 @@ impl Game {
         let mut blockers = Groups::default();
         let mut rows: Vec<Vec<CardId>> = Vec::new();
         let mut extra = 0;
-        for (i, used) in taken.into_iter().enumerate() {
+        for (i, b) in s.objects.iter().enumerate() {
             let blocker = i as CardId;
-            let b = &s.objects[i];
-            if used
-                || pair.is_some_and(|(id, _)| id != blocker)
+            if pair.is_some_and(|(id, _)| id != blocker)
                 || b.zone != Zone::Battlefield
                 || b.controller != s.active.other()
                 || b.tapped
@@ -170,16 +167,21 @@ impl Game {
             {
                 continue;
             }
-            let Some(index) = blockers.insert(s, blocker, plain) else {
+            let used = selected.used(blocker);
+            if used != 0 && used >= self.blocker_capacity(blocker) {
+                continue;
+            }
+            let Some(index) = blockers.insert(s, blocker, plain && used == 0) else {
                 continue;
             };
             if index == rows.len() {
                 let mut allowed = [false; CLASSES];
                 if self.can_be_blocker(blocker) {
                     for (j, &attacker) in attackers.first.iter().enumerate() {
-                        allowed[j] = self.can_block_pair(blocker, attacker)
+                        allowed[j] = (used == 0 || !selected.contains(blocker, attacker))
+                            && self.can_block_pair(blocker, attacker)
                             && self
-                                .minimum_block_declaration_with(blocker, attacker, taxed)
+                                .minimum_block_declaration_with(blocker, attacker, &selected, taxed)
                                 .is_some_and(&mut *fundable);
                     }
                 }

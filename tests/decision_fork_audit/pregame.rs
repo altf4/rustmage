@@ -1,6 +1,7 @@
 use super::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
+    opening_reveal(audit);
     let mut t = Deal::new(&[]).seven().begin(audit);
     t.act(Action::Mulligan);
     t.act(Action::Keep);
@@ -29,6 +30,53 @@ pub(super) fn exercise(audit: &mut Audit) {
     outside(audit);
     other_outside_choices(audit);
     legendary(audit);
+}
+
+fn opening_reveal(audit: &mut Audit) {
+    const REVEALER: CardRules = CardRules {
+        effect: Effect::Creature(4, 4),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::Reflexive,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::Scry(3)],
+        }],
+        extras: &CardExtras {
+            opening_hand_upkeep_trigger: Some(0),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let name = "Air Elemental";
+    let mut t = Deal::new(&[name, "Leyline of Anticipation"])
+        .other(&[name])
+        .rules(name, &REVEALER)
+        .begin(audit);
+    t.act(Action::Keep);
+    t.act(Action::Keep);
+    t.pick(|action| matches!(action, Action::BeginOnBattlefield { .. }));
+    t.pick(|action| matches!(action, Action::RevealOpeningHand { .. }));
+    assert_eq!(t.game().observe(P1).known_hand.len(), 1);
+    t.act(Action::FinishOpeningHand);
+    t.pick(|action| matches!(action, Action::RevealOpeningHand { .. }));
+    assert_eq!(t.game().observe(P0).known_hand.len(), 2);
+    t.act(Action::FinishOpeningHand);
+    for player in [P0, P1] {
+        t.until(K::EffectLibrary);
+        let view = t.game().observe(player).library_choice.unwrap();
+        assert_eq!(view.remaining.len(), 3);
+        assert!(t.game().observe(player.other()).library_choice.is_none());
+        for _ in 0..3 {
+            t.pick(|action| {
+                matches!(
+                    action,
+                    Action::ArrangeLibrary {
+                        destination: LibraryDestination::Top,
+                        ..
+                    }
+                )
+            });
+        }
+    }
 }
 
 fn outside(audit: &mut Audit) {

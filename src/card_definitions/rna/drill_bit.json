@@ -1,0 +1,65 @@
+{
+  "name": "Drill Bit",
+  "catalogue_id": 11266,
+  "oracle_id": "0dbd6e47-a8b4-4268-ba44-8924cd4963a6",
+  "facts_sha256": "4abecb0644176b024451a765f9a51290f1ecace581971d0d65c46844071e28a3",
+  "physical_metadata_sha256": "a7a3f9ffec5f8453dd0ef20e61a7bff79295c55ce612de0d49fd303b8837d1a7",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DrillBit.java",
+  "java_sha256": "57bebf8d1315e24bd3e874a1676321417163e31986fd2ff4a9180e6e0d547cf3",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardCardYouChooseTargetEffect.java",
+      "sha256": "ee3872ce6e44f3605b5b71fa77669461c11e8312bd1fbb0a486c5730c463de3d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/SpectacleAbility.java",
+      "sha256": "edf3fe1ba70147dc2a2b1e321ab8c7c5e3810a38f5d1d203a25e43626b1935d6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "73f8710c-9c5e-4d11-b45f-0728c54bd631",
+    "set": "rna",
+    "collector_number": "73",
+    "uri": "https://scryfall.com/card/rna/73/drill-bit?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/73f8710c-9c5e-4d11-b45f-0728c54bd631",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "e10644ebe000dd39d62fef90ef61b9eccd49d02ac567111441887fe5addf184c",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::drill_bit_reveals_the_whole_target_hand_and_requires_a_nonland_choice"
+}

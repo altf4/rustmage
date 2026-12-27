@@ -250,6 +250,7 @@ impl Game {
                     | TriggerCondition::ControlledPermanentsOfSubtypeTapped { .. }
                     | TriggerCondition::ControlledCreatureFirstTapOwnTurn
                     | TriggerCondition::OpponentCreatureTappedByYou { .. }
+                    | TriggerCondition::OpponentCreatureTappedOutsideDeclaration
             )
         }) || card.static_ability_groups().iter().any(|group| {
             group.fragments.iter().any(|fragment| matches!(fragment,
@@ -308,6 +309,7 @@ impl Game {
                     | TriggerCondition::ControlledCreatureAttacksWithKeyword(_)
                     | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
                     | TriggerCondition::ControlledCreatureAttacksMatching { .. }
+                    | TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(_)
                     | TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(_)
                     | TriggerCondition::ControlledCreatureWithKeywordAttackDeclarationAtLeast { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
@@ -421,6 +423,7 @@ impl Game {
                     | TriggerCondition::LifeLost { .. }
                     | TriggerCondition::LifeLostExactly { .. }
                     | TriggerCondition::FirstLifeLostThisTurn
+                    | TriggerCondition::LifePaid { .. }
                     | TriggerCondition::LifeGainedOrLostOwnTurn
             )
         }) {
@@ -433,6 +436,7 @@ impl Game {
                     | TriggerCondition::CreatureCardsEnterYourGraveyard
                     | TriggerCondition::CreatureCardsEnterAnyGraveyard
                     | TriggerCondition::CreatureCardEntersAnyGraveyardExceptFromBattlefield
+                    | TriggerCondition::CardEntersGraveyard(_)
                     | TriggerCondition::LandCardEntersYourGraveyard
                     | TriggerCondition::CreatureCardEntersYourGraveyard
                     | TriggerCondition::LandCardsEnterYourGraveyard
@@ -549,6 +553,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::NoSpellsOrNonmanaDuringCombat
                             | crate::cards::StaticAbilityFragment::OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast
                             | crate::cards::StaticAbilityFragment::OpponentSorceryTimingOnly
+                            | crate::cards::StaticAbilityFragment::OpponentNoncreatureSpellManaValueLimitedByLands
+                            | crate::cards::StaticAbilityFragment::ControllerCannotCastNoncreatureSpells
                             | crate::cards::StaticAbilityFragment::Storied
                             | crate::cards::StaticAbilityFragment::StartYourEngines
                             | crate::cards::StaticAbilityFragment::ReuseExhaustBeforeFirstActivationOwnTurn
@@ -573,6 +579,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledPermanentColorlessTapManaBonus
                             | crate::cards::StaticAbilityFragment::ControlledArtifactTokenTapManaBonus
                             | crate::cards::StaticAbilityFragment::ControlledNonlandTapManaBonus
+                            | crate::cards::StaticAbilityFragment::ControlledLandProducedTypeTapManaBonus
                             | crate::cards::StaticAbilityFragment::AttachmentManaBonus(_)
                             | crate::cards::StaticAbilityFragment::BasicLandTapManaBonus(_)
                             | crate::cards::StaticAbilityFragment::ControlledBasicLandManaMultiplier(_)
@@ -639,6 +646,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpponentPlaneswalkerLoyaltyActivationTax(_)
                             | crate::cards::StaticAbilityFragment::SourceManaActivationAdditionalLife(_)
                             | crate::cards::StaticAbilityFragment::NamedNonmanaActivationGenericIncrease(_)
+                            | crate::cards::StaticAbilityFragment::OpponentNonmanaActivationTaxDuringOwnTurn(_)
                             | crate::cards::StaticAbilityFragment::ActivatedPermanentKindsProhibited(_)
                             | crate::cards::StaticAbilityFragment::OpponentActivatedPermanentKindsProhibited(_)
                             | crate::cards::StaticAbilityFragment::AttachedActivationsProhibited
@@ -742,6 +750,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
                             | crate::cards::StaticAbilityFragment::PlayerHexproofIfSourceCounter { .. }
                             | crate::cards::StaticAbilityFragment::PlayerHexproof
+                            | crate::cards::StaticAbilityFragment::PlayerHexproofOnYourTurn
                             | crate::cards::StaticAbilityFragment::OpponentsVentureOncePerTurn
                             | crate::cards::StaticAbilityFragment::AdditionalOwnedDungeonRoomTrigger
                             | crate::cards::StaticAbilityFragment::PlayerProtectionFromOpponents
@@ -820,7 +829,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledCreatureBonusPerSubtype { .. }
                             | crate::cards::StaticAbilityFragment::NontokenCreatureBonusPerSameName
                             | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureBonus(_)
-                            | crate::cards::StaticAbilityFragment::OtherControlledMulticoloredCreatureBonus(_)
+                            | crate::cards::StaticAbilityFragment::ControlledMulticoloredCreatureBonus { .. }
                             | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureScaling { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureSubtype { .. } | crate::cards::StaticAbilityFragment::ControlledCreatureWithCounterSubtype { .. }
                             | crate::cards::StaticAbilityFragment::ChosenCreatureSubtypeAcrossZones

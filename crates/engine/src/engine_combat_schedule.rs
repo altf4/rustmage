@@ -45,6 +45,8 @@ impl Game {
         continuing[active.index()] = 0;
         let mut opposing = rules.require_opposing_attack_until_next_turn;
         opposing[active.index()] = 0;
+        let mut attack_taxes = rules.attack_taxes_until_next_turn;
+        attack_taxes[active.index()] = 0;
         let turn = self.state.turn;
         rules.turn_callbacks.retain_mut(|row| {
             if row.expiry != Some(TurnCallbackExpiry::EndOfNextTurn) {
@@ -57,6 +59,7 @@ impl Game {
         });
         if continuing != [0; 2]
             || opposing != [0; 2]
+            || attack_taxes != [0; 2]
             || !rules.turn_callbacks.is_empty()
             || !rules.must_attack_next_combat.is_empty()
         {
@@ -65,6 +68,7 @@ impl Game {
             *rules = Default::default();
             rules.require_all_attack_until_next_turn = continuing;
             rules.require_opposing_attack_until_next_turn = opposing;
+            rules.attack_taxes_until_next_turn = attack_taxes;
             rules.turn_callbacks = turn_callbacks;
             rules.must_attack_next_combat = must_attack_next_combat;
             self.state.combat_rules = Some(rules);
@@ -185,6 +189,33 @@ impl Game {
             let rules = self.state.combat_rules.get_or_insert_with(Default::default);
             for (prohibited, affected) in rules.cannot_block_this_turn.iter_mut().zip(affected) {
                 *prohibited |= affected;
+            }
+        }
+    }
+
+    pub(super) fn prohibit_blocks_by_power_this_turn(
+        &mut self,
+        item: &SpellView,
+        players: PlayerSet,
+        maximum: AmountValue,
+    ) {
+        let affected = self
+            .program_players(players, item)
+            .fold([false; 2], |mut seats, player| {
+                seats[player.index()] = true;
+                seats
+            });
+        if affected != [false; 2] {
+            let maximum = self.item_amount(maximum, item);
+            let rules = self.state.combat_rules.get_or_insert_with(Default::default);
+            for (ceiling, affected) in rules
+                .blocker_power_ceiling_by_controller_this_turn
+                .iter_mut()
+                .zip(affected)
+            {
+                if affected {
+                    *ceiling = (*ceiling).max(Some(maximum));
+                }
             }
         }
     }

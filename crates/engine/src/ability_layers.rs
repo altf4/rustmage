@@ -99,6 +99,8 @@ pub enum StaticAbilityFragment {
     PlayLinkedExileOnOwnTurnForLife,
     /// Play cards exiled with this source during its controller's turn.
     PlayLinkedExileOnOwnTurn,
+    /// Play the face-up cards linked to this source on your turn after an opponent lost life.
+    PlayLinkedExileOnOwnTurnAfterOpponentLifeLoss,
     /// One play among all cards exiled with this source on each of its controller’s turns.
     PlayLinkedExileFreeOnceOnOwnTurn,
     /// While this Class has the required level, its controller may play linked cards using any color.
@@ -201,6 +203,8 @@ pub enum StaticAbilityFragment {
     SourceManaActivationAdditionalLife(u16),
     /// Generic increase for nonmana activations of sources with the chosen name.
     NamedNonmanaActivationGenericIncrease(u32),
+    /// During this permanent's controller's turn, opposing nonmana activations cost more.
+    OpponentNonmanaActivationTaxDuringOwnTurn(u32),
     /// During own turn, ignore spent exhaust use before the first exhaust activation.
     ReuseExhaustBeforeFirstActivationOwnTurn,
     /// Generic reduction for exhaust abilities of other controlled permanents.
@@ -239,6 +243,8 @@ pub enum StaticAbilityFragment {
     ControlledArtifactTokenTapManaBonus,
     /// Add one mana of a type actually produced by a nonland tapped for mana.
     ControlledNonlandTapManaBonus,
+    /// When the controller taps a land for mana, add one type it actually produced.
+    ControlledLandProducedTypeTapManaBonus,
     AttachedChosenColor,
     AttachmentManaBonus(ManaProduction),
     BasicLandTapManaBonus(u16),
@@ -316,6 +322,10 @@ pub enum StaticAbilityFragment {
     OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast,
     /// Opposing spells can only be cast with priority in their own main phase and no stack.
     OpponentSorceryTimingOnly,
+    /// A noncreature spell's mana value cannot exceed its opposing caster's land count.
+    OpponentNoncreatureSpellManaValueLimitedByLands,
+    /// This permanent's controller cannot cast noncreature spells.
+    ControllerCannotCastNoncreatureSpells,
 
     /// Cast this exact owned graveyard card normally while the live predicate holds.
     /// This grants neither land plays nor flashback's alternative cost/destination.
@@ -478,6 +488,8 @@ pub enum StaticAbilityFragment {
     },
     /// Generic cost per declared blocker while this permanent is attacking.
     BlockTaxWhileAttacking(u32),
+    /// This creature may be declared blocking two distinct attackers.
+    CanBlockTwoAttackers,
     AdditionalTriggers {
         scope: AdditionalTriggerScope,
         condition: StatValue,
@@ -854,6 +866,8 @@ pub enum StaticAbilityFragment {
         keywords: Keywords,
     },
     PlayerHexproof,
+    /// Grant the current controller hexproof only during their own turn.
+    PlayerHexproofOnYourTurn,
     OpponentsVentureOncePerTurn,
     AdditionalOwnedDungeonRoomTrigger,
     PlayerProtectionFromOpponents,
@@ -1346,8 +1360,11 @@ pub enum StaticAbilityFragment {
     },
     /// A layer-7c bonus to the source controller's current legendary creatures.
     ControlledLegendaryCreatureBonus(Stats),
-    /// A layer-7c bonus to the source controller's other multicolored creatures.
-    OtherControlledMulticoloredCreatureBonus(Stats),
+    /// A layer-7c bonus to the source controller's multicolored creatures.
+    ControlledMulticoloredCreatureBonus {
+        other: bool,
+        stats: Stats,
+    },
     /// Each controlled nontoken creature gets +1/+1 per other controlled creature sharing a name.
     NontokenCreatureBonusPerSameName,
     /// A layer-7c bonus to controlled legendary creatures, scaled by a live quantity.

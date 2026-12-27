@@ -59,6 +59,8 @@ pub(super) struct EntryMove {
     /// Physical card hidden behind face-down entry characteristics.
     pub face_down: Option<manifest::FaceDownEntry>,
     pub controller: Player,
+    /// This immutable as-entry effect can apply only once to the same entry.
+    pub opponent_controller_replaced: bool,
     /// Setting a basic land subtype removes the entrant's printed abilities.
     pub loses_printed_land_abilities: bool,
     /// Protector selected as this Battle enters, before replacement effects.
@@ -124,6 +126,7 @@ pub(super) struct EntryMove {
     pub cast_payment: Option<Mana>,
     pub phyrexian_life: u16,
     pub evoked: bool,
+    pub spectacle: bool,
     pub cast_for_impending: bool,
     pub linked_cast_exile: legality_work::Rows<ObjectRef>,
     pub cast_event: Option<Box<CastPaymentEvent>>,
@@ -151,13 +154,16 @@ pub(super) fn apply_player_entry_counter_grants<W: ability_world::Characteristic
     let Some(roles) = world.roles() else { return };
     if roles.next_enchantment_creature_entry_counters == [0; 2]
         && roles.creature_flash_and_entry_counters == [0; 2]
+        && roles.creature_entry_counters_this_turn == [0; 2]
     {
         return;
     }
     for movement in moves {
         let index = movement.controller.index();
         let next_enchantment = roles.next_enchantment_creature_entry_counters[index];
-        let each_creature = roles.creature_flash_and_entry_counters[index];
+        let each_creature = roles.creature_flash_and_entry_counters[index]
+            .checked_add(roles.creature_entry_counters_this_turn[index])
+            .capacity("creature entry counter grant exhausted");
         if (next_enchantment == 0 && each_creature == 0)
             || movement.skipped
             || movement.destination != Zone::Battlefield
@@ -317,6 +323,7 @@ pub(super) enum EntryCleanup {
     WatchDeath {
         ability: u16,
     },
+    TemporaryStatsThenSacrifice(Stats),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -711,6 +718,7 @@ impl EntryMove {
             gift: None,
             face_down: None,
             controller: before.controller,
+            opponent_controller_replaced: false,
             loses_printed_land_abilities: false,
             battle_protector: None,
             before,
@@ -761,6 +769,7 @@ impl EntryMove {
             cast_payment: None,
             phyrexian_life: 0,
             evoked: false,
+            spectacle: false,
             cast_for_impending: false,
             linked_cast_exile: Default::default(),
             cast_event: None,
@@ -1032,6 +1041,57 @@ impl Game {
             target,
         )
     }
+    fn can_replace_entry_controller(movement: &EntryMove) -> bool {
+        movement.destination == Zone::Battlefield
+            && movement.before.zone != Zone::Battlefield
+            && !movement.skipped
+            && movement.face_down.is_none()
+            && !movement.opponent_controller_replaced
+            && movement
+                .intrinsic_entry_card()
+                .is_some_and(Card::enters_under_opponent_control)
+    }
+
+    fn replace_entry_controller(&self, movement: &mut EntryMove) {
+        if Self::can_replace_entry_controller(movement)
+            && self
+                .ghost_entry_preview(&movement.replacement_preview())
+                .is_none_or(|view| view.printed_abilities_available())
+        {
+            movement.controller = movement.controller.other();
+            movement.opponent_controller_replaced = true;
+        }
+    }
+
+    /// A new copy blueprint may acquire this earlier-priority replacement.
+    pub(super) fn replace_entry_controller_after_copy(&mut self, index: usize) {
+        let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
+        if Self::can_replace_entry_controller(&batch.moves[index]) {
+            let mut movement = batch.moves[index].clone();
+            self.replace_entry_controller(&mut movement);
+            self.state
+                .entry_batch
+                .as_mut()
+                .or_rollback("entry batch")
+                .moves[index] = movement;
+        }
+    }
+
+    pub(super) fn raw_entry_controller(
+        &self,
+        before: &ObjectView,
+        destination: Zone,
+        controller: Option<Player>,
+    ) -> Option<Player> {
+        if destination != Zone::Battlefield || !before.card.enters_under_opponent_control() {
+            return controller;
+        }
+        let mut movement = EntryMove::from_view(before.clone(), destination, false);
+        movement.controller = controller.unwrap_or(before.controller);
+        self.replace_entry_controller(&mut movement);
+        Some(movement.controller)
+    }
+
     pub(super) fn entry_move(&self, id: CardId, destination: Zone, tapped: bool) -> EntryMove {
         let mut movement = EntryMove::from_view(self.object_view(id), destination, tapped);
         if movement.before.zone == Zone::Stack && destination == Zone::Battlefield {
@@ -1196,6 +1256,7 @@ impl Game {
             movement.refresh_printed_land_abilities(self, |m| {
                 self.ghost_entry_preview(&m.replacement_preview())
             });
+            self.replace_entry_controller(movement);
         }
         let mut captures_result = false;
         if let Some(frame) = self
@@ -1315,6 +1376,12 @@ impl Game {
                         .is_none_or(|view| view.printed_abilities_available())
                 },
             );
+            if Self::can_replace_entry_controller(movement) {
+                movement.refresh_printed_land_abilities(self, |m| {
+                    self.ghost_entry_preview(&m.replacement_preview())
+                });
+                self.replace_entry_controller(movement);
+            }
             self.validate_specified_aura_attachment(movement);
             movement.prevent_battle_entry_attachment();
             if movement.skipped {
@@ -1708,6 +1775,7 @@ impl Game {
             || self.state.roles.as_ref().is_some_and(|r| {
                 r.next_enchantment_creature_entry_counters != [0; 2]
                     || r.creature_flash_and_entry_counters != [0; 2]
+                    || r.creature_entry_counters_this_turn != [0; 2]
             })
             || self.has_entry_counter_provider()
             || (card.enters_counters().total() > 0
@@ -2222,6 +2290,7 @@ impl Game {
                 object.entered_from_cast_spell = event.was_cast;
             }
             event.evoked = movement.evoked;
+            event.spectacle = movement.spectacle;
             if event.moved
                 && event.destination == Zone::Battlefield
                 && !movement.linked_cast_exile.is_empty()
@@ -2571,6 +2640,21 @@ impl Game {
                 .filter(|event| event.moved && event.destination == Zone::Battlefield)
                 .map(|event| event.after);
             match packet.action {
+                EntryCleanup::TemporaryStatsThenSacrifice(stats) => {
+                    let recipients: Vec<_> = recipients.collect();
+                    for recipient in &recipients {
+                        if self.on_battlefield(recipient.card)
+                            && self.object_ref(recipient.card) == *recipient
+                        {
+                            self.state.objects[recipient.card as usize].growth += stats;
+                        }
+                    }
+                    self.register_delayed_token_cleanup(
+                        &packet.item,
+                        recipients,
+                        temporary_tokens::TokenCleanup::NextEndStepSacrifice,
+                    );
+                }
                 EntryCleanup::WatchDeath { ability } => {
                     self.watch_entered_creatures_dying(&packet.item, ability, recipients)
                 }

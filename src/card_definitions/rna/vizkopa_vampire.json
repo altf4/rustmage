@@ -1,0 +1,55 @@
+{
+  "name": "Vizkopa Vampire",
+  "catalogue_id": 11408,
+  "oracle_id": "fcedc288-5e27-45a2-a07b-06c7aa7a9230",
+  "facts_sha256": "ab38ebb5f0c97f11a1411961753ac98ec9c9805132fed45620ea2934095453c5",
+  "physical_metadata_sha256": "d185f636c3ef1ee20f42814d6f5f24ad3840b6e879233af3f4d85c8db577d1f3",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VizkopaVampire.java",
+  "java_sha256": "c5f1a3a5aa1ef8ee99bae2d0593f11a91bc556a64a5ad8409154ee63a86edc60",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/LifelinkAbility.java",
+      "sha256": "69092b45fa1ae21ecaadabdb5bc28e6ae306ed510a894839155a5ec9dc9ada81"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "61245466-694f-4a80-b556-4e7f876aedca",
+    "set": "rna",
+    "collector_number": "220",
+    "uri": "https://scryfall.com/card/rna/220/vizkopa-vampire?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/61245466-694f-4a80-b556-4e7f876aedca",
+    "type_line": "Creature — Vampire",
+    "oracle_text_sha256": "8701c4216ab0c9a70ce992c6ad633b95b7b22843efa55b31fd1400fc813569e2",
+    "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
+  },
+  "complete": true,
+  "rules_tests": "tests/rna_cards_artifacts_orzhov.rs::vizkopa_vampire_casts_with_either_hybrid_color_and_gains_life_in_combat"
+}

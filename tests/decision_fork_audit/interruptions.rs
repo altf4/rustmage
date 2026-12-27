@@ -3,6 +3,7 @@ use Instruction::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
     resolving_spell_exile_choice(audit);
+    damage_life_floor_replacement(audit);
     {
         // Returning from night to day during resolution requires a new
         // attachment, independent of the Aura's original target.
@@ -143,4 +144,32 @@ fn resolving_spell_exile_choice(audit: &mut Audit) {
     assert_eq!(t.game().state.step, Step::End);
     t.pass();
     assert_eq!(t.game().object_view(spell).zone, Zone::Hand);
+}
+
+fn damage_life_floor_replacement(audit: &mut Audit) {
+    const ALTERNATE: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::TransformOnLethalLifeLoss { life: 3 }],
+        }],
+        ..opener(2, 2)
+    };
+    const PROTECT: CardRules = spell(&[DamageLifeFloorThisTurn]);
+    const DAMAGE: CardRules = spell(&[DamagePlayers(PlayerSet::Controller, 22)]);
+    let mut t = Deal::new(&["Grizzly Bears", "Opt", "Consider"])
+        .rules("Grizzly Bears", &ALTERNATE)
+        .rules("Opt", &PROTECT)
+        .rules("Consider", &DAMAGE)
+        .start(audit);
+    assert_eq!(
+        t.game().object_view(t.id("Grizzly Bears")).zone,
+        Zone::Battlefield
+    );
+    t.resolve("Opt");
+    t.resolve("Consider");
+    assert_eq!(t.kind(), K::LifeLossReplacement);
+    let source = t.game().observe(P0).damage_life_floors[0].source;
+    t.pick(|action| matches!(action, Action::ChooseReplacement { source: exact, .. } if *exact == source));
+    assert_eq!(t.game().state.players[P0.index()].life, 1);
 }

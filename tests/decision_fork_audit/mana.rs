@@ -4,6 +4,8 @@ pub(super) fn exercise(audit: &mut Audit) {
     manual_filter(audit);
     waiting_trigger(audit);
     variable_cost(audit);
+    riot_payment(audit);
+    land_tap_bonus(audit);
     expiry(audit);
     let mut t = Deal::new(&[])
         .companion("Keruga, the Macrosage")
@@ -158,6 +160,69 @@ fn variable_cost(audit: &mut Audit) {
     let spend = |amount| Action::ChooseManaLotSpend { amount };
     t.raw(spend(range.minimum + 17), spend(range.maximum + 1));
     t.first(K::ManaLotSpend);
+}
+
+fn riot_payment(audit: &mut Audit) {
+    const PRODUCER: CardRules = spell(&[Instruction::AddMana(ManaProduction::Tagged {
+        production: &ManaProduction::Fixed([0, 0, 0, 0, 1, 0]),
+        quality: &ManaQuality {
+            restriction: ManaRestriction::Unrestricted,
+            spell_bonus: ManaSpellBonus::CreatureSpellRiot,
+            retention: ManaRetention::Step,
+        },
+    })]);
+    let mut t = Deal::new(&["Opt", "Llanowar Elves"])
+        .rules("Opt", &PRODUCER)
+        .start(audit);
+    t.resolve("Opt");
+    t.announce("Llanowar Elves");
+    t.pay();
+    assert_eq!(t.kind(), K::ManaLotSpend);
+    while t.kind() == K::ManaLotSpend {
+        let game = t.game();
+        let range = game.legal_action_space().mana_lot_spend.unwrap();
+        let tagged = game.observe(P0).mana_lots.iter().any(|lot| {
+            lot.lot == range.lot && lot.spell_bonus == ManaSpellBonusView::CreatureSpellRiot
+        });
+        let amount = if tagged { range.maximum } else { range.minimum };
+        t.act(Action::ChooseManaLotSpend { amount });
+    }
+    t.pass();
+    t.first(K::EntryRiot);
+}
+
+fn land_tap_bonus(audit: &mut Audit) {
+    const BONUS: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::ControlledLandProducedTypeTapManaBonus],
+        }],
+        ..CardRules::EMPTY
+    };
+    const LAND: CardRules = CardRules {
+        effect: Effect::Land,
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                tap: true,
+                ..ActivationCost::ZERO
+            },
+            ..ability(&[Instruction::AddMana(ManaProduction::Fixed([
+                0, 1, 0, 0, 0, 1,
+            ]))])
+        }],
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Goblin Piker", "Evolving Wilds"])
+        .rules("Goblin Piker", &BONUS)
+        .rules("Evolving Wilds", &LAND)
+        .start(audit);
+    t.resolve("Goblin Piker");
+    t.land("Evolving Wilds");
+    let land = t.id("Evolving Wilds");
+    t.pick(|a| matches!(a, Action::ActivateMana { card, .. } if *card == land));
+    t.first(K::EffectMana);
 }
 
 fn expiry(audit: &mut Audit) {

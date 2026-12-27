@@ -745,7 +745,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::ChooseCompanion { index: None } => 0,
             Action::BeginCompanion => 35,
             Action::Keep | Action::FinishOpeningHand => 100,
-            Action::BeginOnBattlefield { .. } => 110,
+            Action::BeginOnBattlefield { .. } | Action::RevealOpeningHand { .. } => 110,
             Action::Mulligan => -100,
             Action::AttemptHiddenLinkedDisguise { .. } => -2,
             Action::PlayLand { .. }

@@ -1,0 +1,55 @@
+{
+  "name": "Wilderness Reclamation",
+  "catalogue_id": 11409,
+  "oracle_id": "6f856f99-4cb4-479d-958d-964220965ed6",
+  "facts_sha256": "e69d3556969ad714591aa613e4410517b1b025ca39c4345f384a0a6564916ce2",
+  "physical_metadata_sha256": "cafba082bf4f8fd35a12258f40354453aba9bbb150f02dba7692e23e4bca9060",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WildernessReclamation.java",
+  "java_sha256": "35f42562d640a06363e34ad2e690e303d70754eba80805095e3e26db2040da2b",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/UntapAllControllerEffect.java",
+      "sha256": "664d70dc64894ba9e46838bace1e88036662b3daee12d0914aa7d8e02c975cc4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfEndStepTriggeredAbility.java",
+      "sha256": "797e7d1a3285c709d5a007fb079940216b0d4a574d1dfb26787bb95c08a225de"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "54af08f7-9c6c-464e-b2f7-2b5803f36481",
+    "set": "rna",
+    "collector_number": "149",
+    "uri": "https://scryfall.com/card/rna/149/wilderness-reclamation?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/54af08f7-9c6c-464e-b2f7-2b5803f36481",
+    "type_line": "Enchantment",
+    "oracle_text_sha256": "1105e1997039862c920451772be3e10301eca986fbd9f3be3fb98e730942b99f",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::regenesis_revalidates_each_retrieval_and_reclamation_untaps_only_own_lands"
+}

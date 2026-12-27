@@ -1,0 +1,695 @@
+{
+  "decks": [
+    {
+      "id": "azorius_addendum",
+      "name": "Azorius Addendum and library selection",
+      "cards": [
+        {
+          "name": "Hero of Precinct One",
+          "oracle_id": "5a66802a-76f9-4a31-a776-24110dcfca64",
+          "count": 4
+        },
+        {
+          "name": "Senate Guildmage",
+          "oracle_id": "76f1cc7a-084e-410d-92cb-b8f6ab8da4e9",
+          "count": 3
+        },
+        {
+          "name": "Sage's Row Savant",
+          "oracle_id": "6eaf5cdc-2843-4167-bd18-df4c2ac73ac0",
+          "count": 3
+        },
+        {
+          "name": "Deputy of Detention",
+          "oracle_id": "0e4150db-ac43-48b4-9791-0d874906acf5",
+          "count": 3
+        },
+        {
+          "name": "Eyes Everywhere",
+          "oracle_id": "7d0a1ae5-cd93-4789-9666-fc7bbbc6b613",
+          "count": 3
+        },
+        {
+          "name": "Sentinel's Mark",
+          "oracle_id": "ac34bc09-ba8a-4bfb-bc45-e9c3e4d7bdc0",
+          "count": 3
+        },
+        {
+          "name": "Sphinx's Insight",
+          "oracle_id": "01f675c3-d1c4-45c8-8a2e-75f535db3025",
+          "count": 4
+        },
+        {
+          "name": "Shimmer of Possibility",
+          "oracle_id": "85e2b073-e953-46f9-a1d4-0dfe030b3751",
+          "count": 3
+        },
+        {
+          "name": "Sphinx of Foresight",
+          "oracle_id": "d1108bd1-87b2-4795-9690-54ff4504e04f",
+          "count": 3
+        },
+        {
+          "name": "Depose // Deploy",
+          "oracle_id": "c547c9ab-a303-48fb-9579-37f9de9a558b",
+          "count": 3
+        },
+        {
+          "name": "Emergency Powers",
+          "oracle_id": "9127ac59-4c7b-4652-b1e5-d82af47f2717",
+          "count": 2
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 7
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 11
+        },
+        {
+          "name": "Hallowed Fountain",
+          "oracle_id": "f1750962-a87c-49f6-b731-02ae971ac6ea",
+          "count": 4
+        },
+        {
+          "name": "Azorius Guildgate",
+          "oracle_id": "ad1712d8-809f-410c-8b91-ffe6fb8a69a1",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "azorius_receipts",
+      "name": "Azorius exchange and defensive tricks",
+      "cards": [
+        {
+          "name": "Resolute Watchdog",
+          "oracle_id": "ca2aee09-398d-4eaa-acbb-98663216185b",
+          "count": 3
+        },
+        {
+          "name": "Dovin, Grand Arbiter",
+          "oracle_id": "596237da-3d51-4052-a8ca-2218efc1afb3",
+          "count": 1
+        },
+        {
+          "name": "Senate Griffin",
+          "oracle_id": "7ddf9c12-8f75-481c-a218-d42f925c6503",
+          "count": 4
+        },
+        {
+          "name": "Forbidding Spirit",
+          "oracle_id": "efd8dc6c-8233-45b2-99bd-e38ca2e0b35f",
+          "count": 3
+        },
+        {
+          "name": "Knight of Sorrows",
+          "oracle_id": "50f644d6-2597-4ad6-8ea8-6b09056f90c0",
+          "count": 3
+        },
+        {
+          "name": "Eyes Everywhere",
+          "oracle_id": "7d0a1ae5-cd93-4789-9666-fc7bbbc6b613",
+          "count": 4
+        },
+        {
+          "name": "Dovin's Acuity",
+          "oracle_id": "898e480d-c44e-4080-910a-f53e4ee471e1",
+          "count": 4
+        },
+        {
+          "name": "Arrester's Admonition",
+          "oracle_id": "ccfb612a-762d-41a7-bc3d-268c6abf8e85",
+          "count": 4
+        },
+        {
+          "name": "Lawmage's Binding",
+          "oracle_id": "10f0e797-3887-4c2b-9cff-80f110b952e1",
+          "count": 3
+        },
+        {
+          "name": "Sphinx of Foresight",
+          "oracle_id": "d1108bd1-87b2-4795-9690-54ff4504e04f",
+          "count": 2
+        },
+        {
+          "name": "Emergency Powers",
+          "oracle_id": "9127ac59-4c7b-4652-b1e5-d82af47f2717",
+          "count": 2
+        },
+        {
+          "name": "Summary Judgment",
+          "oracle_id": "ae198ce9-097b-4204-b599-12bdb36f5195",
+          "count": 2
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 9
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 8
+        },
+        {
+          "name": "Hallowed Fountain",
+          "oracle_id": "f1750962-a87c-49f6-b731-02ae971ac6ea",
+          "count": 4
+        },
+        {
+          "name": "Azorius Guildgate",
+          "oracle_id": "ad1712d8-809f-410c-8b91-ffe6fb8a69a1",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "orzhov_afterlife",
+      "name": "Orzhov Afterlife and two-attacker blocking",
+      "cards": [
+        {
+          "name": "Tithe Taker",
+          "oracle_id": "c916b81f-700e-4a1a-8c8e-c4685ceaecd2",
+          "count": 4
+        },
+        {
+          "name": "Orzhov Enforcer",
+          "oracle_id": "f60b879e-82b4-442d-a544-2349429fe4c9",
+          "count": 4
+        },
+        {
+          "name": "Imperious Oligarch",
+          "oracle_id": "b0381c2a-40e2-4002-82e3-ae2d687daed3",
+          "count": 4
+        },
+        {
+          "name": "Knight of Sorrows",
+          "oracle_id": "50f644d6-2597-4ad6-8ea8-6b09056f90c0",
+          "count": 4
+        },
+        {
+          "name": "Ministrant of Obligation",
+          "oracle_id": "0cee5539-d10b-4de2-aee8-e02f0e24ac26",
+          "count": 4
+        },
+        {
+          "name": "Pitiless Pontiff",
+          "oracle_id": "46a9f5af-b024-497d-9f55-98d17e2ffa76",
+          "count": 3
+        },
+        {
+          "name": "Teysa Karlov",
+          "oracle_id": "644eeefd-e684-4ca8-8aef-a892ca130c07",
+          "count": 3
+        },
+        {
+          "name": "Vindictive Vampire",
+          "oracle_id": "11ad664e-36d3-4d5b-8a87-59ea715877e0",
+          "count": 3
+        },
+        {
+          "name": "Final Payment",
+          "oracle_id": "e47d57dc-2e69-4939-8aec-077595f2ae05",
+          "count": 4
+        },
+        {
+          "name": "Grasping Thrull",
+          "oracle_id": "ec8a14d4-6ca0-43b1-abf6-0c129daf8350",
+          "count": 3
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 9
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 7
+        },
+        {
+          "name": "Godless Shrine",
+          "oracle_id": "73864fcc-1bde-4bc0-831e-2b93e546e417",
+          "count": 4
+        },
+        {
+          "name": "Orzhov Guildgate",
+          "oracle_id": "57b37df5-fee4-4720-931f-f0cb0a8b338c",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "rakdos_spectacle",
+      "name": "Rakdos Spectacle and repeatable pressure",
+      "cards": [
+        {
+          "name": "Spear Spewer",
+          "oracle_id": "1a668cef-bdc5-410b-b9e3-044e4203a0aa",
+          "count": 4
+        },
+        {
+          "name": "Footlight Fiend",
+          "oracle_id": "77a5305a-2611-4a64-adb4-da131dcea233",
+          "count": 4
+        },
+        {
+          "name": "Gutterbones",
+          "oracle_id": "76ae3779-c821-4cd3-8d0f-8c42d1206ce4",
+          "count": 4
+        },
+        {
+          "name": "Fireblade Artist",
+          "oracle_id": "52630eaf-995e-4d08-be99-888a38b598b2",
+          "count": 4
+        },
+        {
+          "name": "Light Up the Stage",
+          "oracle_id": "8d286376-f386-43ab-a9bd-8478fb9e2497",
+          "count": 4
+        },
+        {
+          "name": "Skewer the Critics",
+          "oracle_id": "c43b616e-ef87-4c12-810b-a1a3260168fa",
+          "count": 4
+        },
+        {
+          "name": "Blade Juggler",
+          "oracle_id": "34400cf5-b8c4-4cf2-9186-51f12037cc51",
+          "count": 3
+        },
+        {
+          "name": "Theater of Horrors",
+          "oracle_id": "b391a4ce-52ce-4a8c-bbe5-6053951ee1d4",
+          "count": 2
+        },
+        {
+          "name": "Judith, the Scourge Diva",
+          "oracle_id": "c01516e0-eec3-4370-b935-7674982e8850",
+          "count": 2
+        },
+        {
+          "name": "Carnival // Carnage",
+          "oracle_id": "b996ae86-3bf6-4e84-8302-6ec6edaa6ff0",
+          "count": 3
+        },
+        {
+          "name": "Cavalcade of Calamity",
+          "oracle_id": "e29be33c-e5b0-428d-a057-b1cd61127557",
+          "count": 2
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 8
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 8
+        },
+        {
+          "name": "Blood Crypt",
+          "oracle_id": "43985bbc-a0f6-4812-984e-392bc8562633",
+          "count": 4
+        },
+        {
+          "name": "Rakdos Guildgate",
+          "oracle_id": "361f534b-39d1-4421-b5a8-d3813c62f86d",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "simic_adapt",
+      "name": "Simic Adapt and transferred counters",
+      "cards": [
+        {
+          "name": "Benthic Biomancer",
+          "oracle_id": "b9000917-4f09-42f4-ae85-fc1ac7571d93",
+          "count": 4
+        },
+        {
+          "name": "Sauroform Hybrid",
+          "oracle_id": "559c9949-faaf-41bc-9349-b6738b4763a2",
+          "count": 4
+        },
+        {
+          "name": "Biomancer's Familiar",
+          "oracle_id": "923d44a9-774d-459c-9cec-1d5b081b51f0",
+          "count": 4
+        },
+        {
+          "name": "Growth Spiral",
+          "oracle_id": "34bcc217-dd91-45a0-90d7-a94d02f1f317",
+          "count": 4
+        },
+        {
+          "name": "Growth-Chamber Guardian",
+          "oracle_id": "1a49ec1c-6150-4b46-b671-b7d6f4e301ae",
+          "count": 4
+        },
+        {
+          "name": "Aeromunculus",
+          "oracle_id": "a0cd19c1-9125-4627-83ba-d42c489b4e7d",
+          "count": 4
+        },
+        {
+          "name": "Sharktocrab",
+          "oracle_id": "fb8e43f2-41d5-4ffb-a61e-940477749e00",
+          "count": 3
+        },
+        {
+          "name": "Gyre Engineer",
+          "oracle_id": "27eef5c1-259a-4d37-93af-7451f50905af",
+          "count": 3
+        },
+        {
+          "name": "Frilled Mystic",
+          "oracle_id": "724bc69c-cd09-4ff8-91e7-70500b9474e1",
+          "count": 2
+        },
+        {
+          "name": "Combine Guildmage",
+          "oracle_id": "90abb55d-5c05-453f-b4a6-c0741dc36694",
+          "count": 1
+        },
+        {
+          "name": "Hydroid Krasis",
+          "oracle_id": "6bd872b2-5c40-4e11-9a7f-0136a51b0642",
+          "count": 3
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 7
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 9
+        },
+        {
+          "name": "Breeding Pool",
+          "oracle_id": "20283c4a-f1f0-42f0-bc08-6da87474426b",
+          "count": 4
+        },
+        {
+          "name": "Simic Guildgate",
+          "oracle_id": "e8705df9-6439-4930-91b6-229f818559af",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "gruul_riot",
+      "name": "Gruul Riot and land mana",
+      "cards": [
+        {
+          "name": "Zhur-Taa Goblin",
+          "oracle_id": "1003304f-af01-4235-af82-6ef901bd00bf",
+          "count": 4
+        },
+        {
+          "name": "Incubation Druid",
+          "oracle_id": "34428f42-03ac-4795-8286-6cbea796df2b",
+          "count": 4
+        },
+        {
+          "name": "Savage Smash",
+          "oracle_id": "676c0315-1cb3-4d80-b136-16d88fd612cb",
+          "count": 4
+        },
+        {
+          "name": "Gruul Spellbreaker",
+          "oracle_id": "827b3ed0-09b3-4d89-8b81-dd89cc002782",
+          "count": 4
+        },
+        {
+          "name": "Frenzied Arynx",
+          "oracle_id": "772873f4-74b9-44da-bd69-e4c8de797a26",
+          "count": 4
+        },
+        {
+          "name": "Rhythm of the Wild",
+          "oracle_id": "acfa77fd-3610-4f12-9c3c-bd860ce91700",
+          "count": 4
+        },
+        {
+          "name": "Clan Guildmage",
+          "oracle_id": "838eeca8-02f9-44fa-8170-1426622adf30",
+          "count": 3
+        },
+        {
+          "name": "Domri, Chaos Bringer",
+          "oracle_id": "2a5408ed-8b47-4896-97e4-aa102a4b85c9",
+          "count": 3
+        },
+        {
+          "name": "Nikya of the Old Ways",
+          "oracle_id": "ebf3fd80-9574-489b-9428-f4251834bdc4",
+          "count": 3
+        },
+        {
+          "name": "Skarrgan Hellkite",
+          "oracle_id": "bfbe28a2-b656-4575-8b7e-9dbc22f8d4bc",
+          "count": 3
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 9
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 7
+        },
+        {
+          "name": "Stomping Ground",
+          "oracle_id": "16052b52-ade1-406f-a06b-ce7ea607fb63",
+          "count": 4
+        },
+        {
+          "name": "Gruul Guildgate",
+          "oracle_id": "d38476e9-2e47-4c0c-8129-483c0bd09ec0",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "azorius_addendum",
+      "p1": "orzhov_afterlife",
+      "runs": [
+        {
+          "seed": 19404,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 19404,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 19424,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 19424,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "orzhov_afterlife",
+      "p1": "rakdos_spectacle",
+      "runs": [
+        {
+          "seed": 19447,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 19447,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 19468,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 19468,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "simic_adapt",
+      "p1": "gruul_riot",
+      "runs": [
+        {
+          "seed": 19481,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 19481,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 19509,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 19509,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "azorius_receipts",
+      "p1": "gruul_riot",
+      "runs": [
+        {
+          "seed": 19531,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 19531,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 19555,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 19555,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "azorius_addendum",
+      "p1": "simic_adapt",
+      "runs": [
+        {
+          "seed": 19578,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 19578,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 19582,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 19582,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "azorius_receipts",
+      "p1": "rakdos_spectacle",
+      "runs": [
+        {
+          "seed": 19601,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 19601,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 19623,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 19623,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "orzhov_afterlife",
+      "p1": "gruul_riot",
+      "runs": [
+        {
+          "seed": 19654,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 19654,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 19665,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 19665,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "rakdos_spectacle",
+      "p1": "simic_adapt",
+      "runs": [
+        {
+          "seed": 19693,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 19693,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 19708,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 19708,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

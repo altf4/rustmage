@@ -1,0 +1,55 @@
+{
+  "name": "Rampaging Rendhorn",
+  "catalogue_id": 11370,
+  "oracle_id": "b867deb4-a088-492e-95fe-487071ebfe8d",
+  "facts_sha256": "b80082ba78b8fe669451f9860383e0eb8d80f587de8256eb2d291fb910cf0536",
+  "physical_metadata_sha256": "4884a751e421eb23b7c0a3d57c3540fd61c44f0026dd6c24afead861f16f38af",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RampagingRendhorn.java",
+  "java_sha256": "205db75de4d049df4fde3b41922a2ad212aab56076f85f6339856eaa70d433ca",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/RiotAbility.java",
+      "sha256": "f5ac0166cc3802b50cf42ebffdef7d6bc9c409afdb69518f3f66d6b91924408e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "12c1b820-0f06-41f6-804f-5c98f60c1529",
+    "set": "rna",
+    "collector_number": "135",
+    "uri": "https://scryfall.com/card/rna/135/rampaging-rendhorn?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/12c1b820-0f06-41f6-804f-5c98f60c1529",
+    "type_line": "Creature — Beast",
+    "oracle_text_sha256": "c51bd7e19057367c45f0e7deb2ebea707ccf11e80d03b39e66ca1aa9d86f4318",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::riot_creatures_choose_either_mode_and_arynx_pumps"
+}

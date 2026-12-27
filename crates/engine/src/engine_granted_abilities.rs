@@ -225,6 +225,7 @@ impl Game {
                             | TriggerCondition::CreatureCardsEnterYourGraveyard
                             | TriggerCondition::CreatureCardsEnterAnyGraveyard
                             | TriggerCondition::CreatureCardEntersAnyGraveyardExceptFromBattlefield
+                            | TriggerCondition::CardEntersGraveyard(_)
                             | TriggerCondition::LandCardEntersYourGraveyard
                             | TriggerCondition::CreatureCardEntersYourGraveyard
                             | TriggerCondition::LandCardsEnterYourGraveyard
@@ -274,6 +275,7 @@ impl Game {
                             | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                             | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                             | TriggerCondition::LifeGained { .. }
+                            | TriggerCondition::LifePaid { .. }
                             | TriggerCondition::LifeGainedOrLostOwnTurn
                             | TriggerCondition::DayNightChanged
                             | TriggerCondition::DungeonCompleted

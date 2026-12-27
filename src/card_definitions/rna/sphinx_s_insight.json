@@ -1,0 +1,60 @@
+{
+  "name": "Sphinx's Insight",
+  "catalogue_id": 11224,
+  "oracle_id": "01f675c3-d1c4-45c8-8a2e-75f535db3025",
+  "facts_sha256": "327f4bcdb8a0bdbb83f8d4c5de709436512a86ced289807e40eecb17e652e83e",
+  "physical_metadata_sha256": "b05e2477434229498b86c7bd579491d867cdb86742c3e2a7fdf1df55b2410346",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SphinxsInsight.java",
+  "java_sha256": "9c9f7cd7a0e3a53cde844fed1467088fc213a24240f155799e4cc51d0c27e909",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/AddendumCondition.java",
+      "sha256": "a58da6a063a104094fb1052bfd11bd6699dbe1be90b6673ffdc150c5be2f62ad"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalOneShotEffect.java",
+      "sha256": "f2c65781fd6b4afa9420ae66cad6d37dfa52e0bcfd6fb0ae6ad91ae6f3929c7c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "d71c2435-0312-4279-a9e1-fab7432756b7",
+    "set": "rna",
+    "collector_number": "209",
+    "uri": "https://scryfall.com/card/rna/209/sphinxs-insight?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d71c2435-0312-4279-a9e1-fab7432756b7",
+    "type_line": "Instant",
+    "oracle_text_sha256": "859f0e7fb4b81681994215e2678f60e82dee135a2d2ef9c6034cf1dddeff92c6",
+    "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
+  },
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::insight_and_perception_draw_in_both_windows_and_only_add_their_main_phase_bonus"
+}

@@ -1,0 +1,55 @@
+{
+  "name": "Growth Spiral",
+  "catalogue_id": 11348,
+  "oracle_id": "34bcc217-dd91-45a0-90d7-a94d02f1f317",
+  "facts_sha256": "670c48578e147c52ec7bc44a0914ac4dff6348a2f7b623486ce7e215068477af",
+  "physical_metadata_sha256": "d5a6d9f3eb2fa82f90813f9a0c29747b885ddc385a8fc58377f67cf24ced3176",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GrowthSpiral.java",
+  "java_sha256": "b6dd96e79e02f2457387ea2e2ed2744a9189130d6fcdf7c0cd90e04d2f14110f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PutCardFromHandOntoBattlefieldEffect.java",
+      "sha256": "60ead6e7cba07c849019361189b61b541490b8f4ec1bdda1e91b3315a673788a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "7c77a6b1-ef06-4da5-8e86-a5204216cb77",
+    "set": "rna",
+    "collector_number": "178",
+    "uri": "https://scryfall.com/card/rna/178/growth-spiral?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7c77a6b1-ef06-4da5-8e86-a5204216cb77",
+    "type_line": "Instant",
+    "oracle_text_sha256": "7a3cd8f2cb381b97792091cc46f8fc8c534e078f94aac9a62275628439dfe3a9",
+    "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
+  },
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::spiral_places_the_drawn_land_and_open_the_gates_finds_a_gate"
+}

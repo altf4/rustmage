@@ -1,0 +1,55 @@
+{
+  "name": "Zhur-Taa Goblin",
+  "catalogue_id": 11412,
+  "oracle_id": "1003304f-af01-4235-af82-6ef901bd00bf",
+  "facts_sha256": "539e8d98f7a133830d22a6d81e9f581d67befebe45ef77a2f0b809e5d2b60565",
+  "physical_metadata_sha256": "310240201b45de828aa0f5911f8663853abcebc4047987a9473bc5f8a83e20d7",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/z/ZhurTaaGoblin.java",
+  "java_sha256": "ae07bb9e7ea6b50a5dc66cc47d81b86b64ca6fa624d99ee3361def87d2d71a11",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/RiotAbility.java",
+      "sha256": "f5ac0166cc3802b50cf42ebffdef7d6bc9c409afdb69518f3f66d6b91924408e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "13070db2-cf89-4552-8b6c-76426274321a",
+    "set": "rna",
+    "collector_number": "215",
+    "uri": "https://scryfall.com/card/rna/215/zhur-taa-goblin?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/13070db2-cf89-4552-8b6c-76426274321a",
+    "type_line": "Creature — Goblin Berserker",
+    "oracle_text_sha256": "c51bd7e19057367c45f0e7deb2ebea707ccf11e80d03b39e66ca1aa9d86f4318",
+    "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
+  },
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::riot_creatures_choose_either_mode_and_arynx_pumps"
+}

@@ -275,6 +275,7 @@ impl Game {
                 .with_ordinary(5 * u64::from(definition.activation_target_color_discount(ability))),
             generic_increase: ability_world::CharacteristicWorld::activation_generic_increase_for(
                 self,
+                actor,
                 source,
                 definition.activation(ability).mana_production().is_some(),
                 definition.activation(ability).cost.loyalty.is_some(),

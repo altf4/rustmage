@@ -794,6 +794,7 @@ define_actions! {
     ChooseAuraPlayerAttachment { player: Player },
     Keep,
     BeginOnBattlefield { object: ObjectRef },
+    RevealOpeningHand { object: ObjectRef },
     FinishOpeningHand,
     CastExiledDuringResolution { object: ObjectRef, face: CastFace },
     CastRevealedDuringResolution { object: ObjectRef, face: CastFace },

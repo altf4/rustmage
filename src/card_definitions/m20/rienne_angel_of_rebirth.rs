@@ -4,12 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[
-            StaticAbilityFragment::OtherControlledMulticoloredCreatureBonus(Stats {
+        fragments: &[StaticAbilityFragment::ControlledMulticoloredCreatureBonus {
+            other: true,
+            stats: Stats {
                 power: 1,
                 toughness: 0,
-            }),
-        ],
+            },
+        }],
     }],
     triggers: &[
         TriggeredAbility {

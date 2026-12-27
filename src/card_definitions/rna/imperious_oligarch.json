@@ -1,0 +1,60 @@
+{
+  "name": "Imperious Oligarch",
+  "catalogue_id": 11356,
+  "oracle_id": "b0381c2a-40e2-4002-82e3-ae2d687daed3",
+  "facts_sha256": "0c30ff2f887a90d7860544710b745fbf87078ffc68851a6e47f7e3aba00d7361",
+  "physical_metadata_sha256": "3df6fa88af909b186efc70ff1da32087d0af40b78b68f03047705bf31c8ec96c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/ImperiousOligarch.java",
+  "java_sha256": "3a445762efb879a97341ef2d5fad598ddf79922fa88aeb0dd83f37ce19636e16",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AfterlifeAbility.java",
+      "sha256": "9f7c49e1f3c02f4b9f9c33e320b2e1fd9852d2491ff46a128c2a8c99ad375e6a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "fd27ba9e-5b9c-468f-9a44-bf2e89138e72",
+    "set": "rna",
+    "collector_number": "184",
+    "uri": "https://scryfall.com/card/rna/184/imperious-oligarch?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fd27ba9e-5b9c-468f-9a44-bf2e89138e72",
+    "type_line": "Creature — Human Cleric",
+    "oracle_text_sha256": "b35b3a01df04c23fdec55b1679a5b27ae1071f59f1a6659dcc1e856b4663a19f",
+    "response_sha256": "c32ba147cdc32606cf3dd8e4599222016f0139bc4171817f979cfe95d258689e"
+  },
+  "complete": true,
+  "rules_tests": "tests/rna_cards_artifacts_orzhov.rs::teysa_doubles_afterlife_and_grants_keywords_only_to_her_controllers_tokens"
+}

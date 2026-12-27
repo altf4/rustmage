@@ -867,6 +867,31 @@ impl Game {
         self.apply_damage_batch(&events);
     }
 
+    pub(super) fn damage_other_creatures_of_target_controller(
+        &mut self,
+        item: &SpellView,
+        group: u16,
+        amount: i32,
+    ) {
+        let Some(facts) = self.state.resolving.as_ref().and_then(|resolution| {
+            resolution
+                .target_card_facts()
+                .iter()
+                .find(|facts| facts.group == group)
+        }) else {
+            return;
+        };
+        let target = facts.object;
+        let controller = if self.object_ref(target.card) == target {
+            self.state.objects[target.card as usize].controller
+        } else {
+            facts.controller
+        };
+        self.damage_permanents_matching(item, i128::from(amount), |game, id, object| {
+            object.controller == controller && game.object_ref(id) != target && game.is_creature(id)
+        });
+    }
+
     pub(super) fn damage_target_and_target_players_creatures(
         &mut self,
         item: &SpellView,

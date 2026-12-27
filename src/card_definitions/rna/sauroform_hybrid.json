@@ -1,0 +1,55 @@
+{
+  "name": "Sauroform Hybrid",
+  "catalogue_id": 11385,
+  "oracle_id": "559c9949-faaf-41bc-9349-b6738b4763a2",
+  "facts_sha256": "1eab44dfe56c11bfc049ce18c3fe644b47131deeae658722e5a68b53ef09a2d0",
+  "physical_metadata_sha256": "cb7ff4b6f47d1a7124486f16fafb29f47c9fd6a3fe280470ae3b3e1564b05ace",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SauroformHybrid.java",
+  "java_sha256": "ded7bac353c9edd9b2f568b79bd39ad7432e3093e63f0dfdd8c07dca677c8372",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AdaptAbility.java",
+      "sha256": "79d718c3c7120129a2536bdd28f885f2e22c62f5aa556587f241fc6853c3ff69"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "2f7ecad5-8bb5-416f-b8ef-a04aba4dc4b5",
+    "set": "rna",
+    "collector_number": "140",
+    "uri": "https://scryfall.com/card/rna/140/sauroform-hybrid?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2f7ecad5-8bb5-416f-b8ef-a04aba4dc4b5",
+    "type_line": "Creature — Human Lizard Warrior",
+    "oracle_text_sha256": "45e137c365a8c04af7f2ccbf2564cdfd828aef343917510844026b9570fa12df",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "complete": true,
+  "rules_tests": "tests/rna_cards_guilds.rs::adapt_changes_the_exact_creature_and_trollbred_checks_live_recipient_counters"
+}

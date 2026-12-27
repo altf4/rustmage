@@ -85,12 +85,13 @@ pub(super) struct ActivationPayment {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn pure_loyalty_placement_prohibited<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
+    actor: Player,
     source: ObjectRef,
     ability: &ActivatedAbility,
 ) -> bool {
     !ability.cost.mana_component
         && simple_loyalty_placement_prohibited(world, source, ability)
-        && world.activation_generic_increase_for(source.card, false, true) == 0
+        && world.activation_generic_increase_for(actor, source.card, false, true) == 0
 }
 
 /// At payment time use the live prohibition regardless of whether the mana
@@ -446,6 +447,10 @@ impl Game {
                 self.state.players[actor.index()].life >= STARTING_LIFE + i128::from(extra)
             }
             ActivationGuard::OwnTurn => self.state.active == actor,
+            ActivationGuard::OwnTurnAfterOpponentLifeLoss => {
+                self.state.active == actor
+                    && self.state.players[actor.other().index()].life_lost_this_turn > 0
+            }
             ActivationGuard::OwnTurnAfterGraveyardDeparture => {
                 self.state.active == actor
                     && ability_world::CharacteristicWorld::card_left_graveyard(self, actor)
@@ -545,7 +550,7 @@ impl Game {
                 return false;
             }
         }
-        !pure_loyalty_placement_prohibited(self, self.object_ref(card), &readiness)
+        !pure_loyalty_placement_prohibited(self, actor, self.object_ref(card), &readiness)
             && !ability_world::CharacteristicWorld::activation_prohibited(self, actor, card)
             && (ability.origin != ActivationOrigin::GraveyardBottomLibrary
                 || !ability_world::CharacteristicWorld::zone_move_prevented(
@@ -1282,6 +1287,7 @@ impl Game {
             related_stack: None,
             entering_object: None,
             entry_kicker_count: None,
+            entry_spectacle: false,
             entering_explorer: None,
             evidence_collected: false,
             damage_event: None,

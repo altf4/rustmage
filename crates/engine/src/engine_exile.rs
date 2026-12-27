@@ -1405,6 +1405,26 @@ impl Game {
         Some(events)
     }
 
+    pub(super) fn exile_creature_cards_from_battlefield_this_turn(&mut self) {
+        let Some(arrivals) = self.state.battlefield_graveyard_entries.as_ref() else {
+            return;
+        };
+        let ids: Vec<_> = arrivals
+            .iter()
+            .filter(|&&reference| {
+                let id = reference.card;
+                let object = &self.state.objects[id as usize];
+                object.zone == Zone::Graveyard
+                    && object.is_card()
+                    && self.object_ref(id) == reference
+                    && self.is_creature(id)
+            })
+            .map(|reference| reference.card)
+            .collect();
+        let events = self.move_objects_raw(&ids, Zone::Exile);
+        self.finish_zone_events(&events, &[]);
+    }
+
     pub(super) fn exile_graveyard_creatures_until_source_leaves(
         &mut self,
         item: &SpellView,

@@ -400,7 +400,10 @@ impl Game {
         self.start_library_selection_completion(item, effect, LibrarySelectionCompletion::None)
     }
 
-    pub(super) fn reveal_and_deploy_first_library_creature(&mut self, player: Player) {
+    fn reveal_through_first_library_creature(
+        &mut self,
+        player: Player,
+    ) -> (Vec<ObjectRef>, Option<CardId>) {
         let mut revealed = Vec::new();
         let mut entrant = None;
         for &id in self.state.players[player.index()].library.iter().rev() {
@@ -417,6 +420,11 @@ impl Game {
             let card = self.state.objects[reference.card as usize].card;
             self.record_zone_reveal(card, player, Zone::Library);
         }
+        (revealed, entrant)
+    }
+
+    pub(super) fn reveal_and_deploy_first_library_creature(&mut self, player: Player) {
+        let (revealed, entrant) = self.reveal_through_first_library_creature(player);
         // Entry choices can outlast the reveal journal while this card stays on top.
         if let Some(&top) = revealed.first() {
             self.remember_library_top(player, top);
@@ -428,6 +436,36 @@ impl Game {
             self.stage_revealed_library_entry(movement, player, revealed.into_boxed_slice());
         } else {
             self.shuffle_library_cards(player);
+            self.remember_revealed_library_singleton(player, &revealed);
+        }
+    }
+
+    pub(super) fn reveal_until_creature_set_source_base_until_next_turn(
+        &mut self,
+        item: &SpellView,
+        multiplier: i32,
+    ) {
+        let player = item.controller;
+        let (mut revealed, creature) = self.reveal_through_first_library_creature(player);
+        let stats = creature.map_or_else(Stats::default, |id| self.stats(id));
+        let multiplier = i128::from(multiplier);
+        self.set_source_base_until_next_turn(
+            item,
+            Stats {
+                power: stats
+                    .power
+                    .checked_mul(multiplier)
+                    .capacity("library creature power exhausted"),
+                toughness: stats
+                    .toughness
+                    .checked_mul(multiplier)
+                    .capacity("library creature toughness exhausted"),
+            },
+        );
+        if !revealed.is_empty() {
+            self.state.rng.shuffle(&mut revealed);
+            self.forget_library_top(player);
+            self.place_library_bottom(player, &revealed);
             self.remember_revealed_library_singleton(player, &revealed);
         }
     }
@@ -2241,8 +2279,12 @@ impl Game {
         }
     }
     pub(super) fn place_library_bottom(&mut self, owner: Player, order: &[ObjectRef]) {
+        let mut selected = linear::IdSet::default();
+        for object in order {
+            selected.insert(u128::from(object.card));
+        }
         let library = &mut self.state.players[owner.index()].library;
-        library.retain(|id| !order.iter().any(|r| r.card == *id));
+        library.retain(|id| !selected.contains(u128::from(*id)));
         library.splice(0..0, order.iter().rev().map(|r| r.card));
     }
     pub(super) fn capture_selected_library_entry(&mut self, events: &[ZoneChange]) {

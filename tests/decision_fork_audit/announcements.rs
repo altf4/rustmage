@@ -6,6 +6,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     loyalty_copy_retargets(audit);
     order_copies_of_resolution_casts(audit);
     choose_one_permanent_counter(audit);
+    sacrifice_or_life(audit);
     // These declarations all change either what can be targeted or the
     // remaining cost clauses. Carry each choice through actual payment.
     for (name, answer) in [
@@ -221,4 +222,57 @@ fn order_copies_of_resolution_casts(audit: &mut Audit) {
     t.first(K::Retarget);
     t.first(K::SpellCopyOrder);
     t.first(K::Retarget);
+}
+
+fn sacrifice_or_life(audit: &mut Audit) {
+    const EFFECT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            &[Instruction::Destroy],
+        ),
+        extras: &CardExtras {
+            additional_cost: Some(AdditionalCost {
+                kind: EffectChoiceKind::SacrificeOrLife(5),
+                filter: SacrificeFilter {
+                    keywords: Keywords::NONE,
+                    source_only: false,
+                    kinds: 1 | 32,
+                    nonland: false,
+                    other: false,
+                    tokens: None,
+                    artifact_enchantment_or_token: false,
+                    subtype: None,
+                },
+            }),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Shock", "Grizzly Bears", "Bear Cub"])
+        .rules("Shock", &EFFECT)
+        .start(audit);
+    t.resolve("Grizzly Bears");
+    t.resolve("Bear Cub");
+    t.announce("Shock");
+    t.target_card("Bear Cub");
+    t.act(Action::BeginOrderedCosts);
+    let clause = t
+        .game()
+        .observe(P0)
+        .cast_costs
+        .unwrap()
+        .clauses
+        .iter()
+        .position(|cost| cost.clause == CastCostClause::Additional)
+        .unwrap() as u16;
+    t.act(Action::ChooseCastCost { clause });
+    let donor = t.game().object_ref(t.id("Grizzly Bears"));
+    t.act(Action::ChooseAdditionalCost { object: donor });
+    t.finish_payment();
+    t.pass();
+    assert_eq!(
+        t.game().object_view(t.id("Grizzly Bears")).zone,
+        Zone::Graveyard
+    );
+    assert_eq!(t.game().object_view(t.id("Bear Cub")).zone, Zone::Graveyard);
 }

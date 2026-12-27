@@ -79,6 +79,7 @@ impl ManaOutput {
             | ManaProduction::TapChoiceAtCreaturePowerThreshold { .. }
             | ManaProduction::AnyColorChangingSource(_)
             | ManaProduction::ChoiceStat { .. }
+            | ManaProduction::ControlledLandManaTypes { .. }
             | ManaProduction::TapSourcePowerChoice { .. }
             | ManaProduction::TapGreatestControlledCreaturePower { .. }
             | ManaProduction::DistinctCreaturePowers
@@ -197,6 +198,21 @@ impl ManaOutput {
                     }
                 }
             }
+            ManaProduction::ControlledLandManaTypes {
+                gates_only,
+                with_plus_one: Some(amount),
+            } if !live => {
+                let count = world
+                    .departed_source_counter_count(source, CounterKind::PlusOne)
+                    .map_or(fallback, i128::from);
+                let output = if count > 0 { amount } else { 1 };
+                reflected_mana::production_with_amount(
+                    world,
+                    self.controller,
+                    gates_only,
+                    u32::from(output),
+                )
+            }
             ManaProduction::LinkedExileCardColor => {
                 ManaProduction::linked_exile_card_color(world, source, self.instance.source_origin)
             }
@@ -287,6 +303,10 @@ impl ManaAtStart for ManaProduction {
                 amount: &StatValue::SourceCounters(kind),
                 ..
             } => Some(kind),
+            Self::ControlledLandManaTypes {
+                with_plus_one: Some(_),
+                ..
+            } => Some(CounterKind::PlusOne),
             _ => None,
         }
     }
@@ -305,6 +325,7 @@ impl ManaAtStart for ManaProduction {
             self.base(),
             Self::Choice { .. }
                 | Self::AnyColorChangingSource(_)
+                | Self::ControlledLandManaTypes { .. }
                 | Self::ChoiceStat { .. }
                 | Self::Combination { .. }
                 | Self::DistinctColorPair { .. }
@@ -506,6 +527,7 @@ impl Game {
                 | ManaProduction::Combination { .. }
                 | ManaProduction::DistinctColorPair { .. }
                 | ManaProduction::AnyColorChangingSource(_)
+                | ManaProduction::ControlledLandManaTypes { .. }
                 | ManaProduction::LinkedExileCardColor
                 | ManaProduction::CommanderIdentity
                 | ManaProduction::TapLegendaryPermanentColor

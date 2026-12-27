@@ -1,0 +1,50 @@
+{
+  "name": "Shimmer of Possibility",
+  "catalogue_id": 11216,
+  "oracle_id": "85e2b073-e953-46f9-a1d4-0dfe030b3751",
+  "facts_sha256": "5e7dd8d70d81b0de1dffa87b99239f24999bdbc85e75ea6f686d4e436deee719",
+  "physical_metadata_sha256": "c2b329aeee8d0832e0269f261c87bd7a1bbe5bfedfb1f49591116b277a630d5f",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/ShimmerOfPossibility.java",
+  "java_sha256": "d815b43869ac9f91b0d5c198129040491427c625d24578050e033540c8313fc3",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryAndPickControllerEffect.java",
+      "sha256": "04b0d04b69bfadc479e5237de62f058d4350086f1bba5bf577a7efc39735421e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "76e3092d-2422-438c-b5dd-bf8eca33a76e",
+    "set": "rna",
+    "collector_number": "51",
+    "uri": "https://scryfall.com/card/rna/51/shimmer-of-possibility?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/76e3092d-2422-438c-b5dd-bf8eca33a76e",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "24ce4b36c0d9b57565d96ea24b719c1bc96910a3d34b72f6b34c9df9af9842fb",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::prying_eyes_shimmer_and_guildmage_have_their_own_private_hand_choices"
+}

@@ -325,6 +325,10 @@ class ValidatorTests(unittest.TestCase):
                                     if 'scripts/format_workspace.py' in command)
                 self.assertEqual(self.command_timeouts[first_command + format_index],
                                  45 if platform == 'linux' else 90)
+                contracts_index = next(i for i, (command, _) in enumerate(commands)
+                                       if 'scripts/test_assurance_runner.py' in command)
+                self.assertEqual(self.command_timeouts[first_command + contracts_index],
+                                 90 if platform == 'win32' else 60)
                 lint_index = next(i for i, (command, _) in enumerate(commands)
                                   if command[:2] == ['cargo', 'clippy'])
                 self.assertEqual(self.command_timeouts[first_command + lint_index], lint_seconds)

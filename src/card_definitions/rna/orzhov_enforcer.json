@@ -1,0 +1,60 @@
+{
+  "name": "Orzhov Enforcer",
+  "catalogue_id": 11287,
+  "oracle_id": "f60b879e-82b4-442d-a544-2349429fe4c9",
+  "facts_sha256": "2526ff4250b19376d636c0ad2beca34369a4249651d5d2d176c2d7e0ce4c30e4",
+  "physical_metadata_sha256": "39d64732667dd7df954e9dc3235886e8b6b45f64d0025fd45cfef32d1b0f337b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/OrzhovEnforcer.java",
+  "java_sha256": "1e7510cb3b6ac02eb7c01614f82c7952f522e8d05d757bf251a75a97c2866219",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AfterlifeAbility.java",
+      "sha256": "9f7c49e1f3c02f4b9f9c33e320b2e1fd9852d2491ff46a128c2a8c99ad375e6a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DeathtouchAbility.java",
+      "sha256": "91bcdfd332027572587c22810e00d6b86f80e5a336abb17687586c3ffedbe902"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "6a72b49e-be14-485b-a467-31cbac9aa1c5",
+    "set": "rna",
+    "collector_number": "79",
+    "uri": "https://scryfall.com/card/rna/79/orzhov-enforcer?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6a72b49e-be14-485b-a467-31cbac9aa1c5",
+    "type_line": "Creature — Human Rogue",
+    "oracle_text_sha256": "52379a0f8bca118558d269150b194964719750291b2d39f3227dc7d5d678e286",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::black_afterlife_creatures_create_the_printed_spirits_only_on_death"
+}

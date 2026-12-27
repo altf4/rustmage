@@ -1,0 +1,55 @@
+{
+  "name": "Ministrant of Obligation",
+  "catalogue_id": 11203,
+  "oracle_id": "0cee5539-d10b-4de2-aee8-e02f0e24ac26",
+  "facts_sha256": "b443a88883f311f84a43fe126c18db4aa481805e1a3eb6d154c14596aa16ebbd",
+  "physical_metadata_sha256": "f9d4f4a811e76b8c44470e93ad0e6b5d86cb5d8d5061b21d47be2e57223d0040",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MinistrantOfObligation.java",
+  "java_sha256": "245d373292d5076e23093e22b4518bb7fbd25b7c021d787e32986da2c1c5dd7d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AfterlifeAbility.java",
+      "sha256": "9f7c49e1f3c02f4b9f9c33e320b2e1fd9852d2491ff46a128c2a8c99ad375e6a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "bf2a093a-25f0-4247-94dc-550865d86317",
+    "set": "rna",
+    "collector_number": "16",
+    "uri": "https://scryfall.com/card/rna/16/ministrant-of-obligation?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/bf2a093a-25f0-4247-94dc-550865d86317",
+    "type_line": "Creature — Human Cleric",
+    "oracle_text_sha256": "aaf3e6b4759ec161c05b41da0d0122b0798d6b0c69aa483238bad3807d5a91af",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::printed_afterlife_counts_and_tithe_takers_own_turn_taxes_use_actual_payments"
+}

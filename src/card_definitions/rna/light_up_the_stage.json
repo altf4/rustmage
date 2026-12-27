@@ -1,0 +1,50 @@
+{
+  "name": "Light Up the Stage",
+  "catalogue_id": 11283,
+  "oracle_id": "8d286376-f386-43ab-a9bd-8478fb9e2497",
+  "facts_sha256": "3c9e71b06ac48f96a55913167c4bdd7ffa060c0797b86d9696e0f4de5316ed05",
+  "physical_metadata_sha256": "5a011b67899e5679aaa4cf52bc0e11ecfa5f4caaecf3f9fbb5d3a70f3599b3ef",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LightUpTheStage.java",
+  "java_sha256": "60a4da5e7894790ad23d57364fe6ba0e350db91e95f2752a477938ae96702adf",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTopXMayPlayUntilEffect.java",
+      "sha256": "e270e72bca1be7a70a82daf5bad12b33eb41c8ed483af58249908ffb7a4890ae"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/SpectacleAbility.java",
+      "sha256": "edf3fe1ba70147dc2a2b1e321ab8c7c5e3810a38f5d1d203a25e43626b1935d6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "9287b848-2aeb-4c70-ac4a-acafb871b7a4",
+    "set": "rna",
+    "collector_number": "107",
+    "uri": "https://scryfall.com/card/rna/107/light-up-the-stage?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9287b848-2aeb-4c70-ac4a-acafb871b7a4",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "17229187214be1ceb81cfe7d91f013a1e6534410c9f5ccfafc26c7f645211906",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "complete": true,
+  "rules_tests": "tests/rna_cards_rakdos.rs::light_up_the_stage_grants_exact_land_and_spell_plays_through_the_next_turn"
+}

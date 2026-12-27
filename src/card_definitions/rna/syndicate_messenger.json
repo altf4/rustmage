@@ -1,0 +1,60 @@
+{
+  "name": "Syndicate Messenger",
+  "catalogue_id": 11228,
+  "oracle_id": "f5f4d78b-ed2b-471b-9ece-237fb55adc13",
+  "facts_sha256": "9104c842633cf19892c88e223a70fd6fe72101423d7cd6101883d1bfb20dc46e",
+  "physical_metadata_sha256": "52698931813d7c7f2f34b6cfb6787cd64ef273af7bbf9a6124c6e4d5aef41902",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SyndicateMessenger.java",
+  "java_sha256": "5053f9656461dbe55bb821d03b70afc096c31e372b40f8abd1afcdc9a86f49fa",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AfterlifeAbility.java",
+      "sha256": "9f7c49e1f3c02f4b9f9c33e320b2e1fd9852d2491ff46a128c2a8c99ad375e6a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "10273046-4c74-42d8-afaa-6cfbe0bd4e8f",
+    "set": "rna",
+    "collector_number": "25",
+    "uri": "https://scryfall.com/card/rna/25/syndicate-messenger?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/10273046-4c74-42d8-afaa-6cfbe0bd4e8f",
+    "type_line": "Creature — Bird",
+    "oracle_text_sha256": "7f3dd80e19a8cff6b3729cd84722725b51b25485e9ee1a9a09c4b385053c0f5e",
+    "response_sha256": "e83da95ba1b49f5035205d41380c81a20ab5b6cfcec633f325f754da1f86b19d"
+  },
+  "complete": true,
+  "rules_tests": "tests/rna_cards_azorius.rs::printed_afterlife_counts_and_tithe_takers_own_turn_taxes_use_actual_payments"
+}

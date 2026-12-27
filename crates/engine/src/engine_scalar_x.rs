@@ -69,6 +69,7 @@ impl ScalarXFilter for CastFilter {
                 | Self::ManaSymbols { filter, .. }
                 | Self::TargetCount { filter, .. }
                 | Self::Targeted { filter, .. }
+                | Self::CasterMainPhase { filter }
                 | Self::CasterOffTurn { filter } => pending.push(*filter),
                 _ => {}
             }
@@ -316,7 +317,10 @@ impl Game {
                 .and_then(Announcement::kicker_x_minimum)
                 .unwrap_or(0),
         ));
-        let mut end = self.scalar_x_end(card);
+        let Some(cast_maximum) = self.cast_x_ceiling(actor, source, card) else {
+            return domain;
+        };
+        let mut end = self.scalar_x_end(card).min(u64::from(cast_maximum) + 1);
         if let Some(maximum) = current.and_then(|a| a.maximum_timing_x) {
             end = end.min(u64::from(maximum) + 1);
         }
@@ -654,7 +658,14 @@ impl Game {
         if !fundable(0) {
             return Vec::new();
         }
-        let low = last_payable(0, u32::MAX, self.state.objects.len(), fundable);
+        let Some(source) = a.item.source else {
+            return Vec::new();
+        };
+        let Some(maximum) = self.cast_x_ceiling(a.item.controller, source.object, source.card)
+        else {
+            return Vec::new();
+        };
+        let low = last_payable(0, maximum, self.state.objects.len(), fundable);
         vec![XInterval {
             minimum: 0,
             maximum: low,
@@ -853,6 +864,14 @@ impl Game {
                 })
                 .count() as u128,
             AmountValue::MovedCount | AmountValue::RememberedCount => moved_count(),
+            AmountValue::RememberedControllerCount => self
+                .state
+                .resolving
+                .as_ref()
+                .and_then(|resolution| resolution.facts.as_ref())
+                .map_or(0, |facts| {
+                    u128::from(facts.remembered_controller_counts[item.controller.index()])
+                }),
             AmountValue::MovedCountShortfall(target) => {
                 u128::from(target).saturating_sub(moved_count())
             }
@@ -890,6 +909,18 @@ impl Game {
                     }
                 })
                 .unwrap_or(0),
+            AmountValue::TargetPlayerStat { group, value } => item
+                .targets
+                .iter()
+                .filter(|bound| bound.group == group)
+                .find_map(|bound| match bound.target {
+                    Target::Player(player) => Some(player),
+                    _ => None,
+                })
+                .zip(item.source)
+                .map_or(0, |(player, source)| {
+                    self.stat_value(value, source.object, player).max(0) as u128
+                }),
             AmountValue::TargetPlayerCounterDeficit { kind, total } => {
                 item.targets
                     .iter()
@@ -1278,6 +1309,12 @@ impl Game {
                     _ => unreachable!("counter-placement amount requires its frozen event"),
                 }
             }
+            AmountValue::ResolutionRemovedCounters => self
+                .state
+                .active_resolution()
+                .facts
+                .as_ref()
+                .map_or(0, |facts| facts.removed_counter_amount),
             AmountValue::CounterRemovalAmount => {
                 match item.event_object.as_deref().map(|event| &event.facts) {
                     Some(EventObjectFacts::CountersRemoved { amount }) => u128::from(*amount),

@@ -1,0 +1,41 @@
+{
+  "name": "@token/rna-ooze",
+  "catalogue_id": 11423,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "62dfe94843a6a3e48c1e0e07857eacacac123bf9dd7b5922e3e460088c2047b7",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/BiogenicOozeToken.java",
+  "java_sha256": "97e21cd52076fd7c049bd8682ac2f597d35d960fa457ff2fb1a8aa833275e186",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16",
+  "scryfall_reference": {
+    "scryfall_id": "0260e0ae-bf09-430a-a449-c16219d84b63",
+    "set": "trna",
+    "collector_number": "7",
+    "uri": "https://scryfall.com/card/trna/7/ooze?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0260e0ae-bf09-430a-a449-c16219d84b63",
+    "type_line": "Token Creature — Ooze",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "a51c195cc6cdc62d5b6f7089517183852fd671a9c87e600529a26c74d353a7a1"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/rna_cards_artifacts_orzhov.rs::rna_factories_preserve_characteristics_and_domri_emblem_creates_a_beast_on_either_end_step"
+}

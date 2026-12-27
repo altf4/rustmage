@@ -472,10 +472,12 @@ impl Game {
                     .count() as i128
             }
             StatValue::ControlledCreaturesWithCounter(kind)
+            | StatValue::OtherControlledCreaturesWithCounter(kind)
             | StatValue::ControlledLandsWithCounter(kind)
             | StatValue::ControlledPermanentsWithCounter(kind) => {
                 let required = match value {
-                    StatValue::ControlledCreaturesWithCounter(_) => 1,
+                    StatValue::ControlledCreaturesWithCounter(_)
+                    | StatValue::OtherControlledCreaturesWithCounter(_) => 1,
                     StatValue::ControlledLandsWithCounter(_) => 2,
                     _ => 0,
                 };
@@ -484,18 +486,27 @@ impl Game {
                         object.zone == Zone::Battlefield
                             && object.controller == owner
                             && (required == 0 || kinds(id, object) & required != 0)
+                            && (!matches!(value, StatValue::OtherControlledCreaturesWithCounter(_))
+                                || world.reference(id) != source)
                             && counter_count(id, kind) > 0
                     })
                     .count() as i128
             }
-            StatValue::ControlledLandCounters(kind) => objects()
-                .filter(|&(id, object)| {
-                    object.zone == Zone::Battlefield
-                        && object.controller == owner
-                        && kinds(id, object) & 2 != 0
-                })
-                .map(|(id, _)| i128::from(counter_count(id, kind)))
-                .sum(),
+            StatValue::ControlledLandCounters(kind)
+            | StatValue::ControlledPermanentCounters { kind, .. } => {
+                let required = match value {
+                    StatValue::ControlledPermanentCounters { kinds, .. } => kinds,
+                    _ => 2,
+                };
+                objects()
+                    .filter(|&(id, object)| {
+                        object.zone == Zone::Battlefield
+                            && object.controller == owner
+                            && kinds(id, object) & required != 0
+                    })
+                    .map(|(id, _)| i128::from(counter_count(id, kind)))
+                    .sum()
+            }
             StatValue::ControlledCreatureCounterTotal => objects()
                 .filter(|&(id, object)| {
                     object.zone == Zone::Battlefield
@@ -1082,6 +1093,9 @@ impl Game {
                 }
                 i128::from(mask.count_ones())
             }
+            StatValue::ReturnLinkedExileCardCount => {
+                i128::from(ability_evaluation::return_linked_exile_count(world, source))
+            }
             StatValue::LinkedExileCardCount => {
                 if world.reference(source.card) != source
                     || world.object(source.card).zone != Zone::Battlefield
@@ -1573,6 +1587,7 @@ impl Game {
             AmountValue::PaidSourceCounterQuantity(_)
             | AmountValue::Opponents
             | AmountValue::TargetPlayerHandSize
+            | AmountValue::TargetPlayerStat { .. }
             | AmountValue::TargetPlayerCounterDeficit { .. }
             | AmountValue::TargetPermanentStat { .. }
             | AmountValue::TargetPermanentManaValue(_)
@@ -1595,6 +1610,7 @@ impl Game {
             | AmountValue::MovedCountShortfall(_)
             | AmountValue::CapturedEntryResultCount
             | AmountValue::RememberedCount
+            | AmountValue::RememberedControllerCount
             | AmountValue::RememberedExileManaValue
             | AmountValue::PaidAdditionalCostCount
             | AmountValue::PaidAdditionalCostSelectionCount
@@ -1653,6 +1669,7 @@ impl Game {
             | AmountValue::UntapStepCount
             | AmountValue::CounterPlacementAmount
             | AmountValue::CounterRemovalAmount
+            | AmountValue::ResolutionRemovedCounters
             | AmountValue::PlusOneCountersPutOnControlledCreaturesThisTurn
             | AmountValue::ManaAbilityOutput
             | AmountValue::CreatureCombatDamageAmount
