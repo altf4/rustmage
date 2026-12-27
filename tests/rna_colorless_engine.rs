@@ -418,7 +418,7 @@ fn opposing_creature_tap_triggers_exclude_only_the_attack_declaration_tap() {
         }],
         ..CardRules::EMPTY
     };
-    let observer = Card::from_name("Howling Mine").unwrap();
+    let observer = Card::from_name("Impact Tremors").unwrap();
     let _scope = fixture_rules::activate(&[(observer, &OBSERVER)]);
     let player = Player::P0;
     let other = player.other();
