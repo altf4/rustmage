@@ -235,6 +235,7 @@ thread_local! {
     static LAND_NONMANA_ROWS: Cell<usize> = const { Cell::new(0) };
     static ENCHANTED_PLAYER_LAYER_ROWS: Cell<usize> = const { Cell::new(0) };
     static LAYER_SIX_DEPENDENCY_ROWS: Cell<usize> = const { Cell::new(0) };
+    static ENCHANTED_PLAYER_ENTRY_PREVIEWS: Cell<usize> = const { Cell::new(0) };
     static SOURCE_CONDITIONAL_KEYWORD_ROWS: Cell<usize> = const { Cell::new(0) };
     static DAMAGE_REDIRECTION_SUFFIX_ROWS: Cell<usize> = const { Cell::new(0) };
     // Separate menu construction, display and a single raw proposal.
@@ -294,6 +295,10 @@ impl Game {
         LAYER_SIX_DEPENDENCY_ROWS.replace(0)
     }
 
+    pub fn take_enchanted_player_entry_previews() -> usize {
+        ENCHANTED_PLAYER_ENTRY_PREVIEWS.replace(0)
+    }
+
     pub fn take_enchanted_player_layer_rows() -> usize {
         ENCHANTED_PLAYER_LAYER_ROWS.replace(0)
     }
@@ -335,6 +340,12 @@ pub(super) fn source_conditional_keyword_row() {
 pub(super) fn layer_six_dependency_rows(_count: usize) {
     #[cfg(feature = "test-support")]
     LAYER_SIX_DEPENDENCY_ROWS.set(LAYER_SIX_DEPENDENCY_ROWS.get().saturating_add(_count));
+}
+
+#[inline]
+pub(super) fn enchanted_player_entry_preview() {
+    #[cfg(feature = "test-support")]
+    ENCHANTED_PLAYER_ENTRY_PREVIEWS.set(ENCHANTED_PLAYER_ENTRY_PREVIEWS.get().saturating_add(1));
 }
 
 #[inline]

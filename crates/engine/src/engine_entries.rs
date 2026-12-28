@@ -486,7 +486,12 @@ impl EntryMove {
             && self.before.card.static_ability_groups().is_empty()
             && named.uncontested_enchanted_player_removal(self.controller);
         let preview = (preview_needed || enchanted_creature_removal && !known_creature_removal)
-            .then(|| preview(self))
+            .then(|| {
+                if enchanted_creature_removal {
+                    legality_work::enchanted_player_entry_preview();
+                }
+                preview(self)
+            })
             .flatten();
         let (kinds, name) = preview.as_ref().map_or_else(
             || (kinds, self.before.name),

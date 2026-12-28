@@ -712,6 +712,58 @@ fn splendor_reuses_ordinary_creature_suppression_during_a_mass_return() {
 }
 
 #[test]
+fn splendor_mass_return_avoids_full_entry_previews_under_opposing_mycosynth() {
+    let widths = [8, 32];
+    let previews = widths.map(|copies| {
+        let opponent = P.other();
+        let mut game = scenario(opponent);
+        let mycosynth = put(&mut game, opponent, "Encroaching Mycosynth", Zone::Hand);
+        let foreign = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+        cast(&mut game, mycosynth, None);
+        settle(&mut game);
+        assert_ne!(game.object_view(foreign).kinds & 16, 0);
+        game.begin_step(Step::Cleanup);
+        game.finish_cleanup();
+        game.begin_step(Step::Main1);
+        game.give_priority();
+
+        game.state.players[P.index()].mana = [8; 6];
+        let curse = put(&mut game, P, "Overwhelming Splendor", Zone::Hand);
+        cast(&mut game, curse, Some(Target::Player(P)));
+        settle(&mut game);
+        assert_eq!(game.object_view(curse).attached_to_player, Some(P));
+
+        let ghouls: Vec<_> = (0..copies)
+            .map(|_| put(&mut game, P, "Diregraf Ghoul", Zone::Graveyard))
+            .collect();
+        let bidding = put(&mut game, P, "Bloodline Bidding", Zone::Hand);
+        cast(&mut game, bidding, None);
+        pass_pair(&mut game);
+        Game::take_enchanted_player_entry_previews();
+        act(
+            &mut game,
+            Action::ChooseCreatureType {
+                creature_type: CreatureType::from_name("Zombie").unwrap(),
+            },
+        );
+        let checked = Game::take_enchanted_player_entry_previews();
+        for id in ghouls {
+            let entrant = game.object_view(id);
+            assert_eq!(entrant.zone, Zone::Battlefield);
+            assert_eq!(entrant.kinds & (1 | 16), 1);
+            assert!(!entrant.tapped);
+            assert_eq!((entrant.power, entrant.toughness), (1, 1));
+        }
+        checked
+    });
+    assert_eq!(
+        previews,
+        [0, 0],
+        "full creature-entry previews at widths {widths:?}"
+    );
+}
+
+#[test]
 fn splendor_suppresses_raw_fixed_counters_and_native_entry_copy_choices() {
     let curse = named("Curse of the Bloody Tome");
     let _rules = fixture_rules::activate(&[(curse, &SPLENDOR)]);
