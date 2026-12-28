@@ -126,8 +126,11 @@ fn farm_targets_combat_and_market_draws_discards_and_exiles() {
             .iter()
             .any(|view| view.id == first)
     );
+    act(&mut game, Action::Discard { card: first });
+    assert_eq!(game.object_view(first).zone, Zone::Hand);
+    assert_eq!(game.object_view(second).zone, Zone::Hand);
+    act(&mut game, Action::Discard { card: second });
     for card in [first, second] {
-        act(&mut game, Action::Discard { card });
         assert_eq!(game.object_view(card).zone, Zone::Graveyard);
     }
     assert_eq!(game.object_view(spell).zone, Zone::Exile);
