@@ -579,6 +579,8 @@ fn gideon_emblem_checks_live_control_for_loss_and_opponent_win() {
     let mut game = scenario(player);
     let gideon = put(&mut game, player, "Gideon, the Oathsworn", Zone::Battlefield);
     let other_gideon = put(&mut game, opponent, "Gideon, the Oathsworn", Zone::Battlefield);
+    game.add_counter(gideon, CounterKind::Loyalty, 4);
+    game.add_counter(other_gideon, CounterKind::Loyalty, 4);
     game.create_emblem(player, factory);
     game.state.players[player.index()].life = 0;
     assert_eq!(game.state_based_game_losses(), [false, false]);
