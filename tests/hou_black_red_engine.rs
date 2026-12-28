@@ -469,7 +469,7 @@ fn exact_stack_color_checks_do_not_rescan_the_stack_for_each_legal_spell() {
         game.state
             .stack
             .iter()
-            .filter(|spell| game.stack_target_rule_matches(rule, spell, Q))
+            .filter(|spell| game.stack_target_rule_matches(&game, rule, spell, Q))
             .count()
     });
     assert_eq!(matching, Some(count as usize));
