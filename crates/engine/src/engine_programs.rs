@@ -14420,6 +14420,9 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::AddOneCounterOfEachKindToTarget => {
+                    self.add_one_counter_of_each_kind_to_target(&item);
+                }
                 Instruction::ChooseTargetExistingCounterKindToPut => {
                     if let Some(target) = item.targets.iter().find_map(|&bound| {
                         let object = bound.object?;

@@ -4935,6 +4935,8 @@ pub enum Instruction {
     ChooseCounterKindForEntryResult(&'static [CounterKind]),
     /// Choose one kind already on an exact surviving permanent target, then add one.
     ChooseTargetExistingCounterKindToPut,
+    /// Put one additional counter of each currently present kind on the target.
+    AddOneCounterOfEachKindToTarget,
     /// Choose separately for each kind already on the target whether to add or remove one.
     AdjustEachTargetCounterKind,
     /// Set the source's color and grant it hexproof from the chosen color this turn.
