@@ -1,7 +1,7 @@
 //! D20 tables coupled to paid plays, simultaneous sacrifice, damage, and attachment.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::rng::Rng;
 use rustmage_core::{cards::*, engine::*};
 
@@ -353,10 +353,6 @@ const XORN: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, EXTRA)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[EXTRA],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const MIXED: CardRules = CardRules {

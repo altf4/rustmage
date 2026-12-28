@@ -16384,13 +16384,15 @@ impl Card {
             })
     }
     #[doc(hidden)]
-    pub fn replacement_effects(self) -> &'static [ReplacementSpec] {
-        #[cfg(feature = "test-support")]
-        if let Some((_, replacements)) = test_counter_providers::provider(self) {
-            return replacements;
-        }
-        generated::replacement_effects(self)
+    pub fn replacement_effects(self) -> impl Iterator<Item = &'static ReplacementSpec> {
+        self.static_fragments()
+            .filter_map(|fragment| match fragment {
+                StaticAbilityFragment::Replacement(_, spec) => Some(spec),
+                _ => None,
+            })
     }
+    /// Intrinsic colors (W=1, U=2, B=4, R=8, G=16), including both hybrid halves
+    /// and token colors. Unsupported multiple-face identities describe the front.
     #[inline]
     pub fn colors(self) -> u8 {
         generated::catalogue().colors[self.index()]
@@ -16821,7 +16823,7 @@ impl Card {
     #[doc(hidden)]
     pub fn static_ability_groups(self) -> &'static [StaticAbilityGroup] {
         #[cfg(feature = "test-support")]
-        if let Some((groups, _)) = test_counter_providers::provider(self) {
+        if let Some(groups) = test_counter_providers::provider(self) {
             return groups;
         }
         authored::rules(self).map_or(&[], |rules| rules.static_groups)
@@ -17874,7 +17876,10 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn target_cost_reduction(self) -> Option<&'static TargetSpellReduction> {
-        generated::target_cost_reduction(self)
+        self.static_fragments().find_map(|fragment| match fragment {
+            StaticAbilityFragment::TargetCostReduction(rule) => Some(rule),
+            _ => None,
+        })
     }
     #[doc(hidden)]
     pub fn target_cost_increase(self) -> Option<&'static TargetSpellIncrease> {
@@ -17911,8 +17916,12 @@ impl Card {
         authored::rules(self).is_some_and(|rules| rules.extras.cast_timing_grants_all_players)
     }
     #[doc(hidden)]
-    pub fn cast_timing_grants(self) -> &'static [CastFilter] {
-        generated::cast_timing_grants(self)
+    pub fn cast_timing_grants(self) -> impl Iterator<Item = &'static CastFilter> {
+        self.static_fragments()
+            .filter_map(|fragment| match fragment {
+                StaticAbilityFragment::CastTiming(rule) => Some(rule),
+                _ => None,
+            })
     }
     #[doc(hidden)]
     pub fn self_cast_timing(self) -> Option<SelfCastTiming> {
@@ -17946,8 +17955,12 @@ impl Card {
         authored::rules(self).is_some_and(|r| r.extras.cast_timing_requires_opponent_spell)
     }
     #[doc(hidden)]
-    pub fn cost_reductions(self) -> &'static [SpellReduction] {
-        generated::cost_reductions(self)
+    pub fn cost_reductions(self) -> impl Iterator<Item = &'static SpellReduction> {
+        self.static_fragments()
+            .filter_map(|fragment| match fragment {
+                StaticAbilityFragment::CostReduction(rule) => Some(rule),
+                _ => None,
+            })
     }
     #[doc(hidden)]
     pub fn cost_alternative_guard(self) -> Option<StepGuard> {

@@ -17,10 +17,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
     ],
-
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::PreventOtherCreatureNoncombatDamage],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -2,7 +2,7 @@
 use crate::support::*;
 
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const OFFICERS: StatValue = StatValue::Count(CountFilter {
@@ -70,10 +70,6 @@ const DOUBLER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const COMMUNICATOR: CardRules = CardRules {

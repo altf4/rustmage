@@ -1,7 +1,7 @@
 //! Creature-powered effects use the actual sources and one damage batch.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const SWEEP: CardRules = CardRules {
@@ -69,10 +69,6 @@ const DAMAGE_BOOSTER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, PLUS_ONE_DAMAGE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[PLUS_ONE_DAMAGE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

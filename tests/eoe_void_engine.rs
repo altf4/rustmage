@@ -1,7 +1,7 @@
 //! Void follows actual public events across both players and the turn boundary.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const DISCOUNT: SpellReduction = SpellReduction {
@@ -23,10 +23,11 @@ const CONDITIONAL_SPELL: CardRules = CardRules {
             Instruction::Draw(PlayerSet::Controller, 1),
         ],
     ),
-    extras: &CardExtras {
-        cost_reductions: &[DISCOUNT],
-        ..CardExtras::EMPTY
-    },
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
+    }],
     ..CardRules::EMPTY
 };
 

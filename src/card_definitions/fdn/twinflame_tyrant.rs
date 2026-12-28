@@ -10,10 +10,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ReplacementSpec::DoubleOpponentDamage,
         )],
     }],
-
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::DoubleOpponentDamage],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

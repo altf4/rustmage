@@ -961,6 +961,9 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpponentEntryTapped(_)
                             | crate::cards::StaticAbilityFragment::ControlledEntryUntapped(_)
                             | crate::cards::StaticAbilityFragment::StaticCastRestriction(_)
+                            | crate::cards::StaticAbilityFragment::Replacement(..)
+                            | crate::cards::StaticAbilityFragment::CastTiming(_)
+                            | crate::cards::StaticAbilityFragment::CostReduction(crate::cards::SpellReduction { source_only: false, .. })
                     )
                 })
             })
@@ -983,19 +986,6 @@ impl Game {
                         | crate::cards::ZoneReplacementRule::ExileOpposingNontokenCreatureDeathWithCounter(_)
                 )
             )
-            || !self.state.objects[id as usize]
-                .card
-                .replacement_effects()
-                .is_empty()
-            || self.state.objects[id as usize]
-                .card
-                .cost_reductions()
-                .iter()
-                .any(|rule| !rule.source_only)
-            || !self.state.objects[id as usize]
-                .card
-                .cast_timing_grants()
-                .is_empty()
             || self.state.objects[id as usize].card.static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::FirstEquipZeroCost { .. } | crate::cards::StaticAbilityFragment::EquipTargetReduction(_) | crate::cards::StaticAbilityFragment::CantDrawCards | crate::cards::StaticAbilityFragment::OpponentDrawLimit(_) | crate::cards::StaticAbilityFragment::SkipEmptyLibraryDraws | crate::cards::StaticAbilityFragment::WinInsteadOfEmptyLibraryDraw | crate::cards::StaticAbilityFragment::ReplaceDrawWithTopExilePlay(_) | crate::cards::StaticAbilityFragment::ReplaceDrawWithLinkedFaceDownExile | crate::cards::StaticAbilityFragment::ReplaceDrawWithTopThreeChooseHandRestGraveyard | crate::cards::StaticAbilityFragment::OptionalAdditionalSurveilCards(_) | crate::cards::StaticAbilityFragment::ReplaceCyclingDrawWithSharedTypeCast | crate::cards::StaticAbilityFragment::LinkedExileFreeCastBySubtypeUnion(_) | crate::cards::StaticAbilityFragment::LinkedExileCreatureCounterCasting(_) | crate::cards::StaticAbilityFragment::LinkedExilePaidCast { .. })))
             || zone_replacements::card_provides_prevention(self.state.objects[id as usize].card)
             || self.state.objects[id as usize].card.graveyard_activation_scope().is_some()

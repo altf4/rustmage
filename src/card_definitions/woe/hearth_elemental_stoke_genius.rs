@@ -11,12 +11,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+        fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
     extras: &CardExtras {
         adventure_identity: Some("Hearth Elemental // Stoke Genius"),
         adventure_spell: Some(Card(5485)),
-        cost_reductions: &[REDUCTION],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

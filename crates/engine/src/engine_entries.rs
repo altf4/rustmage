@@ -1745,12 +1745,11 @@ impl Game {
             m.destination == Zone::Battlefield
                 && m.counters.has_any()
                 && (replacements::entry_kind_sensitive(self)
-                    || !m.before.card.replacement_effects().is_empty()
+                    || m.before.card.replacement_effects().next().is_some()
                     || self.state.static_sources.iter().any(|&id| {
                         self.state.objects[id as usize]
                             .card
                             .replacement_effects()
-                            .iter()
                             .any(|spec| spec.replaces_permanent_counters())
                     }))
         });
@@ -1925,7 +1924,6 @@ impl Game {
         card.entry_reveal_counter().is_some()
             || card
                 .replacement_effects()
-                .iter()
                 .any(|spec| matches!(spec, ReplacementSpec::SelfCounters { .. }))
             || self.state.roles.as_ref().is_some_and(|r| {
                 r.next_enchantment_creature_entry_counters != [0; 2]
@@ -1940,13 +1938,11 @@ impl Game {
                 && (replacements::entry_kind_sensitive(self)
                     || card
                         .replacement_effects()
-                        .iter()
                         .any(|spec| spec.replaces_permanent_counters())
                     || self.state.static_sources.iter().any(|&id| {
                         self.state.objects[id as usize]
                             .card
                             .replacement_effects()
-                            .iter()
                             .any(|spec| spec.replaces_permanent_counters())
                     }))
     }

@@ -33,14 +33,13 @@ const TYPE_REDUCTION: SpellReduction = SpellReduction {
 const TYPE_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, TYPE_REDUCTION)],
+    fragments: &[StaticAbilityFragment::CostReduction(TYPE_REDUCTION)],
 }];
 const TYPE_DISCOUNT: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: TYPE_GROUPS,
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::NonlandNoncreatureCardType),
-        cost_reductions: &[TYPE_REDUCTION],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

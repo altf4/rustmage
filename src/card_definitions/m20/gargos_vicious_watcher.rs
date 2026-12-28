@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, HYDRA_DISCOUNT)],
+        fragments: &[StaticAbilityFragment::CostReduction(HYDRA_DISCOUNT)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledCreatureTargetedBySpell,
@@ -32,9 +32,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[Instruction::FightSource],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[HYDRA_DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

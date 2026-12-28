@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const STAGGER: CardRules = CardRules {
@@ -35,10 +35,6 @@ const BOOSTER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, PLUS)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[PLUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

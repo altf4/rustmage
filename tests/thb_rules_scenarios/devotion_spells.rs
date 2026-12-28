@@ -24,14 +24,10 @@ const STORM: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[
-            StaticAbilityFragment::CostReduction(0, DISCOUNT),
+            StaticAbilityFragment::CostReduction(DISCOUNT),
             StaticAbilityFragment::SpellsCastByControllerUncounterableAtLeast(5),
         ],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const STORM_DAMAGE: CardRules = CardRules {

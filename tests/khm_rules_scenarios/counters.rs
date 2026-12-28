@@ -27,10 +27,6 @@ const PRAETOR: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::Replacement(1, HALF)],
         },
     ],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE, HALF],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const INCREMENT: CardRules = CardRules {
@@ -40,10 +36,6 @@ const INCREMENT: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, PLUS)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[PLUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const MIXED: CardRules = CardRules {

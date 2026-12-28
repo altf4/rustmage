@@ -20,12 +20,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[Instruction::ReturnToHand],
     ),
-    extras: &CardExtras {
-        target_cost_reduction: Some(&TargetSpellReduction {
-            rule: nonland(0),
-            discount: generic(3),
-        }),
-        ..CardExtras::EMPTY
-    },
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::TargetCostReduction(
+            TargetSpellReduction {
+                rule: nonland(0),
+                discount: generic(3),
+            },
+        )],
+    }],
     ..CardRules::EMPTY
 };

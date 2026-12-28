@@ -1,6 +1,6 @@
 //! Player poison replacement order and its turn-long prohibition.
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::replacements::ResumeMode;
 use rustmage_core::{cards::*, engine::*};
 
@@ -29,10 +29,6 @@ const LIMIT_RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, LIMIT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[LIMIT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const DOUBLE_RULES: CardRules = CardRules {
@@ -42,10 +38,6 @@ const DOUBLE_RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const ZERO_RULES: CardRules = CardRules {
@@ -55,10 +47,6 @@ const ZERO_RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, ZERO)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ZERO],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const PROLIFERATE_RULES: CardRules = CardRules {

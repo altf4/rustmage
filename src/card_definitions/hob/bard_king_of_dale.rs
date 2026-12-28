@@ -19,11 +19,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
     ],
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::DoubleTokens {
-            effects_only: false,
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

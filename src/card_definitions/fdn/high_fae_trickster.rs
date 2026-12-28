@@ -2,15 +2,11 @@
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 2,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CastTiming(0, CastFilter::Any)],
+    fragments: &[StaticAbilityFragment::CastTiming(CastFilter::Any)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 2),
     keywords: Keywords::FLASH.union(Keywords::FLYING),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        cast_timing_grants: &[CastFilter::Any],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -9,7 +9,7 @@ const REDUCTION: SpellReduction = SpellReduction {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+    fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
 }];
 const ARTIFACT: TargetSpec = TargetSpec::one(TargetRule::Object {
     zone: TargetZone::Battlefield,
@@ -24,10 +24,6 @@ const ARTIFACT: TargetSpec = TargetSpec::one(TargetRule::Object {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         exhaust: false,
         guard: ActivationGuard::Always,

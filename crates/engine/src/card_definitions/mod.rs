@@ -148,6 +148,7 @@ impl CardRules {
             index += 1;
         }
         let mut group = 0;
+        let mut replacement = 0;
         while group < self.static_groups.len() {
             let mut has_mode_gate = false;
             let mut fragment = 0;
@@ -185,6 +186,13 @@ impl CardRules {
                     "entry mode fragment consumer is not integrated"
                 );
                 match self.static_groups[group].fragments[fragment] {
+                    StaticAbilityFragment::Replacement(ability, _) => {
+                        assert!(
+                            ability as usize == replacement,
+                            "printed replacements must be numbered in ability order"
+                        );
+                        replacement += 1;
+                    }
                     StaticAbilityFragment::IntrinsicCreatureSubtypes(types) => {
                         assert!(
                             !types.is_empty()
@@ -705,7 +713,6 @@ pub struct CardExtras {
     pub mayhem_cost_alternatives: &'static [ManaCost],
     pub mayhem_land: bool,
     pub vehicle_stats: Option<Stats>,
-    pub replacement_effects: &'static [ReplacementSpec],
     pub additional_cost: Option<AdditionalCost>,
     pub graveyard_counter_cost: Option<u16>,
     pub collect_evidence: Option<(u16, u32)>,
@@ -746,7 +753,6 @@ pub struct CardExtras {
     pub flashback_additional: Option<AdditionalCost>,
     /// This spell's own printed casualty ability.
     pub casualty: Option<CasualtySpec>,
-    pub target_cost_reduction: Option<&'static TargetSpellReduction>,
     pub target_cost_increase: Option<&'static TargetSpellIncrease>,
     /// Generic mana this spell costs in addition during a turn other than its caster's.
     pub off_turn_spell_surcharge: u32,
@@ -755,12 +761,10 @@ pub struct CardExtras {
     pub behold_cast: Option<BeholdCastSpec>,
     /// Reveal an eligible card from the caster's hand or increase the spell's cost.
     pub reveal_hand_subtype_or_pay: Option<RevealHandSubtypeCost>,
-    pub cast_timing_grants: &'static [CastFilter],
     pub cast_timing_grants_all_players: bool,
     pub cast_timing_requires_opponent_spell: bool,
     pub self_cast_timing: Option<SelfCastTiming>,
     pub cast_timing_guard: StepGuard,
-    pub cost_reductions: &'static [SpellReduction],
     pub cost_alternatives: &'static [ManaCost],
     /// One printed Phyrexian symbol, included in the face's colored base cost.
     pub phyrexian_spell_symbol: Option<ChoiceColor>,
@@ -916,7 +920,6 @@ impl CardExtras {
         mayhem_cost_alternatives: &[],
         mayhem_land: false,
         vehicle_stats: None,
-        replacement_effects: &[],
         additional_cost: None,
         graveyard_counter_cost: None,
         collect_evidence: None,
@@ -946,18 +949,15 @@ impl CardExtras {
         flashback_cost_alternatives: &[],
         flashback_additional: None,
         casualty: None,
-        target_cost_reduction: None,
         target_cost_increase: None,
         off_turn_spell_surcharge: 0,
         additional_target_mana: None,
         behold_cast: None,
         reveal_hand_subtype_or_pay: None,
-        cast_timing_grants: &[],
         cast_timing_grants_all_players: false,
         cast_timing_requires_opponent_spell: false,
         self_cast_timing: None,
         cast_timing_guard: StepGuard::Always,
-        cost_reductions: &[],
         cost_alternatives: &[],
         phyrexian_spell_symbol: None,
         phyrexian_spell_symbols: &[],

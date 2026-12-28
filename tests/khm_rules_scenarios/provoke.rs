@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const DAMAGE_AND_GROW: CardRules = CardRules {
@@ -24,10 +24,6 @@ const INTERCEPT: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REDIRECT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REDIRECT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

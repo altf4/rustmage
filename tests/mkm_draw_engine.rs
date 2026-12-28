@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const LIBRARY_EMPTY: StatValue = StatValue::ControllerLibraryEmpty;
@@ -276,13 +276,12 @@ const DRAW_REDUCTION_GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CastTiming(0, CastFilter::Any)],
+        fragments: &[StaticAbilityFragment::CastTiming(CastFilter::Any)],
     },
     StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(
-            0,
             OPPONENT_DRAW_REDUCTION,
         )],
     },
@@ -290,11 +289,6 @@ const DRAW_REDUCTION_GROUPS: &[StaticAbilityGroup] = &[
 const DRAW_REDUCTION_PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: DRAW_REDUCTION_GROUPS,
-    extras: &CardExtras {
-        cast_timing_grants: &[CastFilter::Any],
-        cost_reductions: &[OPPONENT_DRAW_REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

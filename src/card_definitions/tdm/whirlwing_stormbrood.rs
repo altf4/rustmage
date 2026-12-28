@@ -15,14 +15,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 2,
         first_layer: AbilityLayer::Rule,
         fragments: &[
-            StaticAbilityFragment::CastTiming(0, CastFilter::Sorcery),
-            StaticAbilityFragment::CastTiming(1, CastFilter::Subtype("Dragon")),
+            StaticAbilityFragment::CastTiming(CastFilter::Sorcery),
+            StaticAbilityFragment::CastTiming(CastFilter::Subtype("Dragon")),
         ],
     }],
     extras: &CardExtras {
         adventure_identity: Some("Whirlwing Stormbrood // Dynamic Soar"),
         omen_spell: Some(Card(5227)),
-        cast_timing_grants: &[CastFilter::Sorcery, CastFilter::Subtype("Dragon")],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

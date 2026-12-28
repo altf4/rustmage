@@ -20,7 +20,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::TargetCostReduction(
-            0,
             TargetSpellReduction {
                 rule: TargetRule::Object {
                     zone: TargetZone::Battlefield,
@@ -39,24 +38,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         )],
     }],
-    extras: &CardExtras {
-        target_cost_reduction: Some(&TargetSpellReduction {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: true,
-                min_mana: 0,
-                max_mana: 4294967295,
-            },
-            discount: ManaCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 3,
-            },
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

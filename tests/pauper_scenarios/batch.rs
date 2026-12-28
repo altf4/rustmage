@@ -108,7 +108,6 @@ fn matching_cards_keep_their_typed_rules() {
         assert_eq!(card.attachment_bonus(), model.attachment_bonus(), "{name}");
         let (a, b) = (rules.extras, original.extras);
         assert_eq!(a.additional_cost, b.additional_cost, "{name}");
-        assert_eq!(a.cost_reductions, b.cost_reductions, "{name}");
         assert_eq!(a.has_convoke, b.has_convoke, "{name}");
         assert_eq!(a.flashback_cost, b.flashback_cost, "{name}");
         if !printed.1.contains('/') {

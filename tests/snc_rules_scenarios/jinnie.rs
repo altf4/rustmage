@@ -1,6 +1,6 @@
 //! One optional recipe replaces a whole token event while preserving instructions.
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const CAT: Card = Card::from_catalogue_id(5252);
@@ -14,10 +14,6 @@ const PLAYER_CHOICE: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, WHOLE_BATCH)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[WHOLE_BATCH],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const MIXED: CardRules = CardRules {

@@ -18,14 +18,10 @@ const fn payment(blue: u32, black: u32, red: u32, green: u32) -> ManaCost {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 6),
-    extras: &CardExtras {
-        cost_reductions: &[PARTY_DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, PARTY_DISCOUNT)],
+        fragments: &[StaticAbilityFragment::CostReduction(PARTY_DISCOUNT)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

@@ -1,7 +1,7 @@
 //! A single damage event can affect different sets of players and permanents.
 
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::characteristic_layers::AnimationTypeMode;
 use rustmage_core::{cards::*, engine::*};
 
@@ -26,10 +26,6 @@ const REDIRECTOR: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REDIRECT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REDIRECT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

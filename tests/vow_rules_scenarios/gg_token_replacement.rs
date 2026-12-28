@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const DOUBLE: CardRules = CardRules {
@@ -24,10 +24,6 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const EXTRA: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
-    extras: &CardExtras {
-        replacement_effects: &[ADD],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 fn count(g: &Game, p: Player, card: Card) -> usize {

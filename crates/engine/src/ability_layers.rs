@@ -1544,9 +1544,11 @@ pub enum StaticAbilityFragment {
     LiveBonus(u16, LiveStaticEffect),
     LiveKeywords(u16, LiveStaticEffect),
     LiveBlockRestriction(u16, LiveStaticEffect),
+    /// The ordinal is the printed ability identity stored in replacement
+    /// choices. It must match traversal order, including identical effects.
     Replacement(u16, ReplacementSpec),
-    CastTiming(u16, CastFilter),
-    CostReduction(u16, SpellReduction),
+    CastTiming(CastFilter),
+    CostReduction(SpellReduction),
     /// Generic reduction for plotting a card from hand.
     PlotCostReduction(u32),
     /// The controller can foretell during any turn and pays less for the special action.
@@ -1573,7 +1575,7 @@ pub enum StaticAbilityFragment {
     FirstEquipZeroCost {
         condition: StatValue,
     },
-    TargetCostReduction(u16, TargetSpellReduction),
+    TargetCostReduction(TargetSpellReduction),
     CombatRestriction(CombatRestriction),
     /// The source cannot be the sole declared attacker or blocker.
     CantAttackOrBlockAlone,

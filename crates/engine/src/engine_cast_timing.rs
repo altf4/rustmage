@@ -170,7 +170,7 @@ impl Game {
                 let provider = &self.state.objects[source as usize];
                 self.on_battlefield(source)
                     && self.printed_abilities_available(source)
-                    && !provider.card.cast_timing_grants().is_empty()
+                    && provider.card.cast_timing_grants().next().is_some()
                     && (provider.controller == actor
                         || provider.card.cast_timing_grants_all_players())
                     && (!provider.card.cast_timing_requires_opponent_spell()
@@ -181,7 +181,7 @@ impl Game {
                         self.object_ref(source),
                         provider.tapped,
                     )
-                    && provider.card.cast_timing_grants().iter().any(|filter| {
+                    && provider.card.cast_timing_grants().any(|filter| {
                         filter.matches_characteristics_with_legendary(
                             chosen,
                             chosen.fixed_mana_value(),

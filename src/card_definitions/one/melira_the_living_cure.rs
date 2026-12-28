@@ -38,9 +38,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ability: 0,
         }],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[LIMIT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

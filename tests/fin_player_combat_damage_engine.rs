@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const BALL: CardRules = CardRules {
@@ -50,10 +50,6 @@ const TURTLE: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REDIRECT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REDIRECT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const PROTECTOR: CardRules = CardRules {
@@ -312,10 +308,6 @@ fn a_damage_receipt_places_scaled_poison_as_one_replaceable_event_after_the_sour
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, ADD_POISON)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[ADD_POISON],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[

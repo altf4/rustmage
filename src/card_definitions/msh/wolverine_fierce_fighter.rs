@@ -29,9 +29,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[Instruction::FightSource],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::HealPreviousDamageToSelf],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

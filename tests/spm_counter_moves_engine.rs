@@ -1,7 +1,7 @@
 //! Counter transfers and active-player resolution payments use the replacement scheduler.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -104,10 +104,6 @@ const BLOCK_PLACEMENT: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, ZERO)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ZERO],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const ADD_COUNTER: CardRules = CardRules {
@@ -117,10 +113,6 @@ const ADD_COUNTER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, INCREASE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[INCREASE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

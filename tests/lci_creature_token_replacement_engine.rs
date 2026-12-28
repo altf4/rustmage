@@ -1,7 +1,7 @@
 //! A creation replacement changes quantities of matching recipes in the same event.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -20,10 +20,6 @@ const TRIPLER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, TRIPLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[TRIPLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const ADD: ReplacementSpec = ReplacementSpec::AddToken(SPIRIT);
@@ -34,10 +30,6 @@ const ADDER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, ADD)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ADD],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

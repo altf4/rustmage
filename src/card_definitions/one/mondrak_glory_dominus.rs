@@ -45,9 +45,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: false,
         once_per_turn: false,
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

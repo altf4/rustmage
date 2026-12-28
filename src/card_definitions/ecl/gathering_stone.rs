@@ -35,11 +35,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+        fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::CreatureType),
-        cost_reductions: &[REDUCTION],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

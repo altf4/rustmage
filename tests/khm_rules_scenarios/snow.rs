@@ -150,13 +150,12 @@ const SNOW_BOUNCER: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     extras: &CardExtras {
         snow: true,
-        cost_reductions: &[SNOW_AFFINITY],
         ..CardExtras::EMPTY
     },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, SNOW_AFFINITY)],
+        fragments: &[StaticAbilityFragment::CostReduction(SNOW_AFFINITY)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,

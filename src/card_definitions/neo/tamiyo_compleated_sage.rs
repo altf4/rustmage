@@ -101,7 +101,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             primary: ChoiceColor::Green,
             secondary: ChoiceColor::Blue,
         }],
-        replacement_effects: &[ReplacementSpec::Compleated],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

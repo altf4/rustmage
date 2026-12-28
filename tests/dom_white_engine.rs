@@ -153,10 +153,6 @@ fn legendary_mana_samples_colored_creatures_and_planeswalkers_and_can_yield_zero
 const SHIELD_PREVENTION: ReplacementSpec = ReplacementSpec::PreventDamageToEquippedCreature(2);
 const EQUIPPED_DAMAGE_PREVENTION: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        replacement_effects: &[SHIELD_PREVENTION],
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,

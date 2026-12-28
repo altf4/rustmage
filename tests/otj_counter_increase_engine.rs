@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
@@ -41,10 +41,6 @@ const DOUBLER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -208,10 +204,6 @@ fn counter_replacement_matches_the_union_of_current_recipient_types_on_board_and
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, INCREASE)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[INCREASE],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[(Card::from_name("Short Bow").unwrap(), &PROVIDER)]);

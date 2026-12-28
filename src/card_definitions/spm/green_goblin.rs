@@ -10,7 +10,7 @@ const GOBLIN_FORMULA: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, GRAVEYARD_REDUCTION)],
+        fragments: &[StaticAbilityFragment::CostReduction(GRAVEYARD_REDUCTION)],
     },
     StaticAbilityGroup {
         line: 1,
@@ -23,9 +23,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::FLYING.union(Keywords::MENACE),
     static_groups: GOBLIN_FORMULA,
-    extras: &CardExtras {
-        cost_reductions: &[GRAVEYARD_REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

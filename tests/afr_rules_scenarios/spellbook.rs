@@ -637,7 +637,7 @@ const GRAVE_COST: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, CAST_DISCOUNT)],
+        fragments: &[StaticAbilityFragment::CostReduction(CAST_DISCOUNT)],
     },
     StaticAbilityGroup {
         line: 2,
@@ -666,7 +666,6 @@ const GRAVE_CASTER: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     static_groups: GRAVE_COST,
     extras: &rustmage_core::cards::authored::CardExtras {
-        cost_reductions: &[CAST_DISCOUNT],
         ..rustmage_core::cards::authored::CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {

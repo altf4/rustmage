@@ -1,7 +1,7 @@
 //! Shared gameplay routes used by the GRN Boros cards.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -18,10 +18,6 @@ const REPLACE_CREATURE_RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REPLACE_CREATURE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REPLACE_CREATURE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const MIXED_TOKENS: CardRules = CardRules {
@@ -453,10 +449,6 @@ const REPLACE_ARTIFACT_RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REPLACE_ARTIFACT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REPLACE_ARTIFACT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

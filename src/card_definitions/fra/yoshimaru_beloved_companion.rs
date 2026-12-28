@@ -55,15 +55,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         )],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::Counters {
-            filter: ReplacementFilter::Creature,
-            kind: Some(CounterKind::PlusOne),
-            factor: 1,
-            add: 1,
-            effects_only: false,
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -3,7 +3,7 @@ mod harald;
 mod invasion;
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, object, one};
+use rustmage_core::cards::authored::{CardRules, object, one};
 use rustmage_core::{cards::*, engine::*};
 
 const CHOOSE_CREATURE: Instruction = Instruction::ChooseObjects {
@@ -560,10 +560,6 @@ fn adding_a_token_to_the_creation_event_applies_once_across_mixed_copy_groups() 
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, EXTRA)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[EXTRA],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let provider = Card::from_name("Candy Trail").unwrap();

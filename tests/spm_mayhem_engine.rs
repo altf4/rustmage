@@ -15,7 +15,7 @@ const GRANT_GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, GRAVEYARD_REDUCTION)],
+        fragments: &[StaticAbilityFragment::CostReduction(GRAVEYARD_REDUCTION)],
     },
     StaticAbilityGroup {
         line: 1,
@@ -26,10 +26,6 @@ const GRANT_GROUPS: &[StaticAbilityGroup] = &[
 const GRANT: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GRANT_GROUPS,
-    extras: &CardExtras {
-        cost_reductions: &[GRAVEYARD_REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const MAYHEM_REWARD: &[Instruction] = &[

@@ -384,7 +384,6 @@ pub(super) fn omen_spell(card: Card) -> Option<Card> { super::authored::extras(c
 pub(super) fn omen_parent(card: Card) -> Option<Card> { super::authored::extras(card).omen_parent }
 pub(super) fn warp_cost(card: Card) -> Option<ManaCost> { super::authored::extras(card).warp_cost }
 pub(super) fn vehicle_stats(card: Card) -> Option<Stats> { super::authored::extras(card).vehicle_stats }
-pub(super) fn replacement_effects(card: Card) -> &'static [ReplacementSpec] { super::authored::extras(card).replacement_effects }
 pub(super) fn additional_cost(card: Card) -> Option<AdditionalCost> { super::authored::extras(card).additional_cost }
 pub(super) fn collect_evidence(card: Card) -> Option<(u16, u32)> { super::authored::extras(card).collect_evidence }
 pub(super) fn bargain_reduction(card: Card) -> Option<u32> { super::authored::extras(card).bargain_reduction }
@@ -396,9 +395,6 @@ pub(super) fn kicked_entry_counters(card: Card) -> u16 { super::authored::extras
 pub(super) fn offspring_cost(card: Card) -> Option<ManaCost> { super::authored::extras(card).offspring_cost }
 pub(super) fn offspring_copy(card: Card) -> Option<Card> { super::authored::extras(card).offspring_copy }
 pub(super) fn flashback_cost(card: Card) -> Option<ManaCost> { super::authored::extras(card).flashback_cost }
-pub(super) fn target_cost_reduction(card: Card) -> Option<&'static TargetSpellReduction> { super::authored::extras(card).target_cost_reduction }
-pub(super) fn cast_timing_grants(card: Card) -> &'static [CastFilter] { super::authored::extras(card).cast_timing_grants }
-pub(super) fn cost_reductions(card: Card) -> &'static [SpellReduction] { super::authored::extras(card).cost_reductions }
 pub(super) fn cost_alternatives(card: Card) -> &'static [ManaCost] { super::authored::extras(card).cost_alternatives }
 pub(super) fn entry_counter_rules(card: Card) -> &'static [EntryCounterRule] { super::authored::extras(card).entry_counter_rules }
 pub(super) fn starting_loyalty(card: Card) -> u64 { super::authored::extras(card).starting_loyalty }

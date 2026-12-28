@@ -12,14 +12,13 @@ const REDUCTION: SpellReduction = SpellReduction {
 const STATIC: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+    fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: STATIC,
     extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
         zone_replacement: Some(
             ZoneReplacementRule::ExileOpposingNontokenCreatureDeathLinked { life: 2 },
         ),

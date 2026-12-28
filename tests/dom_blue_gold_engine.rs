@@ -25,14 +25,10 @@ const HISTORIC_OBSERVER: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[
-            StaticAbilityFragment::CastTiming(0, CastFilter::Historic),
+            StaticAbilityFragment::CastTiming(CastFilter::Historic),
             StaticAbilityFragment::CannotBeBlockedAfterHistoricCast,
         ],
     }],
-    extras: &CardExtras {
-        cast_timing_grants: &[CastFilter::Historic],
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SpellCast {
             relation: CastRelation::You,

@@ -1,7 +1,7 @@
 //! The shared actual-damage receipt and distinct target roles used by Enter the God-Eternals.
 
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -32,10 +32,6 @@ const PREVENT_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const PREVENTER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: PREVENT_GROUPS,
-    extras: &CardExtras {
-        replacement_effects: &[PREVENT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const REDIRECT: ReplacementSpec = ReplacementSpec::RedirectControlledDamageToSource;
@@ -47,10 +43,6 @@ const REDIRECT_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const REDIRECTOR: CardRules = CardRules {
     effect: Effect::Creature(3, 7),
     static_groups: REDIRECT_GROUPS,
-    extras: &CardExtras {
-        replacement_effects: &[REDIRECT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const PROTECT_PLAYER: CardRules = CardRules {

@@ -74,16 +74,6 @@ macro_rules! counter_replacement {
                     },
                 )],
             }],
-            extras: &CardExtras {
-                replacement_effects: &[ReplacementSpec::Counters {
-                    filter: ReplacementFilter::Permanent,
-                    kind: None,
-                    factor: $factor,
-                    add: $add,
-                    effects_only: false,
-                }],
-                ..CardExtras::EMPTY
-            },
             ..CardRules::EMPTY
         }
     };

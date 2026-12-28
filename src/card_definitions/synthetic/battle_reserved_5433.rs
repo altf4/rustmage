@@ -13,9 +13,5 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
-    extras: &CardExtras {
-        replacement_effects: &[SPEC],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

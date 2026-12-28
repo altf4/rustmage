@@ -4,7 +4,7 @@ use crate::eld::branch;
 use crate::support::*;
 use Player::{P0, P1};
 use rustmage_core::{
-    cards::authored::{CardExtras, CardRules, one},
+    cards::authored::{CardRules, one},
     cards::*,
     engine::*,
 };
@@ -18,10 +18,6 @@ const WARD: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REMOVE_ONE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REMOVE_ONE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const BYPASS: CardRules = CardRules {
@@ -134,10 +130,6 @@ fn recipient_color_checks_follow_redirection_and_only_positive_damage() {
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, REDIRECT)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[REDIRECT],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _rules =
@@ -241,10 +233,6 @@ fn seven_red_overrides_the_division_but_a_lower_payment_keeps_every_share() {
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, BONUS)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[BONUS],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     const COPY: CardRules = CardRules {
@@ -356,10 +344,6 @@ fn prevention_can_continue_at_zero_when_removal_is_not_a_condition() {
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, PREVENT)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[PREVENT],
-            ..CardExtras::EMPTY
-        },
         ..WARD
     };
     let _scope = fixture_rules::activate(&[(Card::HillGiant, &PERMANENT)]);

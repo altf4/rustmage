@@ -45,7 +45,7 @@ const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 3,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+        fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     },
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -54,9 +54,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         .union(Keywords::VIGILANCE)
         .union(Keywords::HASTE),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

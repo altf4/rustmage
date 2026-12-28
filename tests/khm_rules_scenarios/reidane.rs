@@ -227,10 +227,6 @@ const SHIELD: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, WARD_DAMAGE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[WARD_DAMAGE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const SWEEP: CardRules = CardRules {
@@ -258,10 +254,6 @@ const AMPLIFIER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, MULTIPLY)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[MULTIPLY],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

@@ -90,9 +90,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             once_per_turn: false,
         },
     ],
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::DoubleEquippedDamage],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

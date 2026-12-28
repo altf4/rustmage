@@ -18,9 +18,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[Instruction::DamageAllTargetsScaled(AmountValue::Fixed(6))],
     ),
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        ..CardExtras::EMPTY
-    },
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
+    }],
     ..CardRules::EMPTY
 };

@@ -26,9 +26,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             colored: [1, 0, 0, 0, 0, 0],
             generic: 1,
         }),
-        replacement_effects: &[ReplacementSpec::DoubleTokens {
-            effects_only: false,
-        }],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

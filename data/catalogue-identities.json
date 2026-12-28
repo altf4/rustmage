@@ -94990,10 +94990,6 @@
       "Option<Stats>"
     ],
     [
-      "replacement_effects",
-      "&'static [ReplacementSpec]"
-    ],
-    [
       "additional_cost",
       "Option<AdditionalCost>"
     ],
@@ -95036,18 +95032,6 @@
     [
       "flashback_cost",
       "Option<ManaCost>"
-    ],
-    [
-      "target_cost_reduction",
-      "Option<&'static TargetSpellReduction>"
-    ],
-    [
-      "cast_timing_grants",
-      "&'static [CastFilter]"
-    ],
-    [
-      "cost_reductions",
-      "&'static [SpellReduction]"
     ],
     [
       "cost_alternatives",

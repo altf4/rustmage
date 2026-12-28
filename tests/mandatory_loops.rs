@@ -145,10 +145,6 @@ fn entry_history_damage_replacement_observer_excludes_the_closed_loop_proof() {
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, REPLACEMENT)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[REPLACEMENT],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _scope =
@@ -183,12 +179,8 @@ fn a_spell_that_gets_cheaper_after_artifact_entries_can_interrupt_a_cycle() {
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+            fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
         }],
-        extras: &CardExtras {
-            cost_reductions: &[REDUCTION],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let disenchant = Card::from_name("Disenchant").unwrap();

@@ -3,12 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CastTiming(0, CastFilter::Sorcery)],
+        fragments: &[StaticAbilityFragment::CastTiming(CastFilter::Sorcery)],
     }],
-    extras: &CardExtras {
-        cast_timing_grants: &[CastFilter::Sorcery],
-        ..CardExtras::EMPTY
-    },
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,

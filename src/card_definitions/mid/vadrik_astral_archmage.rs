@@ -3,16 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(
-            0,
-            SpellReduction {
-                source_only: false,
-                filter: CastFilter::InstantSorcery,
-                amount: SpellReductionAmount::SourcePower,
-                turn: CostTurn::Any,
-                guard: StepGuard::Always,
-            },
-        )],
+        fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
+            source_only: false,
+            filter: CastFilter::InstantSorcery,
+            amount: SpellReductionAmount::SourcePower,
+            turn: CostTurn::Any,
+            guard: StepGuard::Always,
+        })],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DayNightChanged,
@@ -24,13 +21,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     extras: &CardExtras {
-        cost_reductions: &[SpellReduction {
-            source_only: false,
-            filter: CastFilter::InstantSorcery,
-            amount: SpellReductionAmount::SourcePower,
-            turn: CostTurn::Any,
-            guard: StepGuard::Always,
-        }],
         establishes_day_as_enters: true,
         ..CardExtras::EMPTY
     },

@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const INCREASE: ReplacementSpec = ReplacementSpec::Counters {
@@ -21,10 +21,6 @@ const MENTOR: CardRules = CardRules {
         ..CardRules::EMPTY.enters
     },
     static_groups: STATIC,
-    extras: &CardExtras {
-        replacement_effects: &[INCREASE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const PLACEMENT: CardRules = CardRules {

@@ -273,30 +273,17 @@ const TAX: CardRules = CardRules {
 const REDUCTION_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(
-        0,
-        SpellReduction {
-            source_only: false,
-            filter: CastFilter::Any,
-            amount: SpellReductionAmount::Fixed(1),
-            turn: CostTurn::Any,
-            guard: StepGuard::Always,
-        },
-    )],
+    fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
+        source_only: false,
+        filter: CastFilter::Any,
+        amount: SpellReductionAmount::Fixed(1),
+        turn: CostTurn::Any,
+        guard: StepGuard::Always,
+    })],
 }];
 const REDUCER: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: REDUCTION_GROUPS,
-    extras: &CardExtras {
-        cost_reductions: &[SpellReduction {
-            source_only: false,
-            filter: CastFilter::Any,
-            amount: SpellReductionAmount::Fixed(1),
-            turn: CostTurn::Any,
-            guard: StepGuard::Always,
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

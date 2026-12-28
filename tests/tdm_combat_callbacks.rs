@@ -177,10 +177,6 @@ const FOOD_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const ADD_FOOD: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: FOOD_GROUPS,
-    extras: &CardExtras {
-        replacement_effects: &[ADD_FOOD_SPEC],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const SUPPRESS: CardRules = CardRules {

@@ -20,7 +20,7 @@ const STATIC: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+        fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     },
     StaticAbilityGroup {
         line: 1,
@@ -32,11 +32,6 @@ const STATIC: &[StaticAbilityGroup] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: STATIC,
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        replacement_effects: &[DOUBLE_COUNTERS],
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         exhaust: false,
         guard: ActivationGuard::Always,

@@ -37,8 +37,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::Destroy],
         },
     ]),
-    extras: &CardExtras {
-        cost_reductions: &[SpellReduction {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
             source_only: true,
             filter: CastFilter::Any,
             amount: SpellReductionAmount::Fixed(2),
@@ -48,8 +50,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: Some(1),
                 maximum: None,
             },
-        }],
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
     ..CardRules::EMPTY
 };

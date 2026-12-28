@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const CLUE: Card = Card::from_catalogue_id(5296);
@@ -791,10 +791,6 @@ const INCREASE: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DAMAGE_INCREASE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DAMAGE_INCREASE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -807,10 +803,6 @@ fn mom_damage_replacement_checks_the_dealer_and_recipient() {
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, DAMAGE_MULTIPLIER)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[DAMAGE_MULTIPLIER],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[

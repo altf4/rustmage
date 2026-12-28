@@ -9,7 +9,7 @@ const FIRST_LEGEND: SpellReduction = SpellReduction {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, FIRST_LEGEND)],
+    fragments: &[StaticAbilityFragment::CostReduction(FIRST_LEGEND)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -31,7 +31,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::May { skip: 1 }, Instruction::TransformSource],
     }],
     extras: &CardExtras {
-        cost_reductions: &[FIRST_LEGEND],
         transforming_double_face: true,
         ..CardExtras::EMPTY
     },

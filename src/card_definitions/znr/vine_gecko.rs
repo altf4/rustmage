@@ -11,12 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, FIRST_KICKED)],
+        fragments: &[StaticAbilityFragment::CostReduction(FIRST_KICKED)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[FIRST_KICKED],
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SpellCast {
             relation: CastRelation::You,

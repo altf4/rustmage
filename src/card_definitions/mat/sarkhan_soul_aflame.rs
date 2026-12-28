@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, DRAGON_DISCOUNT)],
+        fragments: &[StaticAbilityFragment::CostReduction(DRAGON_DISCOUNT)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SubtypeEntersYou("Dragon"),
@@ -21,9 +21,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::CopyEnteringOnSourceUntilEndKeepingName,
         ],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[DRAGON_DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

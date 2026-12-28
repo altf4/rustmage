@@ -25,7 +25,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(
-            0,
             GRAVE_CREATURE_REDUCTION,
         )],
     }],
@@ -43,9 +42,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             minimum: 4,
         }],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[GRAVE_CREATURE_REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

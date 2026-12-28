@@ -27,11 +27,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Rule,
         fragments: &[
-            StaticAbilityFragment::CostReduction(0, DISCOUNTS[0]),
-            StaticAbilityFragment::CostReduction(1, DISCOUNTS[1]),
-            StaticAbilityFragment::CostReduction(2, DISCOUNTS[2]),
-            StaticAbilityFragment::CostReduction(3, DISCOUNTS[3]),
-            StaticAbilityFragment::CostReduction(4, DISCOUNTS[4]),
+            StaticAbilityFragment::CostReduction(DISCOUNTS[0]),
+            StaticAbilityFragment::CostReduction(DISCOUNTS[1]),
+            StaticAbilityFragment::CostReduction(DISCOUNTS[2]),
+            StaticAbilityFragment::CostReduction(DISCOUNTS[3]),
+            StaticAbilityFragment::CostReduction(DISCOUNTS[4]),
         ],
     }],
     triggers: &[TriggeredAbility {
@@ -54,9 +54,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::DamagePlayers(PlayerSet::Opponent, 4),
         ],
     }],
-    extras: &CardExtras {
-        cost_reductions: DISCOUNTS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

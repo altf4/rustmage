@@ -1,7 +1,7 @@
 //! A copied token's acquired death ability is independent of its delayed sacrifice.
 
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
@@ -63,10 +63,6 @@ const DOUBLER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const DOG: Card = Card::from_catalogue_id(5256);
@@ -77,10 +73,6 @@ const SUBSTITUTER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REPLACE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REPLACE],
-        ..CardExtras::EMPTY
-    },
     ..DOUBLER
 };
 

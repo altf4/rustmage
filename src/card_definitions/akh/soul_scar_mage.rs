@@ -22,9 +22,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             toughness: 1,
         }],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DAMAGE_TO_COUNTERS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

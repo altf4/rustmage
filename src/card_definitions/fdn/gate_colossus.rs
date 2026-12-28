@@ -21,7 +21,7 @@ const AFFINITY: SpellReduction = SpellReduction {
 const STATIC_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, AFFINITY)],
+    fragments: &[StaticAbilityFragment::CostReduction(AFFINITY)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(8, 8),
@@ -40,9 +40,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     static_groups: STATIC_GROUPS,
-    extras: &CardExtras {
-        cost_reductions: &[AFFINITY],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

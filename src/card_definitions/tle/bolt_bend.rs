@@ -3,8 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::SingleTargetStackObject)),
         &[Instruction::ChangeSingleStackTarget],
     ),
-    extras: &CardExtras {
-        cost_reductions: &[SpellReduction {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
             source_only: true,
             filter: CastFilter::Any,
             amount: SpellReductionAmount::Fixed(3),
@@ -14,8 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: Some(4),
                 maximum: None,
             },
-        }],
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
     ..CardRules::EMPTY
 };

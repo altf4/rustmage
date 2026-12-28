@@ -3,10 +3,7 @@
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::{
-    cards::{
-        authored::{CardExtras, CardRules},
-        *,
-    },
+    cards::{authored::CardRules, *},
     engine::{
         ability_world::CharacteristicWorld,
         funding::{FundingGoal, FundingState},
@@ -150,12 +147,8 @@ const REDUCED_SPELL: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, SACRIFICE_DISCOUNT)],
+        fragments: &[StaticAbilityFragment::CostReduction(SACRIFICE_DISCOUNT)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[SACRIFICE_DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

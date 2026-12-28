@@ -25,7 +25,7 @@ const GRAVE_COST: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, CAST_DISCOUNT)],
+        fragments: &[StaticAbilityFragment::CostReduction(CAST_DISCOUNT)],
     },
     StaticAbilityGroup {
         line: 2,
@@ -54,10 +54,6 @@ const GRAVE_COST: &[StaticAbilityGroup] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     static_groups: GRAVE_COST,
-    extras: &CardExtras {
-        cost_reductions: &[CAST_DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::Single(TargetSpec {

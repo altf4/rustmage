@@ -13,7 +13,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         has_convoke: true,
         entry_choice: Some(EntryChoiceKind::CreatureType),
-        replacement_effects: &[ReplacementSpec::DoubleControlledChosenTypeDamage],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

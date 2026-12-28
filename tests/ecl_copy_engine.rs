@@ -540,10 +540,6 @@ const CROWN_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const CROWN: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: CROWN_GROUPS,
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::FirstTokensCopyAttached],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 fn equipped_crown(g: &mut Game, player: Player, recipient: CardId) -> CardId {

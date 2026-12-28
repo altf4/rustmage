@@ -23,7 +23,6 @@ const fn provider(extras: &'static CardExtras, groups: &'static [StaticAbilityGr
     }
 }
 const JAYA_EXTRAS: CardExtras = CardExtras {
-    replacement_effects: &[JAYA],
     ..CardExtras::EMPTY
 };
 const JAYA_RULES: CardRules = provider(
@@ -35,7 +34,6 @@ const JAYA_RULES: CardRules = provider(
     }],
 );
 const WANDERER_EXTRAS: CardExtras = CardExtras {
-    replacement_effects: &[WANDERER],
     ..CardExtras::EMPTY
 };
 const WANDERER_RULES: CardRules = provider(
@@ -47,7 +45,6 @@ const WANDERER_RULES: CardRules = provider(
     }],
 );
 const GIDEON_EXTRAS: CardExtras = CardExtras {
-    replacement_effects: &[GIDEON],
     ..CardExtras::EMPTY
 };
 const GIDEON_RULES: CardRules = provider(

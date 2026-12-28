@@ -640,10 +640,6 @@ const GEORDI: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, GEORDI_DOUBLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[GEORDI_DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const PLACE_CHARGE: CardRules = CardRules {

@@ -14,43 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(
-            0,
-            SpellReduction {
-                source_only: true,
-                filter: CastFilter::Any,
-                amount: SpellReductionAmount::Stat {
-                    value: StatValue::Sum(&[
-                        StatValue::Count(CountFilter {
-                            zone: CountZone::Battlefield,
-                            relation: 0,
-                            kind: 0,
-                            exclude: 0,
-                            subtype: Some("Cave"),
-                            basic: false,
-                            other: false,
-                            cards_only: false,
-                        }),
-                        StatValue::Count(CountFilter {
-                            zone: CountZone::Graveyard,
-                            relation: 0,
-                            kind: 0,
-                            exclude: 0,
-                            subtype: Some("Cave"),
-                            basic: false,
-                            other: false,
-                            cards_only: true,
-                        }),
-                    ]),
-                    factor: 1,
-                },
-                turn: CostTurn::Any,
-                guard: StepGuard::Always,
-            },
-        )],
-    }],
-    extras: &CardExtras {
-        cost_reductions: &[SpellReduction {
+        fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
             source_only: true,
             filter: CastFilter::Any,
             amount: SpellReductionAmount::Stat {
@@ -80,8 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             turn: CostTurn::Any,
             guard: StepGuard::Always,
-        }],
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
     ..CardRules::EMPTY
 };

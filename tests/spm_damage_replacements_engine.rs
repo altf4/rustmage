@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -14,10 +14,6 @@ const PREVENTING_CREATURE: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, PREVENT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[PREVENT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -52,10 +48,6 @@ const REDIRECTING_AURA: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::Replacement(0, REDIRECT)],
         },
     ],
-    extras: &CardExtras {
-        replacement_effects: &[REDIRECT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -107,10 +99,6 @@ const REFLECTOR: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REFLECT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REFLECT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const DOUBLE_DAMAGE: ReplacementSpec = ReplacementSpec::DoubleOpponentDamage;
@@ -121,10 +109,6 @@ const DOUBLER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE_DAMAGE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE_DAMAGE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

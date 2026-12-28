@@ -1,6 +1,6 @@
 //! Weighted player-attack requirements and live/LKI graveyard-copy targeting.
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const GRAVEYARD: TargetRule = TargetRule::Object {
@@ -87,10 +87,14 @@ const ATTACK_TAX: CardRules = CardRules {
 };
 const TOKEN_DOUBLER: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::DoubleTokens { effects_only: true }],
-        ..CardExtras::EMPTY
-    },
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(
+            0,
+            ReplacementSpec::DoubleTokens { effects_only: true },
+        )],
+    }],
     ..CardRules::EMPTY
 };
 

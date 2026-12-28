@@ -15,7 +15,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::CardName),
-        replacement_effects: &[PREVENT],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -1,7 +1,7 @@
 //! Independent outcomes for shared DFT quantities, speed rules and mana quality.
 use crate::support::*;
 use rustmage::Card;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -153,13 +153,6 @@ const DAMAGE_RULES: CardRules = CardRules {
             },
         )],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::ConditionalControlledDamageToOpponentPlus {
-            condition: MAX_SPEED,
-            amount: 1,
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

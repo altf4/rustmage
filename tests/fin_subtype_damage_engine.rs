@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const DOUBLE_WIZARD: ReplacementSpec = ReplacementSpec::DoubleControlledSubtypeDamage("Wizard");
@@ -11,10 +11,6 @@ const DOUBLER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE_WIZARD)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE_WIZARD],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const DEALER: CardRules = CardRules {

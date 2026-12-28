@@ -254,7 +254,7 @@ impl Game {
                     || o.card
                         .cost_alternative_guard()
                         .is_some_and(|g| g != StepGuard::Always)
-                    || o.card.cost_reductions().iter().any(|reduction| {
+                    || o.card.cost_reductions().any(|reduction| {
                         reduction.guard != StepGuard::Always
                             || matches!(
                                 reduction.amount,

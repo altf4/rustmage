@@ -14,7 +14,6 @@ macro_rules! provider {
             }],
             extras: &CardExtras {
                 opening_hand_battlefield: true,
-                replacement_effects: &[SPEC],
                 ..CardExtras::EMPTY
             },
             ..opener(2, 4)
@@ -154,10 +153,6 @@ fn entrant_counters(audit: &mut Audit) {
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, ADD)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[ADD],
-            ..CardExtras::EMPTY
-        },
         effect: Effect::Creature(3, 3),
         ..CardRules::EMPTY
     };

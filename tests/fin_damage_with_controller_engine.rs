@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const CONTROLLED_EQUIPMENT: CountFilter = CountFilter {
@@ -65,10 +65,6 @@ const SHIELDED_KNIGHT: CardRules = CardRules {
             )],
         },
     ],
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::HealPreviousDamageToSelf],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -198,10 +194,6 @@ fn one_resolution_damage_doubles_only_controlled_noncombat_damage_to_opponents()
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, DOUBLER)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[DOUBLER],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[(Card::from_name("Short Bow").unwrap(), &PROVIDER)]);

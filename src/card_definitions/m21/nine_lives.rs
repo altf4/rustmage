@@ -24,9 +24,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::LoseGame(PlayerSet::Controller)],
         },
     ],
-    extras: &CardExtras {
-        replacement_effects: &[PREVENTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

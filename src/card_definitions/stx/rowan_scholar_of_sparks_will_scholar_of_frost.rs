@@ -9,7 +9,7 @@ const REDUCTION: SpellReduction = SpellReduction {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+    fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
 }];
 
 const fn loyalty(
@@ -37,7 +37,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
         starting_loyalty: 2,
-        cost_reductions: &[REDUCTION],
         ..CardExtras::EMPTY
     },
     static_groups: GROUPS,

@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -31,10 +31,6 @@ const PREVENTING_CREATURE: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, PREVENT_AND_MILL)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[PREVENT_AND_MILL],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

@@ -288,6 +288,14 @@ fn phyrexian_spell_cost_still_applies_when_played_normally_from_exile() {
 
 const COMPLEATED_PAYMENT: CardRules = CardRules {
     effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(
+            0,
+            ReplacementSpec::Compleated,
+        )],
+    }],
     extras: &CardExtras {
         phyrexian_spell_symbols: &[
             PhyrexianSymbol::Mono(ChoiceColor::Black),
@@ -296,7 +304,6 @@ const COMPLEATED_PAYMENT: CardRules = CardRules {
                 secondary: ChoiceColor::Blue,
             },
         ],
-        replacement_effects: &[ReplacementSpec::Compleated],
         starting_loyalty: 6,
         ..CardExtras::EMPTY
     },

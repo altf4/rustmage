@@ -48,14 +48,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CastTiming(
-            0,
-            CastFilter::Noncreature,
-        )],
+        fragments: &[StaticAbilityFragment::CastTiming(CastFilter::Noncreature)],
     }],
-    extras: &CardExtras {
-        cast_timing_grants: &[CastFilter::Noncreature],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

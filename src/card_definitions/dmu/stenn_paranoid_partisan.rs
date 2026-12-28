@@ -23,11 +23,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, TYPE_REDUCTION)],
+        fragments: &[StaticAbilityFragment::CostReduction(TYPE_REDUCTION)],
     }],
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::NonlandNoncreatureCardType),
-        cost_reductions: &[TYPE_REDUCTION],
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility {

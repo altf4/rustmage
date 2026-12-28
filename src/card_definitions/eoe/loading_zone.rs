@@ -30,13 +30,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             colored: [0, 0, 0, 0, 1, 0],
             generic: 0,
         }),
-        replacement_effects: &[ReplacementSpec::Counters {
-            filter: ReplacementFilter::CreatureSpacecraftPlanet,
-            kind: None,
-            factor: 2,
-            add: 0,
-            effects_only: false,
-        }],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

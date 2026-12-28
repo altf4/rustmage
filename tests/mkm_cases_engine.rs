@@ -79,7 +79,6 @@ const CASE_RULES: CardRules = CardRules {
     ],
     extras: &CardExtras {
         solved_static_groups: &[2, 3],
-        replacement_effects: &[EXTRA_CLUE],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

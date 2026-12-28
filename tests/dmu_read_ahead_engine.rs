@@ -56,12 +56,16 @@ const ADD_LORE: CardRules = CardRules {
 
 const DOUBLE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::DoubleCountersPlacedByController {
-            condition: StatValue::Fixed(1),
-        }],
-        ..CardExtras::EMPTY
-    },
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(
+            0,
+            ReplacementSpec::DoubleCountersPlacedByController {
+                condition: StatValue::Fixed(1),
+            },
+        )],
+    }],
     ..CardRules::EMPTY
 };
 

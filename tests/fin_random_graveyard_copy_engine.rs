@@ -1,7 +1,7 @@
 //! Owned random graveyard exile and sequential tapped-copy entries.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::zone_replacements;
 use rustmage_core::rng::Rng;
 use rustmage_core::{cards::*, engine::*};
@@ -40,10 +40,11 @@ const RANDOM_FREE_COPY: CardRules = CardRules {
             Instruction::CopyRememberedExileCastFree { excluded_kinds: 3 },
         ],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[HELLRAISER_REDUCTION],
-        ..CardExtras::EMPTY
-    },
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(HELLRAISER_REDUCTION)],
+    }],
     ..CardRules::EMPTY
 };
 

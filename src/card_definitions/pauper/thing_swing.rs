@@ -8,7 +8,7 @@ const DISCOUNT: TargetSpellReduction = TargetSpellReduction {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::TargetCostReduction(0, DISCOUNT)],
+    fragments: &[StaticAbilityFragment::TargetCostReduction(DISCOUNT)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
@@ -32,9 +32,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     ),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        target_cost_reduction: Some(&DISCOUNT),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -62,7 +62,11 @@ pub struct ReplacementEffectView {
 
 impl ReplacementEffectView {
     fn spec(self) -> ReplacementSpec {
-        self.source_card.replacement_effects()[usize::from(self.ability)]
+        *self
+            .source_card
+            .replacement_effects()
+            .nth(usize::from(self.ability))
+            .or_rollback("printed replacement ability")
     }
 }
 
@@ -490,9 +494,7 @@ impl CounterReplacement {
     }
     fn apply(self, placement: &mut CounterPlacement) {
         let spec = match self {
-            Self::Printed(effect) => {
-                effect.source_card.replacement_effects()[usize::from(effect.ability)]
-            }
+            Self::Printed(effect) => effect.spec(),
             Self::Resolved(effect) => ReplacementSpec::Counters {
                 filter: ReplacementFilter::Creature,
                 kind: Some(effect.kind),
@@ -1476,11 +1478,11 @@ pub(super) fn entry_power_sensitive<W: super::ability_world::CharacteristicWorld
             }
         )
     };
-    incoming.replacement_effects().iter().any(has_filter)
+    incoming.replacement_effects().any(has_filter)
         || world.static_sources().iter().any(|&id| {
             let object = world.object(id);
             object.zone == Zone::Battlefield && object.controller == controller
-                && object.card.replacement_effects().iter().enumerate().any(|(index, spec)| {
+                && object.card.replacement_effects().enumerate().any(|(index, spec)| {
                     has_filter(spec) && world.fragment_available(id, |fragment| matches!(fragment,
                         crate::cards::StaticAbilityFragment::Replacement(slot, _) if usize::from(*slot) == index))
                 })
@@ -1587,7 +1589,12 @@ pub(super) fn minus_counter_entry_kind_sensitive<
                 .recipe(id)
                 .definition
                 .replacement_effects()
-                .contains(&ReplacementSpec::ReduceControlledCreatureMinusOneCounterPlacement)
+                .any(|spec| {
+                    matches!(
+                        spec,
+                        ReplacementSpec::ReduceControlledCreatureMinusOneCounterPlacement
+                    )
+                })
     })
 }
 
@@ -1871,7 +1878,7 @@ pub(super) fn counter_replacements<W: super::ability_world::CharacteristicWorld 
         }
         let reference = world.reference(id);
         let definition = world.recipe(id).definition;
-        for (index, &spec) in definition.replacement_effects().iter().enumerate() {
+        for (index, &spec) in definition.replacement_effects().enumerate() {
             let applies = match spec {
                 ReplacementSpec::SelfCounters { .. } => {
                     p.entry_index.is_none() && reference == p.object && counter_applies(spec, p)
@@ -1909,7 +1916,7 @@ pub(super) fn counter_replacements<W: super::ability_world::CharacteristicWorld 
     // Compleated is the entering permanent's own replacement effect. CR 616.1
     // lets its controller choose the order with external counter effects.
     if p.phyrexian_life != 0 && p.amount.loyalty > 0 {
-        for (index, spec) in p.card.replacement_effects().iter().enumerate() {
+        for (index, spec) in p.card.replacement_effects().enumerate() {
             let ability = u16::try_from(index).capacity("immutable replacement index");
             if *spec == ReplacementSpec::Compleated
                 && !applied(CounterReplacementId::Printed(p.object, ability))
@@ -1925,7 +1932,7 @@ pub(super) fn counter_replacements<W: super::ability_world::CharacteristicWorld 
     // CR 614.12 includes a prospective entrant's own exact replacement.
     // The entry preview excludes general providers entering in the same event.
     if let Some(definition) = entering_provider {
-        for (index, &spec) in definition.replacement_effects().iter().enumerate() {
+        for (index, &spec) in definition.replacement_effects().enumerate() {
             let ability = u16::try_from(index).capacity("immutable replacement index");
             if matches!(spec, ReplacementSpec::SelfCounters { .. })
                 && counter_applies(spec, p)
@@ -2010,7 +2017,7 @@ impl Game {
                 continue;
             }
             let reference = self.object_ref(id);
-            for (index, spec) in object.card.replacement_effects().iter().enumerate() {
+            for (index, spec) in object.card.replacement_effects().enumerate() {
                 let ReplacementSpec::Proliferate { relation, .. } = spec else {
                     continue;
                 };
@@ -2209,7 +2216,7 @@ impl Game {
                 continue;
             }
             let reference = self.object_ref(id);
-            for (index, &spec) in object.card.replacement_effects().iter().enumerate() {
+            for (index, &spec) in object.card.replacement_effects().enumerate() {
                 let ability = u16::try_from(index).capacity("replacement index");
                 let applies = match spec {
                     ReplacementSpec::DoubleCountersPlacedByController { condition } => {
@@ -2266,7 +2273,7 @@ impl Game {
         batch: &mut CounterBatch,
         choice: ReplacementEffectView,
     ) {
-        let spec = choice.source_card.replacement_effects()[choice.ability as usize];
+        let spec = choice.spec();
         let count = if changes_all_player_counter_kinds(spec) {
             batch.current_player_events().len()
         } else {
@@ -2711,7 +2718,7 @@ impl Game {
             }
             let object = &self.state.objects[id as usize];
             let source = self.object_ref(id);
-            for (index, &spec) in object.card.replacement_effects().iter().enumerate() {
+            for (index, &spec) in object.card.replacement_effects().enumerate() {
                 let ability = u16::try_from(index).capacity("immutable replacement index");
                 if applied(DamageReplacementId::Printed(source, ability))
                     || !self.continuous_fragment_available(id, |f| {
@@ -3547,7 +3554,7 @@ impl Game {
 
     fn modify_damage(&mut self, choice: ReplacementEffectView, batch: &mut DamageBatch) {
         let event = &mut batch.events[batch.next];
-        match choice.source_card.replacement_effects()[usize::from(choice.ability)] {
+        match choice.spec() {
             ReplacementSpec::DoubleControlledChosenTypeDamage
             | ReplacementSpec::DoubleControlledOddManaValueDamage
             | ReplacementSpec::DoubleControlledSubtypeDamage(_)
@@ -3991,7 +3998,7 @@ impl Game {
         let entering_provider = p.entry_index.and_then(|index| {
             let movement = self.state.entry_batch.as_ref()?.moves.get(index)?;
             if movement.face_down.is_some()
-                || !movement.before.card.replacement_effects().iter().any(|spec| {
+                || !movement.before.card.replacement_effects().any(|spec| {
                     matches!(*spec, ReplacementSpec::SelfCounters { kind, .. } if p.amount.get(kind) > 0)
                 })
             {
@@ -5043,7 +5050,6 @@ impl Game {
                 self.state.objects[id as usize]
                     .card
                     .replacement_effects()
-                    .iter()
                     .any(|spec| spec.replaces_permanent_counters())
             })
         {
@@ -5116,7 +5122,7 @@ impl Game {
                 continue;
             }
             let source = self.object_ref(id);
-            for (i, &spec) in o.card.replacement_effects().iter().enumerate() {
+            for (i, &spec) in o.card.replacement_effects().enumerate() {
                 if !self.continuous_fragment_available(id, |fragment| matches!(fragment,
                     crate::cards::StaticAbilityFragment::Replacement(slot, _) if usize::from(*slot) == i)) { continue; }
                 let ability = u16::try_from(i).capacity("immutable replacement index");
@@ -5631,7 +5637,7 @@ impl Game {
                 let o = &self.state.objects[id as usize];
                 o.zone == Zone::Battlefield
                     && o.controller == player
-                    && o.card.replacement_effects().iter().any(|s| {
+                    && o.card.replacement_effects().any(|s| {
                         matches!(
                             s,
                             ReplacementSpec::FirstTokensCopyAttached
@@ -6019,12 +6025,9 @@ impl Game {
                                 .ready = done.amount != 0;
                         }
                         [only] => {
-                            if let Some(siblings) = modify_proliferate(
-                                only.source_card.replacement_effects()[only.ability as usize],
-                                batch,
-                                only.source,
-                                only.ability,
-                            ) {
+                            if let Some(siblings) =
+                                modify_proliferate(only.spec(), batch, only.source, only.ability)
+                            {
                                 self.state
                                     .active_resolution_mut()
                                     .proliferate
@@ -6884,12 +6887,7 @@ impl Game {
                     .into_iter()
                     .find(|c| c.source == source && c.ability == ability)
                     .or_rollback("choose replacement");
-                if let Some(siblings) = modify_proliferate(
-                    choice.source_card.replacement_effects()[ability as usize],
-                    batch,
-                    source,
-                    ability,
-                ) {
+                if let Some(siblings) = modify_proliferate(choice.spec(), batch, source, ability) {
                     self.state
                         .active_resolution_mut()
                         .proliferate

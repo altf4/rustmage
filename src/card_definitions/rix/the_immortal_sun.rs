@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(0, DISCOUNT)],
+            fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
         },
         StaticAbilityGroup {
             line: 3,
@@ -32,10 +32,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
     ],
-    extras: &CardExtras {
-        cost_reductions: &[DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AtStep {
             step: TriggerStep::Draw,

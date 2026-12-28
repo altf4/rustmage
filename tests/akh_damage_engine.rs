@@ -15,10 +15,6 @@ const MAGE: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DAMAGE_TO_COUNTERS)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DAMAGE_TO_COUNTERS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -401,7 +397,6 @@ const VIZIER: CardRules = replacement_fixture!(
     Effect::Creature(2, 1),
     &[StaticAbilityFragment::Replacement(0, VIZIER_REPLACEMENT)],
     &CardExtras {
-        replacement_effects: &[VIZIER_REPLACEMENT],
         ..CardExtras::EMPTY
     },
 );
@@ -411,7 +406,6 @@ const HEKMA: CardRules = replacement_fixture!(
     Effect::Permanent,
     &[StaticAbilityFragment::Replacement(0, HEKMA_REPLACEMENT)],
     &CardExtras {
-        replacement_effects: &[HEKMA_REPLACEMENT],
         ..CardExtras::EMPTY
     },
 );
@@ -426,7 +420,6 @@ const INTERVENTION: CardRules = replacement_fixture!(
     )],
     &CardExtras {
         entry_choice: Some(EntryChoiceKind::NonlandCardName),
-        replacement_effects: &[INTERVENTION_REPLACEMENT],
         ..CardExtras::EMPTY
     },
 );

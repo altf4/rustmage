@@ -700,10 +700,6 @@ fn copied_death_counters_use_normal_replacements_and_prohibition() {
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[DOUBLE],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     const BARRIER: CardRules = CardRules {
@@ -896,10 +892,14 @@ const KOTIS: CardRules = CardRules {
 };
 const DOUBLE: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::DoubleTokens { effects_only: true }],
-        ..CardExtras::EMPTY
-    },
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(
+            0,
+            ReplacementSpec::DoubleTokens { effects_only: true },
+        )],
+    }],
     ..CardRules::EMPTY
 };
 fn spirits(g: &Game, p: Player) -> Vec<CardId> {

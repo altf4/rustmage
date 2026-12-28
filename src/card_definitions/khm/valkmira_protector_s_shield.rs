@@ -1,10 +1,6 @@
 const PREVENT: ReplacementSpec = ReplacementSpec::PreventOpposingDamageToControllerOrPermanent(1);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        replacement_effects: &[PREVENT],
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,

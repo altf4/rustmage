@@ -1,6 +1,6 @@
 //! Equipment and target-sensitive cost reductions in the actual payment window.
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const EQUIPMENT_SPELL_REDUCTION: SpellReduction = SpellReduction {
@@ -17,7 +17,6 @@ const ASPIRANT: CardRules = CardRules {
             line: 0,
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::CostReduction(
-                0,
                 EQUIPMENT_SPELL_REDUCTION,
             )],
         },
@@ -27,10 +26,6 @@ const ASPIRANT: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::EquipmentAbilityTargetReduction(1)],
         },
     ],
-    extras: &CardExtras {
-        cost_reductions: &[EQUIPMENT_SPELL_REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

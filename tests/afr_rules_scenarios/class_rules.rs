@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const BLUE: Mana = [0, 1, 0, 0, 0, 0];
@@ -374,12 +374,8 @@ const MATCHING: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, LEGENDARY_DISCOUNT)],
+        fragments: &[StaticAbilityFragment::CostReduction(LEGENDARY_DISCOUNT)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[LEGENDARY_DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const fn ordinary(color: ChoiceColor) -> SpellReduction {
@@ -401,14 +397,10 @@ const ORDINARY: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[
-            StaticAbilityFragment::CostReduction(0, ORDINARY_COLORS[0]),
-            StaticAbilityFragment::CostReduction(1, ORDINARY_COLORS[1]),
+            StaticAbilityFragment::CostReduction(ORDINARY_COLORS[0]),
+            StaticAbilityFragment::CostReduction(ORDINARY_COLORS[1]),
         ],
     }],
-    extras: &CardExtras {
-        cost_reductions: ORDINARY_COLORS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

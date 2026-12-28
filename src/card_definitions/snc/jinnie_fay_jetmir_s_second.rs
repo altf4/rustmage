@@ -25,7 +25,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 colored: [0, 0, 0, 0, 3, 0],
             },
         ],
-        replacement_effects: &[WHOLE_BATCH],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

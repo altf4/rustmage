@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(0, PARTY_DISCOUNT)],
+            fragments: &[StaticAbilityFragment::CostReduction(PARTY_DISCOUNT)],
         },
         StaticAbilityGroup {
             line: 2,
@@ -34,10 +34,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::KeywordGrant(DEATHTOUCH)],
         },
     ],
-    extras: &CardExtras {
-        cost_reductions: &[PARTY_DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker,
         targets: TargetPlan::NONE,

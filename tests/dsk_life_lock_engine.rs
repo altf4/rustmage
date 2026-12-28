@@ -262,10 +262,6 @@ fn prevention_and_redirection_do_not_lock_the_original_player_target() {
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, REDIRECTION)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[REDIRECTION],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[

@@ -1,7 +1,7 @@
 //! CR 700.5 and 614.12. A virtual entry and a completed entry see different devotion.
 use crate::support::*;
 use crate::thb::branch;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const P: Player = Player::P0;
@@ -132,13 +132,9 @@ const CDA: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+            fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
         },
     ],
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

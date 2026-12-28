@@ -28,6 +28,28 @@ fn gran_gran_loots_on_tap_and_reduces_noncreature_spells_at_three_lessons() {
     let creature = put(&mut game, p, "First-Time Flyer", Zone::Hand);
     game.state.players[p.index()].mana = [0, 1, 0, 0, 0, 0];
     let announce = Action::AnnounceCast { card: scroll };
+    // Another permanent losing its abilities must not suppress this discount.
+    for on_gran in [false, true] {
+        let mut copy = game.clone();
+        let target = if on_gran {
+            gran
+        } else {
+            put(&mut copy, p.other(), "Bear Cub", Zone::Battlefield)
+        };
+        let aura = put(&mut copy, p, "Witness Protection", Zone::Hand);
+        cast(&mut copy, aura, Some(Target::Card(target)));
+        settle(&mut copy);
+        copy.state.players[p.index()].mana = [0, 1, 0, 0, 0, 0];
+        assert_eq!(copy.legal_actions().contains(&announce), !on_gran);
+        if on_gran {
+            reject(&mut copy, announce.clone());
+        } else {
+            act(&mut copy, announce.clone());
+            pay(&mut copy);
+            settle(&mut copy);
+            assert_eq!(copy.object_view(scroll).zone, Zone::Battlefield);
+        }
+    }
     let mut short = game.clone();
     short.move_object(third, Zone::Exile);
     reject(&mut short, announce.clone());

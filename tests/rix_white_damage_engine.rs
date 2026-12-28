@@ -1,11 +1,7 @@
 //! Shared Rivals prevention and post-assignment damage rules.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::{
-    cards::authored::{CardExtras, CardRules},
-    cards::*,
-    engine::*,
-};
+use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
 
 const COMBAT_PROTECTION: ReplacementSpec = ReplacementSpec::PreventCombatDamageToSelf;
 const ALTISAUR: ReplacementSpec = ReplacementSpec::CapDamageToOtherControlledSubtype {
@@ -21,10 +17,6 @@ const PROTECTED_RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, COMBAT_PROTECTION)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[COMBAT_PROTECTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const CAP_RULES: CardRules = CardRules {
@@ -34,10 +26,6 @@ const CAP_RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, ALTISAUR)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ALTISAUR],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const TRAMPLE_RULES: CardRules = CardRules {
@@ -48,10 +36,6 @@ const TRAMPLE_RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE_TRAMPLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE_TRAMPLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

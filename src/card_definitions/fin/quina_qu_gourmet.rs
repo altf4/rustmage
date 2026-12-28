@@ -58,9 +58,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ReplacementSpec::AddToken(Card(5264)),
         )],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::AddToken(Card(5264))],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

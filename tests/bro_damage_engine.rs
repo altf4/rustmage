@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const INCREASE: ReplacementSpec = ReplacementSpec::ControlledColorOrKindDamageToOpponentPlus {
@@ -15,10 +15,6 @@ const INCREASE_RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, INCREASE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[INCREASE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const SHIELD_RULES: CardRules = CardRules {
@@ -28,10 +24,6 @@ const SHIELD_RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, SHIELD)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[SHIELD],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const FOG: CardRules = CardRules {
@@ -144,10 +136,6 @@ const AURA: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REDIRECT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REDIRECT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

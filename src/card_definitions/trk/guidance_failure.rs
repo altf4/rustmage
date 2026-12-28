@@ -24,7 +24,7 @@ const REDUCTION: TargetSpellReduction = TargetSpellReduction {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::TargetCostReduction(0, REDUCTION)],
+    fragments: &[StaticAbilityFragment::TargetCostReduction(REDUCTION)],
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -33,9 +33,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::OwnerLibrary],
     ),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        target_cost_reduction: Some(&REDUCTION),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

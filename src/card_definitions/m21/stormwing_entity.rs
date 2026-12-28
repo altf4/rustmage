@@ -21,8 +21,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
     ],
-    extras: &CardExtras {
-        cost_reductions: &[SpellReduction {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
             source_only: true,
             filter: CastFilter::Any,
             turn: CostTurn::Any,
@@ -35,8 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 generic: 2,
                 colored: [0, 1, 0, 0, 0, 0],
             }),
-        }],
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
     ..CardRules::EMPTY
 };

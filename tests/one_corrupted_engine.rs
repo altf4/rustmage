@@ -112,7 +112,7 @@ const REDUCTION: SpellReduction = SpellReduction {
 const DISCOUNT_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+    fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
 }];
 const DISCOUNT: CardRules = CardRules {
     effect: Effect::Spell(
@@ -123,10 +123,6 @@ const DISCOUNT: CardRules = CardRules {
         ],
     ),
     static_groups: DISCOUNT_GROUP,
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const COUNTER: CardRules = CardRules {

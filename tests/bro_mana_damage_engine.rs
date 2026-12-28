@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const RED: Mana = [0, 0, 0, 1, 0, 0];
@@ -38,10 +38,6 @@ const MULTIPLIER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, TRIPLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[TRIPLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

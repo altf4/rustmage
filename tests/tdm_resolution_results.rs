@@ -2,7 +2,7 @@
 //! definitions exercise shared rules without changing any card admission.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -190,10 +190,6 @@ const DOUBLER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DAMAGE_DOUBLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DAMAGE_DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const YATHAN: CardRules = CardRules {

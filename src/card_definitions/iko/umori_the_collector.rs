@@ -8,7 +8,7 @@ const DISCOUNT: SpellReduction = SpellReduction {
 const CHOSEN: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, DISCOUNT)],
+    fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -17,7 +17,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         companion: Some(CompanionCondition::SharedNonlandType),
         entry_choice: Some(EntryChoiceKind::AnyCardType),
-        cost_reductions: &[DISCOUNT],
         cost_alternatives: &[
             ManaCost {
                 colored: [0, 0, 1, 0, 1, 0],

@@ -9,10 +9,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ReplacementSpec::CountersPlacedByController,
         )],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::CountersPlacedByController],
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         exhaust: false,
         guard: ActivationGuard::Always,

@@ -15,8 +15,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[Instruction::ReturnToBattlefield],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[SpellReduction {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
             source_only: true,
             filter: CastFilter::Any,
             turn: CostTurn::Any,
@@ -34,8 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
                 factor: 1,
             },
-        }],
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
     ..CardRules::EMPTY
 };

@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const DISCOUNT: SpellReduction = SpellReduction {
@@ -27,13 +27,9 @@ const PROVIDER: CardRules = CardRules {
         StaticAbilityGroup {
             line: 3,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(0, DISCOUNT)],
+            fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
         },
     ],
-    extras: &CardExtras {
-        cost_reductions: &[DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,

@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const TYPAL: ReplacementSpec = ReplacementSpec::ControlledSubtypeDamagePlus {
@@ -30,20 +30,12 @@ const CLASS_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const TYPAL_PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: TYPAL_GROUPS,
-    extras: &CardExtras {
-        replacement_effects: &[TYPAL],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
 const CLASS_PROVIDER: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: CLASS_GROUPS,
-    extras: &CardExtras {
-        replacement_effects: &[CLASS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

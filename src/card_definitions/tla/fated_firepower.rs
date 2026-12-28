@@ -12,7 +12,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLASH,
     static_groups: GROUPS,
     extras: &CardExtras {
-        replacement_effects: &[DAMAGE],
         x_symbols: 1,
         entry_counter_rules: &[EntryCounterRule {
             guard: StepGuard::Always,

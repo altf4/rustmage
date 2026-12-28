@@ -17,13 +17,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[
-            StaticAbilityFragment::CostReduction(0, reduction(16)),
-            StaticAbilityFragment::CostReduction(1, reduction(32)),
+            StaticAbilityFragment::CostReduction(reduction(16)),
+            StaticAbilityFragment::CostReduction(reduction(32)),
         ],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[reduction(16), reduction(32)],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

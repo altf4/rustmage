@@ -9,7 +9,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         companion: Some(CompanionCondition::OddNonlandManaValues),
-        replacement_effects: &[DOUBLE],
         cost_alternatives: &[
             ManaCost {
                 colored: [0, 0, 1, 1, 0, 0],

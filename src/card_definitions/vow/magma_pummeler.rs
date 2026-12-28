@@ -10,7 +10,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::Replacement(0, PREVENT)],
     }],
     extras: &CardExtras {
-        replacement_effects: &[PREVENT],
         x_symbols: 1,
         entry_counter_rules: &[EntryCounterRule {
             guard: StepGuard::Always,

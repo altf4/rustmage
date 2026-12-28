@@ -20,9 +20,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, COPY_FIRST)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[COPY_FIRST],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

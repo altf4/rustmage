@@ -32,10 +32,6 @@ const DJERU: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DJERU_SHIELD)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DJERU_SHIELD],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -550,10 +546,6 @@ fn grace_drops_the_original_seat_witness_after_a_printed_redirect() {
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, EFFECT)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[EFFECT],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let grace = named("Cartouche of Knowledge");

@@ -1,7 +1,7 @@
 //! Shared Lorwyn program effects without admitting new card definitions.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::{cards::*, engine::*};
 fn card(name: &str) -> Card {
@@ -413,10 +413,6 @@ const CHOSEN_DOUBLE: CardRules = CardRules {
             ReplacementSpec::DoubleControlledChosenTypeDamage,
         )],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::DoubleControlledChosenTypeDamage],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 #[test]

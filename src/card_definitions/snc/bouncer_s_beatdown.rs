@@ -17,15 +17,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ExileIfDiesThisTurn,
         ],
     ),
-    extras: &CardExtras {
-        target_cost_reduction: Some(&TargetSpellReduction {
-            rule: TargetRule::Filtered {
-                base: &RECIPIENT,
-                predicate: &TargetPredicate::Colors(4),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::TargetCostReduction(
+            TargetSpellReduction {
+                rule: TargetRule::Filtered {
+                    base: &RECIPIENT,
+                    predicate: &TargetPredicate::Colors(4),
+                },
+                discount: generic(2),
             },
-            discount: generic(2),
-        }),
-        ..CardExtras::EMPTY
-    },
+        )],
+    }],
     ..CardRules::EMPTY
 };

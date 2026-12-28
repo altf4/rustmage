@@ -72,13 +72,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(0, LEGENDARY_DISCOUNT)],
+            fragments: &[StaticAbilityFragment::CostReduction(LEGENDARY_DISCOUNT)],
         },
     ],
-    extras: &CardExtras {
-        cost_reductions: &[LEGENDARY_DISCOUNT],
-        ..CardExtras::EMPTY
-    },
 
     ..CardRules::EMPTY
 };

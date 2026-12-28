@@ -71,7 +71,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             PhyrexianSymbol::Mono(ChoiceColor::Green),
             PhyrexianSymbol::Mono(ChoiceColor::Green),
         ],
-        replacement_effects: &[ReplacementSpec::Compleated],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

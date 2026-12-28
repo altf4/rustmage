@@ -7,12 +7,10 @@ use rustmage_core::{cards::*, engine::*};
 
 const SERPENT: CardRules = CardRules {
     effect: Effect::Creature(6, 5),
-    extras: &CardExtras {
-        self_cast_timing: Some(SelfCastTiming::AsThoughFlashWithGraveyardSubtype {
-            subtype: "Lesson",
-            minimum: 3,
-        }),
-        cost_reductions: &[SpellReduction {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
             source_only: true,
             filter: CastFilter::Any,
             amount: SpellReductionAmount::Stat {
@@ -30,7 +28,13 @@ const SERPENT: CardRules = CardRules {
             },
             turn: CostTurn::Any,
             guard: StepGuard::Always,
-        }],
+        })],
+    }],
+    extras: &CardExtras {
+        self_cast_timing: Some(SelfCastTiming::AsThoughFlashWithGraveyardSubtype {
+            subtype: "Lesson",
+            minimum: 3,
+        }),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

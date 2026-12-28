@@ -7,7 +7,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
         starting_loyalty: 5,
-        replacement_effects: &[AMPLIFY],
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility {

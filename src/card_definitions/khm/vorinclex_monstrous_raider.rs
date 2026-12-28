@@ -17,9 +17,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::Replacement(1, HALF)],
         },
     ],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE, HALF],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

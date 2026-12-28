@@ -38,10 +38,6 @@ const DOUBLER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLING)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLING],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const EXPAND: CardRules = CardRules {

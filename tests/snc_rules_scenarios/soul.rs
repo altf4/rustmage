@@ -38,10 +38,6 @@ const SUBSTITUTE_TOKENS: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, SUBSTITUTE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[SUBSTITUTE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const RETURNING_CREATURE: CardRules = CardRules {

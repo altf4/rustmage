@@ -22,9 +22,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::Replacement(1, PLAYER_COUNTERS)],
         },
     ],
-    extras: &CardExtras {
-        replacement_effects: &[PERMANENT_COUNTERS, PLAYER_COUNTERS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

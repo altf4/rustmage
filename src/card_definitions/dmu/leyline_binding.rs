@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, DOMAIN_REDUCTION)],
+        fragments: &[StaticAbilityFragment::CostReduction(DOMAIN_REDUCTION)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
@@ -31,9 +31,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[Instruction::ExileUntilSourceLeaves],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[DOMAIN_REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

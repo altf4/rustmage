@@ -658,15 +658,11 @@ fn spell_reduction_to_zero_closes_window_but_a_positive_tax_still_opens_it() {
     const GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, RED)],
+        fragments: &[StaticAbilityFragment::CostReduction(RED)],
     }];
     const REDUCER: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         static_groups: GROUP,
-        extras: &CardExtras {
-            cost_reductions: &[RED],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _scope =

@@ -107,10 +107,6 @@ const ADD_TO_TOKEN_BATCH: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, ADD_SPIRIT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ADD_SPIRIT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const RETURNING_CREATURE: CardRules = CardRules {

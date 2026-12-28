@@ -95,10 +95,6 @@ const CLUE_BATCH_OBSERVER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, EXTRA_CLUE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[EXTRA_CLUE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const HEXPROOF: &[StaticAbilityGroup] = &[StaticAbilityGroup {

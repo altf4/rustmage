@@ -45,7 +45,6 @@ const BARRIER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CounterProhibition(1)],
     }],
-    extras: &CardExtras::EMPTY,
     ..CardRules::EMPTY
 };
 fn card(name: &str) -> Card {
@@ -326,10 +325,6 @@ fn toxic_aggregates_a_recipient_and_restores_before_replacement_order() {
                 toxic_replacement(1, 1),
             )],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[toxic_replacement(1, 1)],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     const DOUBLE: CardRules = CardRules {
@@ -342,10 +337,6 @@ fn toxic_aggregates_a_recipient_and_restores_before_replacement_order() {
                 toxic_replacement(2, 0),
             )],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[toxic_replacement(2, 0)],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _scope = fixture_rules::activate(&[

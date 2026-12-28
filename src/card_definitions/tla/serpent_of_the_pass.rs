@@ -1,12 +1,10 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 5),
-    extras: &CardExtras {
-        self_cast_timing: Some(SelfCastTiming::AsThoughFlashWithGraveyardSubtype {
-            subtype: "Lesson",
-            minimum: 3,
-        }),
-        cost_reductions: &[SpellReduction {
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
             source_only: true,
             filter: CastFilter::Any,
             amount: SpellReductionAmount::Stat {
@@ -24,7 +22,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             turn: CostTurn::Any,
             guard: StepGuard::Always,
-        }],
+        })],
+    }],
+    extras: &CardExtras {
+        self_cast_timing: Some(SelfCastTiming::AsThoughFlashWithGraveyardSubtype {
+            subtype: "Lesson",
+            minimum: 3,
+        }),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

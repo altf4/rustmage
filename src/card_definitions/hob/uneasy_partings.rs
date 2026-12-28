@@ -18,7 +18,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::TargetCostReduction(
-            0,
             TargetSpellReduction {
                 rule: TargetRule::Filtered {
                     base: &TargetRule::Filtered {
@@ -34,21 +33,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         )],
     }],
-    extras: &CardExtras {
-        target_cost_reduction: Some(&TargetSpellReduction {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::Filtered {
-                    base: &TargetRule::Creature,
-                    predicate: &TargetPredicate::Attacking,
-                },
-                predicate: &TargetPredicate::Nontoken,
-            },
-            discount: ManaCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 1,
-            },
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -40,7 +40,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 otherwise: 6,
             },
         }],
-        replacement_effects: &[PREVENT],
         escape_cost: Some((
             ManaCost {
                 generic: 4,

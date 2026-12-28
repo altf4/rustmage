@@ -9,7 +9,7 @@ const FLASH_RULES: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
     fragments: &[
-        StaticAbilityFragment::CostReduction(0, DISCOUNT),
+        StaticAbilityFragment::CostReduction(DISCOUNT),
         StaticAbilityFragment::ControlledKeywordSpellsUncounterable(Keywords::FLASH),
     ],
 }];
@@ -29,7 +29,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 generic: 0,
             },
         ],
-        cost_reductions: &[DISCOUNT],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

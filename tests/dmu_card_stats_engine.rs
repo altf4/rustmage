@@ -10,8 +10,10 @@ const REDUCTION: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
         &[Instruction::Counter],
     ),
-    extras: &CardExtras {
-        cost_reductions: &[SpellReduction {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
             source_only: true,
             filter: CastFilter::Any,
             amount: SpellReductionAmount::ColoredStat {
@@ -24,9 +26,8 @@ const REDUCTION: CardRules = CardRules {
             },
             turn: CostTurn::Any,
             guard: StepGuard::Always,
-        }],
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
     ..CardRules::EMPTY
 };
 

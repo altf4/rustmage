@@ -30,9 +30,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 1)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

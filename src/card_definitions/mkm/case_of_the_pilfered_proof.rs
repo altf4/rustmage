@@ -49,7 +49,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         solved_static_groups: &[2],
-        replacement_effects: &[EXTRA_CLUE],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

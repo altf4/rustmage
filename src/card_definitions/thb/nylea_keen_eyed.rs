@@ -21,13 +21,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(0, CREATURE_DISCOUNT)],
+            fragments: &[StaticAbilityFragment::CostReduction(CREATURE_DISCOUNT)],
         },
     ],
-    extras: &CardExtras {
-        cost_reductions: &[CREATURE_DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         exhaust: false,
         guard: ActivationGuard::Always,

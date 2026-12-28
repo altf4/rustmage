@@ -691,7 +691,7 @@ impl Game {
                 continue;
             }
             let source = self.object_ref(id);
-            for (index, spec) in object.card.replacement_effects().iter().enumerate() {
+            for (index, spec) in object.card.replacement_effects().enumerate() {
                 let ability = u16::try_from(index).capacity("replacement index");
                 let ReplacementSpec::OutsideEntry { relation, from, to } = *spec else {
                     continue;

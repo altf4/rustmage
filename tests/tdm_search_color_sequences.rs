@@ -822,10 +822,6 @@ const DOUBLE_COUNTER_RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE_COUNTER)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE_COUNTER],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 fn dragon(g: &mut Game, p: Player, colors: u8) -> CardId {

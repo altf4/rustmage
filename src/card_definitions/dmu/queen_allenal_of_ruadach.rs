@@ -32,9 +32,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::Replacement(0, SOLDIER)],
         },
     ],
-    extras: &CardExtras {
-        replacement_effects: &[SOLDIER],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

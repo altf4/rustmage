@@ -959,7 +959,7 @@ impl Game {
                     StaticAbilityFragment::KeywordGrant(grant) => {
                         grant.condition == Some(StatValue::ArtifactEnteredThisTurn)
                     }
-                    StaticAbilityFragment::CostReduction(_, rule) => {
+                    StaticAbilityFragment::CostReduction(rule) => {
                         matches!(
                             rule.filter,
                             CastFilter::FirstQualifiedCreature(_) | CastFilter::FirstKicked

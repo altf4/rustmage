@@ -1150,12 +1150,8 @@ const WATCH_MUTATE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, REDUCE)],
+        fragments: &[StaticAbilityFragment::CostReduction(REDUCE)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[REDUCE],
-        ..CardExtras::EMPTY
-    },
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {

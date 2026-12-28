@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const UNTAPPED_CREATURES: TargetRule = TargetRule::Filtered {
@@ -81,7 +81,7 @@ const PROJECTED_REDUCTION: SpellReduction = SpellReduction {
 const REDUCTION_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, PROJECTED_REDUCTION)],
+    fragments: &[StaticAbilityFragment::CostReduction(PROJECTED_REDUCTION)],
 }];
 const EXILE_SMALL: CardRules = CardRules {
     effect: Effect::Spell(
@@ -92,10 +92,6 @@ const EXILE_SMALL: CardRules = CardRules {
         &[Instruction::Exile],
     ),
     static_groups: REDUCTION_GROUPS,
-    extras: &CardExtras {
-        cost_reductions: &[PROJECTED_REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const DRAW_TWO: CardRules = CardRules {

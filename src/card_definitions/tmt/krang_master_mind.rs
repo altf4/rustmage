@@ -16,32 +16,35 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             size: 4,
         }],
     }],
-    static_groups: &[StaticAbilityGroup {
-        line: 2,
-        first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(ScalingModifier {
-            subject: Subject::Source,
-            value: StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 16,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: true,
-                cards_only: false,
-            }),
-            stats: Stats {
-                power: 1,
-                toughness: 0,
-            },
-        })],
-    }],
-    extras: &CardExtras {
-        cost_reductions: &[SpellReduction {
-            source_only: true,
-            filter: CastFilter::Any,
-            amount: SpellReductionAmount::Stat {
+    static_groups: &[
+        StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
+                source_only: true,
+                filter: CastFilter::Any,
+                amount: SpellReductionAmount::Stat {
+                    value: StatValue::Count(CountFilter {
+                        zone: CountZone::Battlefield,
+                        relation: 0,
+                        kind: 16,
+                        exclude: 0,
+                        subtype: None,
+                        basic: false,
+                        other: false,
+                        cards_only: false,
+                    }),
+                    factor: 1,
+                },
+                turn: CostTurn::Any,
+                guard: StepGuard::Always,
+            })],
+        },
+        StaticAbilityGroup {
+            line: 2,
+            first_layer: AbilityLayer::Modify,
+            fragments: &[StaticAbilityFragment::ScalingModifier(ScalingModifier {
+                subject: Subject::Source,
                 value: StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,
                     relation: 0,
@@ -49,15 +52,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     exclude: 0,
                     subtype: None,
                     basic: false,
-                    other: false,
+                    other: true,
                     cards_only: false,
                 }),
-                factor: 1,
-            },
-            turn: CostTurn::Any,
-            guard: StepGuard::Always,
-        }],
-        ..CardExtras::EMPTY
-    },
+                stats: Stats {
+                    power: 1,
+                    toughness: 0,
+                },
+            })],
+        },
+    ],
     ..CardRules::EMPTY
 };

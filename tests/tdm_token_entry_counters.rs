@@ -67,10 +67,6 @@ const COUNTER_DOUBLE: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const COUNTER_ADD: CardRules = CardRules {
@@ -79,10 +75,6 @@ const COUNTER_ADD: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, ADD)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ADD],
-        ..CardExtras::EMPTY
-    },
     ..COUNTER_DOUBLE
 };
 const TOKEN_DOUBLE: ReplacementSpec = ReplacementSpec::DoubleTokens {
@@ -95,10 +87,6 @@ const TOKEN_DOUBLER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, TOKEN_DOUBLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[TOKEN_DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const TOKEN_ADDITION: ReplacementSpec = ReplacementSpec::AddToken(DRAGON);
@@ -108,10 +96,6 @@ const TOKEN_ADDER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, TOKEN_ADDITION)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[TOKEN_ADDITION],
-        ..CardExtras::EMPTY
-    },
     ..TOKEN_DOUBLER
 };
 const BARRIER: CardRules = CardRules {
@@ -546,10 +530,6 @@ fn scaled_token_entry_counters_apply_to_each_result_of_creation_replacements() {
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, ADD_SPIRIT)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[ADD_SPIRIT],
-            ..CardExtras::EMPTY
-        },
         ..TOKEN_ADDER
     };
     let _scope = fixture_rules::activate(&[

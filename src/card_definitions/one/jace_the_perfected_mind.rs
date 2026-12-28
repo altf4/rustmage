@@ -81,7 +81,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     extras: &CardExtras {
         phyrexian_spell_symbols: &[PhyrexianSymbol::Mono(ChoiceColor::Blue)],
-        replacement_effects: &[ReplacementSpec::Compleated],
         starting_loyalty: 5,
         ..CardExtras::EMPTY
     },

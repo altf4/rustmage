@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const PLAYER_PLUS: ReplacementSpec = ReplacementSpec::AdditionalPlayerCounterOfEachKind;
@@ -25,10 +25,6 @@ const CONSTRICTOR: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::Replacement(1, PLAYER_PLUS)],
         },
     ],
-    extras: &CardExtras {
-        replacement_effects: &[PERMANENT_PLUS, PLAYER_PLUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const SKYSHIP: CardRules = CardRules {

@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(0, AFFINITY)],
+            fragments: &[StaticAbilityFragment::CostReduction(AFFINITY)],
         },
         StaticAbilityGroup {
             line: 1,
@@ -68,9 +68,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: false,
         once_per_turn: false,
     }],
-    extras: &CardExtras {
-        cost_reductions: &[AFFINITY],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

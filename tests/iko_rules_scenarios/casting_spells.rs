@@ -123,16 +123,17 @@ const COMPOSITION: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::Draw(PlayerSet::Controller, 1)],
     ),
-    extras: &CardExtras {
-        cost_reductions: &[SpellReduction {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
             source_only: true,
             filter: CastFilter::Any,
             amount: SpellReductionAmount::Fixed(2),
             turn: CostTurn::Any,
             guard: StepGuard::ControlsCreaturesWithAndWithoutSubtype("Human"),
-        }],
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
     ..CardRules::EMPTY
 };
 
@@ -166,14 +167,13 @@ const CHOSEN: SpellReduction = SpellReduction {
 const TYPE_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, CHOSEN)],
+    fragments: &[StaticAbilityFragment::CostReduction(CHOSEN)],
 }];
 const TYPE_PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(4, 5),
     static_groups: TYPE_GROUPS,
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::AnyCardType),
-        cost_reductions: &[CHOSEN],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY
@@ -230,7 +230,7 @@ const FLASH_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
     fragments: &[
-        StaticAbilityFragment::CostReduction(0, FLASH_REDUCTION),
+        StaticAbilityFragment::CostReduction(FLASH_REDUCTION),
         StaticAbilityFragment::ControlledKeywordSpellsUncounterable(Keywords::FLASH),
     ],
 }];
@@ -246,10 +246,6 @@ const FLASH_REWARD: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[FLASH_REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const CONDITIONAL: CardRules = CardRules {
@@ -490,8 +486,10 @@ fn a_menace_discount_needs_the_casters_creature_to_have_menace() {
                 },
             ],
         ),
-        extras: &CardExtras {
-            cost_reductions: &[SpellReduction {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
                 source_only: true,
                 filter: CastFilter::Any,
                 amount: SpellReductionAmount::Fixed(3),
@@ -501,9 +499,8 @@ fn a_menace_discount_needs_the_casters_creature_to_have_menace() {
                     minimum: Some(1),
                     maximum: None,
                 },
-            }],
-            ..CardExtras::EMPTY
-        },
+            })],
+        }],
         ..CardRules::EMPTY
     };
     let definition = Card::from_name("Involuntary Employment").unwrap();

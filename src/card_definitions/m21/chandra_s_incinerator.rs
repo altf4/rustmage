@@ -1,8 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     keywords: Keywords::TRAMPLE,
-    extras: &CardExtras {
-        cost_reductions: &[SpellReduction {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
             source_only: true,
             filter: CastFilter::Any,
             turn: CostTurn::Any,
@@ -11,9 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 value: StatValue::OpponentNoncombatDamageReceivedThisTurn,
                 factor: 1,
             },
-        }],
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::PlayerDamaged {
             subject: DamageSubject::ControlledNoncombatSources,

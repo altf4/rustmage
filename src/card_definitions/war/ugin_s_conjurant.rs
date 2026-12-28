@@ -6,7 +6,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         x_symbols: 1,
         x_entry_counters: true,
-        replacement_effects: &[PREVENT],
         ..CardExtras::EMPTY
     },
     static_groups: &[StaticAbilityGroup {

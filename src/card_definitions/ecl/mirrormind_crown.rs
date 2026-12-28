@@ -43,9 +43,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ReplacementSpec::FirstTokensCopyAttached,
         )],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::FirstTokensCopyAttached],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

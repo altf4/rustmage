@@ -29,14 +29,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Draw(PlayerSet::Controller, 1),
         ],
     ),
-    extras: &CardExtras {
-        cost_reductions: &[DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, DISCOUNT)],
+        fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
     }],
     ..CardRules::EMPTY
 };

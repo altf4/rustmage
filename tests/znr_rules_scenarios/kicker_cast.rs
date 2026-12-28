@@ -302,15 +302,11 @@ const GECKO_PRICE: SpellReduction = SpellReduction {
 const GECKO_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, GECKO_PRICE)],
+    fragments: &[StaticAbilityFragment::CostReduction(GECKO_PRICE)],
 }];
 const GECKO: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GECKO_GROUPS,
-    extras: &CardExtras {
-        cost_reductions: &[GECKO_PRICE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const GENERIC_KICKER: CardRules = CardRules {

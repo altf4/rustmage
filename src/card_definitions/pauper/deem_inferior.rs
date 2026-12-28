@@ -15,22 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(
-            0,
-            SpellReduction {
-                source_only: true,
-                filter: CastFilter::Any,
-                amount: SpellReductionAmount::Stat {
-                    value: StatValue::CardsDrawnThisTurn,
-                    factor: 1,
-                },
-                turn: CostTurn::Any,
-                guard: StepGuard::Always,
-            },
-        )],
-    }],
-    extras: &CardExtras {
-        cost_reductions: &[SpellReduction {
+        fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
             source_only: true,
             filter: CastFilter::Any,
             amount: SpellReductionAmount::Stat {
@@ -39,8 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             turn: CostTurn::Any,
             guard: StepGuard::Always,
-        }],
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
     ..CardRules::EMPTY
 };

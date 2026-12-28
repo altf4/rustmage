@@ -173,15 +173,11 @@ const LEGENDARY_REDUCTION: SpellReduction = SpellReduction {
 const REDUCTION_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, LEGENDARY_REDUCTION)],
+    fragments: &[StaticAbilityFragment::CostReduction(LEGENDARY_REDUCTION)],
 }];
 const REDUCER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: REDUCTION_GROUPS,
-    extras: &CardExtras {
-        cost_reductions: &[LEGENDARY_REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

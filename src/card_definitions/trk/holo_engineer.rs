@@ -14,9 +14,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::create_tokens(ILLUSION, 1)],
     }],
     static_groups: &[STATIC],
-    extras: &CardExtras {
-        replacement_effects: &[REPLACEMENT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

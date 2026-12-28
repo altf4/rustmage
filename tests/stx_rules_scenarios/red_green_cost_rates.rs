@@ -40,12 +40,8 @@ const TIMED: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, END_STEP)],
+        fragments: &[StaticAbilityFragment::CostReduction(END_STEP)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[END_STEP],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

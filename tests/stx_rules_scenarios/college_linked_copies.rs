@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::engine::temporary_copy::CopyDeadline;
 use rustmage_core::{cards::*, engine::*};
 
@@ -88,10 +88,6 @@ const SUBSTITUTE: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REPLACE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REPLACE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 fn named(name: &str) -> Card {

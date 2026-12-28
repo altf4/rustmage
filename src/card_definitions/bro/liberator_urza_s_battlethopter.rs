@@ -17,17 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CastTiming(
-            0,
-            CastFilter::AnyOf(&[CastFilter::Colorless, CastFilter::Artifact]),
-        )],
-    }],
-    extras: &CardExtras {
-        cast_timing_grants: &[CastFilter::AnyOf(&[
+        fragments: &[StaticAbilityFragment::CastTiming(CastFilter::AnyOf(&[
             CastFilter::Colorless,
             CastFilter::Artifact,
-        ])],
-        ..CardExtras::EMPTY
-    },
+        ]))],
+    }],
     ..CardRules::EMPTY
 };

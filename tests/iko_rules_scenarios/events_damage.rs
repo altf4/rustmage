@@ -1,7 +1,7 @@
 //! Power-based lethality, excess before prevention, and controlled sources.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const PREVENT: ReplacementSpec = ReplacementSpec::PreventSelfNoncombatDamageWithCounters;
@@ -12,10 +12,6 @@ const CONVERT: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, PREVENT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[PREVENT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const SHIELD: CardRules = CardRules {

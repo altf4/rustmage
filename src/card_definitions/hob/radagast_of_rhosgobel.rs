@@ -15,17 +15,15 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
     fragments: &[
-        StaticAbilityFragment::CastTiming(0, CastFilter::Creature),
-        StaticAbilityFragment::CostReduction(0, REDUCTION),
+        StaticAbilityFragment::CastTiming(CastFilter::Creature),
+        StaticAbilityFragment::CostReduction(REDUCTION),
     ],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 5),
     static_groups: GROUPS,
     extras: &CardExtras {
-        cast_timing_grants: &[CastFilter::Creature],
         cast_timing_guard: FIRST,
-        cost_reductions: &[REDUCTION],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY
