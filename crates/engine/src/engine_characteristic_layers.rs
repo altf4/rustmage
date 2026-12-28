@@ -5,6 +5,7 @@ use crate::cards::{
     AnimationCreatureTypes, AnimationDuration, AnimationSpec, AttachedCharacteristics,
     CharacteristicAddition, PermanentForm, SourceCreatureForm, StaticAbilityFragment,
 };
+use std::rc::Rc;
 
 // Count projected type changes and ability timestamp rows independently
 // of the global work limit so small tests catch repeated scans.
@@ -735,7 +736,8 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
     if world.counter_count(id, CounterKind::Loyalty) != 0 {
         changes.extend(
             loyalty_creature_effects(world)
-                .map(|timestamp| (timestamp, CardTypeChange::LoyaltyPlaneswalkerCreature)),
+                .iter()
+                .map(|&timestamp| (timestamp, CardTypeChange::LoyaltyPlaneswalkerCreature)),
         );
     }
     linear::order(&mut changes, |c| u128::from(c.0));
@@ -837,36 +839,41 @@ fn changed_kinds<W: CharacteristicWorld + ?Sized>(
         .into_iter()
         .fold(initial, |kinds, (_, change)| change.apply(kinds))
 }
-fn loyalty_creature_effects<W: CharacteristicWorld + ?Sized>(
-    world: &W,
-) -> impl Iterator<Item = u64> + '_ {
-    world.roles().into_iter().flat_map(move |roles| {
-        roles
-            .characteristic_sources
-            .iter()
-            .filter(move |&&source| {
-                #[cfg(feature = "test-support")]
-                LOYALTY_KIND_PROVIDER_ROWS.set(LOYALTY_KIND_PROVIDER_ROWS.get().saturating_add(1));
-                world.object(source.card).zone == Zone::Battlefield
-                    && world.reference(source.card) == source
-                    && world
-                        .definition(source.card)
-                        .static_ability_groups()
-                        .iter()
-                        .any(|group| {
-                            entry_modes::group_enabled(world, source, group)
-                                && group.fragments.iter().any(|fragment| {
-                                    matches!(
-                                        fragment,
-                                        StaticAbilityFragment::LoyaltyPlaneswalkerCreature
-                                    )
+fn loyalty_creature_effects<W: CharacteristicWorld + ?Sized>(world: &W) -> Rc<[u64]> {
+    ability_evaluation::loyalty_creature_timestamps(world, || {
+        world
+            .roles()
+            .into_iter()
+            .flat_map(|roles| {
+                roles
+                    .characteristic_sources
+                    .iter()
+                    .filter(move |&&source| {
+                        #[cfg(feature = "test-support")]
+                        LOYALTY_KIND_PROVIDER_ROWS
+                            .set(LOYALTY_KIND_PROVIDER_ROWS.get().saturating_add(1));
+                        world.object(source.card).zone == Zone::Battlefield
+                            && world.reference(source.card) == source
+                            && world
+                                .definition(source.card)
+                                .static_ability_groups()
+                                .iter()
+                                .any(|group| {
+                                    entry_modes::group_enabled(world, source, group)
+                                        && group.fragments.iter().any(|fragment| {
+                                            matches!(
+                                                fragment,
+                                                StaticAbilityFragment::LoyaltyPlaneswalkerCreature
+                                            )
+                                        })
                                 })
-                        })
+                    })
+                    .map(|&source| {
+                        ability_evaluation::provider_time(world, source)
+                            .or_rollback("continuous type effect needs a timestamp")
+                    })
             })
-            .map(|&source| {
-                ability_evaluation::provider_time(world, source)
-                    .or_rollback("continuous type effect needs a timestamp")
-            })
+            .collect()
     })
 }
 
@@ -883,7 +890,7 @@ pub(super) fn loyalty_creature_applications<W: CharacteristicWorld + ?Sized>(
             .roles()
             .is_some_and(|roles| !roles.characteristic_sources.is_empty())
         && world.counter_count(id, CounterKind::Loyalty) > 0
-        && loyalty_creature_effects(world).next().is_some()
+        && !loyalty_creature_effects(world).is_empty()
     {
         kind_timeline(world, id, original_kinds(world, id, object), false)
     } else {

@@ -77,6 +77,7 @@ struct Layers {
     animations_by_recipient: Option<ExactRecipientRows>,
     characteristic_attachments: Option<ExactRecipientRows>,
     source_linked_characteristics: Option<ExactRecipientRows>,
+    loyalty_creature_timestamps: Option<Rc<[u64]>>,
     face_down: Option<linear::IdIndex>,
     provider_times: Option<linear::IdIndex>,
     temporary_copies: Option<linear::IdIndex>,
@@ -173,6 +174,7 @@ pub(super) fn during_visit<T>(
             animations_by_recipient: None,
             characteristic_attachments: None,
             source_linked_characteristics: None,
+            loyalty_creature_timestamps: None,
             face_down: None,
             provider_times: None,
             temporary_copies: None,
@@ -368,6 +370,28 @@ pub(super) fn protection_grants<W: CharacteristicWorld + ?Sized>(
         };
         Some((row.timestamp, quality))
     })
+}
+
+/// The layer-four providers are global; only their application to an exact
+/// recipient depends on that recipient's counters and other type changes.
+pub(super) fn loyalty_creature_timestamps<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    collect: impl FnOnce() -> Vec<u64>,
+) -> Rc<[u64]> {
+    let owner = world.characteristic_row_owner();
+    if let Some(timestamps) = owner
+        .and_then(|owner| current_owner(owner, |layers| layers.loyalty_creature_timestamps.clone()))
+        .flatten()
+    {
+        return timestamps;
+    }
+    let timestamps: Rc<[u64]> = collect().into();
+    if let Some(owner) = owner {
+        current_owner(owner, |layers| {
+            layers.loyalty_creature_timestamps = Some(Rc::clone(&timestamps))
+        });
+    }
+    timestamps
 }
 
 pub(super) fn characteristic_attachments<W: CharacteristicWorld + ?Sized>(
