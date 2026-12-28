@@ -92,3 +92,130 @@ fn committed_attack_exert_is_ineligible_during_the_additional_combat() {
     assert!(game.observe(player).exertions.is_none());
     assert!(game.state.stack.is_empty());
 }
+
+const CONVERGENCE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::FlyingCombatRestriction],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn flying_attack_protection_includes_the_walker_but_leaves_battles_and_blocks() {
+    let fixture = Card::from_name("Arcane Signet").unwrap();
+    let _rules = fixture_rules::activate(&[(fixture, &CONVERGENCE)]);
+    for player in [Player::P0, Player::P1] {
+        let defender = player.other();
+        let mut game = scenario(player);
+        let flyer = put(&mut game, player, "Healer's Hawk", Zone::Battlefield);
+        let ground = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let blocker = put(&mut game, defender, "Healer's Hawk", Zone::Battlefield);
+        for controller in [player, defender] {
+            spawn(&mut game, controller, fixture, Zone::Battlefield);
+        }
+        let walker = put(
+            &mut game,
+            defender,
+            "Chandra, Awakened Inferno",
+            Zone::Battlefield,
+        );
+        game.add_counter(walker, CounterKind::Loyalty, 6);
+        let battle = put(&mut game, player, "@fixture/siege-front", Zone::Battlefield);
+        let walker = game.object_ref(walker);
+        let battle = game.object_ref(battle);
+        game.add_counter(battle.card, CounterKind::Defense, 6);
+        game.set_battle_protector(battle, defender);
+
+        pass_to_attackers(&mut game);
+        reject(&mut game, Action::Attack { card: flyer });
+        reject(
+            &mut game,
+            Action::AttackPlaneswalker {
+                card: flyer,
+                defender: walker,
+            },
+        );
+        assert!(game.legal_actions().contains(&Action::AttackPlaneswalker {
+            card: ground,
+            defender: walker,
+        }));
+        let route = Action::AttackBattle {
+            card: flyer,
+            defender: battle,
+        };
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == route)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, game.revision(), index).unwrap();
+        act(&mut game, route);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        act(&mut game, Action::Attack { card: ground });
+        act(&mut game, Action::FinishAttackers);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        act(
+            &mut game,
+            Action::Block {
+                blocker,
+                attacker: ground,
+            },
+        );
+        act(&mut game, Action::FinishBlockers);
+        assert!(
+            game.state
+                .blocks
+                .iter()
+                .any(
+                    |&(actual_blocker, actual_attacker)| actual_attacker == ground
+                        && actual_blocker == blocker
+                )
+        );
+    }
+}
+
+#[test]
+fn flying_attack_protection_has_linear_menu_work_with_many_providers_and_flyers() {
+    let fixture = Card::from_name("Arcane Signet").unwrap();
+    let _rules = fixture_rules::activate(&[(fixture, &CONVERGENCE)]);
+    let player = Player::P0;
+    for width in [128, 256] {
+        let mut game = scenario(player);
+        for _ in 0..width {
+            put(
+                &mut game,
+                player.other(),
+                "Damping Sphere",
+                Zone::Battlefield,
+            );
+            put(&mut game, player, "Healer's Hawk", Zone::Battlefield);
+        }
+        spawn(&mut game, player.other(), fixture, Zone::Battlefield);
+        let battle = put(&mut game, player, "@fixture/siege-front", Zone::Battlefield);
+        let battle = game.object_ref(battle);
+        game.add_counter(battle.card, CounterKind::Defense, 8);
+        game.set_battle_protector(battle, player.other());
+        pass_to_attackers(&mut game);
+
+        Game::limit_next_legality_check(75 * game.state.objects.len());
+        let menu = game
+            .try_legal_actions()
+            .expect("one shared provider scan per combat menu");
+        assert_eq!(
+            menu.iter()
+                .filter(|action| matches!(action, Action::AttackBattle { defender, .. } if *defender == battle))
+                .count(),
+            width,
+        );
+        assert!(
+            !menu
+                .iter()
+                .any(|action| matches!(action, Action::Attack { .. }))
+        );
+    }
+}
