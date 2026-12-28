@@ -96,7 +96,8 @@ impl SubtypeTargetTaxes {
         if types.is_empty() {
             return 0;
         }
-        self.rates.iter()
+        self.rates
+            .iter()
             .filter(|&&(kind, _)| types.contains_type(kind))
             .fold(0u64, |total, &(_, fee)| total.saturating_add(fee))
     }
@@ -304,9 +305,14 @@ impl Game {
         }
         let bundle_taxes = bundle_taxes.values();
         if let Some(quotes) = bundle_quotes {
-            quotes.extend(legality_work::rows(bundle_taxes).iter().map(|&(kinds, generic)| {
-                TargetBundle { filter: BundleFilter::Kinds(kinds), generic }
-            }));
+            quotes.extend(
+                legality_work::rows(bundle_taxes)
+                    .iter()
+                    .map(|&(kinds, generic)| TargetBundle {
+                        filter: BundleFilter::Kinds(kinds),
+                        generic,
+                    }),
+            );
         }
         if !bundle_taxes.is_empty() {
             let mut target_fees = linear::IdMap::<Option<u64>>::default();
@@ -401,7 +407,9 @@ impl Game {
             types.union(taxes.of(self, actor, id));
         }
         for bound in legality_work::rows(targets) {
-            if let Target::Card(id) = bound.target && self.same_target_object(*bound) {
+            if let Target::Card(id) = bound.target
+                && self.same_target_object(*bound)
+            {
                 types.union(taxes.of(self, actor, id));
             }
         }
@@ -734,11 +742,12 @@ impl Game {
             let fee = if already_bound.contains(id) {
                 0
             } else {
-                mana[index] - if taxed && matches!(bundle.filter, BundleFilter::Kinds(_)) {
-                    bundle.generic
-                } else {
-                    0
-                }
+                mana[index]
+                    - if taxed && matches!(bundle.filter, BundleFilter::Kinds(_)) {
+                        bundle.generic
+                    } else {
+                        0
+                    }
             };
             let incumbent = &mut representatives[signature];
             if incumbent.is_none_or(|(price, _)| fee < price) {
@@ -807,7 +816,10 @@ impl Game {
         true
     }
 
-    #[allow(clippy::too_many_arguments, reason = "Shared-type funding receives both fee tables")]
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "Shared-type funding receives both fee tables"
+    )]
     fn fixed_shared_type_witnesses(
         &self,
         item: &SpellView,
@@ -872,18 +884,23 @@ impl Game {
             }
             let kinds = self.current_kinds(card);
             let taxed = bundle.matches(self, types, item.controller, card);
-            let fee = mana[card as usize] - if taxed && matches!(bundle.filter, BundleFilter::Kinds(_)) {
-                bundle.generic
-            } else {
-                0
-            };
+            let fee = mana[card as usize]
+                - if taxed && matches!(bundle.filter, BundleFilter::Kinds(_)) {
+                    bundle.generic
+                } else {
+                    0
+                };
             let quoted = (fee, card);
             if let Some((first, first_kinds, first_taxed)) = existing {
                 if kinds & first_kinds != 0 {
                     offer(
                         (0, first),
                         quoted,
-                        if taxed && !first_taxed { bundle.generic } else { 0 },
+                        if taxed && !first_taxed {
+                            bundle.generic
+                        } else {
+                            0
+                        },
                     );
                 }
             } else {
@@ -913,7 +930,11 @@ impl Game {
                             offer(
                                 first,
                                 second,
-                                if (left | right) & 1 != 0 { bundle.generic } else { 0 },
+                                if (left | right) & 1 != 0 {
+                                    bundle.generic
+                                } else {
+                                    0
+                                },
                             );
                         }
                     }
@@ -957,12 +978,18 @@ impl Game {
         } else {
             0
         };
-        let subtype_taxes = ability_evaluation::subtype_target_taxes(self, completion.item.controller);
+        let subtype_taxes =
+            ability_evaluation::subtype_target_taxes(self, completion.item.controller);
         if !subtype_taxes.is_empty() {
-            bundles.extend(subtype_taxes.rates.iter().map(|&(kind, generic)| TargetBundle {
-                filter: BundleFilter::CreatureType(kind),
-                generic,
-            }));
+            bundles.extend(
+                subtype_taxes
+                    .rates
+                    .iter()
+                    .map(|&(kind, generic)| TargetBundle {
+                        filter: BundleFilter::CreatureType(kind),
+                        generic,
+                    }),
+            );
         }
         if bundles.len() <= 1
             && completion.item.kind == StackKind::Spell
@@ -1871,46 +1898,97 @@ impl Game {
                     .source
                     .is_some_and(|source| !source.card.has_target_cost_modifier())
         });
-        move |extra, finished| match *route {
-            TargetPricing::Unchanged => true,
-            TargetPricing::MissingSource => false,
-            TargetPricing::Activation => {
-                self.announcement_activation_target_fundable(a, extra, finished)
-            }
-            TargetPricing::Spell { target_payment } => {
-                let price = |plan| {
-                    self.price_target_plan(
-                        a,
-                        plan,
-                        cost,
-                        offspring,
-                        extra,
-                        finished,
-                        target_payment,
-                    )
-                };
-                if plan.is_none()
-                    && a.item.mode.is_none()
-                    && let Some(modes) = a.item.modes()
-                {
-                    modes.iter().enumerate().any(|(index, mode)| {
-                        self.item_mode_eligible(&a.item, index) && price(Some(mode.targets))
-                    })
-                } else if target_payment
-                    && !finished
-                    && matches!(extra, Some(Target::Spell(_) | Target::Stack(_)))
-                    && *share_stack_quote
-                {
-                    // Either stack representation fills the whole plan. Global
-                    // per-target rates count one, and battlefield fees only
-                    // apply to card targets. Candidate legality stays per target.
-                    let fundable = stack_quote.get().unwrap_or_else(|| price(plan));
-                    stack_quote.set(Some(fundable));
-                    fundable
-                } else {
-                    price(plan)
+        let shared_subtype_quotes = std::cell::OnceCell::new();
+        let subtype_quotes = [std::cell::Cell::new(None), std::cell::Cell::new(None)];
+        move |extra, finished| {
+            let price = |extra, finished| match *route {
+                TargetPricing::Unchanged => true,
+                TargetPricing::MissingSource => false,
+                TargetPricing::Activation => {
+                    self.announcement_activation_target_fundable(a, extra, finished)
                 }
+                TargetPricing::Spell { target_payment } => {
+                    let price = |plan| {
+                        self.price_target_plan(
+                            a,
+                            plan,
+                            cost,
+                            offspring,
+                            extra,
+                            finished,
+                            target_payment,
+                        )
+                    };
+                    if plan.is_none()
+                        && a.item.mode.is_none()
+                        && let Some(modes) = a.item.modes()
+                    {
+                        modes.iter().enumerate().any(|(index, mode)| {
+                            self.item_mode_eligible(&a.item, index) && price(Some(mode.targets))
+                        })
+                    } else if target_payment
+                        && !finished
+                        && matches!(extra, Some(Target::Spell(_) | Target::Stack(_)))
+                        && *share_stack_quote
+                    {
+                        // Either stack representation fills the whole plan. Global
+                        // per-target rates count one, and battlefield fees only
+                        // apply to card targets. Candidate legality stays per target.
+                        let fundable = stack_quote.get().unwrap_or_else(|| price(plan));
+                        stack_quote.set(Some(fundable));
+                        fundable
+                    } else {
+                        price(plan)
+                    }
+                }
+            };
+            if !finished
+                && let Some(target) = extra
+                && let Some(taxes) = shared_subtype_quotes.get_or_init(|| {
+                    if !*share_stack_quote
+                        || a.own_creature_target_surcharge() != 0
+                        || (a.item.mode.is_none() && a.item.modes().is_some())
+                    {
+                        return None;
+                    }
+                    let taxes = ability_evaluation::subtype_target_taxes(self, a.item.controller);
+                    if taxes.rates.len() != 1 {
+                        return None;
+                    }
+                    let independent = match *route {
+                        TargetPricing::Spell {
+                            target_payment: true,
+                        } => {
+                            let (_, creature_discount, target_increase) =
+                                self.target_mana_rates(a.item.controller, |_| true);
+                            creature_discount == 0
+                                && target_increase == 0
+                                && !self
+                                    .visit_opposing_target_life_costs(a.item.controller, |_, _| {
+                                        true
+                                    })
+                        }
+                        TargetPricing::Activation => {
+                            let StackKind::ActivatedAbility { ability } = a.item.kind else {
+                                return None;
+                            };
+                            a.item.source.is_some_and(|source| {
+                                !Self::activation_target_sensitive(source.card, ability)
+                                    && !self.item_has_equipment_activation_target_discount(&a.item)
+                            })
+                        }
+                        _ => false,
+                    };
+                    independent.then_some(taxes)
+                })
+            {
+                let fee = taxes.candidate_fee(self, a.item.controller, target);
+                let slot = &subtype_quotes[usize::from(fee != 0)];
+                let fundable = slot.get().unwrap_or_else(|| price(extra, finished));
+                slot.set(Some(fundable));
+                return fundable;
             }
+            price(extra, finished)
         }
     }
 
