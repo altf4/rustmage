@@ -836,6 +836,9 @@ pub(super) trait CharacteristicWorld {
         None
     }
     fn object(&self, id: CardId) -> &Object;
+    fn hand_card_counts(&self) -> [usize; 2] {
+        ability_evaluation::hand_card_counts(self)
+    }
     fn library_top_hidden_by_payment(&self, _owner: Player) -> bool {
         false
     }

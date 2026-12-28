@@ -51,6 +51,7 @@ struct Layers {
     cross_zone_creature_subtypes: [Option<(bool, subtypes::CreatureTypeSet)>; 2],
     named_land_effects: Option<Rc<subtypes::NamedLandEffects>>,
     battlefield_counts: Vec<BattlefieldCount>,
+    hand_card_counts: Option<[usize; 2]>,
     controlled_land_mana_types: [Option<[u8; 3]>; 2],
     noncreature_cast_limits: [Option<cast_permissions::NoncreatureCastLimit>; 2],
     legendary_cast_enablers: [Option<bool>; 2],
@@ -139,6 +140,7 @@ pub(super) fn during_visit<T>(
             cross_zone_creature_subtypes: [None; 2],
             named_land_effects: None,
             battlefield_counts: Vec::new(),
+            hand_card_counts: None,
             controlled_land_mana_types: [None; 2],
             noncreature_cast_limits: [None; 2],
             legendary_cast_enablers: [None; 2],
@@ -338,14 +340,39 @@ pub(super) fn named_land_effects<W: CharacteristicWorld + ?Sized>(
 
 #[cfg(feature = "test-support")]
 thread_local! {
+    static HAND_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static NAMED_BATTLEFIELD_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 #[cfg(feature = "test-support")]
 impl Game {
+    pub fn take_hand_count_rows() -> usize {
+        HAND_COUNT_ROWS.replace(0)
+    }
+
     pub fn take_named_battlefield_count_rows() -> usize {
         NAMED_BATTLEFIELD_COUNT_ROWS.replace(0)
     }
+}
+
+/// Hand quantities are keyed to the exact Board, Funding or Cast view.
+pub(super) fn hand_card_counts<W: CharacteristicWorld + ?Sized>(world: &W) -> [usize; 2] {
+    if let Some(counts) = current(world, |layers| layers.hand_card_counts).flatten() {
+        return counts;
+    }
+    let len = world.game().state.objects.len();
+    legality_work::charge(len);
+    #[cfg(feature = "test-support")]
+    HAND_COUNT_ROWS.set(HAND_COUNT_ROWS.get() + len);
+    let mut counts = [0; 2];
+    for index in 0..len {
+        let object = world.object(index as CardId);
+        if object.zone == Zone::Hand && object.is_card() {
+            counts[object.owner.index()] += 1;
+        }
+    }
+    current(world, |layers| layers.hand_card_counts = Some(counts));
+    counts
 }
 
 /// Share a source-independent count across providers in this one world.

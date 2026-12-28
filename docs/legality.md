@@ -222,7 +222,9 @@ Use `linear::IdSet` for membership, `linear::IdIndex` for a first row and
 bits of a numeric key. Keep both card ID and generation for an exact object.
 Emit in the original list order. Visit-local indexes expire when the borrowed
 world changes. A clone, restore or temporary payment world must never inherit
-an index from a different position.
+an index from a different position. Hand-size statistics share one charged
+object scan per immutable board, funded position or cast proposal. The scan
+uses the current zone of each physical card and fills both seats' counts.
 
 Check the cost of each rejection. A player with no eligible plays can still
 have many hidden exiles, linked permissions and static sources. A per-card
