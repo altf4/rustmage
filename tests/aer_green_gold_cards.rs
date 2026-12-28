@@ -482,7 +482,8 @@ fn cowl_and_hidden_stockpile_use_private_scry_and_public_end_step_revolt() {
     act(&mut game, Action::ChooseAdditionalCost { object });
     pay(&mut game);
     pass_pair(&mut game);
-    assert!(game.observe(P.other()).library_selection.is_none());
+    assert!(game.observe(P).library_choice.is_some());
+    assert!(game.observe(P.other()).library_choice.is_none());
     let scry = game.legal_actions().into_iter().find(|a| matches!(a, Action::ArrangeLibrary { card, destination: rustmage_core::engine::LibraryDestination::Top } if *card == top)).unwrap();
     act(&mut game, scry);
     settle(&mut game);
@@ -646,7 +647,10 @@ fn dark_intimations_resolves_untargeted_choices_then_marks_its_exact_cast() {
     act(&mut game, Action::Sacrifice { object });
     act(&mut game, Action::Discard { card: discard });
     let object = game.object_ref(own);
-    act(&mut game, Action::ChooseEffectObject { object });
+    act(&mut game, Action::SelectGraveyardReturn { object });
+    if game.legal_actions().contains(&Action::FinishEffectChoice) {
+        act(&mut game, Action::FinishEffectChoice);
+    }
     settle(&mut game);
     assert_eq!(game.object_view(walker).zone, Zone::Graveyard);
     assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
@@ -884,7 +888,7 @@ fn schemer_cell_uses_its_printed_mana_and_emblem_animates_each_combat() {
         settle(&mut game);
         let object = game.object_view(recipient);
         assert_eq!((object.power, object.toughness), (5, 5));
-        assert_ne!(object.kinds & 17, 0);
+        assert_eq!(object.kinds & 17, 17);
         if round == 1 {
             assert_ne!(object.kinds & 2, 0);
             assert!(game.object_view(rock).is_creature());
