@@ -1265,6 +1265,7 @@ impl Game {
         } else {
             self.decline_resolution_payment(&request);
         }
+        self.finish_revealed_library_life_card(pay);
         self.run_program();
     }
     fn decline_resolution_payment(&mut self, request: &ResolutionPayment) {

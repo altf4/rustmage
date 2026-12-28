@@ -86,6 +86,7 @@ pub(super) struct ResolutionFacts {
     pub damage: Option<RememberedDamage>,
     pub creature_destruction_power: Option<Box<CreatureDestructionPower>>,
     pub revealed_library_batch: Option<SharedVec<ObjectRef>>,
+    pub revealed_library_life: Option<Box<library_life::RevealedLibraryLife>>,
     pub remembered_controller_counts: [u64; 2],
     pub removed_counter_amount: u128,
     pub sacrificed_card_types: Option<u16>,
@@ -6943,6 +6944,12 @@ impl Game {
                 }
                 continue;
             }
+            if let Some(choosing) = self.advance_revealed_library_life() {
+                if choosing {
+                    return Ok(());
+                }
+                continue;
+            }
             if self.finish_revealed_library_batch() {
                 continue;
             }
@@ -12780,6 +12787,9 @@ impl Game {
                     ) {
                         return Ok(());
                     }
+                }
+                Instruction::RevealTopOpponentMayPayLifeOrHand { count, life } => {
+                    self.start_revealed_library_life(item.controller, count, life);
                 }
                 Instruction::RevealLibraryTopMayCastFreeUpTo(amount) => {
                     let amount = self.item_amount(amount, &item);

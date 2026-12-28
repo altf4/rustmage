@@ -26,6 +26,9 @@ pub use zone_search::{CombinedSearchSource, ZoneSearchView};
 #[path = "engine_library_cast_look.rs"]
 pub mod library_cast_look;
 pub use library_cast_look::LibraryCastLookView;
+#[path = "engine_library_life.rs"]
+pub mod library_life;
+pub use library_life::RevealedLibraryLifeView;
 #[doc(hidden)]
 #[path = "engine_player_control.rs"]
 pub mod player_control;
@@ -3147,6 +3150,9 @@ enum Pending {
     ResolutionLife {
         player: Player,
     },
+    RevealedLibraryLifeChoice {
+        player: Player,
+    },
     MilledSelection {
         player: Player,
     },
@@ -4736,6 +4742,8 @@ pub struct Observation {
     /// Library cards already publicly revealed while further choices are pending.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub revealed_library_batch: Vec<ObjectView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub revealed_library_life: Option<RevealedLibraryLifeView>,
     pub created_token_choice: Option<CreatedTokenChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub copied_saga_lore: Option<CopiedSagaLoreView>,
@@ -5799,6 +5807,7 @@ impl Game {
             | Pending::ActivationCost { player }
             | Pending::ConniveOrder { player }
             | Pending::ResolutionLife { player }
+            | Pending::RevealedLibraryLifeChoice { player }
             | Pending::ResolutionMana { player }
             | Pending::AttackPayment { player }
             | Pending::Enlist { player }
@@ -6930,6 +6939,9 @@ impl Game {
                 if self.visit_forage_actions(proposed, &mut emit) {
                     return true;
                 }
+            }
+            Pending::RevealedLibraryLifeChoice { player } => {
+                return self.visit_revealed_library_life_cards(player, &mut *emit);
             }
             Pending::ResolutionLife { .. } => {
                 if emit(Action::DeclineResolutionLife)
@@ -12439,6 +12451,14 @@ impl Game {
                 self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseEffectObject { object }
+                if matches!(
+                    self.state.pending,
+                    Pending::RevealedLibraryLifeChoice { .. }
+                ) =>
+            {
+                self.choose_revealed_library_life_card(object);
+            }
+            Action::ChooseEffectObject { object }
                 if matches!(self.state.pending, Pending::TargetCounterRemoval { .. }) =>
             {
                 self.select_distributed_counter_donor(object)?;
@@ -17046,6 +17066,7 @@ impl Game {
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.meld_departure_orders.to_vec()),
             zone_reveals: self.zone_reveals(),
+            revealed_library_life: self.revealed_library_life_view(),
             revealed_library_batch: s
                 .resolving
                 .as_ref()
@@ -17577,6 +17598,7 @@ impl Game {
                 Pending::Enlist { .. } => "enlist",
                 Pending::BlockPayment { .. } => "block_payment",
                 Pending::ResolutionLife { .. } => "resolution_life",
+                Pending::RevealedLibraryLifeChoice { .. } => "revealed_library_life_choice",
                 Pending::ConniveOrder { .. } => "connive_order",
                 Pending::OpeningHand { .. } => "opening_hand",
                 Pending::OptionalSearch(_) => "optional_search",
@@ -19056,6 +19078,10 @@ impl Game {
                                     .map_or(0, |cards| {
                                         cards.len() * std::mem::size_of::<ObjectRef>()
                                     })
+                                + facts
+                                    .revealed_library_life
+                                    .as_ref()
+                                    .map_or(0, |frame| frame.bytes())
                                 + facts.revealed_library_batch.as_ref().map_or(0, |rows| {
                                     std::mem::size_of::<Vec<ObjectRef>>()
                                         + std::mem::size_of_val(rows.as_slice())

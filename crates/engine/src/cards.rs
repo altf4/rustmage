@@ -7827,6 +7827,12 @@ pub enum Instruction {
     /// Reveal this many cards and offer one spell with at most that mana value.
     /// Pair with BottomLookedLibraryRandom to move the exact uncast cards.
     RevealLibraryTopMayCastFreeUpTo(AmountValue),
+    /// Reveal the cohort, then for each card the opponent may pay life.
+    /// Put unpaid cards into hand as chosen, then exile all paid cards.
+    RevealTopOpponentMayPayLifeOrHand {
+        count: u16,
+        life: u16,
+    },
     /// Privately look at the top card, allow one land play or a free spell
     /// within this inclusive bound, and move the unplayed card to hand.
     LookLibraryTopPlayFreeElseHand(AmountValue),
