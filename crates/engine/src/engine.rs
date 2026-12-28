@@ -16213,17 +16213,23 @@ impl Game {
         remembering: Option<u64>,
         from_white_spell: bool,
     ) {
-        // Avoid allocating on the ordinary, unprevented damage path.
-        let dealt = events
-            .iter()
-            .any(|event| self.damage_event_prevented(event))
-            .then(|| {
-                events
-                    .iter()
-                    .copied()
-                    .filter(|event| !self.damage_event_prevented(event))
-                    .collect::<Vec<_>>()
-            });
+        // Share one immutable layer world for prevention and retain the
+        // allocation-free path when nothing is prevented.
+        let sample = || {
+            let mut hits = events.iter();
+            let first_prevented = hits.position(|event| self.damage_event_prevented(event))?;
+            let mut dealt = events[..first_prevented].to_vec();
+            dealt.extend(
+                hits.copied()
+                    .filter(|event| !self.damage_event_prevented(event)),
+            );
+            Some(dealt)
+        };
+        let dealt = if events.len() > 1 {
+            ability_evaluation::during_visit(self, sample)
+        } else {
+            sample()
+        };
         let events = dealt.as_deref().unwrap_or(events);
         let results = self.prepare_damage_results(events, from_white_spell);
         self.commit_unprevented_damage_batch(events, remembering, &results);
@@ -16271,7 +16277,12 @@ impl Game {
         self.controlled_spell_player_or_battle_damage_triggers(events);
         self.creature_toughness_damage_triggers(events);
         self.controlled_creature_damage_to_player_or_planeswalker_triggers(events);
-        let (excess_recipients, excess_damage_controllers) = self.excess_damage_results(events);
+        let excess = || self.excess_damage_results(events);
+        let (excess_recipients, excess_damage_controllers) = if events.len() > 1 {
+            ability_evaluation::during_visit(self, excess)
+        } else {
+            excess()
+        };
         DamageResults {
             gains: gains.into(),
             from_white_spell,
@@ -16571,9 +16582,18 @@ impl Game {
     }
 
     fn lethal_damage_to_creature(&self, recipient: CardId, deathtouch: bool) -> i128 {
+        self.lethal_damage_to_creature_with_stats(recipient, deathtouch, self.stats(recipient))
+    }
+
+    fn lethal_damage_to_creature_with_stats(
+        &self,
+        recipient: CardId,
+        deathtouch: bool,
+        stats: Stats,
+    ) -> i128 {
         let obj = &self.state.objects[recipient as usize];
         let remaining = self
-            .lethal_damage_limit(recipient, self.stats(recipient))
+            .lethal_damage_limit(recipient, stats)
             .max(0)
             .checked_sub(obj.damage)
             .capacity("damage assignment representation exhausted")

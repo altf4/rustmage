@@ -3806,10 +3806,17 @@ impl Game {
         self.apply_damage_replacement(choice, batch);
     }
     pub(super) fn damage_replacement_candidates_exist(&self, events: &[DamageEvent]) -> bool {
-        events.iter().any(|event| {
-            !self.damage_replacements(event, &[], None).is_empty()
-                || !self.damage_preventions(event, &[]).is_empty()
-        })
+        let has_candidates = || {
+            events.iter().any(|event| {
+                !self.damage_replacements(event, &[], None).is_empty()
+                    || !self.damage_preventions(event, &[]).is_empty()
+            })
+        };
+        if events.len() > 1 {
+            ability_evaluation::during_visit(self, has_candidates)
+        } else {
+            has_candidates()
+        }
     }
     pub(super) fn stage_damage_replacements(
         &mut self,
@@ -5979,11 +5986,23 @@ impl Game {
                                 self.state.objects[reference.card as usize].damage = 0;
                             }
                         }
-                        let events: Vec<_> = batch
-                            .events
-                            .into_iter()
-                            .filter(|event| event.amount > 0 && !self.damage_event_prevented(event))
-                            .collect();
+                        // Replacements and heals may have altered the world.
+                        // Sample mandatory prevention here before writing damage results.
+                        let multiple = batch.events.len() > 1;
+                        let sample = || {
+                            batch
+                                .events
+                                .into_iter()
+                                .filter(|event| {
+                                    event.amount > 0 && !self.damage_event_prevented(event)
+                                })
+                                .collect::<Vec<_>>()
+                        };
+                        let events = if multiple {
+                            ability_evaluation::during_visit(self, sample)
+                        } else {
+                            sample()
+                        };
                         if !batch.damage_mills.is_empty() {
                             state.work.push_front(Work::DamageMills(batch.damage_mills));
                         }
