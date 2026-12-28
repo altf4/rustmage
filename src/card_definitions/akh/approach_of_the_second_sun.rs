@@ -9,5 +9,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::GainLife(PlayerSet::Controller, 7),
         ],
     ),
+    extras: &CardExtras {
+        record_approach_cast: true,
+        ..CardExtras::EMPTY
+    },
     ..CardRules::EMPTY
 };
