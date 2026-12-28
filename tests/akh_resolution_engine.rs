@@ -1,7 +1,11 @@
 //! Amonkhet resolution-time amounts and public object choices.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
+use rustmage_core::{
+    cards::authored::{CardExtras, CardRules},
+    cards::*,
+    engine::*,
+};
 
 const THRONE: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -50,7 +54,6 @@ fn tapped_creature_loss_counts_at_resolution() {
     assert_eq!(game.state.players[player.other().index()].life, 19);
 }
 
-
 const GLYPH: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
@@ -84,4 +87,87 @@ fn first_targeting_from_either_seat_counters_only_that_stack_item() {
         settle(&mut game);
         assert_eq!(game.stats(glyph).power, 5);
     }
+}
+
+const EMBALM_COPY: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    extras: &CardExtras {
+        entry_copy: Some(EntryCopySpec {
+            filters: &[BattlefieldFilter {
+                kinds: 1,
+                relation: -1,
+                nonland: false,
+                tapped: None,
+                without: Keywords::NONE,
+                subtype: None,
+                max_mana: u32::MAX,
+            }],
+            optional: true,
+        }),
+        entry_copy_options: Some(&EntryCopyOptions {
+            source: EntryCopySource::BattlefieldWithEmbalmExceptions,
+            ..EntryCopyOptions::DEFAULT
+        }),
+        ..CardExtras::EMPTY
+    },
+    activated: &[ActivatedAbility {
+        origin: ActivationOrigin::Graveyard,
+        guard: ActivationGuard::Always,
+        cycling: false,
+        cost: ActivationCost {
+            generic: 3,
+            colored: [0, 2, 0, 0, 0, 0],
+            mana_component: true,
+            exile_self: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::CreateEmbalmedSourceCopy],
+        sorcery: true,
+        once_per_turn: false,
+        exhaust: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+fn enter_embalm_copy(game: &mut Game, card: CardId) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    pay(game);
+    assert_eq!(game.object_view(card).zone, Zone::Exile);
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+#[test]
+fn actual_embalmed_entrant_applies_white_zombie_and_free_mana_cost_after_copy_choice() {
+    let _rules =
+        fixture_rules::activate(&[(Card::from_name("Mirror Image").unwrap(), &EMBALM_COPY)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let card = put(&mut game, player, "Mirror Image", Zone::Graveyard);
+    let donor = put(
+        &mut game,
+        player.other(),
+        "Gigantosaurus",
+        Zone::Battlefield,
+    );
+    enter_embalm_copy(&mut game, card);
+
+    let object = Some(game.object_ref(donor));
+    act(&mut game, Action::ChooseEntryCopy { object });
+    settle(&mut game);
+    let token = game.controlled_token_ids(player).next().unwrap();
+    let view = game.object_view(token);
+    assert_eq!(view.card, Card::from_name("Gigantosaurus").unwrap());
+    assert_eq!(view.colors, 1 << ChoiceColor::White.index());
+    assert!(view.has_subtype("Dinosaur"));
+    assert!(view.has_subtype("Zombie"));
+    assert_eq!(game.object_mana_value(token), 0);
 }

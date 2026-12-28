@@ -4279,6 +4279,8 @@ pub struct EntryCopySpec {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EntryCopySource {
     Battlefield,
+    /// A battlefield copy keeps the embalm exceptions only for an actual embalmed entrant.
+    BattlefieldWithEmbalmExceptions,
     /// Optional copy of a battlefield blueprint if the entrant's controller attacked this turn.
     BattlefieldAfterAttacking,
     /// Copy a battlefield blueprint and also freeze that donor's current

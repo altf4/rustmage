@@ -162,6 +162,7 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
     match source {
         EntryCopySource::Battlefield
         | EntryCopySource::BattlefieldAfterAttacking
+        | EntryCopySource::BattlefieldWithEmbalmExceptions
         | EntryCopySource::BattlefieldWithCounters
         | EntryCopySource::BattlefieldWithCreatureCopyBonus { .. }
         | EntryCopySource::BattlefieldWithTypeCounters(_)
@@ -201,6 +202,7 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
                     EntryCopySource::GraveyardLand { .. } => object.card.front_face().is_land(),
                     EntryCopySource::Battlefield
                     | EntryCopySource::BattlefieldAfterAttacking
+                    | EntryCopySource::BattlefieldWithEmbalmExceptions
                     | EntryCopySource::BattlefieldWithCounters
                     | EntryCopySource::BattlefieldWithCreatureCopyBonus { .. }
                     | EntryCopySource::BattlefieldWithTypeCounters(_)
@@ -235,6 +237,7 @@ pub(super) fn chosen_blueprint<W: ability_world::CharacteristicWorld + ?Sized>(
     match definition.entry_copy_options().source {
         EntryCopySource::Battlefield
         | EntryCopySource::BattlefieldAfterAttacking
+        | EntryCopySource::BattlefieldWithEmbalmExceptions
         | EntryCopySource::BattlefieldAtMostManaSpent => (battlefield_recipe(), None, None),
         EntryCopySource::BattlefieldWithCreatureCopyBonus {
             keywords,
