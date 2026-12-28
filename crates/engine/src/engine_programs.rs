@@ -10669,6 +10669,7 @@ impl Game {
                         self.prevent_creature_damage_this_turn(&item, scope);
                     }
                 }
+                Instruction::PreventCombatDamageFromRememberedPermanents => (),
                 Instruction::PreventAllCreatureDamageThisTurn => self
                     .prevent_creature_damage_this_turn(
                         &item,

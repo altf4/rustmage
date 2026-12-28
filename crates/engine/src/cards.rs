@@ -6047,6 +6047,8 @@ pub enum Instruction {
         combat_only: bool,
     },
     PreventCombatDamageFromAndTo(Subject),
+    /// Prevent combat damage by the exact permanents chosen during resolution.
+    PreventCombatDamageFromRememberedPermanents,
     /// Prevent all combat damage to these exact permanents through cleanup.
     PreventCombatDamageTo(Subject),
     PreventAllCreatureDamageThisTurn,
