@@ -624,6 +624,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AttachmentAttackingKeywords(..)
                             | crate::cards::StaticAbilityFragment::AttachedAttackerMustBeBlocked
                             | crate::cards::StaticAbilityFragment::RequireAttacksAgainstAttachedController
+                            | crate::cards::StaticAbilityFragment::RequireAnAttackAgainstControllerOrPlaneswalker
                             | crate::cards::StaticAbilityFragment::AttachedCreatureAttacksEachCombat
                             | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockable
                             | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockableWhileAttackingAlone

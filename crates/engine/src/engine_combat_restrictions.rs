@@ -714,6 +714,42 @@ impl Game {
     pub(super) fn attack_declaration_has_company(&self, attacks: &[Attacker]) -> bool {
         !matches!(attacks, [sole] if self.attack_requires_company(sole.card))
     }
+    fn defender_attack_requirements(&self, actor: Player) -> usize {
+        use crate::cards::StaticAbilityFragment;
+        let requires_attack = |fragment: &StaticAbilityFragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::RequireAnAttackAgainstControllerOrPlaneswalker
+            )
+        };
+        self.state
+            .static_sources
+            .iter()
+            .copied()
+            .filter(|&id| {
+                let source = &self.state.objects[id as usize];
+                source.zone == Zone::Battlefield
+                    && source.controller == actor.other()
+                    && self
+                        .copy_recipe(self.object_ref(id))
+                        .map_or(source.card, |copy| copy.definition)
+                        .static_ability_groups()
+                        .iter()
+                        .any(|group| group.fragments.iter().any(requires_attack))
+                    && self.continuous_fragment_available(id, requires_attack)
+            })
+            .count()
+    }
+
+    fn attacks_player_or_planeswalker(attacks: &[Attacker]) -> bool {
+        attacks.iter().any(|attack| {
+            matches!(
+                attack.defender,
+                Some(CombatDefender::Player(_) | CombatDefender::Planeswalker(_))
+            )
+        })
+    }
+
     fn attack_requirement_score(&self, actor: Player, attacks: &[Attacker]) -> usize {
         let player_preference = self.player_attack_preference(actor);
         attacks
@@ -738,6 +774,7 @@ impl Game {
         chosen: &[Attacker],
         extending: bool,
         company: bool,
+        defender_requirements: usize,
     ) -> Option<usize> {
         let fixed = if extending { chosen } else { &[] };
         let mut declarations = legality_work::table(None, self.state.objects.len());
@@ -751,6 +788,7 @@ impl Game {
         let player_preference = self.player_attack_preference(actor);
         let require_all = self.has_global_attack_requirement(actor)
             || company
+            || defender_requirements != 0
             || self.has_player_attack_requirements(actor);
         let all_controlled = require_all
             .then_some(&self.state.objects)
@@ -766,17 +804,23 @@ impl Game {
             .filter_map(|id| {
                 let count = self.attack_requirement_count::<{ usize::MAX }>(id);
                 let player_count = self.player_attack_requirement_count(id);
-                ((count > 0 || player_count > 0 || player_preference > 0 || company)
+                ((count > 0
+                    || player_count > 0
+                    || player_preference > 0
+                    || company
+                    || defender_requirements != 0)
                     && (!extending || declarations[id as usize].is_none())
                     && self.can_declare_attacker(actor, id))
                 .then_some((id, count, player_count))
             })
             .peekable();
         let fixed_score = self.attack_requirement_score(actor, fixed);
+        let fixed_defender =
+            defender_requirements * usize::from(Self::attacks_player_or_planeswalker(fixed));
         if eligible.peek().is_none() {
             return self
                 .attack_declaration_has_company(fixed)
-                .then_some(fixed_score);
+                .then_some(fixed_score + fixed_defender);
         }
         let walkers: Vec<_> = self
             .state
@@ -802,6 +846,7 @@ impl Game {
         let mut free = fixed_score;
         let mut free_count = fixed.len();
         let mut best_single = 0;
+        let mut free_defender = fixed_defender != 0;
         let mut edges = Vec::new();
         for (id, requirements, player_requirements) in eligible {
             let allowed_alone = company && fixed.is_empty() && !self.attack_requires_company(id);
@@ -818,8 +863,9 @@ impl Game {
                 let score = requirements + player_requirements + player_preference;
                 free += score;
                 free_count += 1;
+                free_defender = true;
                 if allowed_alone {
-                    best_single = best_single.max(score);
+                    best_single = best_single.max(score + defender_requirements);
                 }
                 continue;
             }
@@ -832,11 +878,15 @@ impl Game {
                     && (walker_cost == 0 || selected_defender == Some(defender))
                     && self.can_attack_defender(id, defender)
             });
-            if battle_free || walker_free {
+            let has_free_route = battle_free || walker_free;
+            if has_free_route {
                 free += requirements;
                 free_count += 1;
+            }
+            if walker_free || battle_free && defender_requirements == 0 {
+                free_defender |= walker_free;
                 if allowed_alone {
-                    best_single = best_single.max(requirements);
+                    best_single = best_single.max(requirements + defender_requirements);
                 }
                 continue;
             }
@@ -852,27 +902,33 @@ impl Game {
                     .then_some(n)
                 })
                 .collect();
-            if !slots.is_empty() {
-                if allowed_alone {
-                    best_single = best_single.max(requirements);
-                }
+            let qualifies = !slots.is_empty();
+            if allowed_alone && (has_free_route || qualifies) {
+                best_single =
+                    best_single.max(requirements + defender_requirements * usize::from(qualifies));
+            }
+            if has_free_route {
+                // A battle attacker can switch to an open limited walker.
+                // If another attacker uses that slot, it already qualifies.
+                free_defender |= qualifies;
+            } else if qualifies {
                 edges.push((requirements, slots));
             }
         }
-        if !company {
+        if !company && defender_requirements == 0 {
             return Some(free + maximum_attack_matching(&edges, walkers.len()));
         }
-        // Extend the maximum-weight assignment with zero-weight attackers too.
-        // Matchable attacker sets form a matroid, so a weight-optimal matching
-        // can also reach maximum cardinality without giving up any requirement.
+        // Matchable attacker sets form a matroid: a weight-optimal matching
+        // also reaches maximum cardinality, including zero-weight attackers.
         let (score, count) = attack_matching_score_and_count(&edges, walkers.len());
-        if free_count + count >= 2 {
-            Some(free + score)
+        let defender_score = defender_requirements * usize::from(free_defender || count != 0);
+        if !company || free_count + count >= 2 {
+            Some(free + score + defender_score)
         } else if fixed.is_empty() {
             Some(best_single)
         } else {
             self.attack_declaration_has_company(fixed)
-                .then_some(fixed_score)
+                .then_some(fixed_score + fixed_defender)
         }
     }
 
@@ -907,6 +963,7 @@ impl Game {
         self.has_combat_company_rule(actor)
             || self.opposing_attack_requirements(actor) != 0
             || self.has_player_attack_requirements(actor)
+            || self.defender_attack_requirements(actor) != 0
             || self.state.selected_attackers.len() >= COMBATANTS
                 && self.global_attack_requirements()[actor.index()] != 0
     }
@@ -959,8 +1016,10 @@ impl Game {
                 });
         }
         let taxed = self.has_attack_tax_provider();
+        let defender_requirements = self.defender_attack_requirements(actor);
         if !taxed
             && company
+            && defender_requirements == 0
             && !self.has_global_attack_requirement(actor)
             && !self.has_player_attack_requirements(actor)
             && !self
@@ -1021,9 +1080,74 @@ impl Game {
             };
             chosen.push(other);
         }
-        let required = self.maximum_attack_requirements(actor, &chosen, false, true);
-        self.maximum_attack_requirements(actor, &chosen, true, true) == required
+        let required =
+            self.maximum_attack_requirements(actor, &chosen, false, true, defender_requirements);
+        self.maximum_attack_requirements(actor, &chosen, true, true, defender_requirements)
+            == required
             && (!taxed || self.attackers_fundable(actor, &chosen))
+    }
+
+    // Above the assignment bound, a declaration can still be provisional.
+    // A free attack has a concrete witness; a company attacker additionally
+    // needs one other free route or an attack the player already volunteered.
+    fn can_supply_large_defender_attack(&self, actor: Player, chosen: &[Attacker]) -> bool {
+        let (player_cost, walker_cost) = self.attack_controller_taxes(actor.other());
+        if player_cost != 0 && walker_cost != 0 {
+            return false;
+        }
+        let player = CombatDefender::Player(actor.other());
+        let defenders = std::cell::OnceCell::new();
+        let mut extra = 0;
+        let mut qualifying_company = None;
+        let mut companion = chosen.first().map(|attack| attack.card);
+        for id in self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(id, object)| {
+                let id = id as CardId;
+                (object.zone == Zone::Battlefield
+                    && object.controller == actor
+                    && !object.tapped
+                    && self.combat_candidate(id, 1, false, &mut extra))
+                .then_some(id)
+            })
+            .take(COMBATANTS)
+        {
+            if !self.can_declare_attacker(actor, id) {
+                continue;
+            }
+            let qualifies = player_cost == 0 && self.can_attack_defender(id, player)
+                || walker_cost == 0
+                    && defenders
+                        .get_or_init(|| self.attack_defenders(actor, None, false))
+                        .1
+                        .iter()
+                        .any(|&target| self.can_attack_defender(id, target));
+            if qualifies && !self.attack_requires_company(id) {
+                return true;
+            }
+            if qualifies {
+                if companion.is_some_and(|other| other != id) {
+                    return true;
+                }
+                qualifying_company = Some(id);
+            }
+            if qualifies
+                || defenders
+                    .get_or_init(|| self.attack_defenders(actor, None, false))
+                    .0
+                    .iter()
+                    .any(|&target| self.can_attack_defender(id, target))
+            {
+                if qualifying_company.is_some_and(|other| other != id) {
+                    return true;
+                }
+                companion.get_or_insert(id);
+            }
+        }
+        false
     }
 
     pub(super) fn attack_declaration_complete(&self, actor: Player) -> bool {
@@ -1041,8 +1165,17 @@ impl Game {
         }
         let bounded = self.bounded_attack_assignment(actor);
         let company = self.has_combat_company_rule(actor);
+        let defender_requirements = self.defender_attack_requirements(actor);
+        if !bounded
+            && defender_requirements != 0
+            && !Self::attacks_player_or_planeswalker(chosen)
+            && self.can_supply_large_defender_attack(actor, chosen)
+        {
+            return false;
+        }
         if !bounded
             || !company
+                && defender_requirements == 0
                 && !self.has_global_attack_requirement(actor)
                 && !self.has_player_attack_requirements(actor)
                 && !self.has_planeswalker_attack_limit_provider()
@@ -1101,9 +1234,11 @@ impl Game {
                         .any(|&d| self.can_attack_defender(id, d))
                 });
         }
-        self.attack_requirement_score(actor, chosen)
+        let actual_defender =
+            defender_requirements * usize::from(Self::attacks_player_or_planeswalker(chosen));
+        self.attack_requirement_score(actor, chosen) + actual_defender
             >= self
-                .maximum_attack_requirements(actor, chosen, false, company)
+                .maximum_attack_requirements(actor, chosen, false, company, defender_requirements)
                 .unwrap_or_default()
     }
 

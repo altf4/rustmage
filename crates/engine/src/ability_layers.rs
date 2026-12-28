@@ -413,6 +413,8 @@ pub enum StaticAbilityFragment {
     AttachedCreaturePreventsSourceAttack,
     /// Creatures attack the attached creature’s controller each combat if able.
     RequireAttacksAgainstAttachedController,
+    /// At least one creature attacks this source's controller or their planeswalker if able.
+    RequireAnAttackAgainstControllerOrPlaneswalker,
     /// The exact attached creature attacks each combat if able.
     AttachedCreatureAttacksEachCombat,
     /// Controlled creatures with greater toughness assign combat damage using toughness.
