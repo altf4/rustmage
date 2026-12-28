@@ -24,13 +24,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::BasicLand,
-            maximum: 2,
-            destination: SearchDestination::Battlefield,
-            tapped: false,
-            reveal: false,
-        })],
+        program: &[Instruction::search(SearchSpec::to_battlefield(
+            SearchFilter::BasicLand,
+            2,
+            false,
+        ))],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

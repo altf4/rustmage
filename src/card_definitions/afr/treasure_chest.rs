@@ -40,7 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: 20,
                 skip: 1,
             },
-            Instruction::SearchRequired(SearchSpec {
+            Instruction::search_required(SearchSpec {
                 filter: SearchFilter::Any,
                 maximum: 1,
                 destination: SearchDestination::HandOrBattlefieldIfArtifact,

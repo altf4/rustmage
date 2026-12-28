@@ -180,13 +180,7 @@ fn counted_untargeted_land_return_checks_actual_returned_permanents() {
     }
 }
 
-const PLAINS: SearchSpec = SearchSpec {
-    filter: SearchFilter::Subtype("Plains"),
-    maximum: 1,
-    destination: SearchDestination::Battlefield,
-    tapped: true,
-    reveal: false,
-};
+const PLAINS: SearchSpec = SearchSpec::to_battlefield(SearchFilter::Subtype("Plains"), 1, true);
 const SEARCH_TWICE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,

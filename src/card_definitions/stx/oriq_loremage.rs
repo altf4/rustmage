@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::CaptureSearchResult,
-            Instruction::SearchRequired(SearchSpec {
+            Instruction::search_required(SearchSpec {
                 filter: SearchFilter::Any,
                 maximum: 1,
                 destination: SearchDestination::Graveyard,

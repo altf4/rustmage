@@ -15,13 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[Instruction::SearchScaled {
-            spec: SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 5,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            },
+            spec: SearchSpec::reveal_to_hand(SearchFilter::BasicLand, 5),
             maximum: COLORS,
         }],
     }],

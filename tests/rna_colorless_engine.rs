@@ -363,7 +363,10 @@ fn counter_then_mill_uses_the_stack_controller_even_if_the_spell_is_uncounterabl
     const COLLAPSE: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
-            &[Instruction::CounterAndMillForController { amount: 3 }],
+            &[
+                Instruction::Counter,
+                Instruction::Mill(PlayerSet::TargetController, MillAmount::Fixed(3)),
+            ],
         ),
         ..CardRules::EMPTY
     };

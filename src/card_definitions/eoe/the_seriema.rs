@@ -46,13 +46,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::AllOf(&[SearchFilter::Legendary, SearchFilter::Creature]),
-            maximum: 1,
-            destination: SearchDestination::Hand,
-            tapped: false,
-            reveal: true,
-        })],
+        program: &[Instruction::search(SearchSpec::reveal_to_hand(
+            SearchFilter::AllOf(&[SearchFilter::Legendary, SearchFilter::Creature]),
+            1,
+        ))],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

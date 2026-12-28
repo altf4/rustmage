@@ -20,13 +20,10 @@ const CREATURE_PROVIDER: CardRules = CardRules {
 const SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::Subtype("God"),
-            maximum: 1,
-            destination: SearchDestination::Hand,
-            tapped: false,
-            reveal: true,
-        })],
+        &[Instruction::search(SearchSpec::reveal_to_hand(
+            SearchFilter::Subtype("God"),
+            1,
+        ))],
     ),
     ..CardRules::EMPTY
 };

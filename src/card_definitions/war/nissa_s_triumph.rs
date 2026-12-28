@@ -19,24 +19,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 2,
             },
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::Land,
-                maximum: 3,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            }),
+            Instruction::search(SearchSpec::reveal_to_hand(SearchFilter::Land, 3)),
             Instruction::Skip(1),
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::AllOf(&[
-                    SearchFilter::BasicLand,
-                    SearchFilter::Subtype("Forest"),
-                ]),
-                maximum: 2,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            }),
+            Instruction::search(SearchSpec::reveal_to_hand(
+                SearchFilter::AllOf(&[SearchFilter::BasicLand, SearchFilter::Subtype("Forest")]),
+                2,
+            )),
         ],
     ),
     ..CardRules::EMPTY

@@ -9,13 +9,10 @@ const SEARCH_ON_DEATH: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::CreaturePowerOrToughnessAtLeast(6),
-            maximum: 1,
-            destination: SearchDestination::Hand,
-            tapped: false,
-            reveal: true,
-        })],
+        program: &[Instruction::search(SearchSpec::reveal_to_hand(
+            SearchFilter::CreaturePowerOrToughnessAtLeast(6),
+            1,
+        ))],
     }],
     ..CardRules::EMPTY
 };

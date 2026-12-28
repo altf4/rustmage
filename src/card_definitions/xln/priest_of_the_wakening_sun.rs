@@ -23,13 +23,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::Subtype("Dinosaur"),
-            maximum: 1,
-            destination: SearchDestination::Hand,
-            tapped: false,
-            reveal: true,
-        })],
+        program: &[Instruction::search(SearchSpec::reveal_to_hand(
+            SearchFilter::Subtype("Dinosaur"),
+            1,
+        ))],
         targets: TargetPlan::NONE,
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

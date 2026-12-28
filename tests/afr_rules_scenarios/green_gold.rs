@@ -743,16 +743,15 @@ fn private_search_excludes_the_printed_name_and_each_name_already_selected() {
     const SEARCH: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::SearchDifferentNames(SearchSpec {
-                filter: SearchFilter::AllOf(&[
-                    SearchFilter::Subtype("Dragon"),
-                    SearchFilter::NotNamed("Shivan Dragon"),
-                ]),
-                maximum: 5,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            })],
+            &[Instruction::SearchDifferentNames(
+                SearchSpec::reveal_to_hand(
+                    SearchFilter::AllOf(&[
+                        SearchFilter::Subtype("Dragon"),
+                        SearchFilter::NotNamed("Shivan Dragon"),
+                    ]),
+                    5,
+                ),
+            )],
         ),
         ..CardRules::EMPTY
     };

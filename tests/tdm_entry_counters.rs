@@ -248,14 +248,9 @@ const SEARCH: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(PERMANENT)),
         &[
             Instruction::Destroy,
-            Instruction::SearchTargetControllerWithEntryCounters {
-                spec: SearchSpec {
-                    filter: SearchFilter::BasicLand,
-                    maximum: 1,
-                    destination: SearchDestination::Battlefield,
-                    tapped: true,
-                    reveal: false,
-                },
+            Instruction::SearchWithEntryCounters {
+                player: PlayerSet::TargetController,
+                spec: SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true),
                 amounts: &[(CounterKind::Stun, 1)],
             },
         ],

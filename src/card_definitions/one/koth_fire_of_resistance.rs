@@ -28,16 +28,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(2),
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::Search(SearchSpec {
-                filter: SearchFilter::AllOf(&[
-                    SearchFilter::BasicLand,
-                    SearchFilter::Subtype("Mountain"),
-                ]),
-                maximum: 1,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            })],
+            program: &[Instruction::search(SearchSpec::reveal_to_hand(
+                SearchFilter::AllOf(&[SearchFilter::BasicLand, SearchFilter::Subtype("Mountain")]),
+                1,
+            ))],
             ..LOYALTY
         },
         ActivatedAbility {

@@ -62,13 +62,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: None,
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::Search(SearchSpec {
-                filter: SearchFilter::Artifact,
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: false,
-                reveal: false,
-            })],
+            program: &[Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::Artifact,
+                1,
+                false,
+            ))],
             sorcery: true,
             once_per_turn: false,
         },

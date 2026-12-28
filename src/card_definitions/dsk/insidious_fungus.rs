@@ -56,7 +56,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 targets: TargetPlan::Single(TargetSpec::NONE),
                 program: &[
                     Instruction::Draw(PlayerSet::Controller, 1),
-                    Instruction::PutHandLand { tapped: true },
+                    Instruction::MayPutHandLand {
+                        tapped: true,
+                        skip: 0,
+                    },
                 ],
             },
         ])],

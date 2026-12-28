@@ -22,7 +22,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: None,
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::PutHandLand { tapped: false }],
+            program: &[Instruction::MayPutHandLand {
+                tapped: false,
+                skip: 0,
+            }],
             sorcery: false,
             once_per_turn: false,
         },

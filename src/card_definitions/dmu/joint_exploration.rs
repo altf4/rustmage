@@ -5,7 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Scry(2),
             Instruction::Draw(PlayerSet::Controller, 1),
             Instruction::IfKicked { skip: 1 },
-            Instruction::PutHandLand { tapped: false },
+            Instruction::MayPutHandLand {
+                tapped: false,
+                skip: 0,
+            },
         ],
     ),
     extras: &CardExtras {

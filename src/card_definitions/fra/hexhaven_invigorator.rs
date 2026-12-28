@@ -7,13 +7,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::May { skip: 1 },
-            Instruction::SearchDamageReceived(SearchSpec {
-                filter: SearchFilter::Land,
-                maximum: 0,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            }),
+            Instruction::SearchDamageReceived(SearchSpec::to_battlefield(
+                SearchFilter::Land,
+                0,
+                true,
+            )),
         ],
     }],
     ..CardRules::EMPTY

@@ -4,16 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Search(SearchSpec {
-                filter: SearchFilter::AllOf(&[
-                    SearchFilter::BasicLand,
-                    SearchFilter::Subtype("Forest"),
-                ]),
-                maximum: 2,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            })],
+            program: &[Instruction::search(SearchSpec::reveal_to_hand(
+                SearchFilter::AllOf(&[SearchFilter::BasicLand, SearchFilter::Subtype("Forest")]),
+                2,
+            ))],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },

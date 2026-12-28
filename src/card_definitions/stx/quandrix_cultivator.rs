@@ -5,19 +5,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::May { skip: 1 },
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::AllOf(&[
+            Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::AllOf(&[
                     SearchFilter::BasicLand,
                     SearchFilter::AnyOf(&[
                         SearchFilter::Subtype("Forest"),
                         SearchFilter::Subtype("Island"),
                     ]),
                 ]),
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: false,
-                reveal: false,
-            }),
+                1,
+                false,
+            )),
         ],
     }],
     extras: &CardExtras {

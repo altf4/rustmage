@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::May { skip: 1 },
-                Instruction::Search(SearchSpec {
+                Instruction::search(SearchSpec {
                     filter: SearchFilter::EmbalmOrEternalizeCreature,
                     maximum: 1,
                     destination: SearchDestination::Graveyard,

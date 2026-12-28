@@ -14,16 +14,13 @@ fn mixed_named_search(audit: &mut Audit) {
                 effect: Effect::Spell(
                     TargetPlan::NONE,
                     &[Instruction::SearchLibraryGraveyardDifferentNames(
-                        SearchSpec {
-                            filter: SearchFilter::AnyOf(&[
+                        SearchSpec::reveal_to_hand(
+                            SearchFilter::AnyOf(&[
                                 SearchFilter::Name("Hill Giant"),
                                 SearchFilter::Name("Llanowar Elves"),
                             ]),
-                            maximum: 2,
-                            destination: SearchDestination::Hand,
-                            tapped: false,
-                            reveal: true,
-                        },
+                            2,
+                        ),
                     )],
                 ),
                 ..CardRules::EMPTY

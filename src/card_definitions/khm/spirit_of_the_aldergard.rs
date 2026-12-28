@@ -21,13 +21,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::AllOf(&[SearchFilter::Snow, SearchFilter::Land]),
-            maximum: 1,
-            destination: SearchDestination::Hand,
-            reveal: true,
-            tapped: false,
-        })],
+        program: &[Instruction::search(SearchSpec::reveal_to_hand(
+            SearchFilter::AllOf(&[SearchFilter::Snow, SearchFilter::Land]),
+            1,
+        ))],
     }],
     ..CardRules::EMPTY
 };

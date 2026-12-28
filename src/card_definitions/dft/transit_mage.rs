@@ -6,17 +6,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::May { skip: 1 },
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::KindsManaValue {
+            Instruction::search(SearchSpec::reveal_to_hand(
+                SearchFilter::KindsManaValue {
                     kinds: 16,
                     minimum: 4,
                     maximum: 5,
                 },
-                maximum: 1,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            }),
+                1,
+            )),
         ],
     }],
     ..CardRules::EMPTY

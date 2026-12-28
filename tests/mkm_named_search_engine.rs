@@ -143,13 +143,10 @@ fn private_name_search_uses_other_controlled_creatures_live_names() {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::May { skip: 1 },
-                Instruction::Search(SearchSpec {
-                    filter: SearchFilter::NameOfOtherControlledCreature,
-                    maximum: 1,
-                    destination: SearchDestination::Hand,
-                    tapped: false,
-                    reveal: true,
-                }),
+                Instruction::search(SearchSpec::reveal_to_hand(
+                    SearchFilter::NameOfOtherControlledCreature,
+                    1,
+                )),
             ],
         }],
         ..CardRules::EMPTY

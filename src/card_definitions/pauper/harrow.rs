@@ -1,13 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::BasicLand,
-            maximum: 2,
-            destination: SearchDestination::Battlefield,
-            tapped: false,
-            reveal: false,
-        })],
+        &[Instruction::search(SearchSpec::to_battlefield(
+            SearchFilter::BasicLand,
+            2,
+            false,
+        ))],
     ),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {

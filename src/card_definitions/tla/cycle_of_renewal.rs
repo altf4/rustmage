@@ -19,13 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 1,
                 optional_skip: None,
             },
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 2,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            }),
+            Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 2, true)),
         ],
     ),
     ..CardRules::EMPTY

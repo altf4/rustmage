@@ -2,13 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SearchCreaturesUpToChosenX(SearchSpec {
-            filter: SearchFilter::Creature,
-            maximum: 1,
-            destination: SearchDestination::Battlefield,
-            tapped: false,
-            reveal: false,
-        })],
+        &[Instruction::SearchCreaturesUpToChosenX(
+            SearchSpec::to_battlefield(SearchFilter::Creature, 1, false),
+        )],
     ),
     extras: &CardExtras {
         x_symbols: 1,

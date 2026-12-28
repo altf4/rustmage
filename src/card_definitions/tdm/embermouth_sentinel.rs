@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 2,
             },
-            Instruction::Search(SearchSpec {
+            Instruction::search(SearchSpec {
                 filter: SearchFilter::BasicLand,
                 maximum: 1,
                 destination: SearchDestination::Battlefield,
@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 reveal: true,
             }),
             Instruction::Skip(1),
-            Instruction::Search(SearchSpec {
+            Instruction::search(SearchSpec {
                 filter: SearchFilter::BasicLand,
                 maximum: 1,
                 destination: SearchDestination::Top,

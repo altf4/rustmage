@@ -26,8 +26,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Search(SearchSpec {
-                filter: SearchFilter::AllOf(&[
+            program: &[Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::AllOf(&[
                     SearchFilter::BasicLand,
                     SearchFilter::AnyOf(&[
                         SearchFilter::Subtype("Plains"),
@@ -35,11 +35,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         SearchFilter::Subtype("Swamp"),
                     ]),
                 ]),
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            })],
+                1,
+                true,
+            ))],
             sorcery: false,
             cycling: false,
             exhaust: false,

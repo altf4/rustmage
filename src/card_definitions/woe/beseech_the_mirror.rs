@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::CaptureSearchResult,
-            Instruction::SearchRequired(SearchSpec {
+            Instruction::search_required(SearchSpec {
                 filter: SearchFilter::Any,
                 maximum: 1,
                 destination: SearchDestination::ExileFaceDown,

@@ -33,13 +33,11 @@ const TREE: CardRules = CardRules {
                 sacrifice: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::Search(SearchSpec {
-                filter: SearchFilter::Subtype("God"),
-                maximum: u64::MAX,
-                destination: SearchDestination::Battlefield,
-                tapped: false,
-                reveal: false,
-            })],
+            program: &[Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::Subtype("God"),
+                u64::MAX,
+                false,
+            ))],
             ..TAP
         },
     ],

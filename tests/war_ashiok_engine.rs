@@ -21,18 +21,12 @@ const PROHIBITION: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const FIND_LAND: SearchSpec = SearchSpec {
-    filter: SearchFilter::BasicLand,
-    maximum: 1,
-    destination: SearchDestination::Hand,
-    tapped: false,
-    reveal: true,
-};
+const FIND_LAND: SearchSpec = SearchSpec::reveal_to_hand(SearchFilter::BasicLand, 1);
 const MANDATORY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Search(FIND_LAND),
+            Instruction::search(FIND_LAND),
             Instruction::GainLife(PlayerSet::Controller, 1),
         ],
     ),

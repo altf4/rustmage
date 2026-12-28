@@ -1328,7 +1328,7 @@ impl Game {
             }
             AmountValue::TargetCreaturePower => {
                 let r = self.state.active_resolution();
-                r.target_card_facts()
+                r.target_facts()
                     .iter()
                     .find(|f| f.group == r.target_group)
                     .map_or(0, |f| f.power.max(0) as u128)

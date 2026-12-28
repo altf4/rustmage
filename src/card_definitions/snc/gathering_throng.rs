@@ -5,13 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::May { skip: 1 },
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::Name("Gathering Throng"),
-                maximum: u64::MAX,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            }),
+            Instruction::search(SearchSpec::reveal_to_hand(
+                SearchFilter::Name("Gathering Throng"),
+                u64::MAX,
+            )),
         ],
     }],
     ..CardRules::EMPTY

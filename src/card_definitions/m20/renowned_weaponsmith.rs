@@ -34,20 +34,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::SearchFor {
-                player: PlayerSet::Controller,
-                required: false,
-                spec: SearchSpec {
-                    filter: SearchFilter::AnyOf(&[
-                        SearchFilter::Name("Heart-Piercer Bow"),
-                        SearchFilter::Name("Vial of Dragonfire"),
-                    ]),
-                    maximum: 1,
-                    destination: SearchDestination::Hand,
-                    tapped: false,
-                    reveal: true,
-                },
-            }],
+            program: &[Instruction::search(SearchSpec::reveal_to_hand(
+                SearchFilter::AnyOf(&[
+                    SearchFilter::Name("Heart-Piercer Bow"),
+                    SearchFilter::Name("Vial of Dragonfire"),
+                ]),
+                1,
+            ))],
             ..ACTIVATION
         },
     ],

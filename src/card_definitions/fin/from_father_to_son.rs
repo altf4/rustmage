@@ -1,22 +1,16 @@
-const VEHICLE: SearchSpec = SearchSpec {
-    filter: SearchFilter::Subtype("Vehicle"),
-    maximum: 1,
-    destination: SearchDestination::Hand,
-    tapped: false,
-    reveal: true,
-};
+const VEHICLE: SearchSpec = SearchSpec::reveal_to_hand(SearchFilter::Subtype("Vehicle"), 1);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
             Instruction::IfCastFromGraveyard { skip: 2 },
-            Instruction::Search(SearchSpec {
+            Instruction::search(SearchSpec {
                 destination: SearchDestination::Battlefield,
                 ..VEHICLE
             }),
             Instruction::Skip(1),
-            Instruction::Search(VEHICLE),
+            Instruction::search(VEHICLE),
         ],
     ),
     extras: &CardExtras {

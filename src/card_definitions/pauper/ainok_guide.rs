@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Search your library for a basic land card, reveal it, then shuffle and put that card on top.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::Search(SearchSpec {
+                program: &[Instruction::search(SearchSpec {
                     filter: SearchFilter::BasicLand,
                     maximum: 1,
                     destination: SearchDestination::Top,

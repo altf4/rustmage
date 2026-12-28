@@ -3,16 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::AnyOf(&[
-                SearchFilter::BasicLand,
-                SearchFilter::Subtype("Desert"),
-            ]),
-            maximum: 1,
-            destination: SearchDestination::Hand,
-            tapped: false,
-            reveal: true,
-        })],
+        program: &[Instruction::search(SearchSpec::reveal_to_hand(
+            SearchFilter::AnyOf(&[SearchFilter::BasicLand, SearchFilter::Subtype("Desert")]),
+            1,
+        ))],
     }],
     activated: &[],
     enters: Counters {

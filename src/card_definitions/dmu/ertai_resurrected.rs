@@ -13,7 +13,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Counter target spell, activated ability, or triggered ability. Its controller draws a card.",
                 targets: one(TargetRule::Union(&[TargetRule::Spell, TargetRule::Ability])),
-                program: &[Instruction::CounterAndDrawForController { amount: 1 }],
+                program: &[
+                    Instruction::Counter,
+                    Instruction::Draw(PlayerSet::TargetController, 1),
+                ],
             },
             SpellMode {
                 text: "Destroy another target creature or planeswalker. Its controller draws a card.",

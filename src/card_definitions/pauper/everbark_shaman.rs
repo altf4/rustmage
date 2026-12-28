@@ -21,13 +21,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::Subtype("Forest"),
-            maximum: 2,
-            destination: SearchDestination::Battlefield,
-            tapped: true,
-            reveal: false,
-        })],
+        program: &[Instruction::search(SearchSpec::to_battlefield(
+            SearchFilter::Subtype("Forest"),
+            2,
+            true,
+        ))],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

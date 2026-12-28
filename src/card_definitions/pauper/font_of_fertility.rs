@@ -11,13 +11,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::BasicLand,
-            maximum: 1,
-            destination: SearchDestination::Battlefield,
-            tapped: true,
-            reveal: false,
-        })],
+        program: &[Instruction::search(SearchSpec::to_battlefield(
+            SearchFilter::BasicLand,
+            1,
+            true,
+        ))],
         sorcery: false,
         cycling: false,
         exhaust: false,

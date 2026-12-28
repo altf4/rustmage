@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Search your library and put a card into your hand",
             targets: TargetPlan::NONE,
-            program: &[Instruction::SearchRequired(SearchSpec {
+            program: &[Instruction::search_required(SearchSpec {
                 filter: SearchFilter::Any,
                 maximum: 1,
                 destination: SearchDestination::Hand,

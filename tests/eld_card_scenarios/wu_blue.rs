@@ -57,22 +57,24 @@ fn corridor_monitor_untaps_only_a_controlled_creature_or_artifact() {
 
 #[test]
 fn didnt_say_please_mills_the_spell_controller_even_if_the_spell_cannot_be_countered() {
-    for (name, expected) in [
-        ("Bear Cub", Zone::Graveyard),
-        ("Hullbreaker Horror", Zone::Battlefield),
-    ] {
-        let mut g = scenario(P1);
-        let spell = put(&mut g, P1, name, Zone::Hand);
-        let counter = put(&mut g, P0, "Didn't Say Please", Zone::Hand);
-        cast(&mut g, spell, None);
-        act(&mut g, Action::Pass);
-        cast(&mut g, counter, Some(Target::Spell(spell)));
-        settle(&mut g);
-        assert_eq!(g.object_view(spell).zone, expected);
-        assert_eq!(
-            [P0, P1].map(|p| g.state.players[p.index()].library.len()),
-            [8, 5]
-        );
+    for counter_name in ["Didn't Say Please", "Thought Collapse"] {
+        for (name, expected) in [
+            ("Bear Cub", Zone::Graveyard),
+            ("Hullbreaker Horror", Zone::Battlefield),
+        ] {
+            let mut g = scenario(P1);
+            let spell = put(&mut g, P1, name, Zone::Hand);
+            let counter = put(&mut g, P0, counter_name, Zone::Hand);
+            cast(&mut g, spell, None);
+            act(&mut g, Action::Pass);
+            cast(&mut g, counter, Some(Target::Spell(spell)));
+            settle(&mut g);
+            assert_eq!(g.object_view(spell).zone, expected);
+            assert_eq!(
+                [P0, P1].map(|p| g.state.players[p.index()].library.len()),
+                [8, 5]
+            );
+        }
     }
 }
 

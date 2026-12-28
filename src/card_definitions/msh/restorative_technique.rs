@@ -13,13 +13,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]),
         &[
             Instruction::GainLife(PlayerSet::Targeted, 2),
-            Instruction::SearchTargetPlayer(SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            }),
+            Instruction::SearchFor {
+                player: PlayerSet::Targeted,
+                required: false,
+                spec: SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true),
+            },
             Instruction::SelectGroup(1),
             Instruction::PutCounters {
                 subject: Subject::Targets,

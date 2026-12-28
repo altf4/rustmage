@@ -17,13 +17,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::Destroy,
             Instruction::MayTargetController { skip: 1 },
-            Instruction::SearchTargetController(SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            }),
+            Instruction::SearchFor {
+                player: PlayerSet::TargetController,
+                required: false,
+                spec: SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true),
+            },
         ],
     }],
     ..CardRules::EMPTY

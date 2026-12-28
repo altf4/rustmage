@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Search(SearchSpec {
+            Instruction::search(SearchSpec {
                 filter: SearchFilter::AnyOf(&[
                     SearchFilter::BasicLand,
                     SearchFilter::Subtype("Town"),

@@ -8,16 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::AllOf(&[
-                    SearchFilter::BasicLand,
-                    SearchFilter::Subtype("Plains"),
-                ]),
-                maximum: 1,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            }),
+            Instruction::search(SearchSpec::reveal_to_hand(
+                SearchFilter::AllOf(&[SearchFilter::BasicLand, SearchFilter::Subtype("Plains")]),
+                1,
+            )),
             Instruction::GainLife(PlayerSet::Controller, 2),
         ],
     }],

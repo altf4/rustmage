@@ -10,13 +10,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::Name("Whisper Squad"),
-            maximum: 1,
-            destination: SearchDestination::Battlefield,
-            tapped: true,
-            reveal: false,
-        })],
+        program: &[Instruction::search(SearchSpec::to_battlefield(
+            SearchFilter::Name("Whisper Squad"),
+            1,
+            true,
+        ))],
         cycling: false,
         sorcery: false,
         exhaust: false,

@@ -47,6 +47,7 @@ const SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::SearchWithEntryCounters {
+            player: PlayerSet::Controller,
             spec: SearchSpec {
                 filter: SearchFilter::BasicLand,
                 maximum: 1,

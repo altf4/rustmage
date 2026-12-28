@@ -79,7 +79,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cycling: false,
             cost: loyalty(-11),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Search(SearchSpec {
+            program: &[Instruction::search(SearchSpec {
                 filter: SearchFilter::AllOf(&[SearchFilter::Colorless, SearchFilter::Nonland]),
                 maximum: u64::MAX,
                 destination: SearchDestination::ExileFreeThisTurn,

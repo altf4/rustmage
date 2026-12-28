@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfTurnedFaceUp,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Search(SearchSpec {
+        program: &[Instruction::search(SearchSpec {
             filter: SearchFilter::AllOf(&[SearchFilter::Land, SearchFilter::Subtype("Forest")]),
             maximum: 2,
             destination: SearchDestination::BattlefieldThenHand { battlefield: 1 },

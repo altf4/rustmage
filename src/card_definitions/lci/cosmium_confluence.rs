@@ -1,10 +1,8 @@
-const SEARCH: Instruction = Instruction::Search(SearchSpec {
-    filter: SearchFilter::Subtype("Cave"),
-    maximum: 1,
-    destination: SearchDestination::Battlefield,
-    tapped: true,
-    reveal: false,
-});
+const SEARCH: Instruction = Instruction::search(SearchSpec::to_battlefield(
+    SearchFilter::Subtype("Cave"),
+    1,
+    true,
+));
 const CHOOSE_CAVE: Instruction = Instruction::ChooseObjects {
     kind: EffectChoiceKind::RememberPermanents {
         require_battlefield_source: false,

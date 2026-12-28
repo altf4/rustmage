@@ -1,13 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::Enchantment,
-            maximum: 1,
-            destination: SearchDestination::Hand,
-            tapped: false,
-            reveal: true,
-        })],
+        &[Instruction::search(SearchSpec::reveal_to_hand(
+            SearchFilter::Enchantment,
+            1,
+        ))],
     ),
     ..CardRules::EMPTY
 };

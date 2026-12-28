@@ -4,7 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::NONE),
         &[
             Instruction::Draw(PlayerSet::Controller, 3),
-            Instruction::PutHandLand { tapped: true },
+            Instruction::MayPutHandLand {
+                tapped: true,
+                skip: 0,
+            },
         ],
     ),
     triggers: &[],

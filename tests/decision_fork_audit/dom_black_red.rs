@@ -52,7 +52,7 @@ fn life_loss_mixed_exile(audit: &mut Audit) {
 }
 
 pub(super) fn exercise_search(audit: &mut Audit) {
-    const SPLIT: CardRules = spell(&[Instruction::SearchRequired(SearchSpec {
+    const SPLIT: CardRules = spell(&[Instruction::search_required(SearchSpec {
         filter: SearchFilter::Any,
         maximum: 2,
         destination: SearchDestination::ControllerChosenHandRestGraveyard,

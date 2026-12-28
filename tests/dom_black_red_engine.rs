@@ -198,7 +198,7 @@ fn mandatory_mixed_exile_stops_at_exhaustion_even_for_a_large_life_loss() {
 const PRIVATE_SPLIT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SearchRequired(SearchSpec {
+        &[Instruction::search_required(SearchSpec {
             filter: SearchFilter::Any,
             maximum: 2,
             destination: SearchDestination::ControllerChosenHandRestGraveyard,

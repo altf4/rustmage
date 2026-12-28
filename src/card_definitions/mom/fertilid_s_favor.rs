@@ -15,13 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::SearchFor {
                 player: PlayerSet::Targeted,
                 required: false,
-                spec: SearchSpec {
-                    filter: SearchFilter::BasicLand,
-                    maximum: 1,
-                    destination: SearchDestination::Battlefield,
-                    tapped: true,
-                    reveal: false,
-                },
+                spec: SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true),
             },
             Instruction::SelectGroup(1),
             Instruction::PutCounters {

@@ -20,13 +20,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::Exile,
             Instruction::MayTargetController { skip: 1 },
-            Instruction::SearchTargetController(SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 1,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            }),
+            Instruction::SearchFor {
+                player: PlayerSet::TargetController,
+                required: false,
+                spec: SearchSpec::reveal_to_hand(SearchFilter::BasicLand, 1),
+            },
         ],
     ),
     ..CardRules::EMPTY

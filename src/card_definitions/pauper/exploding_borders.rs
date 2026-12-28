@@ -7,13 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             object(64),
         ])),
         &[
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            }),
+            Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true)),
             Instruction::DamageScaled(AmountValue::Stat(StatValue::ControllerDomain)),
         ],
     ),

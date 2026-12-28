@@ -4,13 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Search your library for up to X land cards",
             targets: TargetPlan::NONE,
             program: &[Instruction::SearchScaled {
-                spec: SearchSpec {
-                    filter: SearchFilter::Land,
-                    maximum: 0,
-                    destination: SearchDestination::Hand,
-                    tapped: false,
-                    reveal: true,
-                },
+                spec: SearchSpec::reveal_to_hand(SearchFilter::Land, 0),
                 maximum: AmountValue::ChosenX,
             }],
         },

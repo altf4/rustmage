@@ -1,13 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::AllOf(&[SearchFilter::Snow, SearchFilter::Land]),
-            maximum: 1,
-            destination: SearchDestination::Battlefield,
-            tapped: true,
-            reveal: false,
-        })],
+        &[Instruction::search(SearchSpec::to_battlefield(
+            SearchFilter::AllOf(&[SearchFilter::Snow, SearchFilter::Land]),
+            1,
+            true,
+        ))],
     ),
     ..CardRules::EMPTY
 };

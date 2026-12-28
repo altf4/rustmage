@@ -8,7 +8,13 @@ const P: Player = Player::P0;
 const SPELL_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Spell));
 
 const COUNTER_DAMAGE: CardRules = CardRules {
-    effect: Effect::Spell(SPELL_TARGET, &[Instruction::CounterAndDamageController(2)]),
+    effect: Effect::Spell(
+        SPELL_TARGET,
+        &[
+            Instruction::Counter,
+            Instruction::DamagePlayers(PlayerSet::TargetController, 2),
+        ],
+    ),
     ..CardRules::EMPTY
 };
 const COPY_SPELL: CardRules = CardRules {

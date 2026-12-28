@@ -139,7 +139,7 @@ fn face_down_search_permission_outlasts_its_source_and_expires_on_zone_change() 
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::CaptureSearchResult,
-                Instruction::SearchRequired(SearchSpec {
+                Instruction::search_required(SearchSpec {
                     filter: SearchFilter::Any,
                     maximum: 1,
                     destination: SearchDestination::ExileFaceDown,

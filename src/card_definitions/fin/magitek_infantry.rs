@@ -21,13 +21,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::Name("Magitek Infantry"),
-            maximum: 1,
-            destination: SearchDestination::Battlefield,
-            tapped: true,
-            reveal: false,
-        })],
+        program: &[Instruction::search(SearchSpec::to_battlefield(
+            SearchFilter::Name("Magitek Infantry"),
+            1,
+            true,
+        ))],
         sorcery: false,
         once_per_turn: false,
     }],

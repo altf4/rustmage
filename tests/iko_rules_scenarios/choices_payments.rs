@@ -171,7 +171,7 @@ const PAID_SEARCH: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::SearchRequired(SearchSpec {
+            Instruction::search_required(SearchSpec {
                 filter: SearchFilter::Any,
                 maximum: 1,
                 destination: SearchDestination::Graveyard,

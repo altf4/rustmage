@@ -36,8 +36,10 @@ impl SpellCastTraits {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(super) struct TargetCardFacts {
-    pub object: ObjectRef,
+pub(super) struct TargetFacts {
+    /// A stack ability has a controller independent of its source. It need
+    /// not have a corresponding card object at all.
+    pub object: Option<ObjectRef>,
     pub group: u16,
     pub controller: Player,
     pub mana_value: u64,
@@ -46,6 +48,16 @@ pub(super) struct TargetCardFacts {
     pub legendary: bool,
     pub kinds: u16,
     pub power: i128,
+}
+
+impl TargetFacts {
+    pub(super) fn current_or_last_controller(&self, game: &Game) -> Player {
+        self.object
+            .filter(|object| game.object_ref(object.card) == *object)
+            .map_or(self.controller, |object| {
+                game.state.objects[object.card as usize].controller
+            })
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -82,7 +94,7 @@ pub(super) struct CreatureDestructionPower {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct ResolutionFacts {
     pub card_type: Option<crate::cards::CardTypeChoice>,
-    pub targets: legality_work::Rows<TargetCardFacts>,
+    pub targets: legality_work::Rows<TargetFacts>,
     pub copy_targets: legality_work::Rows<(ObjectRef, Option<CopyRecipe>)>,
     pub damage: Option<RememberedDamage>,
     pub creature_destruction_power: Option<Box<CreatureDestructionPower>>,
@@ -167,7 +179,7 @@ pub(super) struct Resolution {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Resolution {
-    pub(super) fn target_card_facts(&self) -> &[TargetCardFacts] {
+    pub(super) fn target_facts(&self) -> &[TargetFacts] {
         self.facts
             .as_ref()
             .map_or(&[], |facts| facts.targets.as_slice())
@@ -6488,8 +6500,14 @@ impl Game {
                     | Instruction::DrawIfTargetLegendaryKind(_)
                     | Instruction::LoseLifeTargetCardManaValue(_)
                     | Instruction::MayTargetController { .. }
-                    | Instruction::SearchTargetController(_)
-                    | Instruction::SearchTargetControllerWithEntryCounters { .. }
+                    | Instruction::SearchFor {
+                        player: PlayerSet::TargetController,
+                        ..
+                    }
+                    | Instruction::SearchWithEntryCounters {
+                        player: PlayerSet::TargetController,
+                        ..
+                    }
                     | Instruction::DeployFirstCreatureFromTargetControllersLibrary
                     | Instruction::LoseLifeTargetController(_)
                     | Instruction::DamageTargetController(_)
@@ -6512,36 +6530,37 @@ impl Game {
                         .iter()
                         .filter(|_| reads_target_power || reads_target_card || reads_target_damage)
                         .filter_map(|bound| {
-                            // A spell target has an exact stack object too. Preserve its
-                            // controller before countering moves it or removes a copy.
-                            let card = match bound.target {
-                                Target::Card(card) => card,
+                            let controller = match bound.target {
+                                Target::Card(id) => self.state.objects[id as usize].controller,
                                 Target::Spell(_) | Target::Stack(_) if reads_target_card => {
-                                    bound.object?.card
+                                    self.bound_stack_item(bound)?.controller
                                 }
                                 _ => return None,
                             };
-                            Some(TargetCardFacts {
-                                object: self.object_ref(card),
+                            let card = bound.object.map(|object| object.card);
+                            Some(TargetFacts {
+                                object: bound.object,
                                 group: bound.group,
-                                power: if reads_target_power && self.is_creature(card) {
-                                    self.stats(card).power
-                                } else {
-                                    0
-                                },
-                                controller: self.state.objects[card as usize].controller,
+                                controller,
+                                power: card
+                                    .filter(|&id| reads_target_power && self.is_creature(id))
+                                    .map_or(0, |id| self.stats(id).power),
                                 legendary: reads_target_legendary_kind
-                                    && ability_world::CharacteristicWorld::legendary(self, card),
-                                kinds: if reads_target_legendary_kind {
-                                    self.object_kinds(card, &self.state.objects[card as usize])
-                                } else {
-                                    0
-                                },
-                                mana_value: self.object_mana_value(card),
+                                    && card.is_some_and(|id| {
+                                        ability_world::CharacteristicWorld::legendary(self, id)
+                                    }),
+                                kinds: card
+                                    .filter(|_| reads_target_legendary_kind)
+                                    .map_or(0, |id| self.current_kinds(id)),
+                                mana_value: card.map_or(0, |id| self.object_mana_value(id)),
                                 damaged: reads_target_damage
-                                    && self.state.objects[card as usize].damaged_this_turn,
+                                    && card.is_some_and(|id| {
+                                        self.state.objects[id as usize].damaged_this_turn
+                                    }),
                                 attacking: reads_target_attacking
-                                    && self.state.attackers.iter().any(|a| a.card == card),
+                                    && card.is_some_and(|id| {
+                                        self.state.attackers.iter().any(|a| a.card == id)
+                                    }),
                             })
                         })
                         .collect(),
@@ -6620,12 +6639,19 @@ impl Game {
 
     fn library_search_player(&self, instruction: Instruction, item: &SpellView) -> Option<Player> {
         match instruction {
-            Instruction::SearchFor { player, .. } => self.program_players(player, item).next(),
-            Instruction::SearchTargetController(_)
-            | Instruction::SearchTargetControllerWithEntryCounters { .. } => {
-                self.resolution_target_controller()
+            Instruction::SearchFor {
+                player: PlayerSet::TargetController,
+                ..
             }
-            Instruction::SearchTargetPlayer(_) | Instruction::SearchTargetPlayerMovedCount(_) => {
+            | Instruction::SearchWithEntryCounters {
+                player: PlayerSet::TargetController,
+                ..
+            } => self.resolution_target_controller(),
+            Instruction::SearchFor { player, .. }
+            | Instruction::SearchWithEntryCounters { player, .. } => {
+                self.program_players(player, item).next()
+            }
+            Instruction::SearchTargetPlayerMovedCount(_) => {
                 self.program_players(PlayerSet::Targeted, item).next()
             }
             _ => Some(item.controller),
@@ -6776,16 +6802,10 @@ impl Game {
             ],
             PlayerSet::TargetController => [
                 self.state.resolving.as_ref().and_then(|r| {
-                    r.target_card_facts()
+                    r.target_facts()
                         .iter()
                         .find(|f| f.group == r.target_group)
-                        .map(|f| {
-                            if self.object_ref(f.object.card) == f.object {
-                                self.state.objects[f.object.card as usize].controller
-                            } else {
-                                f.controller
-                            }
-                        })
+                        .map(|facts| facts.current_or_last_controller(self))
                 }),
                 None,
             ],
@@ -8563,44 +8583,6 @@ impl Game {
                 Instruction::CounterOpponentsUnlessPayEach(generic) => {
                     if self.start_stack_payment(item.controller.other(), generic) {
                         return Ok(());
-                    }
-                }
-                Instruction::CounterAndDrawForController { amount }
-                | Instruction::CounterAndMillForController { amount } => {
-                    for bound in &item.targets {
-                        if let Some((id, controller)) = self
-                            .bound_stack_item(bound)
-                            .map(|victim| (victim.id, victim.controller))
-                        {
-                            self.counter_stack_item(id, false);
-                            if matches!(
-                                instruction,
-                                Instruction::CounterAndMillForController { .. }
-                            ) {
-                                self.mill_batch(
-                                    &[controller],
-                                    MillAmount::Fixed(amount),
-                                    item.controller,
-                                );
-                            } else {
-                                self.draw_many(controller, u128::from(amount));
-                            }
-                        }
-                    }
-                }
-                Instruction::CounterAndDamageController(amount) => {
-                    if let Some((id, controller)) = item.targets.iter().find_map(|bound| {
-                        self.bound_stack_item(bound)
-                            .map(|victim| (victim.id, victim.controller))
-                    }) {
-                        self.counter_stack_item(id, false);
-                        self.apply_damage_batch(&[DamageEvent {
-                            source: self.program_damage_source(&item),
-                            target: Target::Player(controller),
-                            amount: i128::from(amount),
-                            combat: false,
-                            preventable: true,
-                        }]);
                     }
                 }
                 Instruction::DamageTargetSpellControllerItsManaValue => {
@@ -14204,7 +14186,7 @@ impl Game {
                 }
                 Instruction::DrawIfTargetLegendaryKind(kinds) => {
                     let matches = self.state.resolving.as_ref().is_some_and(|r| {
-                        r.target_card_facts().iter().any(|f| {
+                        r.target_facts().iter().any(|f| {
                             f.group == r.target_group && f.legendary && f.kinds & kinds != 0
                         })
                     });
@@ -14214,7 +14196,7 @@ impl Game {
                 }
                 Instruction::DrawTargetControllerIfNotAttacking => {
                     let player = self.state.resolving.as_ref().and_then(|r| {
-                        r.target_card_facts()
+                        r.target_facts()
                             .iter()
                             .find(|f| f.group == r.target_group && !f.attacking)
                             .map(|f| f.controller)
@@ -14225,7 +14207,7 @@ impl Game {
                 }
                 Instruction::DrawTargetControllerIfUndamaged(amount) => {
                     let player = self.state.resolving.as_ref().and_then(|r| {
-                        r.target_card_facts()
+                        r.target_facts()
                             .iter()
                             .find(|f| f.group == r.target_group && !f.damaged)
                             .map(|f| f.controller)
@@ -17500,7 +17482,6 @@ impl Game {
                     self.start_targeted_top_searches(&item);
                 }
                 Instruction::SearchFor { spec, .. }
-                | Instruction::Search(spec)
                 | Instruction::SearchWithoutShuffle(spec)
                 | Instruction::SearchDistinctColors { spec, .. }
                 | Instruction::SearchDistinctPowers(spec)
@@ -17510,12 +17491,8 @@ impl Game {
                 | Instruction::SearchDamageReceived(spec)
                 | Instruction::SearchCreatureWithMoreColorsThanSacrificed(spec)
                 | Instruction::SearchCreatureWithTargetName(spec)
-                | Instruction::SearchTargetController(spec)
-                | Instruction::SearchTargetControllerWithEntryCounters { spec, .. }
                 | Instruction::SearchWithEntryCounters { spec, .. }
-                | Instruction::SearchTargetPlayer(spec)
                 | Instruction::SearchTargetPlayerMovedCount(spec)
-                | Instruction::SearchRequired(spec)
                 | Instruction::SearchDifferentNames(spec)
                 | Instruction::SearchDifferentNamesWithoutShuffle(spec)
                 | Instruction::SearchDifferentNamesChosenX(spec)
@@ -17630,8 +17607,7 @@ impl Game {
                     };
                     let minimum = if matches!(
                         instruction,
-                        Instruction::SearchRequired(_)
-                            | Instruction::SearchFor { required: true, .. }
+                        Instruction::SearchFor { required: true, .. }
                     ) {
                         assert_eq!(
                             spec.filter,
@@ -17650,11 +17626,7 @@ impl Game {
                         ),
                         spec,
                         entry_counters: match instruction {
-                            Instruction::SearchTargetControllerWithEntryCounters {
-                                amounts,
-                                ..
-                            }
-                            | Instruction::SearchWithEntryCounters { amounts, .. } => amounts,
+                            Instruction::SearchWithEntryCounters { amounts, .. } => amounts,
                             _ => &[],
                         },
                         minimum,
@@ -19462,12 +19434,7 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::PutHandLand { tapped }
-                | Instruction::MayPutHandLand { tapped, .. } => {
-                    let skip = match instruction {
-                        Instruction::MayPutHandLand { skip, .. } => skip,
-                        _ => 0,
-                    };
+                Instruction::MayPutHandLand { tapped, skip } => {
                     if self.start_hand_land(&item, tapped, skip) {
                         return Ok(());
                     }
@@ -21027,7 +20994,7 @@ impl Game {
                 | Instruction::DamageTargetController(amount) => {
                     let resolution = self.state.resolving.as_ref().ok_or("active resolution")?;
                     let players: Vec<_> = resolution
-                        .target_card_facts()
+                        .target_facts()
                         .iter()
                         .filter(|facts| facts.group == resolution.target_group)
                         .map(|facts| facts.controller)
@@ -21054,7 +21021,7 @@ impl Game {
                 Instruction::LoseLifeTargetCardManaValue(set) => {
                     let resolution = self.state.resolving.as_ref().ok_or("active resolution")?;
                     let amount = resolution
-                        .target_card_facts()
+                        .target_facts()
                         .iter()
                         .filter(|facts| facts.group == resolution.target_group)
                         .map(|facts| i128::from(facts.mana_value))
@@ -21484,7 +21451,7 @@ impl Game {
                         .resolving
                         .as_ref()
                         .ok_or("active resolution")?
-                        .target_card_facts()
+                        .target_facts()
                         .iter()
                         .find(|fact| fact.group == power_group)
                         .map_or(0, |fact| fact.power.max(0));

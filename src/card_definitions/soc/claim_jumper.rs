@@ -3,13 +3,11 @@ const BEHIND_ON_LANDS: StepGuard = StepGuard::Expression {
     minimum: Some(1),
     maximum: None,
 };
-const FIND_PLAINS: Instruction = Instruction::SearchWithoutShuffle(SearchSpec {
-    filter: SearchFilter::Subtype("Plains"),
-    maximum: 1,
-    destination: SearchDestination::Battlefield,
-    tapped: true,
-    reveal: false,
-});
+const FIND_PLAINS: Instruction = Instruction::SearchWithoutShuffle(SearchSpec::to_battlefield(
+    SearchFilter::Subtype("Plains"),
+    1,
+    true,
+));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),

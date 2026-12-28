@@ -5,13 +5,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::May { skip: 1 },
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::BasicLandWithoutControlledLandType,
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: false,
-                reveal: false,
-            }),
+            Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::BasicLandWithoutControlledLandType,
+                1,
+                false,
+            )),
         ],
     }],
     activated: &[ActivatedAbility {

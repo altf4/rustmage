@@ -10,8 +10,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Search(SearchSpec {
-                    filter: SearchFilter::AllOf(&[
+                Instruction::search(SearchSpec::to_battlefield(
+                    SearchFilter::AllOf(&[
                         SearchFilter::BasicLand,
                         SearchFilter::AnyOf(&[
                             SearchFilter::Subtype("Swamp"),
@@ -19,11 +19,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                             SearchFilter::Subtype("Forest"),
                         ]),
                     ]),
-                    maximum: 1,
-                    destination: SearchDestination::Battlefield,
-                    tapped: true,
-                    reveal: false,
-                }),
+                    1,
+                    true,
+                )),
                 Instruction::GainLife(PlayerSet::Controller, 1),
             ],
         },

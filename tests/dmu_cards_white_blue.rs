@@ -2293,6 +2293,30 @@ fn ertai_may_decline_or_counter_a_stack_item_or_destroy_another_permanent_with_a
 }
 
 #[test]
+fn ertai_draws_for_the_ability_controller_after_the_source_was_sacrificed() {
+    let owner = Player::P0;
+    let controller = owner.other();
+    let mut game = scenario(controller);
+    let land = put(&mut game, owner, "Evolving Wilds", Zone::Battlefield);
+    game.state.objects[land as usize].controller = controller;
+    let ertai = put(&mut game, owner, "Ertai Resurrected", Zone::Hand);
+    act(&mut game, announce_ability(land, 0));
+    pay_if_needed(&mut game);
+    assert_eq!(game.object_view(land).zone, Zone::Graveyard);
+    let ability = game.state.stack.last().unwrap().id;
+    act(&mut game, Action::Pass);
+    cast(&mut game, ertai, None);
+    resolve(&mut game);
+    act(&mut game, Action::ChooseMode { mode: 1 });
+    target(&mut game, Target::Stack(ability));
+    settle(&mut game);
+    assert_eq!(game.hand_count(controller), 1);
+    assert_eq!(game.hand_count(owner), 0);
+    assert_eq!(game.library_card_count(controller), 7);
+    assert!(game.state.stack.is_empty());
+}
+
+#[test]
 fn ivy_optionally_copies_a_spell_with_one_other_creature_target_to_itself() {
     let player = Player::P1;
     let foe = player.other();

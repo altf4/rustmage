@@ -1,10 +1,8 @@
-const SEARCH: Instruction = Instruction::Search(SearchSpec {
-    filter: SearchFilter::AnyOf(&[SearchFilter::BasicLand, SearchFilter::Subtype("Desert")]),
-    maximum: 1,
-    destination: SearchDestination::Battlefield,
-    tapped: false,
-    reveal: false,
-});
+const SEARCH: Instruction = Instruction::search(SearchSpec::to_battlefield(
+    SearchFilter::AnyOf(&[SearchFilter::BasicLand, SearchFilter::Subtype("Desert")]),
+    1,
+    false,
+));
 const ELEMENTAL: Instruction = Instruction::CreateSizedToken {
     token: Card::from_catalogue_id(5614),
     size: AmountValue::Stat(StatValue::Count(CountFilter {

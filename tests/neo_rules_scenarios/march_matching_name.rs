@@ -9,13 +9,9 @@ const MARCH: CardRules = CardRules {
             base: &TargetRule::Creature,
             x: None,
         })),
-        &[Instruction::SearchCreatureWithTargetName(SearchSpec {
-            filter: SearchFilter::Creature,
-            maximum: 1,
-            destination: SearchDestination::Battlefield,
-            tapped: true,
-            reveal: false,
-        })],
+        &[Instruction::SearchCreatureWithTargetName(
+            SearchSpec::to_battlefield(SearchFilter::Creature, 1, true),
+        )],
     ),
     extras: &CardExtras {
         x_symbols: 1,

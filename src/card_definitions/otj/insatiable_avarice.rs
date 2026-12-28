@@ -1,4 +1,4 @@
-const TUTOR: Instruction = Instruction::SearchRequired(SearchSpec {
+const TUTOR: Instruction = Instruction::search_required(SearchSpec {
     filter: SearchFilter::Any,
     maximum: 1,
     destination: SearchDestination::Top,

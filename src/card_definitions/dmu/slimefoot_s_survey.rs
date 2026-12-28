@@ -2,8 +2,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::AllOf(&[
+            Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::AllOf(&[
                     SearchFilter::Land,
                     SearchFilter::AnyOf(&[
                         SearchFilter::Subtype("Plains"),
@@ -13,11 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         SearchFilter::Subtype("Forest"),
                     ]),
                 ]),
-                maximum: 2,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            }),
+                2,
+                true,
+            )),
             Instruction::SelectLibraryTo(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     look: 0,

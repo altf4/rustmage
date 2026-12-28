@@ -43,16 +43,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                     tapped: false,
                 },
-                Instruction::Search(SearchSpec {
-                    filter: SearchFilter::AllOf(&[
+                Instruction::search(SearchSpec::reveal_to_hand(
+                    SearchFilter::AllOf(&[
                         SearchFilter::BasicLand,
                         SearchFilter::Subtype("Plains"),
                     ]),
-                    maximum: 1,
-                    destination: SearchDestination::Hand,
-                    tapped: false,
-                    reveal: true,
-                }),
+                    1,
+                )),
             ],
         },
         SpellMode {
@@ -95,16 +92,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                 },
                 Instruction::GrantRememberedCreatures(Keywords::DOUBLE_STRIKE),
-                Instruction::Search(SearchSpec {
-                    filter: SearchFilter::AllOf(&[
+                Instruction::search(SearchSpec::reveal_to_hand(
+                    SearchFilter::AllOf(&[
                         SearchFilter::BasicLand,
                         SearchFilter::Subtype("Plains"),
                     ]),
-                    maximum: 1,
-                    destination: SearchDestination::Hand,
-                    tapped: false,
-                    reveal: true,
-                }),
+                    1,
+                )),
             ],
         },
         SpellMode {
@@ -142,16 +136,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Find a basic Plains and Gain life and scry",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Search(SearchSpec {
-                    filter: SearchFilter::AllOf(&[
+                Instruction::search(SearchSpec::reveal_to_hand(
+                    SearchFilter::AllOf(&[
                         SearchFilter::BasicLand,
                         SearchFilter::Subtype("Plains"),
                     ]),
-                    maximum: 1,
-                    destination: SearchDestination::Hand,
-                    tapped: false,
-                    reveal: true,
-                }),
+                    1,
+                )),
                 Instruction::GainLife(PlayerSet::Controller, 2),
                 Instruction::Scry(2),
             ],

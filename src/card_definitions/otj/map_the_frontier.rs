@@ -2,16 +2,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
-        &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::AnyOf(&[
-                SearchFilter::BasicLand,
-                SearchFilter::Subtype("Desert"),
-            ]),
-            maximum: 2,
-            destination: SearchDestination::Battlefield,
-            tapped: true,
-            reveal: false,
-        })],
+        &[Instruction::search(SearchSpec::to_battlefield(
+            SearchFilter::AnyOf(&[SearchFilter::BasicLand, SearchFilter::Subtype("Desert")]),
+            2,
+            true,
+        ))],
     ),
     triggers: &[],
     activated: &[],

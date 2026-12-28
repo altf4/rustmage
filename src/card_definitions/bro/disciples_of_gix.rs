@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Search(SearchSpec {
+        program: &[Instruction::search(SearchSpec {
             filter: SearchFilter::Artifact,
             maximum: 3,
             destination: SearchDestination::Graveyard,

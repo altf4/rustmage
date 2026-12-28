@@ -11,13 +11,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::Name("Llanowar Sentinel"),
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: false,
-                reveal: false,
-            }),
+            Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::Name("Llanowar Sentinel"),
+                1,
+                false,
+            )),
         ],
     }],
     ..CardRules::EMPTY

@@ -59,22 +59,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::Destroy,
                 Instruction::MayTargetController { skip: 1 },
-                Instruction::SearchTargetController(SearchSpec {
-                    filter: SearchFilter::AllOf(&[
-                        SearchFilter::Land,
-                        SearchFilter::AnyOf(&[
-                            SearchFilter::Subtype("Plains"),
-                            SearchFilter::Subtype("Island"),
-                            SearchFilter::Subtype("Swamp"),
-                            SearchFilter::Subtype("Mountain"),
-                            SearchFilter::Subtype("Forest"),
+                Instruction::SearchFor {
+                    player: PlayerSet::TargetController,
+                    required: false,
+                    spec: SearchSpec::to_battlefield(
+                        SearchFilter::AllOf(&[
+                            SearchFilter::Land,
+                            SearchFilter::AnyOf(&[
+                                SearchFilter::Subtype("Plains"),
+                                SearchFilter::Subtype("Island"),
+                                SearchFilter::Subtype("Swamp"),
+                                SearchFilter::Subtype("Mountain"),
+                                SearchFilter::Subtype("Forest"),
+                            ]),
                         ]),
-                    ]),
-                    maximum: 1,
-                    destination: SearchDestination::Battlefield,
-                    tapped: false,
-                    reveal: false,
-                }),
+                        1,
+                        false,
+                    ),
+                },
             ],
         },
     ],

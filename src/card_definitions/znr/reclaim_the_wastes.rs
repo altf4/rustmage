@@ -1,11 +1,5 @@
 const fn search(maximum: u64) -> Instruction {
-    Instruction::Search(SearchSpec {
-        filter: SearchFilter::BasicLand,
-        maximum,
-        destination: SearchDestination::Hand,
-        tapped: false,
-        reveal: true,
-    })
+    Instruction::search(SearchSpec::reveal_to_hand(SearchFilter::BasicLand, maximum))
 }
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

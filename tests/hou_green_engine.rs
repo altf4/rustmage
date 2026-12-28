@@ -17,13 +17,7 @@ const EXACT_CREATURE_SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::SearchDifferentNamesCreaturesAtChosenX(
-            SearchSpec {
-                filter: SearchFilter::Creature,
-                maximum: 0,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            },
+            SearchSpec::reveal_to_hand(SearchFilter::Creature, 0),
         )],
     ),
     extras: &CardExtras {
@@ -37,17 +31,14 @@ const NAMED_MIXED_SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::SearchLibraryGraveyardDifferentNames(
-            SearchSpec {
-                filter: SearchFilter::AnyOf(&[
+            SearchSpec::reveal_to_hand(
+                SearchFilter::AnyOf(&[
                     SearchFilter::Name("Forest"),
                     SearchFilter::Name("Hill Giant"),
                     SearchFilter::Name("Llanowar Elves"),
                 ]),
-                maximum: 3,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            },
+                3,
+            ),
         )],
     ),
     ..CardRules::EMPTY

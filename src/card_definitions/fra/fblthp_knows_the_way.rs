@@ -23,13 +23,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::SearchDifferentNamesChosenX(SearchSpec {
-            filter: SearchFilter::BasicLand,
-            maximum: 0,
-            destination: SearchDestination::Hand,
-            tapped: false,
-            reveal: true,
-        })],
+        program: &[Instruction::SearchDifferentNamesChosenX(
+            SearchSpec::reveal_to_hand(SearchFilter::BasicLand, 0),
+        )],
     }],
     ..CardRules::EMPTY
 };

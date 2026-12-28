@@ -28,13 +28,8 @@ pub(super) struct LibrarySearchWindow {
 pub(super) fn is_library_only_search(instruction: Instruction) -> bool {
     matches!(
         instruction,
-        Instruction::Search(_)
-            | Instruction::SearchFor { .. }
-            | Instruction::SearchTargetController(_)
-            | Instruction::SearchTargetControllerWithEntryCounters { .. }
-            | Instruction::SearchTargetPlayer(_)
+        Instruction::SearchFor { .. }
             | Instruction::SearchTargetPlayerMovedCount(_)
-            | Instruction::SearchRequired(_)
             | Instruction::SearchWithoutShuffle(_)
             | Instruction::SearchScaled { .. }
             | Instruction::SearchTwoQualitiesToHand(_)
@@ -349,7 +344,7 @@ impl Game {
     pub(super) fn resolution_target_controller(&self) -> Option<Player> {
         let resolution = self.state.resolving.as_ref()?;
         resolution
-            .target_card_facts()
+            .target_facts()
             .iter()
             .find(|fact| fact.group == resolution.target_group)
             .map(|fact| fact.controller)

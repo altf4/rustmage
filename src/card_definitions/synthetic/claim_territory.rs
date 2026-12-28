@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
-        &[Instruction::Search(SearchSpec {
+        &[Instruction::search(SearchSpec {
             filter: SearchFilter::AllOf(&[
                 SearchFilter::BasicLand,
                 SearchFilter::Subtype("Forest"),

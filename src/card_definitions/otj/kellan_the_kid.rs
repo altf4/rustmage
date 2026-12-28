@@ -11,7 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::CastHandPermanentFreeUpTo(AmountValue::CastSpellManaValue),
             Instruction::IfOfferedCastCommitted { skip: 1 },
-            Instruction::PutHandLand { tapped: false },
+            Instruction::MayPutHandLand {
+                tapped: false,
+                skip: 0,
+            },
         ],
     }],
     ..CardRules::EMPTY

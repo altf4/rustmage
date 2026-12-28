@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Search your library for a creature or land card, reveal it, and put it onto the battlefield tapped if it's a land or into your hand otherwise. Then shuffle.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::Search(SearchSpec {
+            program: &[Instruction::search(SearchSpec {
                 filter: SearchFilter::Kinds(1 | 2),
                 maximum: 1,
                 destination: SearchDestination::BattlefieldIfLandElseHand,

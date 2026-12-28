@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Search(SearchSpec {
+        program: &[Instruction::search(SearchSpec {
             filter: SearchFilter::BasicLand,
             maximum: 2,
             destination: SearchDestination::BattlefieldThenHand { battlefield: 1 },

@@ -4,16 +4,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersIfCastByController,
         targets: TargetPlan::NONE,
-        program: &[Instruction::SearchDifferentNames(SearchSpec {
-            filter: SearchFilter::AllOf(&[
-                SearchFilter::Subtype("Dragon"),
-                SearchFilter::NotNamed("Tiamat"),
-            ]),
-            maximum: 5,
-            destination: SearchDestination::Hand,
-            tapped: false,
-            reveal: true,
-        })],
+        program: &[Instruction::SearchDifferentNames(
+            SearchSpec::reveal_to_hand(
+                SearchFilter::AllOf(&[
+                    SearchFilter::Subtype("Dragon"),
+                    SearchFilter::NotNamed("Tiamat"),
+                ]),
+                5,
+            ),
+        )],
     }],
 
     ..CardRules::EMPTY

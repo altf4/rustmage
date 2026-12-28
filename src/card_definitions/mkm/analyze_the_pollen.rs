@@ -4,21 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::NONE),
         &[
             Instruction::IfEvidence { skip: 2 },
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::Kinds(3),
-                maximum: 1,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            }),
+            Instruction::search(SearchSpec::reveal_to_hand(SearchFilter::Kinds(3), 1)),
             Instruction::Skip(1),
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 1,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            }),
+            Instruction::search(SearchSpec::reveal_to_hand(SearchFilter::BasicLand, 1)),
         ],
     ),
     triggers: &[],

@@ -8,13 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Search for up to three land cards.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::Search(SearchSpec {
-                    filter: SearchFilter::Land,
-                    maximum: 3,
-                    destination: SearchDestination::Hand,
-                    tapped: false,
-                    reveal: true,
-                })],
+                program: &[Instruction::search(SearchSpec::reveal_to_hand(
+                    SearchFilter::Land,
+                    3,
+                ))],
             },
             SpellMode {
                 text: "Create an X/X green Spirit creature token.",

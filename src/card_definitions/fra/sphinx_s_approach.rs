@@ -23,16 +23,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 4,
                 optional_skip: Some(1),
             },
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::AllOf(&[
-                    SearchFilter::Creature,
-                    SearchFilter::Subtype("Sphinx"),
-                ]),
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: false,
-                reveal: false,
-            }),
+            Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::AllOf(&[SearchFilter::Creature, SearchFilter::Subtype("Sphinx")]),
+                1,
+                false,
+            )),
         ],
     ),
     deck_limit: None,

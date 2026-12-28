@@ -16,13 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::May { skip: 1 },
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::Kinds(PLANESWALKER_KIND),
-                maximum: 1,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            }),
+            Instruction::search(SearchSpec::reveal_to_hand(
+                SearchFilter::Kinds(PLANESWALKER_KIND),
+                1,
+            )),
         ],
     }],
     ..CardRules::EMPTY

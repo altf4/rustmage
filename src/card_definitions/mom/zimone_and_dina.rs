@@ -1,5 +1,8 @@
 const DRAW: Instruction = Instruction::Draw(PlayerSet::Controller, 1);
-const LAND: Instruction = Instruction::PutHandLand { tapped: true };
+const LAND: Instruction = Instruction::MayPutHandLand {
+    tapped: true,
+    skip: 0,
+};
 
 const ACTIVATION: ActivatedAbility = ActivatedAbility {
     exhaust: false,

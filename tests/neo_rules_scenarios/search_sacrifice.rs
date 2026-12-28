@@ -7,16 +7,14 @@ const SEARCH: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::CaptureSearchResult,
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::AnyOf(&[
+            Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::AnyOf(&[
                     SearchFilter::Subtype("Vehicle"),
                     SearchFilter::Subtype("Equipment"),
                 ]),
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: false,
-                reveal: false,
-            }),
+                1,
+                false,
+            )),
             Instruction::IfSearchedCardCheaperThanSacrificed { skip: 1 },
             Instruction::Scry(2),
         ],

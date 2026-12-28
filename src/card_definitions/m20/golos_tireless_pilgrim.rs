@@ -16,17 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::May { skip: 1 },
-            Instruction::SearchFor {
-                player: PlayerSet::Controller,
-                required: false,
-                spec: SearchSpec {
-                    filter: SearchFilter::Land,
-                    maximum: 1,
-                    destination: SearchDestination::Battlefield,
-                    tapped: true,
-                    reveal: false,
-                },
-            },
+            Instruction::search(SearchSpec::to_battlefield(SearchFilter::Land, 1, true)),
         ],
     }],
     activated: &[ActivatedAbility {

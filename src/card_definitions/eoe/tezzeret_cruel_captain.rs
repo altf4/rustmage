@@ -55,19 +55,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cycling: false,
             cost: loyalty(-3),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Search(SearchSpec {
-                filter: SearchFilter::AllOf(&[
+            program: &[Instruction::search(SearchSpec::reveal_to_hand(
+                SearchFilter::AllOf(&[
                     SearchFilter::Artifact,
                     SearchFilter::ManaValue {
                         minimum: 0,
                         maximum: 1,
                     },
                 ]),
-                maximum: 1,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            })],
+                1,
+            ))],
             sorcery: true,
             once_per_turn: false,
         },

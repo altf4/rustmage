@@ -1181,7 +1181,8 @@ pub enum PlayerSet {
     PlayersAttackedBySource,
     /// The enchanted player, using the Aura’s last attachment if it has left the battlefield.
     EnchantedPlayer,
-    /// Frozen controller of the first surviving creature target in this group.
+    /// Current or last known controller of the first legal card, spell, or
+    /// ability in the selected target group.
     TargetController,
     CastingPlayer,
     OtherThanCastingPlayer,
@@ -2591,6 +2592,28 @@ pub struct SearchSpec {
     pub destination: SearchDestination,
     pub tapped: bool,
     pub reveal: bool,
+}
+
+impl SearchSpec {
+    pub const fn reveal_to_hand(filter: SearchFilter, maximum: u64) -> Self {
+        Self {
+            filter,
+            maximum,
+            destination: SearchDestination::Hand,
+            tapped: false,
+            reveal: true,
+        }
+    }
+
+    pub const fn to_battlefield(filter: SearchFilter, maximum: u64, tapped: bool) -> Self {
+        Self {
+            filter,
+            maximum,
+            destination: SearchDestination::Battlefield,
+            tapped,
+            reveal: false,
+        }
+    }
 }
 
 /// An immutable disjunction over the selected cost object's live characteristics.
@@ -4472,14 +4495,6 @@ pub enum Instruction {
     /// The opponent first selects stack items, then pays the total cost.
     /// Counter the unpaid spells and abilities as a single event.
     CounterOpponentsUnlessPayEach(u32),
-    CounterAndDrawForController {
-        amount: u16,
-    },
-    CounterAndMillForController {
-        amount: u16,
-    },
-    /// Attempt to counter the target spell, then deal damage to its controller.
-    CounterAndDamageController(u16),
     /// This source deals the targeted spell's current mana value to that spell's controller.
     DamageTargetSpellControllerItsManaValue,
     ReturnToHandCounted,
@@ -6389,9 +6404,6 @@ pub enum Instruction {
     PutHandCreatureAndLand,
     PutHandPermanent {
         maximum: AmountValue,
-        tapped: bool,
-    },
-    PutHandLand {
         tapped: bool,
     },
     /// Declining skips the following conditional block, including when the hidden hand has no land.
@@ -8858,7 +8870,6 @@ pub enum Instruction {
         colors: u8,
         maximum: AmountValue,
     },
-    Search(SearchSpec),
     /// Search the library and graveyard for any number, then exile the selection.
     SearchLibraryAndGraveyardToExile(SearchFilter),
     SearchWithoutShuffle(SearchSpec),
@@ -9021,19 +9032,13 @@ pub enum Instruction {
         counter: CounterKind,
         amount: AmountValue,
     },
-    SearchTargetController(SearchSpec),
-    /// A frozen target-controller search whose battlefield results enter with all counters.
-    SearchTargetControllerWithEntryCounters {
-        spec: SearchSpec,
-        amounts: &'static [(CounterKind, u64)],
-    },
-    /// Search your own library and put the result onto the battlefield with counters.
+    /// Battlefield results enter with all counters. A targeted object's
+    /// controller is captured before it leaves the battlefield.
     SearchWithEntryCounters {
+        player: PlayerSet,
         spec: SearchSpec,
         amounts: &'static [(CounterKind, u64)],
     },
-    /// The legal player target in the currently selected target group searches.
-    SearchTargetPlayer(SearchSpec),
     /// Search up to the saved actual result of the preceding move instruction.
     SearchTargetPlayerMovedCount(SearchSpec),
     /// Single-player optional effect, including zero-card searches.
@@ -9077,9 +9082,6 @@ pub enum Instruction {
     DestroyLandThenControllerMaySearch,
     /// The prior controller may search for one tapped basic, or two if a land was actually destroyed.
     DestroyThenControllerMaySearchExtraBasicForLand,
-    /// Unqualified search: find the maximum, or every remaining card if fewer.
-    /// Existing qualified searches retain their legal failure-to-find behavior.
-    SearchRequired(SearchSpec),
     SelectLibrary(LibrarySelectionSpec),
     SelectLibraryTo(LibrarySelectionEffect),
     SelectTopLandOrCreatureAtMost(AmountValue),
@@ -9264,8 +9266,11 @@ pub enum Instruction {
     /// Each legal targeted player searches privately for one card, then shuffles
     /// their library and puts the selected card on top without revealing it.
     EachTargetedPlayerSearchesToTop,
+    /// The selected player searches their library. A target's controller
+    /// is captured before any preceding instruction moves the target.
     SearchFor {
         player: PlayerSet,
+        /// An unqualified search must find the maximum, or all remaining cards.
         required: bool,
         spec: SearchSpec,
     },
@@ -10782,6 +10787,23 @@ pub enum Instruction {
 }
 
 impl Instruction {
+    /// Search your library. A hidden quality permits finding fewer cards.
+    pub const fn search(spec: SearchSpec) -> Self {
+        Self::SearchFor {
+            player: PlayerSet::Controller,
+            required: false,
+            spec,
+        }
+    }
+
+    pub const fn search_required(spec: SearchSpec) -> Self {
+        Self::SearchFor {
+            player: PlayerSet::Controller,
+            required: true,
+            spec,
+        }
+    }
+
     pub const fn grow_creatures(creatures: CreatureSet, power: i32, toughness: i32) -> Self {
         Self::ModifyCreatures {
             creatures,

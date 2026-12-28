@@ -5,13 +5,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::Search(SearchSpec {
-                filter: SearchFilter::Land,
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            })],
+            program: &[Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::Land,
+                1,
+                true,
+            ))],
         },
         TriggeredAbility {
             condition: TriggerCondition::LandEntersYou,

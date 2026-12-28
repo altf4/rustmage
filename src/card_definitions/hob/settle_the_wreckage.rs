@@ -10,13 +10,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 player: PlayerSet::Targeted,
                 skip: 1,
             },
-            Instruction::SearchTargetPlayerMovedCount(SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 0,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            }),
+            Instruction::SearchTargetPlayerMovedCount(SearchSpec::to_battlefield(
+                SearchFilter::BasicLand,
+                0,
+                true,
+            )),
         ],
     ),
     ..CardRules::EMPTY

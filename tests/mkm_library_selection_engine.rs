@@ -8,7 +8,7 @@ use rustmage_core::{cards::*, engine::*};
 const SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Search(SearchSpec {
+        &[Instruction::search(SearchSpec {
             filter: SearchFilter::Kinds(1 | 2),
             maximum: 1,
             destination: SearchDestination::BattlefieldIfLandElseHand,

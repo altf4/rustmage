@@ -13,13 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtype: None,
             }),
             Instruction::SearchScaled {
-                spec: SearchSpec {
-                    filter: SearchFilter::Land,
-                    maximum: 0,
-                    destination: SearchDestination::Battlefield,
-                    tapped: true,
-                    reveal: false,
-                },
+                spec: SearchSpec::to_battlefield(SearchFilter::Land, 0, true),
                 maximum: AmountValue::MovedCount,
             },
         ],

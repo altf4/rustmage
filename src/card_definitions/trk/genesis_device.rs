@@ -1,24 +1,16 @@
-const BASIC_OR_PLANET: SearchSpec = SearchSpec {
-    filter: SearchFilter::AnyOf(&[SearchFilter::BasicLand, SearchFilter::Subtype("Planet")]),
-    maximum: 1,
-    destination: SearchDestination::Battlefield,
-    tapped: true,
-    reveal: false,
-};
-const ANY_LAND: SearchSpec = SearchSpec {
-    filter: SearchFilter::Land,
-    maximum: 1,
-    destination: SearchDestination::Battlefield,
-    tapped: true,
-    reveal: false,
-};
+const BASIC_OR_PLANET: SearchSpec = SearchSpec::to_battlefield(
+    SearchFilter::AnyOf(&[SearchFilter::BasicLand, SearchFilter::Subtype("Planet")]),
+    1,
+    true,
+);
+const ANY_LAND: SearchSpec = SearchSpec::to_battlefield(SearchFilter::Land, 1, true);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Search(BASIC_OR_PLANET)],
+        program: &[Instruction::search(BASIC_OR_PLANET)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

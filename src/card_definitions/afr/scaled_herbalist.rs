@@ -8,7 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutHandLand { tapped: false }],
+        program: &[Instruction::MayPutHandLand {
+            tapped: false,
+            skip: 0,
+        }],
         sorcery: false,
         once_per_turn: false,
         cycling: false,

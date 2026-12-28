@@ -1,10 +1,5 @@
-const SEARCH: Instruction = Instruction::Search(SearchSpec {
-    filter: SearchFilter::Kinds(16),
-    maximum: 1,
-    destination: SearchDestination::Hand,
-    tapped: false,
-    reveal: true,
-});
+const SEARCH: Instruction =
+    Instruction::search(SearchSpec::reveal_to_hand(SearchFilter::Kinds(16), 1));
 const RETURN: TargetPlan = one(TargetRule::Object {
     zone: TargetZone::Graveyard,
     kinds: 16,

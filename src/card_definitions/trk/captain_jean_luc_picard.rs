@@ -44,6 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::SearchWithEntryCounters {
+            player: PlayerSet::Controller,
             spec: SearchSpec {
                 filter: SearchFilter::Subtype("Spacecraft"),
                 maximum: 1,

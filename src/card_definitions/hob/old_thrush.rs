@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::GainLife(PlayerSet::Controller, 2),
             Instruction::May { skip: 1 },
-            Instruction::Search(SearchSpec {
+            Instruction::search(SearchSpec {
                 filter: SearchFilter::BasicLand,
                 maximum: 1,
                 destination: SearchDestination::Top,

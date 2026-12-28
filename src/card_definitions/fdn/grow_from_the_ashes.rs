@@ -4,21 +4,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::NONE),
         &[
             Instruction::IfKicked { skip: 2 },
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 2,
-                destination: SearchDestination::Battlefield,
-                tapped: false,
-                reveal: false,
-            }),
+            Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::BasicLand,
+                2,
+                false,
+            )),
             Instruction::Skip(1),
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: false,
-                reveal: false,
-            }),
+            Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::BasicLand,
+                1,
+                false,
+            )),
         ],
     ),
     triggers: &[],

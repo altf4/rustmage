@@ -58,16 +58,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             -9,
             TargetPlan::NONE,
-            &[Instruction::Search(SearchSpec {
-                filter: SearchFilter::AllOf(&[
-                    SearchFilter::Creature,
-                    SearchFilter::Subtype("Dragon"),
-                ]),
-                maximum: u64::MAX,
-                destination: SearchDestination::Battlefield,
-                tapped: false,
-                reveal: false,
-            })],
+            &[Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::AllOf(&[SearchFilter::Creature, SearchFilter::Subtype("Dragon")]),
+                u64::MAX,
+                false,
+            ))],
         ),
     ],
     ..CardRules::EMPTY

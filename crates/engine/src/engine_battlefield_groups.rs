@@ -1005,18 +1005,14 @@ impl Game {
     ) {
         let Some(facts) = self.state.resolving.as_ref().and_then(|resolution| {
             resolution
-                .target_card_facts()
+                .target_facts()
                 .iter()
                 .find(|facts| facts.group == group)
         }) else {
             return;
         };
-        let target = facts.object;
-        let controller = if self.object_ref(target.card) == target {
-            self.state.objects[target.card as usize].controller
-        } else {
-            facts.controller
-        };
+        let Some(target) = facts.object else { return };
+        let controller = facts.current_or_last_controller(self);
         self.damage_permanents_matching(item, i128::from(amount), |game, id, object| {
             object.controller == controller && game.object_ref(id) != target && game.is_creature(id)
         });

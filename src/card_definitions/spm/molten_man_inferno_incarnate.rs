@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Search(SearchSpec {
+            program: &[Instruction::search(SearchSpec {
                 filter: SearchFilter::AllOf(&[
                     SearchFilter::BasicLand,
                     SearchFilter::Subtype("Mountain"),

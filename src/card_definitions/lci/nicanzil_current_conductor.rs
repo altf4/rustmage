@@ -5,7 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::CreatureExploresCardYou { land: true },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::PutHandLand { tapped: true }],
+            program: &[Instruction::MayPutHandLand {
+                tapped: true,
+                skip: 0,
+            }],
         },
         TriggeredAbility {
             condition: TriggerCondition::CreatureExploresCardYou { land: false },

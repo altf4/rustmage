@@ -62,13 +62,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[
-                Instruction::Search(SearchSpec {
-                    filter: SearchFilter::Subtype("Gate"),
-                    maximum: 1,
-                    destination: SearchDestination::Battlefield,
-                    tapped: false,
-                    reveal: false,
-                }),
+                Instruction::search(SearchSpec::to_battlefield(
+                    SearchFilter::Subtype("Gate"),
+                    1,
+                    false,
+                )),
                 Instruction::WinIfDistinctSubtypeNames {
                     subtype: "Gate",
                     minimum: 10,

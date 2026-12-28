@@ -14922,7 +14922,7 @@ impl Game {
                 for target in facts
                     .targets
                     .iter_mut()
-                    .filter(|fact| fact.object == before.reference)
+                    .filter(|fact| fact.object == Some(before.reference))
                 {
                     target.controller = before.controller;
                 }

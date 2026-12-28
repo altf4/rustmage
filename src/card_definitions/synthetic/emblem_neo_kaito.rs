@@ -12,13 +12,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one_or_more: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::AllOf(&[SearchFilter::Creature, SearchFilter::Colors(2 | 4)]),
-            maximum: 1,
-            destination: SearchDestination::Battlefield,
-            tapped: false,
-            reveal: false,
-        })],
+        program: &[Instruction::search(SearchSpec::to_battlefield(
+            SearchFilter::AllOf(&[SearchFilter::Creature, SearchFilter::Colors(2 | 4)]),
+            1,
+            false,
+        ))],
     }],
     ..CardRules::EMPTY
 };

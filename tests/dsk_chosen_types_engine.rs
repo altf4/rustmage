@@ -35,13 +35,10 @@ const ENTRY_COUNTER: CardRules = CardRules {
 const SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::Subtype("Dragon"),
-            maximum: 1,
-            destination: SearchDestination::Hand,
-            tapped: false,
-            reveal: true,
-        })],
+        &[Instruction::search(SearchSpec::reveal_to_hand(
+            SearchFilter::Subtype("Dragon"),
+            1,
+        ))],
     ),
     ..CardRules::EMPTY
 };

@@ -91,7 +91,7 @@ const SEARCH_ZONES: CardRules = CardRules {
 const SEARCH_ARTIFACT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Search(SearchSpec {
+        &[Instruction::search(SearchSpec {
             filter: SearchFilter::Artifact,
             maximum: 1,
             destination: SearchDestination::BattlefieldIfManaValueAtMostElseHand(2),
@@ -105,13 +105,7 @@ const SEARCH_SCALED: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::SearchScaled {
-            spec: SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 0,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            },
+            spec: SearchSpec::to_battlefield(SearchFilter::BasicLand, 0, true),
             maximum: AmountValue::Stat(StatValue::MountOrVehicleEntriesThisTurn),
         }],
     ),

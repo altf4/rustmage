@@ -21,13 +21,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 1,
                 optional_skip: Some(1),
             },
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::AnyOf(&[SearchFilter::Land, SearchFilter::Kinds(256)]),
-                maximum: 1,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            }),
+            Instruction::search(SearchSpec::reveal_to_hand(
+                SearchFilter::AnyOf(&[SearchFilter::Land, SearchFilter::Kinds(256)]),
+                1,
+            )),
         ],
     }],
     ..CardRules::EMPTY

@@ -3,13 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
         &[
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::Subtype("Mountain"),
-                maximum: 1,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            }),
+            Instruction::search(SearchSpec::reveal_to_hand(
+                SearchFilter::Subtype("Mountain"),
+                1,
+            )),
             Instruction::CreateTokens {
                 token: Card(5269),
                 amount: 1,

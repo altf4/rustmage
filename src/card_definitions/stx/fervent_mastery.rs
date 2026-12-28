@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 players: PlayerSet::Opponent,
                 maximum: AmountValue::Stat(StatValue::OpponentHandSize),
             },
-            Instruction::Search(SearchSpec {
+            Instruction::search(SearchSpec {
                 filter: SearchFilter::Any,
                 maximum: 3,
                 destination: SearchDestination::Hand,

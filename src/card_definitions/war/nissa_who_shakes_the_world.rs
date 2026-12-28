@@ -62,7 +62,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetPlan::NONE,
             &[
                 Instruction::CreateEmblem(Card::from_catalogue_id(11163)),
-                Instruction::Search(SearchSpec {
+                Instruction::search(SearchSpec {
                     filter: SearchFilter::AllOf(&[
                         SearchFilter::Land,
                         SearchFilter::Subtype("Forest"),

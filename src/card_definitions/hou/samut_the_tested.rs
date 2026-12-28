@@ -53,13 +53,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Search(SearchSpec {
-                filter: SearchFilter::Kinds(1 | 64),
-                maximum: 2,
-                destination: SearchDestination::Battlefield,
-                tapped: false,
-                reveal: false,
-            })],
+            program: &[Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::Kinds(1 | 64),
+                2,
+                false,
+            ))],
             cycling: false,
             exhaust: false,
             sorcery: true,

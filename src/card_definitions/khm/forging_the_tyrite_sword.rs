@@ -22,16 +22,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Search(SearchSpec {
-                filter: SearchFilter::AnyOf(&[
+            program: &[Instruction::search(SearchSpec::reveal_to_hand(
+                SearchFilter::AnyOf(&[
                     SearchFilter::Name("Halvar, God of Battle"),
                     SearchFilter::Subtype("Equipment"),
                 ]),
-                maximum: 1,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            })],
+                1,
+            ))],
         },
     ],
     ..CardRules::EMPTY

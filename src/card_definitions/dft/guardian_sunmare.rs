@@ -18,8 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacksWhileSaddled,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Search(SearchSpec {
-                filter: SearchFilter::AllOf(&[
+            program: &[Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::AllOf(&[
                     SearchFilter::Nonland,
                     SearchFilter::KindsManaValue {
                         kinds: 1 | 16 | 32 | 64 | 256,
@@ -27,11 +27,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         maximum: 3,
                     },
                 ]),
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: false,
-                reveal: false,
-            })],
+                1,
+                false,
+            ))],
         },
     ],
     activated: &[ActivatedAbility {

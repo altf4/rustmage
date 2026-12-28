@@ -22,13 +22,11 @@ const SWEEP: Instruction = Instruction::DamageBattlefield {
     players: None,
     amount: 3,
 };
-const SEARCH: Instruction = Instruction::SearchTargetController(SearchSpec {
-    filter: SearchFilter::BasicLand,
-    maximum: 1,
-    destination: SearchDestination::Battlefield,
-    tapped: true,
-    reveal: false,
-});
+const SEARCH: Instruction = Instruction::SearchFor {
+    player: PlayerSet::TargetController,
+    required: false,
+    spec: SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true),
+};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {

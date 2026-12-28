@@ -21,13 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::SearchScaled {
-            spec: SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 0,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            },
+            spec: SearchSpec::to_battlefield(SearchFilter::BasicLand, 0, true),
             maximum: AmountValue::Stat(StatValue::ControllerSpeed),
         }],
         sorcery: false,

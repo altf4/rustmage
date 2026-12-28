@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Search(SearchSpec {
+                Instruction::search(SearchSpec {
                     filter: SearchFilter::AllOf(&[
                         SearchFilter::BasicLand,
                         SearchFilter::Subtype("Plains"),

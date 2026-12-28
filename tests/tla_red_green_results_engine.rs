@@ -88,13 +88,11 @@ const FOOD_SEARCH: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::May { skip: 3 },
-            Instruction::SearchWithoutShuffle(SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            }),
+            Instruction::SearchWithoutShuffle(SearchSpec::to_battlefield(
+                SearchFilter::BasicLand,
+                1,
+                true,
+            )),
             Instruction::PutSourceOnLibraryBottom,
             Instruction::ShuffleAfterSearches,
         ],

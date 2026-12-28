@@ -5,16 +5,13 @@ use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
 const SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::AnyOf(&[
+        &[Instruction::search(SearchSpec::reveal_to_hand(
+            SearchFilter::AnyOf(&[
                 SearchFilter::AllOf(&[SearchFilter::Artifact, SearchFilter::HasManaAbility]),
                 SearchFilter::BasicLand,
             ]),
-            maximum: 1,
-            destination: SearchDestination::Hand,
-            reveal: true,
-            tapped: false,
-        })],
+            1,
+        ))],
     ),
     ..CardRules::EMPTY
 };

@@ -102,7 +102,10 @@ const CRIB: CardRules = spell(
 );
 const COUNTER_DRAW: CardRules = spell(
     TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
-    &[Instruction::CounterAndDrawForController { amount: 1 }],
+    &[
+        Instruction::Counter,
+        Instruction::Draw(PlayerSet::TargetController, 1),
+    ],
 );
 const COUNTER_ALL: CardRules = spell(
     TargetPlan::NONE,

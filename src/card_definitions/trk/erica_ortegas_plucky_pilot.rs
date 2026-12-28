@@ -18,7 +18,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::CaptureEntryResult,
-                Instruction::PutHandLand { tapped: false },
+                Instruction::MayPutHandLand {
+                    tapped: false,
+                    skip: 0,
+                },
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::CapturedEntryResultCount,
                     minimum: 1,

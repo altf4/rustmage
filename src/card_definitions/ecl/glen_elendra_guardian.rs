@@ -32,7 +32,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kinds: 0,
             excluded: 1,
         }),
-        program: &[Instruction::CounterAndDrawForController { amount: 1 }],
+        program: &[
+            Instruction::Counter,
+            Instruction::Draw(PlayerSet::TargetController, 1),
+        ],
         sorcery: false,
         once_per_turn: false,
     }],

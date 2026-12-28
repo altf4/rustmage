@@ -3,13 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(object(2)),
         &[
             Instruction::Destroy,
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::Subtype("Forest"),
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            }),
+            Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::Subtype("Forest"),
+                1,
+                true,
+            )),
         ],
     ),
     ..CardRules::EMPTY

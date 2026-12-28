@@ -17,8 +17,8 @@ const MYCOSYNTH: CardRules = CardRules {
 const SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::AllOf(&[
+        &[Instruction::search(SearchSpec::reveal_to_hand(
+            SearchFilter::AllOf(&[
                 SearchFilter::Artifact,
                 SearchFilter::KindsManaValue {
                     kinds: 16,
@@ -26,11 +26,8 @@ const SEARCH: CardRules = CardRules {
                     maximum: 3,
                 },
             ]),
-            maximum: 1,
-            destination: SearchDestination::Hand,
-            tapped: false,
-            reveal: true,
-        })],
+            1,
+        ))],
     ),
     ..CardRules::EMPTY
 };

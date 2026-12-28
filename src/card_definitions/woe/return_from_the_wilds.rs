@@ -1,11 +1,6 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const SEARCH: Instruction = Instruction::Search(SearchSpec {
-    filter: SearchFilter::BasicLand,
-    maximum: 1,
-    destination: SearchDestination::Battlefield,
-    tapped: true,
-    reveal: false,
-});
+const SEARCH: Instruction =
+    Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true));
 
 const HUMAN: Instruction = Instruction::CreateTokens {
     token: Card::from_catalogue_id(5254),

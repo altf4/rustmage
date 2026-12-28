@@ -1,5 +1,5 @@
 // Complete printed spree combinations, resolving in printed order.
-const SEARCH: Instruction = Instruction::SearchRequired(SearchSpec {
+const SEARCH: Instruction = Instruction::search_required(SearchSpec {
     filter: SearchFilter::Any,
     maximum: 1,
     destination: SearchDestination::Graveyard,

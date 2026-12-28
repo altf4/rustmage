@@ -43,13 +43,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::AnyOf(&[SearchFilter::Artifact, SearchFilter::Subtype("Dragon")]),
-            maximum: 1,
-            destination: SearchDestination::Battlefield,
-            tapped: false,
-            reveal: false,
-        })],
+        program: &[Instruction::search(SearchSpec::to_battlefield(
+            SearchFilter::AnyOf(&[SearchFilter::Artifact, SearchFilter::Subtype("Dragon")]),
+            1,
+            false,
+        ))],
         sorcery: false,
         once_per_turn: false,
         cycling: false,

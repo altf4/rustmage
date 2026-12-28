@@ -17,13 +17,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::Player {
             opponent_only: false,
         }),
-        program: &[Instruction::SearchTargetPlayer(SearchSpec {
-            filter: SearchFilter::BasicLand,
-            maximum: 1,
-            destination: SearchDestination::Battlefield,
-            tapped: true,
-            reveal: false,
-        })],
+        program: &[Instruction::SearchFor {
+            player: PlayerSet::Targeted,
+            required: false,
+            spec: SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true),
+        }],
         sorcery: false,
         once_per_turn: false,
         cycling: false,

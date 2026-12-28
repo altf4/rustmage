@@ -8,13 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::ExileGraveyardRememberCount(PlayerSet::Targeted),
                 Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::MovedCount),
-                Instruction::Search(SearchSpec {
-                    filter: SearchFilter::Land,
-                    maximum: 2,
-                    destination: SearchDestination::Battlefield,
-                    tapped: true,
-                    reveal: false,
-                }),
+                Instruction::search(SearchSpec::to_battlefield(SearchFilter::Land, 2, true)),
             ],
         },
         SpellMode {
@@ -53,13 +47,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Search for lands, then Create Bears",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Search(SearchSpec {
-                    filter: SearchFilter::Land,
-                    maximum: 2,
-                    destination: SearchDestination::Battlefield,
-                    tapped: true,
-                    reveal: false,
-                }),
+                Instruction::search(SearchSpec::to_battlefield(SearchFilter::Land, 2, true)),
                 Instruction::CreateTokensFor {
                     players: PlayerSet::Controller,
                     token: Card::from_catalogue_id(5414),
@@ -72,13 +60,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Search for lands, then Put counters on creatures",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Search(SearchSpec {
-                    filter: SearchFilter::Land,
-                    maximum: 2,
-                    destination: SearchDestination::Battlefield,
-                    tapped: true,
-                    reveal: false,
-                }),
+                Instruction::search(SearchSpec::to_battlefield(SearchFilter::Land, 2, true)),
                 Instruction::PutCreatureCounters {
                     creatures: CreatureSet::YOURS,
                     kind: CounterKind::PlusOne,
