@@ -416,3 +416,44 @@ fn doubled_embalm_entrants_each_keep_copiable_exceptions() {
         assert_eq!(game.object_mana_value(token), 0);
     }
 }
+
+#[test]
+fn embalmed_copy_of_a_crewed_vehicle_does_not_gain_a_zombie_subtype() {
+    let _rules =
+        fixture_rules::activate(&[(Card::from_name("Mirror Image").unwrap(), &EMBALM_COPY)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Mirror Image", Zone::Graveyard);
+    let donor = put(&mut game, opponent, "Sky Skiff", Zone::Battlefield);
+    let enemy_rider = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+    let own_rider = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let crew = |game: &mut Game, card, rider| {
+        act(game, Action::AnnounceActivate {
+            card,
+            ability: 0,
+            counter_payment: Counters::default(),
+        });
+        let object = game.object_ref(rider);
+        act(game, Action::ChooseCrewer { object });
+        act(game, Action::FinishCrew);
+        settle(game);
+    };
+    act(&mut game, Action::Pass);
+    crew(&mut game, donor, enemy_rider);
+    assert!(game.object_view(donor).is_creature());
+
+    enter_embalm_copy(&mut game, source);
+    let object = Some(game.object_ref(donor));
+    act(&mut game, Action::ChooseEntryCopy { object });
+    settle(&mut game);
+    let copy = game.controlled_token_ids(player).next().unwrap();
+    assert!(!game.object_view(copy).is_creature());
+    assert!(game.object_view(copy).has_subtype("Vehicle"));
+    assert_eq!(game.object_view(copy).colors, 1 << ChoiceColor::White.index());
+    assert_eq!(game.object_mana_value(copy), 0);
+    assert!(!game.object_view(copy).has_subtype("Zombie"));
+    crew(&mut game, copy, own_rider);
+    assert!(game.object_view(copy).is_creature());
+    assert!(!game.object_view(copy).has_subtype("Zombie"));
+}
