@@ -33,7 +33,7 @@ fn advance(game: &mut Game, stop: impl Fn(&Game) -> bool) {
         if stop(game) {
             return;
         }
-        match game.state.pending {
+        match &game.state.pending {
             Pending::Attackers => act(game, Action::FinishAttackers),
             Pending::Blockers => act(game, Action::FinishBlockers),
             Pending::OrderTriggers { .. } => {
