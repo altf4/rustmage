@@ -62,6 +62,7 @@ impl Game {
             self.on_battlefield(object.card) && self.object_ref(object.card) == object,
             "exert is a cost of the exact live permanent"
         );
+        self.state.objects[object.card as usize].exerted_this_turn = true;
         let rows = self
             .state
             .exertions
@@ -114,6 +115,7 @@ pub(super) struct AttackExertSlot {
     source: ObjectView,
     line: u16,
     trigger: Option<u16>,
+    once_per_turn: bool,
     paid: bool,
 }
 
@@ -122,6 +124,7 @@ pub(super) struct AttackExertSlot {
 pub(super) struct AttackExert {
     slots: legality_work::Rows<AttackExertSlot>,
     next: usize,
+    last_paid: Option<ObjectRef>,
 }
 
 impl AttackExert {
@@ -148,12 +151,13 @@ impl Game {
                 matches!(
                     fragment,
                     crate::cards::StaticAbilityFragment::AttackExert { .. }
+                        | crate::cards::StaticAbilityFragment::AttackExertOncePerTurn { .. }
                 )
             })
     }
 
     pub(super) fn begin_attack_exert(&mut self, player: Player) -> bool {
-        use crate::cards::StaticAbilityFragment::AttackExert;
+        use crate::cards::StaticAbilityFragment::{AttackExert, AttackExertOncePerTurn};
         let slots = ability_evaluation::during_visit(self, || {
             let world = self.characteristic_query();
             let mut slots = Vec::new();
@@ -162,6 +166,7 @@ impl Game {
                     continue;
                 }
                 let source = self.object_ref(attack.card);
+                let exerted = self.state.objects[attack.card as usize].exerted_this_turn;
                 for (index, group) in world
                     .object(attack.card)
                     .card
@@ -170,13 +175,17 @@ impl Game {
                     .enumerate()
                 {
                     for &fragment in group.fragments {
-                        if let AttackExert { trigger } = fragment
-                            && world.continuous_group_available(source, index, group)
-                        {
+                        let (trigger, once_per_turn) = match fragment {
+                            AttackExert { trigger } => (trigger, false),
+                            AttackExertOncePerTurn { trigger } if !exerted => (trigger, true),
+                            _ => continue,
+                        };
+                        if world.continuous_group_available(source, index, group) {
                             slots.push(AttackExertSlot {
                                 source: world.object_view(attack.card),
                                 line: group.line,
                                 trigger,
+                                once_per_turn,
                                 paid: false,
                             });
                         }
@@ -191,6 +200,7 @@ impl Game {
         self.state.attack_exert = Some(Box::new(exert::AttackExert {
             slots: slots.into(),
             next: 0,
+            last_paid: None,
         }));
         self.state.pending = Pending::AttackExert { player };
         true
@@ -214,8 +224,20 @@ impl Game {
             .attack_exert
             .as_mut()
             .or_rollback("optional attack exert");
-        exert.slots[exert.next].paid = paid;
+        let slot = &mut exert.slots[exert.next];
+        slot.paid = paid;
+        if paid {
+            exert.last_paid = Some(slot.source.reference);
+        }
+        // Choices for one attacker are contiguous. A locked choice rules out
+        // another conditional exert on that object without publishing a paid
+        // cost before declaration or letting it survive an aborted payment.
         exert.next += 1;
+        while exert.slots.get(exert.next).is_some_and(|slot| {
+            slot.once_per_turn && exert.last_paid == Some(slot.source.reference)
+        }) {
+            exert.next += 1;
+        }
         if exert.next == exert.slots.len() {
             self.begin_attack_enlist(player);
         }

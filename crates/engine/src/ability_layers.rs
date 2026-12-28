@@ -546,6 +546,10 @@ pub enum StaticAbilityFragment {
     AttackExert {
         trigger: Option<u16>,
     },
+    /// Optional attack exert available only before the exact permanent has exerted this turn.
+    AttackExertOncePerTurn {
+        trigger: Option<u16>,
+    },
     /// This creature may be declared blocking two distinct attackers.
     CanBlockTwoAttackers,
     /// An unlimited permission has no numerical bonus.

@@ -1289,6 +1289,7 @@ impl Game {
             damaged_this_turn: false,
             dealt_damage_this_turn: false,
             targeted_this_turn_by: 0,
+            exerted_this_turn: false,
             dealt_damage_this_incarnation: false,
             dealt_combat_damage_this_incarnation: false,
             deathtouch_since_sba: false,

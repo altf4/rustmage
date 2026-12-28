@@ -1073,6 +1073,8 @@ struct Object {
     dealt_damage_this_turn: bool,
     // Seats whose spells or abilities have targeted this exact permanent this turn.
     targeted_this_turn_by: u8,
+    /// Committed exert this turn, independent of the current untap obligation.
+    exerted_this_turn: bool,
     // Histories belong to this exact zone incarnation and persist across turns.
     dealt_damage_this_incarnation: bool,
     dealt_combat_damage_this_incarnation: bool,
@@ -4900,6 +4902,9 @@ pub struct Observation {
     /// Public exact permanents that will skip the indicated player's next untap.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub exertions: Option<Vec<ExertionView>>,
+    /// Exact public permanents exerted since the current turn began.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub exerted_this_turn: Vec<ObjectRef>,
     /// Exact permanents that will skip their current controller's next untap.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     /// Sorted by permanent. One entry per remaining controller untap step.
@@ -5500,6 +5505,7 @@ impl Game {
                     damaged_this_turn: false,
                     dealt_damage_this_turn: false,
                     targeted_this_turn_by: 0,
+                    exerted_this_turn: false,
                     dealt_damage_this_incarnation: false,
                     dealt_combat_damage_this_incarnation: false,
                     deathtouch_since_sba: false,
@@ -15048,6 +15054,7 @@ impl Game {
         obj.damaged_this_turn = false;
         obj.dealt_damage_this_turn = false;
         obj.targeted_this_turn_by = 0;
+        obj.exerted_this_turn = false;
         obj.dealt_damage_this_incarnation = false;
         obj.dealt_combat_damage_this_incarnation = false;
         obj.deathtouch_since_sba = false;
@@ -15663,6 +15670,7 @@ impl Game {
             obj.damaged_this_turn = false;
             obj.dealt_damage_this_turn = false;
             obj.targeted_this_turn_by = 0;
+            obj.exerted_this_turn = false;
             if obj.controller == self.state.active && obj.zone == Zone::Battlefield {
                 obj.summoning_sick = false;
             }
@@ -16881,6 +16889,7 @@ impl Game {
         // pass of point lookups in this same slice.
         let rows = s.objects.as_slice();
         let mut hand_counts = [0; 2];
+        let mut exerted_this_turn = Vec::new();
         let mut show_turn_facts = self.turn_facts_public();
         let (query, visible, planeswalker_loyalty_blocked) =
             ability_evaluation::during_visit(self, || {
@@ -16915,8 +16924,11 @@ impl Game {
                         }
                         self.can_view_hideaway(viewer, reference)
                     })
-                    .map(|(i, _)| {
+                    .map(|(i, row)| {
                         let mut object = query.object_view(i as CardId);
+                        if row.exerted_this_turn {
+                            exerted_this_turn.push(object.reference);
+                        }
                         if let Some(top) = object.copy_recipe.and_then(|recipe| recipe.merged_top) {
                             // Expose the visible face. The copy recipe retains the
                             // original ability provider for clients inspecting actions.
@@ -18198,6 +18210,7 @@ impl Game {
                 .exertions
                 .as_ref()
                 .map(|rows| rows.iter().copied().collect()),
+            exerted_this_turn,
             next_controller_untap_locks: s
                 .roles
                 .as_ref()
