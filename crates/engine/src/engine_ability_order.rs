@@ -506,12 +506,49 @@ fn independent_grants(
     let mut order = Vec::new();
     let mut acquired = Vec::new();
     let mut conditional_readers = linear::IdMap::<Option<usize>>::default();
+    let mut skipped_self_grants = false;
+    let mut has_live_nonremover = false;
     for (i, effect) in effects.iter().enumerate() {
         legality_work::layer_six_dependency_rows(1);
-        if !effect.active(objects)
-            || !effect.started_earlier && effect.provider.is_some_and(shared_membership)
-        {
+        if !effect.active(objects) {
             return None;
+        }
+        if !effect.started_earlier
+            && let Some(provider) = effect.provider.filter(|&id| shared_membership(id))
+        {
+            // An independent player-creature remover must run before a
+            // suppressed printed grant. Only omit self-only keyword grants,
+            // and fall back if any other live effect could observe one.
+            let LayerSixAction::GrantEach(rows) = &effect.action else {
+                return None;
+            };
+            if has_live_nonremover
+                || !shared_removals[1..]
+                    .iter()
+                    .flatten()
+                    .any(|recipients| recipients.contains(provider))
+            {
+                return None;
+            }
+            legality_work::charge(rows.len());
+            legality_work::layer_six_dependency_rows(rows.len());
+            if !rows.iter().all(|row| {
+                row.recipient == provider
+                    && row.condition == GrantCondition::Always
+                    && row.toxic == 0
+                    && row.abilities.is_empty()
+                    && row.mana.is_empty()
+            }) {
+                return None;
+            }
+            skipped_self_grants = true;
+            continue;
+        }
+        if effect.shared_removal().is_none() {
+            if skipped_self_grants {
+                return None;
+            }
+            has_live_nonremover = true;
         }
         match &effect.action {
             LayerSixAction::Grant { .. } | LayerSixAction::GrantSelf(_) => {}
