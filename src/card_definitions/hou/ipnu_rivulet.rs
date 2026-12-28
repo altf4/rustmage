@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             cost: ActivationCost {
                 generic: 1,
-                colored: [0, 2, 0, 0, 0, 0],
+                colored: [0, 1, 0, 0, 0, 0],
                 mana_component: true,
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::Sacrifice,

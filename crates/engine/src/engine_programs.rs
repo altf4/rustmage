@@ -6675,6 +6675,19 @@ impl Game {
         if let Some(draw) = self.optional_draw_request(first, item) {
             return cannot_draw(draw);
         }
+        if let Instruction::PutCounters {
+            subject,
+            kind,
+            amount: 1..,
+        } = first
+        {
+            // CR 608.2d still permits targeting these permanents. Decline the
+            // optional placement if no exact recipient can receive the counter.
+            return self.keyword_subjects(item, subject).into_iter().all(|id| {
+                !self.on_battlefield(id)
+                    || replacements::counter_kind_prohibited(self, self.object_ref(id), kind)
+            });
+        }
         search::is_library_only_search(first)
             && self
                 .library_search_player(first, item)
