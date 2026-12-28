@@ -981,6 +981,8 @@ pub enum StaticAbilityFragment {
     },
     /// The controller does not lose, without restricting other players from winning.
     CantLoseGame,
+    /// An emblem protects its controller while they control a planeswalker of this subtype.
+    EmblemCantLoseGameAndOpponentsCantWinWhileControlsPlaneswalkerSubtype(&'static str),
     CantLoseGameAndOpponentsCantWin,
     /// The controller does not lose the state-based action for life at or below zero.
     CantLoseFromNonpositiveLife,

@@ -378,3 +378,188 @@ fn damage_doubler_and_conversion_can_be_ordered_by_the_affected_player() {
     assert_eq!(indexed.counter_count(recipient, CounterKind::MinusOne), 2);
     assert_eq!(indexed.object_view(recipient).damage, 0);
 }
+
+const VIZIER_REPLACEMENT: ReplacementSpec =
+    ReplacementSpec::ReduceControlledCreatureMinusOneCounterPlacement;
+
+macro_rules! replacement_fixture {
+    ($effect:expr, $fragments:expr, $extras:expr $(,)?) => {
+        CardRules {
+            effect: $effect,
+            static_groups: &[StaticAbilityGroup {
+                line: 0,
+                first_layer: AbilityLayer::Rule,
+                fragments: $fragments,
+            }],
+            extras: $extras,
+            ..CardRules::EMPTY
+        }
+    };
+}
+
+const VIZIER: CardRules = replacement_fixture!(
+    Effect::Creature(2, 1),
+    &[StaticAbilityFragment::Replacement(0, VIZIER_REPLACEMENT)],
+    &CardExtras {
+        replacement_effects: &[VIZIER_REPLACEMENT],
+        ..CardExtras::EMPTY
+    },
+);
+
+const HEKMA_REPLACEMENT: ReplacementSpec = ReplacementSpec::PreventOpposingDamageToController(1);
+const HEKMA: CardRules = replacement_fixture!(
+    Effect::Permanent,
+    &[StaticAbilityFragment::Replacement(0, HEKMA_REPLACEMENT)],
+    &CardExtras {
+        replacement_effects: &[HEKMA_REPLACEMENT],
+        ..CardExtras::EMPTY
+    },
+);
+
+const INTERVENTION_REPLACEMENT: ReplacementSpec =
+    ReplacementSpec::PreventChosenNameDamageToControllerOrPermanent;
+const INTERVENTION: CardRules = replacement_fixture!(
+    Effect::Permanent,
+    &[StaticAbilityFragment::Replacement(
+        0,
+        INTERVENTION_REPLACEMENT
+    )],
+    &CardExtras {
+        entry_choice: Some(EntryChoiceKind::NonlandCardName),
+        replacement_effects: &[INTERVENTION_REPLACEMENT],
+        ..CardExtras::EMPTY
+    },
+);
+
+const GIDEON_EMBLEM: CardRules = replacement_fixture!(
+    Effect::Emblem,
+    &[
+        StaticAbilityFragment::EmblemCantLoseGameAndOpponentsCantWinWhileControlsPlaneswalkerSubtype(
+            "Gideon",
+        ),
+    ],
+    &CardExtras::EMPTY,
+);
+
+fn deal_test_damage(
+    game: &mut Game,
+    source: CardId,
+    recipient: Target,
+    amount: i128,
+    preventable: bool,
+) {
+    game.apply_damage_batch(&[DamageEvent {
+        source: game.damage_source(source),
+        target: recipient,
+        amount,
+        preventable,
+        combat: false,
+    }]);
+    game.advance_replacements(true);
+}
+
+#[test]
+fn vizier_reduces_negative_creature_entry_counters() {
+    const ENTERS: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        enters: InitialCounters {
+            minus_one: 1,
+            plus_one: 0,
+            loyalty: 0,
+            stun: 0,
+            lore: 0,
+        },
+        ..CardRules::EMPTY
+    };
+    let _rules =
+        fixture_rules::activate(&[(Card::GrizzlyBears, &VIZIER), (Card::HillGiant, &ENTERS)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let entrant = put(&mut game, player, "Hill Giant", Zone::Hand);
+    cast(&mut game, entrant, None);
+    settle(&mut game);
+    assert_eq!(game.counter_count(entrant, CounterKind::MinusOne), 0);
+}
+
+#[test]
+fn hekma_prevents_one_damage_only_to_its_controller_from_an_opponent() {
+    let _rules = fixture_rules::activate(&[(Card::from_name("Solemnity").unwrap(), &HEKMA)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    put(&mut game, player, "Solemnity", Zone::Battlefield);
+    let dealer = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    deal_test_damage(&mut game, dealer, Target::Player(player), 3, true);
+    assert_eq!(game.observe(player).players[player.index()].life, 18);
+}
+
+#[test]
+fn intervention_prevents_damage_from_its_chosen_name_to_its_controller() {
+    let _rules = fixture_rules::activate(&[(Card::from_name("Solemnity").unwrap(), &INTERVENTION)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Solemnity", Zone::Hand);
+    cast(&mut game, source, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::ChooseEntryValue {
+            value: EntryChoiceValue::CardName(rustmage::CardName::from_name("Shock").unwrap()),
+        },
+    );
+    settle(&mut game);
+    let shock = put(&mut game, player, "Shock", Zone::Hand);
+    cast(&mut game, shock, Some(Target::Player(player)));
+    settle(&mut game);
+    assert_eq!(game.observe(player).players[player.index()].life, 20);
+}
+
+#[test]
+fn targeted_permanent_prevention_blocks_outgoing_damage() {
+    const SHIELD: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+                zone: TargetZone::Battlefield,
+                kinds: 0,
+                relation: -1,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            })),
+            &[Instruction::PreventDamageFromTargetsUntilNextTurn],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &SHIELD)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let dealer = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    let spell = put(&mut game, player, "Opt", Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(dealer)));
+    settle(&mut game);
+    deal_test_damage(&mut game, dealer, Target::Player(player), 3, true);
+    assert_eq!(game.observe(player).players[player.index()].life, 20);
+}
+
+#[test]
+fn gideon_emblem_checks_live_control_for_loss_and_opponent_win() {
+    let factory = Card::from_catalogue_id(11163);
+    let _rules = fixture_rules::activate(&[(factory, &GIDEON_EMBLEM)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    put(
+        &mut game,
+        player,
+        "Gideon, the Oathsworn",
+        Zone::Battlefield,
+    );
+    game.create_emblem(player, factory);
+    game.state.players[player.index()].life = 0;
+    assert_eq!(game.state_based_game_losses(), [false, false]);
+    game.try_win_game(opponent);
+    assert!(game.outcome().is_none());
+}

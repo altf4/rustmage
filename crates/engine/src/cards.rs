@@ -5341,6 +5341,8 @@ pub enum Instruction {
     RedirectControlledCreatureDamageToRememberedUntilNextTurn,
     RedirectPlayerAndControlledPermanentDamageToRememberedThisTurn,
     RedirectPlayerAndControlledPermanentDamageToEnchantedCreatureThisTurn,
+    /// Prevent damage by each exact targeted permanent until the controller's next turn.
+    PreventDamageFromTargetsUntilNextTurn,
     PreventDamageFromAndToTargetsUntilNextTurn,
     DoubleControlledTokenCreationThisTurn,
     /// The effect's controller receives tokens opponents would create this turn.
@@ -12075,6 +12077,8 @@ pub enum ReplacementSpec {
     /// Add one of each positive kind, only for the provider controller placing
     /// counters on their own permanent. General providers do not apply entering.
     CountersPlacedByController,
+    /// Reduce each positive minus-one counter placement on the provider's creatures by one.
+    ReduceControlledCreatureMinusOneCounterPlacement,
     /// Multiply one counter kind placed by this provider's controller on an artifact they control.
     ControlledArtifactCountersPlaced {
         kind: CounterKind,
@@ -12132,6 +12136,10 @@ pub enum ReplacementSpec {
     PreventSpellDamageToYouOrOtherPermanent,
     PreventNoncombatDamageToYouOrOtherPermanent,
     /// Prevent this much damage from each opposing source to the controller or their permanents.
+    /// Prevent this much damage from each opposing source to the provider's controller.
+    PreventOpposingDamageToController(u32),
+    /// Prevent all damage by sources with the provider's chosen name to its controller or their permanents.
+    PreventChosenNameDamageToControllerOrPermanent,
     PreventOpposingDamageToControllerOrPermanent(u32),
     /// Prevent this much of each damage event to the exact equipped creature.
     PreventDamageToEquippedCreature(u32),

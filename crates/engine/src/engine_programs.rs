@@ -10622,6 +10622,7 @@ impl Game {
                         &item,
                         CreatureDamageShieldScope::CombatWithoutColor(color),
                     ),
+                Instruction::PreventDamageFromTargetsUntilNextTurn => {}
                 Instruction::PreventDamageFromAndToTargetsUntilNextTurn => {
                     for &bound in &item.targets {
                         if self.same_target_object(bound)
