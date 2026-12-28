@@ -1000,3 +1000,67 @@ fn master_of_metal_reveals_artifact_drains_and_steals_the_live_union() {
     assert_eq!(game.object_view(enemy_creature).controller, P);
     assert_eq!(game.object_view(neutral).controller, P.other());
 }
+
+#[test]
+fn rishkar_adds_counters_to_either_seat_and_funds_with_any_owned_creature_counter() {
+    let mut game = scenario(P);
+    let ally = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let enemy = put(&mut game, P.other(), "Hill Giant", Zone::Battlefield);
+    let named = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let land = put(&mut game, P, "Forest", Zone::Battlefield);
+    let cub = put(&mut game, P, "Bear Cub", Zone::Hand);
+    let rishkar = put(&mut game, P, "Rishkar, Peema Renegade", Zone::Hand);
+    game.add_counter(named, CounterKind::Stun, 1);
+    game.add_counter(named, CounterKind::Shield, 1);
+    cast(&mut game, rishkar, None);
+    pass_pair(&mut game);
+    let mut decline = game.clone();
+    act(&mut decline, Action::FinishTargets);
+    settle(&mut decline);
+    assert_eq!(decline.counter_count(ally, CounterKind::PlusOne), 0);
+    assert_eq!(decline.counter_count(enemy, CounterKind::PlusOne), 0);
+
+    act(&mut game, target(ally));
+    reject(&mut game, target(ally));
+    act(&mut game, target(enemy));
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    settle(&mut game);
+    assert_eq!(game.counter_count(ally, CounterKind::PlusOne), 1);
+    assert_eq!(game.counter_count(enemy, CounterKind::PlusOne), 1);
+    assert_eq!(game.counter_count(named, CounterKind::PlusOne), 0);
+    assert!(game.object_view(rishkar).is_legendary());
+
+    let green = [0, 0, 0, 0, 1, 0];
+    let grants = |game: &Game, recipient: CardId| {
+        game.legal_actions()
+            .into_iter()
+            .filter(|action| {
+                matches!(action,
+                    Action::TapGrantedMana { card, production, .. }
+                        | Action::AnnounceGrantedMana { card, production, .. }
+                        if *card == recipient && *production == green
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    game.add_counter(rishkar, CounterKind::Shield, 1);
+    assert!(grants(&game, rishkar).is_empty());
+    let mut other_turn = game.clone();
+    act(&mut other_turn, Action::Pass);
+    assert!(grants(&other_turn, enemy).is_empty());
+
+    game.state.players[P.index()].mana = [0; 6];
+    act(&mut game, Action::AnnounceCast { card: cub });
+    let actions = grants(&game, named);
+    assert_eq!(actions.len(), 1);
+    act(&mut game, actions[0].clone());
+    act(&mut game, Action::TapMana { card: land });
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.on_battlefield(cub));
+    assert!(game.object_view(named).tapped);
+    assert_eq!(game.counter_count(named, CounterKind::Stun), 1);
+    assert_eq!(game.counter_count(named, CounterKind::Shield), 1);
+}
