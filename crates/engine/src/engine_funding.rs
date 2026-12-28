@@ -6432,7 +6432,8 @@ impl Game {
         }
         if let StackKind::ActivatedAbility { ability } = a.item.kind
             && (Self::activation_target_sensitive(cost_source.card, ability)
-                || self.item_has_equipment_activation_target_discount(&a.item))
+                || self.item_has_equipment_activation_target_discount(&a.item)
+                || self.item_has_activation_subtype_target_tax(&a.item))
         {
             let mut proposal = a.clone();
             proposal.cost = Some(cost);

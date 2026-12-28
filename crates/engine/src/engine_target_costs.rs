@@ -96,7 +96,7 @@ impl SubtypeTargetTaxes {
         }
         self.rates.iter()
             .filter(|&&(kind, _)| types.contains_type(kind))
-            .fold(0, |total, &(_, fee)| total.saturating_add(fee))
+            .fold(0u64, |total, &(_, fee)| total.saturating_add(fee))
     }
 
     pub(super) fn candidate_fee(&self, target: Target) -> u64 {
@@ -620,6 +620,7 @@ impl Game {
             && per_target < 0
             && creature_discount == 0
             && source_increase == 0
+            && ability_evaluation::subtype_target_taxes(self, a.item.controller).is_empty()
             && a.own_creature_target_surcharge() == 0
             && card.additional_target_mana().is_none()
             && !card.has_target_cost_modifier()
@@ -800,6 +801,7 @@ impl Game {
         true
     }
 
+    #[allow(clippy::too_many_arguments, reason = "Shared-type funding receives both fee tables")]
     fn fixed_shared_type_witnesses(
         &self,
         item: &SpellView,
@@ -1317,6 +1319,7 @@ impl Game {
         if change_per_target != 0
             && creature_discount == 0
             && source_increase == 0
+            && ability_evaluation::subtype_target_taxes(self, a.item.controller).is_empty()
             && a.own_creature_target_surcharge() == 0
             && providers.is_empty()
             && source.card.additional_target_mana().is_none()
@@ -1816,6 +1819,7 @@ impl Game {
             };
             if Self::activation_target_sensitive(source.card, ability)
                 || self.item_has_equipment_activation_target_discount(&a.item)
+                || self.item_has_activation_subtype_target_tax(&a.item)
             {
                 return TargetPricing::Activation;
             }

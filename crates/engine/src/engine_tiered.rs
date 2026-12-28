@@ -162,7 +162,10 @@ impl Game {
                 .cost_options()
                 .any(|cost| self.announcement_cost_fundable(&proposal, cost));
         }
-        if a.pay_window && self.item_has_equipment_activation_target_discount(&a.item) {
+        if a.pay_window
+            && (self.item_has_equipment_activation_target_discount(&a.item)
+                || self.item_has_activation_subtype_target_tax(&a.item))
+        {
             let mut proposal = a.clone();
             proposal.item.mode = Some(u16::try_from(index).capacity("mode index"));
             proposal.plan = self.target_spec(&proposal.item);

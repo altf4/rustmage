@@ -61,6 +61,46 @@ fn stack_only_target_rule(mut rule: TargetRule) -> bool {
     }
 }
 
+pub(super) fn can_target_opposing_permanent(spec: TargetSpec) -> bool {
+    fn can_match(mut rule: TargetRule) -> bool {
+        if stack_only_target_rule(rule) {
+            return false;
+        }
+        loop {
+            match rule {
+                TargetRule::None
+                | TargetRule::Player { .. }
+                | TargetRule::CreatureExiledUntilSourceLeaves
+                | TargetRule::FaceUpExiledCard { .. }
+                | TargetRule::OwnedExileWithFlashback
+                | TargetRule::ExileWithWarp
+                | TargetRule::LinkedExileCreature { .. }
+                | TargetRule::LinkedExileCard { .. }
+                | TargetRule::GraveCreatureEnteredThisTurn
+                | TargetRule::GraveCreatureSourcePower { .. }
+                | TargetRule::GraveCreaturePower { .. }
+                | TargetRule::DefendingGraveyardCard
+                | TargetRule::DamagedPlayerNonlandPermanentCard
+                | TargetRule::Object { zone: TargetZone::Graveyard, .. }
+                | TargetRule::DamagedPlayerObject { zone: TargetZone::Graveyard, .. }
+                | TargetRule::Object { relation: 0, .. }
+                | TargetRule::CreatureOrVehicle { relation: 0 } => return false,
+                TargetRule::Filtered { base, .. }
+                | TargetRule::Grouped { base, .. }
+                | TargetRule::OtherThanEventObject { base, .. }
+                | TargetRule::ManaValueExactly { base, .. }
+                | TargetRule::ManaValueAtMost { base, .. }
+                | TargetRule::ManaValueLessThanX { base, .. }
+                | TargetRule::PowerAtMostX { base, .. }
+                | TargetRule::ToughnessAtMostX { base, .. } => rule = *base,
+                TargetRule::Union(rules) => return rules.iter().copied().any(can_match),
+                _ => return true,
+            }
+        }
+    }
+    spec.max != 0 && can_match(spec.rule)
+}
+
 /// Distinct candidates contribute nonnegative mana values. A completion exists
 /// exactly when the cheapest remaining required cards fit the unused budget.
 fn mana_value_group_available(

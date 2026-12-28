@@ -39,6 +39,37 @@ impl Game {
             && emit(Counters::default()))
             || activations::counter_payments(ability.cost, available, emit)
     }
+    pub(super) fn activation_subtype_target_tax_applies(
+        &self,
+        actor: Player,
+        plan: TargetPlan,
+        ability: &ActivatedAbility,
+    ) -> bool {
+        let targeted = |plan: TargetPlan| match plan {
+            TargetPlan::Single(spec) => targeting::can_target_opposing_permanent(spec),
+            TargetPlan::Groups(groups) => groups.iter().copied().any(targeting::can_target_opposing_permanent),
+        };
+        ability.mana_production().is_none()
+            && (targeted(plan)
+                || ability.modes().is_some_and(|modes| {
+                    modes.iter().any(|mode| targeted(mode.targets))
+                }))
+            && !ability_evaluation::subtype_target_taxes(self, actor).is_empty()
+    }
+
+    pub(super) fn item_has_activation_subtype_target_tax(&self, item: &SpellView) -> bool {
+        let StackKind::ActivatedAbility { ability } = item.kind else {
+            return false;
+        };
+        !item.is_copy && item.source.is_some_and(|source| {
+            self.activation_subtype_target_tax_applies(
+                item.controller,
+                item.program().map_or(TargetPlan::NONE, |(targets, _)| targets),
+                source.card.activation(ability),
+            )
+        })
+    }
+
     pub(super) fn activation_target_sensitive(definition: Card, ability: u16) -> bool {
         definition.activation(ability).is_equip()
             || definition
