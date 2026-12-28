@@ -2,6 +2,7 @@
 use super::ability_world::CharacteristicWorld;
 use super::saddle::PowerSum;
 use super::*;
+use crate::cards::StaticAbilityFragment;
 
 /// Printed crew/saddle bonuses are qualified by the subject's current subtype.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -81,7 +82,7 @@ fn can_remove_crew_loyalty<W: CharacteristicWorld + ?Sized>(
         && object.zone == Zone::Battlefield
         && object.controller == payer
         && world.kinds(walker.card) & PermanentType::Planeswalker.mask() != 0
-        && object.counters.get(CounterKind::Loyalty) > 0
+        && world.counter_count(walker.card, CounterKind::Loyalty) > 0
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
