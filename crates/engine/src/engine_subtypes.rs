@@ -1123,7 +1123,9 @@ fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
         }
     }
     if target_kinds & 1 != 0 {
-        let mut dependency_time = None;
+        let dependency_time = std::cell::LazyCell::new(|| {
+            characteristic_layers::creature_addition_timestamp(world, id).unwrap_or(0)
+        });
         if target.card.static_ability_groups().iter().any(|g| {
             g.fragments
                 .iter()
@@ -1131,20 +1133,21 @@ fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
         }) && let Some(EntryChoiceValue::CreatureType(typ)) = world.entry_value(reference)
         {
             changes.push((
-                source_time(reference).max(*dependency_time.get_or_insert_with(|| {
-                    characteristic_layers::creature_addition_timestamp(world, id).unwrap_or(0)
-                })),
+                source_time(reference).max(*dependency_time),
                 characteristic_layers::SubtypeChange::Chosen(typ),
             ));
         }
-        for source in ability_evaluation::creature_subtype_sources(world, target.controller) {
+        for entry in ability_evaluation::creature_subtype_sources(world, target.controller, || {
+            *dependency_time
+        }) {
+            let source = entry.card;
             let provider = world.object(source);
             let origin = world.reference(source);
-            for group in provider.card.static_ability_groups() {
+            for (group_index, group) in provider.card.static_ability_groups().iter().enumerate() {
                 if !entry_modes::group_enabled(world, origin, group) {
                     continue;
                 }
-                for fragment in group.fragments {
+                for (fragment_index, fragment) in group.fragments.iter().enumerate() {
                     use crate::cards::{CreatureSubtypeGrant, StaticAbilityFragment};
                     let (grant, required_subtype) = match *fragment {
                         StaticAbilityFragment::ControlledCreatureSubtype {
@@ -1157,13 +1160,10 @@ fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
                         } if world.counter_count(id, counter) != 0 => {
                             (CreatureSubtypeGrant::Named(subtype), None)
                         }
-                        StaticAbilityFragment::AllCreatureSubtypesAcrossZones => {
-                            let timestamp = source_time(origin).max(
-                                *dependency_time.get_or_insert_with(|| {
-                                    characteristic_layers::creature_addition_timestamp(world, id)
-                                        .unwrap_or(0)
-                                }),
-                            );
+                        StaticAbilityFragment::AllCreatureSubtypesAcrossZones
+                            if entry.universal == Some((group_index, fragment_index)) =>
+                        {
+                            let timestamp = source_time(origin).max(*dependency_time);
                             changes.push((timestamp, characteristic_layers::SubtypeChange::All));
                             continue;
                         }
@@ -1191,10 +1191,7 @@ fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
                     };
                     if let Some(typ) = typ {
                         changes.push((
-                            source_time(origin).max(*dependency_time.get_or_insert_with(|| {
-                                characteristic_layers::creature_addition_timestamp(world, id)
-                                    .unwrap_or(0)
-                            })),
+                            source_time(origin).max(*dependency_time),
                             characteristic_layers::SubtypeChange::Granted(typ, required_subtype),
                         ));
                     }

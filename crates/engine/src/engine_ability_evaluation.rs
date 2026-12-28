@@ -254,8 +254,23 @@ impl Game {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) struct CreatureSubtypeSource {
+    pub card: CardId,
+    order: usize,
+    pub universal: Option<(usize, usize)>,
+}
+
+#[derive(Clone, Copy)]
+struct UniversalCreatureSubtypeSource {
+    source: CreatureSubtypeSource,
+    timestamp: u64,
+}
+
 struct CreatureSubtypeSources {
-    sources: [Vec<CardId>; 2],
+    sources: [Vec<CreatureSubtypeSource>; 2],
+    latest_universal: [Option<UniversalCreatureSubtypeSource>; 2],
+    last_universal: [Option<CreatureSubtypeSource>; 2],
     reads_noncreature_subtypes: [bool; 2],
 }
 
@@ -267,17 +282,20 @@ fn creature_subtype_sources_for_world<W: CharacteristicWorld + ?Sized>(
         .unwrap_or_else(|| {
             let mut facts = CreatureSubtypeSources {
                 sources: Default::default(),
+                latest_universal: [None; 2],
+                last_universal: [None; 2],
                 reads_noncreature_subtypes: [false; 2],
             };
-            for &id in world.static_sources() {
+            for (order, &id) in world.static_sources().iter().enumerate() {
                 let object = world.object(id);
                 if object.zone != Zone::Battlefield {
                     continue;
                 }
                 let seat = object.controller.index();
                 let mut provides_creature_type = false;
-                for group in object.card.static_ability_groups() {
-                    for fragment in group.fragments {
+                let mut provider_timestamp = None;
+                for (group_index, group) in object.card.static_ability_groups().iter().enumerate() {
+                    for (fragment_index, fragment) in group.fragments.iter().enumerate() {
                         use StaticAbilityFragment::*;
                         match *fragment {
                             ControlledCreatureSubtype {
@@ -290,8 +308,31 @@ fn creature_subtype_sources_for_world<W: CharacteristicWorld + ?Sized>(
                                     facts.reads_noncreature_subtypes[seat] = true;
                                 }
                             }
+                            AllCreatureSubtypesAcrossZones
+                                if entry_modes::group_enabled(
+                                    world,
+                                    world.reference(id),
+                                    group,
+                                ) =>
+                            {
+                                let timestamp = *provider_timestamp.get_or_insert_with(|| {
+                                    provider_time(world, world.reference(id))
+                                        .or_rollback("registered type provider timestamp")
+                                });
+                                let source = CreatureSubtypeSource {
+                                    card: id,
+                                    order,
+                                    universal: Some((group_index, fragment_index)),
+                                };
+                                if facts.latest_universal[seat]
+                                    .is_none_or(|prior| prior.timestamp <= timestamp)
+                                {
+                                    facts.latest_universal[seat] =
+                                        Some(UniversalCreatureSubtypeSource { source, timestamp });
+                                }
+                                facts.last_universal[seat] = Some(source);
+                            }
                             ControlledCreatureWithCounterSubtype { .. }
-                            | AllCreatureSubtypesAcrossZones
                             | ChosenCreatureSubtypeAcrossZones
                             | ControlledForeignOwnedCreatureSubtype(_) => {
                                 provides_creature_type = true;
@@ -301,7 +342,11 @@ fn creature_subtype_sources_for_world<W: CharacteristicWorld + ?Sized>(
                     }
                 }
                 if provides_creature_type {
-                    facts.sources[seat].push(id);
+                    facts.sources[seat].push(CreatureSubtypeSource {
+                        card: id,
+                        order,
+                        universal: None,
+                    });
                 }
             }
             let facts = Rc::new(facts);
@@ -322,16 +367,38 @@ pub(super) fn creature_subtypes_need_full_types<W: CharacteristicWorld + ?Sized>
 pub(super) fn creature_subtype_sources<W: CharacteristicWorld + ?Sized>(
     world: &W,
     controller: Player,
-) -> impl Iterator<Item = CardId> {
+    creature_since: impl FnOnce() -> u64,
+) -> impl Iterator<Item = CreatureSubtypeSource> {
     let sources = creature_subtype_sources_for_world(world);
+    let seat = controller.index();
+    // Replacing the creature types with all of them erases earlier creature
+    // subtype additions. If every All effect waits for the same animation,
+    // its last source in the original traversal wins the timestamp tie.
+    let mut universal = sources.latest_universal[seat].map(|latest| {
+        let last = sources.last_universal[seat].or_rollback("latest All source has a position");
+        if latest.source != last && latest.timestamp <= creature_since() {
+            last
+        } else {
+            latest.source
+        }
+    });
     let mut next = 0;
     std::iter::from_fn(move || {
-        let id = *sources.sources[controller.index()].get(next)?;
-        next += 1;
+        let source = sources.sources[seat].get(next).copied();
+        let entry = if let Some(all) = universal
+            && source.is_none_or(|source| source.order >= all.order)
+        {
+            universal = None;
+            next += usize::from(source.is_some_and(|source| source.order == all.order));
+            all
+        } else {
+            next += 1;
+            source?
+        };
         #[cfg(feature = "test-support")]
         CREATURE_SUBTYPE_PROVIDER_ROWS.set(CREATURE_SUBTYPE_PROVIDER_ROWS.get().saturating_add(1));
         legality_work::charge(1);
-        Some(id)
+        Some(entry)
     })
 }
 

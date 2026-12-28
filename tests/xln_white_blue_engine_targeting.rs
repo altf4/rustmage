@@ -826,3 +826,58 @@ fn repeated_exact_stack_bindings_share_one_creature_type_timeline() {
         }
     }
 }
+
+const MODAL_UNIVERSAL_TYPE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    extras: &rustmage_core::cards::authored::CardExtras {
+        entry_choice: Some(EntryChoiceKind::NamedModes(&["Ordinary", "All types"])),
+        ..rustmage_core::cards::authored::CardExtras::EMPTY
+    },
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Type,
+        fragments: &[
+            StaticAbilityFragment::EntryMode(1),
+            StaticAbilityFragment::AllCreatureSubtypesAcrossZones,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn latest_effective_universal_subtype_source_respects_lignify_and_entry_modes() {
+    let modal = Card::from_name("Arcane Signet").unwrap();
+    let _rules = fixture_rules::activate(&[(modal, &MODAL_UNIVERSAL_TYPE)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let creature = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    for _ in 0..2 {
+        put(&mut game, player, "Maskwood Nexus", Zone::Battlefield);
+    }
+    assert!(game.object_view(creature).has_subtype("Merfolk"));
+
+    let lignify = put(&mut game, player, "Lignify", Zone::Hand);
+    cast(&mut game, lignify, Some(Target::Card(creature)));
+    settle(&mut game);
+    assert!(game.object_view(creature).has_subtype("Treefolk"));
+    assert!(!game.object_view(creature).has_subtype("Merfolk"));
+
+    for (mode, expected) in [(0, false), (1, true)] {
+        let signet = spawn(&mut game, player, modal, Zone::Hand);
+        cast(&mut game, signet, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        act(
+            &mut game,
+            Action::ChooseEntryValue {
+                value: EntryChoiceValue::NamedMode(mode),
+            },
+        );
+        assert_eq!(game.object_view(creature).has_subtype("Merfolk"), expected);
+        if expected {
+            game.move_object(signet, Zone::Graveyard);
+        }
+    }
+    assert!(game.object_view(creature).has_subtype("Treefolk"));
+    assert!(!game.object_view(creature).has_subtype("Merfolk"));
+}
