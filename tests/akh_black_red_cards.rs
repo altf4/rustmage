@@ -340,9 +340,9 @@ fn declaration(game: &mut Game, attacker: CardId) {
     act(game, Action::FinishAttackers);
 }
 
-fn choose_effect_object(game: &mut Game, card: CardId) {
+fn sacrifice(game: &mut Game, card: CardId) {
     let object = game.object_ref(card);
-    act(game, Action::ChooseEffectObject { object });
+    act(game, Action::Sacrifice { object });
 }
 
 fn choose_additional_object(game: &mut Game, card: CardId) {
@@ -430,15 +430,12 @@ fn red_exert_observers_trigger_on_another_creature() {
         }
         if name == "Battlefield Scavenger" {
             reach(&mut game, |game| {
-                game.legal_actions().contains(&Action::FinishEffectChoice)
+                game.legal_actions().contains(&Action::DeclineEffectPayment)
             });
             let mut decline = game.clone();
-            act(&mut decline, Action::FinishEffectChoice);
+            act(&mut decline, Action::DeclineEffectPayment);
             assert_eq!(decline.object_view(discard).zone, Zone::Hand);
-            choose_effect_object(&mut game, discard);
-            if game.legal_actions().contains(&Action::FinishEffectChoice) {
-                act(&mut game, Action::FinishEffectChoice);
-            }
+            act(&mut game, Action::Discard { card: discard });
             settle(&mut game);
             assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
             assert_eq!(game.object_view(draw).zone, Zone::Hand);
@@ -634,8 +631,8 @@ fn red_black_discard_observers_trigger_once_for_each_actual_discard() {
         let spell = put(&mut game, P, "Unburden", Zone::Hand);
         cast(&mut game, spell, Some(Target::Player(P)));
         pass_pair(&mut game);
-        choose_effect_object(&mut game, draw);
-        choose_effect_object(&mut game, second);
+        act(&mut game, Action::Discard { card: draw });
+        act(&mut game, Action::Discard { card: second });
         order_triggers(&mut game);
         settle(&mut game);
         assert_eq!(stats(&game, watcher), after_three);
@@ -691,7 +688,7 @@ fn faith_and_sniper_use_independent_payments_after_their_trigger_choices() {
         }
         pass_pair(&mut game);
         let mut decline = game.clone();
-        act(&mut decline, Action::DeclineEffectPayment);
+        act(&mut decline, Action::DeclineResolutionMana);
         settle(&mut decline);
         assert_eq!((life(&decline, P), life(&decline, Q)), before);
         assert_eq!(stats(&decline, target), (2, 2));
@@ -785,7 +782,7 @@ fn bloodrage_brawler_discards_while_grim_strider_recalculates() {
     pass_pair(&mut game);
     assert_eq!(stats(&game, strider), (5, 5));
     pass_pair(&mut game);
-    choose_effect_object(&mut game, discard);
+    act(&mut game, Action::Discard { card: discard });
     settle(&mut game);
     assert_eq!(stats(&game, brawler), (4, 3));
     assert_eq!(stats(&game, strider), (6, 6));
@@ -939,9 +936,9 @@ fn manticore_chooses_sacrifice_before_target_and_embalms_the_exact_card() {
         },
     );
     let mut decline = game.clone();
-    act(&mut decline, Action::FinishEffectChoice);
+    act(&mut decline, Action::DeclineEffectPayment);
     assert!(decline.on_battlefield(fuel));
-    choose_effect_object(&mut game, fuel);
+    sacrifice(&mut game, fuel);
     assert_eq!(game.object_view(fuel).zone, Zone::Graveyard);
     select_target(&mut game, Target::Player(Q));
     settle(&mut game);
@@ -1020,13 +1017,13 @@ fn neheb_grants_minotaur_first_strike_and_discard_after_player_damage() {
     reach(&mut game, |game| {
         game.legal_actions()
             .iter()
-            .any(|action| matches!(action, Action::ChooseEffectObject { .. }))
+            .any(|action| matches!(action, Action::Discard { .. }))
     });
     assert_eq!(life(&game, Q), before - 4);
     assert_eq!(game.actor(), Some(P));
-    choose_effect_object(&mut game, own);
+    act(&mut game, Action::Discard { card: own });
     assert_eq!(game.actor(), Some(Q));
-    choose_effect_object(&mut game, opposing);
+    act(&mut game, Action::Discard { card: opposing });
     order_triggers(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(own).zone, Zone::Graveyard);
@@ -1397,7 +1394,7 @@ fn red_and_black_trials_use_their_own_etb_then_return_for_a_cartouche() {
         pass_pair(&mut game);
         if name == "Trial of Ambition" {
             assert_eq!(game.actor(), Some(Q));
-            choose_effect_object(&mut game, foe);
+            sacrifice(&mut game, foe);
             assert_eq!(game.object_view(foe).zone, Zone::Graveyard);
             assert_eq!(life(&game, Q), before);
         } else {
