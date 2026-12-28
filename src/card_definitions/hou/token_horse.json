@@ -1,0 +1,41 @@
+{
+  "name": "@token/hou-horse",
+  "catalogue_id": 17362,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "e097900a30a5eae41192641441752ca96169fe9d5c969b31b2655467f4d03b8c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/CrestedSunmareToken.java",
+  "java_sha256": "23c1b9a92b0bd8fc1757c81ad32b1672d349acc249db219323010de0e604122b",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "f3dd4d92-6471-4f4b-9c70-cbd2196e8c7b",
+    "set": "thou",
+    "collector_number": "10",
+    "uri": "https://scryfall.com/card/thou/10/horse?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f3dd4d92-6471-4f4b-9c70-cbd2196e8c7b",
+    "type_line": "Token Creature — Horse",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Athou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "6ce51227ce8a0dc6326a728e3c3b25606af2e1071b804f41fc115903dfa10b8d"
+  },
+  "complete": false,
+  "rules_tests": "tests/hou_white_blue_cards/engine_wiring.rs::sunmare_remembers_earlier_life_and_protects_only_other_horses"
+}

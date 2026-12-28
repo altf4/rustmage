@@ -1,0 +1,51 @@
+{
+  "name": "Hollow One",
+  "catalogue_id": 17373,
+  "oracle_id": "b9e4d34a-ba91-4ad6-b886-daeeda6c9498",
+  "facts_sha256": "b09ae46c8748c08df5508d292c94097f6549d3d734aca8cafc06e98868b6a3f5",
+  "physical_metadata_sha256": "a18e85c9f475d97090ce9cbf358f99a4310d93fc2ae40cc8e856739f81c81ae7",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HollowOne.java",
+  "java_sha256": "52c43a24695101f10478668347b2766d0831b01fea2e5a0834ff7872018cc2ca",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/cost/CostModificationEffectImpl.java",
+      "sha256": "3f852024b0b2dc3df8a95e8b8ff78dbe5a84efa4b3349b4b2609f9e6c7eae6a4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CyclingAbility.java",
+      "sha256": "ef482a6a01ae60a29d658b669d218e5a0c73bc6ef618b2d0c93b287cf5fe753c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/watchers/common/CardsCycledOrDiscardedThisTurnWatcher.java",
+      "sha256": "ab9ffceeda1266e19c63ff0c1bdb5e67fda8949366d8dc59b8086fa33b00e35c"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "43fe9c6d-4fa2-4f9a-9025-1bf12fe7ed9f",
+    "set": "hou",
+    "collector_number": "163",
+    "uri": "https://scryfall.com/card/hou/163/hollow-one?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/43fe9c6d-4fa2-4f9a-9025-1bf12fe7ed9f",
+    "type_line": "Artifact Creature — Golem",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "37ab2ea33f8f7c28ecd6f8f24c462b998b3c001c1f82769afefa9c6366bed4e3"
+  },
+  "complete": false,
+  "rules_tests": "tests/hou_colorless_cards.rs::hollow_one_has_paid_cycling_and_counts_each_committed_discard_once"
+}

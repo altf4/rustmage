@@ -1,0 +1,41 @@
+{
+  "name": "@token/hou-snake",
+  "catalogue_id": 17363,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "642c971943a81fb7cdbbb36a36428ab21dc55ef871110d45ad268b7a2517d0a9",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/RhonassLastStandToken.java",
+  "java_sha256": "994107c464ea6102ab683eced15e2853badc0b46585c7306920dabe3f92d1b6d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "57708b3d-ddfb-4924-b5c9-123aa9e967ad",
+    "set": "thou",
+    "collector_number": "11",
+    "uri": "https://scryfall.com/card/thou/11/snake?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/57708b3d-ddfb-4924-b5c9-123aa9e967ad",
+    "type_line": "Token Creature — Snake",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Athou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "6ce51227ce8a0dc6326a728e3c3b25606af2e1071b804f41fc115903dfa10b8d"
+  },
+  "complete": false,
+  "rules_tests": "tests/hou_green_gold_cards.rs::rhonass_last_stand_makes_the_snake_and_locks_only_its_next_land_untap"
+}

@@ -1,0 +1,56 @@
+{
+  "name": "Wall of Forgotten Pharaohs",
+  "catalogue_id": 17383,
+  "oracle_id": "7ab15fcd-8371-4b3c-b534-e9ef44249213",
+  "facts_sha256": "4d756a9e391bd6a6224f04594eccf105391d19ff4dc7d788984295fdbd92f781",
+  "physical_metadata_sha256": "6f079fdfec44b737ce15ea1637dc5368922cbfbf16ccbf153c743cb10e5762c7",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WallOfForgottenPharaohs.java",
+  "java_sha256": "475a2436b367875afda29f73cd98c438ce18ebe754bb124fef6423848376a137",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/ActivateIfConditionActivatedAbility.java",
+      "sha256": "9f9d45f4e624eaa78c99f720c00a3302f6936e7b5246bf76ae15f9e75ba327b0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/DesertControlledOrGraveyardCondition.java",
+      "sha256": "a9098134c784a3b7fde4151bc4ef7a613247baaf0c35a68779516afba5f3aff2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/TapSourceCost.java",
+      "sha256": "41b33f6e584b5116680537101b6fb839541ff884bab7d029e570f076ba77d93b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DefenderAbility.java",
+      "sha256": "ad5269c8613d7ef2e18e64fb3ea53099a4649870fae2cc0a54ad80a50ca0755e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetPlayerOrPlaneswalker.java",
+      "sha256": "e05224f8b5bbf03407c6c708400df618075841bc7c2123b25b941540abb820d8"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "d3f8f211-79f9-4d34-8e23-c0835703cd91",
+    "set": "hou",
+    "collector_number": "168",
+    "uri": "https://scryfall.com/card/hou/168/wall-of-forgotten-pharaohs?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d3f8f211-79f9-4d34-8e23-c0835703cd91",
+    "type_line": "Artifact Creature — Wall",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "9b3370da7b3323932b26039b6b740cf8bd9c7e3dcbc46aaf420a4a0bfda0d0e5"
+  },
+  "complete": false,
+  "rules_tests": "tests/hou_colorless_cards.rs::wall_uses_either_exact_desert_zone_and_excludes_creatures_and_battles_as_targets"
+}

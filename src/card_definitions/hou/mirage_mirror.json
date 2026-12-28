@@ -1,0 +1,51 @@
+{
+  "name": "Mirage Mirror",
+  "catalogue_id": 17377,
+  "oracle_id": "6a84eda1-7e72-4b5a-849f-b6e177565aeb",
+  "facts_sha256": "ca6a6b6180989603dc1aaa10b8dbba074cb67e507f61a8ac2ca35991ab117e8f",
+  "physical_metadata_sha256": "e96f874749d0c59bb1cc17213cbcfac64fa6b6b823c7c4b8f2bc3e7c105df5f3",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MirageMirror.java",
+  "java_sha256": "691b0a468c40baf75d1cc83d399bd730945dbae52e04186e3bd7c44aa44454a5",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleActivatedAbility.java",
+      "sha256": "db94fb83e343cb87799b0b9f07f487e017d17a8d0b4252abadf57d4cbefbff89"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/OneShotEffect.java",
+      "sha256": "9a6cf80e7a4e1469175b851daa10548a861b53cf7bb3b6d4658c983b82d63863"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/util/functions/EmptyCopyApplier.java",
+      "sha256": "b7a59355b96283deb3cb3cf79a0b2c00576637990d87efc64cd8aa82ede040ca"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "29148d7e-b398-4e19-a29e-d9a660ad5016",
+    "set": "hou",
+    "collector_number": "165",
+    "uri": "https://scryfall.com/card/hou/165/mirage-mirror?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/29148d7e-b398-4e19-a29e-d9a660ad5016",
+    "type_line": "Artifact",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "863aaf96acf0b4e8054dcebcd5c42be54611086d9b8db3c0d384700f085d9183"
+  },
+  "complete": false,
+  "rules_tests": "tests/hou_colorless_cards.rs::mirage_mirror_rechecks_exact_targets_and_copies_a_live_artifact_or_creature_until_cleanup"
+}

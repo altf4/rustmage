@@ -1,0 +1,61 @@
+{
+  "name": "Scavenger Grounds",
+  "catalogue_id": 17379,
+  "oracle_id": "5ece7d03-9ee7-4953-a06e-9d8e41874903",
+  "facts_sha256": "147ea30ebfedd118fe32bdf3919ac35d97c28f2f3f5565dd041fb5fea298aebf",
+  "physical_metadata_sha256": "d988bfbeb927c35d217a2797b197ce9e7add63bf63e04c5437c8061c997c6924",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/ScavengerGrounds.java",
+  "java_sha256": "6d259d52dbde2c8662f6315148e7fc9a390f8867151ea64de6fed387df4d4c7a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleActivatedAbility.java",
+      "sha256": "db94fb83e343cb87799b0b9f07f487e017d17a8d0b4252abadf57d4cbefbff89"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/SacrificeTargetCost.java",
+      "sha256": "4fd1acbd8ec238f778f4d2863fd170e9bba51cf22364caff12efdcd2a7bc0f04"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/TapSourceCost.java",
+      "sha256": "41b33f6e584b5116680537101b6fb839541ff884bab7d029e570f076ba77d93b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileGraveyardAllPlayersEffect.java",
+      "sha256": "1cb76306c21bfd1517a5ca5e612eb3455d2d26e339e25484470cb9c3d8c4ad8c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/ColorlessManaAbility.java",
+      "sha256": "4987cb71ee89f496075de0f3a30824281e53300d701d9c7442230e7a7ec2e03a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetControlledPermanent.java",
+      "sha256": "a3c23d23924140312c07b798cd975b7c1bd3b5fad30eed623d5b75f375b923e9"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "6cd91eeb-7abf-4538-91dc-47c736dfc237",
+    "set": "hou",
+    "collector_number": "182",
+    "uri": "https://scryfall.com/card/hou/182/scavenger-grounds?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6cd91eeb-7abf-4538-91dc-47c736dfc237",
+    "type_line": "Land — Desert",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=set&page=2&q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "053619216d2c3b6f5499a866ba5d7b339a1c41f56866259d80f889b5c52a6064",
+    "oracle_text_sha256": "0253f9945e1834b51f53ba4a304a65c80d477d2c8e912497b241eb2d3af23fc0"
+  },
+  "complete": false,
+  "rules_tests": "tests/hou_colorless_cards.rs::the_desert_sacrifice_pays_for_scavenger_grounds_and_dunes_triggers_before_it"
+}
