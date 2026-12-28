@@ -172,12 +172,13 @@ fn a_prohibited_chosen_x_search_has_no_offer_and_still_shuffles() {
     let _fixture = fixture_rules::activate(&[(spell(), &ARTIFACT_SEARCH)]);
     let player = Player::P1;
     let mut game = scenario(player);
-    put(
+    let ashiok = put(
         &mut game,
         player.other(),
         "Ashiok, Dream Render",
         Zone::Battlefield,
     );
+    game.add_counter(ashiok, CounterKind::Loyalty, 5);
     let artifact = put(&mut game, player, "Ornithopter", Zone::Library);
     let mut expected = game.state.players[player.index()].library.to_vec();
     let mut expected_rng = game.state.rng;
@@ -185,6 +186,7 @@ fn a_prohibited_chosen_x_search_has_no_offer_and_still_shuffles() {
 
     start_search(&mut game, player, 0);
     settle(&mut game);
+    assert_eq!(game.object_view(ashiok).zone, Zone::Battlefield);
     assert!(game.observe(player).search_choice.is_none());
     assert_eq!(game.object_view(artifact).zone, Zone::Library);
     assert_eq!(&game.state.players[player.index()].library[..], &expected);
