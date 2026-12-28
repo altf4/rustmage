@@ -452,6 +452,12 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
             |p| p.attachment_sources.as_slice(),
         )
     }
+    fn has_attachment_sources(&self) -> bool {
+        self.entry_projection.as_ref().map_or_else(
+            || !self.game.state.attachment_sources.is_empty(),
+            |p| !p.attachment_sources.is_empty(),
+        )
+    }
     fn roles(&self) -> Option<&roles::RoleState> {
         self.entry_projection
             .as_ref()

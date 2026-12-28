@@ -2465,6 +2465,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn attachment_sources(&self) -> &[CardId] {
         self.world.attachment_sources()
     }
+    fn has_attachment_sources(&self) -> bool {
+        self.world.has_attachment_sources()
+    }
     fn roles(&self) -> Option<&roles::RoleState> {
         self.world.roles()
     }

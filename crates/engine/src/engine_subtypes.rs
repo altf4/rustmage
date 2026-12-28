@@ -1019,24 +1019,16 @@ fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
     let counter_count = |source, kind| world.counter_count(source, kind);
     let mut changes = characteristic_layers::subtype_changes(world, id, all_types);
     let reference = world.reference(id);
-    if let Some(state) = world.roles() {
-        changes.extend(
-            state
-                .creature_types
-                .iter()
-                .filter(|row| row.recipient == reference)
-                .map(|row| {
-                    (
-                        row.timestamp,
-                        if row.additional {
-                            characteristic_layers::SubtypeChange::Add(row.types)
-                        } else {
-                            characteristic_layers::SubtypeChange::Named(row.types, false)
-                        },
-                    )
-                }),
-        );
-    }
+    changes.extend(ability_evaluation::creature_type_rows(world, reference).map(|row| {
+        (
+            row.timestamp,
+            if row.additional {
+                characteristic_layers::SubtypeChange::Add(row.types)
+            } else {
+                characteristic_layers::SubtypeChange::Named(row.types, false)
+            },
+        )
+    }));
     if all_types && let Some(state) = world.roles() {
         changes.extend(
             state
@@ -1100,7 +1092,7 @@ fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
         ability_evaluation::provider_time(world, source)
             .or_rollback("registered layer-four provider timestamp")
     };
-    if target_kinds & CREATURE_OR_KINDRED != 0 && !world.attachment_sources().is_empty() {
+    if target_kinds & CREATURE_OR_KINDRED != 0 && world.has_attachment_sources() {
         for source in ability_evaluation::attached_objects(world, reference) {
             let origin = world.reference(source);
             // An Aura's enchant restriction can query these same subtypes.
@@ -1381,7 +1373,7 @@ fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
             }
         }
     }
-    if world.attachment_sources().is_empty() {
+    if !world.has_attachment_sources() {
         return mask;
     }
     for source in ability_evaluation::attached_objects(world, reference) {
@@ -1690,7 +1682,7 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
 ) -> BasicLandTimeline {
     // A basic-type event needs a continuous provider, a local type
     // change or an attachment. Crew alone cannot add or remove Land.
-    if world.roles().is_none() && world.attachment_sources().is_empty() {
+    if world.roles().is_none() && !world.has_attachment_sources() {
         return BasicLandTimeline::default();
     }
     #[derive(Clone, Copy)]

@@ -245,6 +245,9 @@ pub(super) trait CharacteristicWorld {
     fn attachment_sources(&self) -> &[CardId] {
         legality_work::rows(&self.game().state.attachment_sources)
     }
+    fn has_attachment_sources(&self) -> bool {
+        !self.game().state.attachment_sources.is_empty()
+    }
     fn controls(&self) -> Option<&continuous_control::ControlState> {
         self.game().state.controls.as_deref()
     }
@@ -3705,6 +3708,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     }
     fn attachment_sources(&self) -> &[CardId] {
         self.parent.attachment_sources()
+    }
+    fn has_attachment_sources(&self) -> bool {
+        self.parent.has_attachment_sources()
     }
     fn controls(&self) -> Option<&continuous_control::ControlState> {
         self.parent.controls()

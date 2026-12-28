@@ -77,6 +77,7 @@ struct Layers {
     animations_by_recipient: Option<ExactRecipientRows>,
     characteristic_attachments: Option<ExactRecipientRows>,
     source_linked_characteristics: Option<ExactRecipientRows>,
+    creature_type_rows: Option<ExactRecipientRows>,
     loyalty_creature_timestamps: Option<Rc<[u64]>>,
     face_down: Option<linear::IdIndex>,
     provider_times: Option<linear::IdIndex>,
@@ -174,6 +175,7 @@ pub(super) fn during_visit<T>(
             animations_by_recipient: None,
             characteristic_attachments: None,
             source_linked_characteristics: None,
+            creature_type_rows: None,
             loyalty_creature_timestamps: None,
             face_down: None,
             provider_times: None,
@@ -548,6 +550,20 @@ pub(super) fn animation_rows<W: CharacteristicWorld + ?Sized>(
         rows?.get(position)
     });
     indexed.chain(fallback)
+}
+
+/// Reuse an exact recipient index for temporary and permanent subtype rows.
+pub(super) fn creature_type_rows<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    recipient: ObjectRef,
+) -> impl Iterator<Item = &subtypes::CreatureTypesEffectView> {
+    characteristic_rows_for_recipient(
+        world,
+        recipient,
+        world.roles().map(|roles| &roles.creature_types),
+        |layers| &mut layers.creature_type_rows,
+        |row| Some(row.recipient),
+    )
 }
 
 pub(super) fn named_land_effects<W: CharacteristicWorld + ?Sized>(
