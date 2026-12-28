@@ -299,7 +299,7 @@ impl Game {
                         bound.object == Some(world.reference(id))
                             && object.zone == Zone::Battlefield
                             && object.controller == controller
-                            && world.kinds(id) & PermanentType::Creature.mask() != 0
+                            && characteristic_layers::creature_kind(world, id)
                     }
                     Target::Spell(_) | Target::Stack(_) => false,
                 })

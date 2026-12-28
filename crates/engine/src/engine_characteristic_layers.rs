@@ -453,7 +453,7 @@ pub(super) fn land_kind_events<W: CharacteristicWorld + ?Sized>(
     id: CardId,
 ) -> Vec<(u64, LandKindEvent)> {
     let object = world.object(id);
-    let (mut kinds, changes) = kind_timeline(world, id, original_kinds(world, id, object));
+    let (mut kinds, changes) = kind_timeline(world, id, original_kinds(world, id, object), true);
     changes
         .into_iter()
         .flat_map(|(timestamp, change)| {
@@ -480,11 +480,28 @@ pub(super) fn kinds<W: CharacteristicWorld + ?Sized>(
     id: CardId,
     object: &Object,
 ) -> u16 {
+    kinds_for_layers(world, id, object, true)
+}
+
+/// Evaluate the Creature bit through layer four. Independent additions of
+/// artifact and land cannot change this bit or the planeswalker condition in
+/// the one type-changing rule that reads another card type.
+pub(super) fn creature_kind<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> bool {
+    kinds_for_layers(world, id, world.object(id), false) & 1 != 0
+}
+
+fn kinds_for_layers<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+    object: &Object,
+    all_kinds: bool,
+) -> u16 {
     let mut result = original_kinds(world, id, object);
     if object.zone != Zone::Battlefield {
-        if world
-            .roles()
-            .is_none_or(|roles| roles.characteristic_sources.is_empty())
+        if !all_kinds
+            || world
+                .roles()
+                .is_none_or(|roles| roles.characteristic_sources.is_empty())
         {
             return result;
         }
@@ -512,7 +529,7 @@ pub(super) fn kinds<W: CharacteristicWorld + ?Sized>(
         }
         return result;
     }
-    changed_kinds(world, id, result)
+    changed_kinds(world, id, result, all_kinds)
 }
 pub(super) fn original_kinds<W: CharacteristicWorld + ?Sized>(
     world: &W,
@@ -627,6 +644,7 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
     mut result: u16,
+    all_kinds: bool,
 ) -> (u16, Vec<(u64, CardTypeChange)>) {
     let mut changes: Vec<_> = aura_effects(world, id)
         .into_iter()
@@ -716,6 +734,9 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
         );
     }
     linear::order(&mut changes, |c| u128::from(c.0));
+    if !all_kinds {
+        return (result, changes);
+    }
     if let Some(timestamp) = other_creatures_food_timestamp(world, id)
         && let Some(creature_since) = kind_scope_timestamp(result, &changes, 1)
     {
@@ -800,8 +821,13 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
     (result, changes)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn changed_kinds<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId, result: u16) -> u16 {
-    let (initial, changes) = kind_timeline(world, id, result);
+fn changed_kinds<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+    result: u16,
+    all_kinds: bool,
+) -> u16 {
+    let (initial, changes) = kind_timeline(world, id, result, all_kinds);
     changes
         .into_iter()
         .fold(initial, |kinds, (_, change)| change.apply(kinds))
@@ -852,7 +878,7 @@ pub(super) fn loyalty_creature_applications<W: CharacteristicWorld + ?Sized>(
         && world.counter_count(id, CounterKind::Loyalty) > 0
         && loyalty_creature_effects(world).next().is_some()
     {
-        kind_timeline(world, id, original_kinds(world, id, object))
+        kind_timeline(world, id, original_kinds(world, id, object), true)
     } else {
         (0, Vec::new())
     };
@@ -1018,7 +1044,7 @@ pub(super) fn creature_addition_timestamp<W: CharacteristicWorld + ?Sized>(
     id: CardId,
 ) -> Option<u64> {
     let object = world.object(id);
-    let (result, changes) = kind_timeline(world, id, original_kinds(world, id, object));
+    let (result, changes) = kind_timeline(world, id, original_kinds(world, id, object), true);
     kind_scope_timestamp(result, &changes, 1).filter(|&timestamp| timestamp != 0)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1324,7 +1350,7 @@ fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
     }
     use Condition::*;
     let timeline = std::cell::LazyCell::new(|| {
-        kind_timeline(world, id, original_kinds(world, id, world.object(id)))
+        kind_timeline(world, id, original_kinds(world, id, world.object(id)), true)
     });
     let creature_since =
         std::cell::LazyCell::new(|| kind_scope_timestamp(timeline.0, &timeline.1, 1));
