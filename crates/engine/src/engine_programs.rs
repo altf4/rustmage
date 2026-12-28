@@ -6610,6 +6610,7 @@ impl Game {
                 Some(
                     item.event_player
                         .or_else(|| item.attachment_trigger.as_ref()?.defender)
+                        .or_else(|| item.discard_event.map(|event| event.player))
                         .or_rollback("event player must be captured"),
                 ),
                 None,
