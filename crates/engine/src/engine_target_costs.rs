@@ -139,7 +139,8 @@ enum TargetPricing {
 }
 
 const SINGLETON_TARGET_GROUPS: usize = 5;
-const SINGLETON_TARGET_STATES: usize = 2 << SINGLETON_TARGET_GROUPS;
+const SINGLETON_BUNDLE_TYPES: usize = 2;
+const SINGLETON_TARGET_STATES: usize = 1 << (SINGLETON_TARGET_GROUPS + SINGLETON_BUNDLE_TYPES);
 
 #[derive(Clone, Copy)]
 struct SingletonTargetWitness {
@@ -695,13 +696,34 @@ impl Game {
         targets: &mut Vec<BoundTarget>,
         mana: &[u64],
         types: &SubtypeTargetTaxes,
-        bundle: TargetBundle,
+        bundles: &[TargetBundle],
     ) -> bool {
+        assert!(bundles.len() <= SINGLETON_BUNDLE_TYPES);
         let full = (1 << groups.len()) - 1;
-        let tax = full + 1;
+        let bundle_bit = |index| 1 << (groups.len() + index);
         let mut covered = 0usize;
         let mut already_bound = linear::IdSet::default();
-        let bundle_applies = |id| bundle.matches(self, types, item.controller, id);
+        let bundle_bits = |id| {
+            bundles.iter().enumerate().fold(0, |bits, (index, bundle)| {
+                if bundle.matches(self, types, item.controller, id) {
+                    bits | bundle_bit(index)
+                } else {
+                    bits
+                }
+            })
+        };
+        let added_fee = |bits, kinds_only| {
+            bundles
+                .iter()
+                .enumerate()
+                .filter(|&(index, bundle)| {
+                    bits & bundle_bit(index) != 0
+                        && (!kinds_only || matches!(bundle.filter, BundleFilter::Kinds(_)))
+                })
+                .fold(0u64, |total, (_, bundle)| {
+                    total.saturating_add(bundle.generic)
+                })
+        };
         for bound in legality_work::rows(targets) {
             let Target::Card(id) = bound.target else {
                 return false;
@@ -711,9 +733,7 @@ impl Game {
             }
             covered |= 1 << bound.group;
             already_bound.insert(id);
-            if bundle_applies(id) {
-                covered |= tax;
-            }
+            covered |= bundle_bits(id);
         }
 
         let mut membership = legality_work::table(0usize, self.state.objects.len());
@@ -737,17 +757,12 @@ impl Game {
                 continue;
             }
             let id = index as CardId;
-            let taxed = bundle_applies(id);
-            let signature = roles | if taxed { tax } else { 0 };
+            let taxes = bundle_bits(id);
+            let signature = roles | taxes;
             let fee = if already_bound.contains(id) {
                 0
             } else {
-                mana[index]
-                    - if taxed && matches!(bundle.filter, BundleFilter::Kinds(_)) {
-                        bundle.generic
-                    } else {
-                        0
-                    }
+                mana[index] - added_fee(taxes, true)
             };
             let incumbent = &mut representatives[signature];
             if incumbent.is_none_or(|(price, _)| fee < price) {
@@ -755,9 +770,9 @@ impl Game {
             }
         }
 
-        // The only states are the covered printed clauses and whether the
-        // single bundle fee is due. This table is independent of board size.
-        let state_count = tax * 2;
+        // State bits combine covered printed clauses with the active bundle
+        // conditions. This fixed table is independent of board size.
+        let state_count = 1 << (groups.len() + bundles.len());
         let mut witnesses = [None::<SingletonTargetWitness>; SINGLETON_TARGET_STATES];
         witnesses[covered] = Some(SingletonTargetWitness {
             fee: 0,
@@ -781,11 +796,7 @@ impl Game {
                 if fresh_groups == 0 {
                     continue;
                 }
-                let extra_tax = if state & tax == 0 && signature & tax != 0 {
-                    bundle.generic
-                } else {
-                    0
-                };
+                let extra_tax = added_fee(signature & !state & !full, false);
                 witness.fee = witness.fee.saturating_add(price).saturating_add(extra_tax);
                 let next = &mut witnesses[state | signature];
                 if next.is_some_and(|old| old.fee <= witness.fee) {
@@ -799,9 +810,11 @@ impl Game {
                 *next = Some(witness);
             }
         }
-        let Some(best) = [witnesses[full], witnesses[full | tax]]
-            .into_iter()
-            .flatten()
+        let Some(best) = witnesses[..state_count]
+            .iter()
+            .enumerate()
+            .filter(|(state, _)| state & full == full)
+            .filter_map(|(_, witness)| *witness)
             .min_by_key(|witness| witness.fee)
         else {
             return false;
@@ -991,7 +1004,7 @@ impl Game {
                     }),
             );
         }
-        if bundles.len() <= 1
+        if bundles.len() <= SINGLETON_BUNDLE_TYPES
             && completion.item.kind == StackKind::Spell
             && !completion.discount_for_creature
             && !completion.discount_for_own_creature
@@ -1035,13 +1048,14 @@ impl Game {
                         targets,
                         &mana,
                         &subtype_taxes,
-                        bundle,
+                        &bundles,
                     ) && test(targets);
                 }
                 TargetPlan::Single(spec)
                     if spec.min == 2
                         && spec.max == 2
                         && !compound_life_fee
+                        && bundles.len() <= 1
                         && spec
                             .rule
                             .group_constraint()
