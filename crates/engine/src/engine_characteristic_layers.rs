@@ -499,7 +499,11 @@ pub(super) fn kinds<W: CharacteristicWorld + ?Sized>(
 /// artifact and land cannot change this bit or the planeswalker condition in
 /// the one type-changing rule that reads another card type.
 pub(super) fn creature_kind<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> bool {
-    kinds_for_layers(world, id, world.object(id), false) & 1 != 0
+    creature_related_kinds(world, id) & 1 != 0
+}
+
+pub(super) fn creature_related_kinds<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> u16 {
+    kinds_for_layers(world, id, world.object(id), false)
 }
 
 fn kinds_for_layers<W: CharacteristicWorld + ?Sized>(
@@ -890,7 +894,7 @@ pub(super) fn loyalty_creature_applications<W: CharacteristicWorld + ?Sized>(
         && world.counter_count(id, CounterKind::Loyalty) > 0
         && loyalty_creature_effects(world).next().is_some()
     {
-        kind_timeline(world, id, original_kinds(world, id, object), true)
+        kind_timeline(world, id, original_kinds(world, id, object), false)
     } else {
         (0, Vec::new())
     };
@@ -1056,7 +1060,7 @@ pub(super) fn creature_addition_timestamp<W: CharacteristicWorld + ?Sized>(
     id: CardId,
 ) -> Option<u64> {
     let object = world.object(id);
-    let (result, changes) = kind_timeline(world, id, original_kinds(world, id, object), true);
+    let (result, changes) = kind_timeline(world, id, original_kinds(world, id, object), false);
     kind_scope_timestamp(result, &changes, 1).filter(|&timestamp| timestamp != 0)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1334,6 +1338,7 @@ pub(super) enum SubtypeChange {
 pub(super) fn subtype_changes<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
+    all_types: bool,
 ) -> Vec<(u64, SubtypeChange)> {
     if world.roles().is_none_or(|r| {
         r.characteristic_sources.is_empty()
@@ -1344,12 +1349,13 @@ pub(super) fn subtype_changes<W: CharacteristicWorld + ?Sized>(
     }) {
         return Vec::new();
     }
-    changed_subtypes(world, id)
+    changed_subtypes(world, id, all_types)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
+    all_types: bool,
 ) -> Vec<(u64, SubtypeChange)> {
     // CR 205.3d, 613.7. A creature subtype must have a supporting
     // type at its timestamp and at the end of layer four. Resolve all
@@ -1362,7 +1368,7 @@ fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
     }
     use Condition::*;
     let timeline = std::cell::LazyCell::new(|| {
-        kind_timeline(world, id, original_kinds(world, id, world.object(id)), true)
+        kind_timeline(world, id, original_kinds(world, id, world.object(id)), all_types)
     });
     let creature_since =
         std::cell::LazyCell::new(|| kind_scope_timestamp(timeline.0, &timeline.1, 1));
@@ -1468,7 +1474,8 @@ fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
     }));
     // A dependent grant follows the subtype change on the enabling animation.
     changes.extend(dependent_attachments);
-    if let Some(timestamp) = other_creatures_food_timestamp(world, id)
+    if all_types
+        && let Some(timestamp) = other_creatures_food_timestamp(world, id)
         && let Some(start) = *creature_since
     {
         changes.push((timestamp.max(start), SubtypeChange::AddFood, Always));

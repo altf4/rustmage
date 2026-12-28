@@ -916,6 +916,7 @@ impl Game {
         let target_subtype_tax = self.activation_subtype_target_tax_applies(
             actor, definition.activation(ability).targets, definition.activation(ability),
         );
+        let subtype_taxes = target_subtype_tax.then(|| ability_evaluation::subtype_target_taxes(self, actor));
         let exact = target_subtype_tax || definition.activation_target_color_discount(ability) != 0
             || self
                 .activation_generic_discount_for_actor(actor, card, definition, ability)
@@ -968,11 +969,10 @@ impl Game {
                 })
             };
             if let Some((a, discounts, increase)) = &proposal {
-                let generic = if target_subtype_tax {
-                    self.activation_increase_for_targets(&a.item, false, Some(target))
-                } else {
-                    *increase
-                };
+                let generic = subtype_taxes.as_ref().map_or(*increase, |taxes| {
+                    let fee = taxes.candidate_fee(self, actor, target);
+                    increase.saturating_add(u32::try_from(fee).unwrap_or(u32::MAX))
+                });
                 choices.iter().any(|&choice| {
                     a.activation_totals(choice, discounts.with_ordinary(discount), generic)
                         .into_iter()

@@ -90,6 +90,7 @@ struct Layers {
     cannot_block: Option<linear::IdSet>,
     static_block_rules: Option<Rc<blocking::StaticBlockRules>>,
     subtype_target_taxes: [Option<Rc<target_costs::SubtypeTargetTaxes>>; 2],
+    creature_subtype_sources: Option<Rc<[Vec<CardId>; 2]>>,
     attacked: Option<linear::IdSet>,
     activated: Option<linear::IdSet>,
     blocked: Option<linear::IdSet>,
@@ -183,6 +184,7 @@ pub(super) fn during_visit<T>(
             cannot_block: None,
             static_block_rules: None,
             subtype_target_taxes: [None, None],
+            creature_subtype_sources: None,
             attacked: None,
             activated: None,
             blocked: None,
@@ -222,6 +224,49 @@ pub(super) fn subtype_target_taxes(game: &Game, actor: Player) -> Rc<target_cost
         layers.subtype_target_taxes[seat] = Some(Rc::clone(&taxes));
     });
     taxes
+}
+
+pub(super) fn creature_subtype_sources<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    controller: Player,
+) -> impl Iterator<Item = CardId> {
+    let sources = current(world, |layers| layers.creature_subtype_sources.clone())
+        .flatten()
+        .unwrap_or_else(|| {
+            let mut rows: [Vec<CardId>; 2] = Default::default();
+            for &id in world.static_sources() {
+                let object = world.object(id);
+                if object.zone == Zone::Battlefield
+                    && object.card.static_ability_groups().iter().any(|group| {
+                        group.fragments.iter().any(|fragment| {
+                            use StaticAbilityFragment::*;
+                            matches!(
+                                fragment,
+                                ControlledCreatureSubtype { .. }
+                                    | ControlledCreatureWithCounterSubtype { .. }
+                                    | AllCreatureSubtypesAcrossZones
+                                    | ChosenCreatureSubtypeAcrossZones
+                                    | ControlledForeignOwnedCreatureSubtype(_)
+                            )
+                        })
+                    })
+                {
+                    rows[object.controller.index()].push(id);
+                }
+            }
+            let rows = Rc::new(rows);
+            current(world, |layers| {
+                layers.creature_subtype_sources = Some(Rc::clone(&rows));
+            });
+            rows
+        });
+    let mut next = 0;
+    std::iter::from_fn(move || {
+        let id = *sources[controller.index()].get(next)?;
+        next += 1;
+        legality_work::charge(1);
+        Some(id)
+    })
 }
 
 pub(super) fn static_block_rules(game: &Game) -> Rc<blocking::StaticBlockRules> {
