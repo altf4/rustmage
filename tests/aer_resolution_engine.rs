@@ -77,6 +77,7 @@ fn repeated_graveyard_targets_move_the_exact_card_once() {
                 },
             );
         }
+        pay(&mut game);
         settle(&mut game);
         assert_eq!(game.object_view(source).zone, Zone::Graveyard);
         assert_eq!(game.object_view(artifact).zone, Zone::Hand);
