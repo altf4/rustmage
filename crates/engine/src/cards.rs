@@ -15793,6 +15793,11 @@ impl Keywords {
             || (opponent && self.contains(Self::PROTECTION_OPPONENTS))
             || self.protects_from_parity(|| Some(source_odd()))
     }
+    #[doc(hidden)]
+    pub const fn is_single_keyword(self) -> bool {
+        self.0.is_power_of_two()
+    }
+
     pub fn contains(self, keyword: Self) -> bool {
         self.0 & keyword.0 == keyword.0
     }
