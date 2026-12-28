@@ -22,7 +22,7 @@ const INDUSTRY: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::ControlPermanentKinds(PermanentType::Artifact.mask()),
+        guard: ActivationGuard::ControlPermanentKinds(16),
         cost: ActivationCost {
             tap: true,
             life: 1,

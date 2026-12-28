@@ -117,13 +117,14 @@ impl ContributorSelection {
             LoyaltyCrewCost::Selected(walker) => {
                 return can_remove_crew_loyalty(world, self.actor, walker);
             }
-            LoyaltyCrewCost::Available if self.selected.is_empty() && !self.complete => {
-                if (0..world.game().state.objects.len())
-                    .map(|id| world.reference(id as CardId))
-                    .any(|walker| can_remove_crew_loyalty(world, self.actor, walker))
-                {
-                    return true;
-                }
+            LoyaltyCrewCost::Available
+                if self.selected.is_empty()
+                    && !self.complete
+                    && (0..world.game().state.objects.len())
+                        .map(|id| world.reference(id as CardId))
+                        .any(|walker| can_remove_crew_loyalty(world, self.actor, walker)) =>
+            {
+                return true;
             }
             _ => {}
         }

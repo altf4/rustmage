@@ -26,12 +26,12 @@ const HOPE: CardRules = CardRules {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Filtered {
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
             base: &TargetRule::Player {
                 opponent_only: false,
             },
             predicate: &TargetPredicate::PlayerCombatDamagedBySource,
-        }),
+        })),
         program: &[Instruction::ProhibitNoncreatureCastingUntilNextTurn(
             PlayerSet::Targeted,
         )],
@@ -48,7 +48,7 @@ const ASSEMBLER: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Object {
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
             zone: TargetZone::Battlefield,
             kinds: 16,
             relation: -1,
@@ -57,7 +57,7 @@ const ASSEMBLER: CardRules = CardRules {
             tapped: false,
             min_mana: 0,
             max_mana: u32::MAX,
-        }),
+        })),
         program: &[
             Instruction::CreateTargetCopyWithPermanentKeywordsAndCleanup {
                 keywords: Keywords::HASTE,
@@ -192,7 +192,7 @@ fn an_artifact_copy_gets_haste_and_exiles_instead_of_dying_at_the_next_end_step(
     assert_eq!(game.object_view(token_id).controller, actor);
     assert!(
         game.keywords(token_id)
-            .contains(Keywords::FLYING | Keywords::HASTE)
+            .contains(Keywords::FLYING.union(Keywords::HASTE))
     );
 
     game.begin_step(Step::End);
