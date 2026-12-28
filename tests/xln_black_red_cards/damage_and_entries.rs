@@ -126,15 +126,17 @@ fn ferocidon_hits_the_other_entrant_controller_and_stops_life_gain() {
     assert_eq!(game.state.players[P.index()].life, 20);
     assert!(game.keywords(ferocidon).contains(Keywords::MENACE));
     act(&mut game, Action::Pass);
-    cast_named(&mut game, Q, "Healer of the Glade", None);
+    cast_named(&mut game, Q, "Brineborn Cutthroat", None);
     settle(&mut game);
     assert_eq!(game.state.players[Q.index()].life, 19);
     assert_eq!(game.state.players[P.index()].life, 20);
-    game.move_object(ferocidon, Zone::Exile);
-    act(&mut game, Action::Pass);
-    cast_named(&mut game, Q, "Healer of the Glade", None);
+    cast_named(&mut game, P, "Healer of the Glade", None);
     settle(&mut game);
-    assert_eq!(game.state.players[Q.index()].life, 22);
+    assert_eq!(game.state.players[P.index()].life, 19);
+    game.move_object(ferocidon, Zone::Exile);
+    cast_named(&mut game, P, "Healer of the Glade", None);
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 22);
 }
 
 #[test]
