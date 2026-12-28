@@ -178,6 +178,16 @@ fn basker_seer_infusions_and_refiner_use_actual_energy_events() {
         },
     );
     act(&mut game, Action::FinishBlockers);
+
+    let turn = game.state.turn;
+    advance(&mut game, |g| {
+        g.state.active == P && g.state.step == Step::Main1 && g.state.turn > turn
+    });
+    advance(&mut game, |g| g.state.pending == Pending::Attackers);
+    act(&mut game, Action::Attack { card: basker });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    assert_eq!(player_energy(&game), 14);
 }
 
 #[test]
