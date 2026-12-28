@@ -550,3 +550,343 @@ fn mechanized_production_wins_after_creating_the_eighth_artifact() {
     assert_eq!(new_tokens(&game, P)[0].name(), "Mind Stone");
     assert_eq!(game.outcome(), Some(Outcome::Winner(P)));
 }
+
+#[test]
+fn efficient_construction_counts_artifact_spells_and_sram_counts_printed_subtypes() {
+    let mut game = scenario(P);
+    let sram = put(&mut game, P, "Sram, Senior Edificer", Zone::Hand);
+    let construction = put(&mut game, P, "Efficient Construction", Zone::Hand);
+    let opposing = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    for card in [sram, construction] {
+        cast(&mut game, card, None);
+        settle(&mut game);
+    }
+    for (name, draw_count, thopter_count) in [
+        ("Pacifism", 1, 0),
+        ("Short Bow", 2, 1),
+        ("Cultivator's Caravan", 3, 2),
+        ("Ornithopter", 3, 3),
+    ] {
+        let card = put(&mut game, P, name, Zone::Hand);
+        cast(
+            &mut game,
+            card,
+            (name == "Pacifism").then_some(Target::Card(opposing)),
+        );
+        if matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+            choose(&mut game, |action| {
+                matches!(action, Action::PutTrigger { .. })
+            });
+        }
+        settle(&mut game);
+        assert_eq!(
+            game.state.players[P.index()].cards_drawn_this_turn,
+            draw_count
+        );
+        let tokens = new_tokens(&game, P);
+        assert_eq!(tokens.len(), thopter_count);
+        assert!(tokens.iter().all(|row| row.name() == "Thopter"
+            && row.kinds & 17 == 17
+            && row.keywords.contains(Keywords::FLYING)
+            && row.power == 1
+            && row.toughness == 1));
+    }
+}
+
+#[test]
+fn quicksmith_spy_gives_the_exact_artifact_a_draw_ability() {
+    let mut game = scenario(P);
+    let donor = put(&mut game, P, "Quicksmith Spy", Zone::Hand);
+    let artifact = put(&mut game, P, "Mind Stone", Zone::Battlefield);
+    let opposing = put(&mut game, Q, "Mind Stone", Zone::Battlefield);
+    let bounce = put(&mut game, P, "Unsummon", Zone::Hand);
+    cast(&mut game, donor, None);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(opposing),
+        },
+    );
+    target(&mut game, artifact);
+    settle(&mut game);
+    let source = game.object_ref(artifact);
+    let draw = game.legal_actions().into_iter().find(|action| {
+        matches!(action, Action::AnnounceSelfGrantedAbility { source: recipient, .. } if *recipient == source)
+    }).unwrap();
+    let mut departed = game.clone();
+    cast(&mut departed, bounce, Some(Target::Card(donor)));
+    settle(&mut departed);
+    assert!(!departed.object_view(artifact).tapped);
+    reject(&mut departed, draw.clone());
+    act(&mut game, draw);
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    settle(&mut game);
+    assert!(game.object_view(artifact).tapped);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 1);
+}
+
+#[test]
+fn restoration_pays_white_and_returns_both_chosen_cards() {
+    let mut game = scenario(P);
+    let specialist = put(&mut game, P, "Restoration Specialist", Zone::Battlefield);
+    let artifact = put(&mut game, P, "Mind Stone", Zone::Graveyard);
+    let enchantment = put(&mut game, P, "Pacifism", Zone::Graveyard);
+    let opposing = put(&mut game, Q, "Mind Stone", Zone::Graveyard);
+    let white = [1, 0, 0, 0, 0, 0];
+    game.state.players[P.index()].mana = white;
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: specialist,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(opposing),
+        },
+    );
+    target(&mut game, artifact);
+    target(&mut game, enchantment);
+    act(&mut game, Action::PayCosts { payment: white });
+    assert_eq!(game.object_view(specialist).zone, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(game.object_view(artifact).zone, Zone::Hand);
+    assert_eq!(game.object_view(enchantment).zone, Zone::Hand);
+    assert_eq!(game.object_view(opposing).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[P.index()].mana, [0; 6]);
+}
+
+#[test]
+fn scuttler_requires_an_artifact_on_attack_but_handles_an_empty_board() {
+    for board_has_artifact in [false, true] {
+        let mut game = scenario(P);
+        let scuttler = put(&mut game, P, "Salvage Scuttler", Zone::Battlefield);
+        let artifact = board_has_artifact.then(|| {
+            let card = put(&mut game, Q, "Mind Stone", Zone::Battlefield);
+            game.change_controller(game.object_ref(card), P);
+            card
+        });
+        let opposing = put(&mut game, Q, "Mind Stone", Zone::Battlefield);
+        attack(&mut game, scuttler);
+        pass_pair(&mut game);
+        if let Some(card) = artifact {
+            let choice = game.observe(P).effect_choice.unwrap();
+            let exact = game.object_ref(card);
+            let outside = game.object_ref(opposing);
+            assert_eq!(choice.candidates, [exact]);
+            reject(&mut game, Action::ChooseEffectObject { object: outside });
+            act(&mut game, Action::ChooseEffectObject { object: exact });
+            settle(&mut game);
+            assert_eq!(game.object_view(card).zone, Zone::Hand);
+            assert_eq!(game.object_view(card).controller, Q);
+        } else {
+            assert!(game.observe(P).effect_choice.is_none());
+            settle(&mut game);
+        }
+        assert_eq!(game.object_view(opposing).zone, Zone::Battlefield);
+    }
+}
+
+#[test]
+fn thief_flashes_blocks_and_pays_energy_to_draw() {
+    let mut game = scenario(P);
+    let attacker = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let thief = put(&mut game, Q, "Shielded Aether Thief", Zone::Hand);
+    let lands = [
+        put(&mut game, Q, "Island", Zone::Battlefield),
+        put(&mut game, Q, "Island", Zone::Battlefield),
+    ];
+    attack(&mut game, attacker);
+    act(&mut game, Action::Pass);
+    for card in lands {
+        act(&mut game, Action::TapMana { card });
+    }
+    cast(&mut game, thief, None);
+    settle(&mut game);
+    advance(&mut game, |g| g.state.pending == Pending::Blockers);
+    act(
+        &mut game,
+        Action::Block {
+            blocker: thief,
+            attacker,
+        },
+    );
+    act(&mut game, Action::FinishBlockers);
+    settle(&mut game);
+    assert_eq!(energy(&game, Q), 1);
+
+    let mut game = scenario(Q);
+    let thief = put(&mut game, Q, "Shielded Aether Thief", Zone::Battlefield);
+    game.state.players[Q.index()].add_player_counter(PlayerCounterKind::Energy, 2);
+    reject(
+        &mut game,
+        Action::AnnounceActivate {
+            card: thief,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    assert!(!game.object_view(thief).tapped);
+    game.state.players[Q.index()].add_player_counter(PlayerCounterKind::Energy, 1);
+    activate(&mut game, thief);
+    assert!(game.object_view(thief).tapped);
+    assert_eq!(energy(&game, Q), 0);
+    settle(&mut game);
+    assert_eq!(game.state.players[Q.index()].cards_drawn_this_turn, 1);
+}
+
+#[test]
+fn plunderer_adds_one_of_each_current_kind_to_a_target() {
+    let mut game = scenario(P);
+    let plunderer = put(&mut game, P, "Skyship Plunderer", Zone::Battlefield);
+    let target_artifact = put(&mut game, P, "Mind Stone", Zone::Battlefield);
+    game.add_counter(target_artifact, CounterKind::PlusOne, 2);
+    game.add_counter(target_artifact, CounterKind::Charge, 3);
+    assert!(game.keywords(plunderer).contains(Keywords::FLYING));
+    attack(&mut game, plunderer);
+    let target_action = Action::ChooseTarget {
+        target: Target::Card(target_artifact),
+    };
+    advance(&mut game, |g| g.legal_actions().contains(&target_action));
+    assert!(game.legal_actions().contains(&Action::ChooseTarget {
+        target: Target::Player(P)
+    }));
+    act(&mut game, target_action);
+    settle(&mut game);
+    assert_eq!(game.state.players[Q.index()].life, 18);
+    assert_eq!(game.counter_count(target_artifact, CounterKind::PlusOne), 3);
+    assert_eq!(game.counter_count(target_artifact, CounterKind::Charge), 4);
+    assert_eq!(game.counter_count(target_artifact, CounterKind::Stun), 0);
+}
+
+#[test]
+fn spire_patrol_taps_an_opposing_creature_and_delays_its_untap() {
+    let mut game = scenario(P);
+    let patrol = put(&mut game, P, "Spire Patrol", Zone::Hand);
+    let defender = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let friend = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let land = put(&mut game, Q, "Forest", Zone::Battlefield);
+    game.state.objects[land as usize].tapped = true;
+    cast(&mut game, patrol, None);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(friend),
+        },
+    );
+    target(&mut game, defender);
+    settle(&mut game);
+    assert!(game.keywords(patrol).contains(Keywords::FLYING));
+    assert!(game.object_view(defender).tapped);
+    advance(&mut game, |g| g.state.pending == Pending::Attackers);
+    act(&mut game, Action::FinishAttackers);
+    advance(&mut game, |g| {
+        g.state.active == Q && g.state.step == Step::Upkeep
+    });
+    assert!(game.object_view(defender).tapped);
+    assert!(!game.object_view(land).tapped);
+}
+
+#[test]
+fn srams_expertise_creates_three_servos_before_the_hand_offer() {
+    let mut game = scenario(P);
+    let expertise = put(&mut game, P, "Sram's Expertise", Zone::Hand);
+    let two = put(&mut game, P, "Mind Stone", Zone::Hand);
+    let four = put(&mut game, P, "Hill Giant", Zone::Hand);
+    cast(&mut game, expertise, None);
+    pass_pair(&mut game);
+    assert_eq!(new_tokens(&game, P).len(), 3);
+    assert!(new_tokens(&game, P).iter().all(|row| row.name() == "Servo"));
+    let denied = game.object_ref(four);
+    reject(
+        &mut game,
+        Action::CastFreeDuringResolution {
+            object: denied,
+            face: CastFace::Normal,
+        },
+    );
+    let available = game.object_ref(two);
+    act(
+        &mut game,
+        Action::CastFreeDuringResolution {
+            object: available,
+            face: CastFace::Normal,
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(two).zone, Zone::Battlefield);
+}
+
+#[test]
+fn trophy_mage_finds_exactly_three_and_whir_retains_the_paid_x() {
+    let mut game = scenario(P);
+    let mage = put(&mut game, P, "Trophy Mage", Zone::Hand);
+    let whir = put(&mut game, P, "Whir of Invention", Zone::Hand);
+    let three = put(&mut game, P, "Network Terminal", Zone::Library);
+    let two = put(&mut game, P, "Mind Stone", Zone::Library);
+    let nonartifact = put(&mut game, P, "Hill Giant", Zone::Library);
+    let helpers = [
+        put(&mut game, P, "Ornithopter", Zone::Battlefield),
+        put(&mut game, P, "Ornithopter", Zone::Battlefield),
+    ];
+    cast(&mut game, mage, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    let mut decline = game.clone();
+    let rng = decline.state.rng;
+    optional(&mut decline, false);
+    settle(&mut decline);
+    assert_eq!(decline.state.rng, rng);
+    optional(&mut game, true);
+    reject(&mut game, Action::ChooseSearch { card: two });
+    act(&mut game, Action::ChooseSearch { card: three });
+    act(&mut game, Action::FinishSearch);
+    settle(&mut game);
+    assert_eq!(game.object_view(three).zone, Zone::Hand);
+
+    let blue = [0, 3, 0, 0, 0, 0];
+    game.state.players[P.index()].mana = blue;
+    act(&mut game, Action::AnnounceCast { card: whir });
+    act(&mut game, Action::ChooseX { value: 2 });
+    act(&mut game, Action::BeginImprovise);
+    for helper in helpers {
+        let object = game.object_ref(helper);
+        act(&mut game, Action::ChooseImproviser { object });
+    }
+    act(&mut game, Action::PayCosts { payment: blue });
+    pass_pair(&mut game);
+    assert!(helpers.iter().all(|&card| game.object_view(card).tapped));
+    reject(&mut game, Action::ChooseSearch { card: nonartifact });
+    act(&mut game, Action::ChooseSearch { card: two });
+    act(&mut game, Action::FinishSearch);
+    settle(&mut game);
+    assert_eq!(game.object_view(two).zone, Zone::Battlefield);
+}
+
+#[test]
+fn wind_kin_raiders_uses_a_fresh_artifact_for_improvise() {
+    let mut game = scenario(P);
+    let raiders = put(&mut game, P, "Wind-Kin Raiders", Zone::Hand);
+    let helper = put(&mut game, P, "Ornithopter", Zone::Hand);
+    cast(&mut game, helper, None);
+    settle(&mut game);
+    let mana = [0, 2, 0, 0, 0, 3];
+    game.state.players[P.index()].mana = mana;
+    act(&mut game, Action::AnnounceCast { card: raiders });
+    reject(&mut game, Action::PayCosts { payment: mana });
+    act(&mut game, Action::BeginImprovise);
+    let object = game.object_ref(helper);
+    act(&mut game, Action::ChooseImproviser { object });
+    act(&mut game, Action::PayCosts { payment: mana });
+    settle(&mut game);
+    assert!(game.object_view(helper).tapped);
+    assert_eq!(stats(&game, raiders), (4, 3));
+    assert!(game.keywords(raiders).contains(Keywords::FLYING));
+}
