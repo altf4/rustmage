@@ -16264,6 +16264,9 @@ impl Game {
                 | Instruction::PhyrexianActivationCost(_)
                 | Instruction::WaterbendXCost { .. }
                 | Instruction::TapCreaturesForActivationMana
+                | Instruction::ActivationPlayerCounterCost(_)
+                | Instruction::MayPayPlayerCounters { .. }
+                | Instruction::PayPlayerCountersOrSkip { .. }
                 | Instruction::ExertCost => (),
                 Instruction::RemoveCreatureCounterThenDraw => {
                     if self.start_resolution_counter_payment(

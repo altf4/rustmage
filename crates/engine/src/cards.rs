@@ -4608,6 +4608,8 @@ pub enum Instruction {
     /// Each generic mana of this ability’s adjusted activation cost can be paid
     /// by tapping an untapped creature the activating player controls.
     TapCreaturesForActivationMana,
+    /// Definition-only header: the activating player pays these counters.
+    ActivationPlayerCounterCost(PlayerCounterCost),
     /// Definition-only marker: exert the exact permanent as an activation cost.
     ExertCost,
     ResolveEnlistBonus,
@@ -7806,6 +7808,16 @@ pub enum Instruction {
         skip: usize,
     },
     PayEnteringPowerLifeAndCounters,
+    /// Offer an exact counter payment only when the resolving controller can pay.
+    MayPayPlayerCounters {
+        cost: PlayerCounterCost,
+        skip: usize,
+    },
+    /// Pay the counters when possible, otherwise skip the success block.
+    PayPlayerCountersOrSkip {
+        cost: PlayerCounterCost,
+        skip: usize,
+    },
     /// A real optional resolution cost. Declining skips the next instructions.
     MayPayControllerLifeScaled {
         amount: AmountValue,
@@ -12405,6 +12417,14 @@ impl PlayerCounterKind {
     pub fn index(self) -> usize {
         self as usize
     }
+}
+
+/// A positive payment from a single player's counters.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PlayerCounterCost {
+    pub kind: PlayerCounterKind,
+    pub amount: u64,
 }
 
 /// An exact multiset of player counters, independently of permanent counters.
