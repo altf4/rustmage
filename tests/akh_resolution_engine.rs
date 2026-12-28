@@ -487,3 +487,165 @@ fn embalmed_copy_of_a_crewed_vehicle_does_not_gain_a_zombie_subtype() {
     assert!(game.object_view(copy).is_creature());
     assert!(!game.object_view(copy).has_subtype("Zombie"));
 }
+
+fn resolve_akh_top(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+#[test]
+fn renewed_faith_omits_only_prohibited_life_gain_choices() {
+    let player = Player::P0;
+    for (provider, controller, gain) in [
+        (Some("Rampaging Ferocidon"), player.other(), 0),
+        (Some("Knight of Dusk's Shadow"), player.other(), 0),
+        (Some("Knight of Dusk's Shadow"), player, 2),
+        (Some("The Wind Crystal"), player, 4),
+        (None, player, 2),
+    ] {
+        let mut game = scenario(player);
+        if let Some(name) = provider {
+            put(&mut game, controller, name, Zone::Battlefield);
+        }
+        let faith = put(&mut game, player, "Renewed Faith", Zone::Hand);
+        let draw = put(&mut game, player, "Plains", Zone::Library);
+        let starting_life = game.state.players[player.index()].life;
+        act(
+            &mut game,
+            Action::AnnounceActivate {
+                card: faith,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
+        pay(&mut game);
+        resolve_akh_top(&mut game);
+        assert_eq!(game.object_view(faith).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(draw).zone, Zone::Library);
+
+        for accept in [false, true] {
+            let action = Action::ChooseOptional { accept };
+            assert_eq!(
+                game.legal_actions().contains(&action),
+                gain > 0,
+                "{provider:?}, controller {controller:?}"
+            );
+            let mut branch = game.clone();
+            if gain > 0 {
+                let index = game
+                    .legal_actions()
+                    .iter()
+                    .position(|a| a == &action)
+                    .unwrap();
+                let snapshot = branch.snapshot();
+                branch.apply_index(player, game.revision(), index).unwrap();
+                let mut raw = game.clone();
+                act(&mut raw, action);
+                assert_eq!(branch.snapshot(), raw.snapshot());
+                branch.restore(&snapshot).unwrap();
+                assert_eq!(branch.snapshot(), game.snapshot());
+                branch
+                    .apply_index(player, branch.revision(), index)
+                    .unwrap();
+            } else {
+                reject(&mut branch, action);
+            }
+            settle(&mut branch);
+            assert_eq!(branch.object_view(draw).zone, Zone::Hand);
+            assert_eq!(
+                branch.state.players[player.index()].life,
+                starting_life + if accept { gain } else { 0 }
+            );
+        }
+    }
+}
+
+#[test]
+fn angel_of_sanctions_omits_exile_after_its_source_leaves() {
+    let player = Player::P0;
+    for response in [Some("Unsummon"), Some("Slip Out the Back"), None] {
+        let mut game = scenario(player);
+        let angel = put(&mut game, player, "Angel of Sanctions", Zone::Hand);
+        let target = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+        cast(&mut game, angel, None);
+        resolve_akh_top(&mut game);
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(target),
+            },
+        );
+        let source = game.object_ref(angel);
+        if let Some(name) = response {
+            let spell = put(&mut game, player, name, Zone::Hand);
+            cast(&mut game, spell, Some(Target::Card(angel)));
+            resolve_akh_top(&mut game);
+        }
+        let source_present = response != Some("Unsummon");
+        assert_eq!(game.object_ref(angel) == source, source_present);
+        if response == Some("Slip Out the Back") {
+            assert_eq!(game.object_view(angel).zone, Zone::PhasedOut);
+        }
+        resolve_akh_top(&mut game);
+        let action = Action::ChooseOptional { accept: true };
+        if source_present {
+            let mut decline = game.clone();
+            act(&mut decline, Action::ChooseOptional { accept: false });
+            assert!(decline.on_battlefield(target));
+            act(&mut game, action);
+            assert_eq!(game.object_view(target).zone, Zone::Exile);
+        } else {
+            reject(&mut game, action);
+            reject(&mut game, Action::ChooseOptional { accept: false });
+            assert_eq!(game.state.pending, Pending::Priority);
+            assert!(game.on_battlefield(target));
+        }
+    }
+}
+
+#[test]
+fn binding_mummy_omits_tapping_an_already_tapped_target() {
+    let player = Player::P0;
+    for (initially_tapped, tap_in_response) in [(true, false), (false, true), (false, false)] {
+        let mut game = scenario(player);
+        put(&mut game, player, "Binding Mummy", Zone::Battlefield);
+        let zombie = put(&mut game, player, "Walking Corpse", Zone::Hand);
+        let artifact = put(&mut game, player.other(), "Mind Stone", Zone::Battlefield);
+        game.state.objects[artifact as usize].tapped = initially_tapped;
+        cast(&mut game, zombie, None);
+        resolve_akh_top(&mut game);
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(artifact),
+            },
+        );
+        if tap_in_response {
+            act(&mut game, Action::Pass);
+            act(
+                &mut game,
+                Action::ActivateMana {
+                    card: artifact,
+                    ability: 0,
+                    payment: [0; 6],
+                    counter_payment: Counters::default(),
+                    production: [0, 0, 0, 0, 0, 1],
+                },
+            );
+            resolve_akh_top(&mut game);
+        } else {
+            resolve_akh_top(&mut game);
+        }
+        if initially_tapped || tap_in_response {
+            reject(&mut game, Action::ChooseOptional { accept: true });
+            reject(&mut game, Action::ChooseOptional { accept: false });
+            assert_eq!(game.state.pending, Pending::Priority);
+        } else {
+            let mut decline = game.clone();
+            act(&mut decline, Action::ChooseOptional { accept: false });
+            assert!(!decline.object_view(artifact).tapped);
+            act(&mut game, Action::ChooseOptional { accept: true });
+        }
+        assert!(game.object_view(artifact).tapped);
+    }
+}
