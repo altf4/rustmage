@@ -22,16 +22,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: true,
         ..ACTIVATION
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedAttacks,
         targets: one(TargetRule::DefendingCreature),

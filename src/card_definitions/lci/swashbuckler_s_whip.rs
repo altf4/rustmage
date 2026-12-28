@@ -1,10 +1,3 @@
-const EQUIPMENT: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::REACH,
-};
 const GRANTS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
@@ -39,10 +32,6 @@ const EQUIP: ActivatedAbility = ActivatedAbility {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GRANTS,
-    extras: &CardExtras {
-        equipment: Some(EQUIPMENT),
-        ..CardExtras::EMPTY
-    },
     activated: &[
         EQUIP,
         ActivatedAbility {

@@ -47,13 +47,6 @@ const BASE: ActivatedAbility = ActivatedAbility {
     program: &[],
 };
 const ONE: Mana = [0, 0, 0, 0, 0, 1];
-const EQUIPMENT: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 const BOTH: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
@@ -88,10 +81,6 @@ const BOTH: CardRules = CardRules {
             ..BASE
         },
     ],
-    extras: &CardExtras {
-        equipment: Some(EQUIPMENT),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const WHIP: CardRules = CardRules {

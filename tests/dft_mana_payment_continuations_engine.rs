@@ -153,17 +153,7 @@ const AURA_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 }];
 const GRANTOR: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: 0,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::YOUR_CREATURE),
     static_groups: AURA_GROUP,
     ..CardRules::EMPTY
 };

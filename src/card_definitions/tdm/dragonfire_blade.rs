@@ -3,10 +3,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
     fragments: &[
-        StaticAbilityFragment::AttachmentStats(Stats {
-            power: 2,
-            toughness: 2,
-        }),
+        StaticAbilityFragment::attachment_stats(2, 2),
         StaticAbilityFragment::AttachmentKeywords(Keywords::HEXPROOF_MONOCOLORED),
     ],
 }];
@@ -29,13 +26,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         once_per_turn: false,
     }],
     extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 2,
-                toughness: 2,
-            },
-            keywords: Keywords::HEXPROOF_MONOCOLORED,
-        }),
         activation_target_color_discounts: &[(0, 1)],
         ..CardExtras::EMPTY
     },

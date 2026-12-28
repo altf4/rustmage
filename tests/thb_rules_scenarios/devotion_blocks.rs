@@ -1,7 +1,7 @@
 //! Blocking requirements and triggers for each exact attacker-blocker pair.
 use crate::support::*;
 use crate::thb::branch;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const P: Player = Player::P0;
@@ -36,16 +36,6 @@ const SHIELD: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::DestroyEventPermanent],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 fn attack(g: &mut Game, attackers: &[CardId]) {

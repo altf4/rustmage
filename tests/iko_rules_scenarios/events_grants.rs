@@ -118,20 +118,9 @@ const BYPASS: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const COMBAT_AURA: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
-};
 const AURA: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(COMBAT_AURA),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,

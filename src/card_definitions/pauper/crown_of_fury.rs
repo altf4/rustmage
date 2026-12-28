@@ -7,11 +7,7 @@ const BONUS: EquipmentSpec = EquipmentSpec {
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: BONUS,
-    }),
+    aura: Some(AuraSpec::CREATURE),
     activated: &[ActivatedAbility {
         cost: ActivationCost {
             sacrifice: true,
@@ -30,8 +26,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(BONUS.stats),
-            StaticAbilityFragment::AttachmentKeywords(BONUS.keywords),
+            StaticAbilityFragment::attachment_stats(1, 0),
+            StaticAbilityFragment::AttachmentKeywords(Keywords::FIRST_STRIKE),
         ],
     }],
 

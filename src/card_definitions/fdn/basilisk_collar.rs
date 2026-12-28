@@ -50,15 +50,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Keywords::LIFELINK.union(Keywords::DEATHTOUCH),
         )],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::LIFELINK.union(Keywords::DEATHTOUCH),
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

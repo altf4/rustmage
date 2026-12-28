@@ -52,20 +52,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Type,
         fragments: &[
             StaticAbilityFragment::AttachedSubtype("Knight"),
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: 3,
-                toughness: 0,
-            }),
+            StaticAbilityFragment::attachment_stats(3, 0),
         ],
     }],
     extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 3,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
         attached_subtype: Some("Knight"),
         ..CardExtras::EMPTY
     },

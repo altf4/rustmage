@@ -12,13 +12,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     deck_limit: None,
     effect: Effect::Permanent,
     static_groups: GROUPS,
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: BONUS,
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedAttacks,
         targets: one(TargetRule::DefendingCreature),

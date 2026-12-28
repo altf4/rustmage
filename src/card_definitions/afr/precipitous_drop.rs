@@ -13,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 2,
         first_layer: AbilityLayer::Modify,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: -2,
-                toughness: -2,
-            }),
+            StaticAbilityFragment::attachment_stats(-2, -2),
             StaticAbilityFragment::AttachmentConditionalBonus {
                 condition: StatValue::DungeonsCompleted(None),
                 bonus: EquipmentSpec {
@@ -29,17 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     }],
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: -2,
-                toughness: -2,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
 
     ..CardRules::EMPTY
 };

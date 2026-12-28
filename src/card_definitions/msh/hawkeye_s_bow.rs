@@ -6,22 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::AttachmentKeywords(Keywords::REACH),
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: 1,
-                toughness: 0,
-            }),
+            StaticAbilityFragment::attachment_stats(1, 0),
         ],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 1,
-                toughness: 0,
-            },
-            keywords: Keywords::REACH,
-        }),
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedCreatureBecomesTapped,
         targets: TargetPlan::NONE,

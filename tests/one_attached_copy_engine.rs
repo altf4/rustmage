@@ -1,6 +1,6 @@
 //! Exact attachment-trigger copies, with ordinary target and token choices.
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const COPY_TARGET: TargetRule = TargetRule::Filtered {
@@ -40,16 +40,6 @@ const BLADE: CardRules = CardRules {
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
         program: &[Instruction::AttachSource],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

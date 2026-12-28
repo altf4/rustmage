@@ -1,11 +1,4 @@
 // Oracle and pinned XMage evidence are recorded in the paired provenance.
-const EQUIPPED: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 2,
-        toughness: 0,
-    },
-    keywords: Keywords::FLYING.union(Keywords::HASTE),
-};
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -33,12 +26,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(EQUIPPED.stats),
-            StaticAbilityFragment::AttachmentKeywords(EQUIPPED.keywords),
+            StaticAbilityFragment::attachment_stats(2, 0),
+            StaticAbilityFragment::AttachmentKeywords(Keywords::FLYING.union(Keywords::HASTE)),
         ],
     }],
     extras: &CardExtras {
-        equipment: Some(EQUIPPED),
         mayhem_cost: Some(generic(2)),
         ..CardExtras::EMPTY
     },

@@ -1,22 +1,10 @@
-const EQUIPMENT: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 2,
-        toughness: 1,
-    },
-    keywords: Keywords::NONE,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStats(EQUIPMENT.stats)],
+        fragments: &[StaticAbilityFragment::attachment_stats(2, 1)],
     }],
-    extras: &CardExtras {
-        equipment: Some(EQUIPMENT),
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         exhaust: false,
         guard: ActivationGuard::Always,

@@ -1,20 +1,8 @@
-const NO_BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
-
 const HAS_RED: StatValue = StatValue::AttachedPermanentHasColor(ChoiceColor::Red);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: NO_BONUS,
-    }),
+    aura: Some(AuraSpec::CREATURE),
     keywords: Keywords::FLASH,
     static_groups: &[
         StaticAbilityGroup {

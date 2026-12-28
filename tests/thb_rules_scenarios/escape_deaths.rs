@@ -66,21 +66,16 @@ fn simultaneous_deaths_use_each_qualifying_creatures_predeath_power() {
 
 const AURA: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 3,
-                toughness: 3,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedCreatureDies,
         targets: TargetPlan::NONE,
         program: &[Instruction::DamagePlayers(PlayerSet::EventPlayer, 3)],
+    }],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Modify,
+        fragments: &[StaticAbilityFragment::attachment_stats(3, 3)],
     }],
     ..CardRules::EMPTY
 };

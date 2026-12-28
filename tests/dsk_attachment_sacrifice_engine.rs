@@ -1,7 +1,7 @@
 //! Nontargeted sacrifices with exact attachment exclusions.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const ANY: SacrificeFilter = SacrificeFilter {
@@ -13,14 +13,6 @@ const ANY: SacrificeFilter = SacrificeFilter {
     tokens: None,
     artifact_enchantment_or_token: false,
     subtype: None,
-};
-
-const GEAR: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 2,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
 };
 
 const COMBAT_ATTACHMENT: CardRules = CardRules {
@@ -39,10 +31,11 @@ const COMBAT_ATTACHMENT: CardRules = CardRules {
             Instruction::Draw(PlayerSet::Controller, 1),
         ],
     }],
-    extras: &CardExtras {
-        equipment: Some(GEAR),
-        ..CardExtras::EMPTY
-    },
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Modify,
+        fragments: &[StaticAbilityFragment::attachment_stats(2, 0)],
+    }],
     ..CardRules::EMPTY
 };
 
@@ -56,18 +49,6 @@ const PREVENT_MOVE: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: STAY,
     ..CardRules::EMPTY
-};
-
-const ENCHANT_CREATURE: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
 };
 
 const AURA: CardRules = CardRules {
@@ -85,7 +66,7 @@ const AURA: CardRules = CardRules {
             optional_skip: None,
         }],
     }],
-    aura: Some(ENCHANT_CREATURE),
+    aura: Some(AuraSpec::CREATURE),
     ..CardRules::EMPTY
 };
 

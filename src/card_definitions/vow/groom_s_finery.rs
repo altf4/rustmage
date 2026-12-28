@@ -1,15 +1,8 @@
-const BASE: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 2,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
     fragments: &[
-        StaticAbilityFragment::AttachmentStats(BASE.stats),
+        StaticAbilityFragment::attachment_stats(2, 0),
         StaticAbilityFragment::AttachmentConditionalBonus {
             condition: StatValue::NamedEquipmentOnControlledCreature("Bride's Gown"),
             bonus: EquipmentSpec {
@@ -25,10 +18,6 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
-    extras: &CardExtras {
-        equipment: Some(BASE),
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost {

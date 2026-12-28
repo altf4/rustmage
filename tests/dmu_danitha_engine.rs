@@ -28,17 +28,7 @@ const EQUIPMENT: CardRules = CardRules {
 const AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
     triggers: &[OBSERVE_ATTACHMENT],
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     ..CardRules::EMPTY
 };
 const CHOOSING_AURA: CardRules = CardRules {

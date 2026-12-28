@@ -37,17 +37,7 @@ const BLUE: Mana = [0, 1, 0, 0, 0, 0];
 const RED: Mana = [0, 0, 0, 1, 0, 0];
 const LEGEND: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Type,

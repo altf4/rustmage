@@ -3,17 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         base: &TargetRule::Creature,
         predicate: &TargetPredicate::Legendary,
     }))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::Ward),
         targets: TargetPlan::NONE,

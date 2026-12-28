@@ -1,7 +1,3 @@
-const BONUS: Stats = Stats {
-    power: 0,
-    toughness: 0,
-};
 const ABILITIES: Keywords = Keywords::FLYING;
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
@@ -11,13 +7,6 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: BONUS,
-            keywords: ABILITIES,
-        }),
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,

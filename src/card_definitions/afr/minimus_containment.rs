@@ -1,11 +1,3 @@
-const NO_BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
-
 const ANY_NONLAND: TargetRule = TargetRule::Object {
     zone: TargetZone::Battlefield,
     kinds: 0,
@@ -22,7 +14,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(AuraSpec {
         kinds: 0,
         relation: -1,
-        bonus: NO_BONUS,
     }),
     static_groups: &[StaticAbilityGroup {
         line: 0,

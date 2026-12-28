@@ -7,31 +7,17 @@ use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::engine::*;
 
-const VEHICLE_AURA_SPEC: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 1,
-            toughness: 2,
-        },
-        keywords: Keywords::REACH,
-    },
-};
 const VEHICLE_AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
         TargetRule::CreatureOrVehicle { relation: -1 },
     ))),
-    aura: Some(VEHICLE_AURA_SPEC),
+    aura: Some(AuraSpec::CREATURE),
     keywords: Keywords::FLASH,
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: 1,
-                toughness: 2,
-            }),
+            StaticAbilityFragment::attachment_stats(1, 2),
             StaticAbilityFragment::AttachmentKeywords(Keywords::REACH),
         ],
     }],
@@ -321,13 +307,6 @@ const BLANK_AURA: CardRules = CardRules {
     aura: Some(AuraSpec {
         kinds: 0,
         relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
     }),
     static_groups: &[StaticAbilityGroup {
         line: 0,

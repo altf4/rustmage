@@ -14,17 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         transforming_double_face: true,
         ..CardExtras::EMPTY
     },
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: 0,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::YOUR_CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedCreatureDies,
         targets: TargetPlan::NONE,

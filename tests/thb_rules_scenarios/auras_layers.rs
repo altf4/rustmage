@@ -5,20 +5,9 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const AURA: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
-};
 const TASKS: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AURA),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
@@ -108,7 +97,10 @@ fn tap_ability_survives_its_own_removal_effect_and_only_the_latest_grant_applies
 }
 const ENCHANTMENT: CardRules = CardRules {
     effect: Effect::Aura(one(rustmage_core::cards::authored::object(33))),
-    aura: Some(AuraSpec { kinds: 33, ..AURA }),
+    aura: Some(AuraSpec {
+        kinds: 33,
+        ..AuraSpec::CREATURE
+    }),
     keywords: Keywords::FLASH,
     static_groups: &[StaticAbilityGroup {
         line: 1,
@@ -128,7 +120,7 @@ const ENCHANTMENT: CardRules = CardRules {
 
 const ON_ENTRY: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AURA),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,

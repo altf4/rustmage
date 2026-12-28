@@ -220,17 +220,7 @@ fn temporary_damage_grant_observes_one_lethal_batch_for_the_recipients_controlle
 
 const PAIN: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: 0,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::YOUR_CREATURE),
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,

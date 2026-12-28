@@ -41,10 +41,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GROUPS,
     extras: &CardExtras {
         activation_other_subtype_discounts: &[(0, "Equipment")],
-        equipment: Some(EquipmentSpec {
-            stats: BONUS,
-            keywords: Keywords::NONE,
-        }),
         ..CardExtras::EMPTY
     },
 

@@ -30,20 +30,9 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
         StaticAbilityFragment::CombatRestriction(0, RESTRICTION),
     ],
 }];
-const ENCHANT: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
-};
 const AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(ENCHANT),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: GROUPS,
     extras: &CardExtras {
         combat_restriction: Some(RESTRICTION),

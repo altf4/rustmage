@@ -9,17 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         base: &TargetRule::Creature,
         predicate: &TargetPredicate::WithoutKeyword(Keywords::FLYING),
     })),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,

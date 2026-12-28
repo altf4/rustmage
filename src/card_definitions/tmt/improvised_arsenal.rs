@@ -89,13 +89,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
         scaling_modifiers: &[ScalingModifier {
             subject: Subject::Attached,
             value: StatValue::Count(CountFilter {

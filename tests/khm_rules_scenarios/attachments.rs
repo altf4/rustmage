@@ -6,13 +6,6 @@ use rustmage_core::engine::characteristic_query::CharacteristicQuery;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::{cards::*, engine::*};
 
-const EMPTY_BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 const FLYING_BONUS: EquipmentSpec = EquipmentSpec {
     stats: Stats {
         power: 1,
@@ -23,7 +16,6 @@ const FLYING_BONUS: EquipmentSpec = EquipmentSpec {
 const ENCHANT: AuraSpec = AuraSpec {
     kinds: 0,
     relation: -1,
-    bonus: EMPTY_BONUS,
 };
 const fn aura(groups: &'static [StaticAbilityGroup]) -> CardRules {
     CardRules {
@@ -91,20 +83,10 @@ const WINGS: CardRules = CardRules {
         fragments: &[
             StaticAbilityFragment::AttachedSubtype("Bird"),
             StaticAbilityFragment::AttachmentKeywords(Keywords::FLYING),
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: 1,
-                toughness: 0,
-            }),
+            StaticAbilityFragment::attachment_stats(1, 0),
         ],
     }],
     extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 1,
-                toughness: 0,
-            },
-            keywords: Keywords::FLYING,
-        }),
         attached_subtype: Some("Bird"),
         ..CardExtras::EMPTY
     },

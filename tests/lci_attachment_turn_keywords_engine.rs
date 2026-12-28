@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const BONUS: Stats = Stats {
@@ -26,13 +26,6 @@ const BLOWGUN: CardRules = CardRules {
             }],
         },
     ],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: BONUS,
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

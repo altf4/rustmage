@@ -4,18 +4,6 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
-const ENCHANT_CREATURE: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
-};
-
 const REPEATED: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
@@ -604,7 +592,7 @@ fn an_attached_face_up_prohibition_follows_the_exact_aura() {
     }];
     const AURA: CardRules = CardRules {
         effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-        aura: Some(ENCHANT_CREATURE),
+        aura: Some(AuraSpec::CREATURE),
         static_groups: GROUPS,
         ..CardRules::EMPTY
     };
@@ -648,7 +636,7 @@ fn an_attached_face_up_prohibition_follows_the_exact_aura() {
 fn shuffling_uses_the_last_exact_attachment_then_manifests_even_if_it_left() {
     const AURA: CardRules = CardRules {
         effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-        aura: Some(ENCHANT_CREATURE),
+        aura: Some(AuraSpec::CREATURE),
         activated: &[ActivatedAbility {
             cost: ActivationCost {
                 colored: [0, 2, 0, 0, 0, 0],

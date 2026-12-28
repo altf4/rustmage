@@ -70,17 +70,7 @@ const CREATURE_OR_FOOD: TargetRule = TargetRule::Union(&[
 const FOOD_AURA: CardRules = CardRules {
     effect: Effect::Aura(one(CREATURE_OR_FOOD)),
     keywords: Keywords::FLASH,
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     extras: &CardExtras {
         aura_kind_or_subtype: Some("Food"),
         ..CardExtras::EMPTY

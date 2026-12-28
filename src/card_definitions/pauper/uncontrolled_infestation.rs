@@ -1,20 +1,9 @@
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Filtered {
         base: &object(2),
         predicate: &TargetPredicate::Nonbasic,
     })),
-    aura: Some(AuraSpec {
-        kinds: 2,
-        relation: -1,
-        bonus: BONUS,
-    }),
+    aura: Some(AuraSpec::LAND),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedPermanentBecomesTapped,
         targets: TargetPlan::NONE,

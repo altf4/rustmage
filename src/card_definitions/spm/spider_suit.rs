@@ -1,11 +1,4 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
-const BOOST: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-    keywords: Keywords::NONE,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
@@ -19,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 colors: &[],
                 base: None,
             }),
-            StaticAbilityFragment::AttachmentStats(BOOST.stats),
+            StaticAbilityFragment::attachment_stats(2, 2),
         ],
     }],
     activated: &[ActivatedAbility {
@@ -37,9 +30,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: true,
         once_per_turn: false,
     }],
-    extras: &CardExtras {
-        equipment: Some(BOOST),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

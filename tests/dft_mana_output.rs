@@ -810,17 +810,7 @@ fn granted_dynamic_mana_uses_the_actual_power_after_manual_counter_removal() {
             ManaProduction::SourcePower { color: 4 },
         )],
     }];
-    const AURA: AuraSpec = AuraSpec {
-        kinds: 1,
-        relation: 0,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    };
+    const AURA: AuraSpec = AuraSpec::YOUR_CREATURE;
     const GRANTOR: CardRules = CardRules {
         effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
         aura: Some(AURA),

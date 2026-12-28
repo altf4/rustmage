@@ -5,14 +5,7 @@ const BONUSES: Stats = Stats {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::creature_you_control())),
     keywords: Keywords::FLASH,
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: 0,
-        bonus: EquipmentSpec {
-            stats: BONUSES,
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::YOUR_CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Modify,

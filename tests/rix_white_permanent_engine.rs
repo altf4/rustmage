@@ -141,16 +141,6 @@ fn graveyard_exile_uses_exact_source_and_draws_if_that_incarnation_has_left() {
 
 const HOOK: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         cost: ActivationCost {
             generic: 1,

@@ -90,16 +90,6 @@ fn attachment(audit: &mut Audit) {
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
             ..ability(&[AttachSource])
         }],
-        extras: &CardExtras {
-            equipment: Some(EquipmentSpec {
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            }),
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let mut t = Deal::new(&["Short Bow", "Grizzly Bears"])

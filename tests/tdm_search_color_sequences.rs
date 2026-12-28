@@ -999,16 +999,6 @@ fn counter_replacements_do_not_turn_one_dragon_into_five_successes_and_prohibiti
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::AttachedCounterProhibition],
         }],
-        extras: &CardExtras {
-            equipment: Some(EquipmentSpec {
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            }),
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _scope = fixture_rules::activate(&[

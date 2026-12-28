@@ -5,22 +5,11 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const SPEC: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
-};
 const AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
         TargetRule::CreatureOrVehicle { relation: -1 },
     ))),
-    aura: Some(SPEC),
+    aura: Some(AuraSpec::CREATURE),
     extras: &CardExtras {
         aura_kind_or_subtype: Some("Vehicle"),
         ..CardExtras::EMPTY

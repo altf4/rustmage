@@ -1,18 +1,6 @@
-const ENCHANTED_CREATURE: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-    keywords: Keywords::FLYING,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CreatureOrVehicle { relation: -1 })),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: ENCHANTED_CREATURE,
-    }),
+    aura: Some(AuraSpec::CREATURE),
     extras: &CardExtras {
         aura_kind_or_subtype: Some("Vehicle"),
         ..CardExtras::EMPTY
@@ -35,8 +23,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 2,
             first_layer: AbilityLayer::Ability,
             fragments: &[
-                StaticAbilityFragment::AttachmentStats(ENCHANTED_CREATURE.stats),
-                StaticAbilityFragment::AttachmentKeywords(ENCHANTED_CREATURE.keywords),
+                StaticAbilityFragment::attachment_stats(2, 2),
+                StaticAbilityFragment::AttachmentKeywords(Keywords::FLYING),
             ],
         },
     ],

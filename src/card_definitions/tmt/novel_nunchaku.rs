@@ -72,22 +72,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: 1,
-                toughness: 1,
-            }),
+            StaticAbilityFragment::attachment_stats(1, 1),
             StaticAbilityFragment::AttachmentKeywords(Keywords::TRAMPLE),
         ],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 1,
-                toughness: 1,
-            },
-            keywords: Keywords::TRAMPLE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -1,13 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 2,
-                toughness: 0,
-            },
-            keywords: Keywords::VIGILANCE,
-        }),
         attached_subtype: Some("Knight"),
         ..CardExtras::EMPTY
     },
@@ -17,10 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[
             StaticAbilityFragment::AttachedSubtype("Knight"),
             StaticAbilityFragment::AttachmentKeywords(Keywords::VIGILANCE),
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: 2,
-                toughness: 0,
-            }),
+            StaticAbilityFragment::attachment_stats(2, 0),
         ],
     }],
     triggers: &[TriggeredAbility {

@@ -4,23 +4,12 @@ use rustmage_core::cards::authored::{CardExtras, CardRules, object, one};
 use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::{cards::*, engine::*};
 
-const CREATURE_AURA: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
-};
 const GROUNDED: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Filtered {
         base: &TargetRule::Creature,
         predicate: &TargetPredicate::WithoutKeyword(Keywords::FLYING),
     })),
-    aura: Some(CREATURE_AURA),
+    aura: Some(AuraSpec::CREATURE),
     ..CardRules::EMPTY
 };
 
@@ -54,7 +43,7 @@ const FORM: CardRules = CardRules {
 };
 const FROG: CardRules = CardRules {
     effect: Effect::Aura(one(object(1))),
-    aura: Some(CREATURE_AURA),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Type,

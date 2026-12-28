@@ -3,14 +3,6 @@ const BONUS: Stats = Stats {
     power: 3,
     toughness: 3,
 };
-const ENCHANT: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: BONUS,
-        keywords: Keywords::NONE,
-    },
-};
 const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
@@ -26,7 +18,7 @@ const GROUPS: &[StaticAbilityGroup] = &[
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(ENCHANT),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: GROUPS,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::AtStep {

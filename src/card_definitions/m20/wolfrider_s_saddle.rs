@@ -22,15 +22,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         exhaust: false,
         once_per_turn: false,
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 1,
-                toughness: 1,
-            },
-            keywords: Keywords::MAX_ONE_BLOCKER,
-        }),
-        ..CardExtras::EMPTY
-    },
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Modify,
+        fragments: &[
+            StaticAbilityFragment::attachment_stats(1, 1),
+            StaticAbilityFragment::AttachmentRule(Keywords::MAX_ONE_BLOCKER),
+        ],
+    }],
     ..CardRules::EMPTY
 };

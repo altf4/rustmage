@@ -1,10 +1,3 @@
-const EQUIPPED: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 const COMBAT_KEYWORDS: Keywords = Keywords::FIRST_STRIKE.union(Keywords::TRAMPLE);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -37,10 +30,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::AttachedTurnKeywords(COMBAT_KEYWORDS)],
     }],
-    extras: &CardExtras {
-        equipment: Some(EQUIPPED),
-        attached_turn_keywords: COMBAT_KEYWORDS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

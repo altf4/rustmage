@@ -1671,6 +1671,10 @@ pub enum StaticAbilityFragment {
 }
 
 impl StaticAbilityFragment {
+    pub const fn attachment_stats(power: i128, toughness: i128) -> Self {
+        Self::AttachmentStats(Stats { power, toughness })
+    }
+
     #[doc(hidden)]
     pub fn controlled_subtype_mana_template(
         self,

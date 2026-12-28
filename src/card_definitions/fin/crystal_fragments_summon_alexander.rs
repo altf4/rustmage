@@ -48,10 +48,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     extras: &CardExtras {
         transforming_double_face: true,
-        equipment: Some(EquipmentSpec {
-            stats: BONUS,
-            keywords: Keywords::NONE,
-        }),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

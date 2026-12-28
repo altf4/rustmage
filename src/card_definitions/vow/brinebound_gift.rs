@@ -9,17 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         min_mana: 0,
         max_mana: u32::MAX,
     })),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrTargetedByAuraSpell {
             enchanted_creature: true,

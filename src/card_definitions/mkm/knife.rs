@@ -44,16 +44,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::AttachedTurnKeywords(Keywords::FIRST_STRIKE),
         ],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        attached_turn_keywords: Keywords::FIRST_STRIKE,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

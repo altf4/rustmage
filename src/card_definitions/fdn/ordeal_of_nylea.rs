@@ -1,17 +1,7 @@
 // Directly authored from complete pinned Oracle and XMage executable behavior.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::EquippedAttacks,

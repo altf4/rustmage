@@ -117,16 +117,6 @@ const EQUIPMENT_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const EQUIPMENT: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: EQUIPMENT_GROUPS,
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::HEXPROOF_MONOCOLORED,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const BOLT: CardRules = CardRules {

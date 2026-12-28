@@ -45,19 +45,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStats(Stats {
-            power: 2,
-            toughness: 1,
-        })],
+        fragments: &[StaticAbilityFragment::attachment_stats(2, 1)],
     }],
     extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 2,
-                toughness: 1,
-            },
-            keywords: Keywords::NONE,
-        }),
         activation_target_counter_discounts: &[(0, CounterKind::PlusOne)],
         ..CardExtras::EMPTY
     },

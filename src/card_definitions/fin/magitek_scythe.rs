@@ -1,17 +1,9 @@
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 2,
-        toughness: 1,
-    },
-    keywords: Keywords::NONE,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStats(BONUS.stats)],
+        fragments: &[StaticAbilityFragment::attachment_stats(2, 1)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
@@ -43,9 +35,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: true,
         once_per_turn: false,
     }],
-    extras: &CardExtras {
-        equipment: Some(BONUS),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

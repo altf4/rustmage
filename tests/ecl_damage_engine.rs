@@ -448,17 +448,7 @@ fn toxic_aggregates_a_recipient_and_restores_before_replacement_order() {
 
 #[test]
 fn toxic_adds_temporary_and_attached_instances_in_ability_timestamp_order() {
-    const AURA: AuraSpec = AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    };
+    const AURA: AuraSpec = AuraSpec::CREATURE;
     const TOXIC_AURA: CardRules = CardRules {
         effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(CREATURE))),
         aura: Some(AURA),

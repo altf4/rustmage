@@ -60,22 +60,11 @@ const CREATURE: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const BONUS: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 1,
-            toughness: 1,
-        },
-        keywords: Keywords::NONE,
-    },
-};
 const AURA_GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStats(BONUS.bonus.stats)],
+        fragments: &[StaticAbilityFragment::attachment_stats(1, 1)],
     },
     StaticAbilityGroup {
         line: 1,
@@ -95,7 +84,7 @@ const AURA_GROUPS: &[StaticAbilityGroup] = &[
 const AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
     static_groups: AURA_GROUPS,
-    aura: Some(BONUS),
+    aura: Some(AuraSpec::CREATURE),
     ..CardRules::EMPTY
 };
 const FLASHBACK: CardRules = CardRules {

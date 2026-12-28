@@ -36,24 +36,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,
-        first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStatsBySourceStat {
-            value: CONTROLLED_GATES,
-            factor: Stats {
-                power: 1,
-                toughness: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::AttachmentKeywords(Keywords::VIGILANCE.union(Keywords::MENACE)),
+            StaticAbilityFragment::AttachmentStatsBySourceStat {
+                value: CONTROLLED_GATES,
+                factor: Stats {
+                    power: 1,
+                    toughness: 0,
+                },
             },
-        }],
+        ],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::VIGILANCE.union(Keywords::MENACE),
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

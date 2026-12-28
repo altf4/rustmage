@@ -33,15 +33,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::creature_you_control()),
         program: &[Instruction::AttachSource],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

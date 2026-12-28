@@ -233,17 +233,7 @@ const LEGENDARY_CREATURE_AURA: CardRules = CardRules {
         base: &TargetRule::Creature,
         predicate: &TargetPredicate::Legendary,
     }))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     extras: &CardExtras {
         enchant_legendary: true,
         ..CardExtras::EMPTY
@@ -327,17 +317,7 @@ fn sacrificing_an_aura_preserves_its_bearer_and_uses_last_known_shared_types() {
     };
     const AURA: CardRules = CardRules {
         effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-        aura: Some(AuraSpec {
-            kinds: 1,
-            relation: -1,
-            bonus: EquipmentSpec {
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            },
-        }),
+        aura: Some(AuraSpec::CREATURE),
         activated: &[ActivatedAbility {
             cost: ActivationCost {
                 sacrifice: true,

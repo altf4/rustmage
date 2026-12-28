@@ -1,17 +1,10 @@
 // Directly authored from the paired Oracle and pinned XMage sources.
-const DOUBLE_OVERDRIVE: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 2,
-        toughness: 0,
-    },
-    keywords: Keywords::DOUBLE_STRIKE,
-};
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
     fragments: &[
-        StaticAbilityFragment::AttachmentStats(DOUBLE_OVERDRIVE.stats),
-        StaticAbilityFragment::AttachmentKeywords(DOUBLE_OVERDRIVE.keywords),
+        StaticAbilityFragment::attachment_stats(2, 0),
+        StaticAbilityFragment::AttachmentKeywords(Keywords::DOUBLE_STRIKE),
     ],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -32,9 +25,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         once_per_turn: false,
     }],
     static_groups: GROUPS,
-    extras: &CardExtras {
-        equipment: Some(DOUBLE_OVERDRIVE),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

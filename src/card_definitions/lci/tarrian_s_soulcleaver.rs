@@ -1,10 +1,3 @@
-const EQUIPMENT: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::VIGILANCE,
-};
 const GRANT: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
@@ -16,10 +9,6 @@ const GRANT: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GRANT,
-    extras: &CardExtras {
-        equipment: Some(EQUIPMENT),
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::PermanentToGraveyard {
             kinds: 1 | 16,

@@ -1,18 +1,7 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 3,
-        toughness: 0,
-    },
-    keywords: Keywords::FIRST_STRIKE,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CreatureOrVehicle { relation: -1 })),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: BONUS,
-    }),
+    aura: Some(AuraSpec::CREATURE),
     extras: &CardExtras {
         aura_kind_or_subtype: Some("Vehicle"),
         ..CardExtras::EMPTY
@@ -35,8 +24,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 2,
             first_layer: AbilityLayer::Ability,
             fragments: &[
-                StaticAbilityFragment::AttachmentStats(BONUS.stats),
-                StaticAbilityFragment::AttachmentKeywords(BONUS.keywords),
+                StaticAbilityFragment::attachment_stats(3, 0),
+                StaticAbilityFragment::AttachmentKeywords(Keywords::FIRST_STRIKE),
             ],
         },
     ],

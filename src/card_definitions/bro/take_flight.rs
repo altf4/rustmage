@@ -9,17 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         min_mana: 0,
         max_mana: u32::MAX,
     })),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 1,
-                toughness: 0,
-            },
-            keywords: Keywords::FLYING,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::GrantedAttacks,
         targets: TargetPlan::NONE,
@@ -29,10 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: 1,
-                toughness: 0,
-            }),
+            StaticAbilityFragment::attachment_stats(1, 0),
             StaticAbilityFragment::AttachmentKeywords(Keywords::FLYING),
             StaticAbilityFragment::AttachmentTrigger(0),
         ],

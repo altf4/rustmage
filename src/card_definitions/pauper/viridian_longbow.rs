@@ -1,10 +1,3 @@
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
@@ -47,10 +40,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap_attachment: false,
         }],
     }],
-    extras: &CardExtras {
-        equipment: Some(BONUS),
-        ..CardExtras::EMPTY
-    },
 
     ..CardRules::EMPTY
 };

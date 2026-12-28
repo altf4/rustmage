@@ -1,18 +1,6 @@
-const LAND_AURA: AuraSpec = AuraSpec {
-    kinds: 2,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(object(2))),
-    aura: Some(LAND_AURA),
+    aura: Some(AuraSpec::LAND),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,

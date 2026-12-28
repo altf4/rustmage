@@ -3,17 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
         TargetRule::CreatureOrVehicle { relation: -1 },
     ))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     extras: &CardExtras {
         aura_kind_or_subtype: Some("Vehicle"),
         ..CardExtras::EMPTY

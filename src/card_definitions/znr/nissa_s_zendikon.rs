@@ -4,17 +4,7 @@ const KEYWORDS: Keywords = Keywords::REACH.union(Keywords::HASTE);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(object(2))),
-    aura: Some(AuraSpec {
-        kinds: 2,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: KEYWORDS,
-        },
-    }),
+    aura: Some(AuraSpec::LAND),
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Type,

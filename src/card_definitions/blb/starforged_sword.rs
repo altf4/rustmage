@@ -1,10 +1,3 @@
-const EQUIPPED_BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 3,
-        toughness: 3,
-    },
-    keywords: Keywords::NONE,
-};
 const EQUIP_TARGET: TargetPlan =
     TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control()));
 
@@ -41,12 +34,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 2,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(EQUIPPED_BONUS.stats),
+            StaticAbilityFragment::attachment_stats(3, 3),
             StaticAbilityFragment::RemoveAttachedKeywords(Keywords::FLYING),
         ],
     }],
     extras: &CardExtras {
-        equipment: Some(EQUIPPED_BONUS),
         gift: Some(GiftSpec {
             kind: GiftKind::TappedFish,
             token: Some(Card(5317)),

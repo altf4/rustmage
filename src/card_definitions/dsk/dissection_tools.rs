@@ -1,10 +1,3 @@
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-    keywords: Keywords::DEATHTOUCH.union(Keywords::LIFELINK),
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
@@ -19,8 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(BONUS.stats),
-            StaticAbilityFragment::AttachmentKeywords(BONUS.keywords),
+            StaticAbilityFragment::attachment_stats(2, 2),
+            StaticAbilityFragment::AttachmentKeywords(
+                Keywords::DEATHTOUCH.union(Keywords::LIFELINK),
+            ),
         ],
     }],
     activated: &[ActivatedAbility {
@@ -49,9 +44,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: true,
         once_per_turn: false,
     }],
-    extras: &CardExtras {
-        equipment: Some(BONUS),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

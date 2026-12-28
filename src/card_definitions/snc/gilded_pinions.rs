@@ -29,15 +29,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::AttachmentKeywords(Keywords::FLYING)],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::FLYING,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

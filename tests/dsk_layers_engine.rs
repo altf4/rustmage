@@ -43,17 +43,7 @@ const BOOST: CardRules = CardRules {
 
 const SILENCER: CardRules = CardRules {
     effect: Effect::Aura(CREATURE),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Type,
@@ -288,19 +278,11 @@ fn permanent_additive_color_follows_setter_timestamps_and_survives_ability_loss(
 
 #[test]
 fn attached_hexproof_lasts_only_for_the_exact_auras_entry_turn() {
-    use rustmage_core::cards::authored::CardExtras;
     const BONUS: Stats = Stats {
         power: 1,
         toughness: 1,
     };
-    const AURA: AuraSpec = AuraSpec {
-        kinds: 1,
-        relation: 0,
-        bonus: EquipmentSpec {
-            stats: BONUS,
-            keywords: Keywords::NONE,
-        },
-    };
+    const AURA: AuraSpec = AuraSpec::YOUR_CREATURE;
     const GROUPS: &[StaticAbilityGroup] = &[
         StaticAbilityGroup {
             line: 1,

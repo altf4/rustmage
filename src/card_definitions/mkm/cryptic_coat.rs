@@ -1,11 +1,4 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -38,13 +31,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Modify,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(BONUS.stats),
+            StaticAbilityFragment::attachment_stats(1, 0),
             StaticAbilityFragment::AttachmentRule(Keywords::CANT_BE_BLOCKED),
         ],
     }],
-    extras: &CardExtras {
-        equipment: Some(BONUS),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

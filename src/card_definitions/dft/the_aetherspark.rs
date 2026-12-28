@@ -31,13 +31,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         starting_loyalty: 4,
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {

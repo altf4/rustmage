@@ -48,10 +48,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: 1,
-                toughness: 1,
-            }),
+            StaticAbilityFragment::attachment_stats(1, 1),
             StaticAbilityFragment::AttachmentKeywords(
                 Keywords::DOUBLE_STRIKE.union(Keywords::TRAMPLE),
             ),
@@ -59,13 +56,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         opening_hand_battlefield: true,
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 1,
-                toughness: 1,
-            },
-            keywords: Keywords::DOUBLE_STRIKE.union(Keywords::TRAMPLE),
-        }),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

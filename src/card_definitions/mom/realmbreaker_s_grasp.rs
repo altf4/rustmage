@@ -26,13 +26,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(AuraSpec {
         kinds: 1 | 16,
         relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
     }),
     static_groups: AURA_RESTRICTIONS,
     extras: &CardExtras {

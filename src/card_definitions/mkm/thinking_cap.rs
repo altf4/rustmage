@@ -41,12 +41,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         EQUIP,
     ],
     static_groups: STATIC,
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: BONUS,
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

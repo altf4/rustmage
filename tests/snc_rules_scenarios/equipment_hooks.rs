@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -31,16 +31,6 @@ const BLOCKER_GEAR: CardRules = CardRules {
             tap_attachment: false,
         }],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -61,10 +51,7 @@ const END_STEP_EQUIPMENT: CardRules = CardRules {
             first_layer: AbilityLayer::Ability,
             fragments: &[
                 StaticAbilityFragment::AttachmentTrigger(0),
-                StaticAbilityFragment::AttachmentStats(Stats {
-                    power: 3,
-                    toughness: 3,
-                }),
+                StaticAbilityFragment::attachment_stats(3, 3),
             ],
         },
         StaticAbilityGroup {
@@ -75,16 +62,6 @@ const END_STEP_EQUIPMENT: CardRules = CardRules {
             )],
         },
     ],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 3,
-                toughness: 3,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

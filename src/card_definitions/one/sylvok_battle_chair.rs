@@ -1,11 +1,3 @@
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 4,
-        toughness: 4,
-    },
-    keywords: Keywords::TRAMPLE,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
@@ -17,12 +9,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::AttachmentStats(BONUS.stats)],
+            fragments: &[StaticAbilityFragment::attachment_stats(4, 4)],
         },
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::AttachmentKeywords(BONUS.keywords)],
+            fragments: &[StaticAbilityFragment::AttachmentKeywords(Keywords::TRAMPLE)],
         },
     ],
     activated: &[ActivatedAbility {
@@ -41,9 +33,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: true,
         once_per_turn: false,
     }],
-    extras: &CardExtras {
-        equipment: Some(BONUS),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

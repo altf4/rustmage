@@ -61,17 +61,7 @@ fn a_resolving_snow_spell_retains_colorless_snow_mana_only_for_funded_snow_units
 
 const SNOW_LAND_AURA: CardRules = CardRules {
     effect: Effect::Aura(one(rustmage_core::cards::authored::object(2))),
-    aura: Some(AuraSpec {
-        kinds: 2,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::LAND),
     extras: &CardExtras {
         snow: true,
         ..CardExtras::EMPTY

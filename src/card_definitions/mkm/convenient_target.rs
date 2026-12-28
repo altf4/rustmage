@@ -40,24 +40,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     entry: EntryTapped::Never,
     keywords: Keywords::NONE,
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 1,
-                toughness: 1,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStats(Stats {
-            power: 1,
-            toughness: 1,
-        })],
+        fragments: &[StaticAbilityFragment::attachment_stats(1, 1)],
     }],
     ..CardRules::EMPTY
 };

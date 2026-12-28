@@ -31,13 +31,6 @@ const BACK: CardRules = CardRules {
     aura: Some(AuraSpec {
         kinds: 1 | 64,
         relation: 1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
     }),
     ..CardRules::EMPTY
 };

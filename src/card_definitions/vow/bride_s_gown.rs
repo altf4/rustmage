@@ -1,10 +1,3 @@
-const BASE: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 2,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 const EXTRA: EquipmentSpec = EquipmentSpec {
     stats: Stats {
         power: 0,
@@ -14,15 +7,11 @@ const EXTRA: EquipmentSpec = EquipmentSpec {
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        equipment: Some(BASE),
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(BASE.stats),
+            StaticAbilityFragment::attachment_stats(2, 0),
             StaticAbilityFragment::AttachmentConditionalBonus {
                 condition: StatValue::NamedEquipmentOnControlledCreature("Groom's Finery"),
                 bonus: EXTRA,

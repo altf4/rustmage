@@ -3,13 +3,6 @@ use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::engine::characteristic_layers::AnimationTypeMode;
 use rustmage_core::{cards::*, engine::*};
 
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 const AURA: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Object {
         zone: TargetZone::Battlefield,
@@ -24,7 +17,6 @@ const AURA: CardRules = CardRules {
     aura: Some(AuraSpec {
         kinds: 1 | 16,
         relation: -1,
-        bonus: BONUS,
     }),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,

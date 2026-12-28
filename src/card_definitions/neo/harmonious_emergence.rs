@@ -12,13 +12,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(AuraSpec {
         kinds: 2,
         relation: 0,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::VIGILANCE.union(Keywords::HASTE),
-        },
     }),
     static_groups: &[
         StaticAbilityGroup {

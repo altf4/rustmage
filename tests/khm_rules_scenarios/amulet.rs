@@ -26,10 +26,7 @@ const GEAR: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: 0,
-                toughness: 1,
-            }),
+            StaticAbilityFragment::attachment_stats(0, 1),
             StaticAbilityFragment::EquippedCreatureGrantsSelfKeywordsWhileUntapped(
                 Keywords::HEXPROOF,
             ),
@@ -46,13 +43,6 @@ const BLANK_ATTACHMENT: CardRules = CardRules {
     aura: Some(AuraSpec {
         kinds: 0,
         relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
     }),
     static_groups: &[StaticAbilityGroup {
         line: 0,

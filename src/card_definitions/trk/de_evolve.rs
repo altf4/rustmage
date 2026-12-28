@@ -12,29 +12,21 @@ const OWN_GRAVEYARD_CARDS: StatValue = StatValue::Count(CountFilter {
 });
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: -4,
-                toughness: 0,
-            },
-            keywords: Keywords::CANT_BLOCK,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Type,
-        fragments: &[StaticAbilityFragment::AttachedCharacteristics(
-            &AttachedCharacteristics {
+        fragments: &[
+            StaticAbilityFragment::attachment_stats(-4, 0),
+            StaticAbilityFragment::AttachmentRule(Keywords::CANT_BLOCK),
+            StaticAbilityFragment::AttachedCharacteristics(&AttachedCharacteristics {
                 name: None,
                 form: PermanentForm::Preserve,
                 creature_types: &["Salamander"],
                 colors: &[],
                 base: None,
-            },
-        )],
+            }),
+        ],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AtStep {

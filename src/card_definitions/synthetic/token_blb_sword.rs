@@ -26,12 +26,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         once_per_turn: false,
     }],
     static_groups: EQUIPPED,
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: BOOST,
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

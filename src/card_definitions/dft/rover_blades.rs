@@ -47,13 +47,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     entry: EntryTapped::Never,
     keywords: Keywords::DOUBLE_STRIKE,
     extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::DOUBLE_STRIKE,
-        }),
         vehicle_stats: Some(Stats {
             power: 2,
             toughness: 2,

@@ -89,13 +89,6 @@ const BLUNDERBUSS: CardRules = CardRules {
             program: &[Instruction::DamageScaled(AmountValue::SourcePower)],
         },
     ],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: BONUS,
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const LIFELINK_ARTIFACT: CardRules = CardRules {

@@ -44,13 +44,6 @@ const PREVENT_SACRIFICE_MOVE: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const ZERO_BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 const COLORLESS: Mana = [0, 0, 0, 0, 0, 1];
 const BLUE: Mana = [0, 1, 0, 0, 0, 0];
 const COLORLESS_TAP: ActivatedAbility = ActivatedAbility {
@@ -78,11 +71,7 @@ const BLIGHT: CardRules = CardRules {
         min_mana: 0,
         max_mana: u32::MAX,
     })),
-    aura: Some(AuraSpec {
-        kinds: 2,
-        relation: -1,
-        bonus: ZERO_BONUS,
-    }),
+    aura: Some(AuraSpec::LAND),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,

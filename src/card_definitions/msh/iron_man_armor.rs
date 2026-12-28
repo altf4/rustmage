@@ -3,10 +3,7 @@ const EQUIPPED: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Ability,
     fragments: &[
-        StaticAbilityFragment::AttachmentStats(Stats {
-            power: 2,
-            toughness: 1,
-        }),
+        StaticAbilityFragment::attachment_stats(2, 1),
         StaticAbilityFragment::AttachmentKeywords(Keywords::FLYING),
     ],
 }];
@@ -87,15 +84,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     static_groups: EQUIPPED,
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 2,
-                toughness: 1,
-            },
-            keywords: Keywords::FLYING,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

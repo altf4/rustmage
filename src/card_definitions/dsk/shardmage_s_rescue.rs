@@ -3,14 +3,6 @@ const BONUS: Stats = Stats {
     power: 1,
     toughness: 1,
 };
-const AURA: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: 0,
-    bonus: EquipmentSpec {
-        stats: BONUS,
-        keywords: Keywords::NONE,
-    },
-};
 const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 2,
@@ -38,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         max_mana: u32::MAX,
     })),
     keywords: Keywords::FLASH,
-    aura: Some(AURA),
+    aura: Some(AuraSpec::YOUR_CREATURE),
     static_groups: GROUPS,
     ..CardRules::EMPTY
 };

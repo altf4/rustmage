@@ -1,24 +1,13 @@
-const AURA: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: -5,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
-};
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Modify,
-    fragments: &[StaticAbilityFragment::AttachmentStats(AURA.bonus.stats)],
+    fragments: &[StaticAbilityFragment::attachment_stats(-5, 0)],
 }];
 const DESTROY: &[Instruction] = &[Instruction::DestroyEventPermanent];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AURA),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: GROUPS,
     triggers: &[
         TriggeredAbility {

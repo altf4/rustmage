@@ -1,25 +1,15 @@
 //! Creation completes before a non-target optional exact-source attachment.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-    keywords: Keywords::HASTE.union(Keywords::TRAMPLE),
-};
 const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStats(Stats {
-            power: 1,
-            toughness: 1,
-        })],
+        fragments: &[StaticAbilityFragment::attachment_stats(1, 1)],
     },
     StaticAbilityGroup {
         line: 0,
@@ -32,10 +22,6 @@ const GROUPS: &[StaticAbilityGroup] = &[
 const CREATOR: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
-    extras: &CardExtras {
-        equipment: Some(BONUS),
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         exhaust: false,
         guard: ActivationGuard::Always,

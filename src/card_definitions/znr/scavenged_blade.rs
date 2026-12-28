@@ -1,10 +1,3 @@
-const BLADE: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 2,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 const OWN_CREATURE: TargetPlan = one(TargetRule::creature_you_control());
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -33,11 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStats(BLADE.stats)],
+        fragments: &[StaticAbilityFragment::attachment_stats(2, 0)],
     }],
-    extras: &CardExtras {
-        equipment: Some(BLADE),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

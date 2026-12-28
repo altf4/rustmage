@@ -12038,7 +12038,21 @@ pub struct AuraSpec {
     /// With zero, use the subtype restriction alone when supplied, or allow any permanent.
     pub kinds: u8,
     pub relation: i8,
-    pub bonus: EquipmentSpec,
+}
+
+impl AuraSpec {
+    pub const CREATURE: Self = Self {
+        kinds: 1,
+        relation: -1,
+    };
+    pub const YOUR_CREATURE: Self = Self {
+        kinds: 1,
+        relation: 0,
+    };
+    pub const LAND: Self = Self {
+        kinds: 2,
+        relation: -1,
+    };
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -16353,7 +16367,13 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn attached_turn_keywords(self) -> Keywords {
-        generated::attached_turn_keywords(self)
+        self.static_ability_groups()
+            .iter()
+            .flat_map(|group| group.fragments)
+            .fold(Keywords::NONE, |keywords, fragment| match *fragment {
+                StaticAbilityFragment::AttachedTurnKeywords(value) => keywords.union(value),
+                _ => keywords,
+            })
     }
     #[doc(hidden)]
     pub fn attached_subtype(self) -> Option<&'static str> {
@@ -16868,7 +16888,7 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn equipment(self) -> Option<EquipmentSpec> {
-        generated::equipment(self)
+        (self.is_artifact() && self.has_subtype("Equipment")).then(|| self.fixed_attachment_bonus())
     }
     #[doc(hidden)]
     pub fn role(self) -> Option<RoleKind> {
@@ -16960,11 +16980,36 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn attachment_bonus(self) -> Option<EquipmentSpec> {
-        self.equipment().or_else(|| self.aura().map(|a| a.bonus))
+        if self.aura().is_some() {
+            Some(self.fixed_attachment_bonus())
+        } else {
+            self.equipment()
+        }
     }
+
+    /// Printed, unconditional bonuses for the policy and simple payment
+    /// queries. Actual attachments evaluate these same groups in layer order.
+    #[doc(hidden)]
+    pub fn fixed_attachment_bonus(self) -> EquipmentSpec {
+        let mut stats = Stats::default();
+        let mut keywords = Keywords::NONE;
+        for group in self.static_ability_groups() {
+            for fragment in group.fragments {
+                match *fragment {
+                    StaticAbilityFragment::AttachmentStats(value) => stats += value,
+                    StaticAbilityFragment::AttachmentKeywords(value) => {
+                        keywords = keywords.union(value)
+                    }
+                    _ => {}
+                }
+            }
+        }
+        EquipmentSpec { stats, keywords }
+    }
+
     #[doc(hidden)]
     pub fn is_attachment_source(self) -> bool {
-        self.attachment_bonus().is_some()
+        self.aura().is_some()
             || self.enchants_player()
             || (self.is_artifact() && self.has_subtype("Equipment"))
     }

@@ -2,13 +2,6 @@ const PREVENTION: ReplacementSpec = ReplacementSpec::PreventDamageToEquippedCrea
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
         replacement_effects: &[PREVENTION],
         ..CardExtras::EMPTY
     },

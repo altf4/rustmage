@@ -78,16 +78,6 @@ fn mandatory_attachment_after_control_change(audit: &mut Audit) {
             targets: TargetPlan::NONE,
             program: &[Instruction::JobSelect { token: Card(5328) }],
         }],
-        extras: &CardExtras {
-            equipment: Some(EquipmentSpec {
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            }),
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     const STEAL: CardRules = CardRules {

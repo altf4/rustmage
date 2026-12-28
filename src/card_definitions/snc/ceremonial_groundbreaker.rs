@@ -24,13 +24,6 @@ const fn equip(generic: u32, recipient: TargetRule) -> ActivatedAbility {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: STATS,
-            keywords: Keywords::TRAMPLE,
-        }),
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,

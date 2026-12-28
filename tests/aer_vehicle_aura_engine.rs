@@ -8,20 +8,6 @@ use rustmage_core::{
 
 const P: Player = Player::P0;
 const Q: Player = Player::P1;
-const AERIAL: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-    keywords: Keywords::FLYING,
-};
-const SIEGE: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 3,
-        toughness: 0,
-    },
-    keywords: Keywords::FIRST_STRIKE,
-};
 
 const VEHICLE_ANIMATION: StaticAbilityGroup = StaticAbilityGroup {
     line: 1,
@@ -41,11 +27,7 @@ const AERIAL_RULES: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
         TargetRule::CreatureOrVehicle { relation: -1 },
     ))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: AERIAL,
-    }),
+    aura: Some(AuraSpec::CREATURE),
     extras: &CardExtras {
         aura_kind_or_subtype: Some("Vehicle"),
         ..CardExtras::EMPTY
@@ -56,8 +38,8 @@ const AERIAL_RULES: CardRules = CardRules {
             line: 2,
             first_layer: AbilityLayer::Ability,
             fragments: &[
-                StaticAbilityFragment::AttachmentStats(AERIAL.stats),
-                StaticAbilityFragment::AttachmentKeywords(AERIAL.keywords),
+                StaticAbilityFragment::attachment_stats(2, 2),
+                StaticAbilityFragment::AttachmentKeywords(Keywords::FLYING),
             ],
         },
     ],
@@ -65,19 +47,15 @@ const AERIAL_RULES: CardRules = CardRules {
 };
 
 const SIEGE_RULES: CardRules = CardRules {
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: SIEGE,
-    }),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[
         VEHICLE_ANIMATION,
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Ability,
             fragments: &[
-                StaticAbilityFragment::AttachmentStats(SIEGE.stats),
-                StaticAbilityFragment::AttachmentKeywords(SIEGE.keywords),
+                StaticAbilityFragment::attachment_stats(3, 0),
+                StaticAbilityFragment::AttachmentKeywords(Keywords::FIRST_STRIKE),
             ],
         },
     ],

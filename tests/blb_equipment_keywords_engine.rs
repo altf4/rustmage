@@ -12,10 +12,7 @@ const SWORD: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::RemoveAttachedKeywords(Keywords::FLYING),
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: 3,
-                toughness: 3,
-            }),
+            StaticAbilityFragment::attachment_stats(3, 3),
         ],
     }],
     ..CardRules::EMPTY

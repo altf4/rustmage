@@ -1,11 +1,3 @@
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-    keywords: Keywords::FLYING,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
@@ -13,12 +5,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Type,
         fragments: &[
             StaticAbilityFragment::AttachedSubtype("Bird"),
-            StaticAbilityFragment::AttachmentKeywords(BONUS.keywords),
-            StaticAbilityFragment::AttachmentStats(BONUS.stats),
+            StaticAbilityFragment::AttachmentKeywords(Keywords::FLYING),
+            StaticAbilityFragment::attachment_stats(1, 0),
         ],
     }],
     extras: &CardExtras {
-        equipment: Some(BONUS),
         attached_subtype: Some("Bird"),
         ..CardExtras::EMPTY
     },

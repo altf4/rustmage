@@ -432,13 +432,6 @@ fn the_library_choice_belongs_to_the_owner_and_temporary_control_ends_after_the_
     assert_eq!(root.state.rng, rolls);
 }
 
-const NO_BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 const ANY_NONLAND: TargetRule = TargetRule::Object {
     zone: TargetZone::Battlefield,
     kinds: 0,
@@ -454,7 +447,6 @@ pub(super) const TREASURE_AURA: CardRules = CardRules {
     aura: Some(AuraSpec {
         kinds: 0,
         relation: -1,
-        bonus: NO_BONUS,
     }),
     static_groups: &[StaticAbilityGroup {
         line: 0,
@@ -625,11 +617,7 @@ fn treasure_aura_keeps_color_and_counters_and_funds_an_actual_spell_by_sacrifici
 const HAS_RED: StatValue = StatValue::AttachedPermanentHasColor(ChoiceColor::Red);
 const RED_AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: NO_BONUS,
-    }),
+    aura: Some(AuraSpec::CREATURE),
     keywords: Keywords::FLASH,
     static_groups: &[
         StaticAbilityGroup {

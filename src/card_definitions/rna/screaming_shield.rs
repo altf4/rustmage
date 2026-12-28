@@ -1,18 +1,10 @@
-const SHIELD: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 3,
-    },
-    keywords: Keywords::NONE,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(SHIELD.stats),
+            StaticAbilityFragment::attachment_stats(0, 3),
             StaticAbilityFragment::AttachmentActivation {
                 ability: 0,
                 tap_attachment: false,
@@ -54,9 +46,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             once_per_turn: false,
         },
     ],
-    extras: &CardExtras {
-        equipment: Some(SHIELD),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

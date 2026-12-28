@@ -35,24 +35,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: 0,
-                toughness: 1,
-            }),
+            StaticAbilityFragment::attachment_stats(0, 1),
             StaticAbilityFragment::EquippedCreatureGrantsSelfKeywordsWhileUntapped(
                 Keywords::HEXPROOF,
             ),
         ],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 1,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

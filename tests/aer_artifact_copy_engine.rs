@@ -23,13 +23,6 @@ const PRODUCTION: CardRules = CardRules {
     aura: Some(AuraSpec {
         kinds: 16,
         relation: 0,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
     }),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AtStep {

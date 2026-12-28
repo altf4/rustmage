@@ -1187,74 +1187,26 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 continue;
             }
             if CharacteristicWorld::attached(self, self.object_ref(source), id) {
-                if let Some(evaluation) = &evaluation {
-                    for (index, group) in object.card.static_ability_groups().iter().enumerate() {
-                        if !evaluation.group_available(self.object_ref(source), index) {
-                            continue;
-                        }
-                        for fragment in group.fragments {
-                            match *fragment {
-                                StaticAbilityFragment::AttachmentStats(value) => stats += value,
-                                StaticAbilityFragment::AttachmentConditionalBonus {
-                                    condition,
-                                    bonus,
-                                } if self.stat_value(
-                                    condition,
-                                    self.reference(source),
-                                    object.controller,
-                                ) != 0 =>
-                                {
-                                    stats += bonus.stats;
-                                    keywords = keywords.union(bonus.keywords);
-                                }
-                                StaticAbilityFragment::AttachmentStatsPerAttachment(value) => {
-                                    stats += scale_by_attachments(value);
-                                }
-                                StaticAbilityFragment::AttachmentStatsBySourceStat {
-                                    value,
-                                    factor,
-                                } if self.kinds(id) & 1 != 0 => {
-                                    stats += scale_for(source, value, factor);
-                                }
-                                StaticAbilityFragment::AttachmentStatsByRecipientStat {
-                                    value,
-                                    factor,
-                                } => {
-                                    stats += scale_for(id, value, factor);
-                                }
-                                StaticAbilityFragment::AttachmentTurnStats(value)
-                                    if object.controller == self.state.active =>
-                                {
-                                    stats += value
-                                }
-                                StaticAbilityFragment::AttachmentKeywords(value) => {
-                                    keywords = keywords.union(value)
-                                }
-                                StaticAbilityFragment::AttachedTurnKeywords(value)
-                                    if object.controller == self.state.active =>
-                                {
-                                    keywords = keywords.union(value)
-                                }
-                                _ => (),
-                            }
-                        }
+                for (index, group) in object.card.static_ability_groups().iter().enumerate() {
+                    if evaluation.is_some_and(|evaluation| {
+                        !evaluation.group_available(self.object_ref(source), index)
+                    }) {
+                        continue;
                     }
-                    continue;
-                }
-                if let Some(spec) = object.card.attachment_bonus() {
-                    stats += spec.stats;
-                    keywords = keywords.union(spec.keywords);
-                }
-                if object.controller == self.state.active {
-                    keywords = keywords.union(object.card.attached_turn_keywords());
-                }
-                for group in object.card.static_ability_groups() {
                     for fragment in group.fragments {
                         match *fragment {
-                            StaticAbilityFragment::AttachmentTurnStats(value)
-                                if object.controller == self.state.active =>
+                            StaticAbilityFragment::AttachmentStats(value) => stats += value,
+                            StaticAbilityFragment::AttachmentConditionalBonus {
+                                condition,
+                                bonus,
+                            } if self.stat_value(
+                                condition,
+                                self.reference(source),
+                                object.controller,
+                            ) != 0 =>
                             {
-                                stats += value
+                                stats += bonus.stats;
+                                keywords = keywords.union(bonus.keywords);
                             }
                             StaticAbilityFragment::AttachmentStatsPerAttachment(value) => {
                                 stats += scale_by_attachments(value);
@@ -1271,28 +1223,29 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             } => {
                                 stats += scale_for(id, value, factor);
                             }
-                            StaticAbilityFragment::AttachmentConditionalBonus {
-                                condition,
-                                bonus,
-                            } if self.stat_value(
-                                condition,
-                                self.reference(source),
-                                object.controller,
-                            ) != 0 =>
+                            StaticAbilityFragment::AttachmentTurnStats(value)
+                                if object.controller == self.state.active =>
                             {
-                                stats += bonus.stats;
-                                keywords = keywords.union(bonus.keywords);
+                                stats += value
+                            }
+                            StaticAbilityFragment::AttachmentKeywords(value) => {
+                                keywords = keywords.union(value)
+                            }
+                            StaticAbilityFragment::AttachedTurnKeywords(value)
+                                if object.controller == self.state.active =>
+                            {
+                                keywords = keywords.union(value)
                             }
                             StaticAbilityFragment::AttachmentTurnChoiceKeywords {
                                 own_turn,
                                 other_turn,
                             } => {
-                                let grant = if object.controller == self.state.active {
-                                    own_turn
-                                } else {
-                                    other_turn
-                                };
-                                keywords = keywords.union(grant);
+                                keywords =
+                                    keywords.union(if object.controller == self.state.active {
+                                        own_turn
+                                    } else {
+                                        other_turn
+                                    });
                             }
                             _ => (),
                         }

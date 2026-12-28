@@ -10,17 +10,7 @@ use rustmage_core::{
 const P: Player = Player::P0;
 
 const GRACE: CardRules = CardRules {
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: 0,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::YOUR_CREATURE),
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
         TargetRule::creature_you_control(),
     ))),
@@ -271,17 +261,7 @@ fn other_horses_are_indestructible_even_if_they_are_not_creatures() {
         ..CardRules::EMPTY
     };
     const KINDRED_AURA: CardRules = CardRules {
-        aura: Some(AuraSpec {
-            kinds: 1,
-            relation: 0,
-            bonus: EquipmentSpec {
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            },
-        }),
+        aura: Some(AuraSpec::YOUR_CREATURE),
         effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
             TargetRule::creature_you_control(),
         ))),
@@ -564,17 +544,7 @@ fn grace_drops_the_original_seat_witness_after_a_printed_redirect() {
             min_mana: 0,
             max_mana: u32::MAX,
         }))),
-        aura: Some(AuraSpec {
-            kinds: 1,
-            relation: -1,
-            bonus: EquipmentSpec {
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            },
-        }),
+        aura: Some(AuraSpec::CREATURE),
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Rule,

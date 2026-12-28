@@ -8,13 +8,6 @@ const EQUIPPED: LiveStaticEffect = LiveStaticEffect {
     keywords: Keywords::NONE,
     cannot_block_subtype: None,
 };
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::FLYING,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
@@ -42,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::AttachmentKeywords(BONUS.keywords)],
+            fragments: &[StaticAbilityFragment::AttachmentKeywords(Keywords::FLYING)],
         },
         StaticAbilityGroup {
             line: 2,
@@ -51,7 +44,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     extras: &CardExtras {
-        equipment: Some(BONUS),
         live_static_effects: &[EQUIPPED],
         ..CardExtras::EMPTY
     },

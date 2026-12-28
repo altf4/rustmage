@@ -34,10 +34,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: BONUS,
-            keywords: GRANTED,
-        }),
         cost_reductions: &[DISCOUNT],
         ..CardExtras::EMPTY
     },

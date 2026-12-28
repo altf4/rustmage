@@ -99,26 +99,14 @@ const NURSE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const fn creature_aura(power: i128, toughness: i128) -> AuraSpec {
-    AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats { power, toughness },
-            keywords: Keywords::NONE,
-        },
-    }
-}
 const MANTLE: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(creature_aura(2, 2)),
+    aura: Some(AuraSpec::CREATURE),
     keywords: Keywords::FLASH,
     static_groups: &[StaticAbilityGroup {
         line: 3,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStats(
-            creature_aura(2, 2).bonus.stats,
-        )],
+        fragments: &[StaticAbilityFragment::attachment_stats(2, 2)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
@@ -135,25 +123,32 @@ const MANTLE: CardRules = CardRules {
 };
 const CONVICTION: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(creature_aura(1, 1)),
+    aura: Some(AuraSpec::CREATURE),
     keywords: Keywords::FLASH,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::AttachmentConditionalBonus {
-            condition: StatValue::AtLeast {
-                value: &StatValue::OpponentPoisonCounters,
-                minimum: 3,
-            },
-            bonus: EquipmentSpec {
-                stats: Stats {
-                    power: 1,
-                    toughness: 0,
+    static_groups: &[
+        StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Modify,
+            fragments: &[StaticAbilityFragment::attachment_stats(1, 1)],
+        },
+        StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::AttachmentConditionalBonus {
+                condition: StatValue::AtLeast {
+                    value: &StatValue::OpponentPoisonCounters,
+                    minimum: 3,
                 },
-                keywords: Keywords::FIRST_STRIKE,
-            },
-        }],
-    }],
+                bonus: EquipmentSpec {
+                    stats: Stats {
+                        power: 1,
+                        toughness: 0,
+                    },
+                    keywords: Keywords::FIRST_STRIKE,
+                },
+            }],
+        },
+    ],
     ..CardRules::EMPTY
 };
 

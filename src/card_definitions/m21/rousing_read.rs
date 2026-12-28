@@ -1,18 +1,6 @@
-const ENCHANT: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 1,
-            toughness: 1,
-        },
-        keywords: Keywords::FLYING,
-    },
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(ENCHANT),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
@@ -25,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(ENCHANT.bonus.stats),
+            StaticAbilityFragment::attachment_stats(1, 1),
             StaticAbilityFragment::AttachmentKeywords(Keywords::FLYING),
         ],
     }],

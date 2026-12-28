@@ -2,10 +2,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
     fragments: &[
-        StaticAbilityFragment::AttachmentStats(Stats {
-            power: 1,
-            toughness: 0,
-        }),
+        StaticAbilityFragment::attachment_stats(1, 0),
         StaticAbilityFragment::AttachmentKeywords(Keywords::TRAMPLE),
     ],
 }];
@@ -53,16 +50,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cycling: false,
         exhaust: false,
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 1,
-                toughness: 0,
-            },
-            keywords: Keywords::TRAMPLE,
-        }),
-        ..CardExtras::EMPTY
-    },
     static_groups: GROUPS,
 
     ..CardRules::EMPTY

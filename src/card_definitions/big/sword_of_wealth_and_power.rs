@@ -12,22 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::AttachmentStats(Stats {
-                power: 2,
-                toughness: 2,
-            })],
+            fragments: &[StaticAbilityFragment::attachment_stats(2, 2)],
         },
     ],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 2,
-                toughness: 2,
-            },
-            keywords: Keywords::PROTECTION_INSTANT_SORCERY,
-        }),
-        ..CardExtras::EMPTY
-    },
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::PlayerDamaged {

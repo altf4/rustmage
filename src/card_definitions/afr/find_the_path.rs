@@ -25,17 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ManaProduction::Fixed([0, 0, 0, 0, 2, 0]),
         )],
     }],
-    aura: Some(AuraSpec {
-        kinds: 2,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::LAND),
 
     ..CardRules::EMPTY
 };

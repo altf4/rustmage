@@ -94954,10 +94954,6 @@
       "&'static [StaticModifier]"
     ],
     [
-      "equipment",
-      "Option<EquipmentSpec>"
-    ],
-    [
       "live_static_effects",
       "&'static [LiveStaticEffect]"
     ],
@@ -95012,10 +95008,6 @@
     [
       "attached_subtype",
       "Option<&'static str>"
-    ],
-    [
-      "attached_turn_keywords",
-      "Keywords"
     ],
     [
       "dynamic_stats",

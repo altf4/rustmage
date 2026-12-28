@@ -1,7 +1,7 @@
 //! A sacrificed attachment uses its last exact recipient through the end step.
 use crate::support::*;
 use crate::thb::branch;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const WINGS: CardRules = CardRules {
@@ -26,16 +26,6 @@ const WINGS: CardRules = CardRules {
             Instruction::SacrificeAttachedAtNextEndStep,
         ],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

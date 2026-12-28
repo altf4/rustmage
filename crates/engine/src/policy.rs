@@ -150,14 +150,15 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
     let aura_score = |card: crate::Card, target: Target| {
         // A permanent returning as an Aura can lack printed Aura effects.
         // Every offered attachment is legal. Give those hosts equal weight.
-        let Some(aura) = card.aura() else {
+        if card.aura().is_none() {
             return 0;
-        };
+        }
+        let bonus = card.fixed_attachment_bonus();
         let beneficial = !card.controls_attached()
-            && aura.bonus.stats.power >= 0
-            && aura.bonus.stats.toughness >= 0
-            && !aura.bonus.keywords.contains(crate::Keywords::DEFENDER)
-            && !aura.bonus.keywords.contains(crate::Keywords::CANT_BLOCK);
+            && bonus.stats.power >= 0
+            && bonus.stats.toughness >= 0
+            && !bonus.keywords.contains(crate::Keywords::DEFENDER)
+            && !bonus.keywords.contains(crate::Keywords::CANT_BLOCK);
         let own = matches!(target, Target::Card(id) if observation.objects.iter().any(|o|o.id==id && o.controller==actor));
         if own == beneficial { 70 } else { -10 }
     };

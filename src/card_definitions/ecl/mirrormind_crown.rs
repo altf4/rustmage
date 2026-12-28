@@ -45,13 +45,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         replacement_effects: &[ReplacementSpec::FirstTokensCopyAttached],
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

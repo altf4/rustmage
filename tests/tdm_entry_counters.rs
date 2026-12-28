@@ -262,13 +262,6 @@ const FAILED_AURA: CardRules = CardRules {
     aura: Some(AuraSpec {
         kinds: 64,
         relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
     }),
     ..CardRules::EMPTY
 };

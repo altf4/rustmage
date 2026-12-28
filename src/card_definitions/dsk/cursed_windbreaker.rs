@@ -1,11 +1,3 @@
-const EQUIPPED: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::FLYING,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
@@ -36,9 +28,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: true,
         once_per_turn: false,
     }],
-    extras: &CardExtras {
-        equipment: Some(EQUIPPED),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

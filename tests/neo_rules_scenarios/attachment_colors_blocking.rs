@@ -20,17 +20,7 @@ const SET: AttachedCharacteristics = AttachedCharacteristics {
 const fn aura(groups: &'static [StaticAbilityGroup]) -> CardRules {
     CardRules {
         effect: Effect::Aura(one(TargetRule::Creature)),
-        aura: Some(AuraSpec {
-            kinds: 1,
-            relation: 0,
-            bonus: EquipmentSpec {
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            },
-        }),
+        aura: Some(AuraSpec::YOUR_CREATURE),
         static_groups: groups,
         ..CardRules::EMPTY
     }

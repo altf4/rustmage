@@ -1,16 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 1,
-                toughness: 1,
-            },
-            keywords: Keywords::TRAMPLE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Graveyard,
         guard: ActivationGuard::Always,
@@ -26,6 +16,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         once_per_turn: false,
         cycling: false,
         exhaust: false,
+    }],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::attachment_stats(1, 1),
+            StaticAbilityFragment::AttachmentKeywords(Keywords::TRAMPLE),
+        ],
     }],
     ..CardRules::EMPTY
 };

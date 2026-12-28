@@ -375,7 +375,6 @@ pub(super) fn physical_identity(card: Card) -> Option<&'static str> { (catalogue
 pub(super) fn token_info(card: Card) -> Option<&'static TokenInfo> { (catalogue().token_info)(card) }
 pub(super) fn emblem_info(card: Card) -> Option<&'static EmblemInfo> { (catalogue().emblem_info)(card) }
 pub(super) fn static_modifiers(card: Card) -> &'static [StaticModifier] { super::authored::extras(card).static_modifiers }
-pub(super) fn equipment(card: Card) -> Option<EquipmentSpec> { super::authored::extras(card).equipment }
 pub(super) fn live_static_effects(card: Card) -> &'static [LiveStaticEffect] { super::authored::extras(card).live_static_effects }
 pub(super) fn base_stat_setter(card: Card) -> Option<BaseStatSetter> { super::authored::extras(card).base_stat_setter }
 pub(super) fn combat_restriction(card: Card) -> Option<CombatRestriction> { super::authored::extras(card).combat_restriction }
@@ -390,7 +389,6 @@ pub(super) fn warp_cost(card: Card) -> Option<ManaCost> { super::authored::extra
 pub(super) fn vehicle_stats(card: Card) -> Option<Stats> { super::authored::extras(card).vehicle_stats }
 pub(super) fn replacement_effects(card: Card) -> &'static [ReplacementSpec] { super::authored::extras(card).replacement_effects }
 pub(super) fn attached_subtype(card: Card) -> Option<&'static str> { super::authored::extras(card).attached_subtype }
-pub(super) fn attached_turn_keywords(card: Card) -> Keywords { super::authored::extras(card).attached_turn_keywords }
 pub(super) fn dynamic_stats(card: Card) -> Option<DynamicStats> { super::authored::extras(card).dynamic_stats }
 pub(super) fn scaling_modifiers(card: Card) -> &'static [ScalingModifier] { super::authored::extras(card).scaling_modifiers }
 pub(super) fn entry_trigger_suppression(card: Card) -> u16 { super::authored::extras(card).entry_trigger_suppression }

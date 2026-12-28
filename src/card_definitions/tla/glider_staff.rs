@@ -1,17 +1,10 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-    keywords: Keywords::FLYING,
-};
 const ATTACHMENT: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Ability,
     fragments: &[
-        StaticAbilityFragment::AttachmentStats(BONUS.stats),
-        StaticAbilityFragment::AttachmentKeywords(BONUS.keywords),
+        StaticAbilityFragment::attachment_stats(1, 1),
+        StaticAbilityFragment::AttachmentKeywords(Keywords::FLYING),
     ],
 }];
 
@@ -42,9 +35,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::AttachSource],
     }],
     static_groups: ATTACHMENT,
-    extras: &CardExtras {
-        equipment: Some(BONUS),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

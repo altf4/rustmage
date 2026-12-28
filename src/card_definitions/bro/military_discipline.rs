@@ -10,17 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         max_mana: u32::MAX,
     })),
     keywords: Keywords::FLASH,
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 1,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
@@ -32,10 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 3,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::AttachmentStats(Stats {
-            power: 1,
-            toughness: 0,
-        })],
+        fragments: &[StaticAbilityFragment::attachment_stats(1, 0)],
     }],
     ..CardRules::EMPTY
 };

@@ -1,17 +1,7 @@
 // Direct typed port. All fragments are one printed effect beginning in layer four.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(object(1))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 1,
-                toughness: 1,
-            },
-            keywords: Keywords::FLYING.union(Keywords::HASTE),
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     activated: &[ActivatedAbility {
         cost: ActivationCost {
             generic: 1,
@@ -46,10 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ability: 0,
                 tap_attachment: false,
             },
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: 1,
-                toughness: 1,
-            }),
+            StaticAbilityFragment::attachment_stats(1, 1),
             StaticAbilityFragment::AttachmentKeywords(Keywords::FLYING.union(Keywords::HASTE)),
         ],
     }],

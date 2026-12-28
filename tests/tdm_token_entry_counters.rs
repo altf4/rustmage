@@ -179,16 +179,11 @@ const CREATE_WITH_ENTRY_COUNTERS: CardRules = CardRules {
 };
 const EQUIPMENT: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 1,
-                toughness: 1,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Modify,
+        fragments: &[StaticAbilityFragment::attachment_stats(1, 1)],
+    }],
     ..CardRules::EMPTY
 };
 const REFLEXIVE: CardRules = CardRules {

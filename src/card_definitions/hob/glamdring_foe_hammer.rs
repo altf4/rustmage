@@ -58,13 +58,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
         adventure_identity: Some("Glamdring, Foe-hammer // Gleam of Death"),
         adventure_spell: Some(Card(5190)),
         cost_reductions: &[SpellReduction {

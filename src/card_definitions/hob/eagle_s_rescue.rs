@@ -1,25 +1,10 @@
 // Complete Oracle and pinned XMage behavior; the power restriction is targeting only.
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-    keywords: Keywords::FLYING,
-};
-const AURA: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: BONUS,
-};
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Ability,
     fragments: &[
         StaticAbilityFragment::AttachmentKeywords(Keywords::FLYING),
-        StaticAbilityFragment::AttachmentStats(Stats {
-            power: 2,
-            toughness: 2,
-        }),
+        StaticAbilityFragment::attachment_stats(2, 2),
     ],
 }];
 const HYBRID: &[ManaCost] = &[
@@ -34,7 +19,7 @@ const HYBRID: &[ManaCost] = &[
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AURA),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: GROUPS,
     activated: &[ActivatedAbility {
         guard: ActivationGuard::Always,

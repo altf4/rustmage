@@ -24,13 +24,6 @@ const AURA: CardRules = CardRules {
     aura: Some(AuraSpec {
         kinds: 1 | 2,
         relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
     }),
     static_groups: GROUP,
     ..CardRules::EMPTY
@@ -80,16 +73,6 @@ const EQUIPMENT: CardRules = CardRules {
             keywords: Keywords::TRAMPLE,
         }],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const TREASURE: CardRules = CardRules {

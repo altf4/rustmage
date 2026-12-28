@@ -10,19 +10,8 @@ const ACTIVATION: ActivatedAbility = ActivatedAbility {
     exhaust: false,
 };
 
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 10,
-        toughness: 10,
-    },
-    keywords: Keywords::NONE,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        equipment: Some(BONUS),
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         cost: ActivationCost {
             generic: 8,
@@ -39,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(BONUS.stats),
+            StaticAbilityFragment::attachment_stats(10, 10),
             StaticAbilityFragment::RemoveAttachedKeywords(Keywords::FLYING),
         ],
     }],

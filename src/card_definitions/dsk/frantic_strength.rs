@@ -11,25 +11,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     entry: EntryTapped::Never,
     keywords: Keywords::FLASH,
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 2,
-                toughness: 2,
-            },
-            keywords: Keywords::TRAMPLE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: 2,
-                toughness: 2,
-            }),
+            StaticAbilityFragment::attachment_stats(2, 2),
             StaticAbilityFragment::AttachmentKeywords(Keywords::TRAMPLE),
         ],
     }],

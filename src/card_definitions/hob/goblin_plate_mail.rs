@@ -37,14 +37,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             colored: [0, 0, 1, 0, 0, 0],
             generic: 1,
         }],
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 1,
-                toughness: 0,
-            },
-            keywords: Keywords::MENACE,
-        }),
         ..CardExtras::EMPTY
     },
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::attachment_stats(1, 0),
+            StaticAbilityFragment::AttachmentKeywords(Keywords::MENACE),
+        ],
+    }],
     ..CardRules::EMPTY
 };

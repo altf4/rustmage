@@ -74,17 +74,7 @@ const DECAYED: CardRules = protected(Keywords::DECAYED);
 const ALL_PROTECTED: CardRules = protected(ALL_COLORS.union(Keywords::DECAYED));
 const AURA: CardRules = CardRules {
     effect: Effect::Aura(CREATURE),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     ..CardRules::EMPTY
 };
 const COUNTER_MANA: CardRules = CardRules {

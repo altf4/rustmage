@@ -1,7 +1,7 @@
 //! Attacking-only equipment rules and causal death trigger multiplicity.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const BLADE: CardRules = CardRules {
@@ -24,16 +24,6 @@ const BLADE: CardRules = CardRules {
             }],
         },
     ],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const CREATURE_DEATH: TriggeredAbility = TriggeredAbility {

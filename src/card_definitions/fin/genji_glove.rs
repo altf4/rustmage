@@ -1,18 +1,13 @@
 // The combat packet identifies the original attacker even if the Glove moves.
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::DOUBLE_STRIKE,
-};
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::AttachmentKeywords(BONUS.keywords)],
+        fragments: &[StaticAbilityFragment::AttachmentKeywords(
+            Keywords::DOUBLE_STRIKE,
+        )],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
@@ -37,9 +32,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: true,
         once_per_turn: false,
     }],
-    extras: &CardExtras {
-        equipment: Some(BONUS),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

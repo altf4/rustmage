@@ -32,22 +32,11 @@ const UNPREVENTABLE: CardRules = CardRules {
 };
 
 const REDIRECT: ReplacementSpec = ReplacementSpec::RedirectControllerDamageToEnchantedCreature;
-const AURA: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: 0,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
-};
 const REDIRECTING_AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
         TargetRule::creature_you_control(),
     ))),
-    aura: Some(AURA),
+    aura: Some(AuraSpec::YOUR_CREATURE),
     static_groups: &[
         StaticAbilityGroup {
             line: 1,
@@ -401,7 +390,7 @@ const ANIMATING_AURA: CardRules = CardRules {
     aura: Some(AuraSpec {
         kinds: ANIMATABLE,
         relation: -1,
-        ..AURA
+        ..AuraSpec::YOUR_CREATURE
     }),
     static_groups: &[StaticAbilityGroup {
         line: 0,

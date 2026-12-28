@@ -63,17 +63,7 @@ fn judgment_uses_the_actual_enchanted_player_and_last_counters_when_the_curse_de
 
 const FRONT_AURA: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     extras: &CardExtras {
         transforming_double_face: true,
         ..CardExtras::EMPTY

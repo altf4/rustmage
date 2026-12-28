@@ -1,10 +1,3 @@
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-    keywords: Keywords::NONE,
-};
 const TARGET: TargetPlan = one(TargetRule::creature_you_control());
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -33,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Modify,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(BONUS.stats),
+            StaticAbilityFragment::attachment_stats(1, 1),
             StaticAbilityFragment::AttachmentConditionalBonus {
                 condition: StatValue::AttachedPermanentHasSubtype("Warrior"),
                 bonus: EquipmentSpec {
@@ -46,9 +39,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     }],
-    extras: &CardExtras {
-        equipment: Some(BONUS),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

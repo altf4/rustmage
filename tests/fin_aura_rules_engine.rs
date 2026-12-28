@@ -4,13 +4,6 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const NONEQUIP: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 const TAP_ATTACHMENT: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::SelfEnters,
     targets: TargetPlan::NONE,
@@ -30,11 +23,7 @@ const fn aura_targets(kinds: u8) -> TargetPlan {
 }
 const SLEEP: CardRules = CardRules {
     effect: Effect::Aura(aura_targets(1)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: NONEQUIP,
-    }),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[
         TAP_ATTACHMENT,
         TriggeredAbility {
@@ -57,7 +46,6 @@ const SANCTUM: CardRules = CardRules {
     aura: Some(AuraSpec {
         kinds: 1 | 16,
         relation: -1,
-        bonus: NONEQUIP,
     }),
     triggers: &[TAP_ATTACHMENT],
     static_groups: &[StaticAbilityGroup {
@@ -229,11 +217,7 @@ fn attached_damage_tracks_the_recipient_controller_through_departure() {
 fn land_tap_triggers_survive_aura_departure_and_bind_the_land_controller() {
     const LAND: CardRules = CardRules {
         effect: Effect::Aura(aura_targets(2)),
-        aura: Some(AuraSpec {
-            kinds: 2,
-            relation: -1,
-            bonus: NONEQUIP,
-        }),
+        aura: Some(AuraSpec::LAND),
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::AttachedPermanentBecomesTapped,
             targets: TargetPlan::NONE,
@@ -264,11 +248,7 @@ fn land_tap_triggers_survive_aura_departure_and_bind_the_land_controller() {
 fn an_aura_moves_before_observing_a_spell_on_its_new_bearer() {
     const MOBILE: CardRules = CardRules {
         effect: Effect::Aura(aura_targets(1)),
-        aura: Some(AuraSpec {
-            kinds: 1,
-            relation: -1,
-            bonus: NONEQUIP,
-        }),
+        aura: Some(AuraSpec::CREATURE),
         activated: &[ActivatedAbility {
             cost: ActivationCost::ZERO,
             origin: ActivationOrigin::Battlefield,

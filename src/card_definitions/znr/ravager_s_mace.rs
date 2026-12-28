@@ -6,18 +6,10 @@ const PARTY: ScalingModifier = ScalingModifier {
         toughness: 0,
     },
 };
-const EQUIPMENT: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::MENACE,
-};
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
-        equipment: Some(EQUIPMENT),
         scaling_modifiers: &[PARTY],
         ..CardExtras::EMPTY
     },
@@ -26,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::ScalingModifier(0, PARTY),
-            StaticAbilityFragment::AttachmentKeywords(EQUIPMENT.keywords),
+            StaticAbilityFragment::AttachmentKeywords(Keywords::MENACE),
         ],
     }],
     triggers: &[TriggeredAbility {

@@ -23,25 +23,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     entry: EntryTapped::Never,
     keywords: Keywords::NONE,
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 4,
-                toughness: 4,
-            },
-            keywords: Keywords::TRAMPLE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: 4,
-                toughness: 4,
-            }),
+            StaticAbilityFragment::attachment_stats(4, 4),
             StaticAbilityFragment::AttachmentKeywords(Keywords::TRAMPLE),
             StaticAbilityFragment::AttachmentTrigger(0),
         ],

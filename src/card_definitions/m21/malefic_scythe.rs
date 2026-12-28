@@ -15,13 +15,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::ScalingModifier(0, SOUL_BONUS)],
     }],
     extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
         fixed_entry_counters: &[(CounterKind::Soul, 1)],
         scaling_modifiers: &[SOUL_BONUS],
         ..CardExtras::EMPTY

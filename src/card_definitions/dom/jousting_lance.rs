@@ -4,13 +4,6 @@ const BONUS: Stats = Stats {
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: BONUS,
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     static_groups: &[
         StaticAbilityGroup {
             line: 0,

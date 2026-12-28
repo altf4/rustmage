@@ -256,17 +256,7 @@ fn prevention_and_redirection_do_not_lock_the_original_player_target() {
         effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
             TargetRule::creature_you_control(),
         ))),
-        aura: Some(AuraSpec {
-            kinds: 1,
-            relation: 0,
-            bonus: EquipmentSpec {
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            },
-        }),
+        aura: Some(AuraSpec::YOUR_CREATURE),
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Rule,

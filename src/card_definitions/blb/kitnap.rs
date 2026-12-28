@@ -2,17 +2,7 @@ const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creatu
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(TARGET),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 3,
         first_layer: AbilityLayer::Control,

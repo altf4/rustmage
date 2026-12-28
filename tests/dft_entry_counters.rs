@@ -270,13 +270,6 @@ fn entry_counter_bonus_uses_current_control_and_disabled_providers_are_inert() {
         aura: Some(AuraSpec {
             kinds: 0,
             relation: -1,
-            bonus: EquipmentSpec {
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            },
         }),
         static_groups: &[StaticAbilityGroup {
             line: 0,

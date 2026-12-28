@@ -59,17 +59,7 @@ const SELF_TEMPLATE: CardRules = CardRules {
 };
 const AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     ..CardRules::EMPTY
 };
 const AURA_ACTIVATIONS: CardRules = CardRules {

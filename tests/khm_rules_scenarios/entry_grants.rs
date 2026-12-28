@@ -304,13 +304,6 @@ const BLANK_PERMANENT: CardRules = CardRules {
     aura: Some(AuraSpec {
         kinds: 0,
         relation: -1,
-        bonus: EquipmentSpec {
-            keywords: Keywords::NONE,
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-        },
     }),
     static_groups: &[StaticAbilityGroup {
         line: 1,

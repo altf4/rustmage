@@ -1,10 +1,3 @@
-const BASE_BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 const GRAVEYARD_BONUS: EquipmentSpec = EquipmentSpec {
     stats: Stats {
         power: 2,
@@ -29,7 +22,7 @@ const ATTACHMENT: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Modify,
     fragments: &[
-        StaticAbilityFragment::AttachmentStats(BASE_BONUS.stats),
+        StaticAbilityFragment::attachment_stats(1, 0),
         StaticAbilityFragment::AttachmentConditionalBonus {
             condition: THRESHOLD,
             bonus: GRAVEYARD_BONUS,
@@ -40,10 +33,6 @@ const ATTACHMENT: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: ATTACHMENT,
-    extras: &CardExtras {
-        equipment: Some(BASE_BONUS),
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::creature_you_control()),

@@ -1,11 +1,4 @@
 const CREATURE: TargetRule = TargetRule::creature_you_control();
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-    keywords: Keywords::NONE,
-};
 
 const fn equip(generic: u32, target: TargetRule) -> ActivatedAbility {
     ActivatedAbility {
@@ -27,14 +20,10 @@ const fn equip(generic: u32, target: TargetRule) -> ActivatedAbility {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        equipment: Some(BONUS),
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStats(BONUS.stats)],
+        fragments: &[StaticAbilityFragment::attachment_stats(2, 2)],
     }],
     activated: &[
         equip(

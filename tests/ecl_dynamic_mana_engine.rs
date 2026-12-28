@@ -54,17 +54,7 @@ const DRAW: CardRules = CardRules {
 };
 const AURA: CardRules = CardRules {
     effect: Effect::Permanent,
-    aura: Some(AuraSpec {
-        kinds: 2,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::LAND),
     static_groups: &[
         StaticAbilityGroup {
             line: 0,
@@ -847,17 +837,7 @@ fn fixed_land_tap_bonus_requires_positive_output_in_actual_and_projected_worlds(
     };
     const AURA: CardRules = CardRules {
         effect: Effect::Permanent,
-        aura: Some(AuraSpec {
-            kinds: 2,
-            relation: -1,
-            bonus: EquipmentSpec {
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            },
-        }),
+        aura: Some(AuraSpec::LAND),
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Rule,

@@ -15,11 +15,7 @@ const NO_BONUS: EquipmentSpec = EquipmentSpec {
 const LEGENDARY_ATTACHMENT: StatValue = StatValue::AttachedPermanentIsLegendary;
 const AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: NO_BONUS,
-    }),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::PlayerDamaged {

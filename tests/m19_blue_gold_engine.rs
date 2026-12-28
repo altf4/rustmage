@@ -624,17 +624,7 @@ fn hand_artifacts_enter_face_down_together_and_preserve_private_identities() {
 
 const COPY_AURA: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: 0,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::YOUR_CREATURE),
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::CopyCreatureForAttachment),
         ..CardExtras::EMPTY

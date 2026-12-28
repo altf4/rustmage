@@ -481,17 +481,7 @@ fn a_cast_entry_owns_x_and_collects_both_players_sacrifices_before_moving_them()
 fn attached_death_returns_only_that_opposing_card_with_an_entry_counter() {
     const AURA: CardRules = CardRules {
         effect: Effect::Aura(CREATURE),
-        aura: Some(AuraSpec {
-            kinds: 1,
-            relation: -1,
-            bonus: EquipmentSpec {
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            },
-        }),
+        aura: Some(AuraSpec::CREATURE),
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::AttachedCreatureDies,
             targets: TargetPlan::NONE,
