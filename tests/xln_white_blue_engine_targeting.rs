@@ -948,3 +948,76 @@ fn multiple_active_sparks_have_at_most_one_application_in_each_local_type_interv
         );
     }
 }
+
+#[test]
+fn a_later_spark_applies_after_a_played_effect_restores_planeswalker_type() {
+    const RESTORE_WALKER_TYPE: CardRules = CardRules {
+        effect: Effect::Spell(
+            WIDE_PERMANENT_PLAN,
+            &[Instruction::AddCharacteristics {
+                subject: Subject::Targets,
+                addition: CharacteristicAddition {
+                    card_types: PLANESWALKER_KIND,
+                    creature_types: &[],
+                    colors: 0,
+                    duration: AnimationDuration::Permanent,
+                },
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let caster = Player::P0;
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &RESTORE_WALKER_TYPE)]);
+    let mut game = scenario(caster);
+    let walker = put(
+        &mut game,
+        caster.other(),
+        "Chandra, Novice Pyromancer",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 4);
+    let first = put(&mut game, caster, "Spark Rupture", Zone::Hand);
+    cast(&mut game, first, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(walker).kinds, 1);
+
+    let restore = spawn(&mut game, caster, spell, Zone::Hand);
+    announce(&mut game, restore, &[Target::Card(walker)]);
+    settle(&mut game);
+    assert_eq!(game.object_view(walker).kinds, PLANESWALKER_KIND | 1);
+
+    let later = put(&mut game, caster, "Spark Rupture", Zone::Hand);
+    cast(&mut game, later, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(walker).kinds, 1);
+    let expected =
+        [first, later].map(|id| ability_evaluation::timestamp(&game, game.object_ref(id)));
+    let applied: Vec<_> =
+        characteristic_layers::loyalty_creature_applications(&game, walker).collect();
+    assert_eq!(applied, expected);
+}
+
+#[test]
+fn same_timestamp_local_changes_precede_the_first_applicable_spark() {
+    use characteristic_layers::{CardTypeChange, insert_loyalty_type_changes};
+    let mut changes = vec![
+        (4, CardTypeChange::Add(PLANESWALKER_KIND)),
+        (4, CardTypeChange::Remove(PLANESWALKER_KIND)),
+        (4, CardTypeChange::Add(PLANESWALKER_KIND)),
+        (6, CardTypeChange::Remove(1)),
+        (8, CardTypeChange::Add(PLANESWALKER_KIND)),
+    ];
+    insert_loyalty_type_changes(PLANESWALKER_KIND, &mut changes, &[1, 2, 4, 4, 5, 9, 10]);
+    assert!(matches!(
+        changes[4],
+        (4, CardTypeChange::LoyaltyPlaneswalkerCreature)
+    ));
+    let applications = changes
+        .into_iter()
+        .filter_map(|(time, change)| {
+            matches!(change, CardTypeChange::LoyaltyPlaneswalkerCreature).then_some(time)
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(applications, [1, 4, 9]);
+}

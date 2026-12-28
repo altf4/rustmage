@@ -3634,7 +3634,17 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         }
                     }
                 }
-                if named_only && recipients.is_empty() && origin.first_layer < AbilityLayer::Ability
+                let loyalty_only = removes_loyalty_creature
+                    && origin.fragments.iter().all(|fragment| {
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::EntryMode(_)
+                                | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
+                        )
+                    });
+                if (named_only || loyalty_only)
+                    && recipients.is_empty()
+                    && origin.first_layer < AbilityLayer::Ability
                 {
                     None
                 } else {
