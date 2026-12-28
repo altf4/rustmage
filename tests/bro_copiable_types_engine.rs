@@ -47,7 +47,12 @@ fn added_type_belongs_to_the_copied_creature_spell_and_its_copiable_token() {
     assert_eq!(game.object_view(id).zone, Zone::Stack);
     assert_eq!(game.object_view(id).kinds & (1 | 16), 1 | 16);
     assert_eq!(game.object_view(original).kinds & 16, 0);
-    assert!(game.stack_target_rule_matches(TargetRule::YourSpellKinds { kinds: 16 }, copy, player));
+    assert!(game.stack_target_rule_matches(
+        &game,
+        TargetRule::YourSpellKinds { kinds: 16 },
+        copy,
+        player
+    ));
     settle(&mut game);
     assert_eq!(game.object_view(id).zone, Zone::Battlefield);
     assert!(game.object_view(id).is_token());

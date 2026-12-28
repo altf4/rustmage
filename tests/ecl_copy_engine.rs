@@ -146,10 +146,10 @@ fn triggered_only_stack_rule_includes_delayed_triggers_and_excludes_activated_ab
     let source = put(&mut g, Player::P0, "Llanowar Elves", Zone::Battlefield);
     let mut packet = g.activation_item(Player::P0, source, 0);
     let rule = TargetRule::TriggeredAbility { relation: 0 };
-    assert!(!g.stack_target_rule_matches(rule, &packet, Player::P0));
+    assert!(!g.stack_target_rule_matches(&g, rule, &packet, Player::P0));
     packet.kind = StackKind::DelayedReturn;
-    assert!(g.stack_target_rule_matches(rule, &packet, Player::P0));
-    assert!(!g.stack_target_rule_matches(rule, &packet, Player::P1));
+    assert!(g.stack_target_rule_matches(&g, rule, &packet, Player::P0));
+    assert!(!g.stack_target_rule_matches(&g, rule, &packet, Player::P1));
 }
 #[test]
 fn granted_persist_uses_predeath_counters_owner_and_exact_graveyard_incarnation() {
