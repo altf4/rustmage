@@ -232,3 +232,55 @@ fn offers_count(game: &Game) -> usize {
         .filter(|action| matches!(action, Action::CastRevealedDuringResolution { .. }))
         .count()
 }
+
+#[test]
+fn casting_offer_reuses_exact_other_controlled_linked_name_facts() {
+    let source = Card::from_name("Consider").unwrap();
+    let _rules = fixture_rules::activate(&[(source, &REVEAL_FORTY_EIGHT)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let providers = 64;
+    let revealed = 48;
+    for _ in 0..providers {
+        let provider = put(
+            &mut game,
+            player.other(),
+            "Ashiok's Erasure",
+            Zone::Battlefield,
+        );
+        let exile = put(&mut game, player, "Mountain", Zone::Exile);
+        game.link_exile_to_ability(game.object_ref(provider), None, game.object_ref(exile));
+    }
+    let blocking = put(
+        &mut game,
+        player.other(),
+        "Ashiok's Erasure",
+        Zone::Battlefield,
+    );
+    let blocked_name = put(&mut game, player, "Llanowar Elves", Zone::Exile);
+    game.link_exile_to_ability(
+        game.object_ref(blocking),
+        None,
+        game.object_ref(blocked_name),
+    );
+    for _ in 0..(revealed - 1) {
+        put(&mut game, player, "Savannah Lions", Zone::Library);
+    }
+    let restricted = put(&mut game, player, "Llanowar Elves", Zone::Library);
+    let trigger = spawn(&mut game, player, source, Zone::Hand);
+    cast(&mut game, trigger, None);
+    reach_resolution_casts(&mut game, player);
+
+    Game::take_relation_reads();
+    assert_eq!(offers_count(&game), revealed - 1);
+    let rows = Game::take_relation_reads();
+    assert!(
+        rows <= 12 * (providers + revealed),
+        "{rows} linked-name and static rows for {revealed} spell faces and {providers} unrelated links",
+    );
+    let action = reveal_action(&game, restricted, CastFace::Normal);
+    reject(&mut game, action.clone());
+    game.move_object(blocked_name, Zone::Graveyard);
+    game.move_object(blocked_name, Zone::Exile);
+    assert!(game.legal_actions().contains(&action));
+}

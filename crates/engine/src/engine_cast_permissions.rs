@@ -315,6 +315,7 @@ impl Game {
         };
         if self.state.linked_choices.as_ref().is_some_and(|state| {
             state.links.iter().any(|link| {
+                legality_work::relation_reads(1);
                 let source = link.source;
                 self.state.objects[source.card as usize].controller != actor
                     && link.acquired_link_cohort.is_none()
