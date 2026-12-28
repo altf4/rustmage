@@ -5912,7 +5912,7 @@ impl Game {
                         let events: Vec<_> = batch
                             .events
                             .into_iter()
-                            .filter(|event| !self.damage_event_prevented(event))
+                            .filter(|event| event.amount > 0 && !self.damage_event_prevented(event))
                             .collect();
                         if !batch.damage_mills.is_empty() {
                             state.work.push_front(Work::DamageMills(batch.damage_mills));
