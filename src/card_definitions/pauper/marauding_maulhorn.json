@@ -1,0 +1,74 @@
+{
+  "name": "Marauding Maulhorn",
+  "catalogue_id": 17131,
+  "oracle_id": "8f4f0cd2-9777-4ea1-944d-306347dc48a2",
+  "facts_sha256": "72de9d3dea8160a443e73b41ce3287eef42225d00a901a6089f7f3550913d196",
+  "physical_metadata_sha256": "a0a0c593ac527cff495199fb3f4d43788c3f9d5d66374a5c8a8fa1b97dd51978",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MaraudingMaulhorn.java",
+  "java_sha256": "f83104b5dd301a92576aec381d9b1cd47941992828bda9dbbb3983636387355f",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/PermanentsOnTheBattlefieldCondition.java",
+      "sha256": "d4bb4e37ded82f75909b5acd27a92ddfad615ff3f1aa70c443e375fd5dd569e4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalRequirementEffect.java",
+      "sha256": "14df8c6e4254d60a1aa15c9c5f48bef5e31785011c687adbe81784bf55c18dd3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/AttacksIfAbleSourceEffect.java",
+      "sha256": "d6230d30e62ef789a51c2584ff4b0d213f744792672d6fc99263ea6d9ba5194a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterControlledCreaturePermanent.java",
+      "sha256": "a7080c3d66028863773c7646519f418f7003235cfe1b86cd64fd27f0d6f87ede"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/NamePredicate.java",
+      "sha256": "dd549c35b34f063ea5ec3f405a726fbee961e09b9a10f1cacf821f9125db9858"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b7d5e3dc-f307-4f91-a5ee-e7c5d03d8102",
+    "set": "m14",
+    "collector_number": "145",
+    "uri": "https://scryfall.com/card/m14/145/marauding-maulhorn?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b7d5e3dc-f307-4f91-a5ee-e7c5d03d8102",
+    "type_line": "Creature — Beast",
+    "oracle_text_sha256": "3ba6045ee28e3c8bef2c8bb310379d397e7bdf64595676ce2596e0a34f515074",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics5.rs::attack_requirements_yield_only_to_a_live_controlled_exception"
+}

@@ -90,3 +90,43 @@ fn ability_targets_as_the_bearer_and_the_sacrificed_equipment_deals_damage() {
         }
     }
 }
+
+#[test]
+fn the_recipient_subtype_gates_only_the_conditional_activation() {
+    const CONDITIONAL: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::AttachmentConditionalActivation {
+                ability: 0,
+                condition: StatValue::AttachedPermanentHasSubtype("Bear"),
+            }],
+        }],
+        ..EQUIPMENT
+    };
+    let bow = Card::from_name("Short Bow").unwrap();
+    let _scope = fixture_rules::activate(&[(bow, &CONDITIONAL)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let equipment = spawn(&mut g, p, bow, Zone::Battlefield);
+    let bear = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let giant = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let grantor = g.object_ref(equipment);
+    let start = Action::AnnounceAttachedAbility {
+        grantor,
+        ability: 0,
+    };
+    assert!(g.attach_equipment(grantor, g.object_ref(giant)));
+    reject(&mut g, start.clone());
+    assert!(g.attach_equipment(grantor, g.object_ref(bear)));
+    act(&mut g, start);
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    pay(&mut g);
+    assert!(g.object_view(bear).tapped);
+    assert!(!g.object_view(giant).tapped);
+}

@@ -876,6 +876,8 @@ struct DamageBatch {
     damage_mills: legality_work::Rows<(Player, u128)>,
     prevention_triggers: Option<SharedVec<DamagePreventionReceipt>>,
     prevented_for_tokens: Option<SharedVec<(u64, u128)>>,
+    /// Retire each whole-event shield after all simultaneous recipients.
+    whole_event_shields: Option<SharedVec<(u64, DamageEvent)>>,
     used_preventions: legality_work::Rows<(ObjectRef, DamagePreventionKind)>,
     /// Each protected player chooses one such destination for the whole simultaneous batch.
     chosen_player_redirection: [Option<u64>; 2],
@@ -901,6 +903,7 @@ impl DamageBatch {
             damage_mills: Default::default(),
             prevention_triggers: None,
             prevented_for_tokens: None,
+            whole_event_shields: None,
             used_preventions: Default::default(),
             chosen_player_redirection: [None; 2],
             order: DamageOrder::Undecided,
@@ -998,10 +1001,13 @@ impl DamageBatch {
             .sum()
     }
 
-    fn prevented_for_tokens_bytes(&self) -> usize {
+    fn source_receipt_bytes(&self) -> usize {
         self.prevented_for_tokens
             .as_ref()
             .map_or(0, |rows| rows.len() * std::mem::size_of::<(u64, u128)>())
+            + self.whole_event_shields.as_ref().map_or(0, |rows| {
+                rows.len() * std::mem::size_of::<(u64, DamageEvent)>()
+            })
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1214,7 +1220,7 @@ impl ReplacementState {
                             + b.damage_counters.len() * std::mem::size_of::<DamageCounterReceipt>()
                             + b.damage_mills.len() * std::mem::size_of::<(Player, u128)>()
                             + prevention_trigger_bytes(&b.prevention_triggers)
-                            + b.prevented_for_tokens_bytes()
+                            + b.source_receipt_bytes()
                             + b.paused_bytes()
                             + b.used_preventions.len()
                                 * std::mem::size_of::<(ObjectRef, DamagePreventionKind)>()
@@ -1267,7 +1273,7 @@ impl ReplacementState {
                             + b.damage_counters.len() * std::mem::size_of::<DamageCounterReceipt>()
                             + b.damage_mills.len() * std::mem::size_of::<(Player, u128)>()
                             + prevention_trigger_bytes(&b.prevention_triggers)
-                            + b.prevented_for_tokens_bytes()
+                            + b.source_receipt_bytes()
                             + b.paused_bytes()
                             + b.used_preventions.len()
                                 * std::mem::size_of::<(ObjectRef, DamagePreventionKind)>()
@@ -2525,6 +2531,11 @@ impl Game {
                         matches!(event.target, Target::Player(player) if player == object.controller)
                             && self.enchanted_damage_recipient(id).is_some()
                     }
+                    ReplacementSpec::PreventSelfDamageAndRemoveCounterIfPresent(_) => {
+                        event.target == Target::Card(source.card)
+                            && self.on_battlefield(source.card)
+                            && self.object_ref(source.card) == source
+                    }
                     ReplacementSpec::PreventSelfDamageRemovingCounters { kind, .. }
                     | ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(kind)
                     | ReplacementSpec::PreventSelfDamageAndRemoveCounters(kind) => {
@@ -3278,6 +3289,7 @@ impl Game {
                 }
             }
             spec @ (ReplacementSpec::PreventSelfDamageRemovingCounters { kind, .. }
+            | ReplacementSpec::PreventSelfDamageAndRemoveCounterIfPresent(kind)
             | ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(kind)
             | ReplacementSpec::PreventSelfDamageAndRemoveCounters(kind)) => {
                 let amount = u128::try_from(event.amount).capacity("positive damage");
@@ -3384,7 +3396,8 @@ impl Game {
                 // The full batch is covered, even when the first hit alone
                 // would exhaust the counters. Remove only those still present.
                 let requested = match receipt.effect.spec() {
-                    ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(_) => 1,
+                    ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(_)
+                    | ReplacementSpec::PreventSelfDamageAndRemoveCounterIfPresent(_) => 1,
                     _ => receipt.amount,
                 };
                 let removed =
@@ -5643,6 +5656,9 @@ impl Game {
                                 .work
                                 .push_front(Work::DamageCounters(batch.damage_counters));
                         }
+                        for (id, event) in batch.whole_event_shields.into_iter().flatten() {
+                            self.consume_prevention_with_receipt(id, &event, event.amount);
+                        }
                         if let Some(receipts) = batch.prevented_for_tokens {
                             for (id, amount) in receipts.into_iter().rev() {
                                 let (player, token) = self.consume_combat_prevention(id);
@@ -6561,6 +6577,14 @@ impl Game {
         self.state.replacements = Some(state);
         self.advance_replacements(true);
     }
+    fn consume_prevention_with_receipt(&mut self, id: u64, event: &DamageEvent, prevented: i128) {
+        self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::ConsumePrevention {
+            id,
+            event: *event,
+            prevented,
+        });
+        self.consume_source_prevention(id, event, prevented);
+    }
     fn apply_damage_prevention(&mut self, choice: DamagePreventionView, batch: &mut DamageBatch) {
         let key = (choice.source, choice.kind);
         if choice.kind == DamagePreventionKind::ShieldCounter {
@@ -6600,14 +6624,16 @@ impl Game {
                         let prevented = self
                             .source_prevention_amount(id, event)
                             .or_rollback("applicable source prevention");
-                        self.record_mana_damage_step(
-                            cast_rollback_mana::ManaDamageStep::ConsumePrevention {
-                                id,
-                                event: *event,
-                                prevented,
-                            },
-                        );
-                        self.consume_source_prevention(id, event, prevented);
+                        if self.whole_damage_event_shield(id) {
+                            let used = batch
+                                .whole_event_shields
+                                .get_or_insert_with(Default::default);
+                            if !used.iter().any(|(shield, _)| *shield == id) {
+                                used.push((id, *event));
+                            }
+                        } else {
+                            self.consume_prevention_with_receipt(id, event, prevented);
+                        }
                         event.amount -= prevented;
                     }
                     DamagePreventionKind::CombatSourceForTokens(id) => {

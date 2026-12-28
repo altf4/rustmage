@@ -660,3 +660,19 @@ fn pauper_snow_land_cost_checks_control_supertype_and_land_type() {
     settle(&mut g);
     assert_eq!(g.object_view(card).zone, Zone::Hand);
 }
+
+#[test]
+fn a_snow_land_test_requires_both_characteristics_on_the_same_permanent() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let unit = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let source = g.object_ref(unit);
+    put(&mut g, p, "Island", Zone::Battlefield);
+    put(&mut g, p, "Snow-Covered Plains", Zone::Battlefield);
+    put(&mut g, p.other(), "Snow-Covered Island", Zone::Battlefield);
+    let value = StatValue::ControlsSnowLandSubtype("Island");
+    assert_eq!(g.stat_value(value, source, p), 0);
+    put(&mut g, p, "Snow-Covered Island", Zone::Battlefield);
+    put(&mut g, p, "Snow-Covered Island", Zone::Battlefield);
+    assert_eq!(g.stat_value(value, source, p), 1);
+}

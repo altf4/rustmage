@@ -95,3 +95,43 @@ fn subtype_attack_and_block_rules_follow_characteristics_and_control() {
         act(&mut game, Action::FinishAttackers);
     }
 }
+
+#[test]
+fn live_requirement_exemptions_and_subtype_restrictions_follow_control() {
+    const MANDATE: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::AttacksEachCombatUnless(
+                StatValue::ControlsCreatureNamed("Hill Giant"),
+            )],
+        }],
+        ..CardRules::EMPTY
+    };
+    const BAN: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::ControlledAttacksRequireSubtype(
+                "Giant",
+            )],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _scope =
+        fixture_rules::activate(&[(Card::GrizzlyBears, &MANDATE), (Card::HillGiant, &BAN)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let attacker = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let giant = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+    assert!(g.attacks_each_combat(attacker));
+    assert!(g.can_declare_attacker(p, attacker));
+    g.change_controller(g.object_ref(giant), p);
+    assert!(!g.attacks_each_combat(attacker));
+    assert!(!g.can_declare_attacker(p, attacker));
+    g.move_object(giant, Zone::Hand);
+    assert!(g.attacks_each_combat(attacker));
+    assert!(g.can_declare_attacker(p, attacker));
+}

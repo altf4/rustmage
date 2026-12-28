@@ -37,8 +37,9 @@ pub(super) fn production_with_amount<W: CharacteristicWorld + ?Sized>(
 pub(super) fn land_color<W: CharacteristicWorld + ?Sized>(
     world: &W,
     controller: Player,
+    basic_only: bool,
 ) -> ManaProduction {
-    let mask = types(world, controller)[0] & 31;
+    let mask = types(world, controller)[if basic_only { 2 } else { 0 }] & 31;
     if mask == 0 {
         ManaProduction::Fixed([0; 6])
     } else {
@@ -46,7 +47,7 @@ pub(super) fn land_color<W: CharacteristicWorld + ?Sized>(
     }
 }
 
-fn types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player) -> [u8; 2] {
+fn types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player) -> [u8; 3] {
     ability_evaluation::during_visit(world, || {
         ability_evaluation::controlled_land_mana_types(world, controller, || {
             let mut own = collect_types(world, controller);
@@ -63,8 +64,21 @@ fn types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player) -> [u8;
                 if own.gates_reflect_opponent {
                     own.gates |= colors;
                 }
+                if own.basics_reflect_opponent {
+                    own.basics |= colors;
+                }
             }
-            [own.all, own.gates | (own.all & own.gates_from_all)]
+            own.gates |= own.all & own.gates_from_all;
+            own.basics |= own.all & own.basics_from_all;
+            // A basic can reflect a Gate, or vice versa. A cycle between
+            // the subsets only propagates existing types, never creates one.
+            if own.gates_from_basics {
+                own.gates |= own.basics & 31;
+            }
+            if own.basics_from_gates {
+                own.basics |= own.gates;
+            }
+            [own.all, own.gates, own.basics]
         })
     })
 }
@@ -382,6 +396,11 @@ struct LandTypes {
     all: u8,
     gates: u8,
     gates_from_all: u8,
+    basics: u8,
+    basics_from_all: u8,
+    basics_from_gates: bool,
+    gates_from_basics: bool,
+    basics_reflect_opponent: bool,
     reflects_opponent: bool,
     gates_reflect_opponent: bool,
 }
@@ -409,28 +428,40 @@ fn collect_types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player)
         }
         let card = world.definition(id);
         let gate = world.subtypes(id).has(card, "Gate");
+        let basic = card.is_basic_land();
         let mut land_types = query.intrinsic_mana(id).map_or(0, |color| 1 << color);
         let mut include = |recipe: ManaProduction| {
             let base = recipe.base();
             match base {
-                // A Gate already belongs to both sets. Reflecting only Gates
-                // cannot add any types to either set.
                 ManaProduction::ControlledLandManaTypes {
                     gates_only,
                     with_plus_one,
                 } => {
-                    if gate && !gates_only && reflected_amount(world, id, with_plus_one) > 0 {
-                        types.gates_from_all = 0b11_1111;
+                    if reflected_amount(world, id, with_plus_one) > 0 {
+                        if gate && !gates_only {
+                            types.gates_from_all = 0b11_1111;
+                        }
+                        if basic && !gates_only {
+                            types.basics_from_all = 0b11_1111;
+                        }
+                        types.basics_from_gates |= basic && gates_only;
                     }
+                }
+                ManaProduction::BasicLandManaColors => {
+                    types.gates_from_basics |= gate;
                 }
                 ManaProduction::LandManaColors { opponent: false } => {
                     if gate {
                         types.gates_from_all |= 31;
                     }
+                    if basic {
+                        types.basics_from_all |= 31;
+                    }
                 }
                 ManaProduction::LandManaColors { opponent: true } => {
                     types.reflects_opponent = true;
                     types.gates_reflect_opponent |= gate;
+                    types.basics_reflect_opponent |= basic;
                 }
                 _ => land_types |= facts.production_mask(world, controller, id, base),
             }
@@ -483,6 +514,9 @@ fn collect_types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player)
         types.all |= land_types;
         if gate {
             types.gates |= land_types;
+        }
+        if basic {
+            types.basics |= land_types;
         }
     }
     types

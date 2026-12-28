@@ -1,0 +1,59 @@
+{
+  "name": "Lens of Clarity",
+  "catalogue_id": 17189,
+  "oracle_id": "7df50107-25d8-47dc-9a13-27b257cfbf6f",
+  "facts_sha256": "9b3d162ea5d195b0d927ada3f4050976538ee57bfa38ad75584359fca4f7499d",
+  "physical_metadata_sha256": "5626efbb556def3e6548ed33935295b41c25ec340a01c97367b4c66b080116c3",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/l/LensOfClarity.java",
+  "java_sha256": "696a69abbd3d96da59069173cf3ec2534d8b110c9d785302d0d76291b28eef3b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "ea225063769f9f83c61c4240f4efc564449bf0db88a019cebfd3245a56de5e15"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/LookAtOpponentFaceDownCreaturesAnyTimeEffect.java",
+      "sha256": "c18352142e1fbf74edb47fef12a884a44c9c4ede2e8c16b559c3ea9e4614a5c5"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/LookAtTopCardOfLibraryAnyTimeEffect.java",
+      "sha256": "8f40c1e9eeee58bb7d6fb63ad5d4c76cfb0da76c6b823bb0ffaf0274c1cf0f8f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3c82e2b8-f0f6-44da-83ee-8a671344ac62",
+    "set": "ktk",
+    "collector_number": "223",
+    "uri": "https://scryfall.com/card/ktk/223/lens-of-clarity?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3c82e2b8-f0f6-44da-83ee-8a671344ac62",
+    "type_line": "Artifact",
+    "oracle_text_sha256": "dbfdc7eaf54913fa21aab2752e9a9259ffb167a3ae174168397a88822e178c52",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/lenses.rs::the_two_lenses_remember_only_the_face_down_cards_actually_seen"
+}

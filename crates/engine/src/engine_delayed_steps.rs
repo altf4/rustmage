@@ -221,6 +221,13 @@ impl Game {
             .count()
     }
 
+    pub(super) fn destroy_delayed_battlefield_objects(&mut self, item: &SpellView) {
+        let objects: Vec<_> = self
+            .delayed_objects_in_zone(item, Zone::Battlefield)
+            .map(|id| self.object_ref(id))
+            .collect();
+        self.destroy_objects_outcome(objects);
+    }
     pub(super) fn exile_delayed_battlefield_objects(&mut self, item: &SpellView) {
         let ids = self
             .delayed_objects_in_zone(item, Zone::Battlefield)

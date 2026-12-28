@@ -3,7 +3,7 @@ use super::*;
 
 pub(super) trait NonmanaSpell {
     fn spell_nonmana_x(self) -> bool;
-    fn spell_discard_x(self) -> bool;
+    fn spell_card_count_x(self) -> bool;
     fn spell_sacrifice_mana_value_x(self) -> bool;
 }
 
@@ -14,13 +14,18 @@ impl NonmanaSpell for Card {
                 cost.kind,
                 EffectChoiceKind::SacrificeManaValue { value: None }
                     | EffectChoiceKind::DiscardXCards(None)
+                    | EffectChoiceKind::ExileXGraveyardCards
             )
         })
     }
 
-    fn spell_discard_x(self) -> bool {
-        self.additional_cost()
-            .is_some_and(|cost| cost.kind == EffectChoiceKind::DiscardXCards(None))
+    fn spell_card_count_x(self) -> bool {
+        self.additional_cost().is_some_and(|cost| {
+            matches!(
+                cost.kind,
+                EffectChoiceKind::DiscardXCards(None) | EffectChoiceKind::ExileXGraveyardCards
+            )
+        })
     }
 
     fn spell_sacrifice_mana_value_x(self) -> bool {
@@ -49,12 +54,30 @@ fn affine_x(value: AmountValue) -> Option<(u128, u128)> {
 }
 
 pub(super) trait NonmanaActivation {
+    fn counter_target_ceiling(&self) -> Option<(CounterKind, TargetRule)>;
     fn declares_target_value_x(&self) -> bool;
 }
 
 impl NonmanaActivation for ActivatedAbility {
+    fn counter_target_ceiling(&self) -> Option<(CounterKind, TargetRule)> {
+        let spec = self.targets.single()?;
+        if spec.min == 1
+            && spec.max == 1
+            && let TargetRule::ManaValueAtMost {
+                base,
+                amount: AmountValue::PaidSourceCounterQuantity(kind),
+                ..
+            } = spec.rule
+            && self.source_counter_cost() == Some(kind)
+        {
+            Some((kind, *base))
+        } else {
+            None
+        }
+    }
     fn declares_target_value_x(&self) -> bool {
         self.nonmana_x()
+            || self.counter_target_ceiling().is_some()
             || self.loyalty_target_value_base().is_some()
             || self.x_symbols() != 0
                 && (self.targets.chosen_x_target_ceiling().is_some()
@@ -86,12 +109,12 @@ impl Announcement {
         }
     }
 
-    pub(super) fn spell_discard_x(&self) -> bool {
+    pub(super) fn spell_card_count_x(&self) -> bool {
         self.item.kind == StackKind::Spell
             && self
                 .item
                 .source
-                .is_some_and(|source| source.card.spell_discard_x())
+                .is_some_and(|source| source.card.spell_card_count_x())
     }
 
     pub(super) fn spell_sacrifice_mana_value_x(&self) -> bool {
@@ -105,7 +128,7 @@ impl Announcement {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn discard_spell_x_fundable(&self, a: &Announcement, x: u32) -> bool {
+    pub(super) fn card_count_spell_x_fundable(&self, a: &Announcement, x: u32) -> bool {
         let mut proposal = a.clone();
         proposal.item.x = Some(x);
         proposal.plan = self.target_spec(&proposal.item);
@@ -115,19 +138,18 @@ impl Game {
                 .any(|cost| self.announcement_cost_fundable(&proposal, cost))
     }
 
-    /// Each larger declaration needs one more distinct discard at payment.
-    /// Mana abilities can change hand size, so use the funded packet rather
-    /// than just counting cards currently in hand. The spell itself has
-    /// already left it in both the projected and the live announcement.
-    pub(super) fn discard_spell_x_intervals(&self, a: &Announcement) -> Vec<XInterval> {
-        if !self.discard_spell_x_fundable(a, 0) {
+    /// Each larger declaration requires one more distinct card at payment.
+    /// Use the funded packet for both discard and graveyard exile. A mana
+    /// ability can change either zone before the player selects the cards.
+    pub(super) fn card_count_spell_x_intervals(&self, a: &Announcement) -> Vec<XInterval> {
+        if !self.card_count_spell_x_fundable(a, 0) {
             return Vec::new();
         }
         let mut maximum = 0u32;
         let mut high = u32::try_from(self.state.objects.len()).unwrap_or(u32::MAX);
         while maximum < high {
             let probe = maximum + (high - maximum).div_ceil(2);
-            if self.discard_spell_x_fundable(a, probe) {
+            if self.card_count_spell_x_fundable(a, probe) {
                 maximum = probe;
             } else {
                 high = probe - 1;

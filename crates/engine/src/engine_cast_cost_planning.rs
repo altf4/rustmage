@@ -3252,6 +3252,18 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
         if counted_group && candidates.len() < amount {
             return false;
         }
+        if matches!(spec.kind, EffectChoiceKind::DiscardTwoIncludingSubtype(_)) {
+            // A complete choice is constrained to its own cards. Otherwise
+            // the unset slot can still use any eligible subtype witness.
+            let possible: &[ObjectRef] = if c.exact || c.selected.len() >= amount {
+                &c.selected
+            } else {
+                &candidates
+            };
+            if !additional_costs::discard_group_matches(self, spec.kind, possible) {
+                return false;
+            }
+        }
         // An unrestricted pool already covering the locked total makes an
         // independent discard group a count check, even for a very large X.
         let only_paid_mana = spec.kind.discard_group_size().is_some()
@@ -3355,6 +3367,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                 }
                 selected.push(r);
                 if !additional_costs::named_exile_group_matches(self, spec.kind, selected)
+                    || !additional_costs::discard_group_matches(self, spec.kind, selected)
                     || craft_materials.is_some_and(|m| {
                         matches!(m, crate::cards::CraftMaterials::DistinctSubtypes(_))
                             && !craft::material_group_matches(self, m, selected)

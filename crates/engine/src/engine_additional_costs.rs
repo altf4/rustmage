@@ -87,6 +87,26 @@ pub(super) fn controlled_exile_group_candidate<W: ability_world::CharacteristicW
         }
 }
 
+/// A prefix can choose either card first. A completed pair must contain
+/// the required subtype, regardless of the order in which it was chosen.
+pub(super) fn discard_group_matches<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    kind: EffectChoiceKind,
+    chosen: &[ObjectRef],
+) -> bool {
+    match kind {
+        EffectChoiceKind::DiscardTwoIncludingSubtype(subtype) => {
+            chosen.len() < 2
+                || chosen.iter().any(|object| {
+                    world
+                        .subtypes(object.card)
+                        .has(world.definition(object.card), subtype)
+                })
+        }
+        _ => true,
+    }
+}
+
 /// Match the reserved permanents to distinct required names. This also accepts a
 /// legal incomplete choice while another component of the activation is paid.
 pub(super) fn named_exile_group_matches<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -1033,7 +1053,10 @@ impl Game {
         };
         // One current-state witness. Only the player may try other material
         // choices. Never permute a mandatory prefix.
-        if chosen.len() > amount || !named_exile_group_matches(self, spec.kind, chosen) {
+        if chosen.len() > amount
+            || !named_exile_group_matches(self, spec.kind, chosen)
+            || !discard_group_matches(self, spec.kind, chosen)
+        {
             return false;
         }
         let mut group = chosen.to_vec();
@@ -1058,7 +1081,9 @@ impl Game {
                 continue;
             }
             group.push(r);
-            if !named_exile_group_matches(self, spec.kind, &group) {
+            if !named_exile_group_matches(self, spec.kind, &group)
+                || !discard_group_matches(self, spec.kind, &group)
+            {
                 group.pop();
             }
         }
@@ -1567,6 +1592,7 @@ impl Game {
                 !group[..index].contains(&object)
                     && self.additional_candidate(spec, a.item.controller, source, object)
             }));
+            assert!(discard_group_matches(self, spec.kind, group));
             let cards = group.iter().map(|object| object.card).collect::<Vec<_>>();
             a.item.paid_additional_cost = Some(Box::new(self.discard_cost_batch(&cards)));
             a.additional_paid = true;
@@ -2161,6 +2187,8 @@ impl Game {
             | EffectChoiceKind::TapAnyUntappedPermanents
             | EffectChoiceKind::ExileGraveyardLinkedPositiveX(_)
             | EffectChoiceKind::DiscardXCards(None)
+            | EffectChoiceKind::DiscardTwoIncludingSubtype(_)
+            | EffectChoiceKind::ExileXGraveyardCards
             | EffectChoiceKind::TapXPermanents
             | EffectChoiceKind::UntapLands { .. }
             | EffectChoiceKind::HandExileCopy

@@ -161,11 +161,15 @@ pub(super) fn program_grant_active<W: ability_world::CharacteristicWorld + ?Size
                         | F::OwnTurnSourceAndKindCreatureWard { .. }
                         | F::ControlledTransformedKeywordsAndWard { .. }
                         | F::ControlledCreatureTrigger { .. }
+                        | F::OwnedCommanderCreatureTrigger { .. }
                         | F::ControlledArtifactCreatureTrigger { .. }
+                        | F::OtherEnchantmentStepTrigger(_)
                         | F::OtherControlledColoredCreatureTapTrigger { .. }
                         | F::ControlledSubtypeCastTrigger { .. }
                         | F::SourceMaxSpeedActivation(_)
+                        | F::SourceConditionalActivation { .. }
                         | F::AttachmentActivation { .. }
+                        | F::AttachmentConditionalActivation { .. }
                         | F::ControlledPlaneswalkerActivation(_)
                         | F::ControlledArtifactFood(_)
                         | F::OtherCreaturesFood(_)
@@ -176,6 +180,7 @@ pub(super) fn program_grant_active<W: ability_world::CharacteristicWorld + ?Size
                         | F::ControlledCreatureActivation(_)
                         | F::ControlledCreatureKeywordActivation { .. }
                         | F::ControlledSubtypeActivation { .. }
+                        | F::SubtypeActivation { .. }
                         | F::ControlledNontokenCreatureActivation(_)
                         | F::ControlledFaceDownCreatureActivation(_)
                         | F::OtherControlledSubtypeTapManaActivation { .. }

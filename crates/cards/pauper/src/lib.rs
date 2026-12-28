@@ -33421,9 +33421,548 @@ use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/skoa_embermage.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
 }
+pub(super) mod card_17115 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/armor_sliver.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17116 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/barbed_sliver.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17117 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/basal_sliver.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17118 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/bladeback_sliver.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17119 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/freewind_equenaut.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17120 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/gemhide_sliver.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17121 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/mindlash_sliver.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17122 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/mnemonic_sliver.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17123 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/screeching_sliver.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17124 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/vigilant_sentry.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17125 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/arachnus_web.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17126 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/evil_eye_of_orms_by_gore.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17127 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/gossamer_chains.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17128 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/gray_harbor_merfolk.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17129 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/krovikan_fetish.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17130 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/manacles_of_decay.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17131 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/marauding_maulhorn.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17132 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/nyx_infusion.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17133 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/phantom_flock.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17134 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/phantom_nomad.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17135 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/phantom_tiger.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17136 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/quick_sliver.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17137 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/reckless_cohort.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17138 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/ritual_of_steel.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17139 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/call_for_blood.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17140 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/foil.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17141 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/harvest_pyre.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17142 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/haunting_misery.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17143 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/angelic_renewal.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17144 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/antler_skulkin.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17145 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/rattleblaze_scarecrow.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17146 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/wingrattle_scarecrow.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17147 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/coastline_chimera.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17148 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/divergent_growth.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17149 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/mounted_archers.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17150 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/palace_guard.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17151 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/pilgrim_of_justice.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17152 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/pilgrim_of_virtue.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17153 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/valor_made_real.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17154 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/wall_of_glare.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17155 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/watcher_in_the_web.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17156 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/blademane_baku.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17157 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/quillmane_baku.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17158 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/skullmane_baku.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17159 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/waxmane_baku.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17160 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/cavern_harpy.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17161 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/lava_zombie.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17162 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/diligent_farmhand.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17163 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/pardic_firecat.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17164 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/cogwork_librarian.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17165 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/cogwork_spy.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17166 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/illusionary_informant.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17167 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/leovold_s_operative.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17168 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/whispergear_sneak.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17169 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/gangrenous_zombies.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17170 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/hydromorph_guardian.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17171 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/matsu_tribe_sniper.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17172 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/netter_en_dal.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17173 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/orcish_spy.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17174 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/thrull_surgeon.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17175 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/firefright_mage.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17176 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/goblin_sappers.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17177 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/mortipede.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17178 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/sabertooth_alley_cat.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17179 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/samite_alchemist.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17180 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/whip_vine.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17181 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/candlekeep_sage.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17182 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/flaming_fist.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17183 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/elvish_guidance.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17184 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/essence_flare.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17185 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/navigation_orb.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17186 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/quiet_disrepair.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17187 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/star_compass.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17188 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/keeper_of_the_lens.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17189 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/lens_of_clarity.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17190 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/erosion.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_17191 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/pauper/gelid_shackles.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
 }
 #[rustfmt::skip]
-pub static ENTRIES: [CatalogueEntry; 4772] = [
+pub static ENTRIES: [CatalogueEntry; 4849] = [
 CatalogueEntry { definition: Definition { info: CardInfo { name: "Rib Cage Spider", oracle_id: Some("906cba93-3dac-4720-a482-987cf1b4e786"), mana_cost: "{2}{G}", type_line: "Creature — Spider", oracle_keywords: &["Reach"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_12308::RULES.keywords, deck_limit: authored::card_12308::RULES.deck_limit }, effect: authored::card_12308::RULES.checked_effect(), triggers: authored::card_12308::RULES.triggers, activated: authored::card_12308::RULES.activated, enters: authored::card_12308::RULES.enters, entry: authored::card_12308::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 1, 0], generic: 2 }, rules: &authored::card_12308::RULES },
 CatalogueEntry { definition: Definition { info: CardInfo { name: "Aggressive Instinct", oracle_id: Some("d1c8f14b-7977-488a-8bd9-cefd6687f017"), mana_cost: "{1}{G}", type_line: "Sorcery", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_12309::RULES.keywords, deck_limit: authored::card_12309::RULES.deck_limit }, effect: authored::card_12309::RULES.checked_effect(), triggers: authored::card_12309::RULES.triggers, activated: authored::card_12309::RULES.activated, enters: authored::card_12309::RULES.enters, entry: authored::card_12309::RULES.entry, kind: 4, basic: false, mana_color: None, colored: [0, 0, 0, 0, 1, 0], generic: 1 }, rules: &authored::card_12309::RULES },
 CatalogueEntry { definition: Definition { info: CardInfo { name: "Ambuscade", oracle_id: Some("5e419975-e054-4c35-8845-a08589ebb08f"), mana_cost: "{2}{G}", type_line: "Instant", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_12310::RULES.keywords, deck_limit: authored::card_12310::RULES.deck_limit }, effect: authored::card_12310::RULES.checked_effect(), triggers: authored::card_12310::RULES.triggers, activated: authored::card_12310::RULES.activated, enters: authored::card_12310::RULES.enters, entry: authored::card_12310::RULES.entry, kind: 8, basic: false, mana_color: None, colored: [0, 0, 0, 0, 1, 0], generic: 2 }, rules: &authored::card_12310::RULES },
@@ -38196,6 +38735,83 @@ CatalogueEntry { definition: Definition { info: CardInfo { name: "Ethersworn Shi
 CatalogueEntry { definition: Definition { info: CardInfo { name: "Grave Scrabbler", oracle_id: Some("b1afaf1c-2311-4fdc-b78c-98bf1892d1de"), mana_cost: "{3}{B}", type_line: "Creature — Zombie", oracle_keywords: &["Madness"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17112::RULES.keywords, deck_limit: authored::card_17112::RULES.deck_limit }, effect: authored::card_17112::RULES.checked_effect(), triggers: authored::card_17112::RULES.triggers, activated: authored::card_17112::RULES.activated, enters: authored::card_17112::RULES.enters, entry: authored::card_17112::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 1, 0, 0, 0], generic: 3 }, rules: &authored::card_17112::RULES },
 CatalogueEntry { definition: Definition { info: CardInfo { name: "Haze Frog", oracle_id: Some("d4cbf16d-6da8-4018-8398-8e263ef6c69e"), mana_cost: "{3}{G}{G}", type_line: "Creature — Frog", oracle_keywords: &["Flash"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17113::RULES.keywords, deck_limit: authored::card_17113::RULES.deck_limit }, effect: authored::card_17113::RULES.checked_effect(), triggers: authored::card_17113::RULES.triggers, activated: authored::card_17113::RULES.activated, enters: authored::card_17113::RULES.enters, entry: authored::card_17113::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 2, 0], generic: 3 }, rules: &authored::card_17113::RULES },
 CatalogueEntry { definition: Definition { info: CardInfo { name: "Skoa, Embermage", oracle_id: Some("0e49ee63-a293-4b33-98cc-ebdcc2c64e82"), mana_cost: "{4}{R}{R}", type_line: "Legendary Creature — Goblin Wizard", oracle_keywords: &["Grandeur"], standard_legal: false, legendary: true, implemented: true, keywords: authored::card_17114::RULES.keywords, deck_limit: authored::card_17114::RULES.deck_limit }, effect: authored::card_17114::RULES.checked_effect(), triggers: authored::card_17114::RULES.triggers, activated: authored::card_17114::RULES.activated, enters: authored::card_17114::RULES.enters, entry: authored::card_17114::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 2, 0, 0], generic: 4 }, rules: &authored::card_17114::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Armor Sliver", oracle_id: Some("c284b1fd-f238-478a-bcf1-c4b8f32f11f3"), mana_cost: "{2}{W}", type_line: "Creature — Sliver", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17115::RULES.keywords, deck_limit: authored::card_17115::RULES.deck_limit }, effect: authored::card_17115::RULES.checked_effect(), triggers: authored::card_17115::RULES.triggers, activated: authored::card_17115::RULES.activated, enters: authored::card_17115::RULES.enters, entry: authored::card_17115::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [1, 0, 0, 0, 0, 0], generic: 2 }, rules: &authored::card_17115::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Barbed Sliver", oracle_id: Some("8fbca9ba-8b83-40ca-9f7e-5c483ba76675"), mana_cost: "{2}{R}", type_line: "Creature — Sliver", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17116::RULES.keywords, deck_limit: authored::card_17116::RULES.deck_limit }, effect: authored::card_17116::RULES.checked_effect(), triggers: authored::card_17116::RULES.triggers, activated: authored::card_17116::RULES.activated, enters: authored::card_17116::RULES.enters, entry: authored::card_17116::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 1, 0, 0], generic: 2 }, rules: &authored::card_17116::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Basal Sliver", oracle_id: Some("18e7ba0d-88a5-466b-9228-d3f5aae8f83e"), mana_cost: "{2}{B}", type_line: "Creature — Sliver", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17117::RULES.keywords, deck_limit: authored::card_17117::RULES.deck_limit }, effect: authored::card_17117::RULES.checked_effect(), triggers: authored::card_17117::RULES.triggers, activated: authored::card_17117::RULES.activated, enters: authored::card_17117::RULES.enters, entry: authored::card_17117::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 1, 0, 0, 0], generic: 2 }, rules: &authored::card_17117::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Bladeback Sliver", oracle_id: Some("a64656b2-0f0c-4239-9dfe-a9ddc7ada733"), mana_cost: "{1}{R}", type_line: "Creature — Sliver", oracle_keywords: &["Hellbent"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17118::RULES.keywords, deck_limit: authored::card_17118::RULES.deck_limit }, effect: authored::card_17118::RULES.checked_effect(), triggers: authored::card_17118::RULES.triggers, activated: authored::card_17118::RULES.activated, enters: authored::card_17118::RULES.enters, entry: authored::card_17118::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 1, 0, 0], generic: 1 }, rules: &authored::card_17118::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Freewind Equenaut", oracle_id: Some("028335db-58f6-47fe-8c6a-f336d0d91fb1"), mana_cost: "{2}{W}", type_line: "Creature — Human Archer", oracle_keywords: &["Flying"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17119::RULES.keywords, deck_limit: authored::card_17119::RULES.deck_limit }, effect: authored::card_17119::RULES.checked_effect(), triggers: authored::card_17119::RULES.triggers, activated: authored::card_17119::RULES.activated, enters: authored::card_17119::RULES.enters, entry: authored::card_17119::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [1, 0, 0, 0, 0, 0], generic: 2 }, rules: &authored::card_17119::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Gemhide Sliver", oracle_id: Some("2c09ca09-8e62-4fe3-9b3d-61573dd2ffbc"), mana_cost: "{1}{G}", type_line: "Creature — Sliver", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17120::RULES.keywords, deck_limit: authored::card_17120::RULES.deck_limit }, effect: authored::card_17120::RULES.checked_effect(), triggers: authored::card_17120::RULES.triggers, activated: authored::card_17120::RULES.activated, enters: authored::card_17120::RULES.enters, entry: authored::card_17120::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 1, 0], generic: 1 }, rules: &authored::card_17120::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Mindlash Sliver", oracle_id: Some("7a08b371-1353-476d-ae72-379594f801da"), mana_cost: "{B}", type_line: "Creature — Sliver", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17121::RULES.keywords, deck_limit: authored::card_17121::RULES.deck_limit }, effect: authored::card_17121::RULES.checked_effect(), triggers: authored::card_17121::RULES.triggers, activated: authored::card_17121::RULES.activated, enters: authored::card_17121::RULES.enters, entry: authored::card_17121::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 1, 0, 0, 0], generic: 0 }, rules: &authored::card_17121::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Mnemonic Sliver", oracle_id: Some("101a5c2d-b0b4-45a7-b236-df474ac47356"), mana_cost: "{2}{U}", type_line: "Creature — Sliver", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17122::RULES.keywords, deck_limit: authored::card_17122::RULES.deck_limit }, effect: authored::card_17122::RULES.checked_effect(), triggers: authored::card_17122::RULES.triggers, activated: authored::card_17122::RULES.activated, enters: authored::card_17122::RULES.enters, entry: authored::card_17122::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 1, 0, 0, 0, 0], generic: 2 }, rules: &authored::card_17122::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Screeching Sliver", oracle_id: Some("88485575-e491-4ab7-a020-e52dd92ae085"), mana_cost: "{U}", type_line: "Creature — Sliver", oracle_keywords: &["Mill"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17123::RULES.keywords, deck_limit: authored::card_17123::RULES.deck_limit }, effect: authored::card_17123::RULES.checked_effect(), triggers: authored::card_17123::RULES.triggers, activated: authored::card_17123::RULES.activated, enters: authored::card_17123::RULES.enters, entry: authored::card_17123::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 1, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_17123::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Vigilant Sentry", oracle_id: Some("9bb66d53-a83c-4313-91c3-4df09c248558"), mana_cost: "{1}{W}{W}", type_line: "Creature — Human Nomad", oracle_keywords: &["Threshold"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17124::RULES.keywords, deck_limit: authored::card_17124::RULES.deck_limit }, effect: authored::card_17124::RULES.checked_effect(), triggers: authored::card_17124::RULES.triggers, activated: authored::card_17124::RULES.activated, enters: authored::card_17124::RULES.enters, entry: authored::card_17124::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [2, 0, 0, 0, 0, 0], generic: 1 }, rules: &authored::card_17124::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Arachnus Web", oracle_id: Some("8b25f353-0798-4a03-a928-6a701a919468"), mana_cost: "{2}{G}", type_line: "Enchantment — Aura", oracle_keywords: &["Enchant"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17125::RULES.keywords, deck_limit: authored::card_17125::RULES.deck_limit }, effect: authored::card_17125::RULES.checked_effect(), triggers: authored::card_17125::RULES.triggers, activated: authored::card_17125::RULES.activated, enters: authored::card_17125::RULES.enters, entry: authored::card_17125::RULES.entry, kind: 32, basic: false, mana_color: None, colored: [0, 0, 0, 0, 1, 0], generic: 2 }, rules: &authored::card_17125::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Evil Eye of Orms-by-Gore", oracle_id: Some("3f79780a-accd-4782-94a8-a6e71fb3ada7"), mana_cost: "{4}{B}", type_line: "Creature — Eye", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17126::RULES.keywords, deck_limit: authored::card_17126::RULES.deck_limit }, effect: authored::card_17126::RULES.checked_effect(), triggers: authored::card_17126::RULES.triggers, activated: authored::card_17126::RULES.activated, enters: authored::card_17126::RULES.enters, entry: authored::card_17126::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 1, 0, 0, 0], generic: 4 }, rules: &authored::card_17126::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Gossamer Chains", oracle_id: Some("af3936ab-0156-438d-9fef-a924d2fcffc3"), mana_cost: "{W}{W}", type_line: "Enchantment", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17127::RULES.keywords, deck_limit: authored::card_17127::RULES.deck_limit }, effect: authored::card_17127::RULES.checked_effect(), triggers: authored::card_17127::RULES.triggers, activated: authored::card_17127::RULES.activated, enters: authored::card_17127::RULES.enters, entry: authored::card_17127::RULES.entry, kind: 32, basic: false, mana_color: None, colored: [2, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_17127::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Gray Harbor Merfolk", oracle_id: Some("f0f79389-95f1-4110-9d3d-91779bc71604"), mana_cost: "{1}{U}", type_line: "Creature — Merfolk Rogue", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17128::RULES.keywords, deck_limit: authored::card_17128::RULES.deck_limit }, effect: authored::card_17128::RULES.checked_effect(), triggers: authored::card_17128::RULES.triggers, activated: authored::card_17128::RULES.activated, enters: authored::card_17128::RULES.enters, entry: authored::card_17128::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 1, 0, 0, 0, 0], generic: 1 }, rules: &authored::card_17128::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Krovikan Fetish", oracle_id: Some("20c7630d-a97f-4f09-9ec5-b7a1739107de"), mana_cost: "{2}{B}", type_line: "Enchantment — Aura", oracle_keywords: &["Enchant"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17129::RULES.keywords, deck_limit: authored::card_17129::RULES.deck_limit }, effect: authored::card_17129::RULES.checked_effect(), triggers: authored::card_17129::RULES.triggers, activated: authored::card_17129::RULES.activated, enters: authored::card_17129::RULES.enters, entry: authored::card_17129::RULES.entry, kind: 32, basic: false, mana_color: None, colored: [0, 0, 1, 0, 0, 0], generic: 2 }, rules: &authored::card_17129::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Manacles of Decay", oracle_id: Some("69095c25-6ae6-42f5-9c3d-1d8f86f03fae"), mana_cost: "{1}{W}", type_line: "Enchantment — Aura", oracle_keywords: &["Enchant"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17130::RULES.keywords, deck_limit: authored::card_17130::RULES.deck_limit }, effect: authored::card_17130::RULES.checked_effect(), triggers: authored::card_17130::RULES.triggers, activated: authored::card_17130::RULES.activated, enters: authored::card_17130::RULES.enters, entry: authored::card_17130::RULES.entry, kind: 32, basic: false, mana_color: None, colored: [1, 0, 0, 0, 0, 0], generic: 1 }, rules: &authored::card_17130::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Marauding Maulhorn", oracle_id: Some("8f4f0cd2-9777-4ea1-944d-306347dc48a2"), mana_cost: "{2}{R}{R}", type_line: "Creature — Beast", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17131::RULES.keywords, deck_limit: authored::card_17131::RULES.deck_limit }, effect: authored::card_17131::RULES.checked_effect(), triggers: authored::card_17131::RULES.triggers, activated: authored::card_17131::RULES.activated, enters: authored::card_17131::RULES.enters, entry: authored::card_17131::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 2, 0, 0], generic: 2 }, rules: &authored::card_17131::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Nyx Infusion", oracle_id: Some("52e3bcc0-0c1f-4846-bf52-4af66b7abd6f"), mana_cost: "{2}{B}", type_line: "Enchantment — Aura", oracle_keywords: &["Enchant"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17132::RULES.keywords, deck_limit: authored::card_17132::RULES.deck_limit }, effect: authored::card_17132::RULES.checked_effect(), triggers: authored::card_17132::RULES.triggers, activated: authored::card_17132::RULES.activated, enters: authored::card_17132::RULES.enters, entry: authored::card_17132::RULES.entry, kind: 32, basic: false, mana_color: None, colored: [0, 0, 1, 0, 0, 0], generic: 2 }, rules: &authored::card_17132::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Phantom Flock", oracle_id: Some("bcded242-6e54-416f-bdc8-093211c50e3f"), mana_cost: "{3}{W}{W}", type_line: "Creature — Bird Soldier Spirit", oracle_keywords: &["Flying"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17133::RULES.keywords, deck_limit: authored::card_17133::RULES.deck_limit }, effect: authored::card_17133::RULES.checked_effect(), triggers: authored::card_17133::RULES.triggers, activated: authored::card_17133::RULES.activated, enters: authored::card_17133::RULES.enters, entry: authored::card_17133::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [2, 0, 0, 0, 0, 0], generic: 3 }, rules: &authored::card_17133::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Phantom Nomad", oracle_id: Some("bf65a7a7-a590-41eb-9844-184e5d63e32a"), mana_cost: "{1}{W}", type_line: "Creature — Spirit Nomad", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17134::RULES.keywords, deck_limit: authored::card_17134::RULES.deck_limit }, effect: authored::card_17134::RULES.checked_effect(), triggers: authored::card_17134::RULES.triggers, activated: authored::card_17134::RULES.activated, enters: authored::card_17134::RULES.enters, entry: authored::card_17134::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [1, 0, 0, 0, 0, 0], generic: 1 }, rules: &authored::card_17134::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Phantom Tiger", oracle_id: Some("1755b3d4-0e40-40c4-b913-0960d55d411b"), mana_cost: "{2}{G}", type_line: "Creature — Cat Spirit", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17135::RULES.keywords, deck_limit: authored::card_17135::RULES.deck_limit }, effect: authored::card_17135::RULES.checked_effect(), triggers: authored::card_17135::RULES.triggers, activated: authored::card_17135::RULES.activated, enters: authored::card_17135::RULES.enters, entry: authored::card_17135::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 1, 0], generic: 2 }, rules: &authored::card_17135::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Quick Sliver", oracle_id: Some("530a5740-041c-42df-8fe0-fcea87258038"), mana_cost: "{1}{G}", type_line: "Creature — Sliver", oracle_keywords: &["Flash"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17136::RULES.keywords, deck_limit: authored::card_17136::RULES.deck_limit }, effect: authored::card_17136::RULES.checked_effect(), triggers: authored::card_17136::RULES.triggers, activated: authored::card_17136::RULES.activated, enters: authored::card_17136::RULES.enters, entry: authored::card_17136::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 1, 0], generic: 1 }, rules: &authored::card_17136::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Reckless Cohort", oracle_id: Some("015b1006-decb-4d94-940e-bca550e0ad5b"), mana_cost: "{1}{R}", type_line: "Creature — Human Warrior Ally", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17137::RULES.keywords, deck_limit: authored::card_17137::RULES.deck_limit }, effect: authored::card_17137::RULES.checked_effect(), triggers: authored::card_17137::RULES.triggers, activated: authored::card_17137::RULES.activated, enters: authored::card_17137::RULES.enters, entry: authored::card_17137::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 1, 0, 0], generic: 1 }, rules: &authored::card_17137::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Ritual of Steel", oracle_id: Some("0af91b63-a874-4184-8f8f-3871429fd1ad"), mana_cost: "{2}{W}", type_line: "Enchantment — Aura", oracle_keywords: &["Enchant"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17138::RULES.keywords, deck_limit: authored::card_17138::RULES.deck_limit }, effect: authored::card_17138::RULES.checked_effect(), triggers: authored::card_17138::RULES.triggers, activated: authored::card_17138::RULES.activated, enters: authored::card_17138::RULES.enters, entry: authored::card_17138::RULES.entry, kind: 32, basic: false, mana_color: None, colored: [1, 0, 0, 0, 0, 0], generic: 2 }, rules: &authored::card_17138::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Call for Blood", oracle_id: Some("f2782c21-ed99-4821-8938-cc539e783ec7"), mana_cost: "{4}{B}", type_line: "Instant — Arcane", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17139::RULES.keywords, deck_limit: authored::card_17139::RULES.deck_limit }, effect: authored::card_17139::RULES.checked_effect(), triggers: authored::card_17139::RULES.triggers, activated: authored::card_17139::RULES.activated, enters: authored::card_17139::RULES.enters, entry: authored::card_17139::RULES.entry, kind: 8, basic: false, mana_color: None, colored: [0, 0, 1, 0, 0, 0], generic: 4 }, rules: &authored::card_17139::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Foil", oracle_id: Some("7dde4eb6-e9d7-4259-abc2-3af738e0f00f"), mana_cost: "{2}{U}{U}", type_line: "Instant", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17140::RULES.keywords, deck_limit: authored::card_17140::RULES.deck_limit }, effect: authored::card_17140::RULES.checked_effect(), triggers: authored::card_17140::RULES.triggers, activated: authored::card_17140::RULES.activated, enters: authored::card_17140::RULES.enters, entry: authored::card_17140::RULES.entry, kind: 8, basic: false, mana_color: None, colored: [0, 2, 0, 0, 0, 0], generic: 2 }, rules: &authored::card_17140::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Harvest Pyre", oracle_id: Some("00e36265-0cd8-4084-adf5-d1ed44f0d689"), mana_cost: "{1}{R}", type_line: "Instant", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17141::RULES.keywords, deck_limit: authored::card_17141::RULES.deck_limit }, effect: authored::card_17141::RULES.checked_effect(), triggers: authored::card_17141::RULES.triggers, activated: authored::card_17141::RULES.activated, enters: authored::card_17141::RULES.enters, entry: authored::card_17141::RULES.entry, kind: 8, basic: false, mana_color: None, colored: [0, 0, 0, 1, 0, 0], generic: 1 }, rules: &authored::card_17141::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Haunting Misery", oracle_id: Some("8db6651b-c368-46fd-b9c2-69a4d6562246"), mana_cost: "{1}{B}{B}", type_line: "Sorcery", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17142::RULES.keywords, deck_limit: authored::card_17142::RULES.deck_limit }, effect: authored::card_17142::RULES.checked_effect(), triggers: authored::card_17142::RULES.triggers, activated: authored::card_17142::RULES.activated, enters: authored::card_17142::RULES.enters, entry: authored::card_17142::RULES.entry, kind: 4, basic: false, mana_color: None, colored: [0, 0, 2, 0, 0, 0], generic: 1 }, rules: &authored::card_17142::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Angelic Renewal", oracle_id: Some("f86bcdde-8b1f-4efa-a01d-39e09dc826d0"), mana_cost: "{1}{W}", type_line: "Enchantment", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17143::RULES.keywords, deck_limit: authored::card_17143::RULES.deck_limit }, effect: authored::card_17143::RULES.checked_effect(), triggers: authored::card_17143::RULES.triggers, activated: authored::card_17143::RULES.activated, enters: authored::card_17143::RULES.enters, entry: authored::card_17143::RULES.entry, kind: 32, basic: false, mana_color: None, colored: [1, 0, 0, 0, 0, 0], generic: 1 }, rules: &authored::card_17143::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Antler Skulkin", oracle_id: Some("30572dd1-c982-4872-9f35-a91ed8b238f7"), mana_cost: "{5}", type_line: "Artifact Creature — Scarecrow", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17144::RULES.keywords, deck_limit: authored::card_17144::RULES.deck_limit }, effect: authored::card_17144::RULES.checked_effect(), triggers: authored::card_17144::RULES.triggers, activated: authored::card_17144::RULES.activated, enters: authored::card_17144::RULES.enters, entry: authored::card_17144::RULES.entry, kind: 17, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 5 }, rules: &authored::card_17144::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Rattleblaze Scarecrow", oracle_id: Some("313130ab-13db-4d0a-b3f3-b60e060b303c"), mana_cost: "{6}", type_line: "Artifact Creature — Scarecrow", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17145::RULES.keywords, deck_limit: authored::card_17145::RULES.deck_limit }, effect: authored::card_17145::RULES.checked_effect(), triggers: authored::card_17145::RULES.triggers, activated: authored::card_17145::RULES.activated, enters: authored::card_17145::RULES.enters, entry: authored::card_17145::RULES.entry, kind: 17, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 6 }, rules: &authored::card_17145::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Wingrattle Scarecrow", oracle_id: Some("034264da-a404-4037-b215-b095bba77490"), mana_cost: "{3}", type_line: "Artifact Creature — Scarecrow", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17146::RULES.keywords, deck_limit: authored::card_17146::RULES.deck_limit }, effect: authored::card_17146::RULES.checked_effect(), triggers: authored::card_17146::RULES.triggers, activated: authored::card_17146::RULES.activated, enters: authored::card_17146::RULES.enters, entry: authored::card_17146::RULES.entry, kind: 17, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 3 }, rules: &authored::card_17146::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Coastline Chimera", oracle_id: Some("da95382c-0536-49aa-a0db-3b52926bf559"), mana_cost: "{3}{U}", type_line: "Creature — Chimera", oracle_keywords: &["Flying"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17147::RULES.keywords, deck_limit: authored::card_17147::RULES.deck_limit }, effect: authored::card_17147::RULES.checked_effect(), triggers: authored::card_17147::RULES.triggers, activated: authored::card_17147::RULES.activated, enters: authored::card_17147::RULES.enters, entry: authored::card_17147::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 1, 0, 0, 0, 0], generic: 3 }, rules: &authored::card_17147::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Divergent Growth", oracle_id: Some("0123b162-0413-4022-acc0-e5bd061d3fb4"), mana_cost: "{G}", type_line: "Instant", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17148::RULES.keywords, deck_limit: authored::card_17148::RULES.deck_limit }, effect: authored::card_17148::RULES.checked_effect(), triggers: authored::card_17148::RULES.triggers, activated: authored::card_17148::RULES.activated, enters: authored::card_17148::RULES.enters, entry: authored::card_17148::RULES.entry, kind: 8, basic: false, mana_color: None, colored: [0, 0, 0, 0, 1, 0], generic: 0 }, rules: &authored::card_17148::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Mounted Archers", oracle_id: Some("22517690-3ec1-49c9-951f-93eb3114423a"), mana_cost: "{3}{W}", type_line: "Creature — Human Soldier Archer", oracle_keywords: &["Reach"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17149::RULES.keywords, deck_limit: authored::card_17149::RULES.deck_limit }, effect: authored::card_17149::RULES.checked_effect(), triggers: authored::card_17149::RULES.triggers, activated: authored::card_17149::RULES.activated, enters: authored::card_17149::RULES.enters, entry: authored::card_17149::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [1, 0, 0, 0, 0, 0], generic: 3 }, rules: &authored::card_17149::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Palace Guard", oracle_id: Some("5c92f375-ae6a-4be5-a499-ab87d6bdc49b"), mana_cost: "{2}{W}", type_line: "Creature — Human Soldier", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17150::RULES.keywords, deck_limit: authored::card_17150::RULES.deck_limit }, effect: authored::card_17150::RULES.checked_effect(), triggers: authored::card_17150::RULES.triggers, activated: authored::card_17150::RULES.activated, enters: authored::card_17150::RULES.enters, entry: authored::card_17150::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [1, 0, 0, 0, 0, 0], generic: 2 }, rules: &authored::card_17150::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Pilgrim of Justice", oracle_id: Some("959b672e-d4e4-49a1-874a-5148f040fadd"), mana_cost: "{2}{W}", type_line: "Creature — Human Cleric", oracle_keywords: &["Protection"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17151::RULES.keywords, deck_limit: authored::card_17151::RULES.deck_limit }, effect: authored::card_17151::RULES.checked_effect(), triggers: authored::card_17151::RULES.triggers, activated: authored::card_17151::RULES.activated, enters: authored::card_17151::RULES.enters, entry: authored::card_17151::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [1, 0, 0, 0, 0, 0], generic: 2 }, rules: &authored::card_17151::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Pilgrim of Virtue", oracle_id: Some("e2f73743-95e7-4f03-9b98-5ab5ebc4b724"), mana_cost: "{2}{W}", type_line: "Creature — Human Cleric", oracle_keywords: &["Protection"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17152::RULES.keywords, deck_limit: authored::card_17152::RULES.deck_limit }, effect: authored::card_17152::RULES.checked_effect(), triggers: authored::card_17152::RULES.triggers, activated: authored::card_17152::RULES.activated, enters: authored::card_17152::RULES.enters, entry: authored::card_17152::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [1, 0, 0, 0, 0, 0], generic: 2 }, rules: &authored::card_17152::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Valor Made Real", oracle_id: Some("5bd1348c-51cc-4426-b995-8bb6d4a5bd2e"), mana_cost: "{W}", type_line: "Instant", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17153::RULES.keywords, deck_limit: authored::card_17153::RULES.deck_limit }, effect: authored::card_17153::RULES.checked_effect(), triggers: authored::card_17153::RULES.triggers, activated: authored::card_17153::RULES.activated, enters: authored::card_17153::RULES.enters, entry: authored::card_17153::RULES.entry, kind: 8, basic: false, mana_color: None, colored: [1, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_17153::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Wall of Glare", oracle_id: Some("a59897cb-7ead-494a-a1d0-c9baf79bf18b"), mana_cost: "{1}{W}", type_line: "Creature — Wall", oracle_keywords: &["Defender"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17154::RULES.keywords, deck_limit: authored::card_17154::RULES.deck_limit }, effect: authored::card_17154::RULES.checked_effect(), triggers: authored::card_17154::RULES.triggers, activated: authored::card_17154::RULES.activated, enters: authored::card_17154::RULES.enters, entry: authored::card_17154::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [1, 0, 0, 0, 0, 0], generic: 1 }, rules: &authored::card_17154::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Watcher in the Web", oracle_id: Some("232a4128-133e-446d-9f1c-dd3875094473"), mana_cost: "{4}{G}", type_line: "Creature — Spider", oracle_keywords: &["Reach"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17155::RULES.keywords, deck_limit: authored::card_17155::RULES.deck_limit }, effect: authored::card_17155::RULES.checked_effect(), triggers: authored::card_17155::RULES.triggers, activated: authored::card_17155::RULES.activated, enters: authored::card_17155::RULES.enters, entry: authored::card_17155::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 1, 0], generic: 4 }, rules: &authored::card_17155::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Blademane Baku", oracle_id: Some("9ca64b8e-e9d2-41b3-b229-6fcdc48a8371"), mana_cost: "{1}{R}", type_line: "Creature — Spirit", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17156::RULES.keywords, deck_limit: authored::card_17156::RULES.deck_limit }, effect: authored::card_17156::RULES.checked_effect(), triggers: authored::card_17156::RULES.triggers, activated: authored::card_17156::RULES.activated, enters: authored::card_17156::RULES.enters, entry: authored::card_17156::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 1, 0, 0], generic: 1 }, rules: &authored::card_17156::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Quillmane Baku", oracle_id: Some("736168bb-0a5c-4b29-9f82-1319cd112873"), mana_cost: "{4}{U}", type_line: "Creature — Spirit", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17157::RULES.keywords, deck_limit: authored::card_17157::RULES.deck_limit }, effect: authored::card_17157::RULES.checked_effect(), triggers: authored::card_17157::RULES.triggers, activated: authored::card_17157::RULES.activated, enters: authored::card_17157::RULES.enters, entry: authored::card_17157::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 1, 0, 0, 0, 0], generic: 4 }, rules: &authored::card_17157::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Skullmane Baku", oracle_id: Some("74466fa6-34d9-42f9-8590-c7f1fa672bf5"), mana_cost: "{3}{B}{B}", type_line: "Creature — Spirit", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17158::RULES.keywords, deck_limit: authored::card_17158::RULES.deck_limit }, effect: authored::card_17158::RULES.checked_effect(), triggers: authored::card_17158::RULES.triggers, activated: authored::card_17158::RULES.activated, enters: authored::card_17158::RULES.enters, entry: authored::card_17158::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 2, 0, 0, 0], generic: 3 }, rules: &authored::card_17158::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Waxmane Baku", oracle_id: Some("bb23221a-f1d0-421d-9769-132e2b26b804"), mana_cost: "{2}{W}", type_line: "Creature — Spirit", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17159::RULES.keywords, deck_limit: authored::card_17159::RULES.deck_limit }, effect: authored::card_17159::RULES.checked_effect(), triggers: authored::card_17159::RULES.triggers, activated: authored::card_17159::RULES.activated, enters: authored::card_17159::RULES.enters, entry: authored::card_17159::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [1, 0, 0, 0, 0, 0], generic: 2 }, rules: &authored::card_17159::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Cavern Harpy", oracle_id: Some("81c40bd8-b989-41e8-9527-eae8fb87311d"), mana_cost: "{U}{B}", type_line: "Creature — Harpy Beast", oracle_keywords: &["Flying"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17160::RULES.keywords, deck_limit: authored::card_17160::RULES.deck_limit }, effect: authored::card_17160::RULES.checked_effect(), triggers: authored::card_17160::RULES.triggers, activated: authored::card_17160::RULES.activated, enters: authored::card_17160::RULES.enters, entry: authored::card_17160::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 1, 1, 0, 0, 0], generic: 0 }, rules: &authored::card_17160::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Lava Zombie", oracle_id: Some("2232c38e-49eb-4823-a325-2342a952db72"), mana_cost: "{1}{B}{R}", type_line: "Creature — Zombie", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17161::RULES.keywords, deck_limit: authored::card_17161::RULES.deck_limit }, effect: authored::card_17161::RULES.checked_effect(), triggers: authored::card_17161::RULES.triggers, activated: authored::card_17161::RULES.activated, enters: authored::card_17161::RULES.enters, entry: authored::card_17161::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 1, 1, 0, 0], generic: 1 }, rules: &authored::card_17161::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Diligent Farmhand", oracle_id: Some("5f6aa548-0ab3-451f-b291-10cac3f3ea1a"), mana_cost: "{G}", type_line: "Creature — Human Druid", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17162::RULES.keywords, deck_limit: authored::card_17162::RULES.deck_limit }, effect: authored::card_17162::RULES.checked_effect(), triggers: authored::card_17162::RULES.triggers, activated: authored::card_17162::RULES.activated, enters: authored::card_17162::RULES.enters, entry: authored::card_17162::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 1, 0], generic: 0 }, rules: &authored::card_17162::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Pardic Firecat", oracle_id: Some("c6498ec5-fbbc-472a-9b40-5481e49efe79"), mana_cost: "{3}{R}", type_line: "Creature — Elemental Cat", oracle_keywords: &["Haste"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17163::RULES.keywords, deck_limit: authored::card_17163::RULES.deck_limit }, effect: authored::card_17163::RULES.checked_effect(), triggers: authored::card_17163::RULES.triggers, activated: authored::card_17163::RULES.activated, enters: authored::card_17163::RULES.enters, entry: authored::card_17163::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 1, 0, 0], generic: 3 }, rules: &authored::card_17163::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Cogwork Librarian", oracle_id: Some("ec0d964e-ca2c-4252-8551-cf1916576653"), mana_cost: "{4}", type_line: "Artifact Creature — Construct", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17164::RULES.keywords, deck_limit: authored::card_17164::RULES.deck_limit }, effect: authored::card_17164::RULES.checked_effect(), triggers: authored::card_17164::RULES.triggers, activated: authored::card_17164::RULES.activated, enters: authored::card_17164::RULES.enters, entry: authored::card_17164::RULES.entry, kind: 17, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 4 }, rules: &authored::card_17164::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Cogwork Spy", oracle_id: Some("adfd33cb-086c-48f4-b443-ba971ff43684"), mana_cost: "{3}", type_line: "Artifact Creature — Bird Construct", oracle_keywords: &["Flying"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17165::RULES.keywords, deck_limit: authored::card_17165::RULES.deck_limit }, effect: authored::card_17165::RULES.checked_effect(), triggers: authored::card_17165::RULES.triggers, activated: authored::card_17165::RULES.activated, enters: authored::card_17165::RULES.enters, entry: authored::card_17165::RULES.entry, kind: 17, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 3 }, rules: &authored::card_17165::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Illusionary Informant", oracle_id: Some("5e8c6894-c9ad-4a50-af13-c2d95395c71e"), mana_cost: "{1}{U}", type_line: "Creature — Bird Illusion", oracle_keywords: &["Flying"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17166::RULES.keywords, deck_limit: authored::card_17166::RULES.deck_limit }, effect: authored::card_17166::RULES.checked_effect(), triggers: authored::card_17166::RULES.triggers, activated: authored::card_17166::RULES.activated, enters: authored::card_17166::RULES.enters, entry: authored::card_17166::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 1, 0, 0, 0, 0], generic: 1 }, rules: &authored::card_17166::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Leovold's Operative", oracle_id: Some("8fedb2c2-fb13-4af1-b85e-714832562da7"), mana_cost: "{2}{G}", type_line: "Creature — Elf Rogue", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17167::RULES.keywords, deck_limit: authored::card_17167::RULES.deck_limit }, effect: authored::card_17167::RULES.checked_effect(), triggers: authored::card_17167::RULES.triggers, activated: authored::card_17167::RULES.activated, enters: authored::card_17167::RULES.enters, entry: authored::card_17167::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 1, 0], generic: 2 }, rules: &authored::card_17167::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Whispergear Sneak", oracle_id: Some("e40daee2-f9e6-489f-b3dd-274e5a6b8604"), mana_cost: "{1}", type_line: "Artifact Creature — Construct", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17168::RULES.keywords, deck_limit: authored::card_17168::RULES.deck_limit }, effect: authored::card_17168::RULES.checked_effect(), triggers: authored::card_17168::RULES.triggers, activated: authored::card_17168::RULES.activated, enters: authored::card_17168::RULES.enters, entry: authored::card_17168::RULES.entry, kind: 17, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 1 }, rules: &authored::card_17168::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Gangrenous Zombies", oracle_id: Some("d0d844f2-6cf4-49f2-95db-64e932a15b17"), mana_cost: "{1}{B}{B}", type_line: "Creature — Zombie", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17169::RULES.keywords, deck_limit: authored::card_17169::RULES.deck_limit }, effect: authored::card_17169::RULES.checked_effect(), triggers: authored::card_17169::RULES.triggers, activated: authored::card_17169::RULES.activated, enters: authored::card_17169::RULES.enters, entry: authored::card_17169::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 2, 0, 0, 0], generic: 1 }, rules: &authored::card_17169::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Hydromorph Guardian", oracle_id: Some("c426c2b0-82fa-4ea0-bbdb-3a40e60c495e"), mana_cost: "{2}{U}", type_line: "Creature — Elemental", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17170::RULES.keywords, deck_limit: authored::card_17170::RULES.deck_limit }, effect: authored::card_17170::RULES.checked_effect(), triggers: authored::card_17170::RULES.triggers, activated: authored::card_17170::RULES.activated, enters: authored::card_17170::RULES.enters, entry: authored::card_17170::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 1, 0, 0, 0, 0], generic: 2 }, rules: &authored::card_17170::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Matsu-Tribe Sniper", oracle_id: Some("c20728ac-c01c-470f-a43b-de6104836645"), mana_cost: "{1}{G}", type_line: "Creature — Snake Warrior Archer", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17171::RULES.keywords, deck_limit: authored::card_17171::RULES.deck_limit }, effect: authored::card_17171::RULES.checked_effect(), triggers: authored::card_17171::RULES.triggers, activated: authored::card_17171::RULES.activated, enters: authored::card_17171::RULES.enters, entry: authored::card_17171::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 1, 0], generic: 1 }, rules: &authored::card_17171::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Netter en-Dal", oracle_id: Some("8cd65dcd-e36d-47b1-b011-961c79004cb0"), mana_cost: "{W}", type_line: "Creature — Human Spellshaper", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17172::RULES.keywords, deck_limit: authored::card_17172::RULES.deck_limit }, effect: authored::card_17172::RULES.checked_effect(), triggers: authored::card_17172::RULES.triggers, activated: authored::card_17172::RULES.activated, enters: authored::card_17172::RULES.enters, entry: authored::card_17172::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [1, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_17172::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Orcish Spy", oracle_id: Some("0d058991-3751-4afe-80c9-79f0c6e10282"), mana_cost: "{R}", type_line: "Creature — Orc Rogue", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17173::RULES.keywords, deck_limit: authored::card_17173::RULES.deck_limit }, effect: authored::card_17173::RULES.checked_effect(), triggers: authored::card_17173::RULES.triggers, activated: authored::card_17173::RULES.activated, enters: authored::card_17173::RULES.enters, entry: authored::card_17173::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 1, 0, 0], generic: 0 }, rules: &authored::card_17173::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Thrull Surgeon", oracle_id: Some("ead5a2bf-f48a-43a2-89bb-df3cc587c843"), mana_cost: "{1}{B}", type_line: "Creature — Thrull", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17174::RULES.keywords, deck_limit: authored::card_17174::RULES.deck_limit }, effect: authored::card_17174::RULES.checked_effect(), triggers: authored::card_17174::RULES.triggers, activated: authored::card_17174::RULES.activated, enters: authored::card_17174::RULES.enters, entry: authored::card_17174::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 1, 0, 0, 0], generic: 1 }, rules: &authored::card_17174::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Firefright Mage", oracle_id: Some("9a0bb238-f832-4b37-97ae-520899798e7a"), mana_cost: "{R}", type_line: "Creature — Goblin Spellshaper", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17175::RULES.keywords, deck_limit: authored::card_17175::RULES.deck_limit }, effect: authored::card_17175::RULES.checked_effect(), triggers: authored::card_17175::RULES.triggers, activated: authored::card_17175::RULES.activated, enters: authored::card_17175::RULES.enters, entry: authored::card_17175::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 1, 0, 0], generic: 0 }, rules: &authored::card_17175::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Goblin Sappers", oracle_id: Some("9e095761-cdae-4ab2-b2d3-099b0b39600a"), mana_cost: "{1}{R}", type_line: "Creature — Goblin", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17176::RULES.keywords, deck_limit: authored::card_17176::RULES.deck_limit }, effect: authored::card_17176::RULES.checked_effect(), triggers: authored::card_17176::RULES.triggers, activated: authored::card_17176::RULES.activated, enters: authored::card_17176::RULES.enters, entry: authored::card_17176::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 1, 0, 0], generic: 1 }, rules: &authored::card_17176::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Mortipede", oracle_id: Some("a5122d52-cebc-435b-a077-cc64376d7a86"), mana_cost: "{3}{B}", type_line: "Creature — Insect", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17177::RULES.keywords, deck_limit: authored::card_17177::RULES.deck_limit }, effect: authored::card_17177::RULES.checked_effect(), triggers: authored::card_17177::RULES.triggers, activated: authored::card_17177::RULES.activated, enters: authored::card_17177::RULES.enters, entry: authored::card_17177::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 1, 0, 0, 0], generic: 3 }, rules: &authored::card_17177::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Sabertooth Alley Cat", oracle_id: Some("13d301d1-c1e1-4656-8700-3f1c1c7c4485"), mana_cost: "{1}{R}{R}", type_line: "Creature — Cat", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17178::RULES.keywords, deck_limit: authored::card_17178::RULES.deck_limit }, effect: authored::card_17178::RULES.checked_effect(), triggers: authored::card_17178::RULES.triggers, activated: authored::card_17178::RULES.activated, enters: authored::card_17178::RULES.enters, entry: authored::card_17178::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 2, 0, 0], generic: 1 }, rules: &authored::card_17178::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Samite Alchemist", oracle_id: Some("120b565a-e22b-4d5d-9841-b11750b4ee49"), mana_cost: "{3}{W}", type_line: "Creature — Human Cleric", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17179::RULES.keywords, deck_limit: authored::card_17179::RULES.deck_limit }, effect: authored::card_17179::RULES.checked_effect(), triggers: authored::card_17179::RULES.triggers, activated: authored::card_17179::RULES.activated, enters: authored::card_17179::RULES.enters, entry: authored::card_17179::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [1, 0, 0, 0, 0, 0], generic: 3 }, rules: &authored::card_17179::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Whip Vine", oracle_id: Some("4e90ddce-1765-44e4-9b3c-e576f3a1bcd4"), mana_cost: "{2}{G}", type_line: "Creature — Plant Wall", oracle_keywords: &["Reach", "Defender"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17180::RULES.keywords, deck_limit: authored::card_17180::RULES.deck_limit }, effect: authored::card_17180::RULES.checked_effect(), triggers: authored::card_17180::RULES.triggers, activated: authored::card_17180::RULES.activated, enters: authored::card_17180::RULES.enters, entry: authored::card_17180::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 1, 0], generic: 2 }, rules: &authored::card_17180::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Candlekeep Sage", oracle_id: Some("f9516b60-36dd-4f8a-bebb-ac1bc0961f07"), mana_cost: "{2}{U}", type_line: "Legendary Enchantment — Background", oracle_keywords: &[], standard_legal: false, legendary: true, implemented: true, keywords: authored::card_17181::RULES.keywords, deck_limit: authored::card_17181::RULES.deck_limit }, effect: authored::card_17181::RULES.checked_effect(), triggers: authored::card_17181::RULES.triggers, activated: authored::card_17181::RULES.activated, enters: authored::card_17181::RULES.enters, entry: authored::card_17181::RULES.entry, kind: 32, basic: false, mana_color: None, colored: [0, 1, 0, 0, 0, 0], generic: 2 }, rules: &authored::card_17181::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Flaming Fist", oracle_id: Some("cdaefc96-4560-43bb-9514-bf87657bd481"), mana_cost: "{2}{W}", type_line: "Legendary Enchantment — Background", oracle_keywords: &[], standard_legal: false, legendary: true, implemented: true, keywords: authored::card_17182::RULES.keywords, deck_limit: authored::card_17182::RULES.deck_limit }, effect: authored::card_17182::RULES.checked_effect(), triggers: authored::card_17182::RULES.triggers, activated: authored::card_17182::RULES.activated, enters: authored::card_17182::RULES.enters, entry: authored::card_17182::RULES.entry, kind: 32, basic: false, mana_color: None, colored: [1, 0, 0, 0, 0, 0], generic: 2 }, rules: &authored::card_17182::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Elvish Guidance", oracle_id: Some("8d6b94d5-bb53-4941-8c6b-7ebef764c1ce"), mana_cost: "{2}{G}", type_line: "Enchantment — Aura", oracle_keywords: &["Enchant"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17183::RULES.keywords, deck_limit: authored::card_17183::RULES.deck_limit }, effect: authored::card_17183::RULES.checked_effect(), triggers: authored::card_17183::RULES.triggers, activated: authored::card_17183::RULES.activated, enters: authored::card_17183::RULES.enters, entry: authored::card_17183::RULES.entry, kind: 32, basic: false, mana_color: None, colored: [0, 0, 0, 0, 1, 0], generic: 2 }, rules: &authored::card_17183::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Essence Flare", oracle_id: Some("9bdc79c9-c8b0-4db1-89d9-0ca7920b6576"), mana_cost: "{U}", type_line: "Enchantment — Aura", oracle_keywords: &["Enchant"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17184::RULES.keywords, deck_limit: authored::card_17184::RULES.deck_limit }, effect: authored::card_17184::RULES.checked_effect(), triggers: authored::card_17184::RULES.triggers, activated: authored::card_17184::RULES.activated, enters: authored::card_17184::RULES.enters, entry: authored::card_17184::RULES.entry, kind: 32, basic: false, mana_color: None, colored: [0, 1, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_17184::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Navigation Orb", oracle_id: Some("ba7a46f1-c2a5-42d3-93eb-4dcea7186e5e"), mana_cost: "{3}", type_line: "Artifact", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17185::RULES.keywords, deck_limit: authored::card_17185::RULES.deck_limit }, effect: authored::card_17185::RULES.checked_effect(), triggers: authored::card_17185::RULES.triggers, activated: authored::card_17185::RULES.activated, enters: authored::card_17185::RULES.enters, entry: authored::card_17185::RULES.entry, kind: 16, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 3 }, rules: &authored::card_17185::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Quiet Disrepair", oracle_id: Some("311666bf-705b-4f78-a0b3-0d5bf46db205"), mana_cost: "{1}{G}", type_line: "Enchantment — Aura", oracle_keywords: &["Enchant"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17186::RULES.keywords, deck_limit: authored::card_17186::RULES.deck_limit }, effect: authored::card_17186::RULES.checked_effect(), triggers: authored::card_17186::RULES.triggers, activated: authored::card_17186::RULES.activated, enters: authored::card_17186::RULES.enters, entry: authored::card_17186::RULES.entry, kind: 32, basic: false, mana_color: None, colored: [0, 0, 0, 0, 1, 0], generic: 1 }, rules: &authored::card_17186::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Star Compass", oracle_id: Some("b5e9599f-9561-4e3f-9904-9a4dab98cabb"), mana_cost: "{2}", type_line: "Artifact", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17187::RULES.keywords, deck_limit: authored::card_17187::RULES.deck_limit }, effect: authored::card_17187::RULES.checked_effect(), triggers: authored::card_17187::RULES.triggers, activated: authored::card_17187::RULES.activated, enters: authored::card_17187::RULES.enters, entry: authored::card_17187::RULES.entry, kind: 16, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 2 }, rules: &authored::card_17187::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Keeper of the Lens", oracle_id: Some("84b28100-ad70-4a78-b557-99f5ef6126a3"), mana_cost: "{1}", type_line: "Artifact Creature — Golem", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17188::RULES.keywords, deck_limit: authored::card_17188::RULES.deck_limit }, effect: authored::card_17188::RULES.checked_effect(), triggers: authored::card_17188::RULES.triggers, activated: authored::card_17188::RULES.activated, enters: authored::card_17188::RULES.enters, entry: authored::card_17188::RULES.entry, kind: 17, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 1 }, rules: &authored::card_17188::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Lens of Clarity", oracle_id: Some("7df50107-25d8-47dc-9a13-27b257cfbf6f"), mana_cost: "{1}", type_line: "Artifact", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17189::RULES.keywords, deck_limit: authored::card_17189::RULES.deck_limit }, effect: authored::card_17189::RULES.checked_effect(), triggers: authored::card_17189::RULES.triggers, activated: authored::card_17189::RULES.activated, enters: authored::card_17189::RULES.enters, entry: authored::card_17189::RULES.entry, kind: 16, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 1 }, rules: &authored::card_17189::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Erosion", oracle_id: Some("155ee24f-a458-4df4-86d5-5eb7396ebf45"), mana_cost: "{U}{U}{U}", type_line: "Enchantment — Aura", oracle_keywords: &["Enchant"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17190::RULES.keywords, deck_limit: authored::card_17190::RULES.deck_limit }, effect: authored::card_17190::RULES.checked_effect(), triggers: authored::card_17190::RULES.triggers, activated: authored::card_17190::RULES.activated, enters: authored::card_17190::RULES.enters, entry: authored::card_17190::RULES.entry, kind: 32, basic: false, mana_color: None, colored: [0, 3, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_17190::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Gelid Shackles", oracle_id: Some("45ca8431-befd-4542-9dd7-503bf1afaac5"), mana_cost: "{W}", type_line: "Snow Enchantment — Aura", oracle_keywords: &["Enchant"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_17191::RULES.keywords, deck_limit: authored::card_17191::RULES.deck_limit }, effect: authored::card_17191::RULES.checked_effect(), triggers: authored::card_17191::RULES.triggers, activated: authored::card_17191::RULES.activated, enters: authored::card_17191::RULES.enters, entry: authored::card_17191::RULES.entry, kind: 32, basic: false, mana_color: None, colored: [1, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_17191::RULES },
 ];
 }
 pub use cards::ENTRIES;

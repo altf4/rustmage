@@ -22,6 +22,8 @@ pub struct DamageSourceChoiceView {
     pub limit: Option<SourceDamageLimitView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub required_color: Option<crate::cards::ChoiceColor>,
+    #[serde(skip_serializing_if = "is_false")]
+    pub all_recipients: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -47,6 +49,8 @@ pub struct ChosenSourceShieldView {
     pub limit: Option<SourceDamageLimitView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub required_color: Option<crate::cards::ChoiceColor>,
+    #[serde(skip_serializing_if = "is_false")]
+    pub all_recipients: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -529,13 +533,14 @@ impl Game {
         (objects, stack_objects)
     }
     pub(super) fn choose_source_prevention(&mut self, ability: u16) {
-        self.start_source_prevention_choice(Some(ability), None, None);
+        self.start_source_prevention_choice(Some(ability), None, None, false);
     }
-    pub(super) fn choose_source_prevention_to_controller(
+    pub(super) fn choose_source_prevention_recipients(
         &mut self,
         color: Option<crate::cards::ChoiceColor>,
+        all_recipients: bool,
     ) -> bool {
-        self.start_source_prevention_choice(None, None, color)
+        self.start_source_prevention_choice(None, None, color, all_recipients)
     }
     pub(super) fn choose_capped_source_prevention(
         &mut self,
@@ -564,6 +569,7 @@ impl Game {
                 remaining,
             }),
             None,
+            false,
         )
     }
     fn start_source_prevention_choice(
@@ -571,6 +577,7 @@ impl Game {
         ability: Option<u16>,
         limit: Option<SourceDamageLimitView>,
         required_color: Option<crate::cards::ChoiceColor>,
+        all_recipients: bool,
     ) -> bool {
         let player = self
             .state
@@ -595,6 +602,7 @@ impl Game {
                 stack_objects,
                 limit,
                 required_color,
+                all_recipients,
             },
             ability,
         ));
@@ -679,6 +687,7 @@ impl Game {
                 combat_token: None,
                 limit: choice.limit,
                 required_color: choice.required_color,
+                all_recipients: choice.all_recipients,
             },
             item,
             ability,
@@ -711,6 +720,7 @@ impl Game {
                     combat_token: Some(token),
                     limit: None,
                     required_color: None,
+                    all_recipients: false,
                 },
                 item: item.clone(),
                 ability: None,
@@ -787,7 +797,7 @@ impl Game {
         } else if shield.view.combat_token.is_some() {
             event.combat && matches!(event.target, Target::Player(_))
         } else {
-            event.target == Target::Player(shield.view.controller)
+            shield.view.all_recipients || event.target == Target::Player(shield.view.controller)
         }
     }
     pub(super) fn source_prevention_candidates(
@@ -862,6 +872,17 @@ impl Game {
                 roles.source_prevention = None;
             }
         }
+    }
+    pub(super) fn whole_damage_event_shield(&self, id: u64) -> bool {
+        self.state
+            .roles
+            .as_ref()
+            .and_then(|r| r.source_prevention.as_ref())
+            .is_some_and(|s| {
+                s.shields
+                    .iter()
+                    .any(|row| row.view.id == id && row.view.all_recipients)
+            })
     }
     pub(super) fn source_prevention_amount(&self, id: u64, event: &DamageEvent) -> Option<i128> {
         self.state

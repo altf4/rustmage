@@ -1761,12 +1761,25 @@ pub(super) trait CharacteristicWorld {
         fragment: StaticAbilityFragment,
     ) -> Option<u16> {
         match fragment {
+            StaticAbilityFragment::OwnedCommanderCreatureTrigger { ability } => {
+                let target = self.object(id);
+                (target.zone == Zone::Battlefield
+                    && target.owner == self.object(source.card).controller
+                    && self.game().is_commander(target.owner, self.reference(id))
+                    && self.kinds(id) & 1 != 0)
+                    .then_some(ability)
+            }
             StaticAbilityFragment::ControlledCreatureTrigger {
                 ability,
                 other,
                 nontoken,
             } => self
                 .controlled_creature_trigger_applies(source, id, other, nontoken)
+                .then_some(ability),
+            StaticAbilityFragment::OtherEnchantmentStepTrigger(ability) => (self.reference(id)
+                != source
+                && self.object(id).zone == Zone::Battlefield
+                && self.kinds(id) & 32 != 0)
                 .then_some(ability),
             StaticAbilityFragment::ControlledArtifactCreatureTrigger { ability } => self
                 .controlled_creature_trigger_applies(source, id, false, false)
@@ -2435,19 +2448,26 @@ pub(super) trait CharacteristicWorld {
             let source = self.object(provider);
             let definition = self.definition(provider);
             source.zone == Zone::Battlefield
-                && source.controller == recipient.controller
                 && definition
                     .static_ability_groups()
                     .iter()
                     .flat_map(|group| group.fragments)
                     .any(|fragment| {
-                        fragment
-                            .controlled_subtype_mana_template(definition, provider != id)
-                            .is_some_and(|(subtype, _)| {
-                                subtypes
-                                    .get_or_insert_with(|| self.subtypes(id))
-                                    .has(recipient.card, subtype)
-                            })
+                        (source.controller == recipient.controller
+                            || matches!(
+                                fragment,
+                                StaticAbilityFragment::SubtypeActivation {
+                                    controlled_only: false,
+                                    ..
+                                }
+                            ))
+                            && fragment
+                                .controlled_subtype_mana_template(definition, provider != id)
+                                .is_some_and(|(subtype, _)| {
+                                    subtypes
+                                        .get_or_insert_with(|| self.subtypes(id))
+                                        .has(self.definition(id), subtype)
+                                })
                     })
         });
         if !potential
@@ -2495,7 +2515,7 @@ pub(super) trait CharacteristicWorld {
         if object.zone != ability.source_zone()
             || !object.card.static_ability_groups().iter().any(|group| {
                 group.fragments.iter().any(|fragment| matches!(fragment,
-                    crate::cards::StaticAbilityFragment::SourceMaxSpeedActivation(slot) | crate::cards::StaticAbilityFragment::SourceEntryModeActivation { ability: slot, .. } | crate::cards::StaticAbilityFragment::SourceCelebrationCreatureForm { activation: slot, .. } if *slot == index))
+                    crate::cards::StaticAbilityFragment::SourceMaxSpeedActivation(slot) | crate::cards::StaticAbilityFragment::SourceConditionalActivation { ability:slot,.. } | crate::cards::StaticAbilityFragment::SourceEntryModeActivation { ability: slot, .. } | crate::cards::StaticAbilityFragment::SourceCelebrationCreatureForm { activation: slot, .. } if *slot == index))
             })
         {
             return false;
@@ -2512,6 +2532,10 @@ pub(super) trait CharacteristicWorld {
                         activation,
                         ..
                     } => activation == index && self.celebrating(controller),
+                    crate::cards::StaticAbilityFragment::SourceConditionalActivation {
+                        ability,
+                        condition,
+                    } => ability == index && self.value(condition, id) != 0,
                     crate::cards::StaticAbilityFragment::SourceMaxSpeedActivation(slot) => {
                         slot == index && self.game().state.players[controller.index()].speed >= 4
                     }
@@ -2819,6 +2843,23 @@ pub(super) trait CharacteristicWorld {
             LiveStatRecipients::Attached => provider.attached_to == Some(self.reference(id)),
             LiveStatRecipients::CreaturesAttackingYou => {
                 self.attacking_defender(id) == Some(CombatDefender::Player(provider.controller))
+            }
+            LiveStatRecipients::ColoredCreatures(color) => {
+                self.colors(id) & (1 << color.index()) != 0
+            }
+            LiveStatRecipients::EnchantedCreaturesYouControl => {
+                target.controller == provider.controller && self.enchanted(id)
+            }
+            LiveStatRecipients::CreaturesOfSubtypeWhileAttachedToBasic { subtype, land_type } => {
+                self.subtypes(id).has(self.definition(id), subtype)
+                    && provider.attached_to.is_some_and(|land| {
+                        self.attachment_link(source, land)
+                            && self.kinds(land.card) & 2 != 0
+                            && self.definition(land.card).is_basic_land()
+                            && self
+                                .subtypes(land.card)
+                                .has(self.definition(land.card), land_type)
+                    })
             }
             LiveStatRecipients::EquippedCreaturesYouControl => {
                 target.controller == provider.controller && self.equipped(id)
@@ -3244,13 +3285,16 @@ impl ManaInWorld for ManaProduction {
         source: CardId,
         controller: Player,
     ) -> Self {
+        if let Self::BasicLandManaColors = self.base() {
+            return reflected_mana::land_color(world, controller, true);
+        }
         if let Self::LandManaColors { opponent } = self.base() {
             let lands = if opponent {
                 controller.other()
             } else {
                 controller
             };
-            return reflected_mana::land_color(world, lands);
+            return reflected_mana::land_color(world, lands, false);
         }
         if let Self::ControlledLandManaTypes {
             gates_only,
@@ -3374,7 +3418,9 @@ impl ManaInWorld for ManaProduction {
                     Self::Choice { mask, amount: 1 }
                 }
             }
-            Self::ControlledLandManaTypes { .. } | Self::LandManaColors { .. } => {
+            Self::ControlledLandManaTypes { .. }
+            | Self::LandManaColors { .. }
+            | Self::BasicLandManaColors => {
                 unreachable!("reflected mana uses the land type inventory")
             }
             Self::ColorsAmongControlledPermanents => {

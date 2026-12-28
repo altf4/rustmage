@@ -52,6 +52,8 @@ pub(super) struct CombatRulesState {
     // Outstanding companions for already selected menace and minimum-three
     // pairs. These exist only during a declaration and clone with it.
     pub unfilled_blocks: [Option<CardId>; blocking::OPEN_SLOTS],
+    /// Sorted exact recipients. None means any number, Some(n) adds n slots.
+    pub extra_blocks: legality_work::Rows<(ObjectRef, Option<u64>)>,
     pub must_be_blocked: legality_work::Rows<ObjectRef>,
     pub all_blockers_required: legality_work::Rows<ObjectRef>,
     pub creature_requirements: legality_work::Rows<CombatRequirementRow>,
@@ -95,9 +97,15 @@ pub struct BlockerPowerLimitView {
     pub attacker: ObjectRef,
     pub minimum: i32,
 }
+fn is_empty_mask(mask: &u8) -> bool {
+    *mask == 0
+}
 /// Effective abilities needed to block the exact recipient this turn.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct BlockerKeywordRequirementView {
+    /// Nonartifact blockers need every required color. Multiple effects intersect.
+    #[serde(default, skip_serializing_if = "is_empty_mask")]
+    pub nonartifact_colors: u8,
     pub attacker: ObjectRef,
     pub keywords: Keywords,
 }
@@ -188,6 +196,7 @@ impl CombatRulesState {
                 + self.must_attack_next_combat.len())
                 * std::mem::size_of::<ObjectRef>()
             + self.creature_requirements.len() * std::mem::size_of::<CombatRequirementRow>()
+            + self.extra_blocks.len() * std::mem::size_of::<(ObjectRef, Option<u64>)>()
             + self.blocker_power_ceilings.len() * std::mem::size_of::<(ObjectRef, i32)>()
             + self.blocker_power_limits.len() * std::mem::size_of::<BlockerPowerLimitView>()
             + self.blocker_color_prohibitions.len()
@@ -858,11 +867,12 @@ impl Game {
         }
     }
 
-    pub(super) fn require_blocker_keywords(
+    pub(super) fn require_blocker_qualities(
         &mut self,
         item: &SpellView,
         subject: Subject,
         keywords: Keywords,
+        nonartifact_colors: u8,
     ) {
         let recipients: Vec<_> = self
             .keyword_subjects(item, subject)
@@ -888,8 +898,13 @@ impl Game {
                 .filter(|existing| existing.attacker == attacker)
             {
                 existing.keywords = existing.keywords.union(keywords);
+                existing.nonartifact_colors |= nonartifact_colors;
             } else {
-                *row = Some(BlockerKeywordRequirementView { attacker, keywords });
+                *row = Some(BlockerKeywordRequirementView {
+                    attacker,
+                    keywords,
+                    nonartifact_colors,
+                });
             }
         }
     }
@@ -1049,14 +1064,27 @@ impl Game {
             self.add_block_requirements(recipients);
         }
     }
-    pub(super) fn require_subject_blocked(&mut self, item: &SpellView, subject: Subject) {
+    pub(super) fn require_subject_blocked(
+        &mut self,
+        item: &SpellView,
+        subject: Subject,
+        all: bool,
+    ) {
         let recipients = self
             .keyword_subjects(item, subject)
             .into_iter()
             .filter(|&id| self.on_battlefield(id))
             .map(|id| self.object_ref(id))
             .collect();
-        self.add_block_requirements(recipients);
+        if all {
+            self.state
+                .combat_rules
+                .get_or_insert_with(Default::default)
+                .all_blockers_required
+                .extend(recipients);
+        } else {
+            self.add_block_requirements(recipients);
+        }
     }
     fn add_block_requirements(&mut self, recipients: Vec<ObjectRef>) {
         let rules = self.state.combat_rules.get_or_insert_with(Default::default);

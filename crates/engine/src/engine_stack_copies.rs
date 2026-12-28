@@ -252,7 +252,8 @@ impl Game {
                 item.controller == controller
                     && spell_kinds(kinds).is_some_and(|current| current & kinds != 0)
             }
-            TargetRule::SpellTargetsControlledArtifactOrCreature
+            TargetRule::SpellTargetsControlledCreature
+            | TargetRule::SpellTargetsControlledArtifactOrCreature
             | TargetRule::SpellTargetsControlledPermanent => {
                 item.kind == StackKind::Spell
                     && item.targets.iter().any(|bound| {
@@ -260,7 +261,9 @@ impl Game {
                             && matches!(bound.target, Target::Card(id) if self.on_battlefield(id)
                             && self.state.objects[id as usize].controller == controller
                             && (rule == TargetRule::SpellTargetsControlledPermanent
-                                || self.current_kinds(id) & 17 != 0))
+                                || self.current_kinds(id) & 1 != 0
+                                || (rule == TargetRule::SpellTargetsControlledArtifactOrCreature
+                                    && self.current_kinds(id) & 16 != 0)))
                     })
             }
             TargetRule::LegendarySpell => {

@@ -265,3 +265,55 @@ fn stack_filters_distinguish_targeted_players_and_creatures() {
         assert_eq!(g.object_view(victim).zone, Zone::Battlefield);
     }
 }
+
+#[test]
+fn controlled_creature_spell_filter_rechecks_the_bound_object() {
+    const COUNTER: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::SpellTargetsControlledCreature)),
+            &[Instruction::Counter],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(Card::from_name("Cancel").unwrap(), &COUNTER)]);
+    let p = Player::P0;
+    for owner in [p, p.other()] {
+        let mut g = scenario(p);
+        let damage = put(&mut g, p, "Shock", Zone::Hand);
+        let unit = put(&mut g, owner, "Hill Giant", Zone::Battlefield);
+        let response = put(&mut g, p.other(), "Cancel", Zone::Hand);
+        cast(&mut g, damage, Some(Target::Card(unit)));
+        act(&mut g, Action::Pass);
+        if owner == p {
+            reject(&mut g, Action::AnnounceCast { card: response });
+        } else {
+            cast(&mut g, response, Some(Target::Spell(damage)));
+            settle(&mut g);
+            assert_eq!(g.object_view(unit).damage, 0);
+        }
+    }
+}
+
+#[test]
+fn attack_lock_leaves_blocking_alone_and_expires_at_cleanup() {
+    const LOCK: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            &[Instruction::PreventTargetAttackThisTurn],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &LOCK)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let spell = put(&mut g, p, "Opt", Zone::Hand);
+    let unit = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    cast(&mut g, spell, Some(Target::Card(unit)));
+    settle(&mut g);
+    assert!(g.combat_restricted(unit, true));
+    assert!(!g.combat_restricted(unit, false));
+    g.state.step = Step::End;
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    assert!(!g.combat_restricted(unit, true));
+}

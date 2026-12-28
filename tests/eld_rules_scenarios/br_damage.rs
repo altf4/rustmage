@@ -345,3 +345,46 @@ fn seven_red_overrides_the_division_but_a_lower_payment_keeps_every_share() {
         [11, 4]
     );
 }
+
+#[test]
+fn prevention_can_continue_at_zero_when_removal_is_not_a_condition() {
+    const PREVENT: ReplacementSpec =
+        ReplacementSpec::PreventSelfDamageAndRemoveCounterIfPresent(CounterKind::PlusOne);
+    const PERMANENT: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::Replacement(0, PREVENT)],
+        }],
+        extras: &CardExtras {
+            replacement_effects: &[PREVENT],
+            ..CardExtras::EMPTY
+        },
+        ..WARD
+    };
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &PERMANENT)]);
+    let mut g = scenario(P0);
+    let unit = put(&mut g, P1, "Hill Giant", Zone::Battlefield);
+    let source = put(&mut g, P0, "Grizzly Bears", Zone::Battlefield);
+    let hit = DamageEvent {
+        source: g.damage_source(source),
+        target: Target::Card(unit),
+        amount: 2,
+        combat: false,
+        preventable: true,
+    };
+    g.add_counter(unit, CounterKind::PlusOne, 1);
+    deal(&mut g, &[hit, hit]);
+    assert_eq!(g.counter_count(unit, CounterKind::PlusOne), 0);
+    assert_eq!(g.object_view(unit).damage, 0);
+    deal(&mut g, &[hit]);
+    assert_eq!(g.object_view(unit).damage, 0);
+    deal(
+        &mut g,
+        &[DamageEvent {
+            preventable: false,
+            ..hit
+        }],
+    );
+    assert_eq!(g.object_view(unit).damage, 2);
+}

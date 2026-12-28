@@ -52,6 +52,7 @@ struct AlternatingLibraryPicks {
 pub(super) enum LibrarySelectionCompletion {
     None,
     MayPutLookedTopInGraveyard,
+    InspectOnly,
     RememberHandCount,
     RevealHandsInTurnOrder,
     GainLifeForLegendary(u16),
@@ -94,7 +95,9 @@ impl LibrarySelectionCompletion {
             && spec.remainder == LibraryRemainder::Keep
             && matches!(
                 self,
-                Self::MayPutLookedTopInGraveyard | Self::RememberEnteredCount(_)
+                Self::MayPutLookedTopInGraveyard
+                    | Self::InspectOnly
+                    | Self::RememberEnteredCount(_)
             )
     }
 
@@ -669,6 +672,31 @@ impl Game {
         )
     }
 
+    pub(super) fn look_at_target_library_top(&mut self, item: &SpellView, count: u16) -> bool {
+        let Some(owner) = self.program_players(PlayerSet::Targeted, item).next() else {
+            return false;
+        };
+        self.start_library_selection_for_owner(
+            item,
+            owner,
+            LibrarySelectionEffect {
+                spec: LibrarySelectionSpec {
+                    look: count,
+                    count: LibrarySelectionCount::Fixed(0),
+                    filter: LibrarySelectionFilter::Any,
+                    optional: true,
+                    reveal: false,
+                    remainder: LibraryRemainder::Keep,
+                },
+                look: LibraryLook::Fixed(count),
+                destination: LibraryPickDestination::Top,
+                public: false,
+                maximum_mana_value: None,
+            },
+            LibrarySelectionCompletion::InspectOnly,
+        )
+    }
+
     pub(super) fn look_at_target_top_for_graveyard(&mut self, item: &SpellView) -> bool {
         let Some(owner) = self.program_players(PlayerSet::Targeted, item).next() else {
             return false;
@@ -730,6 +758,7 @@ impl Game {
         match completion {
             LibrarySelectionCompletion::None
             | LibrarySelectionCompletion::MayPutLookedTopInGraveyard
+            | LibrarySelectionCompletion::InspectOnly
             | LibrarySelectionCompletion::RevealHandsInTurnOrder => {}
             LibrarySelectionCompletion::BattlefieldFallbackToHand { .. }
             | LibrarySelectionCompletion::TopLandFallbackToHand => {
@@ -1080,6 +1109,9 @@ impl Game {
                 }
             }
         };
+        if completion == LibrarySelectionCompletion::InspectOnly {
+            eligible.clear();
+        }
         let maximum = requested.min(eligible.len());
         let minimum = if spec.optional
             || (spec.remainder == LibraryRemainder::OneToBottomThenExileLastToPlay
@@ -1854,6 +1886,9 @@ impl Game {
             .take()
             .or_rollback("selection");
         let owner = f.owner;
+        if f.completion == LibrarySelectionCompletion::InspectOnly {
+            return;
+        }
         if f.completion == LibrarySelectionCompletion::MayPutLookedTopInGraveyard {
             if let Some(&top) = f.selected.first()
                 && self.library_selection_object_available(&f, top)

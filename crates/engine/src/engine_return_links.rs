@@ -308,6 +308,9 @@ impl Game {
             ReturnDeathFilter::SourceWithoutCounters => {
                 source.reference == before.reference && !before.counters.has_any()
             }
+            ReturnDeathFilter::OwnedCreature => {
+                before.is_creature() && before.owner == source.controller
+            }
             ReturnDeathFilter::Creature(relation) => {
                 before.is_creature()
                     && match relation {

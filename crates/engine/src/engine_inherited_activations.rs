@@ -719,7 +719,8 @@ impl DonorInventory {
                             .find(|group| group.line == line)?;
                         matches!(
                             group.fragments.get(usize::from(fragment)),
-                            Some(crate::cards::StaticAbilityFragment::AttachmentActivation { .. })
+                            Some(crate::cards::StaticAbilityFragment::AttachmentActivation { .. }
+                                | crate::cards::StaticAbilityFragment::AttachmentConditionalActivation { .. })
                         )
                         .then(|| AttachmentTriggerView {
                             grantor: grant.source,

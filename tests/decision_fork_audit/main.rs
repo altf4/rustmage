@@ -22,6 +22,7 @@ mod departures;
 mod dom_black_red;
 mod dom_blue_gold;
 mod dom_green;
+mod draft;
 mod effect_forms;
 mod entrants;
 mod entry_forms;

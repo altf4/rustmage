@@ -716,6 +716,7 @@ impl Game {
                         | crate::cards::StaticAbilityFragment::ControlledCreatureKeywordGrant { .. }
                         | crate::cards::StaticAbilityFragment::OtherControlledCreatureKeywordGrant { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeActivation { .. }
+                            | crate::cards::StaticAbilityFragment::SubtypeActivation { .. }
                             | crate::cards::StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | crate::cards::StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                         | crate::cards::StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
@@ -749,6 +750,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(_)
                             | crate::cards::StaticAbilityFragment::ControlledPlaneswalkerLoyaltyTwice
                             | crate::cards::StaticAbilityFragment::AttacksEachCombat
+                            | crate::cards::StaticAbilityFragment::AttacksEachCombatUnless(_)
+                            | crate::cards::StaticAbilityFragment::ControlledAttacksRequireSubtype(_)
                             | crate::cards::StaticAbilityFragment::BlocksEachCombat
                             | crate::cards::StaticAbilityFragment::MustBeBlockedByAll
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeAttacksEachCombat(_)
@@ -784,7 +787,9 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
                             | crate::cards::StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureTrigger { .. }
+                            | crate::cards::StaticAbilityFragment::OwnedCommanderCreatureTrigger { .. }
                             | crate::cards::StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
+                            | crate::cards::StaticAbilityFragment::OtherEnchantmentStepTrigger(_)
                             | crate::cards::StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeCastTrigger { .. }
                             | crate::cards::StaticAbilityFragment::HarnessedTrigger(..)
@@ -988,7 +993,7 @@ impl Game {
             || self.state.objects[id as usize].card.graveyard_activation_scope().is_some()
             || self.state.objects[id as usize].card.inherits_activations()
             || self.state.objects[id as usize].card.grants_other_walkers_loyalty()
-            || self.state.objects[id as usize].card.static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::SourceMaxSpeedActivation(_) | crate::cards::StaticAbilityFragment::ControlledPlaneswalkerActivation(_) | crate::cards::StaticAbilityFragment::ControlledPlaneswalkerAttackLimit | crate::cards::StaticAbilityFragment::SourcePlaneswalkerAttackLimit)))
+            || self.state.objects[id as usize].card.static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::SourceMaxSpeedActivation(_) | crate::cards::StaticAbilityFragment::SourceConditionalActivation { .. } | crate::cards::StaticAbilityFragment::ControlledPlaneswalkerActivation(_) | crate::cards::StaticAbilityFragment::ControlledPlaneswalkerAttackLimit | crate::cards::StaticAbilityFragment::SourcePlaneswalkerAttackLimit)))
             || self.state.objects[id as usize].card.static_ability_groups().iter().any(|group|
                 group.fragments.iter().any(|fragment| matches!(fragment,
                     crate::cards::StaticAbilityFragment::ControlledAttackWithoutDefender

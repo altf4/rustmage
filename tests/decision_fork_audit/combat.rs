@@ -29,8 +29,10 @@ const ORDINARY: CardRules = opener(2, 2);
 pub(super) fn exercise(audit: &mut Audit) {
     capped_chosen_source(audit);
     colored_source(audit);
+    all_recipient_source(audit);
     sacrifice_exact_declared_combatants(audit);
     defend_against_two_attackers(audit);
+    defend_against_three_attackers(audit);
     trample_over_a_shared_blocker(audit);
     let mut t = Deal::new(&["Grizzly Bears", "Bear Cub"])
         .other(&[STARTER, "Hill Giant", "Goblin Piker"])
@@ -206,6 +208,58 @@ fn defend_against_two_attackers(audit: &mut Audit) {
     t.first(K::Damage);
 }
 
+fn defend_against_three_attackers(audit: &mut Audit) {
+    const MANY: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::BlockAdditionalAttackers(None)],
+        }],
+        ..opener(80, 8)
+    };
+    let mut t = Deal::new(&["Grizzly Bears", "Bear Cub", "Goblin Piker"])
+        .other(&[STARTER, "Hill Giant"])
+        .rules("Grizzly Bears", &ORDINARY)
+        .rules("Bear Cub", &ORDINARY)
+        .rules("Goblin Piker", &ORDINARY)
+        .rules("Hill Giant", &MANY)
+        .begin(audit);
+    t.open();
+    t.until(K::Attackers);
+    let attackers = [
+        t.id("Grizzly Bears"),
+        t.id("Bear Cub"),
+        t.id("Goblin Piker"),
+    ];
+    for card in attackers {
+        t.act(Action::Attack { card });
+    }
+    t.act(Action::FinishAttackers);
+    t.until(K::Blockers);
+    let blocker = t.id("Hill Giant");
+    for attacker in attackers {
+        t.act(Action::Block { blocker, attacker });
+    }
+    t.act(Action::FinishBlockers);
+    t.until(K::Damage);
+    assert_eq!(t.game().actor(), Some(P1));
+    let range = t.game().damage_assignment_range().unwrap();
+    assert_eq!(range.source, t.game().object_ref(blocker));
+    let assign = |amount| Action::AssignDamage {
+        target: range.target,
+        amount,
+    };
+    t.raw(assign(37), assign(range.maximum + 1));
+    t.act(assign(0));
+    let second = t.game().damage_assignment_range().unwrap();
+    assert_eq!(second.maximum, 80);
+    assert_ne!(second.target, range.target);
+    t.first(K::Damage);
+    if t.game().damage_assignment_range().is_some() {
+        t.first(K::Damage);
+    }
+}
+
 fn trample_over_a_shared_blocker(audit: &mut Audit) {
     const TRAMPLE: CardRules = CardRules {
         keywords: Keywords::TRAMPLE,
@@ -304,6 +358,35 @@ fn colored_source(audit: &mut Audit) {
     t.pass();
     let choice = t.game().observe(P0).damage_source_choice.unwrap();
     let source = t.game().object_ref(t.id("Grizzly Bears"));
+    assert_eq!(choice.candidates, vec![source]);
+    assert_eq!(choice.required_color, Some(ChoiceColor::Green));
+    assert!(t.game().observe(P1).damage_source_choice.is_none());
+    t.act(Action::ChooseDamageSource { source });
+    let shields = t.game().observe(P1).chosen_source_shields.unwrap();
+    assert_eq!(shields[0].chosen, DamageSourceRef::Object(source));
+    assert_eq!(shields[0].required_color, Some(ChoiceColor::Green));
+}
+
+fn all_recipient_source(audit: &mut Audit) {
+    const PREVENT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::PreventNextSourceDamageToAll {
+                color: ChoiceColor::Green,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Opt", "Grizzly Bears", "Hill Giant"])
+        .rules("Opt", &PREVENT)
+        .rules("Grizzly Bears", &ORDINARY)
+        .rules("Hill Giant", &ORDINARY)
+        .start(audit);
+    t.cast("Opt", None);
+    t.pass();
+    let choice = t.game().observe(P0).damage_source_choice.unwrap();
+    let source = t.game().object_ref(t.id("Grizzly Bears"));
+    assert!(choice.all_recipients);
     assert_eq!(choice.candidates, vec![source]);
     assert_eq!(choice.required_color, Some(ChoiceColor::Green));
     assert!(t.game().observe(P1).damage_source_choice.is_none());

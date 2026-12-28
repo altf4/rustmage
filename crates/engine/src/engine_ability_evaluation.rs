@@ -51,7 +51,7 @@ struct Layers {
     cross_zone_creature_subtypes: [Option<(bool, subtypes::CreatureTypeSet)>; 2],
     named_land_effects: Option<Rc<subtypes::NamedLandEffects>>,
     battlefield_counts: Vec<BattlefieldCount>,
-    controlled_land_mana_types: [Option<[u8; 2]>; 2],
+    controlled_land_mana_types: [Option<[u8; 3]>; 2],
     noncreature_cast_limits: [Option<cast_permissions::NoncreatureCastLimit>; 2],
     legendary_cast_enablers: [Option<bool>; 2],
     controlled_planeswalker_loyalty_twice: [Option<bool>; 2],
@@ -404,8 +404,8 @@ pub(super) fn cross_zone_creature_subtypes<W: CharacteristicWorld + ?Sized>(
 pub(super) fn controlled_land_mana_types<W: CharacteristicWorld + ?Sized>(
     world: &W,
     controller: Player,
-    collect: impl FnOnce() -> [u8; 2],
-) -> [u8; 2] {
+    collect: impl FnOnce() -> [u8; 3],
+) -> [u8; 3] {
     let player = controller.index();
     if let Some(Some(types)) = current(world, |layers| layers.controlled_land_mana_types[player]) {
         return types;
@@ -1834,7 +1834,9 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             });
         }
         StaticAbilityFragment::ControlledCreatureTrigger { .. }
+        | StaticAbilityFragment::OwnedCommanderCreatureTrigger { .. }
         | StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
+        | StaticAbilityFragment::OtherEnchantmentStepTrigger(_)
         | StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
         | StaticAbilityFragment::ControlledSubtypeCastTrigger { .. } => {
             let ability = world.controlled_trigger_ability(source, id, *fragment)?;
@@ -1941,10 +1943,16 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 mana: Vec::new(),
             });
         }
-        StaticAbilityFragment::SourceMaxSpeedActivation(ability) => {
+        StaticAbilityFragment::SourceMaxSpeedActivation(ability)
+        | StaticAbilityFragment::SourceConditionalActivation { ability, .. } => {
             if id != source.card
                 || provider.card.activation(ability).source_zone() != provider.zone
-                || world.game().state.players[provider.controller.index()].speed < 4
+                || match *fragment {
+                    StaticAbilityFragment::SourceConditionalActivation { condition, .. } => {
+                        world.value(condition, source.card) == 0
+                    }
+                    _ => world.game().state.players[provider.controller.index()].speed < 4,
+                }
             {
                 return None;
             }
@@ -1965,11 +1973,15 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             let instance = if matches!(
                 fragment,
                 StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
-            ) && provider.card.triggers()[usize::from(ability)]
-                .condition
-                .event()
-                == TriggerCondition::SelfDies
-            {
+            ) && matches!(
+                provider.card.triggers()[usize::from(ability)]
+                    .condition
+                    .event(),
+                TriggerCondition::SelfDies
+                    | TriggerCondition::ReturnDeath(
+                        crate::cards::ReturnDeathFilter::SourceWithoutCounter(_)
+                    )
+            ) {
                 key(GrantedAbilityKind::ConditionalSelfDeathTemplate(ability))
             } else {
                 triggered(ability)
@@ -2012,6 +2024,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         StaticAbilityFragment::AttachmentTrigger(ability)
         | StaticAbilityFragment::AttachmentConditionalTrigger { ability, .. }
         | StaticAbilityFragment::AttachmentActivation { ability, .. }
+        | StaticAbilityFragment::AttachmentConditionalActivation { ability, .. }
         | StaticAbilityFragment::AttachmentManaActivation(ability) => {
             let grants_trigger = matches!(
                 *fragment,
@@ -2025,6 +2038,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             };
             if !attached
                 || matches!(*fragment, StaticAbilityFragment::AttachmentConditionalTrigger { condition, .. }
+                    | StaticAbilityFragment::AttachmentConditionalActivation { condition, .. }
                     if world.value(condition, source.card) == 0)
             {
                 return None;
@@ -2099,15 +2113,27 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             });
         }
         StaticAbilityFragment::ControlledSubtypeActivation { subtype, ability }
+        | StaticAbilityFragment::SubtypeActivation {
+            subtype, ability, ..
+        }
         | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { subtype, ability } => {
-            if !own
-                || (id == source.card
-                    && matches!(
-                        fragment,
-                        StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
-                    ))
-                || !world.subtypes(id).has(target.card, subtype)
-            {
+            let eligible = match *fragment {
+                StaticAbilityFragment::SubtypeActivation {
+                    creatures_only,
+                    controlled_only,
+                    condition,
+                    ..
+                } => {
+                    (!controlled_only || own)
+                        && (!creatures_only || world.kinds(id) & 1 != 0)
+                        && world.value(condition, source.card) != 0
+                }
+                StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. } => {
+                    own && id != source.card
+                }
+                _ => own,
+            };
+            if !eligible || !world.subtypes(id).has(world.definition(id), subtype) {
                 return None;
             }
             return Some(LayerSixGrant {
@@ -2571,8 +2597,10 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
                         | StaticAbilityFragment::EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
                             | StaticAbilityFragment::ControlledCreatureCounterRule { .. }
                             | StaticAbilityFragment::SourceMaxSpeedActivation(_)
+                            | StaticAbilityFragment::SourceConditionalActivation {..}
                             | StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
                             | StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
+                            | StaticAbilityFragment::OwnedCommanderCreatureTrigger { .. }
                             | StaticAbilityFragment::ChosenPlaneswalkerHexproof
                             | StaticAbilityFragment::ControlledPlaneswalkerActivation(_)
                             | StaticAbilityFragment::ControlledArtifactFood(_)
@@ -2586,6 +2614,7 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
                         | StaticAbilityFragment::ControlledCreatureKeywordGrant { .. }
                         | StaticAbilityFragment::OtherControlledCreatureKeywordGrant { .. }
                             | StaticAbilityFragment::ControlledSubtypeActivation { .. }
+                            | StaticAbilityFragment::SubtypeActivation { .. }
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                             | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
@@ -2618,6 +2647,7 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
                 && source.card.static_ability_groups().iter().any(|group| {
                     group.fragments.iter().any(|fragment| match fragment {
                         StaticAbilityFragment::AttachmentRule(_)
+                        | StaticAbilityFragment::AttachmentConditionalActivation { .. }
                         | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
                         | StaticAbilityFragment::AttachmentManaActivation(_)
                         | StaticAbilityFragment::RemoveAttachedKeywords(_)
@@ -2893,6 +2923,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::AttachedTurnKeywords(..)
                         | StaticAbilityFragment::AttachmentTurnChoiceKeywords { .. }
                         | StaticAbilityFragment::SourceMaxSpeedActivation(..)
+                        | StaticAbilityFragment::SourceConditionalActivation {..}
                         | StaticAbilityFragment::SourceEntryModeActivation { .. }
                         | StaticAbilityFragment::HarnessedTrigger(..)
                         | StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
@@ -2904,7 +2935,9 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
                         | StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
                         | StaticAbilityFragment::ControlledCreatureTrigger { .. }
+                        | StaticAbilityFragment::OwnedCommanderCreatureTrigger { .. }
                         | StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
+                        | StaticAbilityFragment::OtherEnchantmentStepTrigger(_)
                         | StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
                         | StaticAbilityFragment::ControlledSubtypeCastTrigger { .. }
                         | StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_)
@@ -2914,6 +2947,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
                         | StaticAbilityFragment::AttachmentLookAtLibraryTop
                         | StaticAbilityFragment::AttachmentActivation { .. }
+                        | StaticAbilityFragment::AttachmentConditionalActivation { .. }
                         | StaticAbilityFragment::AttachmentManaActivation(_)
                         | StaticAbilityFragment::AttachmentMana(..)
                         | StaticAbilityFragment::AttachmentCreatureMana(..)
@@ -2964,6 +2998,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ControlledCreatureKeywordGrant { .. }
                         | StaticAbilityFragment::OtherControlledCreatureKeywordGrant { .. }
                         | StaticAbilityFragment::ControlledSubtypeActivation { .. }
+                        | StaticAbilityFragment::SubtypeActivation { .. }
                         | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                         | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                         | StaticAbilityFragment::ControlledPermanentTargetTax { .. }
@@ -3263,6 +3298,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 }
                 SourceLinkedEffectKind::GrantTwoColorlessUntilSourceCast
                 | SourceLinkedEffectKind::GrantManaChoiceUntilSourceCast { .. }
+                | SourceLinkedEffectKind::GrantLandManaUntilCleanup { .. }
                 | SourceLinkedEffectKind::LandUntilControllerNextTurn => {
                     LayerSixAction::GrantEach(vec![LayerSixGrant {
                         recipient: row.recipient.card,

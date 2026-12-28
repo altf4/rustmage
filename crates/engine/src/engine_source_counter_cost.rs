@@ -75,6 +75,19 @@ impl Game {
         });
         values
     }
+    /// A ceiling on the target's mana value gives one contiguous payment
+    /// interval beginning at the cheapest legal target.
+    pub(super) fn counter_target_minimum(&self, item: &SpellView, base: TargetRule) -> Option<u64> {
+        let mut minimum = None;
+        self.visit_item_targets(item, base, |target| {
+            if let Target::Card(card) = target {
+                let value = self.object_mana_value(card);
+                minimum = Some(minimum.map_or(value, |old: u64| old.min(value)));
+            }
+            minimum == Some(0)
+        });
+        minimum
+    }
     /// A compact u64 domain, independent of the mana-X grammar. Source tap and
     /// counter reservations remain owned by the enclosing announcement.
     pub fn source_counter_choice(&self) -> Option<SourceCounterChoiceView> {
@@ -102,13 +115,32 @@ impl Game {
             .activation(ability)
             .loyalty_target_value_base()
             .map(|base| self.loyalty_target_amounts(a, base));
-        let maximum = match &values {
+        let mut maximum = match &values {
             Some(values) => *values.last()?,
             None => self.counter_count(source.id, kind),
         };
+        let definition = source.card.activation(ability);
+        let minimum = if let Some((_, base)) = definition.counter_target_ceiling() {
+            self.counter_target_minimum(&a.item, base)?
+        } else {
+            0
+        };
+        if definition.program.contains(&Instruction::TargetsExactlyX) {
+            let rule = definition.targets.single()?.rule;
+            let mut targets = 0u64;
+            self.visit_item_targets(&a.item, rule, |_| {
+                targets += 1;
+                targets >= maximum
+            });
+            maximum = maximum.min(targets);
+        }
+        if maximum < minimum {
+            return None;
+        }
         Some(SourceCounterChoiceView {
             source: source.object,
             kind,
+            minimum,
             maximum,
             values,
         })
@@ -131,7 +163,20 @@ impl Game {
             amount,
             paid: false,
         });
-        if loyalty_ability {
+        let definition = match a.item.kind {
+            StackKind::ActivatedAbility { ability } => a
+                .item
+                .source
+                .or_rollback("counter source")
+                .card
+                .activation(ability),
+            _ => unreachable!("activated counter cost"),
+        };
+        let exact = definition.program.contains(&Instruction::TargetsExactlyX);
+        if exact {
+            a.item.x = Some(u32::try_from(amount).capacity("target count fits X"));
+        }
+        if loyalty_ability || exact || definition.counter_target_ceiling().is_some() {
             let plan = self.target_spec(&self.state.active_announcement().item);
             self.state.active_announcement_mut().plan = plan;
         }

@@ -1122,6 +1122,7 @@ impl<'g> FundingState<'g> {
             ManaProduction::DistinctCreaturePowers => ManaProduction::any_color(u32::MAX),
             ManaProduction::LinkedExileCardColor
             | ManaProduction::LandManaColors { .. }
+            | ManaProduction::BasicLandManaColors
             | ManaProduction::SourceColorsWithOtherActivation
             | ManaProduction::SourceColors
             | ManaProduction::CommanderIdentity
@@ -1677,6 +1678,9 @@ impl<'g> FundingState<'g> {
             .and_then(|(r, _)| self.resources.iter().find(|s| s.id == r.card));
         (self.cast_costs.is_some()
             || self.cost_group.as_ref().is_none_or(|(spec, group)| {
+                if !additional_costs::discard_group_matches(self, spec.kind, group) {
+                    return false;
+                }
                 if matches!(
                     spec.kind.payment_kind(),
                     EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
@@ -2559,13 +2563,12 @@ impl<'g> FundingState<'g> {
                     None,
                 );
             }
-            if tap_ready
-                && proposed.is_none_or(|a| matches!(a, Action::AnnounceGrantedManaTemplate { .. }))
-            {
+            if proposed.is_none_or(|a| matches!(a, Action::AnnounceGrantedManaTemplate { .. })) {
                 for (grant, index) in query.mana_templates(id).take(sources::MAX_GRANTS) {
                     let giver = grant.granting_card;
                     let ability = giver.activation(index);
                     if !ordinary_mana::activation(giver,index,ability)
+          || ability.cost.tap && !tap_ready
           || ability.cost.sacrifice && self.sacrifice_payment_prohibited(id)
           || ability.cost.life!=0 && !simple_life
           || i128::from(ability.cost.life)+i128::from(extra_life)>self.life.max(0)
@@ -4451,6 +4454,7 @@ impl<'g> FundingState<'g> {
                     ManaProduction::ColorsAmongControlledPermanents
                     | ManaProduction::ControlledLandManaTypes { .. }
                     | ManaProduction::LandManaColors { .. }
+                    | ManaProduction::BasicLandManaColors
                     | ManaProduction::ChosenColor
                     | ManaProduction::ChosenColorAmount(_)
                     | ManaProduction::CommanderIdentity

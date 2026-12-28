@@ -173,3 +173,67 @@ fn equipped_keyword_grant_locks_the_cohort_and_optional_destruction_uses_one_bat
         assert_eq!(branch.object_view(second).zone, Zone::Battlefield);
     }
 }
+
+#[test]
+fn a_live_color_bonus_is_independent_of_control() {
+    const BLUE: LiveStaticEffect = LiveStaticEffect {
+        recipients: LiveStatRecipients::ColoredCreatures(ChoiceColor::Blue),
+        ..BONUS
+    };
+    const SOURCE: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Modify,
+            fragments: &[StaticAbilityFragment::LiveBonus(0, BLUE)],
+        }],
+        extras: &CardExtras {
+            live_static_effects: &[BLUE],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(Card::from_name("Short Bow").unwrap(), &SOURCE)]);
+    let mut g = scenario(Player::P0);
+    let provider = put(&mut g, Player::P0, "Short Bow", Zone::Battlefield);
+    let unit = put(&mut g, Player::P1, "Bear Cub", Zone::Battlefield);
+    assert_eq!(stats(&g, unit), (2, 2));
+    g.set_color_effects(&[unit], 3, AnimationDuration::EndOfTurn);
+    assert_eq!(stats(&g, unit), (3, 3));
+    g.move_object(provider, Zone::Hand);
+    assert_eq!(stats(&g, unit), (2, 2));
+}
+#[test]
+fn other_enchantments_get_upkeep_triggers_for_their_own_controllers() {
+    const SOURCE: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::OtherEnchantmentStepTrigger(0)],
+        }],
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::Granted(&TriggerCondition::AtStep {
+                step: TriggerStep::Upkeep,
+                relation: CastRelation::You,
+                guard: StepGuard::Always,
+            }),
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(Card::from_name("Glorious Anthem").unwrap(), &SOURCE)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    put(&mut g, p, "Glorious Anthem", Zone::Battlefield);
+    let recipient = put(&mut g, p.other(), "Impact Tremors", Zone::Battlefield);
+    g.state.step = Step::End;
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    assert_eq!(g.state.stack.len(), 1);
+    assert_eq!(g.state.stack.last().unwrap().source.unwrap().id, recipient);
+    settle(&mut g);
+    assert_eq!(g.state.players[p.other().index()].life, 21);
+    assert_eq!(g.state.players[p.index()].life, 20);
+}

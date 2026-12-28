@@ -33,6 +33,7 @@ impl Game {
                     matches!(
                         fragment,
                         StaticAbilityFragment::SourceMaxSpeedActivation(_)
+                            | StaticAbilityFragment::SourceConditionalActivation { .. }
                             | StaticAbilityFragment::SourceEntryModeActivation { .. }
                             | StaticAbilityFragment::SourceCelebrationCreatureForm { .. }
                     )
@@ -119,6 +120,9 @@ impl Game {
                     && giver.card.static_ability_groups().iter().any(|group| {
                         group.fragments.iter().any(|fragment| match fragment {
                             StaticAbilityFragment::OtherCreaturesFood(_) => true,
+                            StaticAbilityFragment::SubtypeActivation {
+                                controlled_only, ..
+                            } => !controlled_only || giver.controller == actor,
                             StaticAbilityFragment::ControlledPlaneswalkerActivation(_)
                             | StaticAbilityFragment::ControlledArtifactFood(_)
                             | StaticAbilityFragment::ControlledArtifactActivation(_)
@@ -253,9 +257,21 @@ impl Game {
                     StaticAbilityFragment::ControlledSubtypeActivation {
                         subtype,
                         ability: index,
-                    } if giver.controller == actor
-                        && giver.card.activation(index).mana_production().is_none()
-                        && self.has_subtype(card, subtype) =>
+                    }
+                    | StaticAbilityFragment::SubtypeActivation {
+                        subtype,
+                        ability: index,
+                        ..
+                    } if giver.card.activation(index).mana_production().is_none()
+                        && self.has_subtype(card, subtype)
+                        && (giver.controller == actor
+                            || matches!(
+                                fragment,
+                                StaticAbilityFragment::SubtypeActivation {
+                                    controlled_only: false,
+                                    ..
+                                }
+                            )) =>
                     {
                         (
                             index,
@@ -322,6 +338,7 @@ impl Game {
                     || matches!(
                         fragment,
                         StaticAbilityFragment::ControlledSubtypeActivation { .. }
+                            | StaticAbilityFragment::SubtypeActivation { .. }
                     );
                 if (needs_visible_grant && recipient.abilities.is_none())
                     || activations::pure_loyalty_placement_prohibited(

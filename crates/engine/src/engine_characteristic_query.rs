@@ -1999,6 +1999,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     {
                         ability
                     }
+                    StaticAbilityFragment::OtherEnchantmentStepTrigger(ability)
+                        if attached && self.world.kinds(grant.recipient.card) & 32 != 0 =>
+                    {
+                        ability
+                    }
                     StaticAbilityFragment::AttachmentTrigger(ability) if attached => ability,
                     StaticAbilityFragment::AttachmentConditionalTrigger { ability, condition }
                         if attached && self.world.value(condition, grant.grantor.card) != 0 =>

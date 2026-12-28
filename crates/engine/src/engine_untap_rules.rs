@@ -43,6 +43,29 @@ impl Game {
         }
     }
 
+    pub(super) fn prevent_untap_in_your_next_step(&mut self, item: &SpellView, subject: Subject) {
+        let recipients: Vec<_> = self
+            .keyword_subjects(item, subject)
+            .into_iter()
+            .filter(|&id| self.on_battlefield(id))
+            .map(|id| self.object_ref(id))
+            .collect();
+        if recipients.is_empty() {
+            return;
+        }
+        let slots = &mut self
+            .state
+            .roles
+            .get_or_insert_with(Default::default)
+            .next_players_untap_locks[item.controller.index()];
+        for recipient in recipients {
+            let index = recipient.card as usize;
+            if slots.len() <= index {
+                slots.resize(index + 1, None);
+            }
+            slots[index] = Some(recipient);
+        }
+    }
     pub(super) fn prevent_next_controller_untap(&mut self, item: &SpellView, subject: Subject) {
         self.prevent_next_controller_untaps(self.keyword_subjects(item, subject));
     }

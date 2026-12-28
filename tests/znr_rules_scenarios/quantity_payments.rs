@@ -427,3 +427,119 @@ fn divided_damage_doubles_at_six_and_keeps_only_the_survivors_announced_share() 
     settle(&mut zero);
     assert_eq!(zero.state.objects[target as usize].damage, 0);
 }
+
+const KI: Instruction = Instruction::SourceCounterCost {
+    kind: CounterKind::Ki,
+};
+const KINDS: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[
+        ActivatedAbility {
+            targets: one(TargetRule::ManaValueAtMost {
+                base: &TargetRule::Creature,
+                amount: AmountValue::PaidSourceCounterQuantity(CounterKind::Ki),
+                maximum: None,
+            }),
+            program: &[KI, Instruction::ReturnToHand],
+            ..TAP_ABILITY
+        },
+        ActivatedAbility {
+            targets: TargetPlan::Single(TargetSpec {
+                rule: TargetRule::Creature,
+                min: 0,
+                max: usize::MAX,
+            }),
+            program: &[KI, Instruction::TargetsExactlyX, Instruction::Tap],
+            cost: ActivationCost {
+                generic: 1,
+                mana_component: true,
+                ..ActivationCost::ZERO
+            },
+            ..TAP_ABILITY
+        },
+    ],
+    ..CardRules::EMPTY
+};
+#[test]
+fn ki_counter_declarations_respect_the_cheapest_current_target() {
+    let _scope = fixture_rules::activate(&[(named("Short Bow"), &KINDS)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let card = put(&mut g, p, "Short Bow", Zone::Battlefield);
+    let big = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+    let small = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    let start = Action::AnnounceActivate {
+        card,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    g.add_counter(card, CounterKind::Ki, 1);
+    reject(&mut g, start.clone());
+    g.add_counter(card, CounterKind::Ki, 100);
+    apply_through_both_interfaces(&mut g, start);
+    let domain = g.source_counter_choice().unwrap();
+    assert_eq!((domain.minimum, domain.maximum), (2, 101));
+    reject(&mut g, Action::ChooseSourceCounterAmount { amount: 1 });
+    reject(&mut g, Action::ChooseSourceCounterAmount { amount: 102 });
+    apply_through_both_interfaces(&mut g, Action::ChooseSourceCounterAmount { amount: 2 });
+    reject(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(big),
+        },
+    );
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(small),
+        },
+    );
+    pay(&mut g);
+    assert_eq!(g.counter_count(card, CounterKind::Ki), 99);
+    assert!(g.object_view(card).tapped);
+    settle(&mut g);
+    assert_eq!(g.object_view(small).zone, Zone::Hand);
+}
+#[test]
+fn ki_counter_declarations_require_exactly_as_many_targets_as_counters() {
+    let _scope = fixture_rules::activate(&[(named("Short Bow"), &KINDS)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let card = put(&mut g, p, "Short Bow", Zone::Battlefield);
+    let a = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let b = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    g.add_counter(card, CounterKind::Ki, 5);
+    let start = Action::AnnounceActivate {
+        card,
+        ability: 1,
+        counter_payment: Counters::default(),
+    };
+    apply_through_both_interfaces(&mut g, start);
+    let domain = g.source_counter_choice().unwrap();
+    assert_eq!((domain.minimum, domain.maximum), (0, 2));
+    let mut zero = g.clone();
+    act(&mut zero, Action::ChooseSourceCounterAmount { amount: 0 });
+    pay(&mut zero);
+    settle(&mut zero);
+    assert_eq!(zero.counter_count(card, CounterKind::Ki), 5);
+    assert!(!zero.object_view(a).tapped);
+    reject(&mut g, Action::ChooseSourceCounterAmount { amount: 3 });
+    apply_through_both_interfaces(&mut g, Action::ChooseSourceCounterAmount { amount: 2 });
+    let first = Action::ChooseTarget {
+        target: Target::Card(a),
+    };
+    act(&mut g, first.clone());
+    reject(&mut g, first);
+    reject(&mut g, Action::FinishTargets);
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(b),
+        },
+    );
+    pay(&mut g);
+    assert_eq!(g.counter_count(card, CounterKind::Ki), 3);
+    settle(&mut g);
+    assert!(g.object_view(a).tapped && g.object_view(b).tapped);
+    assert!(!g.object_view(card).tapped);
+}

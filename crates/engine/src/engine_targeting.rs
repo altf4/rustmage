@@ -40,6 +40,7 @@ fn stack_only_target_rule(mut rule: TargetRule) -> bool {
             | TargetRule::SpellTargetsYou
             | TargetRule::SpellTargetsCreature
             | TargetRule::SpellTargetsPlayer
+            | TargetRule::SpellTargetsControlledCreature
             | TargetRule::SpellTargetsControlledArtifactOrCreature
             | TargetRule::SpellTargetsControlledPermanent
             | TargetRule::SpellTypes { .. }
@@ -695,6 +696,12 @@ impl Announcement {
                         if cost.kind == EffectChoiceKind::DiscardXCards(None) {
                             let count = std::num::NonZeroU32::new(self.item.x?)?;
                             cost.kind = EffectChoiceKind::DiscardXCards(Some(count));
+                        }
+                        if cost.kind == EffectChoiceKind::ExileXGraveyardCards {
+                            // Zero has no selectable payment object.
+                            cost.kind = EffectChoiceKind::ExileGraveyardCards(
+                                std::num::NonZeroU32::new(self.item.x?)?.get(),
+                            );
                         }
                         if cost.kind == EffectChoiceKind::BlightXCost {
                             cost.kind = EffectChoiceKind::BlightCost(self.item.x.unwrap_or(0));
@@ -1870,10 +1877,21 @@ impl Game {
         if let TargetPlan::Single(mut spec) = plan
             && let TargetRule::ManaValueAtMost { base, amount, .. } = spec.rule
         {
+            // Target legality uses the declared quantity even while the
+            // payment is still reserved. Resolution reads the paid receipt.
+            let declared = match amount {
+                AmountValue::PaidSourceCounterQuantity(kind) => item
+                    .source_counter_payment
+                    .filter(|payment| payment.kind == kind)
+                    .map(|payment| payment.amount),
+                _ => None,
+            };
             spec.rule = TargetRule::ManaValueAtMost {
                 base,
                 amount,
-                maximum: Some(u64::try_from(self.item_amount(amount, item)).unwrap_or(u64::MAX)),
+                maximum: Some(declared.unwrap_or_else(|| {
+                    u64::try_from(self.item_amount(amount, item)).unwrap_or(u64::MAX)
+                })),
             };
             return TargetPlan::Single(spec);
         }
@@ -4701,6 +4719,17 @@ impl Game {
                     TargetPredicate::Blocked => ability_evaluation::attacker(self, id)
                         .is_some_and(|attacker| attacker.blocked),
                     TargetPredicate::Blocking => ability_evaluation::blocking(self, id),
+                    TargetPredicate::BlockedBySource => {
+                        ability_evaluation::blocking_source(self, source.card, id)
+                            && world.reference(id) == self.object_ref(id)
+                            && world.reference(source.card) == source
+                            && object.zone == Zone::Battlefield
+                            && world.object(source.card).zone == Zone::Battlefield
+                            && world.kinds(source.card) & 1 != 0
+                            && object.controller == self.state.objects[id as usize].controller
+                            && world.object(source.card).controller
+                                == self.state.objects[source.card as usize].controller
+                    }
                     TargetPredicate::BlockingSource => {
                         ability_evaluation::blocking_source(self, id, source.card)
                             && world.reference(id) == self.object_ref(id)
@@ -4753,6 +4782,10 @@ impl Game {
                         world.kinds(id) & 1 != 0 && world.has_modification(id)
                     }
                     TargetPredicate::Attacking => world.attacking(id),
+                    TargetPredicate::UnblockedAttacker => {
+                        world.attacking(id)
+                            && self.ninjutsu_attacker(self.state.active, world.reference(id))
+                    }
                     TargetPredicate::ActivatedThisTurn => {
                         object.zone == Zone::Battlefield
                             && self.permanent_activated_this_turn(world.reference(id))

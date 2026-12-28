@@ -311,6 +311,50 @@ impl Game {
             {
                 continue;
             }
+            if giver
+                .card
+                .static_ability_groups()
+                .iter()
+                .flat_map(|group| group.fragments)
+                .any(|fragment| {
+                    matches!(
+                        fragment,
+                        crate::cards::StaticAbilityFragment::OtherEnchantmentStepTrigger(_)
+                    )
+                })
+            {
+                let world = query.get_or_init(|| self.characteristic_query());
+                for index in 0..self.state.objects.len() {
+                    let recipient = index as CardId;
+                    if recipient == id
+                        || !self.on_battlefield(recipient)
+                        || self.current_kinds(recipient) & 32 == 0
+                    {
+                        continue;
+                    }
+                    let grants = world.indexed_static_triggers(
+                        AttachmentTriggerView {
+                            grantor: giver.reference,
+                            granting_card: giver.card,
+                            recipient: self.object_ref(recipient),
+                            defender: None,
+                            granted: true,
+                            origin: giver.copied_grant_origin(),
+                            static_origin: None,
+                        },
+                        None,
+                    );
+                    if !grants.is_empty() {
+                        let source = world.object_view(recipient);
+                        out.extend(
+                            grants
+                                .into_iter()
+                                .map(|grant| (source.clone(), Some(grant))),
+                        );
+                    }
+                }
+                continue;
+            }
             let harnessed =
                 ability_world::CharacteristicWorld::harnessed(self, id).then_some(giver.reference);
             if harnessed.is_none() && giver.attached_to.is_none() {
@@ -441,6 +485,82 @@ impl Game {
             }
         }
         sources
+    }
+
+    /// Keep the granted ability on the commander. In particular a departure
+    /// must use the pre-event grant even if its provider left at the same time.
+    fn commander_creature_grants(
+        &self,
+        source: &ObjectView,
+        event: TriggerCondition,
+    ) -> impl Iterator<Item = (usize, Box<AttachmentTriggerView>)> {
+        source.abilities.iter().flat_map(|view| &view.grants).filter_map(move |instance| {
+            let ability = instance.ability?;
+            let index = usize::from(ability);
+            let card = instance.granting_card;
+            let condition = card.triggers().get(index)?.condition;
+            if !condition.is_granted() || condition.event() != event
+                || !card.static_ability_groups().iter().any(|group| {
+                    group.fragments.iter().any(|fragment| matches!(*fragment, StaticAbilityFragment::OwnedCommanderCreatureTrigger { ability: slot } if slot == ability))
+                })
+            {
+                return None;
+            }
+            Some((index,Box::new(AttachmentTriggerView {
+                grantor:instance.grantor,
+                granting_card:card,
+                recipient:source.reference,
+                defender:None,
+                static_origin:None,
+                granted:true,
+                origin:self.copied_grant_origin(instance.grantor),
+            })))
+        })
+    }
+
+    pub(super) fn commander_creature_zone_triggers(
+        &mut self,
+        source: &ObjectView,
+        event: &ZoneChange,
+        entering: bool,
+    ) {
+        if !source.commander || !source.is_creature() {
+            return;
+        }
+        let condition = if entering {
+            TriggerCondition::SelfEnters
+        } else {
+            TriggerCondition::SelfLeaves
+        };
+        let grants: Vec<_> = self.commander_creature_grants(source, condition).collect();
+        for (index, grant) in grants {
+            if self.queue_zone_trigger_from(source, index, event, Some(grant)) && entering {
+                self.add_entry_trigger_multiplicity(
+                    source,
+                    std::slice::from_ref(&source.reference),
+                );
+                let packet = self.state.pending_trigger_mut();
+                packet.entering_object = Some(source.reference);
+                packet.cast_event = event.cast_event.clone();
+            }
+        }
+    }
+
+    pub(super) fn commander_creature_attack_triggers(&mut self, declared: &[AttackDeclaration]) {
+        for attack in declared {
+            let owner = self.state.objects[attack.card as usize].owner;
+            if !self.is_commander(owner, self.object_ref(attack.card)) {
+                continue;
+            }
+            let source = self.object_view(attack.card);
+            let grants: Vec<_> = self
+                .commander_creature_grants(&source, TriggerCondition::SelfAttacks)
+                .collect();
+            for (index, mut grant) in grants {
+                grant.defender = Some(self.defending_player_for_attack(attack.defender));
+                self.queue_attack_trigger_from(&source, index, Some(grant));
+            }
+        }
     }
 
     pub(super) fn queue_controlled_creature_tap_grants(&mut self, changed: &[(Player, CardId)]) {

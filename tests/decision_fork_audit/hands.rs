@@ -46,6 +46,7 @@ hand_cases! {
     LookOnly() => [LookTargetHand],
     LookDiscardDraw() => [LookTargetHandMayDiscardThenDraw],
     LookDiscardNonland() => [LookTargetHandMayDiscardNonland],
+    LookDiscard() => [LookTargetHandDiscard],
     DiscardRevealedNonlandOrMoveExile() => [RevealTargetHandDiscardOrMoveExileToGraveyard],
     LookMayExileUntilSourceLeaves() => [LookTargetHandMayExileUntilSourceLeaves],
     ExileOwn() => [TargetPlayerExilesHandCard],

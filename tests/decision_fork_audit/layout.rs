@@ -15,7 +15,8 @@ macro_rules! check_record {
     };
 }
 
-// Resolving the earlier effect reconstructs combat_rules, including frozen power
+// Resolving the earlier effect reconstructs combat_rules, including extra_blocks
+// (exact incarnation and cumulative permission through cleanup), frozen power
 // ceilings, exact blocker restrictions and player-wide unblockability. CastInfo's chosen creature
 // type is reconstructed by the corresponding declaration, including on spell copies.
 check_record!(
@@ -558,7 +559,7 @@ check_record!(
     replacements::DamageBatch,
     switch [],
     replay [paused, events, remembering, heals, damage_counters, damage_mills, prevention_triggers,
-        prevented_for_tokens, used_preventions, chosen_player_redirection, order, next, used, from_white_spell]
+        prevented_for_tokens, whole_event_shields, used_preventions, chosen_player_redirection, order, next, used, from_white_spell]
 );
 
 check_record!(
@@ -597,13 +598,13 @@ check_record!(
 check_record!(
     DamageSourceChoiceView,
     switch [],
-    replay [player, candidates, stack_objects, limit, required_color]
+    replay [player, candidates, stack_objects, limit, required_color, all_recipients]
 );
 
 check_record!(
     ChosenSourceShieldView,
     switch [],
-    replay [id, source, controller, chosen, permanent, turn, combat_token, limit, required_color]
+    replay [id, source, controller, chosen, permanent, turn, combat_token, limit, required_color, all_recipients]
 );
 
 check_record!(

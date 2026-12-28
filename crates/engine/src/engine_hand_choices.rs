@@ -7,6 +7,7 @@ pub enum HandChoiceKind {
     LookOnly,
     LookDiscardDraw,
     LookDiscardNonland,
+    LookDiscard,
     DiscardRevealedNonlandOrMoveExile,
     LookMayExileUntilSourceLeaves,
     ExileOwn,
@@ -321,26 +322,33 @@ impl Game {
     pub(super) fn start_private_hand_discard(
         &mut self,
         item: &SpellView,
-        nonland_only: bool,
+        instruction: Instruction,
     ) -> bool {
         let Some(victim) = self.program_players(PlayerSet::Targeted, item).next() else {
             return false;
         };
+        let candidates = self.exact_hand(victim);
+        let kind = if self.resolution_discard_or_sacrifice_prohibited(victim)
+            || (instruction == Instruction::LookTargetHandDiscard && candidates.is_empty())
+        {
+            HandChoiceKind::LookOnly
+        } else {
+            match instruction {
+                Instruction::LookTargetHandMayDiscardNonland => HandChoiceKind::LookDiscardNonland,
+                Instruction::LookTargetHandMayDiscardThenDraw => HandChoiceKind::LookDiscardDraw,
+                Instruction::LookTargetHandDiscard => HandChoiceKind::LookDiscard,
+                _ => unreachable!("private hand discard"),
+            }
+        };
         self.set_hand_interaction(HandInteraction {
-            kind: if self.resolution_discard_or_sacrifice_prohibited(victim) {
-                HandChoiceKind::LookOnly
-            } else if nonland_only {
-                HandChoiceKind::LookDiscardNonland
-            } else {
-                HandChoiceKind::LookDiscardDraw
-            },
+            kind,
             actor: item.controller,
             controller: item.controller,
             victim: Some(victim),
             source: item.source.or_rollback("object-backed hand choice").object,
-            required: 0,
+            required: usize::from(!kind.optional()),
             selected: Default::default(),
-            candidates: self.exact_hand(victim).into(),
+            candidates: candidates.into(),
         });
         true
     }
@@ -924,6 +932,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                 in_hand && self.current_kinds(reference.card) & 2 == 0
             }
             HandChoiceKind::LookDiscardDraw
+            | HandChoiceKind::LookDiscard
             | HandChoiceKind::ExileOwn
             | HandChoiceKind::DiscardNonlandReflexive { .. }
             | HandChoiceKind::DiscardAnyReflexive { .. }
@@ -1192,6 +1201,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                     self.discard_batch_caused(&cards, None, Some(interaction.controller))
                 }
                 HandChoiceKind::LookDiscardNonland
+                | HandChoiceKind::LookDiscard
                 | HandChoiceKind::DiscardRevealed
                 | HandChoiceKind::DiscardRevealedKinds { .. }
                 | HandChoiceKind::DiscardRevealedNonlandOrMoveExile => {
@@ -1461,6 +1471,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                 HandChoiceKind::LookOnly
                     | HandChoiceKind::LookDiscardDraw
                     | HandChoiceKind::LookDiscardNonland
+                    | HandChoiceKind::LookDiscard
                     | HandChoiceKind::LookMayExileUntilSourceLeaves
                     | HandChoiceKind::LookMayExileNonlandWithPlaySurcharge(_)
                     | HandChoiceKind::LookMayExileNonlandThenVictimDraw

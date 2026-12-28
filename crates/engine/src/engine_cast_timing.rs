@@ -170,8 +170,9 @@ impl Game {
                 let provider = &self.state.objects[source as usize];
                 self.on_battlefield(source)
                     && self.printed_abilities_available(source)
-                    && provider.controller == actor
                     && !provider.card.cast_timing_grants().is_empty()
+                    && (provider.controller == actor
+                        || provider.card.cast_timing_grants_all_players())
                     && (!provider.card.cast_timing_requires_opponent_spell()
                         || self.state.players[actor.other().index()].spells_cast_this_turn > 0)
                     && self.step_guard(

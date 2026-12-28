@@ -559,6 +559,7 @@ pub const fn object(kinds: u8) -> TargetRule {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub struct CardExtras {
+    pub draft: Option<DraftAbility>,
     /// Outside-game keyword, never a restriction on casting a main-deck card.
     pub companion: Option<CompanionCondition>,
     /// Printed total toxic value before copy exceptions and continuous effects.
@@ -768,6 +769,7 @@ pub struct CardExtras {
     /// Reveal an eligible card from the caster's hand or increase the spell's cost.
     pub reveal_hand_subtype_or_pay: Option<RevealHandSubtypeCost>,
     pub cast_timing_grants: &'static [CastFilter],
+    pub cast_timing_grants_all_players: bool,
     pub cast_timing_requires_opponent_spell: bool,
     pub self_cast_timing: Option<SelfCastTiming>,
     pub cast_timing_guard: StepGuard,
@@ -823,6 +825,7 @@ pub struct CardExtras {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CardExtras {
     pub const EMPTY: Self = Self {
+        draft: None,
         companion: None,
         toxic: 0,
         snow: false,
@@ -979,6 +982,7 @@ impl CardExtras {
         behold_cast: None,
         reveal_hand_subtype_or_pay: None,
         cast_timing_grants: &[],
+        cast_timing_grants_all_players: false,
         cast_timing_requires_opponent_spell: false,
         self_cast_timing: None,
         cast_timing_guard: StepGuard::Always,

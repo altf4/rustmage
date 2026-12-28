@@ -4409,13 +4409,16 @@ pub struct SourceCounterPaymentView {
 pub struct SourceCounterChoiceView {
     pub source: ObjectRef,
     pub kind: CounterKind,
+    /// First payable quantity when a target's mana value sets a lower bound.
+    pub minimum: u64,
     pub maximum: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub values: Option<Vec<u64>>,
 }
 impl SourceCounterChoiceView {
     pub fn contains(&self, amount: u64) -> bool {
-        amount <= self.maximum
+        self.minimum <= amount
+            && amount <= self.maximum
             && self
                 .values
                 .as_ref()
@@ -4615,6 +4618,9 @@ pub struct Observation {
     pub dungeons: Option<[DungeonPlayerView; 2]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub dungeon_choice: Option<DungeonChoiceView>,
+    /// Extra attacks this exact permanent can block through cleanup. None is unlimited.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub extra_blocks: Vec<(ObjectRef, Option<u64>)>,
     pub must_be_blocked: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub all_blockers_required: Vec<ObjectRef>,
@@ -9291,14 +9297,18 @@ impl Game {
                                 return true;
                             }
                         }
-                    } else if domain.maximum <= 64 {
-                        for amount in 0..=domain.maximum {
+                    } else if domain.maximum - domain.minimum <= 64 {
+                        for amount in domain.minimum..=domain.maximum {
                             if emit(Action::ChooseSourceCounterAmount { amount }) {
                                 return true;
                             }
                         }
                     } else {
-                        for amount in [0, domain.maximum / 2, domain.maximum] {
+                        for amount in [
+                            domain.minimum,
+                            domain.minimum + (domain.maximum - domain.minimum) / 2,
+                            domain.maximum,
+                        ] {
                             if emit(Action::ChooseSourceCounterAmount { amount }) {
                                 return true;
                             }
@@ -15682,6 +15692,7 @@ impl Game {
             })
             .collect();
         if let Some(rules) = &mut self.state.combat_rules {
+            rules.extra_blocks.clear();
             rules.must_be_blocked.clear();
             rules.all_blockers_required.clear();
             rules.creature_requirements.clear();
@@ -16611,7 +16622,7 @@ impl Game {
                 let shared_blocker = blockers.iter().any(|&blocker| {
                     attackers_by_blocker
                         .get(u128::from(blocker))
-                        .is_some_and(|attackers| attackers.len() == 2)
+                        .is_some_and(|attackers| attackers.len() > 1)
                 });
                 if shared_blocker && !trample && !as_unblocked_available && blockers.len() == 1 {
                     // This hit is compulsory and counts toward the other attacker's trample.
@@ -17402,6 +17413,13 @@ impl Game {
                 .combat_rules
                 .as_ref()
                 .and_then(|rules| rules.blocker_keywords_prohibited_this_turn),
+            extra_blocks: s.combat_rules.as_ref().map_or_else(Vec::new, |r| {
+                r.extra_blocks
+                    .iter()
+                    .copied()
+                    .filter(|(object, _)| self.object_ref(object.card) == *object)
+                    .collect()
+            }),
             must_be_blocked: s
                 .combat_rules
                 .as_ref()

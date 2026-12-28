@@ -317,3 +317,156 @@ fn canceling_an_attack_tax_can_reverse_the_granted_mana_sacrifice_or_retain_the_
     assert_eq!(g.snapshot(), declaration);
     assert_eq!(g.object_ref(hound), original);
 }
+
+#[test]
+fn subtype_grants_reach_opponents_and_distinguish_sacrifice_from_tapping() {
+    const PROVIDER: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::SubtypeActivation {
+                subtype: "Bear",
+                creatures_only: false,
+                controlled_only: false,
+                condition: StatValue::Fixed(1),
+                ability: 0,
+            }],
+        }],
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                sacrifice: true,
+                ..ActivationCost::ZERO
+            },
+            program: &[Instruction::AddMana(ManaProduction::Fixed(TWO_BLACK))],
+            ..GRANT.activated[0]
+        }],
+        ..GRANT
+    };
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &PROVIDER)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    g.state.players[0].mana = ZERO;
+    let giver = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+    let bear = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let wrong = put(&mut g, p, "Forest", Zone::Battlefield);
+    g.state.objects[bear as usize].tapped = true;
+    g.state.objects[bear as usize].summoning_sick = true;
+    let action = grant(&g, giver, bear, TWO_BLACK);
+    let illegal = grant(&g, giver, wrong, TWO_BLACK);
+    reject(&mut g, illegal);
+    let mut gone = g.clone();
+    gone.move_object(giver, Zone::Graveyard);
+    reject(&mut gone, action.clone());
+    let spell = put(&mut g, p, "Hired Hexblade", Zone::Hand);
+    both(&mut g, Action::AnnounceCast { card: spell });
+    double_mana(&mut g, giver, bear, TWO_BLACK);
+    assert_eq!(g.state.players[0].mana, TWO_BLACK);
+    assert_eq!(g.object_view(bear).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(giver).zone, Zone::Battlefield);
+    pay(&mut g);
+    assert_eq!(g.object_view(spell).zone, Zone::Stack);
+}
+#[test]
+fn subtype_grants_filter_creatures_and_follow_the_providers_hand() {
+    const PROVIDER: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::SubtypeActivation {
+                subtype: "Treasure",
+                creatures_only: true,
+                controlled_only: false,
+                condition: StatValue::Not(&StatValue::ControllerHandSize),
+                ability: 0,
+            }],
+        }],
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                generic: 1,
+                mana_component: true,
+                ..ActivationCost::ZERO
+            },
+            program: &[Instruction::Grow {
+                subject: Subject::Source,
+                power: 1,
+                toughness: 0,
+            }],
+            ..GRANT.activated[0]
+        }],
+        ..GRANT
+    };
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &PROVIDER)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let giver = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+    let hound = put(&mut g, p, "Goldhound", Zone::Battlefield);
+    let treasure = token(&mut g, p);
+    let hand = put(&mut g, p.other(), "Island", Zone::Hand);
+    let action = |id| Action::AnnounceSubtypeGrant {
+        source: g.object_ref(id),
+        grantor: g.object_ref(giver),
+        ability: 0,
+    };
+    let [valid, invalid] = [hound, treasure].map(action);
+    reject(&mut g, valid.clone());
+    g.move_object(hand, Zone::Graveyard);
+    reject(&mut g, invalid);
+    let before = stats(&g, hound);
+    both(&mut g, valid);
+    pay(&mut g);
+    g.move_object(giver, Zone::Graveyard);
+    settle(&mut g);
+    assert_eq!(stats(&g, hound), (before.0 + 1, before.1));
+}
+#[test]
+fn subtype_grants_and_conditional_source_activations_have_separate_origins() {
+    const SOURCE: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::SourceConditionalActivation {
+                condition: StatValue::AtLeast {
+                    value: &StatValue::GraveyardCards,
+                    minimum: 2,
+                },
+                ability: 0,
+            }],
+        }],
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                tap: true,
+                ..ActivationCost::ZERO
+            },
+            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            ..GRANT.activated[0]
+        }],
+        ..GRANT
+    };
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &SOURCE)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let card = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let start = Action::AnnounceSourceGrant {
+        source: g.object_ref(card),
+        ability: 0,
+    };
+    put(&mut g, p, "Island", Zone::Graveyard);
+    reject(&mut g, start.clone());
+    let second = put(&mut g, p, "Swamp", Zone::Graveyard);
+    reject(
+        &mut g,
+        Action::AnnounceActivate {
+            card,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    both(&mut g, start);
+    if matches!(g.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut g);
+    }
+    g.move_object(second, Zone::Exile);
+    settle(&mut g);
+    assert_eq!(g.hand_count(p), 1);
+    assert!(g.object_view(card).tapped);
+}

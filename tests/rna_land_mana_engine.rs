@@ -519,3 +519,35 @@ fn reflected_colors_can_fund_a_spell_from_a_tapped_opposing_land_but_not_a_land_
     assert!(game.object_view(source).tapped);
     assert_eq!(game.state.players[p.other().index()].life, 18);
 }
+
+#[test]
+fn basic_land_color_reflection_ignores_other_lands_and_closes_gate_dependencies() {
+    const BASIC_COLORS: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[tap(
+            &[Instruction::AddMana(ManaProduction::BasicLandManaColors)],
+            ActivationGuard::Always,
+        )],
+        ..CardRules::EMPTY
+    };
+    let plaza = Card::from_name("Mobilized District").unwrap();
+    let gate = Card::from_name("Gateway Plaza").unwrap();
+    let _fixture = fixture_rules::activate(&[(plaza, &PLAZA), (gate, &BASIC_COLORS)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let reflected = spawn(&mut game, p, plaza, Zone::Battlefield);
+    let basic_colors = spawn(&mut game, p, gate, Zone::Battlefield);
+    put(&mut game, p.other(), "Island", Zone::Battlefield);
+    put(&mut game, p, "Breeding Pool", Zone::Battlefield);
+    put(&mut game, p, "Wastes", Zone::Battlefield);
+    for card in [reflected, basic_colors] {
+        assert_eq!(outputs(&game, card), vec![[0; 6]]);
+    }
+    let land = put(&mut game, p, "Mountain", Zone::Battlefield);
+    game.state.objects[land as usize].tapped = true;
+    for card in [reflected, basic_colors] {
+        assert_eq!(outputs(&game, card), vec![[0, 0, 0, 1, 0, 0]]);
+    }
+    game.move_object(land, Zone::Exile);
+    assert_eq!(outputs(&game, reflected), vec![[0; 6]]);
+}

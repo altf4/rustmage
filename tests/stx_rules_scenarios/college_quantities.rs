@@ -258,6 +258,20 @@ fn powered_costs_use_the_sacrificed_creatures_last_battlefield_value() {
     g.add_counter(material, CounterKind::PlusOne, 1);
     let source = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
     let mut token = g.clone();
+    let mut negative = g.clone();
+    negative.state.objects[material as usize].growth.power = -6;
+    assert_eq!(negative.object_view(material).power, -2);
+    act(
+        &mut negative,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    pay_sacrifice(&mut negative, material);
+    settle(&mut negative);
+    assert_eq!(negative.object_view(source).power, 0);
     let spell = put(&mut token, p, "Opt", Zone::Hand);
     act(&mut token, Action::AnnounceCast { card: spell });
     pay_sacrifice(&mut token, material);

@@ -436,3 +436,156 @@ fn waiving_the_mana_cost_preserves_a_nonmana_x_and_payment_without_damage() {
     assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
     assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 1);
 }
+
+const EXILE_X: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Creature),
+        &[Instruction::DamageScaled(AmountValue::ChosenX)],
+    ),
+    extras: &CardExtras {
+        additional_cost: Some(additional(EffectChoiceKind::ExileXGraveyardCards, 1)),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn graveyard_x_counts_only_payable_cards_and_survives_a_copy() {
+    let _scope = fixture_rules::activate(&[(Card::Divination, &EXILE_X), (Card::Shock, &COPY)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let spell = spawn(&mut game, p, Card::Divination, Zone::Hand);
+    let victim = spawn(&mut game, p.other(), Card::HillGiant, Zone::Battlefield);
+    game.state.objects[victim as usize].counters.plus_one = 3;
+    let costs = [Card::HillGiant, Card::GrizzlyBears]
+        .map(|card| spawn(&mut game, p, card, Zone::Graveyard));
+    let foreign = spawn(&mut game, p.other(), Card::GrizzlyBears, Zone::Graveyard);
+    let wrong = spawn(&mut game, p, Card::Forest, Zone::Graveyard);
+    let [a, b, c, d] = [costs[0], costs[1], foreign, wrong].map(|id| game.object_ref(id));
+    act(&mut game, Action::AnnounceCast { card: spell });
+    assert_eq!(
+        game.x_choice().unwrap().intervals,
+        [XInterval {
+            minimum: 0,
+            maximum: 2
+        }]
+    );
+    reject(&mut game, Action::ChooseX { value: 3 });
+    let mut zero = game.clone();
+    act(&mut zero, Action::ChooseX { value: 0 });
+    act(&mut zero, select(victim));
+    pay(&mut zero);
+    settle(&mut zero);
+    assert_eq!(zero.object_view(victim).damage, 0);
+    assert_eq!(zero.object_view(a.card).zone, Zone::Graveyard);
+    owned(&mut game, Action::ChooseX { value: 2 });
+    act(&mut game, select(victim));
+    open_group(&mut game);
+    reject(&mut game, additional_choice(c));
+    reject(&mut game, additional_choice(d));
+    owned(&mut game, additional_choice(a));
+    reject(&mut game, additional_choice(a));
+    assert_eq!(game.object_view(a.card).zone, Zone::Graveyard);
+    owned(&mut game, additional_choice(b));
+    close_group(&mut game);
+    for id in costs {
+        assert_eq!(game.object_view(id).zone, Zone::Exile);
+    }
+    assert_eq!(game.state.stack.last().unwrap().mana_value(), 3);
+    copy_spell(&mut game, p, spell);
+    assert_eq!(game.state.stack.last().unwrap().x, Some(2));
+    settle(&mut game);
+    assert_eq!(game.object_view(victim).damage, 4);
+}
+
+fn open_group(game: &mut Game) {
+    for _ in 0..4 {
+        let actions = game.legal_actions();
+        if actions
+            .iter()
+            .any(|a| matches!(a, Action::ChooseAdditionalCost { .. }))
+        {
+            return;
+        }
+        if actions
+            .iter()
+            .any(|a| matches!(a, Action::ChooseCastCost { .. }))
+        {
+            choose_payment(game, CastCostClause::Additional);
+        } else if actions.contains(&Action::BeginOrderedCosts) {
+            act(game, Action::BeginOrderedCosts);
+        } else {
+            pay(game);
+        }
+    }
+    panic!("missing additional-cost payment");
+}
+
+fn close_group(game: &mut Game) {
+    while game.state.announcing.is_some() {
+        if game
+            .legal_actions()
+            .iter()
+            .any(|a| matches!(a, Action::ChooseCastCost { .. }))
+        {
+            choose_payment(game, CastCostClause::Mana);
+        } else {
+            pay(game);
+        }
+    }
+}
+
+const DISCARD_PAIR: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    ),
+    extras: &CardExtras {
+        additional_cost: Some(additional(
+            EffectChoiceKind::DiscardTwoIncludingSubtype("Island"),
+            0,
+        )),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn one_required_subtype_can_occupy_either_discard_slot() {
+    let _scope = fixture_rules::activate(&[(Card::Divination, &DISCARD_PAIR)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let spell = spawn(&mut game, p, Card::Divination, Zone::Hand);
+    let other = spawn(&mut game, p, Card::HillGiant, Zone::Hand);
+    let wrong = spawn(&mut game, p, Card::Forest, Zone::Hand);
+    put(&mut game, p.other(), "Island", Zone::Hand);
+    let start = Action::AnnounceCast { card: spell };
+    reject(&mut game, start.clone());
+    let island = put(&mut game, p, "Island", Zone::Hand);
+    let mut short = game.clone();
+    short.move_object(other, Zone::Library);
+    short.move_object(wrong, Zone::Library);
+    reject(&mut short, start.clone());
+    let [a, b, c] = [island, other, wrong].map(|id| game.object_ref(id));
+    act(&mut game, start);
+    open_group(&mut game);
+    for (first, second) in [(a, b), (b, a)] {
+        let mut branch = game.clone();
+        owned(&mut branch, additional_choice(first));
+        reject(&mut branch, additional_choice(first));
+        if first == b {
+            reject(&mut branch, additional_choice(c));
+        }
+        assert!(branch.observe(p.other()).additional_cost.is_none());
+        assert_eq!(branch.object_view(first.card).zone, Zone::Hand);
+        owned(&mut branch, additional_choice(second));
+        close_group(&mut branch);
+        settle(&mut branch);
+        for id in [island, other] {
+            assert_eq!(branch.object_view(id).zone, Zone::Graveyard);
+        }
+        assert_eq!(branch.object_view(wrong).zone, Zone::Hand);
+        assert_eq!(branch.state.players[p.index()].cards_discarded_this_turn, 2);
+        assert_eq!(branch.state.players[p.index()].life, 21);
+    }
+}

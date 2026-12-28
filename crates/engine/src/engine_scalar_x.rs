@@ -831,8 +831,8 @@ impl Game {
             self.cost_discount_intervals(a)
         } else if a.blight_x_cost() {
             self.blight_x_intervals(a)
-        } else if a.spell_discard_x() {
-            self.discard_spell_x_intervals(a)
+        } else if a.spell_card_count_x() {
+            self.card_count_spell_x_intervals(a)
         } else if a.spell_sacrifice_mana_value_x() {
             self.sacrifice_value_x_intervals(a)
         } else if a.declares_target_value_x() {

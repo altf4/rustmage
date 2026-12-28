@@ -815,28 +815,30 @@ impl Game {
         if ability_world::CharacteristicWorld::activation_prohibited(self, actor, card)
             || object.zone != Zone::Battlefield
             || object.controller != actor
-            || object.tapped
-            || (self.is_creature(card)
-                && object.summoning_sick
-                && !ability_world::CharacteristicWorld::activation_keywords(self, card)
-                    .contains(Keywords::HASTE))
         {
             return false;
         }
-        for grant in ability_world::CharacteristicWorld::granted_mana(self, card) {
-            let requires_payment =
-                ability_world::CharacteristicWorld::named_activation_generic_increase(self, card)
-                    != 0
-                    || ability_world::CharacteristicWorld::mana_activation_life_increase(
+        let can_tap = !object.tapped
+            && !(self.is_creature(card)
+                && object.summoning_sick
+                && !ability_world::CharacteristicWorld::activation_keywords(self, card)
+                    .contains(Keywords::HASTE));
+        if can_tap {
+            for grant in ability_world::CharacteristicWorld::granted_mana(self, card) {
+                let requires_payment =
+                    ability_world::CharacteristicWorld::named_activation_generic_increase(
                         self, card,
-                    ) != 0;
-            if grant.production.visit_at_start_with_fixed_choice(
-                self,
-                card,
-                grant.sacrifice || requires_payment,
-                |production| {
-                    if !requires_payment {
-                        (!grant.sacrifice
+                    ) != 0
+                        || ability_world::CharacteristicWorld::mana_activation_life_increase(
+                            self, card,
+                        ) != 0;
+                if grant.production.visit_at_start_with_fixed_choice(
+                    self,
+                    card,
+                    grant.sacrifice || requires_payment,
+                    |production| {
+                        if !requires_payment {
+                            (!grant.sacrifice
                             || !ability_world::CharacteristicWorld::sacrifice_payment_prohibited(
                                 self, card,
                             ))
@@ -845,27 +847,32 @@ impl Game {
                                 grantor: grant.source,
                                 production,
                             })
-                    } else {
-                        let packet = self
-                            .granted_mana_packet(actor, card, grant.source, production)
-                            .or_rollback("live grant");
-                        self.mana_packet_fundable(&packet, Counters::default(), production)
-                            && emit(Action::AnnounceGrantedMana {
-                                card,
-                                grantor: grant.source,
-                                production,
-                            })
-                    }
-                },
-            ) {
-                return true;
+                        } else {
+                            let packet = self
+                                .granted_mana_packet(actor, card, grant.source, production)
+                                .or_rollback("live grant");
+                            self.mana_packet_fundable(&packet, Counters::default(), production)
+                                && emit(Action::AnnounceGrantedMana {
+                                    card,
+                                    grantor: grant.source,
+                                    production,
+                                })
+                        }
+                    },
+                ) {
+                    return true;
+                }
             }
         }
         for (grant, ability) in
             ability_world::CharacteristicWorld::granted_mana_templates(self, card)
         {
             let rules = grant.granting_card.activation(ability);
-            if self.state.players[actor.index()].life < i128::from(rules.cost.life) {
+            if (rules.cost.tap && !can_tap)
+                || self.state.players[actor.index()].life < i128::from(rules.cost.life)
+                || (rules.cost.sacrifice
+                    && ability_world::CharacteristicWorld::sacrifice_payment_prohibited(self, card))
+            {
                 continue;
             }
             let source = self.object_ref(card);
@@ -1650,6 +1657,7 @@ impl Game {
                         | crate::cards::StaticAbilityFragment::ControlledCreatureActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledCreatureKeywordActivation { ability: index, .. }
                         | crate::cards::StaticAbilityFragment::ControlledSubtypeActivation { ability: index, .. }
+                        | crate::cards::StaticAbilityFragment::SubtypeActivation { ability: index, .. }
                         | crate::cards::StaticAbilityFragment::ControlledNontokenCreatureActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledFaceDownCreatureActivation(index)
                         | crate::cards::StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { ability: index, .. }
