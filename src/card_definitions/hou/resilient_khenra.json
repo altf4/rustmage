@@ -1,0 +1,61 @@
+{
+  "name": "Resilient Khenra",
+  "catalogue_id": 17506,
+  "oracle_id": "eb23f999-e7f9-4082-b322-5b00ba64b458",
+  "facts_sha256": "6f3d20319e93a15b3bf757cd7bad5e86f38d6e6e18305185d0b5628898325e44",
+  "physical_metadata_sha256": "29f37da3c77a0d97f645b5bd010dd93e948c5ca4ea20cb89239f2febe130590f",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/ResilientKhenra.java",
+  "java_sha256": "12191889758d162627e0148cc9b62b348feb692e0e059e0106d027c123606f7c",
+  "xmage_dependencies": [
+    {
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/SourcePermanentPowerValue.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "aabc6ce8b7bd68b08691830a2a45af0d886a2837c652bbca9e109b5813b0ca9a"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/keyword/EternalizeAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "9fe6968a8c54c0083f0d01ca8f7376350505c8030b5eb48fe285d5a8b3c51b5b"
+    },
+    {
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "033a69fb-2af9-426c-b1d6-3e5b18c78c9a",
+    "set": "hou",
+    "collector_number": "131",
+    "uri": "https://scryfall.com/card/hou/131/resilient-khenra?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/033a69fb-2af9-426c-b1d6-3e5b18c78c9a",
+    "type_line": "Creature — Jackal Wizard",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "102826c5465c2f2e1587cccea34c9267212507bfb459fbb0b08e7d3ed525d7b9"
+  },
+  "complete": false,
+  "rules_tests": "tests/hou_green_gold_cards.rs::resilient_khenra_uses_departure_power_and_its_eternalized_copys_power"
+}

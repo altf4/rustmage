@@ -912,3 +912,315 @@ fn uncage_the_menagerie_restricts_exact_x_and_distinct_names() {
     assert_eq!(game.object_view(second).zone, Zone::Hand);
     assert_eq!(game.object_view(duplicate).zone, Zone::Library);
 }
+
+fn begin_combat(game: &mut Game) {
+    game.begin_step(Step::BeginCombat);
+    game.give_priority();
+    pass_pair(game);
+}
+
+#[test]
+fn avid_reclaimer_selects_blue_or_green_and_counts_one_effective_nissa() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let elf = put(&mut game, player, "Avid Reclaimer", Zone::Battlefield);
+    let wrong = put(&mut game, player, "Vivien Reid", Zone::Battlefield);
+    assert_ne!(game.counter_count(wrong, CounterKind::Loyalty), 0);
+    let mana = |production| Action::ActivateMana {
+        card: elf,
+        ability: 0,
+        payment: [0; 6],
+        counter_payment: Counters::default(),
+        production,
+    };
+    game.state.players[player.index()].mana = [0; 6];
+    reject(&mut game, mana([0, 0, 0, 0, 0, 1]));
+    let mut no_nissa = game.clone();
+    act(&mut no_nissa, mana([0, 1, 0, 0, 0, 0]));
+    assert_eq!(no_nissa.state.players[player.index()].life, 20);
+    assert_eq!(
+        no_nissa.state.players[player.index()].mana,
+        [0, 1, 0, 0, 0, 0]
+    );
+    for name in ["Nissa, Who Shakes the World", "Nissa, Genesis Mage"] {
+        put(&mut game, player, name, Zone::Battlefield);
+    }
+    act(&mut game, mana([0, 0, 0, 0, 1, 0]));
+    assert_eq!(game.state.players[player.index()].mana, [0, 0, 0, 0, 1, 0]);
+    assert_eq!(game.state.players[player.index()].life, 22);
+    assert!(game.state.stack.is_empty());
+}
+
+#[test]
+fn hope_tender_exerts_to_untap_two_distinct_lands_and_skips_its_next_untap() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let tender = put(&mut game, player, "Hope Tender", Zone::Battlefield);
+    let first = put(&mut game, player, "Forest", Zone::Battlefield);
+    let other = put(&mut game, player.other(), "Island", Zone::Battlefield);
+    for id in [first, other] {
+        game.state.objects[id as usize].tapped = true;
+    }
+    let mut one = game.clone();
+    activate(&mut one, tender, 0, &[Target::Card(other)]);
+    settle(&mut one);
+    assert!(!one.object_view(other).tapped);
+    assert!(one.object_view(first).tapped);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: tender,
+            ability: 1,
+            counter_payment: Counters::default(),
+        },
+    );
+    target(&mut game, Target::Card(first));
+    reject(&mut game, Action::FinishTargets);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(first),
+        },
+    );
+    target(&mut game, Target::Card(other));
+    pay(&mut game);
+    settle(&mut game);
+    assert!(!game.object_view(first).tapped);
+    assert!(!game.object_view(other).tapped);
+    assert!(game.object_view(tender).tapped);
+    for branch in [&mut one, &mut game] {
+        branch.begin_step(Step::Cleanup);
+        branch.finish_cleanup();
+        branch.begin_step(Step::Cleanup);
+        branch.finish_cleanup();
+    }
+    assert!(!one.object_view(tender).tapped);
+    assert!(game.object_view(tender).tapped);
+}
+
+#[test]
+fn nissas_defeat_checks_effective_forest_and_draws_only_for_a_nissa_planeswalker() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let defeat = put(&mut game, player, "Nissa's Defeat", Zone::Hand);
+    let forest = put(
+        &mut game,
+        player.other(),
+        "Stomping Ground",
+        Zone::Battlefield,
+    );
+    let not_forest = put(&mut game, player.other(), "Mountain", Zone::Battlefield);
+    let nissa = put(
+        &mut game,
+        player.other(),
+        "Nissa, Who Shakes the World",
+        Zone::Battlefield,
+    );
+    let other_walker = put(&mut game, player.other(), "Vivien Reid", Zone::Battlefield);
+    for (card, draws) in [(forest, 0), (other_walker, 0), (nissa, 1)] {
+        let mut branch = game.clone();
+        act(&mut branch, Action::AnnounceCast { card: defeat });
+        reject(
+            &mut branch,
+            Action::ChooseTarget {
+                target: Target::Card(not_forest),
+            },
+        );
+        target(&mut branch, Target::Card(card));
+        pay(&mut branch);
+        settle(&mut branch);
+        assert_eq!(branch.object_view(card).zone, Zone::Graveyard);
+        assert_eq!(
+            branch.state.players[player.index()].cards_drawn_this_turn,
+            draws
+        );
+    }
+}
+
+#[test]
+fn nissas_encouragement_finds_three_exact_names_across_both_zones() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Nissa's Encouragement", Zone::Hand);
+    let forest = put(&mut game, player, "Forest", Zone::Graveyard);
+    let duplicate = put(&mut game, player, "Forest", Zone::Library);
+    let behemoth = put(&mut game, player, "Brambleweft Behemoth", Zone::Library);
+    let nissa = put(&mut game, player, "Nissa, Genesis Mage", Zone::Graveyard);
+    let wrong = put(&mut game, player, "Stomping Ground", Zone::Graveyard);
+    cast(&mut game, spell, None);
+    pass_pair(&mut game);
+    reject(&mut game, Action::ChooseSearch { card: wrong });
+    act(&mut game, Action::ChooseSearch { card: forest });
+    reject(&mut game, Action::ChooseSearch { card: duplicate });
+    act(&mut game, Action::ChooseSearch { card: behemoth });
+    assert!(game.observe(player.other()).search_choice.is_none());
+    act(&mut game, Action::ChooseSearch { card: nissa });
+    if game.legal_actions().contains(&Action::FinishSearch) {
+        act(&mut game, Action::FinishSearch);
+    }
+    assert!(
+        [forest, behemoth, nissa]
+            .into_iter()
+            .all(|id| game.object_view(id).zone == Zone::Hand)
+    );
+    assert_eq!(game.object_view(duplicate).zone, Zone::Library);
+}
+
+#[test]
+fn obelisk_spider_places_a_combat_counter_and_drains_only_for_its_players_placements() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let spider = put(&mut game, player, "Obelisk Spider", Zone::Battlefield);
+    let victim = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    let ally = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    assert!(game.keywords(spider).contains(Keywords::REACH));
+    begin_combat(&mut game);
+    act(&mut game, Action::Attack { card: spider });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::Block {
+            blocker: victim,
+            attacker: spider,
+        },
+    );
+    act(&mut game, Action::FinishBlockers);
+    pass_pair(&mut game);
+    settle(&mut game);
+    assert_eq!(game.counter_count(victim, CounterKind::MinusOne), 1);
+    assert_eq!(game.state.players[player.index()].life, 21);
+    assert_eq!(game.state.players[player.other().index()].life, 19);
+
+    let grind = put(&mut game, player.other(), "Grind // Dust", Zone::Hand);
+    game.state.players[player.other().index()].mana = [8; 6];
+    game.begin_step(Step::Cleanup);
+    game.finish_cleanup();
+    game.begin_step(Step::Main1);
+    game.give_priority();
+    game.state.players[player.other().index()].mana = [8; 6];
+    cast_half(&mut game, grind, SplitHalf::Left, &[Target::Card(ally)]);
+    settle(&mut game);
+    assert_eq!(game.counter_count(ally, CounterKind::MinusOne), 1);
+    assert_eq!(game.state.players[player.index()].life, 21);
+    assert_eq!(game.state.players[player.other().index()].life, 19);
+}
+
+#[test]
+fn resilient_khenra_uses_departure_power_and_its_eternalized_copys_power() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let khenra = put(&mut game, player, "Resilient Khenra", Zone::Hand);
+    let other = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    let shock = put(&mut game, player.other(), "Shock", Zone::Hand);
+    cast(&mut game, khenra, None);
+    pass_pair(&mut game);
+    target(&mut game, Target::Card(other));
+    act(&mut game, Action::Pass);
+    cast(&mut game, shock, Some(Target::Card(khenra)));
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(khenra).zone, Zone::Graveyard);
+    pass_pair(&mut game);
+    let mut declined = game.clone();
+    act(&mut declined, Action::ChooseOptional { accept: false });
+    assert_eq!(stats(&declined, other), (3, 3));
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(stats(&game, other), (5, 5));
+
+    activate(&mut game, khenra, 0, &[]);
+    assert_eq!(game.object_view(khenra).zone, Zone::Exile);
+    pass_pair(&mut game);
+    let copy = game.controlled_token_ids(player).next().unwrap();
+    assert_eq!(stats(&game, copy), (4, 4));
+    assert_eq!(game.object_mana_value(copy), 0);
+    assert_eq!(game.object_view(copy).colors, 1 << 2);
+    target(&mut game, Target::Card(other));
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(stats(&game, other), (9, 9));
+}
+
+#[test]
+fn rhonass_stalwart_and_resolute_survivors_use_actual_attack_exertions() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let stalwart = put(&mut game, player, "Rhonas's Stalwart", Zone::Battlefield);
+    let survivors = put(&mut game, player, "Resolute Survivors", Zone::Battlefield);
+    let small = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let big = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    begin_combat(&mut game);
+    act(&mut game, Action::Attack { card: stalwart });
+    act(&mut game, Action::Attack { card: survivors });
+    act(&mut game, Action::FinishAttackers);
+    let mut ordinary = game.clone();
+    for _ in 0..2 {
+        act(&mut ordinary, Action::ChooseAttackExert { exert: false });
+        act(&mut game, Action::ChooseAttackExert { exert: true });
+    }
+    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(&mut game, |a| matches!(a, Action::PutTrigger { .. }));
+    }
+    settle(&mut game);
+    assert_eq!(stats(&ordinary, stalwart), (2, 2));
+    assert_eq!(stats(&game, stalwart), (3, 3));
+    assert_eq!(game.state.players[player.index()].life, 22);
+    assert_eq!(game.state.players[player.other().index()].life, 18);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::Block {
+            blocker: small,
+            attacker: stalwart,
+        },
+    );
+    act(
+        &mut game,
+        Action::Block {
+            blocker: big,
+            attacker: stalwart,
+        },
+    );
+}
+
+#[test]
+fn unraveling_mummy_grants_either_keyword_only_to_attacking_zombies() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let mummy = put(&mut game, player, "Unraveling Mummy", Zone::Battlefield);
+    let zombie = put(&mut game, player, "Walking Corpse", Zone::Battlefield);
+    let bear = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let announce = Action::AnnounceActivate {
+        card: mummy,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    reject(&mut game, announce);
+    begin_combat(&mut game);
+    for card in [zombie, bear] {
+        act(&mut game, Action::Attack { card });
+    }
+    act(&mut game, Action::FinishAttackers);
+    game.state.players[player.index()].mana = [8; 6];
+    act(&mut game, announce);
+    for card in [mummy, bear] {
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            },
+        );
+    }
+    target(&mut game, Target::Card(zombie));
+    pay(&mut game);
+    activate(&mut game, mummy, 1, &[Target::Card(zombie)]);
+    settle(&mut game);
+    assert!(
+        game.keywords(zombie)
+            .contains(Keywords::LIFELINK.union(Keywords::DEATHTOUCH))
+    );
+    assert!(
+        !game
+            .keywords(mummy)
+            .intersects(Keywords::LIFELINK.union(Keywords::DEATHTOUCH))
+    );
+}

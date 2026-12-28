@@ -1,0 +1,56 @@
+{
+  "name": "Nissa's Defeat",
+  "catalogue_id": 17492,
+  "oracle_id": "5f808e3b-6b69-4b46-8a92-36d960527acc",
+  "facts_sha256": "95586edc93e44777276f4d8990da3ef54ed723dc5df439522abde7d814917116",
+  "physical_metadata_sha256": "908cebedb3263594d2257cd3f61485520e44dc489292ad0ebf6f9d103e73d11a",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NissasDefeat.java",
+  "java_sha256": "33007cdf4211e423ba49c3f465428835c6b5db05ec562797608020d8a1513fae",
+  "xmage_dependencies": [
+    {
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/OneShotEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "9a6cf80e7a4e1469175b851daa10548a861b53cf7bb3b6d4658c983b82d63863"
+    },
+    {
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    },
+    {
+      "path": "Mage/src/main/java/mage/filter/predicate/Predicates.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "c5c8eea6d0ee1fb4d563abdf5045dce2dc779f9170cb8a476e07e0abdd9b8f98"
+    },
+    {
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/ColorPredicate.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "b62ced1f121575b7737a20875425334d7bf61e018a809548805d14f38d71e82b"
+    },
+    {
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "86326456-d188-4083-9141-a639b821b291",
+    "set": "hou",
+    "collector_number": "123",
+    "uri": "https://scryfall.com/card/hou/123/nissas-defeat?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/86326456-d188-4083-9141-a639b821b291",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "c18722a32e6ae3e4f7ee7275f95f50994f27bdb27abea33c26288e5b9bc4502e"
+  },
+  "complete": false,
+  "rules_tests": "tests/hou_green_gold_cards.rs::nissas_defeat_checks_effective_forest_and_draws_only_for_a_nissa_planeswalker"
+}
