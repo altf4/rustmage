@@ -398,9 +398,7 @@ pub(super) fn characteristic_attachments<W: CharacteristicWorld + ?Sized>(
     world: &W,
     recipient: ObjectRef,
 ) -> impl Iterator<Item = ObjectRef> + '_ {
-    let rows = world
-        .roles()
-        .map_or(&[][..], |roles| roles.characteristic_sources.as_slice());
+    let rows = world.roles().map(|roles| &roles.characteristic_sources);
     characteristic_rows_for_recipient(
         world,
         recipient,
@@ -422,9 +420,7 @@ pub(super) fn source_linked_characteristics<W: CharacteristicWorld + ?Sized>(
     world: &W,
     recipient: ObjectRef,
 ) -> impl Iterator<Item = &SourceLinkedEffectView> {
-    let rows = world
-        .roles()
-        .map_or(&[][..], |roles| roles.source_linked_effects.as_slice());
+    let rows = world.roles().map(|roles| &roles.source_linked_effects);
     characteristic_rows_for_recipient(
         world,
         recipient,
@@ -439,21 +435,18 @@ pub(super) fn source_linked_characteristics<W: CharacteristicWorld + ?Sized>(
 fn characteristic_rows_for_recipient<'a, W: CharacteristicWorld + ?Sized, T>(
     world: &'a W,
     recipient: ObjectRef,
-    rows: &'a [T],
+    rows: Option<&'a legality_work::Rows<T>>,
     cache: impl Fn(&mut Layers) -> &mut Option<ExactRecipientRows>,
     recipient_of: impl Fn(&T) -> Option<ObjectRef> + 'a,
 ) -> impl Iterator<Item = &'a T> {
-    let owner = world
-        .characteristic_row_owner()
-        .filter(|_| !rows.is_empty());
-    let index = owner.and_then(|owner| {
+    let index = rows.filter(|rows| !rows.is_empty()).and_then(|rows| {
+        let owner = world.characteristic_row_owner()?;
         if let Some(index) = current_owner(owner, |layers| cache(layers).clone())? {
             return Some(index);
         }
         // Computing exact membership can use other immutable world indexes.
         let mut index = linear::IdMap::<Vec<usize>>::default();
         for (position, row) in rows.iter().enumerate() {
-            legality_work::charge(1);
             characteristic_layers::characteristic_relation_rows(1);
             if let Some(object) = recipient_of(row) {
                 index.entry(linear::identity(Some(object))).push(position);
@@ -463,13 +456,11 @@ fn characteristic_rows_for_recipient<'a, W: CharacteristicWorld + ?Sized, T>(
         current_owner(owner, |layers| *cache(layers) = Some(Rc::clone(&index)));
         Some(index)
     });
-    let fallback = index
-        .is_none()
-        .then_some(rows)
+    let fallback = rows
+        .filter(|_| index.is_none())
         .into_iter()
         .flatten()
         .filter(move |row| {
-            legality_work::charge(1);
             characteristic_layers::characteristic_relation_rows(1);
             recipient_of(row) == Some(recipient)
         });
@@ -478,9 +469,8 @@ fn characteristic_rows_for_recipient<'a, W: CharacteristicWorld + ?Sized, T>(
     let indexed = std::iter::from_fn(move || {
         let &position = index.as_ref()?.get(key)?.get(next)?;
         next += 1;
-        legality_work::charge(1);
         characteristic_layers::characteristic_relation_rows(1);
-        rows.get(position)
+        rows?.get(position)
     });
     indexed.chain(fallback)
 }
