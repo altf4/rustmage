@@ -1,0 +1,68 @@
+{
+  "name": "Bonded Horncrest",
+  "catalogue_id": 17232,
+  "oracle_id": "bf71c210-8fef-4eda-a943-8c52cbae6159",
+  "facts_sha256": "02e4aa07aa0a6d66d26689d461eca35dd0f564c2aa160a33eddd0f0bf4b5975e",
+  "physical_metadata_sha256": "70cd009ee18cc15f7afad981ad0827059322a232aedfc9d2a9f1f63166c6f595",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BondedHorncrest.java",
+  "java_sha256": "1933cac7fdbe2acbcb50b9f6bbe90e03886df1461c6528091e15675364e985a9",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CantAttackAloneSourceEffect.java",
+      "sha256": "a4343005ed1a6dcb72e76e6fbb069e4f83513391683f0f4d2f4e8fb1fc855b58"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CantBlockAloneSourceEffect.java",
+      "sha256": "b9833ca092b091ad4b6fa38dbc812a51868ad215bca1f6bec96fdc87bf7142e3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CantAttackOrBlockAloneAbility.java",
+      "sha256": "9d73113c8c96eca700e357ac6f1ecb99e35ade652dc0ec07f57a8ccf7ffe5e64"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ixalan-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "a50ad54a-73f8-4b97-b890-2be9a178bc42",
+    "set": "xln",
+    "collector_number": "133",
+    "uri": null,
+    "card_api": "https://api.scryfall.com/cards/a50ad54a-73f8-4b97-b890-2be9a178bc42",
+    "type_line": "Creature — Dinosaur",
+    "oracle_text_sha256": "b35aff9e37c7d2987b9315c8bbb166c77a5692ed601a6f5fa640b45176ea2d2e",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Axln+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "b9c542c5fc11331ba9f27acf7947d898abfa74d2ed99565d1fd4575898a514a4"
+  },
+  "complete": true,
+  "rules_tests": [
+    "tests/xln_black_red_cards/combat.rs::horncrest_requires_company_to_attack_or_block"
+  ]
+}
