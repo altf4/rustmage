@@ -2245,6 +2245,11 @@ impl<'g> FundingState<'g> {
             ActivationGuard::SubtypeEnteredUnderYourControl(types) => {
                 self.game.subtype_entered_under_control(actor, types)
             }
+            ActivationGuard::ControlPermanentKinds(kinds) => self.resources.iter().any(|r| {
+                r.object.zone == Zone::Battlefield
+                    && r.object.controller == actor
+                    && self.kinds(r) & kinds != 0
+            }),
             ActivationGuard::ControlSubtypeAny(_) => self.resources.iter().any(|r| {
                 r.object.zone == Zone::Battlefield
                     && r.object.controller == actor

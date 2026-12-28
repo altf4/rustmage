@@ -12617,11 +12617,13 @@ pub enum CounterKind {
     Ki,
     Brick,
     Doom,
+    Unity,
+    Velocity,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 115] = [
+    pub const ALL: [Self; 117] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -12737,6 +12739,8 @@ impl CounterKind {
         Self::Ki,
         Self::Brick,
         Self::Doom,
+        Self::Unity,
+        Self::Velocity,
     ];
     #[doc(hidden)]
     pub const fn history_bit(self) -> u128 {
@@ -12857,6 +12861,8 @@ impl CounterKind {
                 | Self::Ki
                 | Self::Brick
                 | Self::Doom
+                | Self::Unity
+                | Self::Velocity
         )
     }
 }
@@ -13289,6 +13295,7 @@ pub enum CastFilter {
     Instant,
     Sorcery,
     Artifact,
+    Nonartifact,
     Planeswalker,
     // Compiler vocabulary; no complete admitted card currently uses this filter.
     #[allow(dead_code)]
@@ -13473,6 +13480,7 @@ impl CastFilter {
                 Self::Instant => kinds & 8 != 0,
                 Self::Sorcery => kinds & 4 != 0,
                 Self::Artifact => kinds & 16 != 0,
+                Self::Nonartifact => kinds & 16 == 0,
                 Self::Planeswalker => kinds & 64 != 0,
                 Self::Enchantment => kinds & 32 != 0,
                 Self::Subtype(subtype) => has_subtype(subtype),
@@ -15342,6 +15350,8 @@ pub enum ActivationGuard {
     /// Own turn with a positive gross loss by an opponent, including their payments.
     OwnTurnAfterOpponentLifeLoss,
     ControlSubtypeAny(&'static [&'static str]),
+    /// You control at least one permanent of any of these kinds.
+    ControlPermanentKinds(u16),
     SubtypeEnteredUnderYourControl(&'static [&'static str]),
     ControlLandsAtLeast(u16),
     ControlledPlaneswalkerSubtypeLoyaltyAtLeast {

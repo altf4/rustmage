@@ -547,6 +547,13 @@ impl Game {
             ActivationGuard::ControlSubtypeAny(types) => {
                 ability_evaluation::controls_subtype(self, actor, types)
             }
+            ActivationGuard::ControlPermanentKinds(kinds) => {
+                self.state.objects.iter().enumerate().any(|(id, object)| {
+                    object.zone == Zone::Battlefield
+                        && object.controller == actor
+                        && self.current_kinds(id as CardId) & kinds != 0
+                })
+            }
         }
     }
     /// Loyalty timing permission follows current controller, type, and subtype.
