@@ -438,7 +438,11 @@ fn exact_creature_stack_incidence_does_not_scan_unrelated_artifact_type_provider
             let mut choices = Vec::new();
             Game::take_characteristic_provider_rows();
             Game::take_characteristic_relation_rows();
-            Game::limit_next_legality_check(8 * (width + unrelated_forms + 4));
+            // The complete target visit also pays its fixed stack and source
+            // work. The widest row would still spend over 1,100 units on
+            // repeatedly borrowing the two registries before any other work.
+            let allowance = 256 + 8 * (width + unrelated_forms + 4);
+            Game::limit_next_legality_check(allowance);
             let complete = branch.check_work(|| {
                 ability_evaluation::during_visit(branch, || {
                     branch.visit_item_targets(
@@ -451,10 +455,11 @@ fn exact_creature_stack_incidence_does_not_scan_unrelated_artifact_type_provider
                     );
                 });
             });
+            let relations = Game::take_characteristic_relation_rows();
             assert_eq!(
                 complete,
                 Some(()),
-                "scope exceeded its allowance with {width} providers and {unrelated_forms} linked forms",
+                "scope exceeded {allowance} with {width} providers, {unrelated_forms} linked forms and {relations} examined relation rows",
             );
             if valid {
                 assert_eq!(choices, vec![Target::Spell(spell)]);
@@ -466,7 +471,6 @@ fn exact_creature_stack_incidence_does_not_scan_unrelated_artifact_type_provider
                 reads <= width + 1,
                 "{width} providers and {reads} examined rows"
             );
-            let relations = Game::take_characteristic_relation_rows();
             assert!(
                 relations <= width + unrelated_forms + 4,
                 "{width} providers, {unrelated_forms} unrelated forms and {relations} examined relation rows"
