@@ -1,7 +1,7 @@
 //! Amonkhet combat declarations, restrictions, and exact histories.
 
 use crate::support::*;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const REFLECT: CardRules = CardRules {
@@ -546,6 +546,230 @@ fn copied_flying_attack_protection_follows_live_abilities_and_controller() {
             act(&mut branch, route.clone());
         } else {
             reject(&mut branch, route.clone());
+        }
+    }
+}
+const fn own_combat_restriction(guard: StepGuard, block: bool) -> CombatRestriction {
+    CombatRestriction {
+        subject: Subject::Source,
+        attack: true,
+        block,
+        unless: Some(guard),
+    }
+}
+
+const OWN_OTHER_CREATURES: CountFilter = CountFilter {
+    zone: CountZone::Battlefield,
+    relation: 0,
+    kind: 1,
+    exclude: 0,
+    subtype: None,
+    basic: false,
+    other: true,
+    cards_only: false,
+};
+
+const BONTU_RESTRICTION: CombatRestriction = own_combat_restriction(
+    StepGuard::Expression {
+        value: StatValue::ControlledCreatureDiedThisTurn,
+        minimum: Some(1),
+        maximum: None,
+    },
+    true,
+);
+const HAZORET_RESTRICTION: CombatRestriction = own_combat_restriction(
+    StepGuard::Threshold {
+        value: StepValue::Hand,
+        minimum: None,
+        maximum: Some(1),
+    },
+    true,
+);
+const KEFNET_RESTRICTION: CombatRestriction = own_combat_restriction(
+    StepGuard::Threshold {
+        value: StepValue::Hand,
+        minimum: Some(7),
+        maximum: None,
+    },
+    true,
+);
+const OKETRA_RESTRICTION: CombatRestriction = own_combat_restriction(
+    StepGuard::Expression {
+        value: StatValue::Count(OWN_OTHER_CREATURES),
+        minimum: Some(3),
+        maximum: None,
+    },
+    true,
+);
+const RHONAS_RESTRICTION: CombatRestriction = own_combat_restriction(
+    StepGuard::Expression {
+        value: StatValue::ControlledCreaturePowerAtLeast {
+            minimum: 4,
+            other: true,
+        },
+        minimum: Some(1),
+        maximum: None,
+    },
+    true,
+);
+const RIVER_RESTRICTION: CombatRestriction = own_combat_restriction(
+    StepGuard::Expression {
+        value: StatValue::Count(CountFilter {
+            zone: CountZone::Graveyard,
+            kind: 0,
+            other: false,
+            cards_only: true,
+            ..OWN_OTHER_CREATURES
+        }),
+        minimum: Some(5),
+        maximum: None,
+    },
+    false,
+);
+
+macro_rules! combat_guard_fixture {
+    ($restriction:ident) => {
+        CardRules {
+            effect: Effect::Creature(5, 5),
+            static_groups: &[StaticAbilityGroup {
+                line: 0,
+                first_layer: AbilityLayer::Rule,
+                fragments: &[StaticAbilityFragment::CombatRestriction(0, $restriction)],
+            }],
+            extras: &CardExtras {
+                combat_restriction: Some($restriction),
+                ..CardExtras::EMPTY
+            },
+            ..CardRules::EMPTY
+        }
+    };
+}
+
+const BONTU_GUARD: CardRules = combat_guard_fixture!(BONTU_RESTRICTION);
+const HAZORET_GUARD: CardRules = combat_guard_fixture!(HAZORET_RESTRICTION);
+const KEFNET_GUARD: CardRules = combat_guard_fixture!(KEFNET_RESTRICTION);
+const OKETRA_GUARD: CardRules = combat_guard_fixture!(OKETRA_RESTRICTION);
+const RHONAS_GUARD: CardRules = combat_guard_fixture!(RHONAS_RESTRICTION);
+const RIVER_GUARD: CardRules = combat_guard_fixture!(RIVER_RESTRICTION);
+
+fn combat_route(game: &mut Game, creature: CardId, attack: bool) -> Action {
+    let attacking_player = game.state.active;
+    let attacker = (!attack).then(|| put(game, attacking_player, "Bear Cub", Zone::Battlefield));
+    pass_to_attackers(game);
+    if let Some(attacker) = attacker {
+        act(game, Action::Attack { card: attacker });
+        act(game, Action::FinishAttackers);
+        act(game, Action::Pass);
+        act(game, Action::Pass);
+        Action::Block {
+            blocker: creature,
+            attacker,
+        }
+    } else {
+        Action::Attack { card: creature }
+    }
+}
+
+fn check_combat_route(game: &mut Game, creature: CardId, attack: bool, allowed: bool) {
+    let route = combat_route(game, creature, attack);
+    if allowed {
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| action == &route)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed
+            .apply_index(game.actor().unwrap(), game.revision(), index)
+            .unwrap();
+        act(game, route);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+    } else {
+        assert!(!game.legal_actions().contains(&route));
+        reject(game, route);
+    }
+}
+
+#[test]
+fn god_hand_and_other_creature_gates_use_exact_live_controller_thresholds() {
+    for (rules, name, quantities) in [
+        (&HAZORET_GUARD, "Hazoret", [(1, true), (2, false)]),
+        (&KEFNET_GUARD, "Kefnet", [(6, false), (7, true)]),
+        (&OKETRA_GUARD, "Oketra", [(2, false), (3, true)]),
+        (&RHONAS_GUARD, "Rhonas", [(3, false), (4, true)]),
+        (&RIVER_GUARD, "River", [(4, false), (5, true)]),
+    ] {
+        let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, rules)]);
+        for (quantity, threshold_met) in quantities {
+            for attack in [true, false] {
+                let active = Player::P0;
+                let controller = if attack { active } else { active.other() };
+                let mut game = scenario(active);
+                let creature = put(&mut game, controller, "Grizzly Bears", Zone::Battlefield);
+                if name == "Oketra" {
+                    put(&mut game, controller, "Forest", Zone::Battlefield);
+                    put(
+                        &mut game,
+                        controller.other(),
+                        "Walking Corpse",
+                        Zone::Battlefield,
+                    );
+                    for _ in 0..quantity {
+                        put(&mut game, controller, "Walking Corpse", Zone::Battlefield);
+                    }
+                } else if name == "Rhonas" {
+                    let other = put(&mut game, controller, "Walking Corpse", Zone::Battlefield);
+                    let opposing = put(
+                        &mut game,
+                        controller.other(),
+                        "Walking Corpse",
+                        Zone::Battlefield,
+                    );
+                    game.add_counter(other, CounterKind::PlusOne, quantity - 2);
+                    game.add_counter(opposing, CounterKind::PlusOne, 3);
+                } else {
+                    let zone = if name == "River" {
+                        Zone::Graveyard
+                    } else {
+                        Zone::Hand
+                    };
+                    for _ in 0..quantity {
+                        put(&mut game, controller, "Forest", zone);
+                    }
+                    for _ in 0..8 {
+                        put(&mut game, controller.other(), "Forest", zone);
+                    }
+                }
+                let can_declare = threshold_met || (!attack && name == "River");
+                check_combat_route(&mut game, creature, attack, can_declare);
+            }
+        }
+    }
+}
+
+#[test]
+fn creature_death_combat_gate_uses_controller_at_the_actual_death() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &BONTU_GUARD)]);
+    for attack in [true, false] {
+        for own_death in [false, true] {
+            let active = Player::P0;
+            let controller = if attack { active } else { active.other() };
+            let mut game = scenario(active);
+            let creature = put(&mut game, controller, "Grizzly Bears", Zone::Battlefield);
+            let victim = put(
+                &mut game,
+                controller.other(),
+                "Walking Corpse",
+                Zone::Battlefield,
+            );
+            if own_death {
+                game.change_controller(game.object_ref(victim), controller);
+            }
+            let shock = put(&mut game, active, "Shock", Zone::Hand);
+            cast(&mut game, shock, Some(Target::Card(victim)));
+            settle(&mut game);
+            assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
+            check_combat_route(&mut game, creature, attack, own_death);
         }
     }
 }
