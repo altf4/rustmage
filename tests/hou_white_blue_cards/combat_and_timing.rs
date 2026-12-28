@@ -369,3 +369,44 @@ fn discard_and_cycling_trigger_survivor_and_sphinx_once_per_card() {
     assert_eq!(stats(&game, survivor), (4, 3));
     assert_eq!(stats(&game, opponent), (-1, 5));
 }
+
+#[test]
+fn conditional_camel_lifelink_checks_only_each_exact_source_on_wide_boards() {
+    for (camels, unrelated) in [(2, 8), (24, 8), (2, 80), (24, 80)] {
+        let mut game = scenario(P);
+        let splendor = put(&mut game, P, "Overwhelming Splendor", Zone::Hand);
+        cast(&mut game, splendor, Some(Target::Player(P.other())));
+        settle(&mut game);
+        let desert = put(&mut game, P, "Desert of the Mindful", Zone::Graveyard);
+        let eligible = (0..camels)
+            .map(|_| put(&mut game, P, "Solitary Camel", Zone::Battlefield))
+            .collect::<Vec<_>>();
+        let forbidden = put(&mut game, P.other(), "Solitary Camel", Zone::Battlefield);
+        for _ in 0..unrelated {
+            put(&mut game, P.other(), "Grizzly Bears", Zone::Battlefield);
+        }
+
+        Game::take_source_conditional_keyword_rows();
+        let observation = game.observe(P.other());
+        let scanned = Game::take_source_conditional_keyword_rows();
+        for id in eligible {
+            let view = observation
+                .objects
+                .iter()
+                .find(|view| view.id == id)
+                .unwrap();
+            assert!(view.keywords.contains(Keywords::LIFELINK));
+        }
+        assert!(!game.keywords(forbidden).contains(Keywords::LIFELINK));
+        assert_eq!(
+            scanned,
+            camels + 1,
+            "{camels} own Camels and {unrelated} unrelated creatures"
+        );
+        game.move_object(desert, Zone::Exile);
+        assert!(game.observe(P.other()).objects.iter().all(|view| {
+            view.card != Card::from_name("Solitary Camel").unwrap()
+                || !view.keywords.contains(Keywords::LIFELINK)
+        }));
+    }
+}

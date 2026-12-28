@@ -771,11 +771,14 @@ pub(super) fn cycling_cards_in_graveyard<W: CharacteristicWorld + ?Sized>(
     count: impl FnOnce() -> usize,
 ) -> usize {
     let index = player.index();
-    if let Some(value) = current(world, |layers| layers.cycling_cards_in_graveyard[index]).flatten() {
+    if let Some(value) = current(world, |layers| layers.cycling_cards_in_graveyard[index]).flatten()
+    {
         return value;
     }
     let value = count();
-    current(world, |layers| layers.cycling_cards_in_graveyard[index] = Some(value));
+    current(world, |layers| {
+        layers.cycling_cards_in_graveyard[index] = Some(value)
+    });
     value
 }
 
@@ -2906,6 +2909,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             condition,
             keywords,
         } => {
+            legality_work::source_conditional_keyword_row();
             if world.reference(id) != source || world.value(condition, source.card) == 0 {
                 return None;
             }
