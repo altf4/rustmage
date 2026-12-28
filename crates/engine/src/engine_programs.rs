@@ -17170,6 +17170,7 @@ impl Game {
                 Instruction::MoveCountersFromSource { kind, amount } => {
                     self.move_counters_from_source(&item, kind, amount)
                 }
+                Instruction::ChooseAmountToMoveCountersFromSource(_) => {}
                 Instruction::IfSourceCreatureSubtype { subtype, skip }
                 | Instruction::IfSourceSubtype { subtype, skip } => {
                     let requires_creature =

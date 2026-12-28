@@ -241,3 +241,154 @@ fn targeted_opponent_control_takes_one_live_union_with_linear_batch_work() {
         );
     }
 }
+
+const BANDAR: CardRules = CardRules {
+    effect: Effect::Creature(0, 0),
+    enters: InitialCounters {
+        plus_one: 2,
+        ..CardRules::EMPTY.enters
+    },
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::Upkeep,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+            zone: TargetZone::Battlefield,
+            kinds: 1,
+            relation: -1,
+            other: true,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        })),
+        program: &[Instruction::ChooseAmountToMoveCountersFromSource(
+            CounterKind::PlusOne,
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn bind_upkeep_counter_transfer(game: &mut Game, source: CardId, target: CardId) {
+    for _ in 0..36 {
+        if matches!(game.state.pending, Pending::Targets { .. }) {
+            reject(
+                game,
+                Action::ChooseTarget {
+                    target: Target::Card(source),
+                },
+            );
+            act(
+                game,
+                Action::ChooseTarget {
+                    target: Target::Card(target),
+                },
+            );
+            assert_eq!(game.state.step, Step::Upkeep);
+            return;
+        }
+        match game.state.pending {
+            Pending::Attackers => act(game, Action::FinishAttackers),
+            Pending::OrderTriggers { .. } => {
+                choose(game, |action| matches!(action, Action::PutTrigger { .. }));
+            }
+            Pending::Priority => act(game, Action::Pass),
+            other => panic!("unexpected upkeep continuation {other:?}"),
+        }
+    }
+    panic!("did not reach the upkeep trigger's target");
+}
+
+#[test]
+fn upkeep_counter_transfer_chooses_a_bounded_live_amount_and_preserves_exact_objects() {
+    let fixture = Card::from_name("Grizzly Bears").unwrap();
+    let _rules = fixture_rules::activate(&[(fixture, &BANDAR)]);
+    let player = Player::P0;
+    let mut ready = scenario(player);
+    let source = spawn(&mut ready, player, fixture, Zone::Hand);
+    let target = put(&mut ready, player, "Hill Giant", Zone::Battlefield);
+    let plains = put(&mut ready, player, "Plains", Zone::Battlefield);
+    let blink = put(&mut ready, player, "Cloudshift", Zone::Hand);
+    cast(&mut ready, source, None);
+    settle(&mut ready);
+    assert_eq!(ready.counter_count(source, CounterKind::PlusOne), 2);
+
+    let extra = u64::from(u32::MAX) + 23;
+    let maximum = extra + 2;
+    ready.add_counter(source, CounterKind::PlusOne, extra);
+    put(&mut ready, player, "Conclave Mentor", Zone::Battlefield);
+
+    let mut prohibited = ready.clone();
+    put(&mut prohibited, player, "Solemnity", Zone::Battlefield);
+    bind_upkeep_counter_transfer(&mut prohibited, source, target);
+    settle(&mut prohibited);
+    assert_eq!(
+        prohibited.counter_count(source, CounterKind::PlusOne),
+        maximum
+    );
+    assert_eq!(prohibited.counter_count(target, CounterKind::PlusOne), 0);
+
+    bind_upkeep_counter_transfer(&mut ready, source, target);
+    for blinked in [source, target] {
+        let mut branch = ready.clone();
+        let original = branch.object_ref(blinked);
+        act(&mut branch, Action::TapMana { card: plains });
+        cast(&mut branch, blink, Some(Target::Card(blinked)));
+        settle(&mut branch);
+        assert_ne!(branch.object_ref(blinked), original);
+        assert_eq!(branch.counter_count(target, CounterKind::PlusOne), 0);
+        let retained = if blinked == source { 3 } else { maximum };
+        assert_eq!(branch.counter_count(source, CounterKind::PlusOne), retained);
+    }
+
+    pass_pair(&mut ready);
+    assert_eq!(ready.state.pending, Pending::SourceCounterAmount { player });
+    let hint = ready.observe(player).source_counter_choice.unwrap();
+    assert_eq!(hint.source, ready.object_ref(source));
+    assert_eq!(hint.kind, CounterKind::PlusOne);
+    assert_eq!(
+        (hint.minimum, hint.maximum, hint.values),
+        (0, maximum, None)
+    );
+    assert!(
+        ready
+            .observe(player.other())
+            .source_counter_choice
+            .is_none()
+    );
+    let available: Vec<_> = ready
+        .legal_actions()
+        .into_iter()
+        .filter_map(|a| match a {
+            Action::ChooseSourceCounterAmount { amount } => Some(amount),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(available, [0, maximum / 2, maximum]);
+    reject(
+        &mut ready,
+        Action::ChooseSourceCounterAmount {
+            amount: maximum + 1,
+        },
+    );
+
+    let mut decline = ready.clone();
+    act(
+        &mut decline,
+        Action::ChooseSourceCounterAmount { amount: 0 },
+    );
+    settle(&mut decline);
+    assert_eq!(decline.counter_count(source, CounterKind::PlusOne), maximum);
+    assert_eq!(decline.counter_count(target, CounterKind::PlusOne), 0);
+
+    let amount = maximum - 1;
+    act(&mut ready, Action::ChooseSourceCounterAmount { amount });
+    settle(&mut ready);
+    assert_eq!(ready.counter_count(source, CounterKind::PlusOne), 1);
+    assert_eq!(
+        ready.counter_count(target, CounterKind::PlusOne),
+        amount + 1
+    );
+}
