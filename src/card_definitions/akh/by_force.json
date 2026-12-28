@@ -1,0 +1,56 @@
+{
+  "name": "By Force",
+  "catalogue_id": 17607,
+  "oracle_id": "7ce950fb-e065-45d3-aeff-f8c475460754",
+  "facts_sha256": "9bcb920afcf7c62c63de14a8c86e0f82a03e0cd06e1248e49e3296f54d8e0de7",
+  "physical_metadata_sha256": "4a87c18a85765b6de99bf208b94642c7ab65d0dbc39ed2e84048593141d3d169",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/ByForce.java",
+  "java_sha256": "468e1ef3ff84c6f415855ce23bc7b2d3c6aa37a86bab891b5a748c8218ede140",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetArtifactPermanent.java",
+      "sha256": "7cbfb4763fc203a4f36b4b779bad8102d058066579a47e323b1ba1dc02153d53"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/targetadjustment/XTargetsCountAdjuster.java",
+      "sha256": "0a0c03f91efb08ee51cbac58fc63d9f2c22d022e2fad1fcef7fd072a6143c217"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/amonkhet-release-notes-2017-04-14",
+  "scryfall_reference": {
+    "scryfall_id": "66cdfdb2-b47f-446d-9850-8581bd1d806c",
+    "set": "akh",
+    "collector_number": "123",
+    "uri": "https://scryfall.com/card/akh/123/by-force?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/66cdfdb2-b47f-446d-9850-8581bd1d806c",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aakh+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
+    "oracle_text_sha256": "a61e64b3b441c47166f8fe58f8902a2b2f665958498ab148a7c606af35e464c7"
+  },
+  "complete": false,
+  "rules_tests": "tests/akh_black_red_cards.rs::by_force_chooses_exactly_x_distinct_artifacts_including_zero"
+}

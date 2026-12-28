@@ -1061,3 +1061,405 @@ fn warfire_counts_only_your_live_instant_and_sorcery_cards() {
     settle(&mut game);
     assert_eq!(game.object_view(foe).zone, Zone::Graveyard);
 }
+
+#[test]
+fn by_force_chooses_exactly_x_distinct_artifacts_including_zero() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "By Force", Zone::Hand);
+    let first = put(&mut game, P, "Short Bow", Zone::Battlefield);
+    let second = put(&mut game, Q, "Gingerbrute", Zone::Battlefield);
+    let nonartifact = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let mut zero = game.clone();
+    act(&mut zero, Action::AnnounceCast { card: spell });
+    act(&mut zero, Action::ChooseX { value: 0 });
+    if zero.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut zero, Action::FinishTargets);
+    }
+    pay(&mut zero);
+    settle(&mut zero);
+    assert!(zero.on_battlefield(first));
+    assert!(zero.on_battlefield(second));
+
+    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(&mut game, Action::ChooseX { value: 3 });
+    act(&mut game, Action::ChooseX { value: 2 });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(nonartifact),
+        },
+    );
+    select_target(&mut game, Target::Card(first));
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(first),
+        },
+    );
+    select_target(&mut game, Target::Card(second));
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(second).zone, Zone::Graveyard);
+    assert!(game.on_battlefield(nonartifact));
+}
+
+#[test]
+fn consuming_fervor_grants_the_bearers_upkeep_trigger() {
+    let mut game = scenario(P);
+    let aura = put(&mut game, P, "Consuming Fervor", Zone::Hand);
+    let bearer = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    cast(&mut game, aura, Some(Target::Card(bearer)));
+    settle(&mut game);
+    assert_eq!(stats(&game, bearer), (5, 5));
+    game.begin_step(Step::Upkeep);
+    assert!(game.state.stack.is_empty() && game.state.pending_triggers.is_empty());
+    game.state.active = Q;
+    game.begin_step(Step::Upkeep);
+    game.give_priority();
+    game.prepare_triggers();
+    assert_eq!(game.state.stack.len(), 1);
+    let mut detached = game.clone();
+    game.move_object(aura, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(stats(&game, bearer), (1, 1));
+    settle(&mut detached);
+    assert_eq!(stats(&detached, bearer), (4, 4));
+    assert_eq!(detached.object_view(bearer).counters.minus_one, 1);
+}
+
+#[test]
+fn lilianas_influence_searches_for_the_exact_name_even_when_counters_are_prevented() {
+    for prohibited in [false, true] {
+        let mut game = scenario(P);
+        let spell = put(&mut game, P, "Liliana's Influence", Zone::Hand);
+        let right = put(&mut game, P, "Liliana, Death Wielder", Zone::Graveyard);
+        let wrong = put(&mut game, P, "Liliana, Death's Majesty", Zone::Graveyard);
+        let ally = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+        let enemy = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+        if prohibited {
+            put(&mut game, Q, "Solemnity", Zone::Battlefield);
+        }
+        cast(&mut game, spell, None);
+        pass_pair(&mut game);
+        assert_eq!(stats(&game, ally), (2, 2));
+        assert_eq!(
+            stats(&game, enemy),
+            if prohibited { (2, 2) } else { (1, 1) }
+        );
+        act(
+            &mut game,
+            Action::ChooseSearchZones {
+                library: false,
+                graveyard: true,
+            },
+        );
+        reject(&mut game, Action::ChooseSearch { card: wrong });
+        act(&mut game, Action::ChooseSearch { card: right });
+        if game.legal_actions().contains(&Action::FinishSearch) {
+            act(&mut game, Action::FinishSearch);
+        }
+        settle(&mut game);
+        assert_eq!(game.object_view(right).zone, Zone::Hand);
+        assert_eq!(game.object_view(wrong).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
+fn zombie_anthems_track_current_subtypes_and_the_lord_grants_menace_to_both_sides() {
+    let mut game = scenario(P);
+    let lord = put(&mut game, P, "Lord of the Accursed", Zone::Battlefield);
+    let mastery = put(&mut game, P, "Liliana's Mastery", Zone::Hand);
+    let allied = put(&mut game, P, "Walking Corpse", Zone::Battlefield);
+    let enemy = put(&mut game, Q, "Walking Corpse", Zone::Battlefield);
+    let ordinary = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    assert_eq!(stats(&game, lord), (2, 3));
+    assert_eq!(stats(&game, allied), (3, 3));
+    cast(&mut game, mastery, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, lord), (3, 4));
+    assert_eq!(stats(&game, allied), (4, 4));
+    assert_eq!(stats(&game, ordinary), (2, 2));
+    assert_eq!(stats(&game, enemy), (2, 2));
+    let tokens: Vec<_> = game.controlled_token_ids(P).collect();
+    assert_eq!(tokens.len(), 2);
+    for token in tokens {
+        assert_eq!(stats(&game, token), (4, 4));
+    }
+    game.state.objects[lord as usize].summoning_sick = true;
+    let grant = Action::AnnounceActivate {
+        card: lord,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    reject(&mut game, grant.clone());
+    game.state.objects[lord as usize].summoning_sick = false;
+    act(&mut game, grant);
+    let payment = game.observe(P).payment_request.unwrap();
+    assert_eq!(payment.generic, 1);
+    assert_eq!(payment.required, [0, 0, 1, 0, 0, 0]);
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.object_view(lord).tapped);
+    for zombie in [lord, allied, enemy] {
+        assert!(game.object_view(zombie).keywords.contains(Keywords::MENACE));
+    }
+    assert!(
+        !game
+            .object_view(ordinary)
+            .keywords
+            .contains(Keywords::MENACE)
+    );
+    let late = put(&mut game, P, "Walking Corpse", Zone::Battlefield);
+    assert!(!game.object_view(late).keywords.contains(Keywords::MENACE));
+    game.move_object(mastery, Zone::Graveyard);
+    assert_eq!(stats(&game, allied), (3, 3));
+}
+
+#[test]
+fn death_wielder_offers_zero_targets_and_reanimates_only_own_creatures() {
+    let mut game = scenario(P);
+    let walker = put(&mut game, P, "Liliana, Death Wielder", Zone::Hand);
+    let fresh = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let marked = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    game.state.objects[marked as usize].counters.minus_one = 1;
+    let first = put(&mut game, P, "Grizzly Bears", Zone::Graveyard);
+    let second = put(&mut game, P, "Walking Corpse", Zone::Graveyard);
+    let opponent = put(&mut game, Q, "Grizzly Bears", Zone::Graveyard);
+    let land = put(&mut game, P, "Forest", Zone::Graveyard);
+    cast(&mut game, walker, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(walker).counters.loyalty, 5);
+    let mut add = game.clone();
+    activate(&mut add, walker, 0, None);
+    settle(&mut add);
+    assert_eq!(add.object_view(walker).counters.loyalty, 7);
+    assert_eq!(stats(&add, fresh), (2, 2));
+    let mut choose_mark = game.clone();
+    activate(&mut choose_mark, walker, 0, Some(Target::Card(fresh)));
+    settle(&mut choose_mark);
+    assert_eq!(stats(&choose_mark, fresh), (1, 1));
+    let mut destroy = game.clone();
+    act(
+        &mut destroy,
+        Action::AnnounceActivate {
+            card: walker,
+            ability: 1,
+            counter_payment: Counters::default(),
+        },
+    );
+    reject(
+        &mut destroy,
+        Action::ChooseTarget {
+            target: Target::Card(fresh),
+        },
+    );
+    select_target(&mut destroy, Target::Card(marked));
+    if matches!(destroy.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut destroy);
+    }
+    settle(&mut destroy);
+    assert_eq!(destroy.object_view(walker).counters.loyalty, 2);
+    assert_eq!(destroy.object_view(marked).zone, Zone::Graveyard);
+    game.state.objects[walker as usize].counters.loyalty = 11;
+    activate(&mut game, walker, 2, None);
+    reach(&mut game, |game| {
+        game.state.stack.is_empty()
+            && game.state.resolving.is_none()
+            && game.state.pending == Pending::Priority
+    });
+    assert_eq!(game.object_view(walker).counters.loyalty, 1);
+    for creature in [first, second] {
+        assert!(game.on_battlefield(creature));
+    }
+    for card in [opponent, land] {
+        assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
+fn deaths_majesty_mills_and_adds_zombie_characteristics_before_destroying_non_zombies() {
+    let mut game = scenario(P);
+    let walker = put(&mut game, P, "Liliana, Death's Majesty", Zone::Hand);
+    let returned = put(&mut game, P, "Grizzly Bears", Zone::Graveyard);
+    let enemy = put(&mut game, Q, "Grizzly Bears", Zone::Graveyard);
+    let ordinary = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let zombie = put(&mut game, Q, "Walking Corpse", Zone::Battlefield);
+    let mills = [
+        put(&mut game, P, "Forest", Zone::Library),
+        put(&mut game, P, "Mountain", Zone::Library),
+    ];
+    cast(&mut game, walker, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(walker).counters.loyalty, 5);
+    let mut plus = game.clone();
+    activate(&mut plus, walker, 0, None);
+    settle(&mut plus);
+    assert_eq!(plus.object_view(walker).counters.loyalty, 6);
+    assert_eq!(plus.controlled_token_ids(P).count(), 1);
+    for card in mills {
+        assert_eq!(plus.object_view(card).zone, Zone::Graveyard);
+    }
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: walker,
+            ability: 1,
+            counter_payment: Counters::default(),
+        },
+    );
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(enemy),
+        },
+    );
+    select_target(&mut game, Target::Card(returned));
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    settle(&mut game);
+    let revived = game.object_view(returned);
+    assert_eq!(revived.zone, Zone::Battlefield);
+    assert!(revived.has_subtype("Bear"));
+    assert!(revived.has_subtype("Zombie"));
+    assert_eq!(
+        revived.colors,
+        (1 << ChoiceColor::Green.index()) | (1 << ChoiceColor::Black.index())
+    );
+    reach(&mut game, |game| {
+        game.state.active == P && game.state.turn > 3 && game.state.step == Step::Main1
+    });
+    game.state.objects[walker as usize].counters.loyalty = 8;
+    activate(&mut game, walker, 2, None);
+    settle(&mut game);
+    assert!(game.on_battlefield(returned));
+    assert!(game.on_battlefield(zombie));
+    assert_eq!(game.object_view(ordinary).zone, Zone::Graveyard);
+}
+
+#[test]
+fn limits_of_solidarity_returns_control_at_cleanup_and_can_cycle() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "Limits of Solidarity", Zone::Hand);
+    let creature = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    game.state.objects[creature as usize].tapped = true;
+    let draw = put(&mut game, P, "Mountain", Zone::Library);
+    let mut cycle = game.clone();
+    verify_cycling_payment(&mut cycle, spell, 2, [0; 6]);
+    settle(&mut cycle);
+    assert_eq!(cycle.object_view(draw).zone, Zone::Hand);
+    assert_eq!(cycle.object_view(creature).controller, Q);
+    cast(&mut game, spell, Some(Target::Card(creature)));
+    settle(&mut game);
+    assert_eq!(game.object_view(creature).controller, P);
+    assert!(!game.object_view(creature).tapped);
+    assert!(
+        game.object_view(creature)
+            .keywords
+            .contains(Keywords::HASTE)
+    );
+    declaration(&mut game, creature);
+    reach(&mut game, |game| game.state.active == Q);
+    assert_eq!(game.object_view(creature).controller, Q);
+    assert!(
+        !game
+            .object_view(creature)
+            .keywords
+            .contains(Keywords::HASTE)
+    );
+}
+
+#[test]
+fn red_and_black_trials_use_their_own_etb_then_return_for_a_cartouche() {
+    for name in ["Trial of Ambition", "Trial of Zeal"] {
+        let mut game = scenario(P);
+        let trial = put(&mut game, P, name, Zone::Hand);
+        let own = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+        let foe = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+        let cartouche = put(&mut game, P, "Cartouche of Knowledge", Zone::Hand);
+        let normal_aura = put(&mut game, P, "Valor of the Worthy", Zone::Hand);
+        let before = life(&game, Q);
+        cast(&mut game, trial, None);
+        pass_pair(&mut game);
+        if name == "Trial of Ambition" {
+            reject(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Player(P),
+                },
+            );
+        }
+        select_target(&mut game, Target::Player(Q));
+        pass_pair(&mut game);
+        if name == "Trial of Ambition" {
+            assert_eq!(game.actor(), Some(Q));
+            choose_effect_object(&mut game, foe);
+            assert_eq!(game.object_view(foe).zone, Zone::Graveyard);
+            assert_eq!(life(&game, Q), before);
+        } else {
+            assert_eq!(life(&game, Q), before - 3);
+        }
+        cast(&mut game, normal_aura, Some(Target::Card(own)));
+        settle(&mut game);
+        assert!(game.on_battlefield(trial));
+        cast(&mut game, cartouche, Some(Target::Card(own)));
+        pass_pair(&mut game);
+        order_triggers(&mut game);
+        settle(&mut game);
+        assert_eq!(game.object_view(trial).zone, Zone::Hand);
+    }
+}
+
+#[test]
+fn canonical_black_red_cycling_cards_pay_their_printed_prices() {
+    for (name, generic, cost) in [
+        ("Pursue Glory", 2, [0; 6]),
+        ("Scarab Feast", 0, [0, 0, 1, 0, 0, 0]),
+        ("Unburden", 2, [0; 6]),
+    ] {
+        let mut game = scenario(P);
+        let card = put(&mut game, P, name, Zone::Hand);
+        let draw = put(&mut game, P, "Mountain", Zone::Library);
+        verify_cycling_payment(&mut game, card, generic, cost);
+        settle(&mut game);
+        assert_eq!(game.object_view(draw).zone, Zone::Hand);
+    }
+}
+
+#[test]
+fn canonical_bone_picker_and_khenra_play_their_printed_morbid_and_prowess() {
+    let mut game = scenario(P);
+    let picker = put(&mut game, P, "Bone Picker", Zone::Hand);
+    let khenra = put(&mut game, P, "Nimble-Blade Khenra", Zone::Battlefield);
+    let shock = put(&mut game, P, "Shock", Zone::Hand);
+    let creature = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let announce = Action::AnnounceCast { card: picker };
+    let mut baseline = game.clone();
+    act(&mut baseline, announce.clone());
+    assert_eq!(baseline.observe(P).payment_request.unwrap().generic, 3);
+    cast(&mut game, shock, Some(Target::Card(creature)));
+    order_triggers(&mut game);
+    settle(&mut game);
+    assert_eq!(stats(&game, khenra), (2, 4));
+    assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
+    act(&mut game, announce);
+    assert_eq!(game.observe(P).payment_request.unwrap().generic, 0);
+    assert_eq!(
+        game.observe(P).payment_request.unwrap().required,
+        [0, 0, 1, 0, 0, 0]
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(stats(&game, khenra), (2, 4));
+    assert!(
+        game.object_view(picker)
+            .keywords
+            .contains(Keywords::FLYING.union(Keywords::DEATHTOUCH))
+    );
+    reach(&mut game, |game| game.state.active == Q);
+    assert_eq!(stats(&game, khenra), (1, 3));
+}
