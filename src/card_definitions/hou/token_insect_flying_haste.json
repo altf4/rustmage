@@ -46,6 +46,6 @@
     "source_page": "https://api.scryfall.com/cards/search?q=set%3Athou+lang%3Aen+game%3Apaper&unique=prints&order=set",
     "response_sha256": "6ce51227ce8a0dc6326a728e3c3b25606af2e1071b804f41fc115903dfa10b8d"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::locust_god_loots_makes_hasty_fliers_and_returns_the_exact_dead_card"
 }

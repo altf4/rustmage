@@ -46,6 +46,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "5f8efebe67e143b162c4bdff1822008f0b4c830db0a7b651a550eb248296f4ba"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::quarry_beetle_offers_an_independent_optional_return_of_a_targeted_land"
 }

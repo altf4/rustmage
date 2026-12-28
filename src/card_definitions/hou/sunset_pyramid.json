@@ -56,6 +56,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "7b6c693f2a453ef01554cc7d2a6b0a1a6f547dcc60a6fe168e69dbc728fccb26"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_colorless_cards.rs::sunset_pyramid_enters_with_brick_counters_and_scry_needs_none"
 }

@@ -51,6 +51,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "70e106c3e3e71adb3c5785cb2422edb1d37ae00210669fb2122e388ed50f0254"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_colorless_cards.rs::dagger_equips_own_creatures_gives_power_and_queues_one_afflict_for_two_blockers"
 }

@@ -56,6 +56,6 @@
     "response_sha256": "053619216d2c3b6f5499a866ba5d7b339a1c41f56866259d80f889b5c52a6064",
     "oracle_text_sha256": "3915a63a2510095627ec7352e45d8cf481c9154df2d06710e5b4d88253e42d04"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::avid_reclaimer_selects_blue_or_green_and_counts_one_effective_nissa"
 }

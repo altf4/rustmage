@@ -41,6 +41,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "02474674c9e5660fe9775385707c8f20b7ea5ffebcc36a767720666a48f1a238"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::devotee_and_river_hoopoe_offer_repeatable_instant_speed_abilities"
 }

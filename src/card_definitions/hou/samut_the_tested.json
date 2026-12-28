@@ -76,6 +76,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "c5bb8e625c77f6546b0b62afa9ca189190747511b51ad5011511c93348cf05fa"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::samut_grants_double_strike_divides_damage_and_searches_both_permanent_kinds"
 }

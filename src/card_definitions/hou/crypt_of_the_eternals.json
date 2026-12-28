@@ -51,6 +51,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "1fdc29873dbfe924c32949c99e5ddb185ba57f4afb029557d64997cbf370ff33"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_colorless_cards.rs::crypt_gains_life_and_uses_an_independent_mana_for_its_three_colored_outputs"
 }

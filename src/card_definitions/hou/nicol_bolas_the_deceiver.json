@@ -71,6 +71,6 @@
     "response_sha256": "053619216d2c3b6f5499a866ba5d7b339a1c41f56866259d80f889b5c52a6064",
     "oracle_text_sha256": "ba8c83900f1b18990b51e6c0d8282f1acdb9a17b575c9239d408c0707a145a35"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::deceiver_uses_opponents_choice_destroy_and_seven_card_ultimate"
 }

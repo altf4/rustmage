@@ -81,6 +81,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "881c0776acb6bf5f3fce91cf3bf31bbbe5c3790cdc593e113d57d7f9db159284"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::locust_god_loots_makes_hasty_fliers_and_returns_the_exact_dead_card"
 }

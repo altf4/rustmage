@@ -61,6 +61,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "24b1e3ae520a731cea280c6d280ce4c1d9a94161b84516b7cd4dbdb2d32dbf6e"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::tenacious_hunter_notices_opposing_creatures_and_loses_keywords_when_they_leave"
 }

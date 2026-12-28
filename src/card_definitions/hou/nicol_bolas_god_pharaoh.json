@@ -96,6 +96,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "ad1881907b2f94fe0622fe85616bbf16fde0d116d8163fc81679b439fd515867"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::god_pharaoh_plays_all_four_distinct_loyalty_abilities"
 }

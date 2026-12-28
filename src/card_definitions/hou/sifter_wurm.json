@@ -41,6 +41,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "6385dffe38027c2d18cce3bb59fcc07942d6e3102c3143c0c6e9e560df65528c"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::sifter_wurm_scries_before_it_reveals_a_combined_split_mana_value"
 }

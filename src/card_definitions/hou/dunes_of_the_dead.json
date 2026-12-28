@@ -41,6 +41,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "f89b9ce5faee1009cda7fdf4123c1d0275784f23f51895843c2e5cca59fb1a2a"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_colorless_cards.rs::the_desert_sacrifice_pays_for_scavenger_grounds_and_dunes_triggers_before_it"
 }

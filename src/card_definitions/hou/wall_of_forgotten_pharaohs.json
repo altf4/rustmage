@@ -51,6 +51,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "9b3370da7b3323932b26039b6b740cf8bd9c7e3dcbc46aaf420a4a0bfda0d0e5"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_colorless_cards.rs::wall_uses_either_exact_desert_zone_and_excludes_creatures_and_battles_as_targets"
 }

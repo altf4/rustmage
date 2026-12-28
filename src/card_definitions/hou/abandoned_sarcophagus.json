@@ -56,6 +56,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "737f107639bf4bc182e78f4aa2c667ddf89e4c8079e83f2cf86795ec71152415"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_colorless_cards.rs::sarcophagus_allows_a_paid_cycling_discard_then_exiles_the_cast_spell_and_an_ordinary_discard"
 }

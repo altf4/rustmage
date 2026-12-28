@@ -76,6 +76,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "1b39c5263baea5265642c1d6da7cc4a8fbbdc2385d3cf59407a794ae5634f567"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::unraveling_mummy_grants_either_keyword_only_to_attacking_zombies"
 }

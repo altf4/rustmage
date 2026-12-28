@@ -56,6 +56,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "4170ee0da5b41efd19fec9f0a4ea7946a167c8e700ec63c8c1c42f34953664b9"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::rhonass_stalwart_and_resolute_survivors_use_actual_attack_exertions"
 }

@@ -51,6 +51,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "c18722a32e6ae3e4f7ee7275f95f50994f27bdb27abea33c26288e5b9bc4502e"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::nissas_defeat_checks_effective_forest_and_draws_only_for_a_nissa_planeswalker"
 }

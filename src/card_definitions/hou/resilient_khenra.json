@@ -56,6 +56,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "102826c5465c2f2e1587cccea34c9267212507bfb459fbb0b08e7d3ed525d7b9"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::resilient_khenra_uses_departure_power_and_its_eternalized_copys_power"
 }

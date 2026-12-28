@@ -61,6 +61,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "637fa484f9365bf30871383c334fa1e85bd00f801da5d0f26c1594e467b51154"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::dune_diviner_uses_an_untapped_desert_separately_from_its_mana"
 }

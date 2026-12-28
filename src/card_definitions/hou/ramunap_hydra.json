@@ -76,6 +76,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "41019c51cff6833719e45a5d7eeaf6465ee7a1798fb9bd9f5ed50d04f5f90823"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::ramunap_excavator_moves_the_desert_condition_without_granting_extra_land_plays"
 }

@@ -86,6 +86,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "4abeeb09485e052161b63d61d4fe45bc0bc1b48dd8c6044ede2f424388bc14d9"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::majestic_myriarch_defines_its_power_and_snapshots_only_its_combat_donors"
 }

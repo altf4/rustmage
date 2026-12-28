@@ -61,6 +61,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "af687cce18992086d713a4a646c72c693a9458484eb25e6e3e8bdd64f0f7e0f5"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::hour_of_promise_counts_its_two_new_tapped_deserts_before_creating_zombies"
 }

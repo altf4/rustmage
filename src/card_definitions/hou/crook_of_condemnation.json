@@ -56,6 +56,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "0a3189e50846c3be340532274ae3ce198be175acc58ea3d921e82096003810ba"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_colorless_cards.rs::crook_exiles_one_exact_target_and_exiles_itself_to_clear_both_graveyards"
 }

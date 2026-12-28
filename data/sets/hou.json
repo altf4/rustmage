@@ -1,0 +1,1617 @@
+{
+  "schema": 1,
+  "set": "HOU",
+  "xmage_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "table": {
+    "source": "Mage.Sets/src/mage/sets/HourOfDevastation.java",
+    "sha256": "616bc8ba2c7e7f02e60c3ce126df4fda6fd22169239f624c738729000b3b6ff1",
+    "printing_count": 209
+  },
+  "scope": "All physical set card identities, including reprints and starter products; cosmetic printings counted once",
+  "card_count": 199,
+  "cards": [
+    {
+      "name": "Abandoned Sarcophagus",
+      "oracle_id": "a051dee0-60c8-4f58-84cb-55460c097115",
+      "facts_sha256": "9d4a62d0465819b22cf11b8fe9167b07198ba88b1e5d7b28a8d4830999371752",
+      "printings": [
+        "158"
+      ]
+    },
+    {
+      "name": "Abrade",
+      "oracle_id": "f9db72dc-9a5b-48a4-a86e-7464d9a2166a",
+      "facts_sha256": "3a8d89a05d3dab813ee64b13736c49198a24992bec0802335f99ea6fcd8a25f7",
+      "printings": [
+        "83"
+      ]
+    },
+    {
+      "name": "Accursed Horde",
+      "oracle_id": "8f3cba20-e7a4-47f4-8bce-90168ce9cc5c",
+      "facts_sha256": "fcad3f369f940e30e4f4985cf2f7baac7d1fb8abd1efa939d6a77fa93a2f8e6f",
+      "printings": [
+        "56"
+      ]
+    },
+    {
+      "name": "Act of Heroism",
+      "oracle_id": "25edb501-11b5-4617-8a65-2eb4869cccd5",
+      "facts_sha256": "835a0690eef089c16645ec57a8f6469e8b721696f52003b4ff037499b18ecbf5",
+      "printings": [
+        "1"
+      ]
+    },
+    {
+      "name": "Adorned Pouncer",
+      "oracle_id": "80b8ee3d-4174-4f47-a533-a3db1e703382",
+      "facts_sha256": "8b895607dbdebf03eba8598e6a2834ab664203332878f4acb16d1fa056800fe4",
+      "printings": [
+        "2"
+      ]
+    },
+    {
+      "name": "Aerial Guide",
+      "oracle_id": "b56c0846-e465-4251-93ea-2e3e7be8dffc",
+      "facts_sha256": "eedef9687bed75ab56120862bfa8dbed1ed1e5eaef7d37e658d430896b7736a1",
+      "printings": [
+        "29"
+      ]
+    },
+    {
+      "name": "Ambuscade",
+      "oracle_id": "5e419975-e054-4c35-8845-a08589ebb08f",
+      "facts_sha256": "add7538a237923e621d547130dfbe2fb37e1ac377b2ddfecb423cfb8b8234ca8",
+      "printings": [
+        "110"
+      ]
+    },
+    {
+      "name": "Ammit Eternal",
+      "oracle_id": "c2f6ddc2-86bc-43da-9bdd-0c2af79c62fd",
+      "facts_sha256": "7ceeeaf7f5b54ca882179e675e5971830d211b4b178a078bd71a84e0aa7322af",
+      "printings": [
+        "57"
+      ]
+    },
+    {
+      "name": "Angel of Condemnation",
+      "oracle_id": "2317a33f-665e-4cbc-bb5c-16b912ac2eef",
+      "facts_sha256": "20975248d1ad76336ecba2c0df6dfc509135e367becef05acf278dc87c457970",
+      "printings": [
+        "3"
+      ]
+    },
+    {
+      "name": "Angel of the God-Pharaoh",
+      "oracle_id": "701912d5-9995-4ac7-9858-188f78b2b8a3",
+      "facts_sha256": "a564664e21ed4cd95384a1d255bd9ab02852074f87ff03c2d330dd99b36d0ca6",
+      "printings": [
+        "4"
+      ]
+    },
+    {
+      "name": "Apocalypse Demon",
+      "oracle_id": "5b8084b2-0c3c-4a54-86dc-41f4fe513e99",
+      "facts_sha256": "9d18a3c09b30fcbf7b107df6e97d1cc34d8a4ebb39ebd6ee6b546111466acd88",
+      "printings": [
+        "58"
+      ]
+    },
+    {
+      "name": "Appeal // Authority",
+      "oracle_id": "3ecc4b57-3e0c-48b8-9952-e4b63b6bc45d",
+      "facts_sha256": "2daa75d1a32537026eb9222c3562a5cc97545dee91925b9917c461f8304ca69d",
+      "printings": [
+        "152"
+      ]
+    },
+    {
+      "name": "Aven Reedstalker",
+      "oracle_id": "d9f43942-4296-417d-a180-5b4f64e4b12d",
+      "facts_sha256": "00aaae764225acdeffe2479b1721229bbaae3deef444baa848801f8623a5da1b",
+      "printings": [
+        "30"
+      ]
+    },
+    {
+      "name": "Aven of Enduring Hope",
+      "oracle_id": "e8291185-9d87-4aa2-b7ba-d4946e5a082f",
+      "facts_sha256": "7f36a0855a1d8492b2c0ecd346bbd9538a50ab64b143cfa7d5f15dbec647eacb",
+      "printings": [
+        "5"
+      ]
+    },
+    {
+      "name": "Avid Reclaimer",
+      "oracle_id": "a94bb381-74e2-488f-896d-a017a2b568ab",
+      "facts_sha256": "357c8d52ff1628c8f8b103af36cc55212bbccd8c7fd0f8ced3743b067e5557a5",
+      "printings": [
+        "201"
+      ]
+    },
+    {
+      "name": "Banewhip Punisher",
+      "oracle_id": "d46c397c-e772-4a29-bbd2-1d7b47a461e8",
+      "facts_sha256": "db9a838a74788321ee622f1ebd38741fd220adbc2f30b32404ebe2e1f2fe2649",
+      "printings": [
+        "59"
+      ]
+    },
+    {
+      "name": "Beneath the Sands",
+      "oracle_id": "27547519-9474-49fa-80e7-e604d61cb3ca",
+      "facts_sha256": "aa34a31e3348e6d03ecf6f58c68bbf2324e646a8ff4029f1bbb160f446053c4c",
+      "printings": [
+        "111"
+      ]
+    },
+    {
+      "name": "Bitterbow Sharpshooters",
+      "oracle_id": "76f22670-6806-4124-8bbb-822ed33d2bda",
+      "facts_sha256": "e7020fa68e58ff487a7729ab143f5301b732ef8fa6f9b91279cb7eca605a2587",
+      "printings": [
+        "112"
+      ]
+    },
+    {
+      "name": "Bloodwater Entity",
+      "oracle_id": "94ca5db6-86e1-42b4-b776-977efa2e12b6",
+      "facts_sha256": "69988f993649b8cfdac6ecf49a6899a5916f2e9a004d3fa14d1fa44351dd1da2",
+      "printings": [
+        "138"
+      ]
+    },
+    {
+      "name": "Blur of Blades",
+      "oracle_id": "65410f7a-c749-4b23-ad61-8a7136efcad2",
+      "facts_sha256": "a068781569e79b2e4494192e4e39c611e8d08a7105088fc046847d5b841e9834",
+      "printings": [
+        "84"
+      ]
+    },
+    {
+      "name": "Bontu's Last Reckoning",
+      "oracle_id": "c010d833-1873-4132-b4ff-8d78b3d7c2d7",
+      "facts_sha256": "14bda544bac804ad0a64e95c7d071f5cef1935b39c08a5f4c00afd8e94956d5e",
+      "printings": [
+        "60"
+      ]
+    },
+    {
+      "name": "Brambleweft Behemoth",
+      "oracle_id": "f5070528-cc4c-4910-8047-1ed17efd6496",
+      "facts_sha256": "8e4b7b99cebab09f9c8ad29d2addf1d560b95516f77fcb4aa8de26ab5dc09b05",
+      "printings": [
+        "202"
+      ]
+    },
+    {
+      "name": "Burning-Fist Minotaur",
+      "oracle_id": "5460c76f-39dc-4db0-acf7-146d533d822b",
+      "facts_sha256": "68afde9795bb9ddec4afcc6cfb5f885dc38fabbb0977a580491f3334cda84542",
+      "printings": [
+        "85"
+      ]
+    },
+    {
+      "name": "Carrion Screecher",
+      "oracle_id": "7b813e46-34f6-4918-97a7-a4b2a2464e86",
+      "facts_sha256": "4aaee83afb0adb4c1d620e5f968901b6adee89fb6547599a29bdddf9ac4158f3",
+      "printings": [
+        "61"
+      ]
+    },
+    {
+      "name": "Champion of Wits",
+      "oracle_id": "3fd8ba0c-75ec-43ea-8706-f71e6cf1d236",
+      "facts_sha256": "414ab69722f49ff94502472f55106af2e5732a51a5ed2399809230b040ca1566",
+      "printings": [
+        "31"
+      ]
+    },
+    {
+      "name": "Chandra's Defeat",
+      "oracle_id": "a57ad23b-cff3-45e5-98b3-1b20224aaa19",
+      "facts_sha256": "738fb545869a3d1fb8bac776fe9b638badb681b3ababe269ce091b3553907216",
+      "printings": [
+        "86"
+      ]
+    },
+    {
+      "name": "Chaos Maw",
+      "oracle_id": "04f0c489-3d1e-4ee4-a0ab-7983ae643ecb",
+      "facts_sha256": "6d96f83dac1badf296bdc48c7f659f57daa54b182149a06b0aca17f69f5d9139",
+      "printings": [
+        "87"
+      ]
+    },
+    {
+      "name": "Cinder Barrens",
+      "oracle_id": "f155a05f-9f5e-4875-a407-103b85ce30ee",
+      "facts_sha256": "19a7ebfbad82ce54bd0b8eb59bcb2361aabe5154ad0b3770e0373026bc088816",
+      "printings": [
+        "209"
+      ]
+    },
+    {
+      "name": "Claim // Fame",
+      "oracle_id": "16da9e4b-c6ee-4e70-8653-31ca147f3b01",
+      "facts_sha256": "153e110e2aacb80863091f3fb10d4e28efba8f56403247e74f2d0a9cc5daaee7",
+      "printings": [
+        "150"
+      ]
+    },
+    {
+      "name": "Consign // Oblivion",
+      "oracle_id": "8fe7436b-2467-486e-8a2d-7cbf21a65da9",
+      "facts_sha256": "d748b384e09d78c8d07a4a6f4c8633f53dabafe58dcd3234c27eaf2fabc132d5",
+      "printings": [
+        "149"
+      ]
+    },
+    {
+      "name": "Countervailing Winds",
+      "oracle_id": "2c51e20b-07b2-4c96-8d73-87379aafbc7c",
+      "facts_sha256": "1bd4acda2f02c4bbb4a2f08b73f6bd00998b5755cb7f35b4eec0807a8481c528",
+      "printings": [
+        "32"
+      ]
+    },
+    {
+      "name": "Crash Through",
+      "oracle_id": "41c15160-ee8c-42e3-bc6c-593b8c8ae335",
+      "facts_sha256": "0152e700f94c6edc97c5a5a53078444201cef84d41278984f9e94a78cc116cf8",
+      "printings": [
+        "88"
+      ]
+    },
+    {
+      "name": "Crested Sunmare",
+      "oracle_id": "054fedbb-062e-491e-9a94-594fda33094f",
+      "facts_sha256": "e77c01c37852637bb8da1a8985e652fd836bb68f7d7261919d5450126a3be766",
+      "printings": [
+        "6"
+      ]
+    },
+    {
+      "name": "Crook of Condemnation",
+      "oracle_id": "afc8df6d-7291-400e-b768-0c0c3e3fdc32",
+      "facts_sha256": "5f97d5feb86cc27e19bd2d744f9bbc14a6e6b746464ff7de999e6370b8a25ce4",
+      "printings": [
+        "159"
+      ]
+    },
+    {
+      "name": "Crypt of the Eternals",
+      "oracle_id": "cc78776b-822b-4f11-8982-0805a25a9d36",
+      "facts_sha256": "d3ede8f8522dc28b621efe428e2ad9880690b4bcf8cac717ae94817ff859d970",
+      "printings": [
+        "169"
+      ]
+    },
+    {
+      "name": "Cunning Survivor",
+      "oracle_id": "e6dfac7c-72ed-4db8-97b0-371ed9108b00",
+      "facts_sha256": "5e9e04699c01dfd805023f412057ec677a80aa535a058461ba169dac3e4d3fc5",
+      "printings": [
+        "33"
+      ]
+    },
+    {
+      "name": "Dagger of the Worthy",
+      "oracle_id": "459d7385-11b9-4f81-a6c1-0a77d163a0e5",
+      "facts_sha256": "2a638558302251412eb9cdf49821aab2cdc1260f1f00ba20709631f5874ad00a",
+      "printings": [
+        "160"
+      ]
+    },
+    {
+      "name": "Dauntless Aven",
+      "oracle_id": "7104e471-06aa-426d-af1e-d5f0b1fb18c3",
+      "facts_sha256": "d7a3c11fcb63a4f5c970005b5e0c339f59f92d4961af6e15e5f6862494dd866e",
+      "printings": [
+        "7"
+      ]
+    },
+    {
+      "name": "Defiant Khenra",
+      "oracle_id": "0e6fe04f-b20d-4df9-a7ac-edebc3bcc9be",
+      "facts_sha256": "6913f39b82e5ad6a1390cc03176fc886c17086cac9325df5f7df0c8daabb6cdb",
+      "printings": [
+        "89"
+      ]
+    },
+    {
+      "name": "Desert of the Fervent",
+      "oracle_id": "311f38a6-f68f-4d30-bc4e-62339f1e0d88",
+      "facts_sha256": "b6f8ae8482dd373f590751a14886b65eb74312d26a2ad850d2cf618445b9230e",
+      "printings": [
+        "170"
+      ]
+    },
+    {
+      "name": "Desert of the Glorified",
+      "oracle_id": "190e664b-9875-4335-af46-353886ed18ff",
+      "facts_sha256": "8724baf10654a0c547f6495db950516be2f393bc51dde883aaacef31830c606a",
+      "printings": [
+        "171"
+      ]
+    },
+    {
+      "name": "Desert of the Indomitable",
+      "oracle_id": "852d4dc3-404d-4565-99e9-1eac8f6eca5e",
+      "facts_sha256": "f468f3e4a2276e21bab02d347955645ef3fad1a0d54cea9ee9bbca4d074944a6",
+      "printings": [
+        "172"
+      ]
+    },
+    {
+      "name": "Desert of the Mindful",
+      "oracle_id": "508f9e7e-2ff7-4593-b0a9-0612d7b5d646",
+      "facts_sha256": "1e062e74ea318dbc3382369032ee79232f243adae1cb0637decf010bd2d50ec7",
+      "printings": [
+        "173"
+      ]
+    },
+    {
+      "name": "Desert of the True",
+      "oracle_id": "2672e0ca-8d5c-449f-8483-35d0e697fbb2",
+      "facts_sha256": "3f9e307ae27fff809282423be7c7a9f48138ee4aef84c48ae69bb52d1ae36317",
+      "printings": [
+        "174"
+      ]
+    },
+    {
+      "name": "Desert's Hold",
+      "oracle_id": "a3639381-e401-409e-8f07-0a3bc736c50d",
+      "facts_sha256": "bbd857c99a574248ba5c35e0a779d68bf651672f42f0654cd19b05c6980c2ed1",
+      "printings": [
+        "8"
+      ]
+    },
+    {
+      "name": "Devotee of Strength",
+      "oracle_id": "a6d8f944-f516-49d7-9aa8-77b98e862d6a",
+      "facts_sha256": "2e563a0d969bb4606058ba1309e7463b5eebc4cda0a245840d8d2a02f2c009ca",
+      "printings": [
+        "113"
+      ]
+    },
+    {
+      "name": "Disposal Mummy",
+      "oracle_id": "002a9cea-8cf7-48ba-83eb-e1c87a7024e5",
+      "facts_sha256": "b2634e78cbacccb237261d1f91fe8dd65779dba1854d26f6b271f8fb2eacbff6",
+      "printings": [
+        "9"
+      ]
+    },
+    {
+      "name": "Djeru's Renunciation",
+      "oracle_id": "11b21086-0779-4d16-8a56-252c6bee9bed",
+      "facts_sha256": "61ce12da1bfd018960a7d2fb2e0839f142bebfe22a1595f5b94b122de9ebbb92",
+      "printings": [
+        "11"
+      ]
+    },
+    {
+      "name": "Djeru, With Eyes Open",
+      "oracle_id": "5d520dd4-7986-41fa-ab94-9226da751668",
+      "facts_sha256": "e8fecf163c33be4d929e197dbe4468a6565d1f8fc940e3f8aef4ed0b9425ccdc",
+      "printings": [
+        "10"
+      ]
+    },
+    {
+      "name": "Doomfall",
+      "oracle_id": "ba2c2a65-256a-46db-bf2b-b02b7d114a42",
+      "facts_sha256": "79b173c3a1cc6662d50f864b46ea33c0e3a6d9652e6d8bb736d7b33cdcec5f0b",
+      "printings": [
+        "62"
+      ]
+    },
+    {
+      "name": "Dreamstealer",
+      "oracle_id": "bf7201e6-1b3f-40f1-9b79-44921b00b0de",
+      "facts_sha256": "c040f4834ec45bfbe557eb8d32ff73ec1fe296115e06ba21fc94633289d2bd94",
+      "printings": [
+        "63"
+      ]
+    },
+    {
+      "name": "Driven // Despair",
+      "oracle_id": "87fca901-678d-4c9a-be4a-9dce2a53074b",
+      "facts_sha256": "ee97a6141813fd8ec97d3e6d53896e6e26456fc9e6b6ce5e0b2e5344e66ef24a",
+      "printings": [
+        "157"
+      ]
+    },
+    {
+      "name": "Dune Diviner",
+      "oracle_id": "4bf308fc-a54e-4fba-b0fd-3bedb4db3b18",
+      "facts_sha256": "2c23272bf0d3621691571477c1edf13478bec5b8ba11a71d95e68e0039fb054c",
+      "printings": [
+        "114"
+      ]
+    },
+    {
+      "name": "Dunes of the Dead",
+      "oracle_id": "c761f71c-785c-4533-a2b7-2da3667688b8",
+      "facts_sha256": "acb36ccd6ab4ad500eb89ae61e2356b3f748ea54302931fa85846cd755c1b683",
+      "printings": [
+        "175"
+      ]
+    },
+    {
+      "name": "Dutiful Servants",
+      "oracle_id": "5837b3d9-b3cb-4333-b0db-ed38e49c997f",
+      "facts_sha256": "9b61f04b8ea698fc7c3c1bd29b2569d3f7970209c0442f9d595051c5cb5899fd",
+      "printings": [
+        "12"
+      ]
+    },
+    {
+      "name": "Earthshaker Khenra",
+      "oracle_id": "df660a8e-39c2-455d-8860-522e2998a95e",
+      "facts_sha256": "6453767c3cc825f8fa3ba10b5f9d81adc03753fd1b538175f580b67e9fb920c0",
+      "printings": [
+        "90"
+      ]
+    },
+    {
+      "name": "Endless Sands",
+      "oracle_id": "c4033d97-769f-4811-8b11-f85b8817b7a2",
+      "facts_sha256": "2674d83420a698dd162a796c92a97b791cd3cdf7fa55b89c6c57e8d468bbc915",
+      "printings": [
+        "176"
+      ]
+    },
+    {
+      "name": "Eternal of Harsh Truths",
+      "oracle_id": "5c09d646-afea-4fd0-9752-04820b81cc5b",
+      "facts_sha256": "415a98c643005b9e0c590a581c716e6271634f25bfda6d594577b91c61e3ff26",
+      "printings": [
+        "34"
+      ]
+    },
+    {
+      "name": "Farm // Market",
+      "oracle_id": "2ab857cc-64b9-4115-8fa5-6dfae9edbdb5",
+      "facts_sha256": "dc7debcd76282da56d3b7369b6bab775329cc349ba90adc90508f8b93653419b",
+      "printings": [
+        "148"
+      ]
+    },
+    {
+      "name": "Feral Prowler",
+      "oracle_id": "5bebba2d-867f-4ed1-a308-904fac32c8b6",
+      "facts_sha256": "04ffcb9440b314bf45457fd6d7ff5b5a4589a08594625c5e7c018e1b322a8fb0",
+      "printings": [
+        "115"
+      ]
+    },
+    {
+      "name": "Fervent Paincaster",
+      "oracle_id": "1d569df1-23cf-4e01-8ef9-a1a8b815f11e",
+      "facts_sha256": "5311b2c7e33226ad70bebc04314f22ddfb620d8b8efc11a58cc6d877145f70c3",
+      "printings": [
+        "91"
+      ]
+    },
+    {
+      "name": "Firebrand Archer",
+      "oracle_id": "2e9289d6-dbc6-456d-88cf-d1f534e731d6",
+      "facts_sha256": "742708f42d6262692e6885400339497a1edb562098498d5570d41a9874d9afc6",
+      "printings": [
+        "92"
+      ]
+    },
+    {
+      "name": "Forest",
+      "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+      "facts_sha256": "f65360bc3e5db44a8b5b5ac3d8c8555351a8463afa951c4988e0ffbcfe654fed",
+      "printings": [
+        "189",
+        "198",
+        "199"
+      ]
+    },
+    {
+      "name": "Fraying Sanity",
+      "oracle_id": "ab4e9284-7904-413e-97b0-69793be79cc5",
+      "facts_sha256": "f0ab3613ea8fa9b2437cf8d865d656843d76fa1adea841692cb4805b2345ea19",
+      "printings": [
+        "35"
+      ]
+    },
+    {
+      "name": "Frilled Sandwalla",
+      "oracle_id": "3315aa42-d3ae-425e-9c12-191d26e67a0a",
+      "facts_sha256": "6088a24a7ec789f1cf6f2a58278483310f190932b6279ffb9d673eef481c43cd",
+      "printings": [
+        "116"
+      ]
+    },
+    {
+      "name": "Frontline Devastator",
+      "oracle_id": "5ace15b8-f853-4c44-b9c7-d307367b612c",
+      "facts_sha256": "e2c56457299e6d3e5b112203872d702bfdc51c60d608a4689fc79f9560a108e4",
+      "printings": [
+        "93"
+      ]
+    },
+    {
+      "name": "Gideon's Defeat",
+      "oracle_id": "d9d76570-d951-4c09-aa0e-c204c3407aaf",
+      "facts_sha256": "d049cc54add95facca59bec4bcb9e42e4a5509f84a64903a5b5538de8b960510",
+      "printings": [
+        "13"
+      ]
+    },
+    {
+      "name": "Gift of Strength",
+      "oracle_id": "fe971240-268a-47d4-a14e-3d6352656091",
+      "facts_sha256": "2fb80022149ac45c4f6197daadf001fdb57b6260615a63f5b65e98867bfe682f",
+      "printings": [
+        "117"
+      ]
+    },
+    {
+      "name": "Gilded Cerodon",
+      "oracle_id": "93dd5f2e-aa13-4616-bfe6-466524b274ff",
+      "facts_sha256": "32eaecbc1419be9ef1660612d0d5717b631f39b901b97c07af9fac425d71485b",
+      "printings": [
+        "94"
+      ]
+    },
+    {
+      "name": "God-Pharaoh's Faithful",
+      "oracle_id": "3f86e6c6-fca5-43e9-88cc-4546cdd5f0ec",
+      "facts_sha256": "58f6b7b6dca380ff4a8e122665921060f7a78dacc6b2dfbfda049e0960b15161",
+      "printings": [
+        "14"
+      ]
+    },
+    {
+      "name": "God-Pharaoh's Gift",
+      "oracle_id": "9f2d2fda-f098-4375-8fe9-63f929e3928c",
+      "facts_sha256": "cdff7a68d4f1f40b60d40dda7d9d3bac25c47efdf8754a757b398d1bb71aa9d8",
+      "printings": [
+        "161"
+      ]
+    },
+    {
+      "name": "Granitic Titan",
+      "oracle_id": "d398868b-7574-40d5-8915-6393ee489067",
+      "facts_sha256": "970df21a981136a891ed7b262650e25859ef689bdf94974ad47b39a0a2f81fc7",
+      "printings": [
+        "95"
+      ]
+    },
+    {
+      "name": "Graven Abomination",
+      "oracle_id": "2590801e-0de0-4933-be2d-96a1d3cb4585",
+      "facts_sha256": "f96313ebb574f30f617fd21cb7efe83e4194d5fda926005049fa873a6401dd41",
+      "printings": [
+        "162"
+      ]
+    },
+    {
+      "name": "Grind // Dust",
+      "oracle_id": "ab5b697b-ab62-4ee7-a10e-cc937fef3095",
+      "facts_sha256": "427d73df6c4f6e078e3381aebd988d3d1dc546f2bdb34ca424b8dc49d44b23b0",
+      "printings": [
+        "155"
+      ]
+    },
+    {
+      "name": "Grisly Survivor",
+      "oracle_id": "8fe1e619-f827-43f5-acaf-3b79aa671d1d",
+      "facts_sha256": "38dbd66ad6a46b6eafcaa498e0549d805895ccd4130b156ac3418bd12a9e12b5",
+      "printings": [
+        "64"
+      ]
+    },
+    {
+      "name": "Harrier Naga",
+      "oracle_id": "4a1cbac1-ee22-44cf-a37f-a58055f5c9bc",
+      "facts_sha256": "c34b49dfdf0b293641e214f4c08551664d69e78ece5d13382f4bcc41476cde1f",
+      "printings": [
+        "118"
+      ]
+    },
+    {
+      "name": "Hashep Oasis",
+      "oracle_id": "eab70fff-6a9f-4f9f-89a2-b6910c199e46",
+      "facts_sha256": "9404185eb0e07d671b5309deb86c44597a0a150b11cb7e72ccfc381491e82ba5",
+      "printings": [
+        "177"
+      ]
+    },
+    {
+      "name": "Hazoret's Undying Fury",
+      "oracle_id": "af4d3489-6bba-4538-928c-50c9a7073813",
+      "facts_sha256": "c8882cfb6874e3d745d45aba1886cde2f8aed9b2313ed2378f3abd537bd4250e",
+      "printings": [
+        "96"
+      ]
+    },
+    {
+      "name": "Hollow One",
+      "oracle_id": "b9e4d34a-ba91-4ad6-b886-daeeda6c9498",
+      "facts_sha256": "b09ae46c8748c08df5508d292c94097f6549d3d734aca8cafc06e98868b6a3f5",
+      "printings": [
+        "163"
+      ]
+    },
+    {
+      "name": "Hope Tender",
+      "oracle_id": "6f377da9-7d7b-4407-8846-75a12b4dd72d",
+      "facts_sha256": "492389b84bc75982ff20f340e86490aa99f0ef1deda9abd90539d53c7d47e145",
+      "printings": [
+        "119"
+      ]
+    },
+    {
+      "name": "Hostile Desert",
+      "oracle_id": "41459587-7509-404e-bd7d-fb8831dee789",
+      "facts_sha256": "4e955705a02602f0d90e1d00ffbd9e37bca4fd03fcc7ce3f177576c2ddbb2660",
+      "printings": [
+        "178"
+      ]
+    },
+    {
+      "name": "Hour of Devastation",
+      "oracle_id": "b9ea0d4c-cd71-4817-8213-96899e1a14bb",
+      "facts_sha256": "cc5cb617fa44eac33236320de6f74feb87249afd79f773b589d4852495b541a8",
+      "printings": [
+        "97"
+      ]
+    },
+    {
+      "name": "Hour of Eternity",
+      "oracle_id": "6fbaac3b-37ec-4815-a4ea-544c547e90b1",
+      "facts_sha256": "b0b16da2617e2acdeaa0f9ec673d0f037d3460e8ba9fc8b8951ef13c55bb3a8f",
+      "printings": [
+        "36"
+      ]
+    },
+    {
+      "name": "Hour of Glory",
+      "oracle_id": "d97fd43b-146f-4d13-9c45-51bceaff742e",
+      "facts_sha256": "2402521a4c77d024a98bfe8bf3d8f4a060d59dc5b847b9d50e8bb8210d9f5fe1",
+      "printings": [
+        "65"
+      ]
+    },
+    {
+      "name": "Hour of Promise",
+      "oracle_id": "51ff3e53-90bb-41bf-80e4-bb3fd51d574a",
+      "facts_sha256": "f0b6ec13418339dc7692fa236c82ec1eacdd6ee1c8e7d8c5a98c0e6235185027",
+      "printings": [
+        "120"
+      ]
+    },
+    {
+      "name": "Hour of Revelation",
+      "oracle_id": "920c1dd4-c3f6-4020-a6f0-2e8acad2c212",
+      "facts_sha256": "1d74250d1ffde86b32438660ae3f71c9e278534b436e7f88955c40d9ac077b47",
+      "printings": [
+        "15"
+      ]
+    },
+    {
+      "name": "Ifnir Deadlands",
+      "oracle_id": "af698bd5-5f56-4d2a-9f02-8c3e781210cd",
+      "facts_sha256": "18c1258c70ba3a5ed0d3961c5e58d175a07a319cd1e61c9d632a96ea69ab1324",
+      "printings": [
+        "179"
+      ]
+    },
+    {
+      "name": "Imaginary Threats",
+      "oracle_id": "b1bc4498-43c0-461c-afba-ef81d743e5aa",
+      "facts_sha256": "817196bcf5359e8d46c9640bf2c1a1d25eb9270419cee80f3b4c8755b427ee28",
+      "printings": [
+        "37"
+      ]
+    },
+    {
+      "name": "Imminent Doom",
+      "oracle_id": "6ded956d-30ed-49ca-8653-cbaaae676b0c",
+      "facts_sha256": "7d6e362cbaed389b3d0c09b89a54ea0c602ffd0cc92f62e54199cbbd32411b16",
+      "printings": [
+        "98"
+      ]
+    },
+    {
+      "name": "Inferno Jet",
+      "oracle_id": "50c13b38-9865-4c60-b2df-3fd6e3a9c6a2",
+      "facts_sha256": "663bfeeafcbcbc8fb30e3a4169229b71ad7cebaa5a06ceb30e1246e3ee7e7212",
+      "printings": [
+        "99"
+      ]
+    },
+    {
+      "name": "Ipnu Rivulet",
+      "oracle_id": "c17d799f-adc9-4c41-87cf-b243b5ea3be1",
+      "facts_sha256": "b13a6d8aaa1c00bdad0af9efcd70eb30b60019e53b7a939710b6552c056c5fa9",
+      "printings": [
+        "180"
+      ]
+    },
+    {
+      "name": "Island",
+      "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+      "facts_sha256": "dd1d6714f58878019da5f2a523574ce0b3c93260cd9a574f03879c3b8898a1d3",
+      "printings": [
+        "186",
+        "192",
+        "193"
+      ]
+    },
+    {
+      "name": "Jace's Defeat",
+      "oracle_id": "8ed8e27b-2137-4e19-99bb-5e0d6d32e3af",
+      "facts_sha256": "25cf88a69f104bb75aa9af3117c9ae491edc292f8353c11ef4f20568df219f11",
+      "printings": [
+        "38"
+      ]
+    },
+    {
+      "name": "Kefnet's Last Word",
+      "oracle_id": "67cf6ba1-55ad-4008-ba1f-96c363a96b16",
+      "facts_sha256": "1aa5f4e0634a13c75e0fd14b538d2ea6f31a1a5445f71cc079921973ad8789ba",
+      "printings": [
+        "39"
+      ]
+    },
+    {
+      "name": "Khenra Eternal",
+      "oracle_id": "91b46b22-8062-434b-8432-5ed1062ccaf9",
+      "facts_sha256": "0978cfe0c645dd1d0ce15cf88467c5cb0a29e38bcf6ceb03e4452af80200da8f",
+      "printings": [
+        "66"
+      ]
+    },
+    {
+      "name": "Khenra Scrapper",
+      "oracle_id": "6ab8958b-10a2-4601-a609-7a372a47f36c",
+      "facts_sha256": "bbc6cbd5b84964c3dd1995ea238665f37cce78ce65c4932abea4df7ac3d00702",
+      "printings": [
+        "100"
+      ]
+    },
+    {
+      "name": "Kindled Fury",
+      "oracle_id": "ebeee06e-3345-4f02-896f-cb0b2cfa5548",
+      "facts_sha256": "0ac204fd380cd97086c9218196227be369fdf6d6dcc383312df5c2a3bace05e8",
+      "printings": [
+        "101"
+      ]
+    },
+    {
+      "name": "Leave // Chance",
+      "oracle_id": "dff5d16f-3a41-4873-8188-076e77f18c75",
+      "facts_sha256": "532d0f845a06ed759775ec32c80b2d8e360909fef131c83be38d55b9003002b7",
+      "printings": [
+        "153"
+      ]
+    },
+    {
+      "name": "Lethal Sting",
+      "oracle_id": "464749e1-9df2-47d0-8fcd-516f566022b5",
+      "facts_sha256": "1a45398670bd096fbb4ce16172731bba136605888c18b5abff99fcedaf0fc937",
+      "printings": [
+        "67"
+      ]
+    },
+    {
+      "name": "Life Goes On",
+      "oracle_id": "15d2176b-ab3d-4738-bcbc-bcebf891d16e",
+      "facts_sha256": "53a0d1359a1fc1d46dbc19bb6db108c3c5c888b9fb27aabc52382dea7ac2ca00",
+      "printings": [
+        "121"
+      ]
+    },
+    {
+      "name": "Liliana's Defeat",
+      "oracle_id": "7c8b38b3-b808-4ad8-b4e5-39e216063ff6",
+      "facts_sha256": "0a995f329f0f03a69f221951cfd557bebcb0e5b87142b9af74e0efc96d599448",
+      "printings": [
+        "68"
+      ]
+    },
+    {
+      "name": "Lurching Rotbeast",
+      "oracle_id": "771be8ad-5ab5-40b1-ad9b-e5e834949d32",
+      "facts_sha256": "2ee7d792d4b893f140b8ef9ba1da7c0d98477119c824c1901dbb81bc5a5857d3",
+      "printings": [
+        "69"
+      ]
+    },
+    {
+      "name": "Magmaroth",
+      "oracle_id": "ac5c2069-0706-4b85-a811-a522db016e3e",
+      "facts_sha256": "2a8c77ff90b2490bae5954641e1aa663651aad6882b6692f8c634c9c7cedce56",
+      "printings": [
+        "102"
+      ]
+    },
+    {
+      "name": "Majestic Myriarch",
+      "oracle_id": "c39dca94-3849-4edb-bba9-e7a2eefa5021",
+      "facts_sha256": "9dfc672f6a72c807eaa2def7557a756b6afa6a897595a3295e13fec734fd5249",
+      "printings": [
+        "122"
+      ]
+    },
+    {
+      "name": "Manalith",
+      "oracle_id": "bd9e416a-89b3-4912-be9b-49fce6a93dc9",
+      "facts_sha256": "428e548c3de0bbe81e51e9c256cd2d68d97e3f70e765f3ba0959fee0c2a2786c",
+      "printings": [
+        "164"
+      ]
+    },
+    {
+      "name": "Manticore Eternal",
+      "oracle_id": "d859e9b3-7804-418d-be95-e03a5de290ca",
+      "facts_sha256": "09d6a7ff7fc52d9c2d790c9159443a42323de723d52720767a42c006db26c406",
+      "printings": [
+        "103"
+      ]
+    },
+    {
+      "name": "Marauding Boneslasher",
+      "oracle_id": "a0bc9c88-8bec-4d92-a078-08883c82cb28",
+      "facts_sha256": "026245fc78d161ddbcf3dd90eb64bebacf5b8564b1ea9f7fe87317d8dd80dd7e",
+      "printings": [
+        "70"
+      ]
+    },
+    {
+      "name": "Merciless Eternal",
+      "oracle_id": "55c419e9-43f2-4d2d-8c13-057a48d47b53",
+      "facts_sha256": "b9e5688db7aaf59f7ca0e6e0d3207c9e623c96dcade3c3eefc6aa7633f5d5402",
+      "printings": [
+        "71"
+      ]
+    },
+    {
+      "name": "Mirage Mirror",
+      "oracle_id": "6a84eda1-7e72-4b5a-849f-b6e177565aeb",
+      "facts_sha256": "ca6a6b6180989603dc1aaa10b8dbba074cb67e507f61a8ac2ca35991ab117e8f",
+      "printings": [
+        "165"
+      ]
+    },
+    {
+      "name": "Moaning Wall",
+      "oracle_id": "7bf22390-a6c0-4da6-9f05-e66628f72079",
+      "facts_sha256": "d2128a91e3a18e67bbf25dbfd0b9d73511c2e81bf81949536ff29a64531fcebb",
+      "printings": [
+        "72"
+      ]
+    },
+    {
+      "name": "Mountain",
+      "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+      "facts_sha256": "834b3f6ee6e8a2b60fa2515857725a0105572c82d8285ad7c247ac103ceebdfe",
+      "printings": [
+        "188",
+        "196",
+        "197"
+      ]
+    },
+    {
+      "name": "Mummy Paramount",
+      "oracle_id": "99cc909d-3cb2-499c-8231-41418745cd71",
+      "facts_sha256": "3db22432d8b0cde12e6cd294ebf6b3987f37757d027f2e394818d1b3ac707784",
+      "printings": [
+        "16"
+      ]
+    },
+    {
+      "name": "Neheb, the Eternal",
+      "oracle_id": "b0d3fd57-1420-4dd1-8410-9d659655287f",
+      "facts_sha256": "058b8b53e3cd779063f0c737701649b8c6f84b6953d2a4d8f2f2fe95e9429706",
+      "printings": [
+        "104"
+      ]
+    },
+    {
+      "name": "Nicol Bolas, God-Pharaoh",
+      "oracle_id": "cb33e07b-9599-4979-991f-df0c43ddac31",
+      "facts_sha256": "36c195c617a258c62ad470cbcdf2eee14fc66965528984b7ba03d7fcea80cd27",
+      "printings": [
+        "140"
+      ]
+    },
+    {
+      "name": "Nicol Bolas, the Deceiver",
+      "oracle_id": "524b00ea-0372-40f9-a6a1-76a8497a1ea6",
+      "facts_sha256": "1c0e281d809e848e404cbe381ae568ab95c47ad713c2a43f6752cb1ce2bff097",
+      "printings": [
+        "205"
+      ]
+    },
+    {
+      "name": "Nimble Obstructionist",
+      "oracle_id": "750d846e-2774-4296-8d9f-5207477d842d",
+      "facts_sha256": "83bdb8ce5312acd3ee3f4ac2ecd19460636cae72b2595cef00fb0ef8e4f5ec10",
+      "printings": [
+        "40"
+      ]
+    },
+    {
+      "name": "Nissa's Defeat",
+      "oracle_id": "5f808e3b-6b69-4b46-8a92-36d960527acc",
+      "facts_sha256": "95586edc93e44777276f4d8990da3ef54ed723dc5df439522abde7d814917116",
+      "printings": [
+        "123"
+      ]
+    },
+    {
+      "name": "Nissa's Encouragement",
+      "oracle_id": "55e897e9-5c70-4e32-8f24-3e0fefa319cd",
+      "facts_sha256": "3d46c453b1e876535fcc033b72f2afebcbb821ec224ee698f21e59d323d99dfe",
+      "printings": [
+        "203"
+      ]
+    },
+    {
+      "name": "Nissa, Genesis Mage",
+      "oracle_id": "ac905661-37c4-495a-ac76-96032c23a144",
+      "facts_sha256": "83d8f72d1b65983fbc35bc7ec0a86e009cdff0b9827166b21aa64618173dc880",
+      "printings": [
+        "200"
+      ]
+    },
+    {
+      "name": "Oasis Ritualist",
+      "oracle_id": "de89ef8f-ef6a-4f95-9c38-5debc06e1d74",
+      "facts_sha256": "5cda7391542cb5e11cb9defcc7c070b7013753997dddfba577d0d7de4cdc18f8",
+      "printings": [
+        "124"
+      ]
+    },
+    {
+      "name": "Obelisk Spider",
+      "oracle_id": "f7289e62-ce5e-4f11-8d64-9fb62531b578",
+      "facts_sha256": "8b4f1eeafa047aa2f40312410c410f06e93f427ba8bd3b4c69f12ab31ef97ee9",
+      "printings": [
+        "141"
+      ]
+    },
+    {
+      "name": "Oketra's Avenger",
+      "oracle_id": "8f064160-3afe-408a-85b4-b335eae8571c",
+      "facts_sha256": "39b05ffa0640c8ec16c29fe78e8191f05d8a619bed5c3c45c0b81c5fc99b37ab",
+      "printings": [
+        "17"
+      ]
+    },
+    {
+      "name": "Oketra's Last Mercy",
+      "oracle_id": "b5e0aa12-920d-4700-a287-5ca24933abb1",
+      "facts_sha256": "a9716d28587b9686c1108a226a000d666ce63ebbe33810e0fb75cb5cea7dcb89",
+      "printings": [
+        "18"
+      ]
+    },
+    {
+      "name": "Ominous Sphinx",
+      "oracle_id": "2cb968c4-5b50-4242-8db7-dd1fa9ce4948",
+      "facts_sha256": "6e641ab13308b2de2762c91b9449283f12b5a42832b8116b1d4078c3ff4810b8",
+      "printings": [
+        "41"
+      ]
+    },
+    {
+      "name": "Open Fire",
+      "oracle_id": "8b218023-50b8-4d9d-b17b-9647479d3675",
+      "facts_sha256": "8db709a41163ff20beb5c1e4560f44329e2979016af3c3588ebfbdd59e207d15",
+      "printings": [
+        "105"
+      ]
+    },
+    {
+      "name": "Overcome",
+      "oracle_id": "15353e27-96ca-48c7-83d7-efd57c094643",
+      "facts_sha256": "1280dc72b34cb5a902a8ac4ebe7e20c7e54227da8a086dfc0ab04224e3ad3226",
+      "printings": [
+        "125"
+      ]
+    },
+    {
+      "name": "Overwhelming Splendor",
+      "oracle_id": "1099588c-cc26-4523-8bd2-90e1e1433f53",
+      "facts_sha256": "10994dbabafe65ced82cdcaa4c84eca45e9b612b62053063b1003c0c5d56c04a",
+      "printings": [
+        "19"
+      ]
+    },
+    {
+      "name": "Plains",
+      "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+      "facts_sha256": "ae235a451d8f50a608307ba9498c9f09089c7c3bf54571679b87f2deafe2c5e3",
+      "printings": [
+        "185",
+        "190",
+        "191"
+      ]
+    },
+    {
+      "name": "Pride Sovereign",
+      "oracle_id": "a131c32d-2b4f-4ee4-aab2-ab05ab010978",
+      "facts_sha256": "b4553a29946c6010444f50702eb3bc8abadf5bdf6f372b26a0b65d8c2f3f9825",
+      "printings": [
+        "126"
+      ]
+    },
+    {
+      "name": "Proven Combatant",
+      "oracle_id": "24ce3dbe-2b61-43a6-ab16-32b37e385127",
+      "facts_sha256": "0c85e1133c6cb29f004b1952a091eb9d56924c8de8c58e3b3accc7106dd38303",
+      "printings": [
+        "42"
+      ]
+    },
+    {
+      "name": "Puncturing Blow",
+      "oracle_id": "1128d2ab-0b6e-4912-8735-15521bc314e6",
+      "facts_sha256": "7850f64596deb5c14881217202f448da68faad1a56dd37fd1d36619e83b49d58",
+      "printings": [
+        "106"
+      ]
+    },
+    {
+      "name": "Quarry Beetle",
+      "oracle_id": "fff66029-24bb-4354-a650-99a205fd168f",
+      "facts_sha256": "9f82fceedf29115ff549fa312bea77e6c17d1497f9966e807bf9e4727cc147ce",
+      "printings": [
+        "127"
+      ]
+    },
+    {
+      "name": "Rampaging Hippo",
+      "oracle_id": "e48aa13b-7488-4644-9080-6c342a8ac463",
+      "facts_sha256": "8bb6cdb739455f77192cf10458c24803796273d56ee959c35782a0dd0e1d0b7c",
+      "printings": [
+        "128"
+      ]
+    },
+    {
+      "name": "Ramunap Excavator",
+      "oracle_id": "4f819ba4-52ef-4fdd-8e4c-5ae3b2f44db5",
+      "facts_sha256": "491503af3b562c3c5813282b5740bd8c84f7c335d4fa15e54fd9a2d8b7af7610",
+      "printings": [
+        "129"
+      ]
+    },
+    {
+      "name": "Ramunap Hydra",
+      "oracle_id": "a2dadaf5-eaa1-4c43-9e21-bb2334ceb918",
+      "facts_sha256": "9f9289dd7ad48ac1ff312bb46adc24f3ef48e4bd78bbf64ca9395a97f9fa8462",
+      "printings": [
+        "130"
+      ]
+    },
+    {
+      "name": "Ramunap Ruins",
+      "oracle_id": "d0d35864-1edc-4af1-9b89-3d7e94908011",
+      "facts_sha256": "df2b4e2696660dde5a774383b17b143c1523ff2c8812ac59581f7ca430b74dc6",
+      "printings": [
+        "181"
+      ]
+    },
+    {
+      "name": "Razaketh's Rite",
+      "oracle_id": "0ab0be8e-d6be-411b-827f-584bb5d03766",
+      "facts_sha256": "e6a0ee4042b365c10d6ce8f20bac1a74bb0caefca61b2e4f4e731541cdb12bd7",
+      "printings": [
+        "74"
+      ]
+    },
+    {
+      "name": "Razaketh, the Foulblooded",
+      "oracle_id": "136c9ecb-59b4-4ef6-bcb2-7b8d3df3ee75",
+      "facts_sha256": "4ec87c429a1215f9e39f9b436ccf1ba560b48da9236461f2f0a76588d5564ab6",
+      "printings": [
+        "73"
+      ]
+    },
+    {
+      "name": "Reason // Believe",
+      "oracle_id": "e2b152ea-82d5-465e-8e13-3d62aacd6692",
+      "facts_sha256": "7154b930b1574a31b334ab0e96641f2f0f9c02f640e4dd46931fd621c62fc061",
+      "printings": [
+        "154"
+      ]
+    },
+    {
+      "name": "Refuse // Cooperate",
+      "oracle_id": "7db22241-fe43-4071-9af9-de1cf394f7f5",
+      "facts_sha256": "bb35e6c9933a6e22d7748d0db8945f9c996b951a7b71b27809195af0d68a8a09",
+      "printings": [
+        "156"
+      ]
+    },
+    {
+      "name": "Resilient Khenra",
+      "oracle_id": "eb23f999-e7f9-4082-b322-5b00ba64b458",
+      "facts_sha256": "6f3d20319e93a15b3bf757cd7bad5e86f38d6e6e18305185d0b5628898325e44",
+      "printings": [
+        "131"
+      ]
+    },
+    {
+      "name": "Resolute Survivors",
+      "oracle_id": "3d699db7-cc52-4ee3-947b-0ba291bf037a",
+      "facts_sha256": "f72dcec9e6cd9ad9e64e049e36ff5e4f69fae57dfc43d85fa5d4ab4164c7f385",
+      "printings": [
+        "142"
+      ]
+    },
+    {
+      "name": "Rhonas's Last Stand",
+      "oracle_id": "01c729d7-9b80-479d-8d30-ae47c76c2c50",
+      "facts_sha256": "6f4b9fb8b4c90554a14c6c1c5245bf0a04bb8de90c11cbd10ee865397fbc6b18",
+      "printings": [
+        "132"
+      ]
+    },
+    {
+      "name": "Rhonas's Stalwart",
+      "oracle_id": "8c95230b-7a4a-4293-ab5f-2070d951082b",
+      "facts_sha256": "5af1e6dc07a0dffb32e36cfd771399c71a104cb802f1c7fea9197397a0d8c580",
+      "printings": [
+        "133"
+      ]
+    },
+    {
+      "name": "Riddleform",
+      "oracle_id": "cc261487-060f-47e6-ac5e-a204254058b3",
+      "facts_sha256": "e04c793afb42e3817971866bdc077131d7faaad687a5ad809c700c62d70fce90",
+      "printings": [
+        "43"
+      ]
+    },
+    {
+      "name": "River Hoopoe",
+      "oracle_id": "058bbc0a-9c09-4c98-8735-83255a71bbca",
+      "facts_sha256": "0deaa4f8da5ca9d8fd48906232a39d3ce047e91a5519f0ad377ac82978afa490",
+      "printings": [
+        "143"
+      ]
+    },
+    {
+      "name": "Ruin Rat",
+      "oracle_id": "f77012cd-170f-40df-816b-330bf85e809d",
+      "facts_sha256": "bfeb2e93db7b704e08cdaf2cb247290dc6503b8bee6f14207667ee14e1b72ee7",
+      "printings": [
+        "75"
+      ]
+    },
+    {
+      "name": "Samut, the Tested",
+      "oracle_id": "fffdc2ac-bde4-4e4c-a5bd-0e6c6e49ad91",
+      "facts_sha256": "78b6506471b8536055ac6f904e27708e097dfcc1f453178e7624409421d0a012",
+      "printings": [
+        "144"
+      ]
+    },
+    {
+      "name": "Sand Strangler",
+      "oracle_id": "c429716b-bd3a-4060-b8a3-82e3d6aecd88",
+      "facts_sha256": "e216d596d335d9f65d5cf86147e756005202d63bc0aa0431fb44d99a898f24c2",
+      "printings": [
+        "107"
+      ]
+    },
+    {
+      "name": "Sandblast",
+      "oracle_id": "41ed9b02-5926-4af0-bcee-7f41bbb3fdd6",
+      "facts_sha256": "ad0ac75b819db2bc22baa907832ae88003a706423cc2fb332fb1da99a958ddbe",
+      "printings": [
+        "20"
+      ]
+    },
+    {
+      "name": "Saving Grace",
+      "oracle_id": "50ddbea3-7ef4-4f6a-83c9-0c3ea1dfa3c9",
+      "facts_sha256": "4d12d94211c0feb22ccdc40eedda5a756eb426bc7dd3ce0ea05c8017aab947cf",
+      "printings": [
+        "21"
+      ]
+    },
+    {
+      "name": "Scavenger Grounds",
+      "oracle_id": "5ece7d03-9ee7-4953-a06e-9d8e41874903",
+      "facts_sha256": "147ea30ebfedd118fe32bdf3919ac35d97c28f2f3f5565dd041fb5fea298aebf",
+      "printings": [
+        "182"
+      ]
+    },
+    {
+      "name": "Scrounger of Souls",
+      "oracle_id": "23dd6d4a-d933-4328-8d09-75f7908ae347",
+      "facts_sha256": "8373eb243af5704c2994ab873bff5e52131d5d4507a08d05fd5a169b1b50e569",
+      "printings": [
+        "76"
+      ]
+    },
+    {
+      "name": "Seer of the Last Tomorrow",
+      "oracle_id": "dc5cb189-9eff-4b4e-a46d-7a8e62529c89",
+      "facts_sha256": "0c0c84d1fbb12dd62fe8855f8b47d6c01d36e57518de7fdfae7aa550274b374a",
+      "printings": [
+        "44"
+      ]
+    },
+    {
+      "name": "Shefet Dunes",
+      "oracle_id": "8305715e-f711-47d6-8efe-d0efe4ced418",
+      "facts_sha256": "5dc2d7bf71ad729399bb5968b507cba883f6ad0f2df7c143c477f1113ec46809",
+      "printings": [
+        "183"
+      ]
+    },
+    {
+      "name": "Sidewinder Naga",
+      "oracle_id": "92247856-35a4-4c1d-90bc-fa0d28524ecd",
+      "facts_sha256": "8b95785d7882be5e2abc709f1a59055a87f082fb2aba531c16c800222928db1d",
+      "printings": [
+        "134"
+      ]
+    },
+    {
+      "name": "Sifter Wurm",
+      "oracle_id": "ed36b1f6-2922-46a9-b48d-b9ebedb9a142",
+      "facts_sha256": "56d2c95a9009df7711feb1133b195e008a93ff827bab1c8e9d4862fd2278eb7b",
+      "printings": [
+        "135"
+      ]
+    },
+    {
+      "name": "Sinuous Striker",
+      "oracle_id": "b4ed24b2-ba4f-492d-8b8d-44a5b21e4b33",
+      "facts_sha256": "b102fc877dbe36ab0eed9ce2e43e5f6a55a4fdc7f5481f1ddc403061d26b23e3",
+      "printings": [
+        "45"
+      ]
+    },
+    {
+      "name": "Solemnity",
+      "oracle_id": "f0b4331b-ddd3-4f11-ba16-67c651c8954c",
+      "facts_sha256": "e6304bcec605b2333547bd47bdf89b9b8906155a805a9b495ad2d329bb6623f0",
+      "printings": [
+        "22"
+      ]
+    },
+    {
+      "name": "Solitary Camel",
+      "oracle_id": "2eac0c6a-b289-4b75-9571-59869e62d180",
+      "facts_sha256": "11f9888cd8b12de0ca248e0aa41fac423543da5ff9923d401caf5839e51f44a4",
+      "printings": [
+        "23"
+      ]
+    },
+    {
+      "name": "Spellweaver Eternal",
+      "oracle_id": "71f3d3d3-3f82-43f6-b2a9-d21afbdd7739",
+      "facts_sha256": "005e626b0cb833e211c315ce542d3cd2e69e0d3c31c62d4b6150919c4ed7c7a0",
+      "printings": [
+        "46"
+      ]
+    },
+    {
+      "name": "Steadfast Sentinel",
+      "oracle_id": "38bfc0bc-66a6-4d9e-9186-5ccaef773014",
+      "facts_sha256": "26abafeb326bb91b9516849f7297b1d22a9a01937c372e9201f3488038353656",
+      "printings": [
+        "24"
+      ]
+    },
+    {
+      "name": "Steward of Solidarity",
+      "oracle_id": "dcaf3c6f-06e2-4762-82aa-625113e375a1",
+      "facts_sha256": "d3f66629adb11a3b68ee579632e2fee93dfcaa0781419f45481cdd43e13ef821",
+      "printings": [
+        "25"
+      ]
+    },
+    {
+      "name": "Strategic Planning",
+      "oracle_id": "02b5acf3-47cb-4d39-9307-e02656f1879b",
+      "facts_sha256": "ff4570d3e1367b06e38c7635fb3a36fea241ff60ed28b59d986669b89f60b10e",
+      "printings": [
+        "47"
+      ]
+    },
+    {
+      "name": "Striped Riverwinder",
+      "oracle_id": "725972de-4816-44cf-a2a5-4326c3bc1b4b",
+      "facts_sha256": "99c294de51b5a3f4157fe86dab7f6bb86439df3454c31203c9e7fed42f698b6c",
+      "printings": [
+        "48"
+      ]
+    },
+    {
+      "name": "Struggle // Survive",
+      "oracle_id": "0b1f2522-960c-405f-9622-4cadbc7ba545",
+      "facts_sha256": "2a38ff177e3c4a635089e70dd25124d660e4b0c90bdcff5930629dfff9297a45",
+      "printings": [
+        "151"
+      ]
+    },
+    {
+      "name": "Sunscourge Champion",
+      "oracle_id": "f5e9c69f-b949-4e9a-91d8-e0d52f8d8d3e",
+      "facts_sha256": "a15f7429d80a98101f493d9cf326a396b82efa46bb4238d3d6b0c40dbc0b0bde",
+      "printings": [
+        "26"
+      ]
+    },
+    {
+      "name": "Sunset Pyramid",
+      "oracle_id": "5972f426-4a51-4130-baf5-25407c1499f1",
+      "facts_sha256": "fa9f58224a5084d17039a640dc9cf7be47ae7e38dd28ae4b2b2229e70be46711",
+      "printings": [
+        "166"
+      ]
+    },
+    {
+      "name": "Supreme Will",
+      "oracle_id": "75325029-e6f1-44af-88b2-53cc2b7233c0",
+      "facts_sha256": "5db9a89df35469431c23174f2ec209989e3f8f2725d14bc7a1a55473cf1575b9",
+      "printings": [
+        "49"
+      ]
+    },
+    {
+      "name": "Survivors' Encampment",
+      "oracle_id": "152e7e91-4eda-4e72-a9fb-bd5cb2e68239",
+      "facts_sha256": "355d80ae901cbf43498361909f8b7e5f4a799001d08d803e2366f2420be8295f",
+      "printings": [
+        "184"
+      ]
+    },
+    {
+      "name": "Swamp",
+      "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+      "facts_sha256": "b0e96308e2dfc5d8f9386dd86d1f8d8cbca8a9c220f09d2e3146b30c6aa72cf6",
+      "printings": [
+        "187",
+        "194",
+        "195"
+      ]
+    },
+    {
+      "name": "Swarm Intelligence",
+      "oracle_id": "4a7a5ea9-b633-459f-bcd4-40de53afce0e",
+      "facts_sha256": "77a2f548a55064c7088e5df34720f1ac18ab09ceaca672d1a40ca0c972601f14",
+      "printings": [
+        "50"
+      ]
+    },
+    {
+      "name": "Tenacious Hunter",
+      "oracle_id": "8c7436fa-4802-405b-ba45-4e14f14a3d8e",
+      "facts_sha256": "5a3316a399b2bc8529239e19df72ccc2d1da7e5be74f40cae4ad4f7348ef8cd3",
+      "printings": [
+        "136"
+      ]
+    },
+    {
+      "name": "The Locust God",
+      "oracle_id": "e025a714-02da-4b0c-8021-cf3e8dc9b19e",
+      "facts_sha256": "37d0cb91c0fbc4ff8cdfb678a9eccef1763ab2188da3e7e33820ac308475f559",
+      "printings": [
+        "139"
+      ]
+    },
+    {
+      "name": "The Scarab God",
+      "oracle_id": "c75e55f2-fd6c-4816-9d96-21eeb8369aff",
+      "facts_sha256": "88e767f4156a4dbd14d15df2a609543d3d8c3d3d0c7d20691d9127ca17e4d72f",
+      "printings": [
+        "145"
+      ]
+    },
+    {
+      "name": "The Scorpion God",
+      "oracle_id": "aff223d4-6338-460d-a4d5-d45f522864dc",
+      "facts_sha256": "06fc403ffc8fb4f3783528aca8207581e07db12e111e20bb52d30d632a20b750",
+      "printings": [
+        "146"
+      ]
+    },
+    {
+      "name": "Thorned Moloch",
+      "oracle_id": "d2a49109-6db8-4f08-828c-da7a456a78a7",
+      "facts_sha256": "b320df3a9583de6d5374654144070d8deac72c8d1c9ac5ba0c5a7ce6c17cf785",
+      "printings": [
+        "108"
+      ]
+    },
+    {
+      "name": "Torment of Hailfire",
+      "oracle_id": "30a0a6c2-1fbb-4784-ab96-22611d57e62c",
+      "facts_sha256": "dd11b4c638c82265fca8ddb203ea5018400e04727dd0897116ee381cf57ec672",
+      "printings": [
+        "77"
+      ]
+    },
+    {
+      "name": "Torment of Scarabs",
+      "oracle_id": "4ba5bcee-fc95-4d05-965e-b1762529ec5f",
+      "facts_sha256": "8b3546c5b25e7ed85493221261ab27b2c37ae7ca5f0df7fad84e0f81e636e51b",
+      "printings": [
+        "78"
+      ]
+    },
+    {
+      "name": "Torment of Venom",
+      "oracle_id": "9e9a7f0b-ffba-43d6-892a-95fd0b8b39f8",
+      "facts_sha256": "50cb737c9b408ca65733f48451a3ac127a4bad102336fe601b3a1d0affc6d6f4",
+      "printings": [
+        "79"
+      ]
+    },
+    {
+      "name": "Tragic Lesson",
+      "oracle_id": "516d1ac4-e831-44b6-8266-131dde7fe802",
+      "facts_sha256": "d9af6dbbf83656ec64a9006c18aa71c3ad288c3106582bcf48efe4ce4ebb3d7d",
+      "printings": [
+        "51"
+      ]
+    },
+    {
+      "name": "Traveler's Amulet",
+      "oracle_id": "48b561dd-f23d-409a-87c8-e49902b2477b",
+      "facts_sha256": "b6821e08f5e89da3da43cfd0a30b94c369928107dbda5579603137d99d14b01c",
+      "printings": [
+        "167"
+      ]
+    },
+    {
+      "name": "Uncage the Menagerie",
+      "oracle_id": "d2043685-f091-444f-9c35-d238afa24d7b",
+      "facts_sha256": "a01a5a23c7f4ad41ed5f8dbc82bc3d8f77ad3f4926b30d786eed15afed1988e7",
+      "printings": [
+        "137"
+      ]
+    },
+    {
+      "name": "Unconventional Tactics",
+      "oracle_id": "95ee46ec-4b60-4fea-a09b-d15c083916b3",
+      "facts_sha256": "be01a6821016ae0873d65adb62c438a3adfbc519104e6221206233839659e913",
+      "printings": [
+        "27"
+      ]
+    },
+    {
+      "name": "Unesh, Criosphinx Sovereign",
+      "oracle_id": "7492ea06-24d5-4a1f-a6ac-c33743e91aa7",
+      "facts_sha256": "bc1886bddc8cb3b2cc98f950b5463633c9434913062c288ed56c4b46dd9e678c",
+      "printings": [
+        "52"
+      ]
+    },
+    {
+      "name": "Unquenchable Thirst",
+      "oracle_id": "5f55d41a-ef93-4d4f-ab55-13ea887e7af2",
+      "facts_sha256": "fa6b3f7f17e3855fa1bd423776bf62ada541d58caf28eb7fc8c9f4afdfe47359",
+      "printings": [
+        "53"
+      ]
+    },
+    {
+      "name": "Unraveling Mummy",
+      "oracle_id": "ea30f395-86fc-444f-8c9e-b9876287084e",
+      "facts_sha256": "9168f4eab7c7ea35f4aac9b0401d397faf1f09a2487c6278f5318a1c8d4ffbe8",
+      "printings": [
+        "147"
+      ]
+    },
+    {
+      "name": "Unsummon",
+      "oracle_id": "837182db-1bf3-4a2c-bd01-1af9d9873561",
+      "facts_sha256": "6b36274b4c12a9481adc24302b0125caf9513e12b5cda202d8d262de3f4a363c",
+      "printings": [
+        "54"
+      ]
+    },
+    {
+      "name": "Vile Manifestation",
+      "oracle_id": "3d747c43-a09b-4209-b042-2b89156612d8",
+      "facts_sha256": "ca6a5129aae09580c906371e2d9a6fec0441c1857a0907ad2677999732e4f9c9",
+      "printings": [
+        "80"
+      ]
+    },
+    {
+      "name": "Visage of Bolas",
+      "oracle_id": "21bb3c03-c1c0-40ec-8df4-8d0054c3742b",
+      "facts_sha256": "ca56758b84999ab9c5ec53396e6c3956995e36673f22ed9cf1e4ce7e92872030",
+      "printings": [
+        "208"
+      ]
+    },
+    {
+      "name": "Vizier of the Anointed",
+      "oracle_id": "cb5aa38e-6a76-4c0c-be14-3c546acd353d",
+      "facts_sha256": "811bc681cf61808ecabc2ed05c93e31896ec148efa935a97d236d3d28c0beb6d",
+      "printings": [
+        "55"
+      ]
+    },
+    {
+      "name": "Vizier of the True",
+      "oracle_id": "0e31d70e-2b5e-4c32-81cf-aed2a13e8aa5",
+      "facts_sha256": "9ef92ac9cf0aa6bda2163693c00b857e6a609bbff2a1a693414b9d57b6e550f9",
+      "printings": [
+        "28"
+      ]
+    },
+    {
+      "name": "Wall of Forgotten Pharaohs",
+      "oracle_id": "7ab15fcd-8371-4b3c-b534-e9ef44249213",
+      "facts_sha256": "4d756a9e391bd6a6224f04594eccf105391d19ff4dc7d788984295fdbd92f781",
+      "printings": [
+        "168"
+      ]
+    },
+    {
+      "name": "Wasp of the Bitter End",
+      "oracle_id": "9331cfd7-a818-45ed-9e4a-4d3c381052e0",
+      "facts_sha256": "b02153ce2cad959c660541ff26e5a0adae691932bf2015fef8961b1fe7832de4",
+      "printings": [
+        "206"
+      ]
+    },
+    {
+      "name": "Wildfire Eternal",
+      "oracle_id": "195736a9-d8b0-4c74-abe9-0289aa83c67d",
+      "facts_sha256": "c975e6110b6e4cac49b2b3ff1a77827d3b78329750320b151c14b52c7801243c",
+      "printings": [
+        "109"
+      ]
+    },
+    {
+      "name": "Without Weakness",
+      "oracle_id": "fffa9334-3576-4f70-9605-2ad062cdbc69",
+      "facts_sha256": "07fd559371c4b6b65b709dddf0487e74ff5a590e4f294dc1b0974385df7ae6ab",
+      "printings": [
+        "81"
+      ]
+    },
+    {
+      "name": "Woodland Stream",
+      "oracle_id": "e887fb3f-d4c9-4022-8f75-1de6ec94af96",
+      "facts_sha256": "db358e6827f5a928dd37083239831d282ead615c630a5c9aa8a0c2d4ca4627ea",
+      "printings": [
+        "204"
+      ]
+    },
+    {
+      "name": "Wretched Camel",
+      "oracle_id": "525d1562-4fb6-4df3-ab6d-ab6a94c866e0",
+      "facts_sha256": "fec0d80687e2a51f8d2b1c419c204a4378af3fb94c584c99cceaac73fedc2214",
+      "printings": [
+        "82"
+      ]
+    },
+    {
+      "name": "Zealot of the God-Pharaoh",
+      "oracle_id": "2911d52f-7faf-455a-acdf-77269c9ee8ce",
+      "facts_sha256": "9c46db5b509da891605889d741e4537e251de849af37cfb890c75f0389d2a70b",
+      "printings": [
+        "207"
+      ]
+    }
+  ],
+  "unresolved": []
+}

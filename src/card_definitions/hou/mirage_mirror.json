@@ -46,6 +46,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "863aaf96acf0b4e8054dcebcd5c42be54611086d9b8db3c0d384700f085d9183"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_colorless_cards.rs::mirage_mirror_rechecks_exact_targets_and_copies_a_live_artifact_or_creature_until_cleanup"
 }

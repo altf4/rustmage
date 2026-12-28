@@ -56,6 +56,6 @@
     "response_sha256": "053619216d2c3b6f5499a866ba5d7b339a1c41f56866259d80f889b5c52a6064",
     "oracle_text_sha256": "16393fd5438fca3bcc055639d9026578f21884461876be6018fe9c26c09158e0"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::nissas_encouragement_finds_three_exact_names_across_both_zones"
 }

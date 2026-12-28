@@ -51,6 +51,6 @@
     "response_sha256": "053619216d2c3b6f5499a866ba5d7b339a1c41f56866259d80f889b5c52a6064",
     "oracle_text_sha256": "91a807fa9dff8ac8fd602820d60f814d9ed48ffcbe372b64f457651562e97d24"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_colorless_cards.rs::visage_searches_only_its_named_card_and_produces_blue_black_or_red"
 }

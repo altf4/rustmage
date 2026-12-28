@@ -121,6 +121,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "15afcb43721c7f5b757e4fb409557b7ffdaf287e1918c03cf00cad6d152cb172"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::scarab_god_samples_zombies_copies_a_creature_and_returns_at_end_step"
 }

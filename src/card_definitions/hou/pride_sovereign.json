@@ -86,6 +86,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "5e9e3ca373425ff188e7689ecf9fc056474f22134763f2ee79817ccfddbe4441"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::pride_sovereign_grows_with_other_cats_and_exerts_for_lifelink_tokens"
 }

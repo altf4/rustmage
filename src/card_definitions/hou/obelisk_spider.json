@@ -61,6 +61,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "b0d0810e1055addc3c46e33d2d71864c5780e59772a3ca62a7e8d8a35b7feb7e"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::obelisk_spider_places_a_combat_counter_and_drains_only_for_its_players_placements"
 }

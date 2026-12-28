@@ -66,6 +66,6 @@
     "response_sha256": "053619216d2c3b6f5499a866ba5d7b339a1c41f56866259d80f889b5c52a6064",
     "oracle_text_sha256": "7f363b10458dc865dbf1a2be9fa298b48a419f09cd963bf66b3302abf9ed39a1"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_colorless_cards.rs::the_five_colored_deserts_offer_independent_colorless_life_and_sacrifice_costs"
 }

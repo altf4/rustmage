@@ -56,6 +56,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "52486aff442646dcc1e9e27617c3cd500f901054fa3fcafda67e5f3d2722f6a5"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::hope_tender_exerts_to_untap_two_distinct_lands_and_skips_its_next_untap"
 }

@@ -61,6 +61,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "0f1956a77b3a5ae55e6fa49a2dce749fb48d509fbc72ea278774f1b7c3dd3ca1"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_colorless_cards.rs::gift_pays_an_optional_own_creature_card_at_combat_and_creates_a_temporarily_hasty_copy"
 }

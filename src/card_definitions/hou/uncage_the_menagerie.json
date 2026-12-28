@@ -56,6 +56,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "226a15e89279e73beaeb9f3cd8ffada6794f6d20eecc94f44dd1d541922147f6"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::uncage_the_menagerie_restricts_exact_x_and_distinct_names"
 }

@@ -76,6 +76,6 @@
     "response_sha256": "053619216d2c3b6f5499a866ba5d7b339a1c41f56866259d80f889b5c52a6064",
     "oracle_text_sha256": "31749603cce2da22e12ebdc167d91012fb284bdae2de51a0d9e1d36fe7203cbf"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_green_gold_cards.rs::nissa_genesis_mage_untaps_a_target_union_once_and_recruits_from_ten"
 }

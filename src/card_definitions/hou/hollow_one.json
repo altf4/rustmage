@@ -46,6 +46,6 @@
     "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
     "oracle_text_sha256": "37ab2ea33f8f7c28ecd6f8f24c462b998b3c001c1f82769afefa9c6366bed4e3"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/hou_colorless_cards.rs::hollow_one_has_paid_cycling_and_counts_each_committed_discard_once"
 }
