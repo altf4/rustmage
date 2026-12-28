@@ -127,7 +127,7 @@ fn newly_created_tokens_are_present_at_the_smaller_expertise_offer() {
     let mut game = scenario(player);
     let expertise = spawn(&mut game, player, spell, Zone::Hand);
     let split = put(&mut game, player, "Fire // Ice", Zone::Hand);
-    let blast = put(&mut game, player, "Shrapnel Blast", Zone::Hand);
+    let bargain = put(&mut game, player, "Reckoner's Bargain", Zone::Hand);
 
     cast(&mut game, expertise, None);
     pass_pair(&mut game);
@@ -143,10 +143,10 @@ fn newly_created_tokens_are_present_at_the_smaller_expertise_offer() {
     // The permission now sees a legal way to pay the spell's required artifact sacrifice.
     assert!(
         game.legal_actions()
-            .contains(&free(&game, blast, CastFace::Normal))
+            .contains(&free(&game, bargain, CastFace::Normal))
     );
     act(&mut game, Action::FinishResolutionCasts);
     settle(&mut game);
-    assert_eq!(game.object_view(blast).zone, Zone::Hand);
+    assert_eq!(game.object_view(bargain).zone, Zone::Hand);
     assert_eq!(game.controlled_token_ids(player).count(), 3);
 }
