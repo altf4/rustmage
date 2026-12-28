@@ -234,13 +234,12 @@ impl Game {
                     && self.state.objects[r.card as usize].zone == Zone::Library
                     && self.state.objects[r.card as usize].owner == looked.player
             })
-            .map(|r| r.card)
             .collect::<Vec<_>>();
         if bottom.is_empty() {
             return;
         }
         if self.state.players[looked.player.index()].library.len() == 1 {
-            let only = self.object_ref(bottom[0]);
+            let only = bottom[0];
             if looked.public {
                 self.remember_library_top(looked.player, only);
             } else {
@@ -251,14 +250,10 @@ impl Game {
         self.state.rng.shuffle(&mut bottom);
         self.forget_library_top(looked.player);
         self.library_top_changed(looked.player);
-        let library = &mut self.state.players[looked.player.index()].library;
-        library.retain(|id| {
-            !bottom.iter().any(|selected| {
-                legality_work::relation_reads(1);
-                selected == id
-            })
-        });
-        library.splice(0..0, bottom);
+        // The shuffle produces physical bottom-to-top order. The shared
+        // placement helper takes the reverse, beginning with the uppermost.
+        bottom.reverse();
+        self.place_library_bottom(looked.player, &bottom);
     }
     pub(super) fn library_cast_look_view(&self, viewer: Player) -> Option<LibraryCastLookView> {
         let looked = self.state.linked_choices.as_ref()?.library_cast.as_ref()?;
