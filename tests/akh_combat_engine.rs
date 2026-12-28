@@ -773,3 +773,43 @@ fn creature_death_combat_gate_uses_controller_at_the_actual_death() {
         }
     }
 }
+
+#[test]
+fn live_god_guard_work_stays_bounded_when_candidates_and_board_width_double() {
+    for (name, rules) in [
+        ("Hazoret", &HAZORET_GUARD),
+        ("Kefnet", &KEFNET_GUARD),
+        ("Oketra", &OKETRA_GUARD),
+        ("Rhonas", &RHONAS_GUARD),
+    ] {
+        let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, rules)]);
+        let player = Player::P0;
+        for width in [32, 64] {
+            let mut game = scenario(player);
+            for _ in 0..(6 * width) {
+                put(&mut game, player.other(), "Forest", Zone::Battlefield);
+            }
+            for _ in 0..width {
+                put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+            }
+            if name == "Kefnet" {
+                for _ in 0..7 {
+                    put(&mut game, player, "Forest", Zone::Hand);
+                }
+            }
+            pass_to_attackers(&mut game);
+
+            Game::limit_next_legality_check(24 * game.state.objects.len());
+            let menu = game.try_legal_actions().unwrap_or_else(|error| {
+                panic!("{name} guard repeated whole-board work at width {width}: {error:?}");
+            });
+            assert_eq!(
+                menu.iter()
+                    .filter(|action| matches!(action, Action::Attack { .. }))
+                    .count(),
+                width,
+                "{name} at width {width}",
+            );
+        }
+    }
+}
