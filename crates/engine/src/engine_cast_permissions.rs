@@ -127,6 +127,7 @@ impl Game {
             .spells_cast_this_turn
             .saturating_sub(player.creature_spells_cast_this_turn);
         count > 0 && self.state.static_sources.iter().any(|&id| {
+            legality_work::relation_reads(1);
             self.active_rule_fragment(id, |fragment| {
                 matches!(*fragment, StaticAbilityFragment::NoncreatureSpellCastLimit(maximum) if count >= maximum.get())
             })
@@ -307,6 +308,7 @@ impl Game {
             return true;
         }
         if self.state.static_sources.iter().any(|&source| {
+            legality_work::relation_reads(1);
             self.state.objects[source as usize].controller == actor
                 && self.active_rule_fragment(source, |fragment| {
                     matches!(
@@ -331,6 +333,7 @@ impl Game {
         }
         if matches!(origin, Zone::Graveyard | Zone::Library)
             && self.state.static_sources.iter().any(|&source| {
+                legality_work::relation_reads(1);
                 self.active_rule_fragment(source, |fragment| {
                     matches!(
                         fragment,
@@ -351,6 +354,7 @@ impl Game {
         }
         restricted
             || self.state.static_sources.iter().any(|&source| {
+                legality_work::relation_reads(1);
                 self.active_rule_fragment(source, |fragment| {
                     matches!(
                         fragment,

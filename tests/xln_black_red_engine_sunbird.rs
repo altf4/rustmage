@@ -166,3 +166,68 @@ fn public_library_cast_uses_the_countered_spell_value_and_each_proposed_face() {
         assert!(game.observe(player.other()).library_cast_look.is_none());
     }
 }
+
+const REVEAL_TWELVE: CardRules = spell(&[
+    Instruction::RevealLibraryTopMayCastFreeUpTo(AmountValue::Fixed(12)),
+    Instruction::BottomLookedLibraryRandom,
+]);
+const REVEAL_FORTY_EIGHT: CardRules = spell(&[
+    Instruction::RevealLibraryTopMayCastFreeUpTo(AmountValue::Fixed(48)),
+    Instruction::BottomLookedLibraryRandom,
+]);
+
+#[test]
+fn public_cast_offer_checks_static_origin_restrictions_once_per_visit() {
+    let sources = ["Opt", "Consider"].map(|name| Card::from_name(name).unwrap());
+    let _rules = fixture_rules::activate(&[
+        (sources[0], &REVEAL_TWELVE),
+        (sources[1], &REVEAL_FORTY_EIGHT),
+    ]);
+    let player = Player::P0;
+    for (source, revealed, providers) in [
+        (sources[0], 12, 32),
+        (sources[1], 48, 32),
+        (sources[1], 48, 96),
+    ] {
+        let mut game = scenario(player);
+        for _ in 0..providers {
+            put(
+                &mut game,
+                player.other(),
+                "Glorious Anthem",
+                Zone::Battlefield,
+            );
+        }
+        for _ in 0..revealed {
+            put(&mut game, player, "Llanowar Elves", Zone::Library);
+        }
+        let trigger = spawn(&mut game, player, source, Zone::Hand);
+        cast(&mut game, trigger, None);
+        reach_resolution_casts(&mut game, player);
+
+        Game::take_relation_reads();
+        assert_eq!(offers_count(&game), revealed);
+        let rows = Game::take_relation_reads();
+        assert!(
+            rows <= 14 * (providers + revealed),
+            "{rows} restriction rows for {revealed} exact options and {providers} unrelated providers",
+        );
+
+        let source = put(
+            &mut game,
+            player.other(),
+            "Drannith Magistrate",
+            Zone::Battlefield,
+        );
+        assert_eq!(offers_count(&game), 0);
+        game.move_object(source, Zone::Graveyard);
+        assert_eq!(offers_count(&game), revealed);
+    }
+}
+
+fn offers_count(game: &Game) -> usize {
+    game.legal_actions()
+        .into_iter()
+        .filter(|action| matches!(action, Action::CastRevealedDuringResolution { .. }))
+        .count()
+}
