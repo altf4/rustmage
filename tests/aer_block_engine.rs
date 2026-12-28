@@ -78,9 +78,7 @@ fn one_blocker_rejects_artifact_attackers_and_triggers_once_for_two_legal_blocks
     act(&mut game, Action::FinishBlockers);
     settle(&mut game);
     assert_eq!(
-        game.state.players[defender.index()]
-            .player_counters
-            .get(PlayerCounterKind::Energy),
+        game.state.players[defender.index()].player_counter(PlayerCounterKind::Energy),
         1
     );
 }

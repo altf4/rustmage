@@ -31,6 +31,8 @@ const MIMIC: CardRules = CardRules {
 };
 
 fn bear(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
     act(
         game,
         Action::ChooseEntryValue {
@@ -53,7 +55,6 @@ fn chosen_type_entry_counters_consider_live_types_and_only_other_creatures() {
     let modified = put(&mut game, actor, "Spirited Companion", Zone::Hand);
 
     cast(&mut game, mimic, None);
-    pass_pair(&mut game);
     bear(&mut game);
     assert!(game.has_subtype(mimic, "Bear"));
     assert_eq!(game.object_view(mimic).counters.plus_one, 0);
@@ -66,7 +67,6 @@ fn chosen_type_entry_counters_consider_live_types_and_only_other_creatures() {
     assert_eq!(game.object_view(matching).counters.plus_one, 1);
 
     cast(&mut game, adaptation, None);
-    pass_pair(&mut game);
     bear(&mut game);
     cast(&mut game, modified, None);
     settle(&mut game);

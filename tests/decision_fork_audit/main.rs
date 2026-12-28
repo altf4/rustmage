@@ -13,6 +13,11 @@ use rustmage_core::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
+mod aer_counter_receipts;
+mod aer_crew;
+mod aer_destruction;
+mod aer_energy;
+mod aer_loss;
 mod akh_choices;
 mod akh_combat;
 mod akh_counter_limited_cast;
@@ -442,4 +447,32 @@ fn akh_opponent_choice_forks() {
     let mut audit = Audit::default();
     akh_opponent_choices::exercise(&mut audit);
     audit.check(&[K::EffectChoice, K::HandCardChoice]);
+}
+
+#[test]
+fn aer_counter_receipts_forks() {
+    let mut audit = Audit::default();
+    aer_counter_receipts::exercise(&mut audit);
+    audit.check(&[K::Replacement]);
+}
+
+#[test]
+fn aer_crew_forks() {
+    let mut audit = Audit::default();
+    aer_crew::exercise(&mut audit);
+    audit.check(&[K::Crew]);
+}
+
+#[test]
+fn aer_energy_forks() {
+    let mut audit = Audit::default();
+    aer_energy::exercise(&mut audit);
+    audit.check(&[K::EffectOptional]);
+}
+
+#[test]
+fn aer_loss_forks() {
+    let mut audit = Audit::default();
+    aer_loss::exercise(&mut audit);
+    audit.check(&[K::GameLossReplacement]);
 }

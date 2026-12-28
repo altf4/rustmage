@@ -78,7 +78,13 @@ fn artifact_guard_matches_priority_and_funding_and_spends_life() {
 
     reject(&mut game, Action::AnnounceCast { card: bolt });
     put(&mut game, actor, "Ornithopter", Zone::Battlefield);
-    announce(&mut game, bolt, &[Target::Player(actor.other())]);
+    act(&mut game, Action::AnnounceCast { card: bolt });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(actor.other()),
+        },
+    );
     let red = [0, 0, 0, 1, 0, 0];
     act(
         &mut game,
