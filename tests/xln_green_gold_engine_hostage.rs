@@ -19,7 +19,7 @@ const HOSTAGE: CardRules = CardRules {
             max_mana: u32::MAX,
         })),
         program: &[
-            Instruction::ExileUntilSourceLeaves,
+            Instruction::ExileUntilSourceLeavesRememberResult,
             Instruction::GrantExiledResultAnyTypeCastWhileExiled,
         ],
     }],

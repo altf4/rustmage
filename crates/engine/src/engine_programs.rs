@@ -19670,6 +19670,16 @@ impl Game {
                             Some(count.try_into().capacity("exiled creature count exhausted"));
                     }
                 }
+                Instruction::ExileUntilSourceLeavesRememberResult => {
+                    let events = self.exile_until_source_leaves(&item);
+                    self.state.active_resolution_mut().milled = events
+                        .iter()
+                        .filter(|event| {
+                            event.moved && event.destination == Zone::Exile && event.was_card
+                        })
+                        .flat_map(ZoneChange::objects_after)
+                        .collect();
+                }
                 Instruction::ExileUntilSourceLeavesLinked(link) => {
                     self.exile_until_source_leaves_linked(&item, link);
                 }

@@ -115,6 +115,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 }),
                 Instruction::Exile
                 | Instruction::ExileUntilSourceLeaves
+                | Instruction::ExileUntilSourceLeavesRememberResult
                 | Instruction::ExileUntilSourceLeavesLinked(_) => Some(false),
                 Instruction::Counter
                 | Instruction::Destroy

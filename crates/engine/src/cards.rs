@@ -9689,6 +9689,8 @@ pub enum Instruction {
     /// surcharge only for spells cast using this permission.
     ExileTargetsPlayForOwnersWithOpponentSurcharge(std::num::NonZeroU32),
     ExileUntilSourceLeaves,
+    /// Remember this effect's actual exiled physical cards for a later instruction.
+    ExileUntilSourceLeavesRememberResult,
     /// Also register the exact exiled cards for the specified linked ability pair.
     ExileUntilSourceLeavesLinked(u16),
     /// Use signed current power in exile. Missing power contributes zero.
