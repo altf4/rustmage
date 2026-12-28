@@ -1,0 +1,58 @@
+{
+  "name": "Outland Boar",
+  "catalogue_id": 17836,
+  "oracle_id": "fdb109f6-d185-4d1e-92b9-768e77562f55",
+  "facts_sha256": "725f55e36fc6b5b59fb31f2361103d9b2aeee694dc19f82cd127b1801543e873",
+  "physical_metadata_sha256": "4f33f7d1b6fbe46c9931d2af24a4d9002c53582568f6ca30e18ad5ea633fe91d",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/OutlandBoar.java",
+  "java_sha256": "dee3fd64693dc093e1edc9f96605b56eb9cd979646d89ea50b5236f9378a5ee6",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DauntAbility.java",
+      "sha256": "c993aad0af01a2479b23a8752136b1fda361fc28da3e1b921be9d6d945906a02"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/aether-revolt-release-notes-2017-01-06",
+  "scryfall_reference": {
+    "scryfall_id": "135912b3-978b-4a9b-8758-7b138b190232",
+    "set": "aer",
+    "collector_number": "132",
+    "uri": "https://scryfall.com/card/aer/132/outland-boar?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/135912b3-978b-4a9b-8758-7b138b190232",
+    "type_line": "Creature — Boar",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aaer+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
+    "oracle_text_sha256": "14f667d2371fd0f82039d2af8ff9fe204e006b8f2ab1d0e9c0b81f991f4ee0e9"
+  },
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_green_gold_cards.rs::boar_only_allows_larger_blockers_and_wheelsmith_closes_that_block"
+  ]
+}

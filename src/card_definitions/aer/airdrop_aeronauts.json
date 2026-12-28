@@ -1,0 +1,83 @@
+{
+  "name": "Airdrop Aeronauts",
+  "catalogue_id": 17754,
+  "oracle_id": "009a399b-c78e-475b-8bc3-7db2afc9d676",
+  "facts_sha256": "54eebc72a821ade91de3b9dbeb1b1e8a2cc25a76a24291970039095279fd9ef7",
+  "physical_metadata_sha256": "c8bbc3d9984c9170bf01a9126b11968b12a717529295f8964d9e7086704507b5",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AirdropAeronauts.java",
+  "java_sha256": "57f69927850ab555da4183887e93c6e830134e1c1707e156e50417376583c656",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/RevoltCondition.java",
+      "sha256": "eead800f3b89bb7d03776b7366556d161ab63dca93fc82ff0db185990e01002c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/AbilityWord.java",
+      "sha256": "d71138cdcee404732e2f78b64762f4c82dcc64d44324db381a40d113b08562a5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/watchers/common/RevoltWatcher.java",
+      "sha256": "596de803f88a78c9c8210442aca24cd62c678ff57c421063ff5398efe6154438"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/aether-revolt-release-notes-2017-01-06",
+  "scryfall_reference": {
+    "scryfall_id": "49827a57-cf10-4a44-a1fd-ac611da39dc9",
+    "set": "aer",
+    "collector_number": "5",
+    "uri": "https://scryfall.com/card/aer/5/airdrop-aeronauts?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/49827a57-cf10-4a44-a1fd-ac611da39dc9",
+    "type_line": "Creature — Dwarf Scout",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aaer+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
+    "oracle_text_sha256": "bab4f2899f75cb7a239a6049d5b85fbfdaaf051e6d30189b58ee13208a0223ac"
+  },
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_white_blue_cards.rs::revolt_controls_entry_triggers_and_end_step_growth"
+  ]
+}

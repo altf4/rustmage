@@ -907,6 +907,7 @@ impl Game {
         self.forget_activation_observer(id);
         self.forget_ability_target_source(id);
         self.forget_control_change_source(id);
+        self.forget_spell_counter_source(id);
         let reference = self.object_ref(id);
         // Keep recipient effects and counters: only the old face's intrinsic providers change.
         if let Some(roles) = &mut self.state.roles {

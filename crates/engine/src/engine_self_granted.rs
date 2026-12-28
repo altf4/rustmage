@@ -5,6 +5,30 @@ use super::*;
 pub use rustmage_card_types::engine::SelfGrantedAbilityKind;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct SourceControlDuration {
+    pub source: ObjectRef,
+    pub controller: Player,
+}
+
+impl SourceControlDuration {
+    pub(super) fn active<W: CharacteristicWorld + ?Sized>(self, world: &W) -> bool {
+        let source = world.object(self.source.card);
+        source.zone == Zone::Battlefield
+            && source.controller == self.controller
+            && world.reference(self.source.card) == self.source
+    }
+}
+
+#[derive(Clone, Copy)]
+enum GrantDuration {
+    Incarnation,
+    UntilCleanup(u32),
+    UntilNextTurn(Player),
+    WhileSourceControlled(SourceControlDuration),
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct Row {
     pub recipient: ObjectRef,
@@ -15,6 +39,7 @@ pub(super) struct Row {
     pub effect_timestamp: Option<u64>,
     pub expires_turn: Option<u32>,
     pub expires_at_next_turn_of: Option<Player>,
+    pub source_control: Option<SourceControlDuration>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -30,6 +55,8 @@ pub struct SelfGrantedAbilityView {
     pub expires_turn: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expires_at_next_turn_of: Option<Player>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source_control: Option<SourceControlDuration>,
     pub available: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -70,8 +97,29 @@ pub(super) fn owned_bytes(rows: &Option<Box<legality_work::Rows<Row>>>) -> usize
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn grant_target_activation(&mut self, item: &SpellView, ability: u16) {
+    pub(super) fn grant_target_activation(
+        &mut self,
+        item: &SpellView,
+        ability: u16,
+        while_source_controlled: bool,
+    ) {
         let definition = item.trigger_definition();
+        let duration = if while_source_controlled {
+            let Some(source) = item.source else {
+                return;
+            };
+            let condition = SourceControlDuration {
+                source: source.object,
+                controller: item.controller,
+            };
+            if !condition.active(self) {
+                return;
+            }
+            assert!(definition.self_granted_activation_template(ability));
+            GrantDuration::WhileSourceControlled(condition)
+        } else {
+            GrantDuration::UntilCleanup(self.state.turn)
+        };
         let mut timestamp = None;
         for (index, &target) in item.targets.iter().enumerate() {
             if let (Target::Card(id), Some(recipient)) = (target.target, target.object)
@@ -83,12 +131,12 @@ impl Game {
             {
                 let timestamp = *timestamp.get_or_insert_with(|| self.next_role_timestamp());
                 if definition.self_granted_activation_template(ability) {
-                    self.grant_recipient_ability(
+                    self.record_recipient_ability(
                         recipient,
                         definition,
                         SelfGrantedAbilityKind::Activated { ability },
                         timestamp,
-                        Some(self.state.turn),
+                        duration,
                     );
                 } else {
                     self.grant_printed_activation(recipient, definition, ability, timestamp);
@@ -129,17 +177,13 @@ impl Game {
         let timestamp = self.next_role_timestamp();
         assert!(definition.self_granted_activation_template(ability));
         let kind = SelfGrantedAbilityKind::Activated { ability };
-        let expires_turn = (!until_next_turn).then_some(self.state.turn);
-        let expires_at_next_turn_of = until_next_turn.then_some(item.controller);
+        let duration = if until_next_turn {
+            GrantDuration::UntilNextTurn(item.controller)
+        } else {
+            GrantDuration::UntilCleanup(self.state.turn)
+        };
         for recipient in recipients {
-            self.record_recipient_ability(
-                recipient,
-                definition,
-                kind,
-                timestamp,
-                expires_turn,
-                expires_at_next_turn_of,
-            );
+            self.record_recipient_ability(recipient, definition, kind, timestamp, duration);
         }
     }
 
@@ -162,8 +206,7 @@ impl Game {
             definition,
             SelfGrantedAbilityKind::Activated { ability },
             timestamp,
-            Some(self.state.turn),
-            None,
+            GrantDuration::UntilCleanup(self.state.turn),
         );
     }
 
@@ -237,7 +280,8 @@ impl Game {
         if let Some(ability) = kind.activation() {
             assert!(definition.self_granted_activation_template(ability));
         }
-        self.record_recipient_ability(recipient, definition, kind, timestamp, expires_turn, None);
+        let duration = expires_turn.map_or(GrantDuration::Incarnation, GrantDuration::UntilCleanup);
+        self.record_recipient_ability(recipient, definition, kind, timestamp, duration);
     }
     fn record_recipient_ability(
         &mut self,
@@ -245,8 +289,7 @@ impl Game {
         definition: Card,
         kind: SelfGrantedAbilityKind,
         timestamp: u64,
-        expires_turn: Option<u32>,
-        expires_at_next_turn_of: Option<Player>,
+        duration: GrantDuration,
     ) {
         if let Some(ability) = kind.activation() {
             let rules = definition.activation(ability);
@@ -263,6 +306,12 @@ impl Game {
                 );
             }
         }
+        let (expires_turn, expires_at_next_turn_of, source_control) = match duration {
+            GrantDuration::Incarnation => (None, None, None),
+            GrantDuration::UntilCleanup(turn) => (Some(turn), None, None),
+            GrantDuration::UntilNextTurn(player) => (None, Some(player), None),
+            GrantDuration::WhileSourceControlled(condition) => (None, None, Some(condition)),
+        };
         self.state
             .self_granted_abilities
             .get_or_insert_default()
@@ -285,6 +334,7 @@ impl Game {
                 },
                 expires_turn,
                 expires_at_next_turn_of,
+                source_control,
             });
     }
     pub(super) fn retimestamp_self_granted_statics(&mut self, source: ObjectRef) {
@@ -313,7 +363,26 @@ impl Game {
             return;
         }
         if let Some(rows) = &mut self.state.self_granted_abilities {
-            rows.retain(|row| row.recipient != event.before.reference);
+            let departed = event.before.reference;
+            rows.retain(|row| {
+                row.recipient != departed
+                    && row
+                        .source_control
+                        .is_none_or(|condition| condition.source != departed)
+            });
+            if rows.is_empty() {
+                self.state.self_granted_abilities = None;
+            }
+        }
+    }
+    pub(super) fn expire_source_control_grants(&mut self, sources: &[ObjectRef]) {
+        if let Some(rows) = &mut self.state.self_granted_abilities {
+            let sources = linear::IdSet::objects(sources);
+            rows.retain(|row| {
+                row.source_control.is_none_or(|condition| {
+                    !sources.contains(linear::identity(Some(condition.source)))
+                })
+            });
             if rows.is_empty() {
                 self.state.self_granted_abilities = None;
             }
@@ -341,6 +410,7 @@ impl Game {
                     effect_timestamp: row.effect_timestamp,
                     expires_turn: row.expires_turn,
                     expires_at_next_turn_of: row.expires_at_next_turn_of,
+                    source_control: row.source_control,
                     available: row.expires_turn.is_none_or(|turn| turn == self.state.turn)
                         && query.self_grant_available(row.recipient, row.timestamp),
                 })

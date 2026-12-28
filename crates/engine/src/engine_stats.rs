@@ -347,6 +347,18 @@ impl Game {
         }) {
             register(&mut self.state.attack_sources);
         }
+        if triggers().any(|ability| {
+            ability.condition.origin() != Some(TargetZone::Graveyard)
+                && ability.condition.event() == TriggerCondition::ControlledStackItemCounteredSpell
+        }) {
+            register(
+                self.state
+                    .roles
+                    .get_or_insert_default()
+                    .spell_counter_sources
+                    .get_or_insert_default(),
+            );
+        }
         if triggers()
             .any(|ability| ability.condition.event() == TriggerCondition::OpponentTakesPermanent)
         {
@@ -760,6 +772,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersForTreasureMana
                             | crate::cards::StaticAbilityFragment::ControlledAdventureCreatureEntryCounter
                             | crate::cards::StaticAbilityFragment::OtherControlledNonHumanEntryCounter
+                            | crate::cards::StaticAbilityFragment::OtherControlledChosenCreatureEntryCounter
                             | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(_)
                             | crate::cards::StaticAbilityFragment::ControlledPlaneswalkerLoyaltyTwice
                             | crate::cards::StaticAbilityFragment::AttacksEachCombat
@@ -819,6 +832,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::PlayerProtectionFromChosenName
                             | crate::cards::StaticAbilityFragment::ActivateControlledCreaturesAsHaste
                             | crate::cards::StaticAbilityFragment::CantLoseGame
+                            | crate::cards::StaticAbilityFragment::ReplaceGameLossWithExileAndStartingLife
                             | crate::cards::StaticAbilityFragment::CantLoseGameAndOpponentsCantWin
                             | crate::cards::StaticAbilityFragment::EmblemCantLoseGameAndOpponentsCantWinWhileControlsPlaneswalkerSubtype(_)
                             | crate::cards::StaticAbilityFragment::CantLoseFromNonpositiveLife

@@ -471,10 +471,11 @@ impl Game {
                 }
             }
             let batch = self.collect_sba_batch();
-            // Consume prevented empty-library draws at this actual SBA check.
-            for p in [Player::P0, Player::P1] {
-                if self.state.players[p.index()].attempted_empty_draw && self.cant_lose_game(p) {
-                    self.state.players[p.index()].attempted_empty_draw = false;
+            // The failed draw is a witness only until the next state-based check,
+            // including when the resulting loss is prohibited or replaced.
+            for player in &mut self.state.players {
+                if player.attempted_empty_draw {
+                    player.attempted_empty_draw = false;
                 }
             }
             // The check consumes this interval's deathtouch history, even when
@@ -563,6 +564,7 @@ impl Game {
     fn commit_sba_batch(&mut self, mut batch: SbaBatch) {
         // Player loss looks back before all simultaneous state-based actions
         // (CR 603.10f), including death of the observing permanent.
+        let game_loss_replacements = self.choose_game_loss_replacements(&mut batch.lost);
         self.chosen_player_loss_triggers(batch.lost);
         let mut replacements = shield_harness::DestructionReplacements::default();
         for id in batch.destruction_deaths {
@@ -596,7 +598,27 @@ impl Game {
         }
         batch.deaths.sort_unstable();
         batch.deaths.dedup();
-        let sources = if batch.deaths.is_empty() && replacements.attachments.is_empty() {
+        let mut exiles = [None; 2];
+        for player in [self.state.active, self.state.active.other()] {
+            let Some(source) = game_loss_replacements[player.index()] else {
+                continue;
+            };
+            let dies = batch.deaths.contains(&source.card) || replacements.sacrifices(source);
+            // CR 400.6: the controller chooses the destination when simultaneous
+            // instructions move the same permanent to different zones.
+            if !dies
+                || self
+                    .order_game_loss_replacement(player, vec![source], true)
+                    .1
+                    .or_rollback("game-loss destination")
+            {
+                exiles[player.index()] = Some(source.card);
+            }
+        }
+        let sources = if batch.deaths.is_empty()
+            && replacements.attachments.is_empty()
+            && exiles == [None; 2]
+        {
             Vec::new()
         } else {
             self.death_trigger_sources()
@@ -604,7 +626,7 @@ impl Game {
         let sacrifices: Vec<_> = batch
             .deaths
             .iter()
-            .filter(|&&id| self.saga_sacrifice_required(id))
+            .filter(|&&id| !exiles.contains(&Some(id)) && self.saga_sacrifice_required(id))
             .map(|&id| {
                 (
                     self.state.objects[id as usize].controller,
@@ -613,7 +635,8 @@ impl Game {
                 )
             })
             .collect();
-        let mut events = self.move_destruction_batch(batch.deaths.into(), &replacements);
+        let life = self.plan_replaced_loss_life(game_loss_replacements);
+        let mut events = self.move_destruction_batch(batch.deaths.into(), &replacements, exiles);
         for event in &mut events {
             if let Some(&(actor, _, mana_value)) =
                 sacrifices.iter().find(|&&(_, id, _)| id == event.before.id)
@@ -653,6 +676,9 @@ impl Game {
         }
         self.finish_zone_events(&events, &sources);
         self.state.pending = batch.resume;
-        self.commit_game_losses(batch.lost);
+        self.commit_replaced_loss_life(life);
+        if self.state.outcome.is_none() {
+            self.commit_game_losses(batch.lost);
+        }
     }
 }

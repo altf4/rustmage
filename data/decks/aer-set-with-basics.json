@@ -1,0 +1,741 @@
+{
+  "basic_land_supply": {
+    "manifest": "data/sets/akh.json",
+    "cards": [
+      {
+        "name": "Plains",
+        "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99"
+      },
+      {
+        "name": "Island",
+        "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373"
+      },
+      {
+        "name": "Swamp",
+        "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68"
+      },
+      {
+        "name": "Mountain",
+        "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685"
+      },
+      {
+        "name": "Forest",
+        "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6"
+      }
+    ]
+  },
+  "decks": [
+    {
+      "id": "br_scrap",
+      "name": "Black-red Scrap and Ragavan",
+      "cards": [
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Spire of Industry",
+          "oracle_id": "55a519b4-61cb-448a-875b-4d6dbe00580f",
+          "count": 4
+        },
+        {
+          "name": "Implement of Combustion",
+          "oracle_id": "f4bd26d5-4448-451f-9909-b6dea1551af7",
+          "count": 4
+        },
+        {
+          "name": "Ravenous Intruder",
+          "oracle_id": "06a94ea3-6cda-42fe-ba3b-40a0e9044f8e",
+          "count": 4
+        },
+        {
+          "name": "Defiant Salvager",
+          "oracle_id": "2a8c9ef7-8171-4f6f-bf39-4a08d127e729",
+          "count": 4
+        },
+        {
+          "name": "Servo Schematic",
+          "oracle_id": "6b8c6104-c537-4025-83e2-e89c8668f3ba",
+          "count": 4
+        },
+        {
+          "name": "Scrap Trawler",
+          "oracle_id": "164f3f85-21fc-40b7-9871-4f303ba98428",
+          "count": 4
+        },
+        {
+          "name": "Kari Zev, Skyship Raider",
+          "oracle_id": "786baa29-afd4-40f0-95c8-920a972b9175",
+          "count": 4
+        },
+        {
+          "name": "Fatal Push",
+          "oracle_id": "16437a83-be52-44cd-a768-a767c9347eb2",
+          "count": 4
+        },
+        {
+          "name": "Fourth Bridge Prowler",
+          "oracle_id": "da18d97c-85f3-4395-9af5-bca72e33ebfc",
+          "count": 4
+        },
+        {
+          "name": "Aether Chaser",
+          "oracle_id": "8aab0b55-2779-43c7-a3ee-151b8e5c72f3",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "gw_ajani",
+      "name": "Green-white Ajani and Revolt",
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Tranquil Expanse",
+          "oracle_id": "a5478263-47c9-447f-9c7a-c77ce0752947",
+          "count": 4
+        },
+        {
+          "name": "Heart of Kiran",
+          "oracle_id": "e2ee410f-2467-4f1f-84a0-8a79faedc0b3",
+          "count": 4
+        },
+        {
+          "name": "Narnam Renegade",
+          "oracle_id": "a4f99939-4b70-41ee-ad38-2dda56dbc9ce",
+          "count": 4
+        },
+        {
+          "name": "Renegade Map",
+          "oracle_id": "f8506acb-3fc5-4fdf-8304-586843db6cfd",
+          "count": 4
+        },
+        {
+          "name": "Druid of the Cowl",
+          "oracle_id": "b1793c3b-25d6-4fae-a99d-cfdd2210ca67",
+          "count": 4
+        },
+        {
+          "name": "Oath of Ajani",
+          "oracle_id": "1ec39c8f-eb1e-4881-a749-0c188788b612",
+          "count": 4
+        },
+        {
+          "name": "Renegade Rallier",
+          "oracle_id": "6fa07b6c-f01a-4416-b0fc-986b0fc4e412",
+          "count": 4
+        },
+        {
+          "name": "Solemn Recruit",
+          "oracle_id": "cf747d6e-05ae-484d-9e72-1d0fb71fd4ff",
+          "count": 4
+        },
+        {
+          "name": "Ajani Unyielding",
+          "oracle_id": "8a70ddc5-bb51-45eb-96f2-8ecaecac0cc2",
+          "count": 4
+        },
+        {
+          "name": "Implement of Ferocity",
+          "oracle_id": "b92629c0-1619-4214-929f-4404992fabeb",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "ub_tezzeret",
+      "name": "Blue-black Tezzeret and Heart of Kiran",
+      "cards": [
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Submerged Boneyard",
+          "oracle_id": "f27d52e6-aab9-4f95-ae46-33d1173bf4fe",
+          "count": 4
+        },
+        {
+          "name": "Heart of Kiran",
+          "oracle_id": "e2ee410f-2467-4f1f-84a0-8a79faedc0b3",
+          "count": 4
+        },
+        {
+          "name": "Tezzeret the Schemer",
+          "oracle_id": "49d64ecb-3a4f-4013-9a34-8b1539a91e96",
+          "count": 4
+        },
+        {
+          "name": "Tezzeret's Simulacrum",
+          "oracle_id": "dd886509-7455-4c8f-976f-0f5fafcb97be",
+          "count": 4
+        },
+        {
+          "name": "Aether Swooper",
+          "oracle_id": "f7ed301a-dce7-49d0-a68a-d3a099201f65",
+          "count": 4
+        },
+        {
+          "name": "Fatal Push",
+          "oracle_id": "16437a83-be52-44cd-a768-a767c9347eb2",
+          "count": 4
+        },
+        {
+          "name": "Augmenting Automaton",
+          "oracle_id": "5ec0e58c-99b5-4ebf-8053-f59c30b86ef7",
+          "count": 4
+        },
+        {
+          "name": "Servo Schematic",
+          "oracle_id": "6b8c6104-c537-4025-83e2-e89c8668f3ba",
+          "count": 4
+        },
+        {
+          "name": "Ornithopter",
+          "oracle_id": "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba",
+          "count": 4
+        },
+        {
+          "name": "Tezzeret's Touch",
+          "oracle_id": "c6f2c767-3c8e-4113-b271-ea7c19583e6c",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "ur_improvise",
+      "name": "Blue-red Improvise",
+      "cards": [
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 12
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 8
+        },
+        {
+          "name": "Spire of Industry",
+          "oracle_id": "55a519b4-61cb-448a-875b-4d6dbe00580f",
+          "count": 4
+        },
+        {
+          "name": "Ornithopter",
+          "oracle_id": "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba",
+          "count": 4
+        },
+        {
+          "name": "Implement of Combustion",
+          "oracle_id": "f4bd26d5-4448-451f-9909-b6dea1551af7",
+          "count": 4
+        },
+        {
+          "name": "Maverick Thopterist",
+          "oracle_id": "71ba6f1b-2fa6-4d4c-8778-f0765b1a5d8e",
+          "count": 4
+        },
+        {
+          "name": "Reverse Engineer",
+          "oracle_id": "f56596be-e12f-4ab6-af61-3ef8dc87134c",
+          "count": 4
+        },
+        {
+          "name": "Sweatworks Brawler",
+          "oracle_id": "9bb1de3f-b6af-4ee2-b896-a05aae50e238",
+          "count": 4
+        },
+        {
+          "name": "Whir of Invention",
+          "oracle_id": "152b91c9-cc07-4ca8-944f-9bc2242a2283",
+          "count": 4
+        },
+        {
+          "name": "Aether Swooper",
+          "oracle_id": "f7ed301a-dce7-49d0-a68a-d3a099201f65",
+          "count": 4
+        },
+        {
+          "name": "Enraged Giant",
+          "oracle_id": "dbf4e56e-57dd-4f41-95a9-8b9b096274ec",
+          "count": 4
+        },
+        {
+          "name": "Shock",
+          "oracle_id": "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "bg_counters",
+      "name": "Black-green Energy and Counters",
+      "cards": [
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 12
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 12
+        },
+        {
+          "name": "Winding Constrictor",
+          "oracle_id": "c9404d7d-a026-4082-9fcb-1ab571a136b5",
+          "count": 4
+        },
+        {
+          "name": "Greenbelt Rampager",
+          "oracle_id": "c63a17b8-d183-48c7-bb04-edbfffba1e03",
+          "count": 4
+        },
+        {
+          "name": "Glint-Sleeve Siphoner",
+          "oracle_id": "ea34ec71-2f3b-4119-937d-4629cbf7ac5e",
+          "count": 4
+        },
+        {
+          "name": "Aether Poisoner",
+          "oracle_id": "73757d44-7889-416b-94d2-e730e601ace3",
+          "count": 4
+        },
+        {
+          "name": "Aetherstream Leopard",
+          "oracle_id": "8517e5f4-89c5-4879-9b4f-b35e268798df",
+          "count": 4
+        },
+        {
+          "name": "Highspire Infusion",
+          "oracle_id": "c86ed70b-ab09-402e-8aaf-6332b4749453",
+          "count": 4
+        },
+        {
+          "name": "Scrounging Bandar",
+          "oracle_id": "8e1eff5a-77e8-4ea2-96b8-547504f83b45",
+          "count": 4
+        },
+        {
+          "name": "Rishkar, Peema Renegade",
+          "oracle_id": "761021ce-4559-464e-aa03-85c2fe78e267",
+          "count": 4
+        },
+        {
+          "name": "Walking Ballista",
+          "oracle_id": "4b515bb0-f275-4400-8032-3173b799ab40",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "wu_crew",
+      "name": "White-blue Vehicle Crews",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 11
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 9
+        },
+        {
+          "name": "Spire of Industry",
+          "oracle_id": "55a519b4-61cb-448a-875b-4d6dbe00580f",
+          "count": 4
+        },
+        {
+          "name": "Aethersphere Harvester",
+          "oracle_id": "7b3e74ad-0179-480b-871c-9e3bc30a43ff",
+          "count": 4
+        },
+        {
+          "name": "Mobile Garrison",
+          "oracle_id": "14ef5aa4-5f61-4fbd-9a8d-35920c40ec25",
+          "count": 4
+        },
+        {
+          "name": "Untethered Express",
+          "oracle_id": "652f049d-770e-4bd7-b65f-fe56e618366a",
+          "count": 4
+        },
+        {
+          "name": "Aethergeode Miner",
+          "oracle_id": "92045f6c-9ec2-4bf0-826c-e21ef253011c",
+          "count": 4
+        },
+        {
+          "name": "Audacious Infiltrator",
+          "oracle_id": "e01b3d52-297d-42e3-9de9-4f45c2359bcc",
+          "count": 4
+        },
+        {
+          "name": "Aether Swooper",
+          "oracle_id": "f7ed301a-dce7-49d0-a68a-d3a099201f65",
+          "count": 4
+        },
+        {
+          "name": "Skyship Plunderer",
+          "oracle_id": "c5e47644-c72c-40f9-b65f-57fcea075466",
+          "count": 4
+        },
+        {
+          "name": "Sram, Senior Edificer",
+          "oracle_id": "7e00b0cd-d212-4604-ba07-da21f4fe00b0",
+          "count": 4
+        },
+        {
+          "name": "Thopter Arrest",
+          "oracle_id": "9b9cc771-3988-41af-a49e-f3bb7a8e397c",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "wb_stockpile",
+      "name": "White-black Hidden Stockpile",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Spire of Industry",
+          "oracle_id": "55a519b4-61cb-448a-875b-4d6dbe00580f",
+          "count": 4
+        },
+        {
+          "name": "Hidden Stockpile",
+          "oracle_id": "f5ded323-75c8-471e-a516-238b9d6b06d3",
+          "count": 4
+        },
+        {
+          "name": "Countless Gears Renegade",
+          "oracle_id": "9d1f9036-a466-46b6-ab7c-2de487876978",
+          "count": 4
+        },
+        {
+          "name": "Vengeful Rebel",
+          "oracle_id": "273bf1a8-42a9-4db5-bd83-06db4cb5e5df",
+          "count": 4
+        },
+        {
+          "name": "Renegade Map",
+          "oracle_id": "f8506acb-3fc5-4fdf-8304-586843db6cfd",
+          "count": 4
+        },
+        {
+          "name": "Implement of Improvement",
+          "oracle_id": "a71b2ffb-6a62-4239-987f-ec82a358927f",
+          "count": 4
+        },
+        {
+          "name": "Defiant Salvager",
+          "oracle_id": "2a8c9ef7-8171-4f6f-bf39-4a08d127e729",
+          "count": 4
+        },
+        {
+          "name": "Servo Schematic",
+          "oracle_id": "6b8c6104-c537-4025-83e2-e89c8668f3ba",
+          "count": 4
+        },
+        {
+          "name": "Aether Poisoner",
+          "oracle_id": "73757d44-7889-416b-94d2-e730e601ace3",
+          "count": 4
+        },
+        {
+          "name": "Yahenni, Undying Partisan",
+          "oracle_id": "fdba89eb-1cf5-46e6-9d09-1adb9bc40fcd",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "rg_energy",
+      "name": "Red-green Energy and Harvester",
+      "cards": [
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 12
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 12
+        },
+        {
+          "name": "Aether Chaser",
+          "oracle_id": "8aab0b55-2779-43c7-a3ee-151b8e5c72f3",
+          "count": 4
+        },
+        {
+          "name": "Aetherstream Leopard",
+          "oracle_id": "8517e5f4-89c5-4879-9b4f-b35e268798df",
+          "count": 4
+        },
+        {
+          "name": "Scrapper Champion",
+          "oracle_id": "4fa99dc1-c2d2-4b21-8511-e3d86626609d",
+          "count": 4
+        },
+        {
+          "name": "Outland Boar",
+          "oracle_id": "fdb109f6-d185-4d1e-92b9-768e77562f55",
+          "count": 4
+        },
+        {
+          "name": "Aethersphere Harvester",
+          "oracle_id": "7b3e74ad-0179-480b-871c-9e3bc30a43ff",
+          "count": 4
+        },
+        {
+          "name": "Greenbelt Rampager",
+          "oracle_id": "c63a17b8-d183-48c7-bb04-edbfffba1e03",
+          "count": 4
+        },
+        {
+          "name": "Highspire Infusion",
+          "oracle_id": "c86ed70b-ab09-402e-8aaf-6332b4749453",
+          "count": 4
+        },
+        {
+          "name": "Implement of Ferocity",
+          "oracle_id": "b92629c0-1619-4214-929f-4404992fabeb",
+          "count": 4
+        },
+        {
+          "name": "Shock",
+          "oracle_id": "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "ur_improvise",
+      "p1": "wu_crew",
+      "runs": [
+        {
+          "seed": 171200,
+          "starting_player": 0
+        },
+        {
+          "seed": 171200,
+          "starting_player": 1
+        },
+        {
+          "seed": 171201,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 171201,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ub_tezzeret",
+      "p1": "gw_ajani",
+      "runs": [
+        {
+          "seed": 171202,
+          "starting_player": 0
+        },
+        {
+          "seed": 171202,
+          "starting_player": 1
+        },
+        {
+          "seed": 171203,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 171203,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "wb_stockpile",
+      "p1": "bg_counters",
+      "runs": [
+        {
+          "seed": 171204,
+          "starting_player": 0
+        },
+        {
+          "seed": 171204,
+          "starting_player": 1
+        },
+        {
+          "seed": 171205,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 171205,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "br_scrap",
+      "p1": "rg_energy",
+      "runs": [
+        {
+          "seed": 171206,
+          "starting_player": 0
+        },
+        {
+          "seed": 171206,
+          "starting_player": 1
+        },
+        {
+          "seed": 171207,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 171207,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "gw_ajani",
+      "p1": "wb_stockpile",
+      "runs": [
+        {
+          "seed": 171208,
+          "starting_player": 0
+        },
+        {
+          "seed": 171208,
+          "starting_player": 1
+        },
+        {
+          "seed": 171209,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 171209,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "wu_crew",
+      "p1": "ub_tezzeret",
+      "runs": [
+        {
+          "seed": 171210,
+          "starting_player": 0
+        },
+        {
+          "seed": 171210,
+          "starting_player": 1
+        },
+        {
+          "seed": 171211,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 171211,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "bg_counters",
+      "p1": "br_scrap",
+      "runs": [
+        {
+          "seed": 171212,
+          "starting_player": 0
+        },
+        {
+          "seed": 171212,
+          "starting_player": 1
+        },
+        {
+          "seed": 171213,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 171213,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "rg_energy",
+      "p1": "ur_improvise",
+      "runs": [
+        {
+          "seed": 171214,
+          "starting_player": 0
+        },
+        {
+          "seed": 171214,
+          "starting_player": 1
+        },
+        {
+          "seed": 171215,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 171215,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

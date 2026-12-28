@@ -2,6 +2,17 @@
 use super::*;
 use crate::cards::TransformationFilter;
 use ability_world::CharacteristicWorld;
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum ExileNameSearch {
+    ExileMatches {
+        owner: Player,
+        name: &'static str,
+        remember_exiles: bool,
+    },
+    OwnLibraryToHand(Card),
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum HandEntryFollowUp {
@@ -85,10 +96,15 @@ struct EffectPicks<'a> {
     controllers: [usize; 2],
     targets: [bool; 2],
     graveyard_exile_allowed: bool,
+    sacrificed_creature_groups: u8,
     spent: u64,
     power: i128,
     ordered_power_query: Option<Box<characteristic_query::CharacteristicQuery<'a>>>,
 }
+fn artifact_group(kinds: u16) -> u8 {
+    1 << u8::from(kinds & 16 != 0)
+}
+
 impl EffectPicks<'_> {
     fn contains(&self, object: ObjectRef) -> bool {
         self.selected.contains(linear::identity(Some(object)))
@@ -295,6 +311,9 @@ impl Game {
             picks.owners[o.owner.index()] += 1;
             picks.controllers[o.controller.index()] += 1;
             match choice.kind {
+                K::SacrificeArtifactAndNonartifactCreatures => {
+                    picks.sacrificed_creature_groups |= artifact_group(self.current_kinds(r.card));
+                }
                 K::KeepCreaturesWithinTotalPower(_) => {
                     let query = picks
                         .ordered_power_query
@@ -1642,6 +1661,11 @@ impl Game {
             if name.is_empty() || picks.shares_name(name) {
                 return false;
             }
+        }
+        if choice.kind == EffectChoiceKind::SacrificeArtifactAndNonartifactCreatures
+            && (kinds & 1 == 0 || picks.sacrificed_creature_groups & artifact_group(kinds) != 0)
+        {
+            return false;
         }
         if let EffectChoiceKind::SacrificeDistinctCardTypes(slots) = choice.kind {
             if o.zone != Zone::Battlefield || kinds & slots == 0 {
@@ -3481,6 +3505,15 @@ impl Game {
                     })
                     .max();
             }
+            if kind == EffectChoiceKind::SacrificeArtifactAndNonartifactCreatures {
+                let groups = self
+                    .effect_candidates(&choice, player)
+                    .fold(0, |groups, object| {
+                        groups | artifact_group(self.current_kinds(object.card))
+                    });
+                choice.required[player.index()] = amount.min(groups.count_ones());
+                continue;
+            }
             if let EffectChoiceKind::SacrificeDistinctCardTypes(slots) = kind {
                 let masks: Vec<_> = self
                     .effect_candidates(&choice, player)
@@ -3972,6 +4005,9 @@ impl Game {
                     && selection
                         .limit
                         .is_none_or(|limit| choice.selected[player.index()].len() < limit)
+                    // A single optional discard needs an affirmative action.
+                    && (selection.limit != Some(1)
+                        || self.effect_candidates(choice, player).next().is_some())
                 {
                     self.state.pending = Pending::EffectChoice { player };
                     return true;
@@ -6081,7 +6117,11 @@ impl Game {
         self.run_program();
     }
 
-    pub(super) fn exile_then_search_same_name(&mut self, item: &SpellView, remember_exiles: bool) {
+    pub(super) fn exile_then_search_same_name(
+        &mut self,
+        item: &SpellView,
+        instruction: Instruction,
+    ) {
         let [bound] = item.targets.as_slice() else {
             return;
         };
@@ -6089,22 +6129,35 @@ impl Game {
             return;
         };
         let object = &self.state.objects[id as usize];
-        let expected_zone = if remember_exiles {
-            Zone::Graveyard
-        } else {
-            Zone::Battlefield
+        let expected_zone = match instruction {
+            Instruction::ExileTargetAndSearchItsController => Zone::Battlefield,
+            _ => Zone::Graveyard,
         };
         if !self.same_target_object(*bound) || object.zone != expected_zone {
             return;
         }
-        let owner = if remember_exiles {
-            object.owner
+        let remember_exiles = matches!(
+            instruction,
+            Instruction::ExileGraveTargetAndRememberSameNameSearch
+        );
+        let search = if matches!(
+            instruction,
+            Instruction::ExileGraveTargetAndSearchOwnLibraryForSameName
+        ) {
+            // This effect searches even if a replacement changes the target's destination.
+            ExileNameSearch::OwnLibraryToHand(object.card)
         } else {
-            object.controller
+            ExileNameSearch::ExileMatches {
+                owner: if remember_exiles {
+                    object.owner
+                } else {
+                    object.controller
+                },
+                name: self.object_name(id),
+                remember_exiles,
+            }
         };
-        let name = self.object_name(id);
-        self.state.active_resolution_mut().exile_name_search =
-            Some(Box::new((owner, name, remember_exiles)));
+        self.state.active_resolution_mut().exile_name_search = Some(Box::new(search));
         let events = self.move_objects_raw(&[id], Zone::Exile);
         if remember_exiles {
             self.state.active_resolution_mut().milled = events
@@ -6131,7 +6184,11 @@ impl Game {
         let controller = victim.controller;
         let name = self.object_name(victim.source.or_rollback("spell object").id);
         self.state.active_resolution_mut().exile_name_search =
-            Some(Box::new((controller, name, false)));
+            Some(Box::new(ExileNameSearch::ExileMatches {
+                owner: controller,
+                name,
+                remember_exiles: false,
+            }));
         self.counter_stack_item(id, false);
     }
 
@@ -6140,7 +6197,42 @@ impl Game {
         let Some(search) = resolution.exile_name_search.take() else {
             return false;
         };
-        let (owner, name, remember_exiles) = *search;
+        let (owner, name, remember_exiles) = match *search {
+            ExileNameSearch::OwnLibraryToHand(card) => {
+                let player = resolution.item.controller;
+                return self.start_library_search(
+                    player,
+                    search::SearchChoice {
+                        spec: SearchSpec {
+                            filter: crate::SearchFilter::NameOfCard(card),
+                            maximum: u64::MAX,
+                            destination: crate::SearchDestination::Hand,
+                            tapped: false,
+                            reveal: true,
+                        },
+                        defer_shuffle: false,
+                        entry_counters: &[],
+                        minimum: 0,
+                        different_names: false,
+                        include_graveyard: false,
+                        require_graveyard_matches: false,
+                        library_prohibited: false,
+                        distinct_colors: 0,
+                        distinct_powers: false,
+                        paired_qualities: None,
+                        selected: Default::default(),
+                        distributed: None,
+                        partition_cohort: None,
+                        destination_pending: false,
+                    },
+                );
+            }
+            ExileNameSearch::ExileMatches {
+                owner,
+                name,
+                remember_exiles,
+            } => (owner, name, remember_exiles),
+        };
         let item = resolution.item.clone();
         self.begin_library_search_window(item.controller, owner);
         self.start_effect_choice(

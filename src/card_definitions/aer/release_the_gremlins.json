@@ -1,0 +1,73 @@
+{
+  "name": "Release the Gremlins",
+  "catalogue_id": 17807,
+  "oracle_id": "3b583358-d0d5-4f53-b06c-c6439156e684",
+  "facts_sha256": "5a375d87ce1a8f2ef1041466ec7aa6ad53539a572caa92f603b3c2124b619acf",
+  "physical_metadata_sha256": "c0d649088bfe2e85e9154f015d7533688da21098d7c420bf63861ba70051e44a",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/ReleaseTheGremlins.java",
+  "java_sha256": "72857c3afedd0ffa565d66297d0bd8782a45fb5a0884232fdf57588442ca83f3",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/GetXValue.java",
+      "sha256": "f89e88f92691f18be851d355a42fecc0dfa47cc55d5f67c1a7aee84426f98cc0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/GremlinToken.java",
+      "sha256": "8bcf7c61c8efc756fb14fc8b53e2c3362188dcafa3ef671568cd16cbcf0af5f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetArtifactPermanent.java",
+      "sha256": "7cbfb4763fc203a4f36b4b779bad8102d058066579a47e323b1ba1dc02153d53"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/targetadjustment/XTargetsCountAdjuster.java",
+      "sha256": "0a0c03f91efb08ee51cbac58fc63d9f2c22d022e2fad1fcef7fd072a6143c217"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/aether-revolt-release-notes-2017-01-06",
+  "scryfall_reference": {
+    "scryfall_id": "d4ba75be-2428-45aa-bf02-75c379a5dfa2",
+    "set": "aer",
+    "collector_number": "96",
+    "uri": "https://scryfall.com/card/aer/96/release-the-gremlins?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d4ba75be-2428-45aa-bf02-75c379a5dfa2",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aaer+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
+    "oracle_text_sha256": "0371de2db80c0e210cb2b05748419f019e33c1e91f71bd3a6584c5f6cc628d73"
+  },
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::release_the_gremlins_creates_x_even_when_a_target_survives"
+  ]
+}

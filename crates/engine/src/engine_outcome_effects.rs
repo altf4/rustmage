@@ -113,7 +113,7 @@ impl Game {
         let mut replacements = DestructionReplacements::default();
         ids.retain(|&id| !self.replace_destruction(id, cause, &mut replacements));
         let observers = self.death_trigger_sources();
-        let events = self.move_destruction_batch(ids, &replacements);
+        let events = self.move_destruction_batch(ids, &replacements, [None; 2]);
         if !replacements.attachments.is_empty() {
             self.food_sacrifice_triggers(&events, &observers);
         }
@@ -572,6 +572,17 @@ impl Game {
         // Entry choices from an immediate linked return can suspend the second instruction.
         self.remember_controller_counts(counts);
         self.destroy_objects_outcome(objects);
+    }
+
+    pub(super) fn destroy_targets_remember_actual_controllers(&mut self, item: &SpellView) {
+        let events = self.destroy_targets_outcome(&item.targets);
+        let mut counts = [0; 2];
+        for event in events {
+            if event.moved && event.before.zone == Zone::Battlefield {
+                counts[event.before.controller.index()] += 1;
+            }
+        }
+        self.remember_controller_counts(counts);
     }
 
     pub(super) fn remember_controller_counts(&mut self, counts: [u64; 2]) {

@@ -1,0 +1,58 @@
+{
+  "name": "Disallow",
+  "catalogue_id": 17761,
+  "oracle_id": "88b51e15-6630-4e14-a6b8-db0aa12e34ef",
+  "facts_sha256": "9a0324a8f781a61f4a5e3f23fcb0a0c8ee035bbdee8ea000bc536d4178f51490",
+  "physical_metadata_sha256": "45ca28b9df408b0722c1cbc75199ef42622075b13c95fb99749c4fbdf163e2b7",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/Disallow.java",
+  "java_sha256": "07c722203da0dc843f4f5ab2c5121ad2c5ca8c08e60e111a9b7491e85375d27e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetEffect.java",
+      "sha256": "49282767e8f8d631bb38ae1d35bc91a29ab2ae8173030e3a89d3da495c1cf233"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetStackObject.java",
+      "sha256": "99560fbe32eaeab547ae49a4777fd670f509879b2401942bfa1be73388292e0a"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/aether-revolt-release-notes-2017-01-06",
+  "scryfall_reference": {
+    "scryfall_id": "25f05814-a5a5-460f-9d29-0ab03efecf4c",
+    "set": "aer",
+    "collector_number": "31",
+    "uri": "https://scryfall.com/card/aer/31/disallow?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/25f05814-a5a5-460f-9d29-0ab03efecf4c",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aaer+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
+    "oracle_text_sha256": "03579db96faef68d4759f1170d77b07f4c7551d3c15b6d3acc1b0afd32f6c498"
+  },
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_white_blue_cards.rs::disallow_counters_an_ability_and_leaves_its_source_in_play"
+  ]
+}

@@ -892,6 +892,50 @@ impl Game {
         }
     }
 
+    pub(super) fn replace_remembered_destructions_from_libraries(&mut self, kinds: u16) {
+        let counts = self
+            .state
+            .active_resolution_mut()
+            .facts
+            .as_mut()
+            .map_or([0; 2], |facts| {
+                std::mem::take(&mut facts.remembered_controller_counts)
+            });
+        let mut moves = Vec::new();
+        for player in [self.state.active, self.state.active.other()] {
+            for _ in 0..counts[player.index()] {
+                let mut revealed = Vec::new();
+                let mut matching = None;
+                for &id in self.state.players[player.index()].library.iter().rev() {
+                    legality_work::charge(1);
+                    let object = &self.state.objects[id as usize];
+                    if !object.is_card() {
+                        continue;
+                    }
+                    revealed.push(object.card);
+                    if self.current_kinds(id) & kinds != 0 {
+                        matching = Some(id);
+                        break;
+                    }
+                }
+                for card in revealed {
+                    self.record_zone_reveal(card, player, Zone::Library);
+                }
+                if let Some(id) = matching {
+                    let event = self.move_object(id, Zone::Exile);
+                    if event.moved && event.destination == Zone::Exile {
+                        let mut movement =
+                            self.entry_move(event.after.card, Zone::Battlefield, false);
+                        movement.controller = player;
+                        movement.public_origin = true;
+                        moves.push(movement);
+                    }
+                }
+            }
+        }
+        self.stage_entries_then_shuffle_libraries(moves, counts.map(|count| count != 0));
+    }
+
     pub(super) fn reveal_top_for_nonland_permanents(&mut self) {
         let mut nonlands = [0u128; 2];
         for (id, object) in self.state.objects.iter().enumerate() {

@@ -1,5 +1,6 @@
 //! Owned sequential proliferate choices and their simultaneous counter event.
 use super::*;
+use crate::cards::PlayerCounterKind;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -144,6 +145,63 @@ impl Game {
             }
         }
     }
+    fn one_of_each_permanent_counter_kind(
+        &self,
+        object: ObjectRef,
+    ) -> Option<(ObjectRef, Counters)> {
+        if !self.on_battlefield(object.card) || self.object_ref(object.card) != object {
+            return None;
+        }
+        let current = self.counter_amounts(object.card);
+        let mut added = Counters::from(InitialCounters {
+            lore: u64::from(current.hot.lore > 0),
+            plus_one: u64::from(current.hot.plus_one > 0),
+            minus_one: u64::from(current.hot.minus_one > 0),
+            stun: u64::from(current.hot.stun > 0),
+            loyalty: u64::from(current.hot.loyalty > 0),
+        });
+        for &(kind, _) in current.named.into_iter().flat_map(|named| named.entries()) {
+            added.add(kind, 1);
+        }
+        added.has_any().then_some((object, added))
+    }
+
+    fn one_of_each_player_counter_kind(&self, player: Player) -> [u64; 5] {
+        let mut added = [0; 5];
+        for kind in PlayerCounterKind::ALL {
+            added[kind.index()] =
+                u64::from(self.state.players[player.index()].player_counter(kind) > 0);
+        }
+        added
+    }
+
+    pub(super) fn add_one_counter_of_each_kind_to_target(&mut self, item: &SpellView) {
+        let group = self.state.active_resolution().target_group;
+        let Some(target) = item.targets.iter().find(|target| target.group == group) else {
+            return;
+        };
+        let mut players = [[0; 5]; 2];
+        let changes = match (target.target, target.object) {
+            (Target::Player(player), None) => {
+                players[player.index()] = self.one_of_each_player_counter_kind(player);
+                Vec::new()
+            }
+            (Target::Card(_), Some(object)) => self
+                .one_of_each_permanent_counter_kind(object)
+                .into_iter()
+                .collect::<Vec<_>>(),
+            _ => return,
+        };
+        if !changes.is_empty() || players.iter().flatten().any(|&amount| amount != 0) {
+            self.effect_counters_with_players(
+                changes,
+                players,
+                item.controller,
+                replacements::ResumeMode::Program,
+            );
+        }
+    }
+
     pub(super) fn finish_proliferate(&mut self) {
         let mut sequence = self
             .state
@@ -156,29 +214,13 @@ impl Game {
         let mut counters = [[0; 5]; 2];
         for player in [Player::P0, Player::P1] {
             if sequence.players & (1 << player.index()) != 0 {
-                for kind in crate::cards::PlayerCounterKind::ALL {
-                    if self.state.players[player.index()].player_counter(kind) > 0 {
-                        counters[player.index()][kind.index()] = 1;
-                    }
-                }
+                counters[player.index()] = self.one_of_each_player_counter_kind(player);
             }
         }
         let changes = sequence
             .permanents
             .drain(..)
-            .filter_map(|object| {
-                if !self.on_battlefield(object.card) || self.object_ref(object.card) != object {
-                    return None;
-                }
-                let present = self.counter_amounts(object.card);
-                let mut added = Counters::default();
-                for kind in CounterKind::ALL {
-                    if present.get(kind) > 0 {
-                        added.add(kind, 1);
-                    }
-                }
-                added.has_any().then_some((object, added))
-            })
+            .filter_map(|object| self.one_of_each_permanent_counter_kind(object))
             .collect();
         sequence.ready = false;
         sequence.players = 0;

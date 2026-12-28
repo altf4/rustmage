@@ -133,6 +133,7 @@ struct ZonePick {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum Request {
     Zone(ZoneRequest),
+    GameLoss(GameLossReplacementChoice),
     LifeGain(LifeGainReplacementChoice),
     LifeLoss(LifeLossChoice),
     MeldOrder(MeldOrderingChoice),
@@ -140,9 +141,22 @@ pub(super) enum Request {
     ManaExpiry { player: Player, mask: u8 },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct GameLossReplacementChoice {
+    pub player: Player,
+    pub sources: Vec<ObjectRef>,
+    /// The single source also has a competing state-based move to its graveyard.
+    pub choosing_destination: bool,
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Pick {
     Zone(ZonePick),
+    GameLoss {
+        player: Player,
+        source: ObjectRef,
+        exile: Option<bool>,
+    },
     ManaExpiry {
         player: Player,
         mask: u8,
@@ -164,6 +178,8 @@ enum Pick {
 #[derive(Clone, Copy)]
 enum Selection {
     Zone(ZoneReplacementKind),
+    GameLossSource(ObjectRef),
+    GameLossDestination(bool),
     ManaExpiry(ChoiceColor),
     Life { source: ObjectRef, ability: u16 },
     MeldOrder { first: ObjectRef },
@@ -438,6 +454,9 @@ impl ZoneState {
                         Request::Zone(request) => {
                             request.view.choices.len() * std::mem::size_of::<ZoneReplacementKind>()
                         }
+                        Request::GameLoss(request) => {
+                            std::mem::size_of_val(request.sources.as_slice())
+                        }
                         Request::LifeLoss(request) => {
                             request.effects.len() * std::mem::size_of::<LifeLossEffect>()
                         }
@@ -690,6 +709,17 @@ impl Game {
             view
         })
     }
+    pub(super) fn game_loss_choice_view(
+        &self,
+        viewer: Player,
+    ) -> Option<GameLossReplacementChoice> {
+        let Request::GameLoss(request) = &self.state.zone_rules.as_ref()?.choice.as_ref()?.request
+        else {
+            return None;
+        };
+        self.shares_information(viewer, request.player)
+            .then(|| request.clone())
+    }
     pub(super) fn life_gain_choice_view(
         &self,
         viewer: Player,
@@ -754,6 +784,15 @@ impl Game {
                 .choices
                 .iter()
                 .any(|&effect| emit(Action::ChooseZoneReplacement { effect })),
+            Request::GameLoss(request) if request.choosing_destination => {
+                emit(Action::ChooseGameLossDestination { exile: true })
+                    || emit(Action::ChooseGameLossDestination { exile: false })
+            }
+            Request::GameLoss(request) => request
+                .sources
+                .iter()
+                .copied()
+                .any(|source| emit(Action::ChooseGameLossReplacement { source })),
             Request::MeldOrder(request) => request
                 .components
                 .into_iter()
@@ -1669,6 +1708,9 @@ impl Game {
             Request::Zone(zone) => Pending::ZoneReplacement {
                 player: zone.affected,
             },
+            Request::GameLoss(loss) => Pending::GameLossReplacement {
+                player: loss.player,
+            },
             Request::LifeLoss(life) => Pending::LifeLossReplacement {
                 player: life.player,
             },
@@ -1690,6 +1732,45 @@ impl Game {
         self.revision = next_revision;
         Ok(())
     }
+    pub(super) fn order_game_loss_replacement(
+        &mut self,
+        player: Player,
+        sources: Vec<ObjectRef>,
+        choosing_destination: bool,
+    ) -> (ObjectRef, Option<bool>) {
+        if let Some(pick) = self.next_ordered_pick() {
+            let Pick::GameLoss {
+                player: recorded,
+                source,
+                exile,
+            } = pick
+            else {
+                unreachable!("exact game-loss replay prefix");
+            };
+            assert_eq!(recorded, player, "affected player of the loss event");
+            assert_eq!(
+                exile.is_some(),
+                choosing_destination,
+                "exact game-loss choice kind"
+            );
+            assert!(sources.contains(&source), "live loss replacement source");
+            return (source, exile);
+        }
+        std::panic::resume_unwind(Box::new(Request::GameLoss(GameLossReplacementChoice {
+            player,
+            sources,
+            choosing_destination,
+        })));
+    }
+
+    pub(super) fn choose_game_loss_source(&mut self, source: ObjectRef) -> Result<(), Error> {
+        self.choose_ordered_event(Selection::GameLossSource(source))
+    }
+
+    pub(super) fn choose_game_loss_destination(&mut self, exile: bool) -> Result<(), Error> {
+        self.choose_ordered_event(Selection::GameLossDestination(exile))
+    }
+
     pub(super) fn choose_mana_expiry_replacement(
         &mut self,
         color: ChoiceColor,
@@ -1731,6 +1812,24 @@ impl Game {
                 player: request.affected,
                 public: request.public,
             }),
+            (Request::GameLoss(request), Selection::GameLossSource(source))
+                if !request.choosing_destination =>
+            {
+                Pick::GameLoss {
+                    player: request.player,
+                    source,
+                    exile: None,
+                }
+            }
+            (Request::GameLoss(request), Selection::GameLossDestination(exile))
+                if request.choosing_destination =>
+            {
+                Pick::GameLoss {
+                    player: request.player,
+                    source: request.sources[0],
+                    exile: Some(exile),
+                }
+            }
             (Request::LifeLoss(request), Selection::Life { source, ability }) => Pick::Life {
                 player: request.player,
                 amount: request.amount,

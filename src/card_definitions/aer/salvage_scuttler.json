@@ -1,0 +1,68 @@
+{
+  "name": "Salvage Scuttler",
+  "catalogue_id": 17770,
+  "oracle_id": "01a6f8e6-439b-4de4-9f0a-21a035fd849e",
+  "facts_sha256": "9ca849c0bb5c8e0a05d606ef596e156fe773c6c4632234e4e527723c6b8eb4e2",
+  "physical_metadata_sha256": "096341025f28d2bb1e5463d1e83e2258bf216f51b3690b8efc32b6436907cb41",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SalvageScuttler.java",
+  "java_sha256": "fa27b962a24498828e0e1038c53d704efa161234d09582f08aabfc9010cafd53",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksTriggeredAbility.java",
+      "sha256": "b1c0703d44571516618d87d74855690f965709f078391ae7cdb7709ce9871cc3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandChosenControlledPermanentEffect.java",
+      "sha256": "cd5116fb484980f9f071850ceebac76fb441d1c4ff4c991107cc60f42c8e628d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/aether-revolt-release-notes-2017-01-06",
+  "scryfall_reference": {
+    "scryfall_id": "480be626-cf37-410d-a9c7-e5464345085f",
+    "set": "aer",
+    "collector_number": "43",
+    "uri": "https://scryfall.com/card/aer/43/salvage-scuttler?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/480be626-cf37-410d-a9c7-e5464345085f",
+    "type_line": "Creature — Crab",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aaer+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
+    "oracle_text_sha256": "f74c533857306d9242ea04893a4409bc59df2e9c7dc2d59e3c67b5d59d5b53c2"
+  },
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_white_blue_cards.rs::scuttler_requires_an_artifact_on_attack_but_handles_an_empty_board"
+  ]
+}

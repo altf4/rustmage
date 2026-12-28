@@ -953,6 +953,7 @@ fn source_obligations<W: CharacteristicWorld + ?Sized>(
         // The activated ability already exists independently of its source.
         // Only unpaid costs that use that incarnation require it to remain.
         !requires_source(ability)
+            && activations::player_counter_cost_available(world, goal.actor, ability)
     }
 }
 
@@ -2244,6 +2245,11 @@ impl<'g> FundingState<'g> {
             ActivationGuard::SubtypeEnteredUnderYourControl(types) => {
                 self.game.subtype_entered_under_control(actor, types)
             }
+            ActivationGuard::ControlPermanentKinds(kinds) => self.resources.iter().any(|r| {
+                r.object.zone == Zone::Battlefield
+                    && r.object.controller == actor
+                    && self.kinds(r) & kinds != 0
+            }),
             ActivationGuard::ControlSubtypeAny(_) => self.resources.iter().any(|r| {
                 r.object.zone == Zone::Battlefield
                     && r.object.controller == actor
@@ -5573,18 +5579,51 @@ impl Game {
         } else {
             Action::FinishCrew
         };
-        proposed.is_none_or(|a| *a == finish)
+        if proposed.is_none_or(|a| *a == finish)
             && (if ordinary {
                 paid.enough(choice.minimum)
             } else {
                 self.contributor_selection_fundable(&choice.selected, true)
             })
             && emit(finish)
+        {
+            return true;
+        }
+        if choice.loyalty != crew::LoyaltyCrewCost::Available || !choice.selected.is_empty() {
+            return false;
+        }
+        // Use the shared projection for a cost with no separate mana. The
+        // chosen walker changes only which exact counter must still be payable.
+        (0..self.state.objects.len()).any(|id| {
+            let walker = self.object_ref(id as CardId);
+            let action = Action::ChooseAdditionalCost { object: walker };
+            proposed.is_none_or(|proposed| *proposed == action)
+                && crew::can_remove_crew_loyalty(self, choice.actor, walker)
+                && if ordinary {
+                    crew::can_remove_crew_loyalty(&world, choice.actor, walker)
+                } else {
+                    self.crew_loyalty_fundable(walker)
+                }
+                && emit(action)
+        })
     }
     pub(super) fn contributor_selection_fundable(
         &self,
         selected: &[ObjectRef],
         complete: bool,
+    ) -> bool {
+        self.contributor_payment_fundable(selected, complete, None)
+    }
+
+    pub(super) fn crew_loyalty_fundable(&self, walker: ObjectRef) -> bool {
+        self.contributor_payment_fundable(&[], true, Some(walker))
+    }
+
+    fn contributor_payment_fundable(
+        &self,
+        selected: &[ObjectRef],
+        complete: bool,
+        loyalty: Option<ObjectRef>,
     ) -> bool {
         let a = match self.state.announcing.as_ref() {
             Some(value) => value,
@@ -5598,6 +5637,9 @@ impl Game {
         };
         selection.selected = selected.into();
         selection.complete = complete;
+        if let Some(walker) = loyalty {
+            selection.loyalty = crew::LoyaltyCrewCost::Selected(walker);
+        }
         world.set_purpose(self.purpose_for_item(&a.item));
         if Self::pure_contributor_cost(&goal, a) {
             return goal.activation_life_payable(&world)

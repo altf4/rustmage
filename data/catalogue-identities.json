@@ -2,7 +2,7 @@
   "schema": 1,
   "baseline_revision": "e287b66bab60272ac7c043510fc0051a87a6b68a",
   "source_catalogue_sha256": "fc523880211a2f576ec8f37f6eab5a392cb02bfc8ca2bb488ebb352922e26914",
-  "physical_count": 16491,
+  "physical_count": 16619,
   "token_base": 5236,
   "emblem_base": 5333,
   "colors": [
@@ -17723,7 +17723,139 @@
     16,
     16,
     5,
-    18
+    18,
+    8,
+    8,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    1,
+    2,
+    2,
+    2,
+    2,
+    1,
+    3,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    8,
+    4,
+    4,
+    8,
+    8,
+    4,
+    4,
+    8,
+    4,
+    4,
+    4,
+    8,
+    4,
+    8,
+    8,
+    4,
+    8,
+    8,
+    8,
+    4,
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4,
+    8,
+    4,
+    4,
+    12,
+    4,
+    4,
+    16,
+    16,
+    16,
+    16,
+    17,
+    17,
+    16,
+    17,
+    14,
+    16,
+    16,
+    16,
+    5,
+    16,
+    16,
+    16,
+    10,
+    16,
+    16,
+    17,
+    24,
+    16,
+    17,
+    9,
+    16,
+    16,
+    16,
+    18,
+    16,
+    6,
+    6,
+    6,
+    6,
+    20
   ],
   "aliases": [
     [
@@ -17917,6 +18049,10 @@
     [
       "@emblem/775571b10b62868058a6d841",
       5333
+    ],
+    [
+      "@emblem/aer-tezzeret-the-schemer",
+      17721
     ],
     [
       "@emblem/afr-ellywick-tumblestrum",
@@ -18693,6 +18829,18 @@
     [
       "@token/adcb48b581ad80b8654a11b9",
       5298
+    ],
+    [
+      "@token/aer-etherium-cell",
+      17720
+    ],
+    [
+      "@token/aer-gremlin",
+      17718
+    ],
+    [
+      "@token/aer-ragavan",
+      17719
     ],
     [
       "@token/afr-boo",
@@ -20807,6 +20955,10 @@
       15015
     ],
     [
+      "Aerial Modification",
+      17748
+    ],
+    [
       "Aerial Predation",
       14212
     ],
@@ -20833,6 +20985,10 @@
     [
       "Aeromunculus",
       11318
+    ],
+    [
+      "Aeronaut Admiral",
+      17749
     ],
     [
       "Aeronaut Cavalry",
@@ -20863,6 +21019,10 @@
       7022
     ],
     [
+      "Aether Chaser",
+      17782
+    ],
+    [
       "Aether Gust",
       10652
     ],
@@ -20871,8 +21031,24 @@
       8871
     ],
     [
+      "Aether Herder",
+      17816
+    ],
+    [
+      "Aether Inspector",
+      17750
+    ],
+    [
+      "Aether Poisoner",
+      17783
+    ],
+    [
       "Aether Spellbomb",
       15272
+    ],
+    [
+      "Aether Swooper",
+      17751
     ],
     [
       "Aether Syphon",
@@ -20895,6 +21071,10 @@
       6166
     ],
     [
+      "Aethergeode Miner",
+      17752
+    ],
+    [
       "Aetherize",
       73
     ],
@@ -20909,6 +21089,22 @@
     [
       "Aethersnipe",
       13277
+    ],
+    [
+      "Aethersphere Harvester",
+      17722
+    ],
+    [
+      "Aetherstream Leopard",
+      17817
+    ],
+    [
+      "Aethertide Whale",
+      17753
+    ],
+    [
+      "Aetherwind Basker",
+      17818
     ],
     [
       "Aetherwing, Golden-Scale Flagship",
@@ -21115,6 +21311,10 @@
       101
     ],
     [
+      "Aid from the Cowl",
+      17819
+    ],
+    [
       "Aid the Fallen",
       10919
     ],
@@ -21175,6 +21375,10 @@
       15549
     ],
     [
+      "Airdrop Aeronauts",
+      17754
+    ],
+    [
       "Airlift Chaplain",
       6689
     ],
@@ -21203,8 +21407,20 @@
       112
     ],
     [
+      "Ajani Unyielding",
+      17820
+    ],
+    [
+      "Ajani's Aid",
+      17821
+    ],
+    [
       "Ajani's Anguish",
       113
+    ],
+    [
+      "Ajani's Comrade",
+      17822
     ],
     [
       "Ajani's Influence",
@@ -21257,6 +21473,10 @@
     [
       "Ajani, Strength of the Pride",
       10657
+    ],
+    [
+      "Ajani, Valiant Protector",
+      17823
     ],
     [
       "Ajani, Wise Counselor",
@@ -24499,6 +24719,14 @@
       6294
     ],
     [
+      "Baral's Expertise",
+      17755
+    ],
+    [
+      "Baral, Chief of Compliance",
+      17756
+    ],
+    [
       "Barbarian Class",
       8551
     ],
@@ -24657,6 +24885,10 @@
     [
       "Barret Wallace",
       338
+    ],
+    [
+      "Barricade Breaker",
+      17723
     ],
     [
       "Barrier Breach",
@@ -24897,6 +25129,10 @@
     [
       "Battle Screech",
       16907
+    ],
+    [
+      "Battle at the Bridge",
+      17784
     ],
     [
       "Battle for Bretagard",
@@ -28523,6 +28759,10 @@
       17139
     ],
     [
+      "Call for Unity",
+      17757
+    ],
+    [
       "Call of the Conclave",
       15523
     ],
@@ -29835,6 +30075,10 @@
       10696
     ],
     [
+      "Chandra's Revolution",
+      17785
+    ],
+    [
       "Chandra's Spitfire",
       10697
     ],
@@ -31139,6 +31383,10 @@
       8960
     ],
     [
+      "Cogwork Assembler",
+      17724
+    ],
+    [
       "Cogwork Librarian",
       17164
     ],
@@ -31771,8 +32019,20 @@
       835
     ],
     [
+      "Consulate Crackdown",
+      17758
+    ],
+    [
+      "Consulate Dreadnought",
+      17725
+    ],
+    [
       "Consulate Skygate",
       12522
+    ],
+    [
+      "Consulate Turret",
+      17726
     ],
     [
       "Consult the Necrosages",
@@ -32309,6 +32569,10 @@
     [
       "Crack the Earth",
       15641
+    ],
+    [
+      "Crackdown Construct",
+      17727
     ],
     [
       "Cracked Skull",
@@ -33395,6 +33659,10 @@
       7249
     ],
     [
+      "Daredevil Dragster",
+      17728
+    ],
+    [
       "Daredevil, Man Without Fear",
       957
     ],
@@ -33485,6 +33753,10 @@
     [
       "Dark Inquiry",
       12224
+    ],
+    [
+      "Dark Intimations",
+      17824
     ],
     [
       "Dark Knight's Greatsword",
@@ -33853,6 +34125,10 @@
     [
       "Deadeye Duelist",
       993
+    ],
+    [
+      "Deadeye Harpooner",
+      17759
     ],
     [
       "Deadeye Plunderers",
@@ -34437,6 +34713,10 @@
     [
       "Defossilize",
       1031
+    ],
+    [
+      "Deft Dismissal",
+      17760
     ],
     [
       "Defy Gravity",
@@ -35325,6 +35605,10 @@
     [
       "Dirgur Island Dragon // Skimming Strike",
       1089
+    ],
+    [
+      "Disallow",
+      17761
     ],
     [
       "Discerning Financier",
@@ -37623,6 +37907,10 @@
       10018
     ],
     [
+      "Efficient Construction",
+      17762
+    ],
+    [
       "Efflorescence",
       1270
     ],
@@ -38597,6 +38885,10 @@
     [
       "Enraged Flamecaster",
       1343
+    ],
+    [
+      "Enraged Giant",
+      17786
     ],
     [
       "Enroot",
@@ -39579,6 +39871,10 @@
       16919
     ],
     [
+      "Exquisite Archangel",
+      17763
+    ],
+    [
       "Exsanguinate",
       1411
     ],
@@ -40219,6 +40515,10 @@
       7416
     ],
     [
+      "Fatal Push",
+      17787
+    ],
+    [
       "Fate Foretold",
       15941
     ],
@@ -40561,6 +40861,10 @@
     [
       "Felidar Cub",
       1485
+    ],
+    [
+      "Felidar Guardian",
+      17764
     ],
     [
       "Felidar Retreat",
@@ -42415,6 +42719,10 @@
       13312
     ],
     [
+      "Foundry Hornet",
+      17788
+    ],
+    [
       "Foundry Inspector",
       12850
     ],
@@ -42545,6 +42853,10 @@
     [
       "Freedom Fighter Recruit",
       14617
+    ],
+    [
+      "Freejam Regent",
+      17789
     ],
     [
       "Freelance Muscle",
@@ -44167,6 +44479,10 @@
       16490
     ],
     [
+      "Gifted Aetherborn",
+      17790
+    ],
+    [
       "Gigantic Big Bear",
       1745
     ],
@@ -44569,6 +44885,10 @@
     [
       "Glint-Horn Buccaneer",
       10743
+    ],
+    [
+      "Glint-Sleeve Siphoner",
+      17791
     ],
     [
       "Glintwing Invoker",
@@ -45479,6 +45799,14 @@
       1830
     ],
     [
+      "Gonti's Aether Heart",
+      17729
+    ],
+    [
+      "Gonti's Machinations",
+      17792
+    ],
+    [
       "Gonti, Night Minister",
       1831
     ],
@@ -46035,6 +46363,10 @@
       1872
     ],
     [
+      "Greenbelt Rampager",
+      17825
+    ],
+    [
       "Greenhouse",
       5643
     ],
@@ -46055,8 +46387,16 @@
       14036
     ],
     [
+      "Greenwheel Liberator",
+      17826
+    ],
+    [
       "Greenwood Sentinel",
       10754
+    ],
+    [
+      "Gremlin Infestation",
+      17793
     ],
     [
       "Gremlin Tamer",
@@ -47567,6 +47907,10 @@
       14513
     ],
     [
+      "Heart of Kiran",
+      17730
+    ],
+    [
       "Heart's Desire",
       10531
     ],
@@ -47907,6 +48251,10 @@
       7947
     ],
     [
+      "Herald of Anguish",
+      17794
+    ],
+    [
       "Herald of Dromoka",
       14633
     ],
@@ -48123,6 +48471,10 @@
       2027
     ],
     [
+      "Hidden Herbalists",
+      17827
+    ],
+    [
       "Hidden Lair",
       2028
     ],
@@ -48133,6 +48485,10 @@
     [
       "Hidden Nursery",
       2030
+    ],
+    [
+      "Hidden Stockpile",
+      17828
     ],
     [
       "Hidden Volcano",
@@ -48255,6 +48611,10 @@
       2043
     ],
     [
+      "Highspire Infusion",
+      17829
+    ],
+    [
       "Highway Robber",
       14154
     ],
@@ -48285,6 +48645,10 @@
     [
       "Hindering Touch",
       15748
+    ],
+    [
+      "Hinterland Drake",
+      17765
     ],
     [
       "Hinterland Harbor",
@@ -48669,6 +49033,10 @@
     [
       "Hope Tender",
       17484
+    ],
+    [
+      "Hope of Ghirapur",
+      17731
     ],
     [
       "Hopeful Initiate",
@@ -49623,6 +49991,10 @@
       14155
     ],
     [
+      "Illusionist's Stratagem",
+      17766
+    ],
+    [
       "Illusory Wrappings",
       13624
     ],
@@ -49973,6 +50345,10 @@
     [
       "Indoctrination Attendant",
       6520
+    ],
+    [
+      "Indomitable Creativity",
+      17795
     ],
     [
       "Indomitable Will",
@@ -50441,6 +50817,10 @@
     [
       "Inspiring Roar",
       12885
+    ],
+    [
+      "Inspiring Statuary",
+      17732
     ],
     [
       "Inspiring Unicorn",
@@ -50991,6 +51371,10 @@
       8106
     ],
     [
+      "Invigorated Rampage",
+      17796
+    ],
+    [
       "Invigorating Falls",
       16494
     ],
@@ -51189,6 +51573,10 @@
     [
       "Ironclad Krovod",
       10771
+    ],
+    [
+      "Ironclad Revolutionary",
+      17797
     ],
     [
       "Ironclad Slayer",
@@ -52457,6 +52845,14 @@
     [
       "Kargan Warleader",
       9548
+    ],
+    [
+      "Kari Zev's Expertise",
+      17798
+    ],
+    [
+      "Kari Zev, Skyship Raider",
+      17799
     ],
     [
       "Karlov Watchdog",
@@ -54971,12 +55367,20 @@
       7622
     ],
     [
+      "Lifecraft Awakening",
+      17830
+    ],
+    [
       "Lifecraft Cavalry",
       14661
     ],
     [
       "Lifecraft Engine",
       2491
+    ],
+    [
+      "Lifecrafter's Bestiary",
+      17733
     ],
     [
       "Lifecrafter's Gift",
@@ -55089,6 +55493,10 @@
     [
       "Lightning Mare",
       11819
+    ],
+    [
+      "Lightning Runner",
+      17800
     ],
     [
       "Lightning Shrieker",
@@ -57467,12 +57875,20 @@
       9335
     ],
     [
+      "Maulfist Revolutionary",
+      17831
+    ],
+    [
       "Mausoleum Harpy",
       12241
     ],
     [
       "Mausoleum Secrets",
       11660
+    ],
+    [
+      "Maverick Thopterist",
+      17832
     ],
     [
       "Mavinda, Students' Advocate",
@@ -57597,6 +58013,10 @@
     [
       "Mechanized Ninja Cavalry",
       2700
+    ],
+    [
+      "Mechanized Production",
+      17767
     ],
     [
       "Mechanized Warfare",
@@ -57847,6 +58267,10 @@
       10493
     ],
     [
+      "Merchant's Dockhand",
+      17734
+    ],
+    [
       "Merciless Enforcers",
       2723
     ],
@@ -58031,6 +58455,10 @@
       2729
     ],
     [
+      "Metallic Mimic",
+      17735
+    ],
+    [
       "Metallic Rebuke",
       14361
     ],
@@ -58177,6 +58605,10 @@
     [
       "Midnight Duelist",
       16669
+    ],
+    [
+      "Midnight Entourage",
+      17801
     ],
     [
       "Midnight Guard",
@@ -59283,6 +59715,10 @@
       12933
     ],
     [
+      "Monstrous Onslaught",
+      17833
+    ],
+    [
       "Monstrous Rage",
       2837
     ],
@@ -60349,6 +60785,10 @@
     [
       "Narnam Cobra",
       13928
+    ],
+    [
+      "Narnam Renegade",
+      17834
     ],
     [
       "Narrow Escape",
@@ -61615,6 +62055,10 @@
       16032
     ],
     [
+      "Oath of Ajani",
+      17835
+    ],
+    [
       "Oath of Kaya",
       11075
     ],
@@ -62839,6 +63283,10 @@
       10377
     ],
     [
+      "Outland Boar",
+      17836
+    ],
+    [
       "Outland Liberator",
       8341
     ],
@@ -63083,6 +63531,10 @@
       3085
     ],
     [
+      "Pacification Array",
+      17736
+    ],
+    [
       "Pacifism",
       3086
     ],
@@ -63241,6 +63693,10 @@
     [
       "Paradise Druid",
       11078
+    ],
+    [
+      "Paradox Engine",
+      17737
     ],
     [
       "Paradox Gardens",
@@ -63479,6 +63935,10 @@
       5885
     ],
     [
+      "Peacewalker Colossus",
+      17738
+    ],
+    [
       "Peach Garden Oath",
       15575
     ],
@@ -63509,6 +63969,10 @@
     [
       "Peel from Reality",
       16268
+    ],
+    [
+      "Peema Aether-Seer",
+      17837
     ],
     [
       "Peer Past the Veil",
@@ -63645,6 +64109,10 @@
     [
       "Perilous Myr",
       14855
+    ],
+    [
+      "Perilous Predicament",
+      17802
     ],
     [
       "Perilous Research",
@@ -64103,6 +64571,10 @@
       6059
     ],
     [
+      "Pia's Revolution",
+      17803
+    ],
+    [
       "Pia, Aether Ascetic",
       3152
     ],
@@ -64469,6 +64941,10 @@
     [
       "Planar Ally",
       8453
+    ],
+    [
+      "Planar Bridge",
+      17739
     ],
     [
       "Planar Cleansing",
@@ -66247,6 +66723,14 @@
       12637
     ],
     [
+      "Quicksmith Rebel",
+      17804
+    ],
+    [
+      "Quicksmith Spy",
+      17768
+    ],
+    [
       "Quiet Disrepair",
       17186
     ],
@@ -67227,6 +67711,10 @@
       11829
     ],
     [
+      "Ravenous Intruder",
+      17805
+    ],
+    [
       "Ravenous Lindwurm",
       9180
     ],
@@ -67585,6 +68073,10 @@
     [
       "Reckless Pangolin",
       14938
+    ],
+    [
+      "Reckless Racer",
+      17806
     ],
     [
       "Reckless Rage",
@@ -67983,6 +68475,10 @@
       3449
     ],
     [
+      "Release the Gremlins",
+      17807
+    ],
+    [
       "Release to the Wind",
       12193
     ],
@@ -68147,12 +68643,20 @@
       16369
     ],
     [
+      "Renegade Rallier",
+      17838
+    ],
+    [
       "Renegade Reaper",
       9286
     ],
     [
       "Renegade Tactics",
       15051
+    ],
+    [
+      "Renegade Wheelsmith",
+      17839
     ],
     [
       "Renegade's Getaway",
@@ -68367,6 +68871,10 @@
       7292
     ],
     [
+      "Reservoir Walker",
+      17740
+    ],
+    [
       "Resilient Khenra",
       17506
     ],
@@ -68533,6 +69041,10 @@
     [
       "Restoration Seminar",
       3494
+    ],
+    [
+      "Restoration Specialist",
+      17769
     ],
     [
       "Restorative Burst",
@@ -68947,6 +69459,10 @@
       13939
     ],
     [
+      "Ridgescale Tusker",
+      17840
+    ],
+    [
       "Ridgetop Raptor",
       12644
     ],
@@ -69225,6 +69741,14 @@
     [
       "Rishadan Cutpurse",
       16648
+    ],
+    [
+      "Rishkar's Expertise",
+      17841
+    ],
+    [
+      "Rishkar, Peema Renegade",
+      17842
     ],
     [
       "Rising Populace",
@@ -69573,6 +70097,10 @@
     [
       "Rogue Kavu",
       14942
+    ],
+    [
+      "Rogue Refiner",
+      17843
     ],
     [
       "Rogue's Gloves",
@@ -70703,6 +71231,10 @@
       14457
     ],
     [
+      "Salvage Scuttler",
+      17770
+    ],
+    [
       "Salvage Slasher",
       14713
     ],
@@ -71751,8 +72283,16 @@
       3735
     ],
     [
+      "Scrap Trawler",
+      17741
+    ],
+    [
       "Scrap Welder",
       7677
+    ],
+    [
+      "Scrapper Champion",
+      17808
     ],
     [
       "Scrappy Bruiser",
@@ -71881,6 +72421,10 @@
     [
       "Scrounger of Souls",
       12653
+    ],
+    [
+      "Scrounging Bandar",
+      17844
     ],
     [
       "Scrounging Skyray",
@@ -72221,6 +72765,10 @@
     [
       "Secret Rendezvous",
       8722
+    ],
+    [
+      "Secret Salvage",
+      17809
     ],
     [
       "Secret Tunnel",
@@ -72831,6 +73379,10 @@
       3799
     ],
     [
+      "Servo Schematic",
+      17742
+    ],
+    [
       "Seshiro's Living Legacy",
       7734
     ],
@@ -73411,6 +73963,10 @@
       7205
     ],
     [
+      "Shielded Aether Thief",
+      17771
+    ],
+    [
       "Shielded Passage",
       16727
     ],
@@ -73545,6 +74101,10 @@
     [
       "Shipwreck Marsh",
       3836
+    ],
+    [
+      "Shipwreck Moray",
+      17772
     ],
     [
       "Shipwreck Patrol",
@@ -73901,6 +74461,10 @@
     [
       "Siege Mastodon",
       10857
+    ],
+    [
+      "Siege Modification",
+      17810
     ],
     [
       "Siege Smash",
@@ -74899,6 +75463,10 @@
       3906
     ],
     [
+      "Skyship Plunderer",
+      17773
+    ],
+    [
       "Skyshroud Archer",
       14085
     ],
@@ -75253,6 +75821,10 @@
     [
       "Slumbering Walker",
       3932
+    ],
+    [
+      "Sly Requisitioner",
+      17811
     ],
     [
       "Smash",
@@ -75641,6 +76213,10 @@
     [
       "Solemn Offering",
       13015
+    ],
+    [
+      "Solemn Recruit",
+      17774
     ],
     [
       "Solemn Simulacrum",
@@ -76759,6 +77335,10 @@
       15507
     ],
     [
+      "Spire Patrol",
+      17775
+    ],
+    [
       "Spire Serpent",
       14733
     ],
@@ -76769,6 +77349,10 @@
     [
       "Spire Winder",
       12207
+    ],
+    [
+      "Spire of Industry",
+      17743
     ],
     [
       "Spirebluff Canal",
@@ -77185,6 +77769,14 @@
     [
       "Squirrelanoids",
       4082
+    ],
+    [
+      "Sram's Expertise",
+      17776
+    ],
+    [
+      "Sram, Senior Edificer",
+      17777
     ],
     [
       "Stab",
@@ -81075,16 +81667,32 @@
       4411
     ],
     [
+      "Tezzeret the Schemer",
+      17845
+    ],
+    [
       "Tezzeret's Ambition",
       16348
+    ],
+    [
+      "Tezzeret's Betrayal",
+      17846
     ],
     [
       "Tezzeret's Gatebreaker",
       11734
     ],
     [
+      "Tezzeret's Simulacrum",
+      17744
+    ],
+    [
       "Tezzeret's Strider",
       11735
+    ],
+    [
+      "Tezzeret's Touch",
+      17847
     ],
     [
       "Tezzeret, Artifice Master",
@@ -81101,6 +81709,10 @@
     [
       "Tezzeret, Cruel Machinist",
       11781
+    ],
+    [
+      "Tezzeret, Master of Metal",
+      17848
     ],
     [
       "Tezzeret, Master of the Bridge",
@@ -82241,6 +82853,10 @@
     [
       "Thopter Architect",
       6907
+    ],
+    [
+      "Thopter Arrest",
+      17778
     ],
     [
       "Thopter Fabricator",
@@ -84055,6 +84671,10 @@
       4670
     ],
     [
+      "Treasure Keeper",
+      17745
+    ],
+    [
       "Treasure Map",
       4671
     ],
@@ -84305,6 +84925,10 @@
     [
       "Troop of Ponies",
       4687
+    ],
+    [
+      "Trophy Mage",
+      17779
     ],
     [
       "Trostani Discordant",
@@ -85667,6 +86291,10 @@
       8338
     ],
     [
+      "Untethered Express",
+      17746
+    ],
+    [
       "Untimely Malfunction",
       4807
     ],
@@ -86549,6 +87177,10 @@
     [
       "Vengeful Reaper",
       9108
+    ],
+    [
+      "Vengeful Rebel",
+      17812
     ],
     [
       "Vengeful Strangler",
@@ -87991,6 +88623,10 @@
       13076
     ],
     [
+      "Walking Ballista",
+      17747
+    ],
+    [
       "Walking Bulwark",
       7208
     ],
@@ -88979,6 +89615,10 @@
       14110
     ],
     [
+      "Weldfast Engineer",
+      17813
+    ],
+    [
       "Weldfast Monitor",
       13969
     ],
@@ -89081,6 +89721,10 @@
     [
       "Whiptongue Frog",
       13970
+    ],
+    [
+      "Whir of Invention",
+      17780
     ],
     [
       "Whirling Strike",
@@ -89547,6 +90191,10 @@
       13724
     ],
     [
+      "Wind-Kin Raiders",
+      17781
+    ],
+    [
       "Wind-Scarred Crag",
       5075
     ],
@@ -89561,6 +90209,10 @@
     [
       "Windgrace Acolyte",
       12071
+    ],
+    [
+      "Winding Constrictor",
+      17849
     ],
     [
       "Windreader Sphinx",
@@ -90317,6 +90969,14 @@
     [
       "Y'shtola Rhul",
       5130
+    ],
+    [
+      "Yahenni's Expertise",
+      17814
+    ],
+    [
+      "Yahenni, Undying Partisan",
+      17815
     ],
     [
       "Yamabushi's Flame",
@@ -93709,6 +94369,24 @@
       "name": "Wurm Token",
       "subtypes": "Wurm",
       "colors": 16
+    },
+    {
+      "factory_identity": "@token/aer-gremlin",
+      "name": "Gremlin Token",
+      "subtypes": "Gremlin",
+      "colors": 8
+    },
+    {
+      "factory_identity": "@token/aer-ragavan",
+      "name": "Ragavan",
+      "subtypes": "Monkey",
+      "colors": 8
+    },
+    {
+      "factory_identity": "@token/aer-etherium-cell",
+      "name": "Etherium Cell",
+      "subtypes": "",
+      "colors": 0
     }
   ],
   "emblems": [
@@ -93861,6 +94539,9 @@
     },
     {
       "oracle_text": "As long as you control a Gideon planeswalker, you can't lose the game and your opponents can't win the game."
+    },
+    {
+      "oracle_text": "At the beginning of combat on your turn, target artifact you control becomes an artifact creature with base power and toughness 5/5."
     }
   ],
   "creature_types": [
@@ -602328,6 +603009,3700 @@
         0
       ],
       "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17718,
+      "module": "card_17718",
+      "path": "aer/token_gremlin.rs",
+      "set": "aer",
+      "category": "token",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@token/aer-gremlin",
+      "mana_cost": "",
+      "type_line": "Creature — Gremlin",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17719,
+      "module": "card_17719",
+      "path": "aer/token_ragavan.rs",
+      "set": "aer",
+      "category": "token",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@token/aer-ragavan",
+      "mana_cost": "",
+      "type_line": "Legendary Creature — Monkey",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17720,
+      "module": "card_17720",
+      "path": "aer/token_etherium_cell.rs",
+      "set": "aer",
+      "category": "token",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@token/aer-etherium-cell",
+      "mana_cost": "",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17721,
+      "module": "card_17721",
+      "path": "aer/emblem_tezzeret_the_schemer.rs",
+      "set": "aer",
+      "category": "emblem",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@emblem/aer-tezzeret-the-schemer",
+      "mana_cost": "",
+      "type_line": "Emblem — Tezzeret",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 0,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17722,
+      "module": "card_17722",
+      "path": "aer/aethersphere_harvester.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "7b3e74ad-0179-480b-871c-9e3bc30a43ff",
+      "facts_sha256": "55806742273668c81403bdfc176e67a33e2c839dd846d6534312ae973aecf7f6",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Aethersphere Harvester",
+      "mana_cost": "{3}",
+      "type_line": "Artifact — Vehicle",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Flying",
+        "Crew"
+      ],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17723,
+      "module": "card_17723",
+      "path": "aer/barricade_breaker.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "93491d5c-8579-42ed-a700-e5c6f4238dea",
+      "facts_sha256": "320955b6b347a0951dfea8b05efeadaff5232a7543aaf7303951d197d6c17d77",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Barricade Breaker",
+      "mana_cost": "{7}",
+      "type_line": "Artifact Creature — Juggernaut",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 7,
+      "oracle_keywords": [
+        "Improvise"
+      ],
+      "kind": 17,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17724,
+      "module": "card_17724",
+      "path": "aer/cogwork_assembler.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "01cebebb-050c-4b69-8a13-c569183a3cc3",
+      "facts_sha256": "67922a8f7c3dce8ebeade6f7f069835f4837f089245b3d8496e0f0eded5e020b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Cogwork Assembler",
+      "mana_cost": "{3}",
+      "type_line": "Artifact Creature — Assembly-Worker",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 17,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17725,
+      "module": "card_17725",
+      "path": "aer/consulate_dreadnought.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "bc822c9a-633f-4830-9cb3-9af6a80622e4",
+      "facts_sha256": "16d1a419612f303d2cc8f4183f36c4e1f08aae28233f911f85a6040010a70833",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Consulate Dreadnought",
+      "mana_cost": "{1}",
+      "type_line": "Artifact — Vehicle",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Crew"
+      ],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17726,
+      "module": "card_17726",
+      "path": "aer/consulate_turret.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "14d71432-c2e6-4c81-92ef-cf98e1fcf5f8",
+      "facts_sha256": "a7dae632ebde6a64bc232115e869fbd9a9f0abcbc65cd191224074e85da39581",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Consulate Turret",
+      "mana_cost": "{3}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17727,
+      "module": "card_17727",
+      "path": "aer/crackdown_construct.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "bccbd5ae-4e3f-43ee-a51b-d0ec2c645238",
+      "facts_sha256": "063e9b5852777cfe9d62bdd8c2c5d542f9ef5b7ae54db89618144f5d8a088d6e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Crackdown Construct",
+      "mana_cost": "{4}",
+      "type_line": "Artifact Creature — Construct",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 17,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17728,
+      "module": "card_17728",
+      "path": "aer/daredevil_dragster.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "6aa96a6e-9a88-4662-aa26-b4c16c0ef650",
+      "facts_sha256": "8b6e8d295386e69e1aa6431cb59a7a279a8964feb795b4be70a59ce00be0ecbe",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Daredevil Dragster",
+      "mana_cost": "{3}",
+      "type_line": "Artifact — Vehicle",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Crew"
+      ],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17729,
+      "module": "card_17729",
+      "path": "aer/gonti_s_aether_heart.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "69428825-3c40-486d-b051-14e97a598ce6",
+      "facts_sha256": "2c2cdc076eca30dfbc549aa903b57361d30879057d859bac1bd8aae140113fcf",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Gonti's Aether Heart",
+      "mana_cost": "{6}",
+      "type_line": "Legendary Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 6,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17730,
+      "module": "card_17730",
+      "path": "aer/heart_of_kiran.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "e2ee410f-2467-4f1f-84a0-8a79faedc0b3",
+      "facts_sha256": "db88fcad6f42f3cddbd2aa984a6eaeaae1d891ad1e94ca0271d33431cda238a0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Heart of Kiran",
+      "mana_cost": "{2}",
+      "type_line": "Legendary Artifact — Vehicle",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Flying",
+        "Vigilance",
+        "Crew"
+      ],
+      "kind": 16,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17731,
+      "module": "card_17731",
+      "path": "aer/hope_of_ghirapur.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "1a20e805-c80b-4710-917b-706d29ec395e",
+      "facts_sha256": "74b65b9a5053fdc99462760fab2ed2343400e37c9b902a0f122c76281b30ee97",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Hope of Ghirapur",
+      "mana_cost": "{1}",
+      "type_line": "Legendary Artifact Creature — Thopter",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 17,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17732,
+      "module": "card_17732",
+      "path": "aer/inspiring_statuary.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "78b2b68d-6e27-49f3-8373-6e19faf6f679",
+      "facts_sha256": "97bb995f3f2164a4f459fdf37b49c797484947cf9563a07f2574afde2619e206",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Inspiring Statuary",
+      "mana_cost": "{3}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17733,
+      "module": "card_17733",
+      "path": "aer/lifecrafter_s_bestiary.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "5f2a3797-28aa-4c7a-ba2b-fd243a1747fd",
+      "facts_sha256": "ce4115a41b1204d9d3165323ab97c5cd4d651f2b1726630fa6e32e7193759964",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Lifecrafter's Bestiary",
+      "mana_cost": "{3}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Scry"
+      ],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17734,
+      "module": "card_17734",
+      "path": "aer/merchant_s_dockhand.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "7cd95b92-8828-4b84-be58-4ce3e948dc8c",
+      "facts_sha256": "a995ba544828bfa9048ddb96ca7c5cdceebaf5c13c57b1cf3d165b1b5d0bf831",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Merchant's Dockhand",
+      "mana_cost": "{1}",
+      "type_line": "Artifact Creature — Construct",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 17,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17735,
+      "module": "card_17735",
+      "path": "aer/metallic_mimic.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "1f91297a-ec2b-4ea8-9198-aa1daac20ff8",
+      "facts_sha256": "5848acee701c2ed6ad72656ad31fdbc74905a55726145519976be8f02245d7eb",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Metallic Mimic",
+      "mana_cost": "{2}",
+      "type_line": "Artifact Creature — Shapeshifter",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 17,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17736,
+      "module": "card_17736",
+      "path": "aer/pacification_array.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "b2c14195-2747-490e-99ef-5b71048ff51a",
+      "facts_sha256": "3eb2388cdbc6cb09f2c686bb955d6ea09c5e4e3a14692ed5f1fc482c06f83b0b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Pacification Array",
+      "mana_cost": "{1}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17737,
+      "module": "card_17737",
+      "path": "aer/paradox_engine.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "d38937a6-ab1c-4de8-a278-d81a6ce0d921",
+      "facts_sha256": "7d66207f0812a89cb9e96f916385ffaf582cf497b2f2755754552c28109ad304",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Paradox Engine",
+      "mana_cost": "{5}",
+      "type_line": "Legendary Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17738,
+      "module": "card_17738",
+      "path": "aer/peacewalker_colossus.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "f89f7c7d-6eb3-4335-b9df-0ccaa9c50558",
+      "facts_sha256": "413a9b65e1e495d22b5f4fa60dc07719b68c3f4052e94bbe397dc43ec20a86c7",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Peacewalker Colossus",
+      "mana_cost": "{3}",
+      "type_line": "Artifact — Vehicle",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Crew"
+      ],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17739,
+      "module": "card_17739",
+      "path": "aer/planar_bridge.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "853c6cc0-ed2b-4d65-add1-2449ade8cf68",
+      "facts_sha256": "9dc8e0dae5409cdefe820227e668ebde8e3903eb70463658a3d3b4f6c3f9b80d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Planar Bridge",
+      "mana_cost": "{6}",
+      "type_line": "Legendary Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 6,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17740,
+      "module": "card_17740",
+      "path": "aer/reservoir_walker.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "7177361a-f86f-4a50-b517-229cb1eaac07",
+      "facts_sha256": "cfa79a5b33bd02072cb4a79aa77e358dea7cb093bfde0d719d7091c77ebefed4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Reservoir Walker",
+      "mana_cost": "{5}",
+      "type_line": "Artifact Creature — Construct",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [],
+      "kind": 17,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17741,
+      "module": "card_17741",
+      "path": "aer/scrap_trawler.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "164f3f85-21fc-40b7-9871-4f303ba98428",
+      "facts_sha256": "93169620d5569b9fe72537912e87c6276da9482ae033d5f04a60da1233eed7b4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Scrap Trawler",
+      "mana_cost": "{3}",
+      "type_line": "Artifact Creature — Construct",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 17,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17742,
+      "module": "card_17742",
+      "path": "aer/servo_schematic.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "6b8c6104-c537-4025-83e2-e89c8668f3ba",
+      "facts_sha256": "7943dde4a03b311413e3eb5bc5f14d4c42076ad4b49a27cb3966c8ae9e64e7b0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Servo Schematic",
+      "mana_cost": "{2}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17743,
+      "module": "card_17743",
+      "path": "aer/spire_of_industry.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "55a519b4-61cb-448a-875b-4d6dbe00580f",
+      "facts_sha256": "ce7731d1d1b4fe2c0848bd8757dbd1d0b0ceab7bc807ad82ac4370eb855ad4e9",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Spire of Industry",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17744,
+      "module": "card_17744",
+      "path": "aer/tezzeret_s_simulacrum.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "dd886509-7455-4c8f-976f-0f5fafcb97be",
+      "facts_sha256": "f7af0d20584d6bb24f9a44e901b44c99a56a2c9bc99cb003680ba74ea5da295f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Tezzeret's Simulacrum",
+      "mana_cost": "{3}",
+      "type_line": "Artifact Creature — Golem",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 17,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17745,
+      "module": "card_17745",
+      "path": "aer/treasure_keeper.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "3ef7e4c3-f87b-442d-8680-39673ede07e3",
+      "facts_sha256": "08c40f7bc129ba4f2617ad2ed24902960f7f2e19c9866a19eee7f1bfbb911d37",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Treasure Keeper",
+      "mana_cost": "{4}",
+      "type_line": "Artifact Creature — Construct",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 17,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17746,
+      "module": "card_17746",
+      "path": "aer/untethered_express.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "652f049d-770e-4bd7-b65f-fe56e618366a",
+      "facts_sha256": "6941e29a7fad336d3d6421f2973e2950d1f47dc0ed1e4756bb5824fa01694d59",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Untethered Express",
+      "mana_cost": "{4}",
+      "type_line": "Artifact — Vehicle",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Crew",
+        "Trample"
+      ],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17747,
+      "module": "card_17747",
+      "path": "aer/walking_ballista.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "4b515bb0-f275-4400-8032-3173b799ab40",
+      "facts_sha256": "4398d7bcf320c80646111fb21cb90abbbfdf1d9ab2c2ab55a3b7616a455f356d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Walking Ballista",
+      "mana_cost": "{X}{X}",
+      "type_line": "Artifact Creature — Construct",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 17,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17748,
+      "module": "card_17748",
+      "path": "aer/aerial_modification.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "290cd0b1-55d6-4b30-962d-075a6f75d562",
+      "facts_sha256": "433877021fd98a0f7c80c8097b7de8fb5f7662911fe0b1628b67fa1d57e4037a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Aerial Modification",
+      "mana_cost": "{4}{W}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17749,
+      "module": "card_17749",
+      "path": "aer/aeronaut_admiral.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "dcde1a62-33a5-4454-a389-9bf7a3521a4c",
+      "facts_sha256": "b2770b893cbeeb0f2a3669fcd1e6062e8eab0afb192f660a9bf095975cc532f7",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Aeronaut Admiral",
+      "mana_cost": "{3}{W}",
+      "type_line": "Creature — Human Pilot",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17750,
+      "module": "card_17750",
+      "path": "aer/aether_inspector.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "9373a176-a5e9-4fdc-906b-bc6aef657e5b",
+      "facts_sha256": "6ef9a0315f7fe9d17dc0f2147a0b0fd16b3fc53126f14556fadfcce3d5dfc9d9",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Aether Inspector",
+      "mana_cost": "{3}{W}",
+      "type_line": "Creature — Dwarf Artificer",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Vigilance"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17751,
+      "module": "card_17751",
+      "path": "aer/aether_swooper.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "f7ed301a-dce7-49d0-a68a-d3a099201f65",
+      "facts_sha256": "18d23e833a63230fcf4d1d3d029b11c2e750c32caf82419015eab9a5d066930a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Aether Swooper",
+      "mana_cost": "{1}{U}",
+      "type_line": "Creature — Vedalken Artificer",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17752,
+      "module": "card_17752",
+      "path": "aer/aethergeode_miner.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "92045f6c-9ec2-4bf0-826c-e21ef253011c",
+      "facts_sha256": "fde3a4c9654b401d1677637f5cd599e41227dbcfe0be2bb412506211a8b4c3a8",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Aethergeode Miner",
+      "mana_cost": "{1}{W}",
+      "type_line": "Creature — Dwarf Scout",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17753,
+      "module": "card_17753",
+      "path": "aer/aethertide_whale.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "53b2c8f2-db9a-4ab0-a4e8-17385b2fa3bd",
+      "facts_sha256": "025bc5b50fa2ce98e08c1e65d9f40589d6ae316194ee5cf4a4605f9fc9755ef5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Aethertide Whale",
+      "mana_cost": "{4}{U}{U}",
+      "type_line": "Creature — Whale",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17754,
+      "module": "card_17754",
+      "path": "aer/airdrop_aeronauts.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "009a399b-c78e-475b-8bc3-7db2afc9d676",
+      "facts_sha256": "54eebc72a821ade91de3b9dbeb1b1e8a2cc25a76a24291970039095279fd9ef7",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Airdrop Aeronauts",
+      "mana_cost": "{3}{W}{W}",
+      "type_line": "Creature — Dwarf Scout",
+      "colored": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Flying",
+        "Revolt"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17755,
+      "module": "card_17755",
+      "path": "aer/baral_s_expertise.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "a1cdcb8c-1e12-4d39-aa4a-db678a80df9c",
+      "facts_sha256": "8fce362fd3c3cf3e0ea114aa86f772f753e2ad5b6ad2f9374b92a38b23c1b9f3",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Baral's Expertise",
+      "mana_cost": "{3}{U}{U}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17756,
+      "module": "card_17756",
+      "path": "aer/baral_chief_of_compliance.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "baf80db7-2ca8-4bfc-b5b6-25ed51878dd7",
+      "facts_sha256": "699d7dfcae2a5a47370c606981a8621d515cb32bc347d7800e3ae7d0aee48d47",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Baral, Chief of Compliance",
+      "mana_cost": "{1}{U}",
+      "type_line": "Legendary Creature — Human Wizard",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17757,
+      "module": "card_17757",
+      "path": "aer/call_for_unity.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "288d5415-ef44-400f-ab88-7c8a4deaaf4b",
+      "facts_sha256": "9e6f71725285169aaf8f6dbab6ffbdc0281d219f164cf40e48357287c786cad8",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Call for Unity",
+      "mana_cost": "{3}{W}{W}",
+      "type_line": "Enchantment",
+      "colored": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Revolt"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17758,
+      "module": "card_17758",
+      "path": "aer/consulate_crackdown.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "128f7e5a-17e0-4069-a185-c9f874c7d234",
+      "facts_sha256": "4b50cd575748987ad39a21dbaae44606737dab48dd30a87ada8671f7015de773",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Consulate Crackdown",
+      "mana_cost": "{3}{W}{W}",
+      "type_line": "Enchantment",
+      "colored": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17759,
+      "module": "card_17759",
+      "path": "aer/deadeye_harpooner.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "959e1f72-4ba2-4c87-95d1-ca0265dc128c",
+      "facts_sha256": "d4fd233aa45316b3d85cfd3a14ce0f8575a415a1fba130efbdd02241d4b49a45",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Deadeye Harpooner",
+      "mana_cost": "{2}{W}",
+      "type_line": "Creature — Dwarf Warrior",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Revolt"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17760,
+      "module": "card_17760",
+      "path": "aer/deft_dismissal.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "7cbe863a-6654-4f54-b4ec-e1040e830174",
+      "facts_sha256": "5b2ed3a5dd8887e05c8e9e47100137237ac3b31cd026245aade52d0bab5aa4bc",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Deft Dismissal",
+      "mana_cost": "{3}{W}",
+      "type_line": "Instant",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17761,
+      "module": "card_17761",
+      "path": "aer/disallow.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "88b51e15-6630-4e14-a6b8-db0aa12e34ef",
+      "facts_sha256": "9a0324a8f781a61f4a5e3f23fcb0a0c8ee035bbdee8ea000bc536d4178f51490",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Disallow",
+      "mana_cost": "{1}{U}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17762,
+      "module": "card_17762",
+      "path": "aer/efficient_construction.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "5af48f87-7b94-44de-90e3-91f10ced00d3",
+      "facts_sha256": "4849139caa4dc16efa7581a588ef44e5f812db54e9a630d0da09a855ca508bca",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Efficient Construction",
+      "mana_cost": "{3}{U}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17763,
+      "module": "card_17763",
+      "path": "aer/exquisite_archangel.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "472efb69-47c8-4c93-b60a-f6dba4364b8c",
+      "facts_sha256": "fba935477c018a86a4344de78787cd61b3ab6e40bb716231654229581d1db466",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Exquisite Archangel",
+      "mana_cost": "{5}{W}{W}",
+      "type_line": "Creature — Angel",
+      "colored": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17764,
+      "module": "card_17764",
+      "path": "aer/felidar_guardian.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "33869ba6-13e5-4e48-8963-92f7965648fb",
+      "facts_sha256": "101b39890cf7fdf00aba1287b9f9314592122bfeb8fe45e16c88d09d4533f169",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Felidar Guardian",
+      "mana_cost": "{3}{W}",
+      "type_line": "Creature — Cat Beast",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17765,
+      "module": "card_17765",
+      "path": "aer/hinterland_drake.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "f457f182-69d0-468d-9bf0-7170363bac26",
+      "facts_sha256": "2ca09a47b9471d5b046d18005d3ae30a2d66eb04d27e1254a3c11e3fa74c51c5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Hinterland Drake",
+      "mana_cost": "{2}{U}",
+      "type_line": "Creature — Drake",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17766,
+      "module": "card_17766",
+      "path": "aer/illusionist_s_stratagem.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "1225bee2-c829-4a93-9f75-3495277c23bc",
+      "facts_sha256": "eeabebf4227bf0bf8fc150dca5cf607213b63175509ae0779b4feb9b4d279c4d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Illusionist's Stratagem",
+      "mana_cost": "{3}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17767,
+      "module": "card_17767",
+      "path": "aer/mechanized_production.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "39d8406a-90c3-460c-b4e8-0f590573db51",
+      "facts_sha256": "0489d7509549532db1ab61986b8ec3d7c50de9fcbf524e9ac36945e4c49bce0a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Mechanized Production",
+      "mana_cost": "{2}{U}{U}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17768,
+      "module": "card_17768",
+      "path": "aer/quicksmith_spy.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "54250029-1bd7-4caf-a839-9497607ce725",
+      "facts_sha256": "b0737ab146bbb0c2d0f21e4afc8bd3ec27ee58c9867e939caeaba8b402660054",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Quicksmith Spy",
+      "mana_cost": "{3}{U}",
+      "type_line": "Creature — Human Artificer",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17769,
+      "module": "card_17769",
+      "path": "aer/restoration_specialist.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "36f71d49-0f64-4b5d-b1ee-bb0af5e9db9a",
+      "facts_sha256": "017872461e019178604c8bdf40ebd12fc6ef687e7d8a9242fdb8c4c813355539",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Restoration Specialist",
+      "mana_cost": "{1}{W}",
+      "type_line": "Creature — Dwarf Artificer",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17770,
+      "module": "card_17770",
+      "path": "aer/salvage_scuttler.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "01a6f8e6-439b-4de4-9f0a-21a035fd849e",
+      "facts_sha256": "9ca849c0bb5c8e0a05d606ef596e156fe773c6c4632234e4e527723c6b8eb4e2",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Salvage Scuttler",
+      "mana_cost": "{4}{U}",
+      "type_line": "Creature — Crab",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17771,
+      "module": "card_17771",
+      "path": "aer/shielded_aether_thief.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "514df71a-138f-460f-a03c-bd1af8e146e2",
+      "facts_sha256": "16d602b09a543b4dee0eefcc7fc0e8e05418a9ed7348cd204baf6fa1ce32392f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Shielded Aether Thief",
+      "mana_cost": "{1}{U}",
+      "type_line": "Creature — Vedalken Rogue",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Flash"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17772,
+      "module": "card_17772",
+      "path": "aer/shipwreck_moray.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "6c0b07c4-bb7c-4100-81e5-b0ee95d18625",
+      "facts_sha256": "d19fa165373660dad34e236b3f8116a2e1b53ec81a8d04f6eb71b01e9e25f9cd",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Shipwreck Moray",
+      "mana_cost": "{3}{U}",
+      "type_line": "Creature — Fish",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17773,
+      "module": "card_17773",
+      "path": "aer/skyship_plunderer.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "c5e47644-c72c-40f9-b65f-57fcea075466",
+      "facts_sha256": "b720f863f0f2da601b9771964a3bd545ca1843f942d473d9406048e4cdda3dcb",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Skyship Plunderer",
+      "mana_cost": "{1}{U}",
+      "type_line": "Creature — Human Pirate",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17774,
+      "module": "card_17774",
+      "path": "aer/solemn_recruit.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "cf747d6e-05ae-484d-9e72-1d0fb71fd4ff",
+      "facts_sha256": "f1feb2e82a87148bceea6d8e312fc3d809cc3a164ff5046fbb11d9168b94e115",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Solemn Recruit",
+      "mana_cost": "{1}{W}{W}",
+      "type_line": "Creature — Dwarf Warrior",
+      "colored": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Revolt",
+        "Double strike"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17775,
+      "module": "card_17775",
+      "path": "aer/spire_patrol.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "afacd2b1-1733-4b28-b834-71a31149fa00",
+      "facts_sha256": "61c9b3efd0908a1bd2211cbebf31192a8ccc5de4c04cf07334a3064f0570be58",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Spire Patrol",
+      "mana_cost": "{2}{W}{U}",
+      "type_line": "Creature — Human Soldier",
+      "colored": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17776,
+      "module": "card_17776",
+      "path": "aer/sram_s_expertise.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "5cd17347-5558-46f9-b8bb-ae5deeb1f229",
+      "facts_sha256": "e320328a41d194ab0f78798e4e0fa71006167fdb7d151e396dc41214d2e8fcd0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sram's Expertise",
+      "mana_cost": "{2}{W}{W}",
+      "type_line": "Sorcery",
+      "colored": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17777,
+      "module": "card_17777",
+      "path": "aer/sram_senior_edificer.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "7e00b0cd-d212-4604-ba07-da21f4fe00b0",
+      "facts_sha256": "71ef74b3e98ef031d9817c633b527b2261bd927595757692fc0cb379f8a0607b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sram, Senior Edificer",
+      "mana_cost": "{1}{W}",
+      "type_line": "Legendary Creature — Dwarf Advisor",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17778,
+      "module": "card_17778",
+      "path": "aer/thopter_arrest.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "9b9cc771-3988-41af-a49e-f3bb7a8e397c",
+      "facts_sha256": "cd130dc8ae24b5e15bd8eef7f5ef3cbb7058b4039a9bddcbc571ba1e78029fbe",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Thopter Arrest",
+      "mana_cost": "{2}{W}",
+      "type_line": "Enchantment",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17779,
+      "module": "card_17779",
+      "path": "aer/trophy_mage.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "08afc0d7-192f-4ab6-b6a0-c4265cf5e225",
+      "facts_sha256": "6dd341dacc105d157769246b1543cfcc0eb00774c65ffa0d7834551abb79d80a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Trophy Mage",
+      "mana_cost": "{2}{U}",
+      "type_line": "Creature — Human Wizard",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17780,
+      "module": "card_17780",
+      "path": "aer/whir_of_invention.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "152b91c9-cc07-4ca8-944f-9bc2242a2283",
+      "facts_sha256": "efc1ad52ed361d4cf915b0eb24f07b6f20ec91f9e13a45965709b7291e007b44",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Whir of Invention",
+      "mana_cost": "{X}{U}{U}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Improvise"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17781,
+      "module": "card_17781",
+      "path": "aer/wind_kin_raiders.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "74dcff4f-c126-4bbb-b6f0-3f3315bc95fe",
+      "facts_sha256": "b82502fb888afcf1579b8bef7d0cabff0d35de40b43addd887833a00c320d159",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Wind-Kin Raiders",
+      "mana_cost": "{4}{U}{U}",
+      "type_line": "Creature — Human Artificer",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Flying",
+        "Improvise"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17782,
+      "module": "card_17782",
+      "path": "aer/aether_chaser.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "8aab0b55-2779-43c7-a3ee-151b8e5c72f3",
+      "facts_sha256": "649cc2da4a80dc5c693c3be6afbd50a0bf56f3151e087b1a78aeba5b23b16624",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Aether Chaser",
+      "mana_cost": "{1}{R}",
+      "type_line": "Creature — Human Artificer",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "First strike"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17783,
+      "module": "card_17783",
+      "path": "aer/aether_poisoner.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "73757d44-7889-416b-94d2-e730e601ace3",
+      "facts_sha256": "5bfce31324d45417af00e2a79f645e45e38e6b5bf07ddf279ab909434cb3896c",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Aether Poisoner",
+      "mana_cost": "{1}{B}",
+      "type_line": "Creature — Human Artificer",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Deathtouch"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17784,
+      "module": "card_17784",
+      "path": "aer/battle_at_the_bridge.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "3d63ad3a-4e9f-4968-a576-4be063f4ecbf",
+      "facts_sha256": "593ea67ad581e16de9cec61087be22a994a6a9a31a84f62d92d50a8b261cee05",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Battle at the Bridge",
+      "mana_cost": "{X}{B}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Improvise"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17785,
+      "module": "card_17785",
+      "path": "aer/chandra_s_revolution.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "f72d2074-2f32-4b56-a172-947bf6104fae",
+      "facts_sha256": "766b147f8b7f54313b7f147511c1d12e75ed64ea4e5e4605b51235f767f599e5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Chandra's Revolution",
+      "mana_cost": "{3}{R}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17786,
+      "module": "card_17786",
+      "path": "aer/enraged_giant.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "dbf4e56e-57dd-4f41-95a9-8b9b096274ec",
+      "facts_sha256": "907d407a6bafded38f6ed5641b61ee73e1c7db3b36ace352079f33c887363679",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Enraged Giant",
+      "mana_cost": "{5}{R}",
+      "type_line": "Creature — Giant",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [
+        "Improvise",
+        "Haste",
+        "Trample"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17787,
+      "module": "card_17787",
+      "path": "aer/fatal_push.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "16437a83-be52-44cd-a768-a767c9347eb2",
+      "facts_sha256": "d54ba8eb7b3185bb236390cc29f831b5d28f1d99627adfe51457829c766de4b3",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Fatal Push",
+      "mana_cost": "{B}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Revolt"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17788,
+      "module": "card_17788",
+      "path": "aer/foundry_hornet.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "e5342529-dc1a-4ebb-a0fd-843e01147402",
+      "facts_sha256": "608f29997fa36ec402b7480f84d030e64602cf3c2225c3264d416ef039d111fc",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Foundry Hornet",
+      "mana_cost": "{3}{B}",
+      "type_line": "Creature — Insect",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17789,
+      "module": "card_17789",
+      "path": "aer/freejam_regent.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "87a72c3d-e787-4dd8-b934-4fff4573af6c",
+      "facts_sha256": "5fef1ee4b0b0a9b3c2c95a2a8b27505b8c8b2ed96d55bb0268815aad4c2d8f77",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Freejam Regent",
+      "mana_cost": "{4}{R}{R}",
+      "type_line": "Creature — Cat Dragon",
+      "colored": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Flying",
+        "Improvise"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17790,
+      "module": "card_17790",
+      "path": "aer/gifted_aetherborn.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "0c6a6587-2b3f-40d1-a5f2-06128da0d52e",
+      "facts_sha256": "2cd94f73fcb0a34829f61ee3f1145c8ecc41132eb49b47b71a8063c8f91433c5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Gifted Aetherborn",
+      "mana_cost": "{B}{B}",
+      "type_line": "Creature — Aetherborn Vampire",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Lifelink",
+        "Deathtouch"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17791,
+      "module": "card_17791",
+      "path": "aer/glint_sleeve_siphoner.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "ea34ec71-2f3b-4119-937d-4629cbf7ac5e",
+      "facts_sha256": "46a806c445c642ae58b92ec079a99b5ddc8b9efb6c2607d2b14f4bbf613ce1e2",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Glint-Sleeve Siphoner",
+      "mana_cost": "{1}{B}",
+      "type_line": "Creature — Human Rogue",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Menace"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17792,
+      "module": "card_17792",
+      "path": "aer/gonti_s_machinations.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "4e6238d8-bd6a-4952-a7dd-9c41a78a2cba",
+      "facts_sha256": "22ee54a8d418628da958f5ad472c54593fd277851f54f7e3eca9f2588355f290",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Gonti's Machinations",
+      "mana_cost": "{B}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17793,
+      "module": "card_17793",
+      "path": "aer/gremlin_infestation.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "94fa21f1-826a-4d51-9ccd-d72e5cf13f3d",
+      "facts_sha256": "08f0450181a9f5d5aa52ea3f332af1807f628cb63423450115e889fc69520cbd",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Gremlin Infestation",
+      "mana_cost": "{3}{R}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17794,
+      "module": "card_17794",
+      "path": "aer/herald_of_anguish.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "97b559fe-b09d-4883-9509-c45ace2d8487",
+      "facts_sha256": "65a3a7387680a99b289a99c8a921a685040f5c1923299c7a464ba73f02bc1e57",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Herald of Anguish",
+      "mana_cost": "{5}{B}{B}",
+      "type_line": "Creature — Demon",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [
+        "Flying",
+        "Improvise"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17795,
+      "module": "card_17795",
+      "path": "aer/indomitable_creativity.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "e2161ae2-e5d2-4a56-85d4-d2214c5b3e2e",
+      "facts_sha256": "7827b146b1cbe5df98f74924b47212424daa8df2b50a65155c8652df17642ea0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Indomitable Creativity",
+      "mana_cost": "{X}{R}{R}{R}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        3,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17796,
+      "module": "card_17796",
+      "path": "aer/invigorated_rampage.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "d1a665f1-b06f-4775-bcb1-c57a476fa651",
+      "facts_sha256": "c57285b9eba59ae584d95629907cc5674e52ad0748f2ff7715b878c399723d25",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Invigorated Rampage",
+      "mana_cost": "{1}{R}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17797,
+      "module": "card_17797",
+      "path": "aer/ironclad_revolutionary.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "382109c5-fd08-4e82-b898-2a387181b470",
+      "facts_sha256": "74c89e3016b7c85a4708a0e9b36db2beed2ca5b88309bc5f768df1dd1976932a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ironclad Revolutionary",
+      "mana_cost": "{4}{B}{B}",
+      "type_line": "Creature — Aetherborn Artificer",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17798,
+      "module": "card_17798",
+      "path": "aer/kari_zev_s_expertise.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "e0de0121-6185-45c5-9d88-a415b07347e0",
+      "facts_sha256": "ce30a9aabd57a49379034de6d571054b153bed83ca2f178e1940dab5437a394b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Kari Zev's Expertise",
+      "mana_cost": "{1}{R}{R}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17799,
+      "module": "card_17799",
+      "path": "aer/kari_zev_skyship_raider.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "786baa29-afd4-40f0-95c8-920a972b9175",
+      "facts_sha256": "8a42b19475bba1252d310b6a861e0bfa0902af22feefbcdc924d7f8468a4ff70",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Kari Zev, Skyship Raider",
+      "mana_cost": "{1}{R}",
+      "type_line": "Legendary Creature — Human Pirate",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "First strike",
+        "Menace"
+      ],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17800,
+      "module": "card_17800",
+      "path": "aer/lightning_runner.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "2f82b232-21ff-44cc-bc35-0999a1d1c52f",
+      "facts_sha256": "aa5772f1e69c2ad40d2bde4fbc75a497ea4837a46b6cdeda44720121a50f5e9b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Lightning Runner",
+      "mana_cost": "{3}{R}{R}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Haste",
+        "Double strike"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17801,
+      "module": "card_17801",
+      "path": "aer/midnight_entourage.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "02d6b7f6-1fe0-4a93-8385-69ab160ab732",
+      "facts_sha256": "6cc7e9c4cec33070eeea508e2651eadb115ae90d871f1a4a7763a5dcaba8ca9e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Midnight Entourage",
+      "mana_cost": "{2}{B}{B}",
+      "type_line": "Creature — Aetherborn Rogue",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17802,
+      "module": "card_17802",
+      "path": "aer/perilous_predicament.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "169728d6-7820-4a6d-a815-70714ad3e887",
+      "facts_sha256": "93762e69bee06c2f8c48f7c3c26d5e88e08912ad48c806348f3b7d271c83a23f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Perilous Predicament",
+      "mana_cost": "{4}{B}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17803,
+      "module": "card_17803",
+      "path": "aer/pia_s_revolution.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "edce515d-828e-49ae-8651-6d14f7470a62",
+      "facts_sha256": "59cd104c6301884ae2875eca9cf5ecea75583b1366cdf559fc2e3c4f7186344a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Pia's Revolution",
+      "mana_cost": "{2}{R}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17804,
+      "module": "card_17804",
+      "path": "aer/quicksmith_rebel.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "d69594fc-9250-41e7-a170-d4705615312c",
+      "facts_sha256": "22545745db721bb3c67ab64fe9e307524840e1e05c9732b7582857daaab7520b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Quicksmith Rebel",
+      "mana_cost": "{3}{R}",
+      "type_line": "Creature — Human Artificer",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17805,
+      "module": "card_17805",
+      "path": "aer/ravenous_intruder.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "06a94ea3-6cda-42fe-ba3b-40a0e9044f8e",
+      "facts_sha256": "3059080d3d3d04c9f6d7fd7c24d1fb99c17cddb813583fd64884adccdc01c9fb",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ravenous Intruder",
+      "mana_cost": "{1}{R}",
+      "type_line": "Creature — Gremlin",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17806,
+      "module": "card_17806",
+      "path": "aer/reckless_racer.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "d9a09e7f-6bef-4e75-b5c7-cea20a69cf02",
+      "facts_sha256": "dbd4acb6acfd1de9643ebb5bbc147b0cd92e25e7d404a0f1cbbc3f1de42465b7",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Reckless Racer",
+      "mana_cost": "{2}{R}",
+      "type_line": "Creature — Human Pilot",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "First strike"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17807,
+      "module": "card_17807",
+      "path": "aer/release_the_gremlins.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "3b583358-d0d5-4f53-b06c-c6439156e684",
+      "facts_sha256": "5a375d87ce1a8f2ef1041466ec7aa6ad53539a572caa92f603b3c2124b619acf",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Release the Gremlins",
+      "mana_cost": "{X}{X}{R}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17808,
+      "module": "card_17808",
+      "path": "aer/scrapper_champion.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "4fa99dc1-c2d2-4b21-8511-e3d86626609d",
+      "facts_sha256": "e1a64ff86ef9b3f06577493b13d4cf2a43ffb7d5d2c00213016513a58958ddca",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Scrapper Champion",
+      "mana_cost": "{3}{R}",
+      "type_line": "Creature — Human Artificer",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Double strike"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17809,
+      "module": "card_17809",
+      "path": "aer/secret_salvage.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "f42fa525-dd17-448a-b0c3-29b90db2e30e",
+      "facts_sha256": "109c277ce5b73b7f999292c416ee4f44e18b12098faa9fbf3582623d626aee66",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Secret Salvage",
+      "mana_cost": "{3}{B}{B}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17810,
+      "module": "card_17810",
+      "path": "aer/siege_modification.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "ac6cf9a7-732d-4ff0-9e88-aae97a2ff169",
+      "facts_sha256": "f1d68091d9ad22e789c600f236b50b77e15e130db22c51fbd5768a12bb6137e7",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Siege Modification",
+      "mana_cost": "{1}{R}{R}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17811,
+      "module": "card_17811",
+      "path": "aer/sly_requisitioner.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "15ea4698-86b4-47c5-a9a7-60af16063a61",
+      "facts_sha256": "6f7b11fb97b8f3e95e5e40ec9296a6f53d906cabfe686f2a22611e3427f00d6a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sly Requisitioner",
+      "mana_cost": "{4}{B}",
+      "type_line": "Creature — Human Artificer",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Improvise"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17812,
+      "module": "card_17812",
+      "path": "aer/vengeful_rebel.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "273bf1a8-42a9-4db5-bd83-06db4cb5e5df",
+      "facts_sha256": "bd1a2038b4213e0286a931b9dfefc8f5a414ce975b95cfb712c2ce3c84605acb",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Vengeful Rebel",
+      "mana_cost": "{2}{B}",
+      "type_line": "Creature — Aetherborn Warrior",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Revolt"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17813,
+      "module": "card_17813",
+      "path": "aer/weldfast_engineer.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "74adb283-9bef-4a6f-9489-bcfcba53e8d7",
+      "facts_sha256": "a32668325616aab37be847b261b5f66d7de0729fa4c4087b5aaf0f27a861d4bf",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Weldfast Engineer",
+      "mana_cost": "{1}{B}{R}",
+      "type_line": "Creature — Human Artificer",
+      "colored": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17814,
+      "module": "card_17814",
+      "path": "aer/yahenni_s_expertise.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "692babfa-9b74-415e-a560-abae4ccb006b",
+      "facts_sha256": "d243dc56de8987fb83bc90b7dcfd25d1721297a8b0247b63adc7ebbd93a5540e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Yahenni's Expertise",
+      "mana_cost": "{2}{B}{B}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17815,
+      "module": "card_17815",
+      "path": "aer/yahenni_undying_partisan.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "fdba89eb-1cf5-46e6-9d09-1adb9bc40fcd",
+      "facts_sha256": "83c897ad76a7bd46e52d55d39eaed7308e6f31efd08e38aa7ed4504453c28d03",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Yahenni, Undying Partisan",
+      "mana_cost": "{2}{B}",
+      "type_line": "Legendary Creature — Aetherborn Vampire",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Haste"
+      ],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17816,
+      "module": "card_17816",
+      "path": "aer/aether_herder.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "be89a032-8ade-4048-b95d-76e958dca330",
+      "facts_sha256": "3f7e2550beb6c951a5598553dacddae777941c895cda6ea99b46e7e2be82fa86",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Aether Herder",
+      "mana_cost": "{3}{G}",
+      "type_line": "Creature — Elf Artificer Druid",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17817,
+      "module": "card_17817",
+      "path": "aer/aetherstream_leopard.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "8517e5f4-89c5-4879-9b4f-b35e268798df",
+      "facts_sha256": "4691371add71a8bf6ebef02476b319151674bb78c756b105154a03c2b582b9fb",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Aetherstream Leopard",
+      "mana_cost": "{2}{G}",
+      "type_line": "Creature — Cat",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Trample"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17818,
+      "module": "card_17818",
+      "path": "aer/aetherwind_basker.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "d9ec9a4f-0644-47c5-bc09-1201d5251bde",
+      "facts_sha256": "4cc2ffa7eb0942189e6ceaf76f458a1e953f85af5253e3906a1fb6b60aca18af",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Aetherwind Basker",
+      "mana_cost": "{4}{G}{G}{G}",
+      "type_line": "Creature — Lizard",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        3,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Trample"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17819,
+      "module": "card_17819",
+      "path": "aer/aid_from_the_cowl.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "9597c974-6120-43a7-9ad3-7e4fddc8c9f5",
+      "facts_sha256": "cc087f1845028d8f9edf5e13cae09d9022c98c4b82bc84cd74c72ff58c74da23",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Aid from the Cowl",
+      "mana_cost": "{3}{G}{G}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Revolt"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17820,
+      "module": "card_17820",
+      "path": "aer/ajani_unyielding.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "8a70ddc5-bb51-45eb-96f2-8ecaecac0cc2",
+      "facts_sha256": "f719d419fe6835f1c3f714547653cf9b7ba6c86d72048f478dc83dda65414ea0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ajani Unyielding",
+      "mana_cost": "{4}{G}{W}",
+      "type_line": "Legendary Planeswalker — Ajani",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 64,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17821,
+      "module": "card_17821",
+      "path": "aer/ajani_s_aid.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "b3779fbe-7701-433b-afad-bebd6096a3c8",
+      "facts_sha256": "c43459e6c6cb9d3a20ae93864c2c83b23039ef74ca8615ba5d5b05ab637094e9",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ajani's Aid",
+      "mana_cost": "{2}{G}{W}",
+      "type_line": "Enchantment",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17822,
+      "module": "card_17822",
+      "path": "aer/ajani_s_comrade.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "15b86440-2040-47ae-ab4e-8445b3e24462",
+      "facts_sha256": "5a6160c0af0f5123eb2c7dcf3cc397ddb41d5c4e7ee8d15a4f1228bc5b4025de",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ajani's Comrade",
+      "mana_cost": "{1}{G}",
+      "type_line": "Creature — Elf Soldier",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Trample"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17823,
+      "module": "card_17823",
+      "path": "aer/ajani_valiant_protector.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "542423cb-fbfb-4a2f-9f6d-87b273a95e96",
+      "facts_sha256": "ec7a21d2d2107c0bc8561beef951b293161c4898d4c90d88cc407ad8da27c205",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ajani, Valiant Protector",
+      "mana_cost": "{4}{G}{W}",
+      "type_line": "Legendary Planeswalker — Ajani",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 64,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17824,
+      "module": "card_17824",
+      "path": "aer/dark_intimations.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "228cb63f-0b93-4be5-94e5-4eaae9112eeb",
+      "facts_sha256": "8a9abecfb371045d3d005d71ae3f08c8343157fecd2f9474895d3c835b408073",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dark Intimations",
+      "mana_cost": "{2}{U}{B}{R}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17825,
+      "module": "card_17825",
+      "path": "aer/greenbelt_rampager.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "c63a17b8-d183-48c7-bb04-edbfffba1e03",
+      "facts_sha256": "aef685b17debf660e08a359430db67d965a07eee2728edc786b7959f14177da4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Greenbelt Rampager",
+      "mana_cost": "{G}",
+      "type_line": "Creature — Elephant",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17826,
+      "module": "card_17826",
+      "path": "aer/greenwheel_liberator.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "121a8717-4c5b-45a8-875a-2b802c1fe6f8",
+      "facts_sha256": "8a842b02fc26c7fbb0d409cc08795e0979e069fab0d2d23284665512cfc90d56",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Greenwheel Liberator",
+      "mana_cost": "{1}{G}",
+      "type_line": "Creature — Elf Warrior",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Revolt"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17827,
+      "module": "card_17827",
+      "path": "aer/hidden_herbalists.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "3289539e-51eb-4915-bd77-3ac362136f2a",
+      "facts_sha256": "8be5674c4c7b85169e580938af5b80d55fef9de871254b7126071cdd2cb9d094",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Hidden Herbalists",
+      "mana_cost": "{1}{G}",
+      "type_line": "Creature — Human Druid",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Revolt"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17828,
+      "module": "card_17828",
+      "path": "aer/hidden_stockpile.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "f5ded323-75c8-471e-a516-238b9d6b06d3",
+      "facts_sha256": "931999000101c497a63fd6691a7fa33d7725902f85a87661ca5a8c3da6b86487",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Hidden Stockpile",
+      "mana_cost": "{W}{B}",
+      "type_line": "Enchantment",
+      "colored": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Revolt",
+        "Scry"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17829,
+      "module": "card_17829",
+      "path": "aer/highspire_infusion.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "c86ed70b-ab09-402e-8aaf-6332b4749453",
+      "facts_sha256": "b2b29583c4642c701c6027b9db9a5cbc75d564f3b070c88fec08008643a9482a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Highspire Infusion",
+      "mana_cost": "{1}{G}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17830,
+      "module": "card_17830",
+      "path": "aer/lifecraft_awakening.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "8919c8dd-d3b3-406f-a387-44cc1b6d92f3",
+      "facts_sha256": "3f3a35cdd1b1bf3da21bf246a64ab32d6213449b0db85ec16656bf2c47347c23",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Lifecraft Awakening",
+      "mana_cost": "{X}{G}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17831,
+      "module": "card_17831",
+      "path": "aer/maulfist_revolutionary.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "65d41af0-978e-4071-9f64-0e3b5826763a",
+      "facts_sha256": "60527579e085fa91f4b77a74a5d2443cfdb9a2352566f23d58ede07180a58525",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Maulfist Revolutionary",
+      "mana_cost": "{1}{G}{G}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Trample"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17832,
+      "module": "card_17832",
+      "path": "aer/maverick_thopterist.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "71ba6f1b-2fa6-4d4c-8778-f0765b1a5d8e",
+      "facts_sha256": "c456bce6f9f633463e09b54d848f7e8266dbadbb501f928dba4701291e02b173",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Maverick Thopterist",
+      "mana_cost": "{3}{U}{R}",
+      "type_line": "Creature — Human Artificer",
+      "colored": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Improvise"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17833,
+      "module": "card_17833",
+      "path": "aer/monstrous_onslaught.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "52be3da7-1e55-44c4-88bc-fb578a635ec0",
+      "facts_sha256": "9c262a623360a527f856a93eddcac0fc4db70911ae18b051ef0be54f5b84b75e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Monstrous Onslaught",
+      "mana_cost": "{3}{G}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17834,
+      "module": "card_17834",
+      "path": "aer/narnam_renegade.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "a4f99939-4b70-41ee-ad38-2dda56dbc9ce",
+      "facts_sha256": "790af686a3766f275ad261b54f207fa32f3104f01752593523071a290aff9a44",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Narnam Renegade",
+      "mana_cost": "{G}",
+      "type_line": "Creature — Elf Warrior",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Revolt",
+        "Deathtouch"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17835,
+      "module": "card_17835",
+      "path": "aer/oath_of_ajani.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "1ec39c8f-eb1e-4881-a749-0c188788b612",
+      "facts_sha256": "3914f3ccf5704f41fb793079c26298f0ac2af7aa93c54e49ac295790b4ffc08b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Oath of Ajani",
+      "mana_cost": "{G}{W}",
+      "type_line": "Legendary Enchantment",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17836,
+      "module": "card_17836",
+      "path": "aer/outland_boar.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "fdb109f6-d185-4d1e-92b9-768e77562f55",
+      "facts_sha256": "725f55e36fc6b5b59fb31f2361103d9b2aeee694dc19f82cd127b1801543e873",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Outland Boar",
+      "mana_cost": "{2}{R}{G}",
+      "type_line": "Creature — Boar",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17837,
+      "module": "card_17837",
+      "path": "aer/peema_aether_seer.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "4a00f56e-e558-4239-bc75-fb0af7639042",
+      "facts_sha256": "fbd340cef27656b6b30d6b60b032095dabd3cdb807f28c39066f2a13ccd7dc5b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Peema Aether-Seer",
+      "mana_cost": "{3}{G}",
+      "type_line": "Creature — Elf Druid",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17838,
+      "module": "card_17838",
+      "path": "aer/renegade_rallier.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "6fa07b6c-f01a-4416-b0fc-986b0fc4e412",
+      "facts_sha256": "8b65ce5927a45a5e47e6271fe9c29dca62037fb6035e9bf1c089d1f4588e0d07",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Renegade Rallier",
+      "mana_cost": "{1}{G}{W}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Revolt"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17839,
+      "module": "card_17839",
+      "path": "aer/renegade_wheelsmith.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "d3caee32-25b7-4ef7-9f9a-e31d08720086",
+      "facts_sha256": "8056c9738543cc234b437f31a588254437be72771eea54276c465e7e1e323a3d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Renegade Wheelsmith",
+      "mana_cost": "{1}{R}{W}",
+      "type_line": "Creature — Dwarf Pilot",
+      "colored": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17840,
+      "module": "card_17840",
+      "path": "aer/ridgescale_tusker.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "4eef2f24-6a5c-4bc7-b316-dd818dc2741a",
+      "facts_sha256": "9a208fe21e7f26e5b01220d3cec311ac5c60d0a090622106faa0da6f8cdde687",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ridgescale Tusker",
+      "mana_cost": "{3}{G}{G}",
+      "type_line": "Creature — Pangolin Beast",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17841,
+      "module": "card_17841",
+      "path": "aer/rishkar_s_expertise.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "97407cd0-2bd2-4074-94d3-4ec3d243fa78",
+      "facts_sha256": "7719154a333081d73f88d4ed11e3494f4fef7e7bbf3cbf5b2c0e6a9cc8c84737",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Rishkar's Expertise",
+      "mana_cost": "{4}{G}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17842,
+      "module": "card_17842",
+      "path": "aer/rishkar_peema_renegade.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "761021ce-4559-464e-aa03-85c2fe78e267",
+      "facts_sha256": "e95a9781bd9059229bd41d625fbeb8bbde7f0329424f43cf17dc1fbb7561598a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Rishkar, Peema Renegade",
+      "mana_cost": "{2}{G}",
+      "type_line": "Legendary Creature — Elf Druid",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17843,
+      "module": "card_17843",
+      "path": "aer/rogue_refiner.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "b2f09e41-0a91-4fb6-8804-874b3a5166b0",
+      "facts_sha256": "22d9672b8aba7a9cbd1e30f190d4dff64d372455ac048323bd0e970d3c1fda49",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Rogue Refiner",
+      "mana_cost": "{1}{G}{U}",
+      "type_line": "Creature — Human Rogue",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17844,
+      "module": "card_17844",
+      "path": "aer/scrounging_bandar.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "8e1eff5a-77e8-4ea2-96b8-547504f83b45",
+      "facts_sha256": "610c19cdcc66a3e400da5bc5ef81dd53f87a10f732df6d0e218fb07cbb0c7250",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Scrounging Bandar",
+      "mana_cost": "{1}{G}",
+      "type_line": "Creature — Cat Monkey",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17845,
+      "module": "card_17845",
+      "path": "aer/tezzeret_the_schemer.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "49d64ecb-3a4f-4013-9a34-8b1539a91e96",
+      "facts_sha256": "82dd06e592baa062b3cf3170a712d10520d1ab8b762acc4a3d1c47ab9da301fe",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Tezzeret the Schemer",
+      "mana_cost": "{2}{U}{B}",
+      "type_line": "Legendary Planeswalker — Tezzeret",
+      "colored": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 64,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17846,
+      "module": "card_17846",
+      "path": "aer/tezzeret_s_betrayal.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "a660e7a0-0750-475d-a4bd-de5b37d53e97",
+      "facts_sha256": "e1f4588ce681d41f48cc4d4419ab4eecc4ec0258d3c0478e898d22975c439f4d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Tezzeret's Betrayal",
+      "mana_cost": "{3}{U}{B}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17847,
+      "module": "card_17847",
+      "path": "aer/tezzeret_s_touch.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "c6f2c767-3c8e-4113-b271-ea7c19583e6c",
+      "facts_sha256": "5d43252efb003061a654bd085f77db7362af1b62c3772cd53f11a1a60bc136b6",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Tezzeret's Touch",
+      "mana_cost": "{1}{U}{B}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17848,
+      "module": "card_17848",
+      "path": "aer/tezzeret_master_of_metal.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "3fba19a9-44c6-4771-9587-9d2c4009e996",
+      "facts_sha256": "521d129a0bfbefad4fd6f169af785b2bff6bd4ebcf08e9e36625e261e467e918",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Tezzeret, Master of Metal",
+      "mana_cost": "{4}{U}{B}",
+      "type_line": "Legendary Planeswalker — Tezzeret",
+      "colored": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 64,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17849,
+      "module": "card_17849",
+      "path": "aer/winding_constrictor.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "c9404d7d-a026-4082-9fcb-1ab571a136b5",
+      "facts_sha256": "bd88500839ec2cbd86297e72776b61ce9d8fe2d3c697b0e2c4c02fb013ed723b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Winding Constrictor",
+      "mana_cost": "{B}{G}",
+      "type_line": "Creature — Snake",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
       "oracle_keywords": [],
       "kind": 1,
       "legendary": false,

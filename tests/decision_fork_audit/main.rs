@@ -13,6 +13,14 @@ use rustmage_core::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
+mod aer_black_red_effects;
+mod aer_counter_receipts;
+mod aer_crew;
+mod aer_destruction;
+mod aer_energy;
+mod aer_grant;
+mod aer_green_effects;
+mod aer_loss;
 mod akh_choices;
 mod akh_combat;
 mod akh_counter_limited_cast;
@@ -159,6 +167,7 @@ families! {
     ],
     entry_forms: [EntryValue],
     replacement_forms: [Replacement],
+    aer_loss: [GameLossReplacement],
     tokens: [
         CreatedToken,
         CopiedSagaLore,
@@ -442,4 +451,39 @@ fn akh_opponent_choice_forks() {
     let mut audit = Audit::default();
     akh_opponent_choices::exercise(&mut audit);
     audit.check(&[K::EffectChoice, K::HandCardChoice]);
+}
+
+#[test]
+fn aer_counter_receipts_forks() {
+    let mut audit = Audit::default();
+    aer_counter_receipts::exercise(&mut audit);
+    audit.check(&[K::Replacement]);
+}
+
+#[test]
+fn aer_crew_forks() {
+    let mut audit = Audit::default();
+    aer_crew::exercise(&mut audit);
+    audit.check(&[K::Crew]);
+}
+
+#[test]
+fn aer_energy_forks() {
+    let mut audit = Audit::default();
+    aer_energy::exercise(&mut audit);
+    audit.check(&[K::EffectOptional]);
+}
+
+#[test]
+fn aer_crew_mana_forks() {
+    let mut audit = Audit::default();
+    aer_crew::exercise_mana(&mut audit);
+    audit.check(&[K::Crew, K::PayCosts]);
+}
+
+#[test]
+fn aer_exact_source_and_counter_amount_forks() {
+    let mut audit = Audit::default();
+    aer_green_effects::exercise(&mut audit);
+    audit.check(&[K::EffectChoice, K::SourceCounterAmount]);
 }

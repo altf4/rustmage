@@ -170,6 +170,7 @@ pub(super) struct TurnEventHistory {
     /// Public names of completed casts, including spells that already left the stack.
     pub(super) cast_names: legality_work::Rows<(Player, &'static str)>,
     declared_blockers: legality_work::Rows<ObjectRef>,
+    combat_blockers: legality_work::Rows<ObjectRef>,
     pub(super) zombie_block_opponents: legality_work::Rows<ObjectRef>,
     plus_one_counter_recipients: [bool; 2],
     plus_one_counters_put_on_controlled_creatures: [u128; 2],
@@ -219,6 +220,7 @@ impl TurnEventHistory {
             + std::mem::size_of_val(self.activated_permanents.as_slice())
             + std::mem::size_of_val(self.cast_names.as_slice())
             + std::mem::size_of_val(self.declared_blockers.as_slice())
+            + std::mem::size_of_val(self.combat_blockers.as_slice())
             + std::mem::size_of_val(self.zombie_block_opponents.as_slice())
     }
 }
@@ -368,11 +370,33 @@ impl Game {
         }
         // A player can submit blockers in any order. Inserting them into
         // the middle one at a time can move the entire history per blocker.
-        let announced: Vec<_> = blockers.iter().map(|&id| self.object_ref(id)).collect();
-        let rows = &mut self.turn_event_history_mut().declared_blockers;
-        rows.extend(announced);
-        linear::order(rows, |&object| linear::identity(Some(object)));
-        rows.dedup();
+        let mut announced: Vec<_> = blockers.iter().map(|&id| self.object_ref(id)).collect();
+        linear::order(&mut announced, |&object| linear::identity(Some(object)));
+        announced.dedup();
+        let history = self.turn_event_history_mut();
+        history.declared_blockers.extend(announced.iter().copied());
+        linear::order(&mut history.declared_blockers, |&object| {
+            linear::identity(Some(object))
+        });
+        history.declared_blockers.dedup();
+        history.combat_blockers = announced.into();
+    }
+
+    pub(super) fn declared_block_this_combat(&self, object: ObjectRef) -> bool {
+        self.state
+            .turn_event_history
+            .as_ref()
+            .is_some_and(|history| {
+                ability_evaluation::blocked(self, object, &history.combat_blockers)
+            })
+    }
+
+    pub(super) fn finish_declared_block_combat(&mut self) {
+        if let Some(history) = &mut self.state.turn_event_history
+            && !history.combat_blockers.is_empty()
+        {
+            Arc::make_mut(history).combat_blockers.clear();
+        }
     }
 
     pub(super) fn record_zombie_block_opponents(&mut self) {

@@ -3270,7 +3270,7 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
                 let applies = match grant.kind {
                     SelfGrantedAbilityKind::OwnTurnFirstStrike => recipient.controller == game.state.active,
                     SelfGrantedAbilityKind::OtherControlledCreatureKeywords(_) => true,
-                    _ => false,
+                    _ => grant.source_control.is_some(),
                 };
                 applies && recipient.zone == Zone::Battlefield
                     && world.reference(grant.recipient.card) == grant.recipient
@@ -4198,6 +4198,9 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 && grant
                     .expires_turn
                     .is_none_or(|turn| turn == game.state.turn)
+                && grant
+                    .source_control
+                    .is_none_or(|condition| condition.active(world))
             {
                 effects.push(LayerSixEffect {
                     provider: None,

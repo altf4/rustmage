@@ -48,7 +48,7 @@ pub use hand_choices::{HandChoiceKind, HandChoiceView};
 #[doc(hidden)]
 #[path = "engine_self_granted.rs"]
 pub mod self_granted;
-pub use self_granted::{SelfGrantedAbilityKind, SelfGrantedAbilityView};
+pub use self_granted::{SelfGrantedAbilityKind, SelfGrantedAbilityView, SourceControlDuration};
 #[doc(hidden)]
 #[path = "engine_embalm.rs"]
 pub mod embalm;
@@ -184,6 +184,7 @@ pub use linked_choices::{
     AbilityExileLinkView, BattlefieldPile, BattlefieldPilesView, KeepTypesView, LibraryPile,
     LibraryPilesView, LinkedCardName, LinkedExileView,
 };
+pub use zone_replacements::GameLossReplacementChoice;
 pub use zone_replacements::{
     ZoneReplacementChoiceView, ZoneReplacementKind, ZoneReplacementPickView, ZoneRevealView,
 };
@@ -1293,6 +1294,20 @@ impl PlayerState {
             counters.set(kind, self.player_counter(kind));
         }
         counters
+    }
+
+    fn can_pay_counter_cost(&self, cost: crate::cards::PlayerCounterCost) -> bool {
+        self.player_counter(cost.kind) >= cost.amount
+    }
+
+    fn try_pay_counter_cost(&mut self, cost: crate::cards::PlayerCounterCost) -> bool {
+        if !self.can_pay_counter_cost(cost) {
+            return false;
+        }
+        let mut spent = crate::cards::PlayerCounters::default();
+        spent.set(cost.kind, cost.amount);
+        self.remove_player_counters(spent);
+        true
     }
 
     fn remove_player_counters(&mut self, counters: crate::cards::PlayerCounters) {
@@ -2973,6 +2988,9 @@ enum Pending {
     ZoneReplacement {
         player: Player,
     },
+    GameLossReplacement {
+        player: Player,
+    },
     LifeLossReplacement {
         player: Player,
     },
@@ -3879,6 +3897,7 @@ enum BatchMoveCause {
     ExileLibraryPrefix,
     BottomExiledCards,
     PrivateLibraryHandPick,
+    SbaDeathsAndExiles([Option<CardId>; 2]),
     Discard {
         cause: Option<Player>,
         cycled: Option<ObjectRef>,
@@ -4758,6 +4777,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mana_production_replacement: Option<ManaProductionReplacementView>,
     pub zone_replacement_choice: Option<ZoneReplacementChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub game_loss_replacement: Option<GameLossReplacementChoice>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub life_gain_replacement_choice: Option<LifeGainReplacementChoice>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -5794,6 +5815,7 @@ impl Game {
             Pending::MiracleReveal { player }
             | Pending::ResolutionCasts { player }
             | Pending::ZoneReplacement { player }
+            | Pending::GameLossReplacement { player }
             | Pending::LifeLossReplacement { player }
             | Pending::LifeGainReplacement { player }
             | Pending::ManaExpiryReplacement { player }
@@ -6759,6 +6781,7 @@ impl Game {
                     || emit(Action::ChooseMutationPlacement { on_top: false });
             }
             Pending::ZoneReplacement { .. }
+            | Pending::GameLossReplacement { .. }
             | Pending::LifeLossReplacement { .. }
             | Pending::LifeGainReplacement { .. }
             | Pending::ManaExpiryReplacement { .. }
@@ -9975,6 +9998,10 @@ impl Game {
             Action::ChooseWinEmptyDrawReplacement { source } => {
                 self.choose_win_empty_draw_replacement(source);
             }
+            Action::ChooseGameLossReplacement { source } => self.choose_game_loss_source(source)?,
+            Action::ChooseGameLossDestination { exile } => {
+                self.choose_game_loss_destination(exile)?
+            }
             Action::ChooseReplacement { source, ability } => {
                 if matches!(
                     self.state.pending,
@@ -10141,6 +10168,11 @@ impl Game {
                 ability,
             } => self.announce_controlled_activation_grant(source, grantor, ability),
             Action::ChooseResolutionCost { index } => self.choose_resolution_cost(index),
+            Action::ChooseAdditionalCost { object }
+                if matches!(self.state.pending, Pending::Crew { .. }) =>
+            {
+                self.choose_crew_loyalty(object)
+            }
             Action::ChooseAdditionalCost { object }
                 if matches!(self.state.pending, Pending::ResolutionMana { .. }) =>
             {
@@ -12920,6 +12952,7 @@ impl Game {
                 } else {
                     self.complete_optional_source_reflexive();
                     self.complete_optional_source_counters(skip_to);
+                    self.complete_optional_player_counters(skip_to);
                     self.complete_optional_discard_exile_play();
                     self.complete_optional_source_attachment(skip_to);
                 }
@@ -13608,6 +13641,19 @@ impl Game {
         self.move_objects_raw_configured(ids, destination, positions, BatchMoveCause::Ordinary)
     }
 
+    fn move_sba_deaths_and_exiles(
+        &mut self,
+        ids: &[CardId],
+        exiles: [Option<CardId>; 2],
+    ) -> Vec<ZoneChange> {
+        self.move_objects_raw_configured(
+            ids,
+            Zone::Graveyard,
+            None,
+            BatchMoveCause::SbaDeathsAndExiles(exiles),
+        )
+    }
+
     fn move_private_library_picks_to_hand(&mut self, ids: &[CardId]) -> Vec<ZoneChange> {
         self.move_objects_raw_configured(
             ids,
@@ -13719,6 +13765,12 @@ impl Game {
         let before: Vec<_> = ids
             .iter()
             .map(|&id| {
+                let destination = match cause {
+                    BatchMoveCause::SbaDeathsAndExiles(exiles) if exiles.contains(&Some(id)) => {
+                        Zone::Exile
+                    }
+                    _ => destination,
+                };
                 assert!(
                     destination != Zone::Battlefield
                         || !matches!(
@@ -13737,6 +13789,7 @@ impl Game {
                     | BatchMoveCause::ExileLibraryPrefix
                     | BatchMoveCause::BottomExiledCards
                     | BatchMoveCause::PrivateLibraryHandPick
+                    | BatchMoveCause::SbaDeathsAndExiles(_)
                     | BatchMoveCause::PutOnLibrary { .. } => {
                         self.freeze_zone_rules(&view, destination, None)
                     }
@@ -14951,6 +15004,7 @@ impl Game {
             self.forget_activation_observer(id);
             self.state.attack_sources.retain(|&source| source != id);
             self.forget_control_change_source(id);
+            self.forget_spell_counter_source(id);
             self.state.tap_sources.retain(|&source| source != id);
             self.state.damage_sources.retain(|&source| source != id);
             self.state.discard_sources.retain(|&source| source != id);
@@ -15807,6 +15861,7 @@ impl Game {
             Step::EndCombat => {
                 self.expire_combat_source_prevention();
                 self.finish_declared_attack_combat();
+                self.finish_declared_block_combat();
                 self.end_player_control_combat();
                 if let Some(rules) = &mut self.state.combat_rules {
                     rules.must_attack_this_combat.clear();
@@ -17240,6 +17295,7 @@ impl Game {
             replacement_choice: self.replacement_choice(viewer),
             mana_production_replacement: self.mana_production_replacement_view(),
             zone_replacement_choice: self.zone_choice_view(viewer),
+            game_loss_replacement: self.game_loss_choice_view(viewer),
             life_loss_replacement_choice: self.life_loss_choice_view(viewer),
             life_gain_replacement_choice: self.life_gain_choice_view(viewer),
             meld_ordering_choice: self.meld_ordering_view(viewer),
@@ -17793,6 +17849,7 @@ impl Game {
                 Pending::ResolutionCasts { .. } => "resolution_casts",
                 Pending::ManaLotSpend { .. } => "mana_lot_spend",
                 Pending::ZoneReplacement { .. } => "zone_replacement",
+                Pending::GameLossReplacement { .. } => "game_loss_replacement",
                 Pending::LifeLossReplacement { .. } => "life_loss_replacement",
                 Pending::LifeGainReplacement { .. } => "life_gain_replacement",
                 Pending::ManaExpiryReplacement { .. } => "mana_expiry_replacement",
@@ -18470,7 +18527,7 @@ impl Game {
                         .filter(|payment| {
                             matches!(
                                 payment.completion,
-                                activations::ActivationPaymentCompletion::Crew(_)
+                                activations::ActivationPaymentCompletion::Crew(_, _)
                                     | activations::ActivationPaymentCompletion::Saddle(_)
                             )
                         })
@@ -18941,7 +18998,7 @@ impl Game {
                 std::mem::size_of::<activations::ActivationPayment>()
                     + payment.item.owned_bytes()
                     + match &payment.completion {
-                        activations::ActivationPaymentCompletion::Crew(context) => {
+                        activations::ActivationPaymentCompletion::Crew(context, _) => {
                             context.contributors.len() * std::mem::size_of::<ObjectRef>()
                         }
                         activations::ActivationPaymentCompletion::Saddle(selected) => {

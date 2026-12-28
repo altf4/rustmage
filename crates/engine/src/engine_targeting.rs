@@ -4573,6 +4573,9 @@ impl Game {
                 if *predicate == TargetPredicate::OtherThanEventPlayer {
                     return matches!(target, Target::Player(player) if qualification.and_then(|q| q.event_player).is_some_and(|event| event != player));
                 }
+                if *predicate == TargetPredicate::PlayerCombatDamagedBySource {
+                    return matches!(target, Target::Player(player) if self.player_combat_damaged_by(source, player));
+                }
                 if matches!(
                     predicate,
                     TargetPredicate::OtherThanAuraAttachment | TargetPredicate::OtherThanSource
@@ -4608,7 +4611,8 @@ impl Game {
                 // The base rule validates the object index and zone before this lookup.
                 let object = world.object(id);
                 return match *predicate {
-                    TargetPredicate::OtherThanEventPlayer => false,
+                    TargetPredicate::OtherThanEventPlayer
+                    | TargetPredicate::PlayerCombatDamagedBySource => false,
                     TargetPredicate::HasForetell => {
                         world.printed_abilities_available(id)
                             && object.card.foretell_cost().is_some()
@@ -6490,8 +6494,8 @@ impl Game {
         }
         if let Some(completion) = self.take_paid_contributor_completion(&announcement.item) {
             match completion {
-                activations::ActivationPaymentCompletion::Crew(context) => {
-                    self.finish_paid_crew(announcement.item, context)
+                activations::ActivationPaymentCompletion::Crew(context, loyalty) => {
+                    self.finish_paid_crew(announcement.item, context, loyalty)
                 }
                 activations::ActivationPaymentCompletion::Saddle(selected) => {
                     self.finish_paid_saddle(announcement.item, selected.into())

@@ -685,6 +685,8 @@ pub enum StaticAbilityFragment {
     /// Actual mana can meet WUBRG requirements of controlled creatures' activations.
     SpendAnyColorForCreatureActivations,
     SpellImprovise(CastFilter),
+    /// The controller may remove a loyalty counter instead of tapping Crew contributors.
+    CrewLoyaltyAlternative,
     /// Controlled matching spells have delve while this provider's rule is available.
     SpellDelve(CastFilter),
     GraveyardPermanentTypes,
@@ -780,6 +782,8 @@ pub enum StaticAbilityFragment {
     ControlledAdventureCreatureEntryCounter,
     /// Additional +1/+1 counter for each other non-Human creature.
     OtherControlledNonHumanEntryCounter,
+    /// Each other controlled creature of this provider's chosen type enters with one extra +1/+1 counter.
+    OtherControlledChosenCreatureEntryCounter,
     /// One additional counter on each controlled creature entering as legendary.
     ControlledLegendaryCreatureEntryCounter(CounterKind),
     /// Add a live quantity of counters to other controlled creatures as they enter.
@@ -985,6 +989,8 @@ pub enum StaticAbilityFragment {
     },
     /// The controller does not lose, without restricting other players from winning.
     CantLoseGame,
+    /// Replace the controller's loss with exiling this permanent and setting starting life.
+    ReplaceGameLossWithExileAndStartingLife,
     /// An emblem protects its controller while they control a planeswalker of this subtype.
     EmblemCantLoseGameAndOpponentsCantWinWhileControlsPlaneswalkerSubtype(&'static str),
     CantLoseGameAndOpponentsCantWin,
@@ -999,6 +1005,7 @@ pub enum StaticAbilityFragment {
     /// Opposing spells or opposing ability sources must have this color to target the permanent.
     CannotBeTargetedByOpposingSourcesWithoutColor(ChoiceColor),
     CannotBeBlockedByArtifactCreatures,
+    CannotBlockArtifactCreatures,
     /// Opponents' creatures can be targeted through hexproof and their ward doesn't trigger.
     OpposingCreatureHexproofAndWardDisabled,
     /// Opponents and permanents they control can be targeted through hexproof.
@@ -1355,9 +1362,10 @@ pub enum StaticAbilityFragment {
         condition: StatValue,
         production: ManaProduction,
     },
-    /// Grant a tap mana ability to the controller's creatures bearing this counter.
+    /// Grant one tap mana ability to the controller's creatures bearing the
+    /// specified counter, or any counter when the printed rule names no kind.
     ControlledCounteredCreatureTapMana {
-        counter: CounterKind,
+        counter: Option<CounterKind>,
         production: ManaProduction,
     },
     /// Grant a tap mana ability to controlled tokens of the indicated live card types.
@@ -1760,6 +1768,8 @@ pub enum PermanentForm {
     TreasureArtifact,
     /// Add creature type without removing other card or creature types.
     AddCreature,
+    /// Add creature type only while the attached permanent has the Vehicle subtype.
+    AddCreatureIfVehicle,
     /// Add creature and remove planeswalker without changing other types.
     CreatureWithoutPlaneswalker,
     /// Add creature subtypes without changing card types or colors.

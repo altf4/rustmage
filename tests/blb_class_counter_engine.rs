@@ -335,8 +335,7 @@ fn player_counter_replacement_choices_are_owned_by_the_affected_seat() {
             Err(Error::StaleRevision)
         );
         act(&mut indexed, action.clone());
-        for branch in [&mut g, &mut indexed] {
-            act(branch, action.clone());
+        for branch in [&g, &indexed] {
             assert_eq!(branch.state.pending, Pending::Priority);
             let recipient = &branch.state.players[p.other().index()];
             assert_eq!(recipient.player_counter(PlayerCounterKind::Energy), 8);

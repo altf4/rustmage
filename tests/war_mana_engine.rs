@@ -76,7 +76,7 @@ const JIANG: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::ControlledCounteredCreatureTapMana {
-            counter: CounterKind::PlusOne,
+            counter: Some(CounterKind::PlusOne),
             production: ManaProduction::Choice {
                 mask: 31,
                 amount: 1,

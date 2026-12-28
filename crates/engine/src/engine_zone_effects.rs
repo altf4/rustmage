@@ -74,6 +74,7 @@ impl Game {
         self.remember_face_down_controller(object, controller);
         self.end_source_bound_exile_permissions(object);
         self.end_control_linked_effects(object);
+        self.expire_source_control_grants(&[object]);
         self.end_waiting_source_control(&[object], Some(controller));
         self.end_linked_hand_size_effects(&[object]);
         self.remember_hideaway_controller(object, controller);
@@ -230,16 +231,14 @@ impl Game {
         u64::try_from(gained).capacity("control gain count exhausted")
     }
     pub(super) fn forget_temporary_control(&mut self, object: ObjectRef) {
+        self.forget_temporary_controls(|candidate| candidate == object);
+    }
+    pub(super) fn forget_temporary_controls(&mut self, mut changed: impl FnMut(ObjectRef) -> bool) {
         if let Some(effects) = &mut self.state.temporary_controls {
-            effects.retain(|e| e.object != object);
-        }
-        if self
-            .state
-            .temporary_controls
-            .as_ref()
-            .is_some_and(|v| v.is_empty())
-        {
-            self.state.temporary_controls = None;
+            effects.retain(|effect| !changed(effect.object));
+            if effects.is_empty() {
+                self.state.temporary_controls = None;
+            }
         }
     }
     pub(super) fn expire_temporary_controls(&mut self) -> bool {

@@ -64,7 +64,7 @@ pub(super) enum ActivationPaymentCompletion {
         quality: Option<mana_lots::Quality>,
     },
     AlreadyOnStack,
-    Crew(CrewContext),
+    Crew(CrewContext, Option<ObjectRef>),
     Saddle(legality_work::Rows<ObjectRef>),
 }
 
@@ -138,6 +138,19 @@ fn simple_loyalty_placement_prohibited<W: ability_world::CharacteristicWorld + ?
         && ability.cost.remove.is_none()
         && ability.all_source_counter_cost().is_none()
         && replacements::counter_kind_prohibited(world, source, CounterKind::Loyalty)
+}
+
+/// A player-counter cost belongs to the actor, even for an acquired activation.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn player_counter_cost_available<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    actor: Player,
+    ability: &ActivatedAbility,
+) -> bool {
+    // These are stack activations. No mana action during the cost window spends this cost.
+    ability
+        .player_counter_cost()
+        .is_none_or(|cost| world.game().state.players[actor.index()].can_pay_counter_cost(cost))
 }
 
 /// Starting restriction reads the same object overlay in actual and funding worlds.
@@ -295,8 +308,8 @@ impl Game {
             ActivationPaymentCompletion::AlreadyOnStack => {
                 self.finish_direct_activation_on_stack(payment.item);
             }
-            ActivationPaymentCompletion::Crew(context) => {
-                self.finish_paid_crew(payment.item, context);
+            ActivationPaymentCompletion::Crew(context, loyalty) => {
+                self.finish_paid_crew(payment.item, context, loyalty);
             }
             ActivationPaymentCompletion::Saddle(selected) => {
                 self.finish_paid_saddle(payment.item, selected.into());
@@ -534,6 +547,13 @@ impl Game {
             ActivationGuard::ControlSubtypeAny(types) => {
                 ability_evaluation::controls_subtype(self, actor, types)
             }
+            ActivationGuard::ControlPermanentKinds(kinds) => {
+                self.state.objects.iter().enumerate().any(|(id, object)| {
+                    object.zone == Zone::Battlefield
+                        && object.controller == actor
+                        && self.current_kinds(id as CardId) & kinds != 0
+                })
+            }
         }
     }
     /// Loyalty timing permission follows current controller, type, and subtype.
@@ -687,6 +707,7 @@ impl Game {
                 && object.controller != actor)
             || (ability.has_use_limit() && object.used_abilities & (1u64 << index) != 0)
             || (ability.cost.life != 0 && i128::from(ability.cost.life) > life)
+            || !player_counter_cost_available(world, actor, ability)
         {
             return false;
         }
@@ -1532,6 +1553,12 @@ impl Game {
             route,
             item.mana_activation_life_increase,
         ));
+        if let Some(cost) = definition.player_counter_cost() {
+            assert!(
+                self.state.players[item.controller.index()].try_pay_counter_cost(cost),
+                "the announced activation's player-counter cost must be payable"
+            );
+        }
         self.record_cast_mana_activation(item, payment, &counter_payment);
         let spent = self.spend_mana_for(item.controller, payment, self.purpose_for_item(item));
         let program = item

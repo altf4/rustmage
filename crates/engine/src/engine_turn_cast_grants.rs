@@ -2,6 +2,10 @@
 use super::*;
 use crate::cards::{CastFilter, CastFlashDuration, StaticAbilityFragment};
 
+fn is_zero_u8(value: &u8) -> bool {
+    *value == 0
+}
+
 fn is_zero_u16(value: &u16) -> bool {
     *value == 0
 }
@@ -50,6 +54,9 @@ pub struct PlayerCastGrantsView {
     /// This player is prohibited from casting these spell kinds through this cleanup.
     #[serde(skip_serializing_if = "is_zero_u16")]
     pub own_spell_kinds_prohibited_this_turn: u16,
+    /// Seats whose noncreature spells are prohibited until this player next starts a turn.
+    #[serde(skip_serializing_if = "is_zero_u8")]
+    pub noncreature_prohibited_players_until_next_turn: u8,
     #[serde(skip_serializing_if = "is_zero_u64")]
     pub next_noncreature_artifact_affinity: u64,
     #[serde(skip_serializing_if = "is_false")]
@@ -288,11 +295,33 @@ impl Game {
         })
     }
 
+    pub(super) fn prohibit_noncreature_casts_until_next_turn(
+        &mut self,
+        controller: Player,
+        affected: u8,
+    ) {
+        if affected != 0 {
+            self.player_turn_cast_grants_mut(controller)
+                .ordinary
+                .noncreature_prohibited_players_until_next_turn |= affected;
+        }
+    }
+
+    pub(super) fn has_timed_noncreature_cast_prohibition(&self, actor: Player) -> bool {
+        self.state.turn_cast_grants.as_ref().is_some_and(|rows| {
+            rows.iter().any(|row| {
+                row.ordinary.noncreature_prohibited_players_until_next_turn & (1 << actor.index())
+                    != 0
+            })
+        })
+    }
+
     pub(super) fn begin_turn_cast_rules(&mut self, player: Player) {
         if let Some(rows) = &mut self.state.turn_cast_grants {
             let row = &mut rows[player.index()];
             let grants = &mut row.ordinary;
             grants.flash_until_next_turn = 0;
+            grants.noncreature_prohibited_players_until_next_turn = 0;
             grants.own_spell_kinds_prohibited_this_turn =
                 std::mem::take(&mut grants.own_spell_kinds_prohibited_next_turn);
             grants.spell_kinds_prohibited_this_turn |=
@@ -312,6 +341,9 @@ impl Game {
                 *row = PlayerTurnCastGrants {
                     ordinary: PlayerCastGrantsView {
                         flash_until_next_turn: row.ordinary.flash_until_next_turn,
+                        noncreature_prohibited_players_until_next_turn: row
+                            .ordinary
+                            .noncreature_prohibited_players_until_next_turn,
                         own_spell_kinds_prohibited_next_turn: row
                             .ordinary
                             .own_spell_kinds_prohibited_next_turn,

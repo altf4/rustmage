@@ -128,6 +128,7 @@ impl FreeHandCast for Card {
 impl Game {
     pub(super) fn noncreature_casting_prohibited_for(&self, actor: Player) -> bool {
         if self.state.noncreature_casting_prohibited
+            || self.has_timed_noncreature_cast_prohibition(actor)
             || matches!(
                 self.noncreature_cast_limit(actor),
                 NoncreatureCastLimit::Forbidden

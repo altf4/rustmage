@@ -62,6 +62,24 @@ check_record!(
     ]
 );
 
+// Replaying the grant fixes its donor and initial controller, and replaying
+// subsequent control, departure or phasing events expires it irreversibly.
+check_record!(
+    self_granted::Row,
+    switch [],
+    replay [
+        recipient, granting_card, kind, timestamp, effect_timestamp, expires_turn,
+        expires_at_next_turn_of, source_control
+    ]
+);
+
+// The selected loyalty source remains owned until the other Crew costs commit.
+check_record!(
+    crew::CrewPayment,
+    switch [],
+    replay [loyalty, source, actor, minimum, selected, complete]
+);
+
 // Public turn receipts are reconstructed by the actual events. Pirate hits
 // preserve their exact source identity and recipient through the turn.
 check_record!(
@@ -70,6 +88,7 @@ check_record!(
     replay [
         zone_changes, damage_sources, damage_to_players, pirate_combat_damage,
         noncombat_damage_received, activated_permanents, cast_names, declared_blockers,
+        combat_blockers,
         zombie_block_opponents,
         plus_one_counter_recipients, plus_one_counters_put_on_controlled_creatures
     ]
@@ -292,6 +311,7 @@ check_record!(
         controlled_spells_uncounterable, cast_spell_uncounterable_kinds, sorcery_flash,
         flash_until_cleanup, flash_until_next_turn, spell_kinds_prohibited_until_end_of_next_turn,
         spell_kinds_prohibited_this_turn,
+        noncreature_prohibited_players_until_next_turn,
         own_spell_kinds_prohibited_next_turn, own_spell_kinds_prohibited_this_turn,
         next_noncreature_artifact_affinity,
         graveyard_spells_and_exile_cards, controlled_planeswalker_loyalty_twice
@@ -358,7 +378,7 @@ check_record!(
         animations, returned_auras, attachment_copy_recipes, keyword_effects, source_linked_effects, counter_prohibitions, phase_in_holds,
         next_controller_untap_locks, next_players_untap_locks, next_untap_kind_locks, exile_grant_cast_history,
         resolved_ability_modifications, ability_removal_sources, characteristic_sources,
-        control_change_sources, melded_permanents, merge_departure_orders, merged,
+        control_change_sources, spell_counter_sources, melded_permanents, merge_departure_orders, merged,
         merge_activations, meld_departure_orders, harnessed, regeneration_shields, source_prevention, damage_life_floors,
         player_damage_shields, creature_damage_shields, damage_doublers, controlled_damage_doublers,
         creature_damage_redirections, token_doublers, token_redirections, noncombat_damage_increases,

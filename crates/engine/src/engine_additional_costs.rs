@@ -2168,6 +2168,7 @@ impl Game {
             | EffectChoiceKind::SacrificeGreatestManaValue
             | EffectChoiceKind::SacrificeDifferentNames(_)
             | EffectChoiceKind::SacrificePermanents(_)
+            | EffectChoiceKind::SacrificeArtifactAndNonartifactCreatures
             | EffectChoiceKind::ReturnSnowLands(_)
             | EffectChoiceKind::ReturnBasicLands(_)
             | EffectChoiceKind::ReturnLands(_)

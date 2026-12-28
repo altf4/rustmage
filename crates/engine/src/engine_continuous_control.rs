@@ -176,64 +176,105 @@ pub(super) fn controllers<W: super::ability_world::CharacteristicWorld + ?Sized>
     for e in &effects {
         written[e.object.card as usize] = true;
     }
-    let independent = effects.iter().all(|e| {
-        let input = e
+    let input_of = |effect: AppliedControl| {
+        effect
             .source
-            .or_else(|| e.source_condition.map(|(source, _)| source));
-        input.is_none_or(|r| !written[r.card as usize])
-    });
-    let mut pending = legality_work::table(true, effects.len());
-    let times: Vec<_> = effects.iter().map(|effect| effect.timestamp).collect();
-    for i in 0..effects.len() {
-        let controller_of = |reference: ObjectRef| {
-            result
-                .get(base[reference.card as usize])
-                .map_or_else(|| object(reference.card).controller, |row| row.controller)
-        };
-        let produces = |e: AppliedControl| e.source.map_or(e.controller, controller_of);
-        let chosen = if independent {
-            i
-        } else {
-            // CR 613.8 requires a change to what an effect does. Use one
-            // component pass per change, never one reachability search per pair.
-            legality_work::product(effects.len(), effects.len());
-            let mut dependencies = legality_work::table(Vec::new(), effects.len());
-            for (index, effect) in effects.iter().enumerate().filter(|(j, _)| pending[*j]) {
-                let Some(source) = effect
-                    .source
-                    .or_else(|| effect.source_condition.map(|row| row.0))
-                else {
-                    continue;
-                };
-                let before = controller_of(source);
-                for (other, &candidate) in effects.iter().enumerate() {
-                    if index == other || !pending[other] || candidate.object != source {
-                        continue;
-                    }
-                    let after = produces(candidate);
-                    let changes = effect
-                        .source_condition
-                        .map_or(after != before, |(_, expected)| {
-                            (after == expected) != (before == expected)
-                        });
-                    if changes {
-                        dependencies[index].push(other);
-                    }
-                }
-            }
-            ability_order::next_effect(&pending, &dependencies, &times)
-        };
-        pending[chosen] = false;
-        let effect = effects[chosen];
+            .or_else(|| effect.source_condition.map(|(source, _)| source))
+    };
+    // All collected inputs and recipients were checked against the live incarnation.
+    // Each effect that reads a written controller joins both of its objects to
+    // the graph. Keep every write to those objects, including direct writes
+    // that compete with a dependent effect at a different timestamp.
+    let mut participants = None;
+    legality_work::charge(effects.len());
+    #[cfg(feature = "test-support")]
+    legality_work::control_batch_rows(effects.len());
+    for &effect in &effects {
+        if let Some(input) = input_of(effect).filter(|input| written[input.card as usize]) {
+            let participants = participants.get_or_insert_with(|| {
+                #[cfg(feature = "test-support")]
+                legality_work::control_batch_rows(n);
+                legality_work::table(false, n)
+            });
+            participants[input.card as usize] = true;
+            participants[effect.object.card as usize] = true;
+        }
+    }
+    let controller_of = |result: &[ControlBase], reference: ObjectRef| {
+        result
+            .get(base[reference.card as usize])
+            .map_or_else(|| object(reference.card).controller, |row| row.controller)
+    };
+    let produces = |result: &[ControlBase], effect: AppliedControl| {
+        effect
+            .source
+            .map_or(effect.controller, |source| controller_of(result, source))
+    };
+    let apply = |result: &mut [ControlBase], effect: AppliedControl| {
         if effect
             .source_condition
-            .is_none_or(|(source, expected)| controller_of(source) == expected)
+            .is_none_or(|(source, expected)| controller_of(result, source) == expected)
         {
-            let controller = produces(effect);
+            let controller = produces(result, effect);
             if let Some(row) = result.get_mut(base[effect.object.card as usize]) {
                 row.controller = controller;
             }
         }
+    };
+    // Outside rows have disjoint recipients and read only unwritten sources.
+    // They commute with the entire graph but retain their own timestamp order.
+    let mut graph = Vec::new();
+    #[cfg(feature = "test-support")]
+    legality_work::control_batch_rows(effects.len());
+    for effect in effects {
+        if participants
+            .as_ref()
+            .is_some_and(|rows| rows[effect.object.card as usize])
+        {
+            graph.push(effect);
+        } else {
+            apply(&mut result, effect);
+        }
+    }
+
+    let mut pending = legality_work::table(true, graph.len());
+    let times: Vec<_> = graph.iter().map(|effect| effect.timestamp).collect();
+    for _ in 0..graph.len() {
+        // CR 613.8 requires a change to what an effect does. Use one
+        // component pass per change, never one reachability search per pair.
+        legality_work::product(graph.len(), graph.len());
+        #[cfg(feature = "test-support")]
+        legality_work::control_batch_rows(graph.len().saturating_mul(2));
+        let mut dependencies = legality_work::table(Vec::new(), graph.len());
+        for (index, &effect) in graph
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| pending[*index])
+        {
+            let Some(source) = input_of(effect) else {
+                continue;
+            };
+            let before = controller_of(&result, source);
+            #[cfg(feature = "test-support")]
+            legality_work::control_batch_rows(graph.len());
+            for (other, &candidate) in graph.iter().enumerate() {
+                if index == other || !pending[other] || candidate.object != source {
+                    continue;
+                }
+                let after = produces(&result, candidate);
+                let changes = effect
+                    .source_condition
+                    .map_or(after != before, |(_, expected)| {
+                        (after == expected) != (before == expected)
+                    });
+                if changes {
+                    dependencies[index].push(other);
+                }
+            }
+        }
+        let chosen = ability_order::next_effect(&pending, &dependencies, &times);
+        pending[chosen] = false;
+        apply(&mut result, graph[chosen]);
     }
     result
 }
@@ -245,8 +286,44 @@ impl Game {
         }
         let controller = self.state.objects[object.card as usize].controller;
         let state = self.state.controls.get_or_insert_with(Default::default);
-        if !state.bases.iter().any(|row| row.object == object) {
+        if !state.bases.iter().any(|row| {
+            #[cfg(feature = "test-support")]
+            legality_work::control_batch_rows(1);
+            row.object == object
+        }) {
             state.bases.push(ControlBase { object, controller });
+        }
+    }
+    fn ensure_control_bases(&mut self, objects: impl IntoIterator<Item = ObjectRef>) {
+        let mut objects = objects.into_iter();
+        let Some(first) = objects.next() else {
+            return;
+        };
+        let Some(second) = objects.next() else {
+            self.ensure_control_base(first);
+            return;
+        };
+        let live = &self.state.objects;
+        let state = self.state.controls.get_or_insert_with(Default::default);
+        let mut known = linear::IdSet::default();
+        for row in &state.bases {
+            #[cfg(feature = "test-support")]
+            legality_work::control_batch_rows(1);
+            known.insert(linear::identity(Some(row.object)));
+        }
+        for object in [first, second].into_iter().chain(objects) {
+            #[cfg(feature = "test-support")]
+            legality_work::control_batch_rows(1);
+            let current = &live[object.card as usize];
+            if current.zone == Zone::Battlefield
+                && current.generation == object.generation
+                && known.insert(linear::identity(Some(object)))
+            {
+                state.bases.push(ControlBase {
+                    object,
+                    controller: current.controller,
+                });
+            }
         }
     }
     #[cfg(feature = "test-support")]
@@ -424,9 +501,7 @@ impl Game {
                     .flatten()
             })
             .collect();
-        for &target in &targets {
-            self.ensure_control_base(target);
-        }
+        self.ensure_control_bases(targets.iter().copied());
         if self.state.controls.is_none() {
             self.refresh_copy_grant_availability();
             self.refresh_continuous_designations();
@@ -476,16 +551,41 @@ impl Game {
                     attachment_matches(&objects[source.card as usize], source, row.object)
                 })
         });
+        let effects = &state.effects;
+        let recipients = || {
+            effects
+                .iter()
+                .map(|effect| effect.object)
+                .chain(targets.iter().copied())
+                .chain(linked.iter().copied())
+        };
+        let affected = (state.bases.len() > 1).then(|| {
+            let mut affected = linear::IdSet::default();
+            for object in recipients() {
+                #[cfg(feature = "test-support")]
+                legality_work::control_batch_rows(1);
+                affected.insert(linear::identity(Some(object)));
+            }
+            affected
+        });
         // A phased object retains its original baseline until it returns.
         // Its effect may have expired while its controller cache was frozen.
         state.bases.retain(|row| {
             objects[row.object.card as usize].zone == Zone::PhasedOut
-                || state
-                    .effects
-                    .iter()
-                    .any(|effect| effect.object == row.object)
-                || targets.contains(&row.object)
-                || linked.contains(&row.object)
+                || affected.as_ref().map_or_else(
+                    || {
+                        recipients().any(|object| {
+                            #[cfg(feature = "test-support")]
+                            legality_work::control_batch_rows(1);
+                            object == row.object
+                        })
+                    },
+                    |affected| {
+                        #[cfg(feature = "test-support")]
+                        legality_work::control_batch_rows(1);
+                        affected.contains(linear::identity(Some(row.object)))
+                    },
+                )
         });
         if state.bases.is_empty() {
             self.state.controls = None;
@@ -543,21 +643,37 @@ impl Game {
         &mut self,
         effects: impl IntoIterator<Item = (ObjectRef, Player)>,
     ) {
-        let mut effects = effects.into_iter().peekable();
-        if effects.peek().is_none() {
+        let effects: Vec<_> = effects.into_iter().collect();
+        let Some(&(first, _)) = effects.first() else {
             return;
-        }
+        };
         let timestamp = self.next_role_timestamp();
+        self.ensure_control_bases(effects.iter().map(|&(object, _)| object));
+        let affected = (effects.len() > 1).then(|| {
+            let mut affected = linear::IdSet::default();
+            for &(object, _) in &effects {
+                #[cfg(feature = "test-support")]
+                legality_work::control_batch_rows(1);
+                affected.insert(linear::identity(Some(object)));
+            }
+            affected
+        });
+        let changed = |object| {
+            #[cfg(feature = "test-support")]
+            legality_work::control_batch_rows(1);
+            affected.as_ref().map_or(object == first, |affected| {
+                affected.contains(linear::identity(Some(object)))
+            })
+        };
+        // A later indefinite effect supersedes older temporary control.
+        // Future temporary effects then start from this new baseline.
+        self.forget_temporary_controls(changed);
+        let state = self.state.controls.as_mut().or_rollback("controls");
+        state.effects.retain(|row| {
+            (row.expires_turn.is_none() && row.expires_after_next_turn.is_none())
+                || !changed(row.object)
+        });
         for (object, controller) in effects {
-            self.ensure_control_base(object);
-            // A later indefinite effect supersedes older temporary control.
-            // Future temporary effects then start from this new baseline.
-            self.forget_temporary_control(object);
-            let state = self.state.controls.as_mut().or_rollback("controls");
-            state.effects.retain(|row| {
-                row.object != object
-                    || (row.expires_turn.is_none() && row.expires_after_next_turn.is_none())
-            });
             state.effects.push(ControlEffect {
                 object,
                 controller,

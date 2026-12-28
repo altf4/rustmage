@@ -218,6 +218,7 @@ pub mod temporary_tokens {
         None,
         NextUpkeepSacrifice,
         EndCombatSacrifice,
+        EndCombatExile { ability: u16 },
         NextEndStepSacrifice,
         OwnEndStepSacrifice,
         NextOwnTurnEndStepSacrifice,

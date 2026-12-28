@@ -1,0 +1,43 @@
+{
+  "name": "@token/aer-gremlin",
+  "catalogue_id": 17718,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "6273f86e78e3d91b44f12c3b756f60c1b7dc775cc4f087862049ca7215d9ef10",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/GremlinToken.java",
+  "java_sha256": "8bcf7c61c8efc756fb14fc8b53e2c3362188dcafa3ef671568cd16cbcf0af5f2",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/aether-revolt-release-notes-2017-01-06",
+  "scryfall_reference": {
+    "scryfall_id": "c6071fed-39c1-4f3b-a821-1611aedd8054",
+    "set": "taer",
+    "collector_number": "1",
+    "uri": "https://scryfall.com/card/taer/1/gremlin?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c6071fed-39c1-4f3b-a821-1611aedd8054",
+    "type_line": "Token Creature — Gremlin",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ataer+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "e4f99e600963b8c4370f12ea7719cade64595d8ad803a22bcd53327a1dcfe1ad",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_artifacts_cards.rs::artifact_factories_produce_the_exact_objects_and_combat_animation"
+  ]
+}
