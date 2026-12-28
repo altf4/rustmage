@@ -240,6 +240,18 @@ pub(super) fn subtype_target_taxes(
     taxes
 }
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static CREATURE_SUBTYPE_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_creature_subtype_provider_rows() -> usize {
+        CREATURE_SUBTYPE_PROVIDER_ROWS.replace(0)
+    }
+}
+
 struct CreatureSubtypeSources {
     sources: [Vec<CardId>; 2],
     reads_noncreature_subtypes: [bool; 2],
@@ -314,6 +326,8 @@ pub(super) fn creature_subtype_sources<W: CharacteristicWorld + ?Sized>(
     std::iter::from_fn(move || {
         let id = *sources.sources[controller.index()].get(next)?;
         next += 1;
+        #[cfg(feature = "test-support")]
+        CREATURE_SUBTYPE_PROVIDER_ROWS.set(CREATURE_SUBTYPE_PROVIDER_ROWS.get().saturating_add(1));
         legality_work::charge(1);
         Some(id)
     })

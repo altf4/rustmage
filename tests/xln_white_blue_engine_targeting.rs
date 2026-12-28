@@ -678,3 +678,68 @@ fn subtype_tax_prices_a_wide_plain_spell_and_direct_activation_by_shared_funding
         }
     }
 }
+
+#[test]
+fn subtype_tax_does_not_revisit_equivalent_maskwood_nexuses_for_each_real_target() {
+    let provider = Card::from_name("Merfolk Trickster").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (provider, &TARGET_BUNDLE_WIDTH_PROVIDER),
+        (Card::Shock, &WIDTH_SPELL),
+    ]);
+    let actor = Player::P0;
+    let opponent = actor.other();
+    for width in [8, 24] {
+        let mut control = None;
+        for nexuses in [1, 12, 24] {
+            let mut game = scenario(actor);
+            spawn(&mut game, opponent, provider, Zone::Battlefield);
+            let targets: Vec<_> = (0..width)
+                .map(|_| put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield))
+                .collect();
+            for _ in 0..nexuses {
+                put(&mut game, opponent, "Maskwood Nexus", Zone::Battlefield);
+            }
+            assert!(game.object_view(targets[0]).has_subtype("Merfolk"));
+            let spell = spawn(&mut game, actor, Card::Shock, Zone::Hand);
+            game.state.players[actor.index()].mana = [0, 0, 0, 1, 0, 2];
+            act(&mut game, Action::AnnounceCast { card: spell });
+
+            Game::take_creature_subtype_provider_rows();
+            let options = game.legal_actions();
+            let reads = Game::take_creature_subtype_provider_rows();
+            let binds: Vec<_> = targets
+                .iter()
+                .map(|&id| {
+                    options.contains(&Action::ChooseTarget {
+                        target: Target::Card(id),
+                    })
+                })
+                .collect();
+            assert!(binds.iter().all(|&offered| offered));
+            if let Some((expected, reads_with_one)) = &control {
+                assert_eq!(&binds, expected);
+                assert_eq!(
+                    reads, *reads_with_one,
+                    "{width} targets, {nexuses} equivalent grants"
+                );
+            } else {
+                assert!(
+                    reads >= width,
+                    "the played menu must actually classify its recipients"
+                );
+                control = Some((binds, reads));
+            }
+
+            act(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Card(targets[0]),
+                },
+            );
+            pay(&mut game);
+            assert_eq!(game.state.players[actor.index()].mana, [0; 6]);
+            settle(&mut game);
+            assert_eq!(game.object_view(targets[0]).damage, 1);
+        }
+    }
+}
