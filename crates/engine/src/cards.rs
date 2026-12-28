@@ -10846,14 +10846,241 @@ impl Instruction {
         }
     }
 
+    /// The amount expressions on one instruction, in evaluation order.
+    /// Program traversal handles modes separately. Keep source, event and
+    /// payment capture on this same list whenever a new amount is added.
+    #[doc(hidden)]
+    pub fn visit_amounts(&self, visit: &mut dyn FnMut(AmountValue)) {
+        match *self {
+            Self::SelectLibraryThenMayTransform(effect)
+            | Self::SelectLibraryThenReflexiveEntry { effect, .. }
+            | Self::SelectLibraryThenReflexiveEquipment { effect, .. }
+            | Self::SelectLibraryTo(effect)
+            | Self::SelectLibraryToExileRemember(effect)
+            | Self::SelectLibraryToHandGainLifeIfLegendary { effect, .. }
+            | Self::SelectLibraryToHandRememberCount(effect)
+            | Self::SelectLibraryToRememberEntryCount { effect, .. }
+            | Self::SelectLibraryToSacrificeAtNextOwnEndStep(effect) => {
+                effect.sampled_amounts().for_each(visit);
+            }
+            Self::CounterUnlessPayCosts { costs, .. }
+            | Self::MayPayCosts { costs, .. }
+            | Self::MayPayCostsFor { costs, .. } => {
+                for cost in costs {
+                    cost.extra_generic
+                        .into_iter()
+                        .chain(cost.life)
+                        .for_each(&mut *visit);
+                }
+            }
+            Self::MayPayGenericX {
+                maximum: Some(value),
+                ..
+            }
+            | Self::Mill(_, MillAmount::Amount(value))
+            | Self::AddCastEntryCounters { amount: value, .. }
+            | Self::AddColorlessScaled(value)
+            | Self::AddColorlessScaledFor(_, value)
+            | Self::AddCombatRedScaled(value)
+            | Self::AddManaChosenScaled { amount: value, .. }
+            | Self::AddManaScaled { amount: value, .. }
+            | Self::AddManaSplitScaled { amount: value, .. }
+            | Self::AddRetainedManaScaled { amount: value, .. }
+            | Self::AddTurnColorlessManaExceptNonArtifactSpells(value)
+            | Self::AddTurnRetainedManaSplitScaled { amount: value, .. }
+            | Self::AdditionalLandPlaysScaled(value)
+            | Self::AdditionalUpkeepsAfterCombat(value)
+            | Self::Amass { amount: value, .. }
+            | Self::AmassGoblinsScaled { amount: value, .. }
+            | Self::AnimateSearchResultWithCounters { amount: value, .. }
+            | Self::AnimateSourceColoredWithBase { value, .. }
+            | Self::AnimateTargetsScaled { size: value, .. }
+            | Self::AnimateTargetsScaledKeepingColors { size: value, .. }
+            | Self::AppendTopLibraryToRememberedExile { amount: value, .. }
+            | Self::BoostPlayerCreaturesByAmount { amount: value, .. }
+            | Self::CastHandFreeUpTo(value)
+            | Self::CastHandFreeUpToOfType { maximum: value, .. }
+            | Self::CastHandPermanentFreeAtManaValue(value)
+            | Self::CastHandPermanentFreeUpTo(value)
+            | Self::CastLibraryTopBelowManaValue(value)
+            | Self::CastSpellDamagePlayersScaled(_, value)
+            | Self::ChooseControlledPermanentForCounters { amount: value, .. }
+            | Self::ChooseGraveyardCreatureReturnTappedAtMost(value)
+            | Self::ChooseGraveyardPermanentReturnAtMost { amount: value, .. }
+            | Self::ChooseGraveyardReturnCount(value)
+            | Self::ConniveScaled { amount: value, .. }
+            | Self::CounterUnlessPayScaled { amount: value, .. }
+            | Self::CreateCopiesOfEachTarget(value)
+            | Self::CreateCopyTokensScaled { amount: value, .. }
+            | Self::CreateHastyCopiesWithDelayedSacrifice(value)
+            | Self::CreateHastyTokensDestroyedAtEnd { amount: value, .. }
+            | Self::CreateSizedToken { size: value, .. }
+            | Self::CreateSizedTokenForTargetPlayer { size: value, .. }
+            | Self::CreateSizedTokenThenCleanup { power: value, .. }
+            | Self::CreateSizedTokenThenDamageController { size: value, .. }
+            | Self::CreateSquareTokenThenCleanup { size: value, .. }
+            | Self::CreateTemporaryTokens { amount: value, .. }
+            | Self::CreateTemporaryTokensThenCleanup { amount: value, .. }
+            | Self::CreateTokens { amount: value, .. }
+            | Self::CreateTokensAttackingScaled { amount: value, .. }
+            | Self::CreateTokensEnteringWithCounters {
+                counters: value, ..
+            }
+            | Self::CreateTokensRepeated { amount: value, .. }
+            | Self::CreateTokensRepeatedEnteringWithCounters { amount: value, .. }
+            | Self::CreateTokensScaledRememberEntrants { amount: value, .. }
+            | Self::CreateTokensThenCleanupScaled { amount: value, .. }
+            | Self::CreateTokensThenCounters {
+                counters: value, ..
+            }
+            | Self::CreateTokensWithCounters {
+                counters: value, ..
+            }
+            | Self::CreateTokensWithPermanentKeywordsThenCleanup { amount: value, .. }
+            | Self::CreateTokensWithSourceDeparture { amount: value, .. }
+            | Self::CreateTokensWithTemporaryKeywords { amount: value, .. }
+            | Self::DamageAllTargetsScaled(value)
+            | Self::DamageBattlefieldExceptSubtypeScaled { amount: value, .. }
+            | Self::DamageBattlefieldScaled { amount: value, .. }
+            | Self::DamageCreaturesWithKeyword { amount: value, .. }
+            | Self::DamageDividedScaled(value)
+            | Self::DamageDividedScaledRememberCreatures(value)
+            | Self::DamageForExcess(value)
+            | Self::DamagePlayerCreaturesWithKeyword { amount: value, .. }
+            | Self::DamagePlayerPermanents { amount: value, .. }
+            | Self::DamagePlayersAndPermanents { amount: value, .. }
+            | Self::DamagePlayersAndTheirCreatures { amount: value, .. }
+            | Self::DamagePlayersScaled(_, value)
+            | Self::DamageRememberPlayersScaled(value)
+            | Self::DamageScaled(value)
+            | Self::DamageToEventObjectScaled(value)
+            | Self::DamageWithControllerScaled {
+                controller_damage: value,
+                ..
+            }
+            | Self::DestroyCreaturesByToughness { maximum: value, .. }
+            | Self::DestroyManaValue { maximum: value, .. }
+            | Self::DestroyManaValueExactly { amount: value, .. }
+            | Self::DestroyNonlandsAtMostManaValue(value)
+            | Self::DestroyTargetsAtMostManaValue(value)
+            | Self::DiscardScaled(_, value)
+            | Self::DiscardUpToDrawScaled { maximum: value, .. }
+            | Self::DiscoverScaled(value)
+            | Self::DistributeCountersAmongPermanentsScaled { total: value, .. }
+            | Self::DistributeCountersScaled { total: value, .. }
+            | Self::DoubleTargetPowerTimes(value)
+            | Self::DrainLifeScaled(value)
+            | Self::DrawAndLoseLife(value)
+            | Self::DrawRemembered(value)
+            | Self::DrawScaled(_, value)
+            | Self::DrawThenDiscardIfDrew { amount: value, .. }
+            | Self::EmpowerJaceScaled(value)
+            | Self::EndureScaled { amount: value, .. }
+            | Self::ExileColoredPermanentsAtMost(value)
+            | Self::ExileOpponentTopChooseLandPlayWhileExiled(value)
+            | Self::ExileOwnCardsOrControlledPermanentsRepeated(value)
+            | Self::ExileSourceAndMatchingBattlefieldAndGraveyards { maximum: value, .. }
+            | Self::ExileTargetLibraryPlayLife { amount: value }
+            | Self::ExileTargetTopPlayFree(value)
+            | Self::ExileTopCastFree { amount: value, .. }
+            | Self::ExileTopChoosePlayScaled { amount: value, .. }
+            | Self::ExileTopLibrary { amount: value, .. }
+            | Self::ExileTopLibraryRemember { amount: value, .. }
+            | Self::ExileTopLibraryRememberLinked { amount: value, .. }
+            | Self::ExileTopPlayForPlayer { amount: value, .. }
+            | Self::ExileTopPlayScaled { amount: value, .. }
+            | Self::ExileUntilNonlandCastBelowOrHand(value)
+            | Self::ExileUntilPermanents { amount: value, .. }
+            | Self::ExploreRepeated { amount: value, .. }
+            | Self::GainLifeScaled(_, value)
+            | Self::GrowCreaturesScaled { amount: value, .. }
+            | Self::GrowFilteredScaled { amount: value, .. }
+            | Self::GrowPermanentGroupScaled { amount: value, .. }
+            | Self::GrowScaled { amount: value, .. }
+            | Self::IfAmountAtLeast { value, .. }
+            | Self::IfAmountParity { value, .. }
+            | Self::IfTargetManaValueAtMostAmount { maximum: value, .. }
+            | Self::LookLibraryTopPlayFreeElseHand(value)
+            | Self::LookTopOneToHandThenLandsTapped(value)
+            | Self::LoseLifeScaled(_, value)
+            | Self::LoseOpponentGainSame(value)
+            | Self::ManifestDreadRepeated(value)
+            | Self::MayDeployFromHandOrGraveyardAtMost {
+                maximum_mana_value: value,
+                ..
+            }
+            | Self::MayMillAmount(value)
+            | Self::MayPayControllerLifeScaled { amount: value, .. }
+            | Self::Mobilize { amount: value, .. }
+            | Self::MoveCountersFromSource { amount: value, .. }
+            | Self::OpponentPartitionsRevealedLibraryPiles(value)
+            | Self::OpponentSacrificeDiscardOrLoseLife {
+                repetitions: value, ..
+            }
+            | Self::PhaseOutChosenControlled { maximum: value, .. }
+            | Self::PreventNextDamageToController(value)
+            | Self::PreventNextDamageToSource(value)
+            | Self::PreventNextDamageToTarget { amount: value }
+            | Self::ProhibitBlocksByPowerThisTurn { maximum: value, .. }
+            | Self::Proliferate(value)
+            | Self::PutControlledCreatureCountersBelowToughness {
+                threshold: value, ..
+            }
+            | Self::PutCountersOnManifested { amount: value, .. }
+            | Self::PutCountersScaled { amount: value, .. }
+            | Self::PutHandCreatureAttacking { maximum: value }
+            | Self::PutHandFilteredUpTo { maximum: value, .. }
+            | Self::PutHandLands { maximum: value, .. }
+            | Self::PutHandPermanent { maximum: value, .. }
+            | Self::PutLandCards { maximum: value, .. }
+            | Self::PutLegendaryPermanentCountersScaled { amount: value, .. }
+            | Self::PutNamedPermanentCountersScaled { amount: value, .. }
+            | Self::PutOtherNamedPermanentCountersScaled { amount: value, .. }
+            | Self::PutPermanentCountersScaled { amount: value, .. }
+            | Self::PutPermanentCountersWithAnyColor { amount: value, .. }
+            | Self::PutPermanentCountersWithColors { amount: value, .. }
+            | Self::PutPlayerCountersScaled { amount: value, .. }
+            | Self::PutRememberedPermanentCountersScaled { amount: value, .. }
+            | Self::ReduceColoredSpellCostsThisTurn { amount: value, .. }
+            | Self::ReduceNextInstantSorceryCostThisTurn(value)
+            | Self::ReflexiveWithTargetLimit { limit: value, .. }
+            | Self::RememberCount(value)
+            | Self::RemoveAbilitiesThenDestroyCreaturesManaAtMost(value)
+            | Self::RemoveCountersOfKindScaled { amount: value, .. }
+            | Self::ReturnGraveyardManaValue { value, .. }
+            | Self::ReturnToBattlefieldThenExplore(value)
+            | Self::RevealHandForControlledCast(value)
+            | Self::RevealLibraryTopMayCastFreeUpTo(value)
+            | Self::RevealTargetHandSubsetDiscard(value)
+            | Self::SacrificeAndCount { amount: value, .. }
+            | Self::SacrificeScaled { amount: value, .. }
+            | Self::ScryScaled(value)
+            | Self::SearchColorsAtMostManaValue { maximum: value, .. }
+            | Self::SearchCreatureExactManaValueWithoutShuffle(value)
+            | Self::SearchCreatureManaValue { maximum: value, .. }
+            | Self::SearchScaled { maximum: value, .. }
+            | Self::SelectTopLandOrCreatureAtMost(value)
+            | Self::SetCreatureForm { base: value, .. }
+            | Self::SurveilScaled(value)
+            | Self::TargetStatsScaledUntilNextTurn { amount: value, .. }
+            | Self::UpToTargets(value) => visit(value),
+            _ => {}
+        }
+    }
+
+    #[doc(hidden)]
+    pub fn reads_amount(&self, mut predicate: impl FnMut(AmountValue) -> bool) -> bool {
+        let mut found = false;
+        self.visit_amounts(&mut |value| {
+            found = found || value.any_leaf(&mut predicate);
+        });
+        found
+    }
+
     #[doc(hidden)]
     pub fn reads_sacrificed_toughness(&self) -> bool {
         matches!(self, Self::CreateTokenSizedFromSacrificedToughness { .. })
-            || matches!(self,
-                Self::GainLifeScaled(_, value)
-                    | Self::LoseLifeScaled(_, value)
-                    | Self::IfAmountAtLeast { value, .. }
-                    if value.any_leaf(|amount| amount == AmountValue::SacrificedToughness))
+            || self.reads_amount(|amount| amount == AmountValue::SacrificedToughness)
     }
 
     #[doc(hidden)]
@@ -10868,48 +11095,6 @@ impl Instruction {
                 | Self::ChoosePermanentToAttemptTransform(_)
                 | Self::TransformPermanents(_)
         )
-    }
-
-    #[doc(hidden)]
-    pub fn reads_token_entry_counter_amount(
-        self,
-        predicate: impl Fn(AmountValue) -> bool + Copy,
-    ) -> bool {
-        // Read each printed instruction once, in its original order.
-        let mut program = std::slice::from_ref(&self);
-        let mut pending = Vec::new();
-        loop {
-            let Some((instruction, rest)) = program.split_first() else {
-                let Some(next) = pending.pop() else {
-                    return false;
-                };
-                program = next;
-                continue;
-            };
-            program = rest;
-            match *instruction {
-                Self::CreateTokensEnteringWithCounters { counters, .. }
-                    if counters.any_leaf(predicate) =>
-                {
-                    return true;
-                }
-                Self::Modal(modes)
-                | Self::ModalRandom(modes)
-                | Self::ModalOnce(modes)
-                | Self::ModalOncePerTurn(modes)
-                | Self::ModalUpToX { modes, .. }
-                | Self::ModalUpToStat { modes, .. } => {
-                    if let Some((first, others)) = modes.split_first() {
-                        if !program.is_empty() {
-                            pending.push(program);
-                        }
-                        pending.extend(others.iter().rev().map(|mode| mode.program));
-                        program = first.program;
-                    }
-                }
-                _ => {}
-            }
-        }
     }
 }
 

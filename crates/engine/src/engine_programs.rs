@@ -4015,15 +4015,6 @@ impl Game {
                                         | Instruction::ExileUntilLesserLegendaryCastFree
                                         | Instruction::MarkCastDreamExile
                                         | Instruction::FlipCoinForCapturedSpell { .. }
-                                        | Instruction::DamageScaled(
-                                            AmountValue::CastSpellManaValue
-                                        )
-                                        | Instruction::DamageAllTargetsScaled(
-                                            AmountValue::CastSpellManaValue
-                                        )
-                                        | Instruction::DamageRememberPlayersScaled(
-                                            AmountValue::CastSpellManaValue
-                                        )
                                         | Instruction::CreateTokensWithTemporaryKeywords { .. }
                                         | Instruction::DamagePlayers(PlayerSet::CastingPlayer, _)
                                         | Instruction::DamagePlayersScaled(PlayerSet::CastingPlayer, _)
@@ -4565,18 +4556,10 @@ impl Game {
                 {
                     // This existing field holds a generic exact event object.
                     // Capture the declared attacker, not a target or later combat count.
-                    let counters = ability
-                        .program
-                        .iter()
-                        .any(|instruction| {
-                            matches!(
-                                instruction,
-                                Instruction::SurveilScaled(AmountValue::EventObjectTotalCounters)
-                            ) || instruction.reads_token_entry_counter_amount(|amount| {
-                                amount == AmountValue::EventObjectTotalCounters
-                            })
-                        })
-                        .then(|| self.counter_amounts(attacker.card).total());
+                    let counters = linear::reads_amount(ability.program, |amount| {
+                        amount == AmountValue::EventObjectTotalCounters
+                    })
+                    .then(|| self.counter_amounts(attacker.card).total());
                     let item = self.state.pending_trigger_mut();
                     item.entering_object = Some(attacker);
                     if let Some(counters) = counters {
@@ -6402,25 +6385,9 @@ impl Game {
             self.record_ability_resolution(&item);
         }
         assert!(self.state.resolving.is_none());
-        let reads_target_power = program.iter().any(|instruction| {
-            let target_power = |amount| amount == AmountValue::TargetCreaturePower;
-            match instruction {
-                Instruction::DamageByTargetPower { .. } => true,
-                Instruction::AmassGoblinsScaled { amount, .. }
-                | Instruction::Amass { amount, .. }
-                | Instruction::ChooseControlledPermanentForCounters { amount, .. }
-                | Instruction::DamageScaled(amount)
-                | Instruction::DamageAllTargetsScaled(amount)
-                | Instruction::DamageToEventObjectScaled(amount)
-                | Instruction::DamagePlayersAndPermanents { amount, .. }
-                | Instruction::GainLifeScaled(_, amount)
-                | Instruction::DamagePlayersScaled(_, amount)
-                | Instruction::LoseLifeScaled(_, amount)
-                | Instruction::IfAmountAtLeast { value: amount, .. } => {
-                    amount.any_leaf(target_power)
-                }
-                _ => instruction.reads_token_entry_counter_amount(target_power),
-            }
+        let reads_target_power = linear::instructions(program).any(|instruction| {
+            matches!(instruction, Instruction::DamageByTargetPower { .. })
+                || instruction.reads_amount(|value| value == AmountValue::TargetCreaturePower)
         });
         let reads_target_attacking = program.iter().any(|instruction| {
             matches!(instruction, Instruction::DrawTargetControllerIfNotAttacking)

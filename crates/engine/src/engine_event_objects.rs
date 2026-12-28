@@ -478,14 +478,7 @@ impl SpellView {
     }
     pub(super) fn uses_chosen_cost_power(&self) -> bool {
         self.program().is_some_and(|(_, program)| {
-            program.iter().any(|instruction| match instruction {
-                Instruction::DamageScaled(amount)
-                | Instruction::DamageCreaturesWithKeyword { amount, .. }
-                | Instruction::DamageBattlefieldScaled { amount, .. } => {
-                    amount.any_leaf(|leaf| leaf == AmountValue::ChosenCostCreaturePower)
-                }
-                _ => false,
-            })
+            linear::reads_amount(program, |leaf| leaf == AmountValue::ChosenCostCreaturePower)
         })
     }
     pub(super) fn bind_cast_spell_subtypes(

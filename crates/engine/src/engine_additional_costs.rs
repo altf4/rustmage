@@ -1938,14 +1938,12 @@ impl Game {
             }));
             if a.item.program().is_some_and(|(_, program)| {
                 program.iter().any(|instruction| {
-                    matches!(
-                        instruction,
-                        Instruction::PutCountersScaled {
-                            amount: AmountValue::TappedCostCreaturePower,
-                            ..
-                        }
-                    ) || (amount == 1
-                        && matches!(instruction, Instruction::PutCountersOnEventPermanent { .. }))
+                    instruction.reads_amount(|value| value == AmountValue::TappedCostCreaturePower)
+                        || (amount == 1
+                            && matches!(
+                                instruction,
+                                Instruction::PutCountersOnEventPermanent { .. }
+                            ))
                 })
             }) {
                 let object = group[0];
@@ -2381,16 +2379,9 @@ impl Game {
                             | Instruction::SearchSacrificedManaValueWithEntryCounters { .. }
                             | Instruction::SearchSacrificedCreatureTypeAndManaValue { .. }
                             | Instruction::IfSearchedCardCheaperThanSacrificed { .. } => true,
-                            Instruction::DamageScaled(amount)
-                            | Instruction::DamageAllTargetsScaled(amount)
-                            | Instruction::GainLifeScaled(_, amount)
-                            | Instruction::AddManaSplitScaled { amount, .. }
-                            | Instruction::ExileTopPlayScaled { amount, .. } => {
-                                amount.any_leaf(|leaf| {
-                                    matches!(leaf, AmountValue::SacrificeCostManaValueWithBonus(_))
-                                })
-                            }
-                            _ => false,
+                            _ => instruction.reads_amount(|leaf| {
+                                matches!(leaf, AmountValue::SacrificeCostManaValueWithBonus(_))
+                            }),
                         })
                     })
                 {
@@ -2406,18 +2397,7 @@ impl Game {
                     a.item.sacrificed_toughness = Some(Box::new(self.stats(object.card).toughness));
                 }
                 if a.item.program().is_some_and(|(_, program)| {
-                    program.iter().any(|instruction| match instruction {
-                        Instruction::DamageScaled(amount)
-                        | Instruction::DamageAllTargetsScaled(amount)
-                        | Instruction::DamagePlayersScaled(_, amount)
-                        | Instruction::DrawScaled(_, amount)
-                        | Instruction::GrowScaled { amount, .. }
-                        | Instruction::CreateTokens { amount, .. }
-                        | Instruction::CreateTokensScaledRememberEntrants { amount, .. } => {
-                            amount.any_leaf(|leaf| leaf == AmountValue::SacrificeCostPower)
-                        }
-                        _ => false,
-                    })
+                    linear::reads_amount(program, |leaf| leaf == AmountValue::SacrificeCostPower)
                 }) {
                     a.item.sacrificed_power = Some(Box::new(self.stats(object.card).power));
                 }

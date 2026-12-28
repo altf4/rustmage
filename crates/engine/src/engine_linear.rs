@@ -57,6 +57,14 @@ pub(super) fn instructions(
     })
 }
 
+/// Test the sampled quantities of a program, including its nested modes.
+pub(super) fn reads_amount(
+    program: &[super::Instruction],
+    predicate: impl Fn(super::AmountValue) -> bool + Copy,
+) -> bool {
+    instructions(program).any(|instruction| instruction.reads_amount(predicate))
+}
+
 // A printed formula is a tree of refinements and sums. Traverse its
 // actual operands from left to right, keeping just the outstanding
 // operations. A literal (the usual case) needs no allocation.

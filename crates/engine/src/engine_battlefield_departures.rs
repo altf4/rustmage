@@ -705,11 +705,8 @@ impl Game {
         if self.capture_token_entry_departure_facts(event, program) {
             return;
         }
-        let facts = if program.iter().any(|op| {
-            matches!(
-                op,
-                Instruction::DrawScaled(_, AmountValue::DeathEventControlledAuras)
-            )
+        let facts = if linear::reads_amount(program, |value| {
+            value == AmountValue::DeathEventControlledAuras
         }) {
             let counts = event
                 .battlefield_departure_observers
@@ -737,59 +734,30 @@ impl Game {
                 Instruction::ExileDeathCounterTotalUntilNextEnd
                     | Instruction::PutEventCountersOnTargets
                     | Instruction::PutEventCounters { .. }
-                    | Instruction::CreateTokens {
-                        amount: AmountValue::DepartureCounterCount(_),
-                        ..
-                    }
-                    | Instruction::CreateTokensWithSourceDeparture {
-                        amount: AmountValue::DepartureCounterCount(_),
-                        ..
-                    }
-            )
+            ) || instruction.reads_amount(|value| {
+                matches!(
+                    value,
+                    AmountValue::DepartureCounterCount(_) | AmountValue::DeathEventCounterTotal
+                )
+            })
         }) {
             EventObjectFacts::DeathCounters(event.before.counters.clone())
         } else if event.sacrificed_by.is_some()
-            && program.iter().any(|instruction| {
-                matches!(
-                    instruction,
-                    Instruction::ExileTopLibraryRemember {
-                        amount: AmountValue::SacrificeEventManaValue,
-                        ..
-                    }
-                )
+            && linear::reads_amount(program, |value| {
+                value == AmountValue::SacrificeEventManaValue
             })
         {
             EventObjectFacts::DepartureManaValue(event.granted_departure_mana_value)
         } else if self.state.pending_triggers.last().is_some_and(|packet| {
             packet.triggered_ability().condition.event()
                 == TriggerCondition::CreatureDiesWithPowerGreaterThanSource
-        }) || program.iter().any(|instruction| {
+        }) || linear::reads_amount(program, |value| {
             matches!(
-                instruction,
-                Instruction::GainLifeScaled(
-                    _,
-                    AmountValue::DeathEventToughness | AmountValue::DeathEventPower
-                ) | Instruction::MayPayControllerLifeScaled {
-                    amount: AmountValue::DeathEventPower,
-                    ..
-                } | Instruction::IfAmountAtLeast {
-                    value: AmountValue::DeathEventPower | AmountValue::DeathEventToughness,
-                    ..
-                } | Instruction::DrawScaled(_, AmountValue::DeathEventPower)
-                    | Instruction::DamageScaled(AmountValue::DeathEventPower)
-                    | Instruction::DamageAllTargetsScaled(AmountValue::DeathEventPower)
-                    | Instruction::Mill(_, MillAmount::Amount(AmountValue::DeathEventPower))
-                    | Instruction::DamageRememberPlayersScaled(AmountValue::DeathEventPower)
-                    | Instruction::PutCountersScaled {
-                        amount: AmountValue::DeathEventPower | AmountValue::DeathPowerAboveSource,
-                        ..
-                    }
-                    | Instruction::ExileTopChoosePlayScaled {
-                        amount: AmountValue::DeathEventPower,
-                        ..
-                    }
-            ) || matches!(instruction, Instruction::SelectLibraryTo(effect)
-                if effect.sampled_amounts().any(|amount| amount == AmountValue::DeathEventPower))
+                value,
+                AmountValue::DeathEventToughness
+                    | AmountValue::DeathEventPower
+                    | AmountValue::DeathPowerAboveSource
+            )
         }) {
             EventObjectFacts::CreatureComparison(CreatureComparisonFacts::from_view(&event.before))
         } else {
@@ -803,8 +771,13 @@ impl Game {
         event: &ZoneChange,
         program: &[Instruction],
     ) -> bool {
-        if !program.iter().any(|instruction| {
-            instruction.reads_token_entry_counter_amount(|amount| {
+        // Entering tokens can use several kinds of last-known information
+        // together, including across modes. Retain the composite packet here.
+        if !linear::instructions(program).any(|instruction| {
+            let Instruction::CreateTokensEnteringWithCounters { counters, .. } = instruction else {
+                return false;
+            };
+            counters.any_leaf(|amount| {
                 matches!(
                     amount,
                     AmountValue::DepartureCounterCount(_)

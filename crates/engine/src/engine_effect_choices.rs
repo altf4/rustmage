@@ -5665,14 +5665,8 @@ impl Game {
                     .or_rollback("active resolution")
                     .program
                     .iter()
-                    .any(|i| {
-                        matches!(
-                            i,
-                            Instruction::PutCountersScaled {
-                                amount: AmountValue::SacrificedPower,
-                                ..
-                            }
-                        )
+                    .any(|instruction| {
+                        instruction.reads_amount(|value| value == AmountValue::SacrificedPower)
                     })
                 {
                     // Capture before ANY selected permanent leaves (including lords),
