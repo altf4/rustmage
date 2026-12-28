@@ -349,6 +349,12 @@ fn priest_reveals_an_exact_dinosaur_and_sacrifices_to_retrieve_a_different_one()
     pay(&mut game);
     assert_eq!(game.object_view(priest).zone, Zone::Graveyard);
     pass_pair(&mut game);
+    let mut fail_to_find = game.clone();
+    act(&mut fail_to_find, Action::FinishSearch);
+    settle(&mut fail_to_find);
+    assert_eq!(fail_to_find.object_view(rex).zone, Zone::Library);
+    assert_eq!(fail_to_find.object_view(priest).zone, Zone::Graveyard);
+
     act(&mut game, Action::ChooseSearch { card: rex });
     if game.legal_actions().contains(&Action::FinishSearch) {
         act(&mut game, Action::FinishSearch);

@@ -154,6 +154,27 @@ fn siren_uses_a_live_other_pirate_and_taps_two_exact_nonlands() {
     assert!(game.object_view(guard).tapped);
     assert!(game.object_view(enemy).tapped);
     assert!(!game.object_view(island).tapped);
+
+    let mut blocks = scenario(O);
+    let blocker = battlefield(&mut blocks, "Dreamcaller Siren");
+    let ground = put(&mut blocks, O, "Grizzly Bears", Zone::Battlefield);
+    let flyer = put(&mut blocks, O, "Air Elemental", Zone::Battlefield);
+    declare(&mut blocks, &[ground, flyer]);
+    pass_pair(&mut blocks);
+    reject(
+        &mut blocks,
+        Action::Block {
+            blocker,
+            attacker: ground,
+        },
+    );
+    act(
+        &mut blocks,
+        Action::Block {
+            blocker,
+            attacker: flyer,
+        },
+    );
 }
 
 #[test]
