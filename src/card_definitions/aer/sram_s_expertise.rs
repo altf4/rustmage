@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 3,
                 tapped: false,
             },
-            Instruction::CastHandFreeUpToCardManaValue(AmountValue::Fixed(3)),
+            Instruction::CastHandFreeUpTo(AmountValue::Fixed(3)),
         ],
     ),
     ..CardRules::EMPTY

@@ -277,12 +277,12 @@ fn revolt_controls_entry_triggers_and_end_step_growth() {
 }
 
 #[test]
-fn barals_expertise_bounces_a_group_and_then_checks_whole_hand_cards() {
+fn barals_expertise_bounces_a_group_and_checks_the_chosen_spell_face() {
     let mut game = scenario(P);
     let expertise = put(&mut game, P, "Baral's Expertise", Zone::Hand);
     let own = put(&mut game, P, "Mind Stone", Zone::Battlefield);
     let opposing = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
-    let split = put(&mut game, P, "Consign // Oblivion", Zone::Hand);
+    let split = put(&mut game, P, "Discovery // Dispersal", Zone::Hand);
     announce(
         &mut game,
         expertise,
@@ -293,11 +293,19 @@ fn barals_expertise_bounces_a_group_and_then_checks_whole_hand_cards() {
     assert_eq!(game.object_view(opposing).zone, Zone::Hand);
     assert!(game.observe(Q).resolution_free_casts.is_none());
     let split = game.object_ref(split);
+    // Discovery is mana value 2 and Dispersal is mana value 5. Either half can normally be cast from hand.
+    assert!(
+        game.legal_actions()
+            .contains(&Action::CastFreeDuringResolution {
+                object: split,
+                face: CastFace::SplitLeft,
+            })
+    );
     reject(
         &mut game,
         Action::CastFreeDuringResolution {
             object: split,
-            face: CastFace::SplitLeft,
+            face: CastFace::SplitRight,
         },
     );
     cast_free_from_hand(&mut game, own);
@@ -821,6 +829,12 @@ fn srams_expertise_creates_three_servos_before_the_hand_offer() {
     let expertise = put(&mut game, P, "Sram's Expertise", Zone::Hand);
     let two = put(&mut game, P, "Mind Stone", Zone::Hand);
     let four = put(&mut game, P, "Hill Giant", Zone::Hand);
+    let room = put(
+        &mut game,
+        P,
+        "Dollmaker's Shop // Porcelain Gallery",
+        Zone::Hand,
+    );
     cast(&mut game, expertise, None);
     pass_pair(&mut game);
     let servos = new_tokens(&game, P);
@@ -837,6 +851,21 @@ fn srams_expertise_creates_three_servos_before_the_hand_offer() {
         Action::CastFreeDuringResolution {
             object: denied,
             face: CastFace::Normal,
+        },
+    );
+    let room = game.object_ref(room);
+    assert!(
+        game.legal_actions()
+            .contains(&Action::CastFreeDuringResolution {
+                object: room,
+                face: CastFace::RoomLeft,
+            })
+    );
+    reject(
+        &mut game,
+        Action::CastFreeDuringResolution {
+            object: room,
+            face: CastFace::RoomRight,
         },
     );
     cast_free_from_hand(&mut game, two);
