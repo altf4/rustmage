@@ -4,9 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SURVIVAL,
         targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 0,
                 count: LibrarySelectionCount::DistinctPower,
                 filter: LibrarySelectionFilter::AnyOf(&[
                     LibrarySelectionFilter::Kinds(1),

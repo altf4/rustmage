@@ -50,9 +50,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cycling: false,
             cost: loyalty(-8),
             targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::All,
                     filter: LibrarySelectionFilter::AllOf(&[
                         LibrarySelectionFilter::Kinds(1 | 16 | 32 | 64 | 256),

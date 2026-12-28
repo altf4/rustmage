@@ -291,14 +291,16 @@ fn unbounded_counter_removal_accepts_wide_named_raw_allocations_and_restores() {
     assert_eq!(g.snapshot(), branch.snapshot());
     assert_eq!(g.counter_count(target, CounterKind::Soul), u64::MAX);
 }
-const CHOSEN_LOOK: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionSpec {
-    look: 1,
-    count: LibrarySelectionCount::Fixed(1),
-    filter: LibrarySelectionFilter::SourceChosenCreatureType,
-    optional: true,
-    reveal: true,
-    remainder: LibraryRemainder::OptionalGraveyard,
-})];
+const CHOSEN_LOOK: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+    LibraryLook::Fixed(1),
+    LibrarySelectionSpec {
+        count: LibrarySelectionCount::Fixed(1),
+        filter: LibrarySelectionFilter::SourceChosenCreatureType,
+        optional: true,
+        reveal: true,
+        remainder: LibraryRemainder::OptionalGraveyard,
+    },
+))];
 const LOOK_SOURCE: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
@@ -370,9 +372,8 @@ const TWO_COLORS: AmountValue = AmountValue::Fixed(2);
 const VIVID_SELECT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 0,
                 count: LibrarySelectionCount::ControlledColors,
                 filter: LibrarySelectionFilter::Any,
                 optional: true,
@@ -1025,9 +1026,8 @@ fn reveal_until_permanent_count_stops_exactly_and_commits_selected_entries_as_on
     const AURORA: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::All,
                     filter: LibrarySelectionFilter::Kinds(1 | 2 | 16 | 32 | 64 | 256),
                     optional: true,

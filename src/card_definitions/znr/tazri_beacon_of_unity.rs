@@ -49,9 +49,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-            spec: LibrarySelectionSpec {
-                look: 6,
+        program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(6),
+            LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(2),
                 filter: LibrarySelectionFilter::AnyOf(&[
                     LibrarySelectionFilter::Subtype("Cleric"),
@@ -64,11 +64,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,
             },
-            look: LibraryLook::Fixed(6),
-            destination: LibraryPickDestination::Hand,
-            public: false,
-            maximum_mana_value: None,
-        })],
+        ))],
         sorcery: false,
         once_per_turn: false,
         cycling: false,

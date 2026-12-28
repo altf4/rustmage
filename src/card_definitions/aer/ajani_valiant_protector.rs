@@ -32,9 +32,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Kinds(1),
                     optional: false,

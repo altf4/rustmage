@@ -13,9 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             exhaust: false,
             cycling: false,
             targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 4,
                     count: LibrarySelectionCount::All,
                     filter: LibrarySelectionFilter::Kinds(2),
                     optional: false,

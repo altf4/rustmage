@@ -16,9 +16,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Look at the top five cards of your library. You may put a land card from among them onto the battlefield tapped. Put the rest on the bottom of your library in a random order.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+                program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
                     spec: LibrarySelectionSpec {
-                        look: 5,
                         count: LibrarySelectionCount::Fixed(1),
                         filter: LibrarySelectionFilter::Kinds(2),
                         optional: true,

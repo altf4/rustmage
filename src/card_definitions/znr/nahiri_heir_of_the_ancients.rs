@@ -47,9 +47,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-2),
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    look: 6,
+            program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Fixed(6),
+                LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::AnyOf(&[
                         LibrarySelectionFilter::Subtype("Warrior"),
@@ -59,11 +59,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     reveal: true,
                     remainder: LibraryRemainder::BottomRandom,
                 },
-                look: LibraryLook::Fixed(6),
-                destination: LibraryPickDestination::Hand,
-                public: false,
-                maximum_mana_value: None,
-            })],
+            ))],
             ..LOYALTY
         },
         ActivatedAbility {

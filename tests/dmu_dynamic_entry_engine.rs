@@ -23,7 +23,6 @@ const FLAMESAGE: CardRules = CardRules {
     triggers: &[attack_trigger(&[
         Instruction::SelectLibraryToExileRemember(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 0,
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::Kinds(4 | 8),
                 optional: true,
@@ -45,7 +44,6 @@ const RULIK: CardRules = CardRules {
         Instruction::SelectLibraryToRememberEntryCount {
             effect: LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 1,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Kinds(2),
                     optional: true,

@@ -257,9 +257,8 @@ const GREEN_PERMANENT_LOOK: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCast,
         targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 0,
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::AllOf(&[
                     LibrarySelectionFilter::Permanent,

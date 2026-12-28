@@ -4,9 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfBargained { skip: 1 },
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 4,
                     count: LibrarySelectionCount::Fixed(2),
                     filter: LibrarySelectionFilter::Any,
                     optional: true,

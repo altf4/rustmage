@@ -1,14 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibrary(LibrarySelectionSpec {
-            look: 3,
-            count: LibrarySelectionCount::Fixed(1),
-            filter: LibrarySelectionFilter::Any,
-            optional: false,
-            reveal: false,
-            remainder: LibraryRemainder::Graveyard,
-        })],
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(3),
+            LibrarySelectionSpec {
+                count: LibrarySelectionCount::Fixed(1),
+                filter: LibrarySelectionFilter::Any,
+                optional: false,
+                reveal: false,
+                remainder: LibraryRemainder::Graveyard,
+            },
+        ))],
     ),
     ..CardRules::EMPTY
 };

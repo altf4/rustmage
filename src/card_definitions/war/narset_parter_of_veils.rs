@@ -26,20 +26,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: Some(-2),
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-            spec: LibrarySelectionSpec {
-                look: 4,
+        program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(4),
+            LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::ExcludingKinds(1 | 2),
                 optional: true,
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,
             },
-            look: LibraryLook::Fixed(4),
-            destination: LibraryPickDestination::Hand,
-            public: false,
-            maximum_mana_value: None,
-        })],
+        ))],
         ..LOYALTY
     }],
     ..CardRules::EMPTY

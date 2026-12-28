@@ -12,20 +12,17 @@ const DEALT_TO_PLAYER: TriggerCondition = TriggerCondition::PlayerDamaged {
     one_or_more: false,
 };
 
-const PRIVATE_LOOK: &[Instruction] = &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-    spec: LibrarySelectionSpec {
-        look: 0,
-        count: LibrarySelectionCount::Fixed(1),
-        filter: LibrarySelectionFilter::Any,
-        optional: false,
-        reveal: false,
-        remainder: LibraryRemainder::Graveyard,
-    },
-    look: LibraryLook::Amount(AmountValue::DamageEventAmount),
-    destination: LibraryPickDestination::Hand,
-    public: false,
-    maximum_mana_value: None,
-})];
+const PRIVATE_LOOK: &[Instruction] =
+    &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+        LibraryLook::Amount(AmountValue::DamageEventAmount),
+        LibrarySelectionSpec {
+            count: LibrarySelectionCount::Fixed(1),
+            filter: LibrarySelectionFilter::Any,
+            optional: false,
+            reveal: false,
+            remainder: LibraryRemainder::Graveyard,
+        },
+    ))];
 
 const GRAVE_GRANT: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

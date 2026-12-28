@@ -6,7 +6,6 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const SLOTS: LibrarySelectionSpec = LibrarySelectionSpec {
-    look: 4,
     count: LibrarySelectionCount::DistinctCardTypes(1 | 2),
     filter: LibrarySelectionFilter::Any,
     optional: true,
@@ -16,7 +15,7 @@ const SLOTS: LibrarySelectionSpec = LibrarySelectionSpec {
 const REVEAL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: SLOTS,
             look: LibraryLook::Fixed(4),
             destination: LibraryPickDestination::Hand,
@@ -29,7 +28,7 @@ const REVEAL: CardRules = CardRules {
 const MULTITYPE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::DistinctCardTypes(1 | 16),
                 remainder: LibraryRemainder::BottomRandom,
@@ -289,14 +288,16 @@ fn private_library_picks_commit_hand_then_graveyard_then_bottom() {
     const PICK: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::SelectLibrary(LibrarySelectionSpec {
-                look: 3,
-                count: LibrarySelectionCount::Fixed(1),
-                filter: LibrarySelectionFilter::Any,
-                optional: false,
-                reveal: false,
-                remainder: LibraryRemainder::OneToGraveyardThenLastToBottom,
-            })],
+            &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Fixed(3),
+                LibrarySelectionSpec {
+                    count: LibrarySelectionCount::Fixed(1),
+                    filter: LibrarySelectionFilter::Any,
+                    optional: false,
+                    reveal: false,
+                    remainder: LibraryRemainder::OneToGraveyardThenLastToBottom,
+                },
+            ))],
         ),
         ..CardRules::EMPTY
     };

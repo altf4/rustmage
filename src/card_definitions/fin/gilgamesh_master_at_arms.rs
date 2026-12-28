@@ -7,7 +7,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::SelectLibraryThenReflexiveEquipment {
                 effect: LibrarySelectionEffect {
                     spec: LibrarySelectionSpec {
-                        look: 6,
                         count: LibrarySelectionCount::All,
                         filter: LibrarySelectionFilter::Subtype("Equipment"),
                         optional: true,

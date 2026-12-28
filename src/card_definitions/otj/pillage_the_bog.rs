@@ -2,16 +2,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-            spec: LibrarySelectionSpec {
-                look: 0,
-                count: LibrarySelectionCount::Fixed(1),
-                filter: LibrarySelectionFilter::Any,
-                optional: false,
-                reveal: false,
-                remainder: LibraryRemainder::BottomRandom,
-            },
-            look: LibraryLook::Amount(AmountValue::Multiple {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Amount(AmountValue::Multiple {
                 value: &AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,
                     relation: 0,
@@ -24,10 +16,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 })),
                 factor: 2,
             }),
-            destination: LibraryPickDestination::Hand,
-            public: false,
-            maximum_mana_value: None,
-        })],
+            LibrarySelectionSpec {
+                count: LibrarySelectionCount::Fixed(1),
+                filter: LibrarySelectionFilter::Any,
+                optional: false,
+                reveal: false,
+                remainder: LibraryRemainder::BottomRandom,
+            },
+        ))],
     ),
     extras: &CardExtras {
         plot_cost: Some(ManaCost {

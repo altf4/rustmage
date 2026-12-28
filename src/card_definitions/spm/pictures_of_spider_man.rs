@@ -3,14 +3,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionSpec {
-            look: 5,
-            count: LibrarySelectionCount::Fixed(2),
-            filter: LibrarySelectionFilter::Kinds(1),
-            optional: true,
-            reveal: true,
-            remainder: LibraryRemainder::BottomRandom,
-        })],
+        program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(5),
+            LibrarySelectionSpec {
+                count: LibrarySelectionCount::Fixed(2),
+                filter: LibrarySelectionFilter::Kinds(1),
+                optional: true,
+                reveal: true,
+                remainder: LibraryRemainder::BottomRandom,
+            },
+        ))],
     }],
     activated: &[ActivatedAbility {
         guard: ActivationGuard::Always,

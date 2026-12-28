@@ -26,14 +26,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionSpec {
-            look: 2,
-            count: LibrarySelectionCount::Fixed(1),
-            filter: LibrarySelectionFilter::Any,
-            optional: false,
-            reveal: false,
-            remainder: LibraryRemainder::Graveyard,
-        })],
+        program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(2),
+            LibrarySelectionSpec {
+                count: LibrarySelectionCount::Fixed(1),
+                filter: LibrarySelectionFilter::Any,
+                optional: false,
+                reveal: false,
+                remainder: LibraryRemainder::Graveyard,
+            },
+        ))],
         sorcery: false,
         cycling: false,
         exhaust: false,

@@ -6,9 +6,8 @@ use rustmage_core::{cards::*, engine::*};
 const LIBRARY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 7,
                 count: LibrarySelectionCount::ManaValueBudget {
                     maximum_cards: 7,
                     maximum_total: 4,

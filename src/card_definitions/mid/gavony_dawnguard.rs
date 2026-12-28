@@ -21,9 +21,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::DayNightChanged,
             targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    look: 4,
+            program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Fixed(4),
+                LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::AllOf(&[
                         LibrarySelectionFilter::Kinds(1),
@@ -33,11 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     reveal: true,
                     remainder: LibraryRemainder::BottomAny,
                 },
-                look: LibraryLook::Fixed(4),
-                destination: LibraryPickDestination::Hand,
-                public: false,
-                maximum_mana_value: None,
-            })],
+            ))],
         },
     ],
     ..CardRules::EMPTY

@@ -27,14 +27,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 player_group: 0,
                 cards_group: 1,
             },
-            Instruction::SelectLibrary(LibrarySelectionSpec {
-                look: 4,
-                count: LibrarySelectionCount::Fixed(1),
-                filter: LibrarySelectionFilter::Any,
-                optional: false,
-                reveal: false,
-                remainder: LibraryRemainder::BottomRandom,
-            }),
+            Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Fixed(4),
+                LibrarySelectionSpec {
+                    count: LibrarySelectionCount::Fixed(1),
+                    filter: LibrarySelectionFilter::Any,
+                    optional: false,
+                    reveal: false,
+                    remainder: LibraryRemainder::BottomRandom,
+                },
+            )),
         ],
     ),
     ..CardRules::EMPTY

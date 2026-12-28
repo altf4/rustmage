@@ -242,9 +242,8 @@ fn convoke_receipt_bounds_private_library_selection_after_departure() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 6,
                     count: LibrarySelectionCount::Fixed(2),
                     filter: LibrarySelectionFilter::Kinds(1),
                     optional: true,

@@ -2143,7 +2143,6 @@ pub enum LibrarySelectionCount {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LibrarySelectionSpec {
-    pub look: u16,
     pub count: LibrarySelectionCount,
     pub filter: LibrarySelectionFilter,
     pub optional: bool,
@@ -2253,6 +2252,18 @@ pub struct LibrarySelectionEffect {
 }
 
 impl LibrarySelectionEffect {
+    /// Look privately and take the selected cards into hand. The selection
+    /// spec determines whether the chosen cards must be revealed.
+    pub const fn to_hand(look: LibraryLook, spec: LibrarySelectionSpec) -> Self {
+        Self {
+            spec,
+            look,
+            destination: LibraryPickDestination::Hand,
+            public: false,
+            maximum_mana_value: None,
+        }
+    }
+
     #[doc(hidden)]
     pub fn sampled_amounts(self) -> impl Iterator<Item = AmountValue> {
         let look = match self.look {
@@ -9075,8 +9086,7 @@ pub enum Instruction {
     DestroyLandThenControllerMaySearch,
     /// The prior controller may search for one tapped basic, or two if a land was actually destroyed.
     DestroyThenControllerMaySearchExtraBasicForLand,
-    SelectLibrary(LibrarySelectionSpec),
-    SelectLibraryTo(LibrarySelectionEffect),
+    SelectLibrary(LibrarySelectionEffect),
     SelectTopLandOrCreatureAtMost(AmountValue),
     /// The targeted creature's controller reveals through their first creature
     /// card, puts it onto the battlefield, and shuffles their library.
@@ -10867,7 +10877,7 @@ impl Instruction {
             Self::SelectLibraryThenMayTransform(effect)
             | Self::SelectLibraryThenReflexiveEntry { effect, .. }
             | Self::SelectLibraryThenReflexiveEquipment { effect, .. }
-            | Self::SelectLibraryTo(effect)
+            | Self::SelectLibrary(effect)
             | Self::SelectLibraryToExileRemember(effect)
             | Self::SelectLibraryToHandGainLifeIfLegendary { effect, .. }
             | Self::SelectLibraryToHandRememberCount(effect)

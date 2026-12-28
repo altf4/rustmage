@@ -82,7 +82,6 @@ const RIKER: CardRules = CardRules {
         &[Instruction::SelectLibraryToSacrificeAtNextOwnEndStep(
             LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::All,
                     filter: LibrarySelectionFilter::Kinds(2),
                     optional: false,
@@ -101,9 +100,9 @@ const RIKER: CardRules = CardRules {
 const COFFEE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-            spec: LibrarySelectionSpec {
-                look: 5,
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(5),
+            LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::AnyOf(&[
                     LibrarySelectionFilter::Subtype("Plains"),
@@ -116,11 +115,7 @@ const COFFEE: CardRules = CardRules {
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,
             },
-            look: LibraryLook::Fixed(5),
-            destination: LibraryPickDestination::Hand,
-            public: false,
-            maximum_mana_value: None,
-        })],
+        ))],
     ),
     ..CardRules::EMPTY
 };

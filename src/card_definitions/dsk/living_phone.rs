@@ -4,14 +4,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::SelectLibrary(LibrarySelectionSpec {
-            look: 5,
-            count: LibrarySelectionCount::Fixed(1),
-            filter: LibrarySelectionFilter::CreaturePowerAtMost(2),
-            optional: true,
-            reveal: true,
-            remainder: LibraryRemainder::BottomRandom,
-        })],
+        program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(5),
+            LibrarySelectionSpec {
+                count: LibrarySelectionCount::Fixed(1),
+                filter: LibrarySelectionFilter::CreaturePowerAtMost(2),
+                optional: true,
+                reveal: true,
+                remainder: LibraryRemainder::BottomRandom,
+            },
+        ))],
     }],
     activated: &[],
     enters: Counters {

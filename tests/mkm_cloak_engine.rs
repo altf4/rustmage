@@ -12,9 +12,8 @@ const HAND: CardRules = CardRules {
 const LIBRARY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 4,
                 count: LibrarySelectionCount::Fixed(2),
                 filter: LibrarySelectionFilter::Any,
                 optional: false,

@@ -3,9 +3,8 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const fn pick(counter: Option<CounterKind>, remainder: LibraryRemainder) -> Instruction {
-    Instruction::SelectLibraryTo(LibrarySelectionEffect {
+    Instruction::SelectLibrary(LibrarySelectionEffect {
         spec: LibrarySelectionSpec {
-            look: 3,
             count: LibrarySelectionCount::Fixed(1),
             filter: LibrarySelectionFilter::Any,
             optional: false,

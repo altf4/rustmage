@@ -10,9 +10,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 10,
                 count: LibrarySelectionCount::DistinctCardTypes(CARD_TYPES),
                 filter: LibrarySelectionFilter::Any,
                 optional: true,

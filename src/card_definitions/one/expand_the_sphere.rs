@@ -5,7 +5,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::SelectLibraryToRememberEntryCount {
                 effect: LibrarySelectionEffect {
                     spec: LibrarySelectionSpec {
-                        look: 6,
                         count: LibrarySelectionCount::Fixed(2),
                         filter: LibrarySelectionFilter::Kinds(2),
                         optional: true,

@@ -99,14 +99,16 @@ fn historic_cast_uses_one_live_union_across_timing_triggers_and_combat() {
 const HISTORIC_LIBRARY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibrary(LibrarySelectionSpec {
-            look: 4,
-            count: LibrarySelectionCount::Fixed(1),
-            filter: LibrarySelectionFilter::Historic,
-            optional: true,
-            reveal: true,
-            remainder: LibraryRemainder::BottomRandom,
-        })],
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(4),
+            LibrarySelectionSpec {
+                count: LibrarySelectionCount::Fixed(1),
+                filter: LibrarySelectionFilter::Historic,
+                optional: true,
+                reveal: true,
+                remainder: LibraryRemainder::BottomRandom,
+            },
+        ))],
     ),
     ..CardRules::EMPTY
 };

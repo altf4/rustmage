@@ -40,20 +40,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    look: 1,
+            program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Fixed(1),
+                LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Subtype("Mount"),
                     optional: true,
                     reveal: true,
                     remainder: LibraryRemainder::OptionalBottom,
                 },
-                look: LibraryLook::Fixed(1),
-                destination: LibraryPickDestination::Hand,
-                public: false,
-                maximum_mana_value: None,
-            })],
+            ))],
             ..TAP
         },
     ],

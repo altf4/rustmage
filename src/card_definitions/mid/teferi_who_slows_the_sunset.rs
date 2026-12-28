@@ -73,20 +73,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             exhaust: false,
             cycling: false,
             targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    look: 3,
+            program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Fixed(3),
+                LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Any,
                     optional: false,
                     reveal: false,
                     remainder: LibraryRemainder::BottomAny,
                 },
-                look: LibraryLook::Fixed(3),
-                destination: LibraryPickDestination::Hand,
-                public: false,
-                maximum_mana_value: None,
-            })],
+            ))],
         },
         ActivatedAbility {
             cost: ActivationCost {

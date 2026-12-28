@@ -5,20 +5,16 @@ const DAMAGE: TriggerCondition = TriggerCondition::PlayerDamaged {
     opponent_only: false,
     one_or_more: false,
 };
-const LOOK: &[Instruction] = &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-    spec: LibrarySelectionSpec {
-        look: 0,
+const LOOK: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+    LibraryLook::Amount(AmountValue::DamageEventAmount),
+    LibrarySelectionSpec {
         count: LibrarySelectionCount::Fixed(1),
         filter: LibrarySelectionFilter::Any,
         optional: false,
         reveal: false,
         remainder: LibraryRemainder::Graveyard,
     },
-    look: LibraryLook::Amount(AmountValue::DamageEventAmount),
-    destination: LibraryPickDestination::Hand,
-    public: false,
-    maximum_mana_value: None,
-})];
+))];
 const BLUE: ManaCost = ManaCost {
     colored: [0, 1, 0, 0, 0, 0],
     generic: 2,

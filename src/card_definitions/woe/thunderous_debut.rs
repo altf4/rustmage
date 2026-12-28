@@ -1,30 +1,26 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const LOOK: LibrarySelectionEffect = LibrarySelectionEffect {
-    spec: LibrarySelectionSpec {
-        look: 20,
+const LOOK: LibrarySelectionEffect = LibrarySelectionEffect::to_hand(
+    LibraryLook::Fixed(20),
+    LibrarySelectionSpec {
         count: LibrarySelectionCount::Fixed(2),
         filter: LibrarySelectionFilter::Kinds(1),
         optional: true,
         reveal: true,
         remainder: LibraryRemainder::Shuffle,
     },
-    look: LibraryLook::Fixed(20),
-    destination: LibraryPickDestination::Hand,
-    public: false,
-    maximum_mana_value: None,
-};
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
             Instruction::IfBargained { skip: 2 },
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 destination: LibraryPickDestination::Battlefield,
                 ..LOOK
             }),
             Instruction::Skip(1),
-            Instruction::SelectLibraryTo(LOOK),
+            Instruction::SelectLibrary(LOOK),
         ],
     ),
     extras: &CardExtras {

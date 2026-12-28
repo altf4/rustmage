@@ -230,7 +230,6 @@ const REVEAL_TABLET: CardRules = CardRules {
         &[
             Instruction::SelectLibraryToHandRememberCount(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 5,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Kinds(2),
                     optional: false,

@@ -6,9 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::GainLife(PlayerSet::Controller, 2),
-                Instruction::SelectLibraryTo(LibrarySelectionEffect {
+                Instruction::SelectLibrary(LibrarySelectionEffect {
                     spec: LibrarySelectionSpec {
-                        look: 3,
                         count: LibrarySelectionCount::Fixed(1),
                         filter: LibrarySelectionFilter::Any,
                         optional: false,
@@ -29,9 +28,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::GainLife(PlayerSet::Controller, 2),
-                Instruction::SelectLibraryTo(LibrarySelectionEffect {
+                Instruction::SelectLibrary(LibrarySelectionEffect {
                     spec: LibrarySelectionSpec {
-                        look: 3,
                         count: LibrarySelectionCount::Fixed(1),
                         filter: LibrarySelectionFilter::Any,
                         optional: false,

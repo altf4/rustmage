@@ -10,20 +10,16 @@ const TAKE: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::RememberCount(AmountValue::Fixed(7)),
-            Instruction::SelectLibraryToHandRememberCount(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    look: 1,
+            Instruction::SelectLibraryToHandRememberCount(LibrarySelectionEffect::to_hand(
+                LibraryLook::Fixed(1),
+                LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Kinds(1 | 16),
                     optional: true,
                     reveal: true,
                     remainder: LibraryRemainder::Keep,
                 },
-                look: LibraryLook::Fixed(1),
-                destination: LibraryPickDestination::Hand,
-                public: false,
-                maximum_mana_value: None,
-            }),
+            )),
             Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),

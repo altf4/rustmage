@@ -8,9 +8,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Look at the top seven cards",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+                program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
                     spec: LibrarySelectionSpec {
-                        look: 7,
                         count: LibrarySelectionCount::ManaValueBudget {
                             maximum_cards: 7,
                             maximum_total: 4,

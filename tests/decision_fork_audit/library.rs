@@ -97,20 +97,16 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.first(K::EffectLibrarySelection);
     }
     {
-        const SUBTYPE_PICKS: CardRules = spell(&[SelectLibraryTo(LibrarySelectionEffect {
-            spec: LibrarySelectionSpec {
-                look: 5,
+        const SUBTYPE_PICKS: CardRules = spell(&[SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(5),
+            LibrarySelectionSpec {
                 count: LibrarySelectionCount::DistinctCreatureTypes(&["Angel", "Demon", "Dragon"]),
                 filter: LibrarySelectionFilter::Any,
                 optional: true,
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,
             },
-            look: LibraryLook::Fixed(5),
-            destination: LibraryPickDestination::Hand,
-            public: false,
-            maximum_mana_value: None,
-        })]);
+        ))]);
         let mut t = Deal::new(&["Opt"])
             .rules("Opt", &SUBTYPE_PICKS)
             .top(&[
@@ -290,9 +286,8 @@ fn reveal_first_draw_and_cast(audit: &mut Audit) {
 }
 
 fn public_exact_color_pairs(audit: &mut Audit) {
-    const SELECT: CardRules = spell(&[SelectLibraryTo(LibrarySelectionEffect {
+    const SELECT: CardRules = spell(&[SelectLibrary(LibrarySelectionEffect {
         spec: LibrarySelectionSpec {
-            look: 5,
             count: LibrarySelectionCount::DistinctTwoColorPairs,
             filter: LibrarySelectionFilter::Any,
             optional: false,
@@ -331,9 +326,8 @@ fn public_exact_color_pairs(audit: &mut Audit) {
 }
 
 fn private_exile_before_bottom_order(audit: &mut Audit) {
-    const SELECT: CardRules = spell(&[SelectLibraryTo(LibrarySelectionEffect {
+    const SELECT: CardRules = spell(&[SelectLibrary(LibrarySelectionEffect {
         spec: LibrarySelectionSpec {
-            look: 3,
             count: LibrarySelectionCount::Fixed(1),
             filter: LibrarySelectionFilter::Any,
             optional: false,

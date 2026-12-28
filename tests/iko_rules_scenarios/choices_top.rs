@@ -12,9 +12,8 @@ const fn look(
     destination: LibraryPickDestination,
     remainder: LibraryRemainder,
 ) -> Instruction {
-    Instruction::SelectLibraryTo(LibrarySelectionEffect {
+    Instruction::SelectLibrary(LibrarySelectionEffect {
         spec: LibrarySelectionSpec {
-            look,
             count,
             filter,
             optional: true,

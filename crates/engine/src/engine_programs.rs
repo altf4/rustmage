@@ -18670,8 +18670,8 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::SelectLibraryTo(effect) => {
-                    if self.start_library_selection_to(&item, effect) {
+                Instruction::SelectLibrary(effect) => {
+                    if self.start_library_selection(&item, effect) {
                         return Ok(());
                     }
                 }
@@ -18716,11 +18716,6 @@ impl Game {
                         effect,
                         library_selection::LibrarySelectionCompletion::RememberEnteredCount(kinds),
                     ) {
-                        return Ok(());
-                    }
-                }
-                Instruction::SelectLibrary(spec) => {
-                    if self.start_library_selection(&item, spec) {
                         return Ok(());
                     }
                 }

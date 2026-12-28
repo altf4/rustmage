@@ -3,20 +3,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Look at the top five cards",
             targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    look: 5,
+            program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Fixed(5),
+                LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Any,
                     optional: false,
                     reveal: false,
                     remainder: LibraryRemainder::Graveyard,
                 },
-                look: LibraryLook::Fixed(5),
-                destination: LibraryPickDestination::Hand,
-                public: false,
-                maximum_mana_value: None,
-            })],
+            ))],
         },
         SpellMode {
             text: "Each opponent loses 3 life and you gain 3 life",

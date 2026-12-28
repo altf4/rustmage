@@ -9,14 +9,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionSpec {
-            look: 4,
-            count: LibrarySelectionCount::Fixed(1),
-            filter: LibrarySelectionFilter::Kinds(1),
-            optional: true,
-            reveal: true,
-            remainder: LibraryRemainder::BottomRandom,
-        })],
+        program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(4),
+            LibrarySelectionSpec {
+                count: LibrarySelectionCount::Fixed(1),
+                filter: LibrarySelectionFilter::Kinds(1),
+                optional: true,
+                reveal: true,
+                remainder: LibraryRemainder::BottomRandom,
+            },
+        ))],
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
         cycling: false,

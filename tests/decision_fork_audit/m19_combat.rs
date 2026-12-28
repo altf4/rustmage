@@ -24,7 +24,6 @@ fn private_entry_queues_public_reflexive(audit: &mut Audit) {
         ..spell(&[Instruction::SelectLibraryThenReflexiveEntry {
             effect: LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 7,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Kinds(1),
                     optional: true,

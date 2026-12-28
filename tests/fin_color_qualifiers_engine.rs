@@ -32,14 +32,16 @@ const PICK_AFTER_TWO_COLORS: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionSpec {
-            look: 3,
-            count: LibrarySelectionCount::Fixed(1),
-            filter: LibrarySelectionFilter::ColorCount(ColorCount::Exactly(2)),
-            optional: true,
-            reveal: true,
-            remainder: LibraryRemainder::BottomRandom,
-        })],
+        program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(3),
+            LibrarySelectionSpec {
+                count: LibrarySelectionCount::Fixed(1),
+                filter: LibrarySelectionFilter::ColorCount(ColorCount::Exactly(2)),
+                optional: true,
+                reveal: true,
+                remainder: LibraryRemainder::BottomRandom,
+            },
+        ))],
     }],
     ..CardRules::EMPTY
 };

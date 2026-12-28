@@ -52,7 +52,6 @@ const CHOOSE: CardRules = CardRules {
             Instruction::ChooseCardType,
             Instruction::SelectLibraryToHandRememberCount(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 2,
                     count: LibrarySelectionCount::All,
                     filter: LibrarySelectionFilter::ResolutionChosenCardType,
                     optional: false,

@@ -6,7 +6,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::SelectLibraryToExileRemember(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::ExcludingKinds(2),
                     optional: true,

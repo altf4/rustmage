@@ -2,7 +2,6 @@
 const fn selection(count: u16) -> LibrarySelectionEffect {
     LibrarySelectionEffect {
         spec: LibrarySelectionSpec {
-            look: 0,
             count: LibrarySelectionCount::Fixed(count),
             filter: LibrarySelectionFilter::Any,
             optional: false,
@@ -30,9 +29,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfKicked { skip: 2 },
-            Instruction::SelectLibraryTo(selection(2)),
+            Instruction::SelectLibrary(selection(2)),
             Instruction::Skip(1),
-            Instruction::SelectLibraryTo(selection(1)),
+            Instruction::SelectLibrary(selection(1)),
         ],
     ),
     extras: &CardExtras {

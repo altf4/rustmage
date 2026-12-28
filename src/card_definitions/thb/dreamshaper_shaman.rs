@@ -34,9 +34,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }],
                 skip: 1,
             },
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::NonlandPermanent,
                     optional: false,

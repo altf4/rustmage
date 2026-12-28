@@ -29,9 +29,8 @@ const RESOLUTION_PLOT: CardRules = CardRules {
 const LOOK_PLOT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 3,
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::ExcludingKinds(2),
                 optional: true,

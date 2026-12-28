@@ -11,20 +11,16 @@ const RETURN: TargetSpec = TargetSpec::one(TargetRule::Object {
 const DISCARD: TargetSpec = TargetSpec::one(TargetRule::Player {
     opponent_only: true,
 });
-const LOOK: Instruction = Instruction::SelectLibraryTo(LibrarySelectionEffect {
-    spec: LibrarySelectionSpec {
-        look: 3,
+const LOOK: Instruction = Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+    LibraryLook::Fixed(3),
+    LibrarySelectionSpec {
         count: LibrarySelectionCount::Fixed(1),
         filter: LibrarySelectionFilter::Any,
         optional: false,
         reveal: false,
         remainder: LibraryRemainder::Graveyard,
     },
-    look: LibraryLook::Fixed(3),
-    destination: LibraryPickDestination::Hand,
-    public: false,
-    maximum_mana_value: None,
-});
+));
 const DESCEND: StatValue = StatValue::AtLeast {
     value: &StatValue::Count(CountFilter {
         zone: CountZone::Graveyard,

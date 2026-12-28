@@ -1,12 +1,14 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const LOOK: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionSpec {
-    look: 5,
-    count: LibrarySelectionCount::Fixed(1),
-    filter: LibrarySelectionFilter::Kinds(16),
-    optional: true,
-    reveal: true,
-    remainder: LibraryRemainder::BottomRandom,
-})];
+const LOOK: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+    LibraryLook::Fixed(5),
+    LibrarySelectionSpec {
+        count: LibrarySelectionCount::Fixed(1),
+        filter: LibrarySelectionFilter::Kinds(16),
+        optional: true,
+        reveal: true,
+        remainder: LibraryRemainder::BottomRandom,
+    },
+))];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[

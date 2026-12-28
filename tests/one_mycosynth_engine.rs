@@ -157,7 +157,6 @@ fn portent_can_assign_two_creature_cards_to_different_effective_types() {
 const fn private_artifact_look(look: LibraryLook) -> LibrarySelectionEffect {
     LibrarySelectionEffect {
         spec: LibrarySelectionSpec {
-            look: 0,
             count: LibrarySelectionCount::Fixed(1),
             filter: LibrarySelectionFilter::Kinds(16),
             optional: true,
@@ -176,7 +175,7 @@ fn private_library_looks_stop_at_effective_artifact_kinds() {
     const UNTIL_FIRST: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::SelectLibraryTo(private_artifact_look(
+            &[Instruction::SelectLibrary(private_artifact_look(
                 LibraryLook::UntilKinds(16),
             ))],
         ),
@@ -185,7 +184,7 @@ fn private_library_looks_stop_at_effective_artifact_kinds() {
     const UNTIL_FIXED_COUNT: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::SelectLibraryTo(private_artifact_look(
+            &[Instruction::SelectLibrary(private_artifact_look(
                 LibraryLook::UntilKindsCount {
                     kinds: 16,
                     count: 2,
@@ -197,7 +196,7 @@ fn private_library_looks_stop_at_effective_artifact_kinds() {
     const UNTIL_DYNAMIC_COUNT: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::SelectLibraryTo(private_artifact_look(
+            &[Instruction::SelectLibrary(private_artifact_look(
                 LibraryLook::UntilCount {
                     kinds: 16,
                     amount: AmountValue::Fixed(2),

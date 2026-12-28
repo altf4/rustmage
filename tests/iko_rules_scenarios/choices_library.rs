@@ -72,9 +72,8 @@ const TRADE_UP: CardRules = CardRules {
         &[
             Instruction::RememberCount(AmountValue::TargetPermanentManaValue(0)),
             Instruction::Exile,
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: CREATURE,
                     optional: false,

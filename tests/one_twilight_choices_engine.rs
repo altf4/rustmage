@@ -36,9 +36,8 @@ const BLACK: CardRules = CardRules {
 const GREEN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 0,
                 count: LibrarySelectionCount::DistinctCardTypes(1 | 2),
                 filter: LibrarySelectionFilter::Kinds(1 | 2),
                 optional: false,
@@ -86,9 +85,8 @@ const KETHEK: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LOWER_CREATURE,
                     optional: false,

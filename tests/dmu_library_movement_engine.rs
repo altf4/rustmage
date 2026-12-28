@@ -4,17 +4,19 @@ use crate::support::*;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
-const LOOK: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionSpec {
-    look: 7,
-    count: LibrarySelectionCount::Fixed(1),
-    filter: LibrarySelectionFilter::AllOf(&[
-        LibrarySelectionFilter::Kinds(1 | 2 | 16 | 32 | 64 | 256),
-        LibrarySelectionFilter::NonSubtype("Saga"),
-    ]),
-    optional: true,
-    reveal: true,
-    remainder: LibraryRemainder::BottomRandom,
-})];
+const LOOK: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+    LibraryLook::Fixed(7),
+    LibrarySelectionSpec {
+        count: LibrarySelectionCount::Fixed(1),
+        filter: LibrarySelectionFilter::AllOf(&[
+            LibrarySelectionFilter::Kinds(1 | 2 | 16 | 32 | 64 | 256),
+            LibrarySelectionFilter::NonSubtype("Saga"),
+        ]),
+        optional: true,
+        reveal: true,
+        remainder: LibraryRemainder::BottomRandom,
+    },
+))];
 
 const DEPLOY: &[Instruction] = &[Instruction::DeployFilteredHandPermanents {
     maximum: 2,
@@ -24,9 +26,8 @@ const DEPLOY: &[Instruction] = &[Instruction::DeployFilteredHandPermanents {
 const PRIVATE_TOP_PICK: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 0,
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::Any,
                 optional: true,

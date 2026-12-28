@@ -64,9 +64,8 @@ const LOOK: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::RememberCount(AmountValue::Stat(StatValue::CONTROLLER_LANDS)),
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Any,
                     optional: true,

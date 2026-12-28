@@ -690,8 +690,7 @@ fn reads_chosen_type(program: &[Instruction]) -> bool {
             linear::Printed::Targets(targets) => return targets.reads_source_creature_type(),
         };
         match instruction {
-            Instruction::SelectLibrary(spec) => filter(spec.filter),
-            Instruction::SelectLibraryTo(effect)
+            Instruction::SelectLibrary(effect)
             | Instruction::SelectLibraryToHandRememberCount(effect)
             | Instruction::SelectLibraryToHandGainLifeIfLegendary { effect, .. }
             | Instruction::SelectLibraryToExileRemember(effect)

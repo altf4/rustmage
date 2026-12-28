@@ -60,16 +60,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: None,
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    look: 0,
-                    count: LibrarySelectionCount::Fixed(1),
-                    filter: LibrarySelectionFilter::Any,
-                    optional: false,
-                    reveal: false,
-                    remainder: LibraryRemainder::BottomRandom,
-                },
-                look: LibraryLook::Amount(AmountValue::Stat(StatValue::Count(CountFilter {
+            program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Amount(AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,
                     relation: 0,
                     kind: 16,
@@ -79,10 +71,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     other: false,
                     cards_only: false,
                 }))),
-                destination: LibraryPickDestination::Hand,
-                public: false,
-                maximum_mana_value: None,
-            })],
+                LibrarySelectionSpec {
+                    count: LibrarySelectionCount::Fixed(1),
+                    filter: LibrarySelectionFilter::Any,
+                    optional: false,
+                    reveal: false,
+                    remainder: LibraryRemainder::BottomRandom,
+                },
+            ))],
             sorcery: false,
             once_per_turn: false,
         },

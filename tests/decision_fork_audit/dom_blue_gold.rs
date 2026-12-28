@@ -9,14 +9,18 @@ pub(super) fn exercise(audit: &mut Audit) {
 }
 
 fn historic_library_choice(audit: &mut Audit) {
-    const LOOK: CardRules = spell(&[Instruction::SelectLibrary(LibrarySelectionSpec {
-        look: 3,
-        count: LibrarySelectionCount::Fixed(1),
-        filter: LibrarySelectionFilter::Historic,
-        optional: true,
-        reveal: true,
-        remainder: LibraryRemainder::BottomRandom,
-    })]);
+    const LOOK: CardRules = spell(
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(3),
+            LibrarySelectionSpec {
+                count: LibrarySelectionCount::Fixed(1),
+                filter: LibrarySelectionFilter::Historic,
+                optional: true,
+                reveal: true,
+                remainder: LibraryRemainder::BottomRandom,
+            },
+        ))],
+    );
     let mut t = Deal::new(&["Opt"])
         .rules("Opt", &LOOK)
         .top(&["The Irencrag", "Hill Giant", "Boseiju, Who Endures"])

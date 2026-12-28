@@ -666,20 +666,16 @@ fn legendary_top_selection_reveals_only_selected_cards_and_gains_life_only_for_t
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[Instruction::SelectLibraryToHandGainLifeIfLegendary {
-                effect: LibrarySelectionEffect {
-                    spec: LibrarySelectionSpec {
-                        look: 6,
+                effect: LibrarySelectionEffect::to_hand(
+                    LibraryLook::Fixed(6),
+                    LibrarySelectionSpec {
                         count: LibrarySelectionCount::Fixed(1),
                         filter: LibrarySelectionFilter::Kinds(1),
                         optional: true,
                         reveal: true,
                         remainder: LibraryRemainder::BottomRandom,
                     },
-                    look: LibraryLook::Fixed(6),
-                    destination: LibraryPickDestination::Hand,
-                    public: false,
-                    maximum_mana_value: None,
-                },
+                ),
                 life: 3,
             }],
         ),

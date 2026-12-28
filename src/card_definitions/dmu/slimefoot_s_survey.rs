@@ -16,9 +16,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 2,
                 true,
             )),
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Any,
                     optional: true,

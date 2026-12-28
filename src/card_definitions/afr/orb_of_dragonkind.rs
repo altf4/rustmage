@@ -38,14 +38,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibrary(LibrarySelectionSpec {
-                look: 7,
-                count: LibrarySelectionCount::Fixed(1),
-                filter: LibrarySelectionFilter::Subtype("Dragon"),
-                optional: true,
-                reveal: true,
-                remainder: LibraryRemainder::BottomRandom,
-            })],
+            program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Fixed(7),
+                LibrarySelectionSpec {
+                    count: LibrarySelectionCount::Fixed(1),
+                    filter: LibrarySelectionFilter::Subtype("Dragon"),
+                    optional: true,
+                    reveal: true,
+                    remainder: LibraryRemainder::BottomRandom,
+                },
+            ))],
             sorcery: false,
             once_per_turn: false,
             cycling: false,

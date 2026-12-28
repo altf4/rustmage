@@ -4,23 +4,27 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::NONE),
         &[
             Instruction::IfBargained { skip: 2 },
-            Instruction::SelectLibrary(LibrarySelectionSpec {
-                look: 8,
-                count: LibrarySelectionCount::Fixed(2),
-                filter: LibrarySelectionFilter::Any,
-                optional: false,
-                reveal: false,
-                remainder: LibraryRemainder::BottomRandom,
-            }),
+            Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Fixed(8),
+                LibrarySelectionSpec {
+                    count: LibrarySelectionCount::Fixed(2),
+                    filter: LibrarySelectionFilter::Any,
+                    optional: false,
+                    reveal: false,
+                    remainder: LibraryRemainder::BottomRandom,
+                },
+            )),
             Instruction::Skip(1),
-            Instruction::SelectLibrary(LibrarySelectionSpec {
-                look: 4,
-                count: LibrarySelectionCount::Fixed(2),
-                filter: LibrarySelectionFilter::Any,
-                optional: false,
-                reveal: false,
-                remainder: LibraryRemainder::BottomRandom,
-            }),
+            Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Fixed(4),
+                LibrarySelectionSpec {
+                    count: LibrarySelectionCount::Fixed(2),
+                    filter: LibrarySelectionFilter::Any,
+                    optional: false,
+                    reveal: false,
+                    remainder: LibraryRemainder::BottomRandom,
+                },
+            )),
         ],
     ),
     triggers: &[],

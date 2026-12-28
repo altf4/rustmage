@@ -4,7 +4,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::SelectLibraryToExileRemember(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::DistinctCardTypes(
                         1 | 2 | 4 | 8 | 16 | 32 | 64 | 128 | 256,
                     ),

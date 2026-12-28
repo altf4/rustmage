@@ -3,14 +3,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Any),
         &[
             Instruction::Damage(5),
-            Instruction::SelectLibrary(LibrarySelectionSpec {
-                look: 5,
-                count: LibrarySelectionCount::Fixed(1),
-                filter: LibrarySelectionFilter::Any,
-                optional: false,
-                reveal: false,
-                remainder: LibraryRemainder::BottomRandom,
-            }),
+            Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Fixed(5),
+                LibrarySelectionSpec {
+                    count: LibrarySelectionCount::Fixed(1),
+                    filter: LibrarySelectionFilter::Any,
+                    optional: false,
+                    reveal: false,
+                    remainder: LibraryRemainder::BottomRandom,
+                },
+            )),
         ],
     ),
     activated: &[ActivatedAbility {

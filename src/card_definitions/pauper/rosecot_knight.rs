@@ -5,20 +5,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::SelectLibraryToHandRememberCount(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    look: 6,
+            Instruction::SelectLibraryToHandRememberCount(LibrarySelectionEffect::to_hand(
+                LibraryLook::Fixed(6),
+                LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Kinds(48),
                     optional: true,
                     reveal: true,
                     remainder: LibraryRemainder::BottomRandom,
                 },
-                look: LibraryLook::Fixed(6),
-                destination: LibraryPickDestination::Hand,
-                public: false,
-                maximum_mana_value: None,
-            }),
+            )),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::MovedCount,
                 minimum: 1,

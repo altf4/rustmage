@@ -221,20 +221,16 @@ fn deferred_searches_enter_each_find_before_one_final_shuffle() {
 const LOOK_FOR_MOUNT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-            spec: LibrarySelectionSpec {
-                look: 1,
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(1),
+            LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::Subtype("Mount"),
                 optional: true,
                 reveal: true,
                 remainder: LibraryRemainder::OptionalBottom,
             },
-            look: LibraryLook::Fixed(1),
-            destination: LibraryPickDestination::Hand,
-            public: false,
-            maximum_mana_value: None,
-        })],
+        ))],
     ),
     ..CardRules::EMPTY
 };

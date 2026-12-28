@@ -7,9 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::CastNoncreatureSpellThisTurn,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 5,
                 count: LibrarySelectionCount::DistinctNoncreatureSpellTypesThisTurn,
                 filter: LibrarySelectionFilter::Any,
                 optional: true,

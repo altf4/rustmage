@@ -1,6 +1,6 @@
-const LOOK: &[Instruction] = &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-    spec: LibrarySelectionSpec {
-        look: 7,
+const LOOK: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+    LibraryLook::Fixed(7),
+    LibrarySelectionSpec {
         count: LibrarySelectionCount::Fixed(1),
         filter: LibrarySelectionFilter::AllOf(&[
             LibrarySelectionFilter::Kinds(1 | 2 | 16 | 32 | 64 | 256),
@@ -10,11 +10,7 @@ const LOOK: &[Instruction] = &[Instruction::SelectLibraryTo(LibrarySelectionEffe
         reveal: true,
         remainder: LibraryRemainder::BottomRandom,
     },
-    look: LibraryLook::Fixed(7),
-    destination: LibraryPickDestination::Hand,
-    public: false,
-    maximum_mana_value: None,
-})];
+))];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

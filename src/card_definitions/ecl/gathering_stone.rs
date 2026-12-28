@@ -6,14 +6,16 @@ const REDUCTION: SpellReduction = SpellReduction {
     turn: CostTurn::Any,
     guard: StepGuard::Always,
 };
-const PROGRAM: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionSpec {
-    look: 1,
-    count: LibrarySelectionCount::Fixed(1),
-    filter: LibrarySelectionFilter::SourceChosenCreatureType,
-    optional: true,
-    reveal: true,
-    remainder: LibraryRemainder::OptionalGraveyard,
-})];
+const PROGRAM: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+    LibraryLook::Fixed(1),
+    LibrarySelectionSpec {
+        count: LibrarySelectionCount::Fixed(1),
+        filter: LibrarySelectionFilter::SourceChosenCreatureType,
+        optional: true,
+        reveal: true,
+        remainder: LibraryRemainder::OptionalGraveyard,
+    },
+))];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[

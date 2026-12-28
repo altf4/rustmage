@@ -22,20 +22,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-            spec: LibrarySelectionSpec {
-                look: 0,
+        program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Amount(AmountValue::Stat(LOOK)),
+            LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(2),
                 filter: LibrarySelectionFilter::Any,
                 optional: false,
                 reveal: false,
                 remainder: LibraryRemainder::BottomRandom,
             },
-            look: LibraryLook::Amount(AmountValue::Stat(LOOK)),
-            destination: LibraryPickDestination::Hand,
-            public: false,
-            maximum_mana_value: None,
-        })],
+        ))],
     }],
     ..CardRules::EMPTY
 };

@@ -16,14 +16,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Look at the top four cards",
             targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibrary(LibrarySelectionSpec {
-                look: 4,
-                count: LibrarySelectionCount::Fixed(1),
-                filter: LibrarySelectionFilter::Any,
-                optional: false,
-                reveal: false,
-                remainder: LibraryRemainder::BottomAny,
-            })],
+            program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Fixed(4),
+                LibrarySelectionSpec {
+                    count: LibrarySelectionCount::Fixed(1),
+                    filter: LibrarySelectionFilter::Any,
+                    optional: false,
+                    reveal: false,
+                    remainder: LibraryRemainder::BottomAny,
+                },
+            ))],
         },
     ]),
     ..CardRules::EMPTY

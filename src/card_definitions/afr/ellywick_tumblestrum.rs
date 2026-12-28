@@ -28,20 +28,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::SelectLibraryToHandGainLifeIfLegendary {
-                effect: LibrarySelectionEffect {
-                    spec: LibrarySelectionSpec {
-                        look: 6,
+                effect: LibrarySelectionEffect::to_hand(
+                    LibraryLook::Fixed(6),
+                    LibrarySelectionSpec {
                         count: LibrarySelectionCount::Fixed(1),
                         filter: LibrarySelectionFilter::Kinds(1),
                         optional: true,
                         reveal: true,
                         remainder: LibraryRemainder::BottomRandom,
                     },
-                    look: LibraryLook::Fixed(6),
-                    destination: LibraryPickDestination::Hand,
-                    public: false,
-                    maximum_mana_value: None,
-                },
+                ),
                 life: 3,
             }],
             sorcery: true,

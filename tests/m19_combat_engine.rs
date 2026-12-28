@@ -415,7 +415,6 @@ const REFLEXIVE_ENTRY: CardRules = CardRules {
         &[Instruction::SelectLibraryThenReflexiveEntry {
             effect: LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 7,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Kinds(1),
                     optional: true,

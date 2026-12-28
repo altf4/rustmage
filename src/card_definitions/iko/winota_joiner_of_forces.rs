@@ -9,9 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::CaptureEntryResult,
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 6,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::AllOf(&[
                         LibrarySelectionFilter::Kinds(1),

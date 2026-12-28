@@ -3,9 +3,8 @@ use crate::support::*;
 use rustmage as _;
 use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
 
-const SELECT: Instruction = Instruction::SelectLibraryTo(LibrarySelectionEffect {
+const SELECT: Instruction = Instruction::SelectLibrary(LibrarySelectionEffect {
     spec: LibrarySelectionSpec {
-        look: 3,
         count: LibrarySelectionCount::Fixed(1),
         filter: LibrarySelectionFilter::Any,
         optional: false,

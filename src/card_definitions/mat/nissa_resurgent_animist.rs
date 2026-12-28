@@ -14,9 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 1,
             }),
             Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: ELF_OR_ELEMENTAL,
                     optional: false,

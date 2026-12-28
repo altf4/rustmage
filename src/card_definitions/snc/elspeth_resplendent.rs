@@ -44,9 +44,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             -3,
             TargetPlan::NONE,
-            &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 7,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::AllOf(&[
                         LibrarySelectionFilter::Permanent,
