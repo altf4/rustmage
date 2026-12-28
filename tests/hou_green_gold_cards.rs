@@ -1354,3 +1354,78 @@ fn driven_and_despair_grant_exact_creature_cohorts_two_combat_triggers() {
             .all(|card| game.object_view(card).zone == Zone::Graveyard)
     );
 }
+
+#[test]
+fn nissa_genesis_mage_untaps_a_target_union_once_and_recruits_from_ten() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let nissa = put(&mut game, player, "Nissa, Genesis Mage", Zone::Hand);
+    let living = put(
+        &mut game,
+        player,
+        "Nissa, Who Shakes the World",
+        Zone::Battlefield,
+    );
+    let forest = put(&mut game, player, "Forest", Zone::Battlefield);
+    let creature = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    let recruit = put(&mut game, player, "Harrier Naga", Zone::Library);
+    let land = put(&mut game, player, "Desert of the True", Zone::Library);
+    let other = put(&mut game, player, "Opt", Zone::Library);
+    activate(&mut game, living, 0, &[Target::Card(forest)]);
+    settle(&mut game);
+    assert!(game.is_creature(forest));
+    cast(&mut game, nissa, None);
+    settle(&mut game);
+    assert_eq!(game.counter_count(nissa, CounterKind::Loyalty), 5);
+
+    let mut untap = game.clone();
+    act(&mut untap, Action::TapMana { card: forest });
+    untap.add_counter(forest, CounterKind::Stun, 1);
+    act(
+        &mut untap,
+        Action::AnnounceActivate {
+            card: nissa,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    target(&mut untap, Target::Card(forest));
+    act(&mut untap, Action::FinishTargets);
+    target(&mut untap, Target::Card(forest));
+    act(&mut untap, Action::FinishTargets);
+    if matches!(untap.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut untap);
+    }
+    settle(&mut untap);
+    assert_eq!(untap.counter_count(nissa, CounterKind::Loyalty), 7);
+    assert_eq!(untap.counter_count(forest, CounterKind::Stun), 0);
+    assert!(untap.object_view(forest).tapped);
+
+    let mut boost = game.clone();
+    activate(&mut boost, nissa, 1, &[Target::Card(creature)]);
+    settle(&mut boost);
+    assert_eq!(stats(&boost, creature), (8, 8));
+    assert_eq!(boost.counter_count(nissa, CounterKind::Loyalty), 2);
+
+    game.add_counter(nissa, CounterKind::Loyalty, 6);
+    let random = game.state.rng.0;
+    activate(&mut game, nissa, 2, &[]);
+    pass_pair(&mut game);
+    let viewer = game.observe(player);
+    assert_eq!(
+        viewer.library_selection.as_ref().unwrap().remaining.len(),
+        10
+    );
+    assert!(game.observe(player.other()).library_selection.is_none());
+    reject(&mut game, Action::SelectLibrary { card: other });
+    for card in [recruit, land] {
+        act(&mut game, Action::SelectLibrary { card });
+    }
+    act(&mut game, Action::FinishLibrarySelection);
+    assert_eq!(game.object_view(recruit).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(other).zone, Zone::Library);
+    assert_ne!(game.state.rng.0, random);
+    assert_eq!(stats(&game, recruit), (3, 3));
+    assert_eq!(game.keywords(recruit), Keywords::NONE);
+}
