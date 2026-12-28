@@ -506,3 +506,125 @@ fn attached_artifact_returns_after_leaving_as_a_noncreature_including_a_shared_w
     assert_eq!(game.object_view(artifact).controller, owner);
     assert_eq!(game.object_view(aura).zone, Zone::Graveyard);
 }
+
+const INTIMATIONS: CardRules = CardRules {
+    effect: Effect::Spell(TargetPlan::NONE, &[]),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::InZone {
+            zone: TargetZone::Graveyard,
+            event: &TriggerCondition::SpellCast {
+                relation: CastRelation::You,
+                filter: CastFilter::Planeswalker,
+                ordinal: None,
+            },
+        },
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::ExileSourceFromZoneOrSkip {
+                zone: TargetZone::Graveyard,
+                skip: 0,
+            },
+            Instruction::AddCastEntryCounters {
+                kind: CounterKind::Loyalty,
+                amount: AmountValue::Fixed(1),
+            },
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn graveyard_cast_watch_marks_only_the_owners_exact_bolas_planeswalker_spell() {
+    let fixture = Card::from_name("Divination").unwrap();
+    let _rules = fixture_rules::activate(&[(fixture, &INTIMATIONS)]);
+    let caster = Player::P0;
+    let enemy = caster.other();
+    let mut game = scenario(caster);
+    let sources = [0; 2].map(|_| spawn(&mut game, caster, fixture, Zone::Graveyard));
+    let wrong_owner = spawn(&mut game, enemy, fixture, Zone::Graveyard);
+    let wrong_zone = spawn(&mut game, caster, fixture, Zone::Hand);
+    let other_walker = put(&mut game, caster, "Karn, Scion of Urza", Zone::Hand);
+    let dragon = put(&mut game, caster, "Nicol Bolas, the Ravager", Zone::Hand);
+    let bolas = put(&mut game, caster, "Nicol Bolas, God-Pharaoh", Zone::Hand);
+    let bounce = put(&mut game, enemy, "Unsubstantiate", Zone::Hand);
+    let negate = put(&mut game, enemy, "Negate", Zone::Hand);
+    let graveyard_exile = put(&mut game, enemy, "Cling to Dust", Zone::Hand);
+
+    for rejected_spell in [other_walker, dragon] {
+        let mut mismatch = game.clone();
+        cast(&mut mismatch, rejected_spell, None);
+        assert_eq!(mismatch.state.pending, Pending::Priority);
+        assert_eq!(mismatch.state.stack.len(), 1);
+        assert!(
+            sources
+                .iter()
+                .all(|&id| mismatch.object_view(id).zone == Zone::Graveyard)
+        );
+    }
+
+    cast(&mut game, bolas, None);
+    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(&mut game, |action| {
+            matches!(action, Action::PutTrigger { .. })
+        });
+    }
+    assert_eq!(game.state.stack.len(), 3);
+    let cast_spell = game.object_ref(bolas);
+    for trigger in &game.state.stack[1..] {
+        assert!(trigger.targets.is_empty());
+        assert_eq!(trigger.cast_event.as_ref().unwrap().object, cast_spell);
+    }
+
+    let mut countered = game.clone();
+    act(&mut countered, Action::Pass);
+    cast(&mut countered, negate, Some(Target::Spell(bolas)));
+    settle(&mut countered);
+    assert_eq!(countered.object_view(bolas).zone, Zone::Graveyard);
+    assert!(countered.state.cast_entry_counters.is_none());
+    assert!(
+        sources
+            .iter()
+            .all(|&id| countered.object_view(id).zone == Zone::Exile)
+    );
+
+    let mut source_missing = game.clone();
+    act(&mut source_missing, Action::Pass);
+    cast(
+        &mut source_missing,
+        graveyard_exile,
+        Some(Target::Card(sources[0])),
+    );
+    settle(&mut source_missing);
+    assert_eq!(source_missing.counter_count(bolas, CounterKind::Loyalty), 9);
+
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    let receipts = game.state.cast_entry_counters.as_ref().unwrap();
+    assert_eq!(receipts.len(), 1);
+    assert_eq!(receipts[0].spell, cast_spell);
+    assert_eq!(receipts[0].kind, CounterKind::Loyalty);
+    assert_eq!(receipts[0].amount, 2);
+    assert!(
+        sources
+            .iter()
+            .all(|&id| game.object_view(id).zone == Zone::Exile)
+    );
+    assert_eq!(game.object_view(wrong_owner).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(wrong_zone).zone, Zone::Hand);
+
+    let mut recast = game.clone();
+    act(&mut recast, Action::Pass);
+    cast(&mut recast, bounce, Some(Target::Spell(bolas)));
+    settle(&mut recast);
+    assert_eq!(recast.object_view(bolas).zone, Zone::Hand);
+    assert!(recast.state.cast_entry_counters.is_none());
+    cast(&mut recast, bolas, None);
+    assert_ne!(recast.object_ref(bolas), cast_spell);
+    settle(&mut recast);
+    assert_eq!(recast.counter_count(bolas, CounterKind::Loyalty), 7);
+
+    settle(&mut game);
+    assert_eq!(game.object_view(bolas).zone, Zone::Battlefield);
+    assert_eq!(game.counter_count(bolas, CounterKind::Loyalty), 9);
+    assert!(game.state.cast_entry_counters.is_none());
+}
