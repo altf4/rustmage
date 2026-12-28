@@ -248,9 +248,9 @@ fn life_loss_fallback_cannot_be_chosen_over_a_legal_sacrifice() {
     assert_eq!(game.actor(), Some(opponent));
     reject(&mut game, Action::DeclineEffectPayment);
     let land = game.object_ref(land);
-    reject(&mut game, Action::ChooseEffectObject { object: land });
+    reject(&mut game, Action::Sacrifice { object: land });
     let object = game.object_ref(bear);
-    act(&mut game, Action::ChooseEffectObject { object });
+    act(&mut game, Action::Sacrifice { object });
     assert_eq!(game.object_view(bear).zone, Zone::Graveyard);
     assert_eq!(game.state.players[opponent.index()].life, 20);
 }
@@ -292,6 +292,11 @@ fn aura_drains_once_per_creature_entering_under_its_enchanted_player() {
 
     act(&mut game, Action::Pass);
     cast(&mut game, theirs, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(&mut game, |action| matches!(action, Action::PutTrigger { .. }));
+    }
     settle(&mut game);
     assert_eq!(game.state.players[player.index()].life, 22);
     assert_eq!(game.state.players[opponent.index()].life, 18);
