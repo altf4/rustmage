@@ -2890,25 +2890,46 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                 == amount;
         }
         if spec.kind == EffectChoiceKind::DiscardRandomCard {
-            // This is a payment, never a material choice. Never sample the RNG
-            // to test legality or use a favorable roll to fund a later clause.
-            let mut found = false;
-            for resource in &self.resources {
-                let object = self.reference(resource.id);
-                if !self.cost_object(spec, object, c.source) {
-                    continue;
-                }
-                if remaining.is_empty() {
-                    return true;
-                }
-                found = true;
-                if !self.cost_departures(&[object], Zone::Graveyard, &mut |world| {
-                    world.complete_cost_rows(later, remaining)
-                }) {
-                    return false;
-                }
+            // Check one guaranteed contribution without choosing a card or
+            // sampling the RNG. Escape and delve need a card in the graveyard,
+            // and evidence can use at most the lowest guaranteed mana value.
+            let mut hand = self.resources.iter().filter(|r| {
+                r.object.zone == Zone::Hand
+                    && r.object.owner == c.actor
+                    && r.object.is_card()
+                    && self.reference(r.id) != c.source
+            });
+            if remaining.is_empty() {
+                return hand.next().is_some();
             }
-            return found;
+            // Check the type-specific replacement once for the entire hand.
+            // Owner-wide replacements affect every candidate equally and
+            // are applied by cost_departures to the single projected discard.
+            let exile_spells = self.static_sources().iter().any(|&id| {
+                let source = self.object(id);
+                source.zone == Zone::Battlefield
+                    && source.card.zone_replacement()
+                        == Some(ZoneReplacementRule::ExileInstantSorceryCards)
+                    && self.printed_abilities_available(id)
+            });
+            let Some(discard) = hand.min_by_key(|r| {
+                let card = r.object.card;
+                let replaced = matches!(
+                    card.zone_replacement(),
+                    Some(
+                        ZoneReplacementRule::RevealShuffleSelf
+                            | ZoneReplacementRule::ExileSelfInsteadOfGraveyard
+                    )
+                ) || (exile_spells && card.kind_mask() & 12 != 0);
+                (!replaced, card.fixed_mana_value())
+            }) else {
+                return false;
+            };
+            return self.cost_departures(
+                &[self.reference(discard.id)],
+                Zone::Graveyard,
+                &mut |world| accept(world, later, remaining),
+            );
         }
         if spec.kind == EffectChoiceKind::DiscardHand {
             // The last clause always discards the current hand as one batch.

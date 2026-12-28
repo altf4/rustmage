@@ -61,30 +61,40 @@ impl Game {
                     .is_some_and(|state| state.cards.contains(&object)))
     }
     pub(super) fn suspend_views(&self) -> Option<Vec<ObjectRef>> {
-        let mut cards: Vec<_> = self
-            .state
-            .suspend
-            .iter()
-            .flat_map(|state| state.cards.iter().copied())
-            .filter(|&object| self.has_suspend(object))
-            .collect();
-        // An unrelated effect may put time counters on a card already in
-        // exile. Its printed ability applies independently of how it got there.
-        for row in self
-            .state
-            .named_counters
-            .iter()
-            .flat_map(|rows| rows.iter())
-        {
-            let object = row.object();
-            if row.count(CounterKind::Time) != 0
-                && self.has_suspend(object)
-                && !cards.contains(&object)
-            {
-                cards.push(object);
-            }
+        if self.state.suspend.is_none() && self.state.named_counters.is_none() {
+            return None;
         }
-        (!cards.is_empty()).then_some(cards)
+        // Keep grant order first, then independent printed cards in counter
+        // order. Share the face-down exile index across both passes.
+        ability_evaluation::during_visit(self, || {
+            let mut cards = Vec::new();
+            let mut seen = linear::IdSet::default();
+            if let Some(state) = &self.state.suspend {
+                for &object in &state.cards {
+                    if self.is_exact_face_up_exile_card(object)
+                        && seen.insert(linear::identity(Some(object)))
+                    {
+                        cards.push(object);
+                    }
+                }
+            }
+            if let Some(rows) = &self.state.named_counters {
+                for row in rows.iter() {
+                    let object = row.object();
+                    if row.count(CounterKind::Time) != 0
+                        && self.is_exact_face_up_exile_card(object)
+                        && self.state.objects[object.card as usize]
+                            .card
+                            .suspend_cost()
+                            .is_some()
+                        && seen.insert(linear::identity(Some(object)))
+                    {
+                        cards.push(object);
+                    }
+                }
+            }
+            (!cards.is_empty()).then_some(cards)
+        })
     }
     pub(super) fn forget_suspend_card(&mut self, object: ObjectRef) {
         if let Some(state) = &mut self.state.suspend {

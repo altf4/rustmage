@@ -762,6 +762,39 @@ fn a_time_counter_can_suspend_an_independently_exiled_printed_card() {
 }
 
 #[test]
+fn linear_suspend_view_keeps_grant_order_and_excludes_hidden_and_duplicate_cards() {
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &PRINTED_SUSPEND)]);
+    let p = Player::P0;
+    for n in [2, 128] {
+        let mut g = scenario(p);
+        let mut grants = Vec::new();
+        let mut printed = Vec::new();
+        for _ in 0..n {
+            let independent = put(&mut g, p, "Hill Giant", Zone::Exile);
+            let granted = put(&mut g, p, "Bear Cub", Zone::Exile);
+            let both = put(&mut g, p, "Hill Giant", Zone::Exile);
+            let hidden = put(&mut g, p, "Hill Giant", Zone::Exile);
+            for id in [independent, granted, both, hidden] {
+                g.add_counter(id, CounterKind::Time, 1);
+            }
+            g.remember_face_down_exile(g.object_ref(hidden), 0, None);
+            printed.push(g.object_ref(independent));
+            for id in [both, granted] {
+                let object = g.object_ref(id);
+                grants.push(object);
+                g.state.suspend.get_or_insert_default().cards.push(object);
+            }
+        }
+        grants.extend(printed);
+        Game::limit_next_legality_check(32 * g.state.objects.len());
+        let views = g
+            .check_work(|| g.suspend_views())
+            .expect("linear lookup budget");
+        assert_eq!(views, Some(grants));
+    }
+}
+
+#[test]
 fn suspend_grants_exact_physical_exile_card_and_only_owner_upkeep_ticks_with_counterable_packet() {
     let _scope = fixture_rules::activate(&[
         (Card::from_name("Ghost Vacuum").unwrap(), &SUSPENDER),

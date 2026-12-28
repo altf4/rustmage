@@ -93,3 +93,96 @@ fn creatures_discard_before_damage_or_temporary_growth() {
         assert!(!g.keywords(card).contains(Keywords::FIRST_STRIKE));
     }
 }
+
+#[test]
+fn linear_random_discard_preview_does_not_spend_a_lucky_result() {
+    for (second, militant, legal) in [
+        ("Island", false, true),
+        ("Progenitus", false, false),
+        ("Shock", false, true),
+        ("Shock", true, false),
+    ] {
+        for reverse in [false, true] {
+            let mut g = scenario(P);
+            put(&mut g, P, "Underworld Breach", Zone::Battlefield);
+            if militant {
+                put(&mut g, Q, "Dryad Militant", Zone::Battlefield);
+            }
+            let card = put(&mut g, P, "Sonic Seizure", Zone::Graveyard);
+            for _ in 0..2 {
+                put(&mut g, P, "Swamp", Zone::Graveyard);
+            }
+            let mut hand = ["Forest", second];
+            if reverse {
+                hand.reverse();
+            }
+            for name in hand {
+                put(&mut g, P, name, Zone::Hand);
+            }
+            let action = Action::AnnounceEscape {
+                object: g.object_ref(card),
+                face: CastFace::Normal,
+                granted: Some(3),
+                flash_surcharge: false,
+            };
+            let rng = g.state.rng;
+            // The third escape card must reach the graveyard on either roll.
+            if legal {
+                apply_raw_and_index(&mut g, action);
+            } else {
+                reject(&mut g, action);
+            }
+            assert_eq!(g.state.rng, rng);
+        }
+    }
+}
+
+#[test]
+fn linear_random_discard_preview_guarantees_the_evidence_value() {
+    for other in ["Forest", "Omniscience"] {
+        let mut g = scenario(P);
+        let provider = put(&mut g, P, "Conspiracy Unraveler", Zone::Battlefield);
+        let spell = put(&mut g, P, "Sonic Seizure", Zone::Hand);
+        put(&mut g, P, "Omniscience", Zone::Hand);
+        put(&mut g, P, other, Zone::Hand);
+        let action = Action::AnnounceCastWithEvidenceAlternative {
+            object: g.object_ref(spell),
+            provider: g.object_ref(provider),
+            face: CastFace::Normal,
+            threshold: 10,
+            flash_surcharge: false,
+            origin: rustmage::PaidCastOrigin::Ordinary,
+        };
+        if other == "Forest" {
+            reject(&mut g, action);
+        } else {
+            apply_raw_and_index(&mut g, action);
+        }
+    }
+}
+
+#[test]
+fn linear_random_discard_preview_checks_one_hand_without_rolling() {
+    for n in [8, 512] {
+        let mut g = scenario(P);
+        put(&mut g, P, "Underworld Breach", Zone::Battlefield);
+        let card = put(&mut g, P, "Sonic Seizure", Zone::Graveyard);
+        for _ in 0..2 {
+            put(&mut g, P, "Swamp", Zone::Graveyard);
+        }
+        let escape = Action::AnnounceEscape {
+            object: g.object_ref(card),
+            face: CastFace::Normal,
+            granted: Some(3),
+            flash_surcharge: false,
+        };
+        for _ in 0..n {
+            put(&mut g, P, "Forest", Zone::Hand);
+        }
+        let rng = g.state.rng;
+        Game::limit_next_legality_check(512 * g.state.objects.len());
+        g.apply(P, escape).unwrap();
+        assert_eq!(g.state.rng, rng);
+        assert_eq!(g.hand_count(P), n);
+    }
+}

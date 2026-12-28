@@ -98,7 +98,7 @@ impl Draft {
                     watch: Vec::new(),
                 })
                 .collect(),
-            seats: vec![Seat::default(); seats],
+            seats: crate::engine::legality_work::table(Seat::default(), seats),
             round: 0,
             reveals: Vec::new(),
         };

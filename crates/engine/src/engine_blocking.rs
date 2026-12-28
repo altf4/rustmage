@@ -96,17 +96,21 @@ fn cover_block_slots(
     let size = 1usize << slots.len();
     let mut best = [usize::MAX; 1 << OPEN_SLOTS];
     best[0] = 0;
+    // Which slots share an attacker is independent of the blocker. Build
+    // this table once, after the six-slot bound above.
+    let mut conflicts = [0usize; OPEN_SLOTS];
+    for (i, &attacker) in slots.iter().enumerate() {
+        for (j, &other) in legality_work::rows(&slots[..i]).iter().enumerate() {
+            if attacker == other {
+                conflicts[i] |= 1 << j;
+            }
+        }
+    }
     for candidate in &available[..n] {
         let mut eligible = 0usize;
-        let mut conflicts = [0usize; OPEN_SLOTS];
         for (i, &attacker) in slots.iter().enumerate() {
             if can_block(candidate.id, attacker) {
                 eligible |= 1 << i;
-                for (j, &other) in slots[..i].iter().enumerate() {
-                    if attacker == other {
-                        conflicts[i] |= 1 << j;
-                    }
-                }
             }
         }
         if eligible == 0 {

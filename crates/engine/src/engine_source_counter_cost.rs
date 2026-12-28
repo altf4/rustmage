@@ -125,7 +125,7 @@ impl Game {
         } else {
             0
         };
-        if definition.program.contains(&Instruction::TargetsExactlyX) {
+        if legality_work::rows(definition.program).contains(&Instruction::TargetsExactlyX) {
             let rule = definition.targets.single()?.rule;
             let mut targets = 0u64;
             self.visit_item_targets(&a.item, rule, |_| {
@@ -172,7 +172,7 @@ impl Game {
                 .activation(ability),
             _ => unreachable!("activated counter cost"),
         };
-        let exact = definition.program.contains(&Instruction::TargetsExactlyX);
+        let exact = legality_work::rows(definition.program).contains(&Instruction::TargetsExactlyX);
         if exact {
             a.item.x = Some(u32::try_from(amount).capacity("target count fits X"));
         }

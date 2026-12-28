@@ -346,7 +346,7 @@ pub(super) fn grow_with<T>(rows: &mut Vec<T>, len: usize, make: impl FnMut() -> 
 // candidate fails. Reserve it before allocation, including on branches
 // where none of the entries will be read.
 #[inline]
-pub(super) fn table<T: Clone>(value: T, len: usize) -> Vec<T> {
+pub(crate) fn table<T: Clone>(value: T, len: usize) -> Vec<T> {
     charge(len);
     vec![value; len]
 }
