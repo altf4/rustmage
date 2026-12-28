@@ -455,10 +455,13 @@ fn loch_dragon_rummages_privately_on_entry_and_attack_but_only_after_a_discard()
     pass_pair(&mut g);
     assert!(g.keywords(dragon).contains(Keywords::FLYING));
     let mut empty = g.clone();
-    pass_pair(&mut empty);
-    branch(&mut empty, Action::DeclineEffectPayment);
-    settle(&mut empty);
+    act(&mut empty, Action::Pass);
+    branch(&mut empty, Action::Pass);
+    assert_eq!(empty.state.pending, Pending::Priority);
+    assert!(empty.state.stack.is_empty());
+    assert!(empty.observe(P).effect_choice.is_none());
     assert_eq!(empty.state.players[0].cards_drawn_this_turn, 0);
+    let drawn = put(&mut g, P, "Island", Zone::Library);
     let card = hand(&mut g, "Shock");
     pass_pair(&mut g);
     assert!(g.observe(Q).objects.iter().all(|o| o.id != card));
@@ -472,8 +475,12 @@ fn loch_dragon_rummages_privately_on_entry_and_attack_but_only_after_a_discard()
     g.state.objects[dragon as usize].summoning_sick = false;
     attack(&mut g, &[dragon]);
     pass_pair(&mut g);
+    let choice = g.observe(P).effect_choice.unwrap();
+    assert_eq!(choice.candidates, [g.object_ref(drawn)]);
+    assert!(g.observe(Q).effect_choice.is_none());
     branch(&mut g, Action::DeclineEffectPayment);
     settle(&mut g);
+    assert_eq!(g.object_view(drawn).zone, Zone::Hand);
     assert_eq!(g.state.players[0].cards_drawn_this_turn, 1);
 }
 
