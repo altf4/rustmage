@@ -328,6 +328,8 @@ pub enum StaticAbilityFragment {
     GraveyardCreatureEntryProhibited,
     /// Prohibit casts from graveyards, including noncreature spells.
     CastFromGraveyardProhibited,
+    /// No player can activate an ability of a card in any graveyard.
+    GraveyardActivationsProhibited,
     /// Nonland permanent cards from a graveyard or library cannot enter directly.
     NonlandEntryFromGraveyardOrLibraryProhibited,
     /// Creature cards in a graveyard or library cannot enter directly.
@@ -411,6 +413,8 @@ pub enum StaticAbilityFragment {
     AttachedCreaturePreventsSourceAttack,
     /// Creatures attack the attached creature’s controller each combat if able.
     RequireAttacksAgainstAttachedController,
+    /// At least one creature attacks this source's controller or their planeswalker if able.
+    RequireAnAttackAgainstControllerOrPlaneswalker,
     /// The exact attached creature attacks each combat if able.
     AttachedCreatureAttacksEachCombat,
     /// Controlled creatures with greater toughness assign combat damage using toughness.
@@ -468,6 +472,8 @@ pub enum StaticAbilityFragment {
     OpponentNamedSpellTax(u32),
     /// An opponent cannot cast a spell sharing a name with a linked exiled card.
     OpponentCannotCastLinkedNames,
+    /// Restrict names from the specified ability link on this exact source.
+    OpponentCannotCastAbilityLinkedNames(u16),
     EnchantedPlayerNamedSpellTax(u32),
     /// Optional payment of 2 life to subtract one strictly colored mana.
     OptionalLifeForColoredPermanent(crate::cards::ChoiceColor),
@@ -504,6 +510,12 @@ pub enum StaticAbilityFragment {
     OpponentSpellTargetBundleTax {
         kinds: u16,
         generic: u32,
+    },
+    /// Tax an opponent's spell or nonmana activation once when any target
+    /// is a permanent of this effective creature type the source controls.
+    OpponentTargetSubtypeBundleTax {
+        subtype: CreatureType,
+        generic: u16,
     },
     /// Reduce a controlled spell's generic cost once if any target is a creature permanent.
     ControlledSpellsTargetingCreatureReduction(u32),
@@ -1602,6 +1614,8 @@ pub enum StaticAbilityFragment {
     CanBlockOnlyFlying,
     /// Controlled creatures meeting either live stat bound cannot be blocked.
     ControlledCreaturesCannotBeBlockedIfPowerOrToughnessAtMost(i128),
+    /// A source-owned blocking restriction on controlled creatures with +1/+1 counters.
+    ControlledCreaturesWithPlusOneCountersCannotBeBlocked,
     ControlledCreaturesWithPowerAtLeastMaxOneBlocker(i128),
     /// A controlled attacker and its proposed blocker must both meet these
     /// effective power bounds for the restriction to apply.

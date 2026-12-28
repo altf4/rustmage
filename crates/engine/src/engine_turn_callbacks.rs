@@ -2,6 +2,18 @@
 use super::*;
 use crate::cards::TurnCallbackEvent;
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static COMBAT_COHORT_DAMAGE_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_combat_cohort_damage_rows() -> usize {
+        COMBAT_COHORT_DAMAGE_ROWS.replace(0)
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct TurnCallbackView {
@@ -100,6 +112,7 @@ impl Game {
         let mut named = false;
         let mut player_targeted = false;
         let mut player_cohorts = false;
+        let mut compound_player_cohorts = false;
         let mut player_power = false;
         for row in &rules.turn_callbacks {
             match row.event {
@@ -107,8 +120,10 @@ impl Game {
                     controlled = true;
                 }
                 TurnCallbackEvent::NamedCreatureCombatDamagePlayer(_) => named = true,
-                TurnCallbackEvent::ControlledCreatureCombatDamagePlayerCohort(_) => {
+                TurnCallbackEvent::ControlledCreatureCombatDamagePlayerCohort(keywords) => {
                     player_cohorts = true;
+                    compound_player_cohorts |=
+                        keywords != Keywords::NONE && !keywords.is_single_keyword();
                 }
                 TurnCallbackEvent::ControlledCreatureCombatDamagePlayer(_)
                 | TurnCallbackEvent::ControlledCreatureCombatDamageAnyPlayer => {
@@ -121,21 +136,59 @@ impl Game {
             }
         }
         if player_cohorts {
+            // Each occupied cell has an actual combat hit by this controller
+            // on this player. Its union also answers individual keyword tests.
+            let mut keywords_by_pair = [[None::<Keywords>; 2]; 2];
+            let mut hits_by_pair: [[Vec<Keywords>; 2]; 2] = Default::default();
+            for event in events {
+                #[cfg(feature = "test-support")]
+                COMBAT_COHORT_DAMAGE_ROWS.set(COMBAT_COHORT_DAMAGE_ROWS.get().saturating_add(1));
+                let Target::Player(player) = event.target else {
+                    continue;
+                };
+                if !event.combat
+                    || event.amount <= 0
+                    || !event.source.facts.battlefield
+                    || !event.source.facts.is_creature()
+                {
+                    continue;
+                }
+                let controller = event.source.controller.index();
+                let recipient = player.index();
+                let keywords = event.source.keywords;
+                let union = &mut keywords_by_pair[controller][recipient];
+                *union = Some(union.map_or(keywords, |prior| prior.union(keywords)));
+                if compound_player_cohorts {
+                    hits_by_pair[controller][recipient].push(keywords);
+                }
+            }
             for player in [self.state.active, self.state.active.other()] {
+                let mut combined = std::collections::BTreeMap::new();
                 self.queue_matching_turn_callbacks(None, Some(player), |row| {
-                    let TurnCallbackEvent::ControlledCreatureCombatDamagePlayerCohort(keywords) =
+                    let TurnCallbackEvent::ControlledCreatureCombatDamagePlayerCohort(required) =
                         row.event
                     else {
                         return false;
                     };
-                    events.iter().any(|event| {
-                        event.combat
-                            && event.amount > 0
-                            && event.target == Target::Player(player)
-                            && event.source.controller == row.item.controller
-                            && event.source.facts.battlefield
-                            && event.source.facts.is_creature()
-                            && event.source.keywords.contains(keywords)
+                    let controller = row.item.controller.index();
+                    let recipient = player.index();
+                    if !keywords_by_pair[controller][recipient]
+                        .is_some_and(|keywords| keywords.contains(required))
+                    {
+                        return false;
+                    }
+                    if required == Keywords::NONE || required.is_single_keyword() {
+                        return true;
+                    }
+                    // For a conjunction, the same creature must have every
+                    // required keyword. Share that test among identical callbacks.
+                    *combined.entry((controller, required)).or_insert_with(|| {
+                        hits_by_pair[controller][recipient].iter().any(|keywords| {
+                            #[cfg(feature = "test-support")]
+                            COMBAT_COHORT_DAMAGE_ROWS
+                                .set(COMBAT_COHORT_DAMAGE_ROWS.get().saturating_add(1));
+                            keywords.contains(required)
+                        })
                     })
                 });
             }

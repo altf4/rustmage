@@ -15,6 +15,56 @@ impl Step {
     }
 }
 use ability_world::CharacteristicWorld;
+
+/// Temporary facts of a pure battlefield-entry batch, after all arrivals.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Default)]
+pub(super) struct EntrySubtypeCounts {
+    controlled: [std::collections::HashMap<&'static str, i128>; 2],
+}
+
+impl EntrySubtypeCounts {
+    fn guard(&mut self, game: &Game, entrant: &ObjectView, guard: StepGuard) -> Option<bool> {
+        let StepGuard::Expression {
+            value:
+                StatValue::Count(
+                    filter @ CountFilter {
+                        zone: CountZone::Battlefield,
+                        relation: 0,
+                        kind: 0,
+                        exclude: 0,
+                        subtype: Some(subtype),
+                        basic: false,
+                        other: true,
+                        cards_only: false,
+                    },
+                ),
+            minimum,
+            maximum,
+        } = guard
+        else {
+            return None;
+        };
+        let controller = entrant.controller;
+        let total = *self.controlled[controller.index()]
+            .entry(subtype)
+            .or_insert_with(|| {
+                game.stat_value(
+                    StatValue::Count(CountFilter {
+                        other: false,
+                        ..filter
+                    }),
+                    entrant.reference,
+                    controller,
+                )
+            });
+        // This is the frozen view of the exact entrant. Only its own membership
+        // is excluded; another incarnation would count as another permanent.
+        let value = total - i128::from(entrant.has_subtype(subtype));
+        Some(minimum.is_none_or(|min| value >= min) && maximum.is_none_or(|max| value <= max))
+    }
+}
+
 /// Check the current controller of the exact permanent carrying this attachment.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn attached_to_player_permanent<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -402,7 +452,26 @@ impl Game {
         attachment_lki: Option<ObjectRef>,
         enchanted_or_equipped_lki: bool,
     ) -> bool {
-        let guard_holds = |guard| match guard {
+        self.trigger_guards_hold_with(
+            condition,
+            player,
+            source,
+            tapped,
+            (attachment_lki, enchanted_or_equipped_lki),
+            None,
+        )
+    }
+
+    pub(super) fn trigger_guards_hold_with(
+        &self,
+        condition: TriggerCondition,
+        player: Player,
+        source: ObjectRef,
+        tapped: bool,
+        (attachment_lki, enchanted_or_equipped_lki): (Option<ObjectRef>, bool),
+        mut entry_counts: Option<(&ObjectView, &mut EntrySubtypeCounts)>,
+    ) -> bool {
+        let mut guard_holds = |guard| match guard {
             StepGuard::SourceEnchantedOrEquipped
                 if !self.on_battlefield(source.card) || self.object_ref(source.card) != source =>
             {
@@ -435,7 +504,10 @@ impl Game {
                 }));
                 minimum.is_none_or(|min| value >= min) && maximum.is_none_or(|max| value <= max)
             }
-            _ => self.step_guard(guard, player, source, tapped),
+            _ => entry_counts
+                .as_mut()
+                .and_then(|(entrant, counts)| counts.guard(self, entrant, guard))
+                .unwrap_or_else(|| self.step_guard(guard, player, source, tapped)),
         };
         for clause in condition.clauses() {
             match clause {

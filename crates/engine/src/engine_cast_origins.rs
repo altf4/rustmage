@@ -1307,6 +1307,7 @@ impl Game {
             Some(
                 Instruction::RevealTopLandOrCastFor(_)
                     | Instruction::RevealLibraryUntilMayCastFree(_)
+                    | Instruction::RevealLibraryTopMayCastFreeUpTo(_)
                     | Instruction::RevealLibraryTopPlayFreeElseExile
             )
         )

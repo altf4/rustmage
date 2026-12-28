@@ -1,0 +1,78 @@
+{
+  "name": "Dinosaur Stampede",
+  "catalogue_id": 17242,
+  "oracle_id": "3d6af1ee-16d2-4b82-8d9f-6d956603a746",
+  "facts_sha256": "3db1ebc0baab92e61966ebcabfc7be39fcde13036c3ea413c8ab55601a22cee7",
+  "physical_metadata_sha256": "b1fe827a487b24ba1cfab1dc5eaf05728b42cf847b86a8fe8f159f206e8ba8d5",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DinosaurStampede.java",
+  "java_sha256": "3f5db725be121da2fe593b591bace1b34a205c8f17fefc38b7de3519d72a37e9",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostAllEffect.java",
+      "sha256": "207759bf847022c212e713d520d0899243c37ef89c90c19473082c0ddd03099e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainAbilityControlledEffect.java",
+      "sha256": "4d0179305bf4650cd782fa4f3c2df12c5966416ecebe5a9fd239a9e32e649e59"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ixalan-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "a31bda74-8455-45ab-8142-65fbde2f39c3",
+    "set": "xln",
+    "collector_number": "140",
+    "uri": null,
+    "card_api": "https://api.scryfall.com/cards/a31bda74-8455-45ab-8142-65fbde2f39c3",
+    "type_line": "Instant",
+    "oracle_text_sha256": "accd8cd6db3e407904521b16cdec6f5fc2b5bc7d05f04903a65ddb1fc95a8946",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Axln+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "b9c542c5fc11331ba9f27acf7947d898abfa74d2ed99565d1fd4575898a514a4"
+  },
+  "complete": true,
+  "rules_tests": [
+    "tests/xln_black_red_cards/combat.rs::stampede_pumps_current_attackers_and_grants_own_idle_dinosaurs_trample"
+  ]
+}

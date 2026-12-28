@@ -7,6 +7,7 @@ use ability_world::CharacteristicWorld;
 thread_local! {
     static BASIC_LAND_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static CONTROLLED_ARTIFACT_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static CONTROLLED_PIRATE_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static CONTROLLED_RAT_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
@@ -18,6 +19,10 @@ impl Game {
 
     pub fn take_controlled_artifact_count_rows() -> usize {
         CONTROLLED_ARTIFACT_COUNT_ROWS.replace(0)
+    }
+
+    pub fn take_controlled_pirate_count_rows() -> usize {
+        CONTROLLED_PIRATE_COUNT_ROWS.replace(0)
     }
 
     pub fn take_controlled_rat_count_rows() -> usize {
@@ -45,6 +50,18 @@ fn record_count_walk(filter: CountFilter, rows: usize) {
         ..CONTROLLED_ARTIFACT_COUNT
     };
 
+    const CONTROLLED_PIRATE_COUNT: CountFilter = CountFilter {
+        subtype: Some("Pirate"),
+        ..CONTROLLED_RAT_COUNT
+    };
+
+    if (CountFilter {
+        other: false,
+        ..filter
+    }) == CONTROLLED_PIRATE_COUNT
+    {
+        CONTROLLED_PIRATE_COUNT_ROWS.set(CONTROLLED_PIRATE_COUNT_ROWS.get() + rows);
+    }
     if filter == CONTROLLED_ARTIFACT_COUNT {
         CONTROLLED_ARTIFACT_COUNT_ROWS.set(CONTROLLED_ARTIFACT_COUNT_ROWS.get() + rows);
     }
@@ -855,15 +872,9 @@ impl Game {
                 }
                 i128::from(mask.count_ones())
             }
-            StatValue::AnyPlayerHandSizeAtMost(maximum) => {
-                let mut sizes = [0usize; 2];
-                for (_, object) in objects() {
-                    if object.zone == Zone::Hand && object.is_card() {
-                        sizes[object.owner.index()] += 1;
-                    }
-                }
-                i128::from(sizes.into_iter().any(|size| size <= usize::from(maximum)))
-            }
+            StatValue::AnyPlayerHandSizeAtMost(maximum) => i128::from(
+                world.hand_card_counts().into_iter().any(|size| size <= usize::from(maximum))
+            ),
             StatValue::ControllerForetoldCards => self.foretold_count_in(world, owner),
             StatValue::ControllerHandSize | StatValue::OpponentHandSize => {
                 let player = if value == StatValue::ControllerHandSize {
@@ -871,9 +882,7 @@ impl Game {
                 } else {
                     owner.other()
                 };
-                objects()
-                    .filter(|(_, o)| o.owner == player && o.zone == Zone::Hand && o.is_card())
-                    .count() as i128
+                world.hand_card_counts()[player.index()] as i128
             }
             StatValue::MountOrVehicleEntriesThisTurn => {
                 i128::from(self.state.players[owner.index()].mount_or_vehicle_entries_this_turn)
@@ -1179,6 +1188,21 @@ impl Game {
                         && world.attacking(*id)
                 })
                 .count() as i128,
+            StatValue::OtherAttackingSubtypeCount(subtype) => {
+                let board = matches!(
+                    world.layer_owner(),
+                    Some(ability_evaluation::LayerOwner::Board(_))
+                );
+                self.state.attackers.iter().filter(|attacker| {
+                    let id = attacker.card;
+                    let object = world.object(id);
+                    object.zone == Zone::Battlefield
+                        && world.reference(id) != source
+                        && (board || world.attacking(id))
+                        && kinds(id, object) & 1 != 0
+                        && subtypes(id).has(world.definition(id), subtype)
+                }).count() as i128
+            }
             StatValue::CreaturesDiedThisTurn => i128::from(world.creatures_died()),
             StatValue::NontokenCreaturesDiedThisTurn => i128::from(world.nontoken_creatures_died()),
             StatValue::LifeGainOccurredThisTurn => i128::from(world.gained_life(owner)),
@@ -1760,6 +1784,7 @@ impl Game {
             | AmountValue::TargetPermanentStat { .. }
             | AmountValue::TargetPermanentManaValue(_)
             | AmountValue::TargetCardManaValue(_)
+            | AmountValue::TargetSpellManaValue(_)
             | AmountValue::TargetCardsTotalManaValue(_)
             | AmountValue::TargetDamagedThisTurn(_)
             | AmountValue::TargetNoncombatDamagedThisTurn(_)

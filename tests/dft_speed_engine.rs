@@ -361,10 +361,10 @@ fn own_spell_target_accepts_battle_spells_and_rejects_opponents_and_abilities() 
     let siege = Card::from_name("@fixture/siege-front").unwrap();
     packet.source.as_mut().unwrap().card = siege;
     assert_eq!(siege.kind_mask(), 256);
-    assert!(g.stack_target_rule_matches(TargetRule::YourSpell, &packet, Player::P0));
-    assert!(!g.stack_target_rule_matches(TargetRule::YourSpell, &packet, Player::P1));
+    assert!(g.stack_target_rule_matches(&g, TargetRule::YourSpell, &packet, Player::P0));
+    assert!(!g.stack_target_rule_matches(&g, TargetRule::YourSpell, &packet, Player::P1));
     packet.kind = StackKind::ActivatedAbility { ability: 0 };
-    assert!(!g.stack_target_rule_matches(TargetRule::YourSpell, &packet, Player::P0));
+    assert!(!g.stack_target_rule_matches(&g, TargetRule::YourSpell, &packet, Player::P0));
 }
 
 #[test]

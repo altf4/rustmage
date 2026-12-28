@@ -2,6 +2,18 @@
 //! The overlay decides presence, control, counters and life; no cached ability
 //! status from the real game is carried across a virtual sacrifice or payment.
 use super::*;
+
+#[cfg(feature = "test-support")]
+thread_local! {
+    static ACTIVATION_TAX_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_activation_tax_provider_rows() -> usize {
+        ACTIVATION_TAX_PROVIDER_ROWS.replace(0)
+    }
+}
+
 use crate::cards::{
     ActivationGenericReduction, ActivationReductionAmount, LiveStatRecipients, LiveStaticEffect,
     StaticAbilityFragment,
@@ -155,8 +167,9 @@ pub(super) trait CharacteristicWorld {
     fn layer_owner(&self) -> Option<ability_evaluation::LayerOwner> {
         None
     }
-    // Exact animation rows can be shared by a wrapper over the same borrow.
-    fn animation_row_owner(&self) -> Option<ability_evaluation::LayerOwner> {
+    // Exact relation rows can be shared by wrappers that preserve zones,
+    // incarnations, attachment links and their order.
+    fn characteristic_row_owner(&self) -> Option<ability_evaluation::LayerOwner> {
         self.layer_owner()
     }
     fn day_night(&self) -> Option<crate::cards::DayNight> {
@@ -231,6 +244,9 @@ pub(super) trait CharacteristicWorld {
     }
     fn attachment_sources(&self) -> &[CardId] {
         legality_work::rows(&self.game().state.attachment_sources)
+    }
+    fn has_attachment_sources(&self) -> bool {
+        !self.game().state.attachment_sources.is_empty()
     }
     fn controls(&self) -> Option<&continuous_control::ControlState> {
         self.game().state.controls.as_deref()
@@ -774,6 +790,9 @@ pub(super) trait CharacteristicWorld {
             .iter()
             .copied()
             .fold(0u32, |total, source| {
+                #[cfg(feature = "test-support")]
+                ACTIVATION_TAX_PROVIDER_ROWS
+                    .set(ACTIVATION_TAX_PROVIDER_ROWS.get().saturating_add(1));
                 let provider = self.object(source);
                 if provider.zone != Zone::Battlefield {
                     return total;
@@ -836,6 +855,9 @@ pub(super) trait CharacteristicWorld {
         None
     }
     fn object(&self, id: CardId) -> &Object;
+    fn hand_card_counts(&self) -> [usize; 2] {
+        ability_evaluation::hand_card_counts(self)
+    }
     fn library_top_hidden_by_payment(&self, _owner: Player) -> bool {
         false
     }
@@ -1556,6 +1578,9 @@ pub(super) trait CharacteristicWorld {
     }
     fn activation_prohibited(&self, actor: Player, id: CardId) -> bool {
         let target = self.object(id);
+        if target.zone == Zone::Graveyard {
+            return ability_evaluation::graveyard_activations_blocked(self);
+        }
         (target.zone == Zone::Battlefield
             && self.static_sources().iter().any(|&source| {
                 let provider = self.object(source);
@@ -3604,8 +3629,8 @@ struct SourceTappedWorld<'a, W: CharacteristicWorld + ?Sized> {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<'_, W> {
-    fn animation_row_owner(&self) -> Option<ability_evaluation::LayerOwner> {
-        self.parent.animation_row_owner()
+    fn characteristic_row_owner(&self) -> Option<ability_evaluation::LayerOwner> {
+        self.parent.characteristic_row_owner()
     }
     fn library_top_hidden_by_payment(&self, owner: Player) -> bool {
         self.parent.library_top_hidden_by_payment(owner)
@@ -3683,6 +3708,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     }
     fn attachment_sources(&self) -> &[CardId] {
         self.parent.attachment_sources()
+    }
+    fn has_attachment_sources(&self) -> bool {
+        self.parent.has_attachment_sources()
     }
     fn controls(&self) -> Option<&continuous_control::ControlState> {
         self.parent.controls()

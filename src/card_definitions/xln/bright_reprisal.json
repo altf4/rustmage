@@ -1,0 +1,56 @@
+{
+  "name": "Bright Reprisal",
+  "catalogue_id": 17317,
+  "oracle_id": "1de2c216-0921-45eb-9613-a68d18fbee77",
+  "facts_sha256": "e74b24b1e3189d578bb13969d6e43093453f99f47046c41052d58d5fa11abf6d",
+  "physical_metadata_sha256": "107f95abe4a05db50bc70b7f9a1c4016393d2d23ee48360bb7c6271f9fabbd51",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BrightReprisal.java",
+  "java_sha256": "399257604c57a71d6070fee28ef2a2e39e8e73bd7c269221087366a546634e59",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetAttackingCreature.java",
+      "sha256": "363350ad2acb98ab5c6c846d03056ec043afe46651ae395550f1c25d56314965"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ixalan-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "3340ffb9-9513-4551-ad64-821600596b2e",
+    "set": "xln",
+    "collector_number": "7",
+    "uri": null,
+    "card_api": "https://api.scryfall.com/cards/3340ffb9-9513-4551-ad64-821600596b2e",
+    "type_line": "Instant",
+    "oracle_text_sha256": "ba49f95c1362ef3ba69a29f1c777f594f2ccc2914d8d4732fa3ebd18a59c8b46",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Axln+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "b9c542c5fc11331ba9f27acf7947d898abfa74d2ed99565d1fd4575898a514a4"
+  },
+  "complete": true,
+  "rules_tests": "tests/xln_white_blue_cards/combat.rs::vanguard_grows_when_attacking_and_reprisal_still_draws_against_indestructible"
+}

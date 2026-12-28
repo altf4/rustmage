@@ -984,8 +984,10 @@ impl Game {
                     });
                     let equipment_target_discount =
                         !just_tap && self.item_has_equipment_activation_target_discount(&packet);
+                    let target_subtype_tax =
+                        !just_tap && self.item_has_activation_subtype_target_tax(&packet);
                     let fundable = || {
-                        if equipment_target_discount {
+                        if equipment_target_discount || target_subtype_tax {
                             return self.initial_activation_packet_target_fundable(
                                 &packet,
                                 &counter_payment,
@@ -1123,7 +1125,7 @@ impl Game {
                         }
                         Some(_) => return false,
                     };
-                    if equipment_target_discount
+                    if (equipment_target_discount || target_subtype_tax)
                         && (modes.is_some()
                             || ability.has_x_cost()
                             || ability.source_counter_cost().is_some()
@@ -1137,6 +1139,7 @@ impl Game {
                         return false;
                     }
                     if equipment_target_discount
+                        || target_subtype_tax
                         || object
                             .card
                             .activation_target_reduction(index as u16)

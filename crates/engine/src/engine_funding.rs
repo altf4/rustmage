@@ -452,6 +452,12 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
             |p| p.attachment_sources.as_slice(),
         )
     }
+    fn has_attachment_sources(&self) -> bool {
+        self.entry_projection.as_ref().map_or_else(
+            || !self.game.state.attachment_sources.is_empty(),
+            |p| !p.attachment_sources.is_empty(),
+        )
+    }
     fn roles(&self) -> Option<&roles::RoleState> {
         self.entry_projection
             .as_ref()
@@ -6432,7 +6438,8 @@ impl Game {
         }
         if let StackKind::ActivatedAbility { ability } = a.item.kind
             && (Self::activation_target_sensitive(cost_source.card, ability)
-                || self.item_has_equipment_activation_target_discount(&a.item))
+                || self.item_has_equipment_activation_target_discount(&a.item)
+                || self.item_has_activation_subtype_target_tax(&a.item))
         {
             let mut proposal = a.clone();
             proposal.cost = Some(cost);

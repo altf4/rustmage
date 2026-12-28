@@ -1,6 +1,9 @@
 //! Exact, owned graveyard permissions and hand-only alternative casting costs.
 use super::*;
 use crate::cards::{CastFilter, StaticAbilityFragment};
+use std::collections::HashSet;
+
+pub(super) type LinkedCastNames = HashSet<&'static str>;
 
 #[cfg(feature = "test-support")]
 thread_local! {
@@ -57,6 +60,16 @@ pub(super) fn owned_bytes(rows: &Rows) -> usize {
             + rows.len() * std::mem::size_of::<GraveyardCastPermissionView>()
     })
 }
+#[derive(Clone, Copy, Default)]
+pub(super) struct StaticCastRestrictions {
+    permanent: bool,
+    pub nonhand: bool,
+    library: bool,
+    graveyard: bool,
+    noncreature_graveyard_or_exile: bool,
+    noncreature_count: bool,
+}
+
 #[derive(Clone, Copy)]
 pub(super) enum NoncreatureCastLimit {
     Unlimited,
@@ -123,13 +136,56 @@ impl Game {
             return true;
         }
         let player = &self.state.players[actor.index()];
-        let count = player
-            .spells_cast_this_turn
-            .saturating_sub(player.creature_spells_cast_this_turn);
-        count > 0 && self.state.static_sources.iter().any(|&id| {
-            self.active_rule_fragment(id, |fragment| {
-                matches!(*fragment, StaticAbilityFragment::NoncreatureSpellCastLimit(maximum) if count >= maximum.get())
-            })
+        player.spells_cast_this_turn > player.creature_spells_cast_this_turn
+            && self.static_cast_restrictions(actor).noncreature_count
+    }
+
+    pub(super) fn static_cast_restrictions(&self, actor: Player) -> StaticCastRestrictions {
+        use StaticAbilityFragment::{
+            CastFromGraveyardOrLibraryProhibited, CastFromGraveyardProhibited,
+            ControllerCannotCastPermanentSpells, NoncreatureGraveyardOrExileCastsProhibited,
+            NoncreatureSpellCastLimit, OpponentNonhandCastProhibited,
+        };
+
+        ability_evaluation::static_cast_restrictions(self, actor, || {
+            let player = &self.state.players[actor.index()];
+            let count = player
+                .spells_cast_this_turn
+                .saturating_sub(player.creature_spells_cast_this_turn);
+            let mut restrictions = StaticCastRestrictions::default();
+            for &source in legality_work::rows(&self.state.static_sources) {
+                legality_work::relation_reads(1);
+                if self.state.objects[source as usize].controller == actor {
+                    restrictions.permanent = restrictions.permanent
+                        || self.active_rule_fragment(source, |fragment| {
+                            matches!(fragment, ControllerCannotCastPermanentSpells)
+                        });
+                } else {
+                    restrictions.nonhand = restrictions.nonhand
+                        || self.active_rule_fragment(source, |fragment| {
+                            matches!(fragment, OpponentNonhandCastProhibited)
+                        });
+                }
+                restrictions.library = restrictions.library
+                    || self.active_rule_fragment(source, |fragment| {
+                        matches!(fragment, CastFromGraveyardOrLibraryProhibited)
+                    });
+                restrictions.graveyard = restrictions.library
+                    || restrictions.graveyard
+                    || self.active_rule_fragment(source, |fragment| {
+                        matches!(fragment, CastFromGraveyardProhibited)
+                    });
+                restrictions.noncreature_graveyard_or_exile = restrictions
+                    .noncreature_graveyard_or_exile
+                    || self.active_rule_fragment(source, |fragment| {
+                        matches!(fragment, NoncreatureGraveyardOrExileCastsProhibited)
+                    });
+                restrictions.noncreature_count = restrictions.noncreature_count
+                    || count > 0 && self.active_rule_fragment(source, |fragment| {
+                        matches!(*fragment, NoncreatureSpellCastLimit(maximum) if count >= maximum.get())
+                    });
+            }
+            restrictions
         })
     }
 
@@ -263,24 +319,14 @@ impl Game {
                 .unwrap_or_else(|| definition.name())
         };
         if self.state.linked_choices.as_ref().is_some_and(|state| {
-            state.links.iter().any(|link| {
-                let source = link.source;
-                self.state.objects[source.card as usize].controller != actor
-                    && link.acquired_link_cohort.is_none()
-                    && self.object_ref(source.card) == source
-                    && self.is_exact_face_up_exile_card(link.exiled)
-                    && crate::card_names::same_name(
-                        proposed_name(),
-                        self.object_name(link.exiled.card),
-                    )
-                    && self.copy_ability_origin(source) == link.ability_origin
-                    && self.active_rule_fragment(source.card, |fragment| {
-                        matches!(
-                            fragment,
-                            StaticAbilityFragment::OpponentCannotCastLinkedNames
-                        )
-                    })
-            })
+            if state.links.is_empty() && state.ability_exile_links.is_empty() {
+                return false;
+            }
+            let prohibited = ability_evaluation::linked_cast_names(self, actor, || {
+                self.linked_cast_names(actor, state)
+            });
+            !prohibited.is_empty()
+                && linear::name_keys(proposed_name()).any(|key| prohibited.contains(key))
         }) {
             return true;
         }
@@ -306,17 +352,10 @@ impl Game {
         {
             return true;
         }
-        if self.state.static_sources.iter().any(|&source| {
-            self.state.objects[source as usize].controller == actor
-                && self.active_rule_fragment(source, |fragment| {
-                    matches!(
-                        fragment,
-                        StaticAbilityFragment::ControllerCannotCastPermanentSpells
-                    )
-                })
-        }) && self.spell_face_kinds_for(actor, self.object_ref(card), definition)
-            & crate::cards::PERMANENT_KINDS
-            != 0
+        let static_restrictions = self.static_cast_restrictions(actor);
+        if static_restrictions.permanent
+            && self.spell_face_kinds_for(actor, object, definition) & crate::cards::PERMANENT_KINDS
+                != 0
         {
             return true;
         }
@@ -329,36 +368,55 @@ impl Game {
         {
             return true;
         }
-        if matches!(origin, Zone::Graveyard | Zone::Library)
-            && self.state.static_sources.iter().any(|&source| {
-                self.active_rule_fragment(source, |fragment| {
-                    matches!(
-                        fragment,
-                        StaticAbilityFragment::CastFromGraveyardOrLibraryProhibited
-                    ) || origin == Zone::Graveyard
-                        && matches!(fragment, StaticAbilityFragment::CastFromGraveyardProhibited)
-                })
-            })
+        if (origin == Zone::Library && static_restrictions.library)
+            || (origin == Zone::Graveyard && static_restrictions.graveyard)
         {
             return true;
         }
         let restricted_origin = matches!(origin, Zone::Graveyard | Zone::Exile);
         let restricted = self.noncreature_casting_prohibited_for(actor);
-        if (!restricted_origin && !restricted)
-            || self.spell_face_kinds(self.object_ref(card), definition) & 1 != 0
+        if (!restricted_origin && !restricted) || self.spell_face_kinds(object, definition) & 1 != 0
         {
             return false;
         }
-        restricted
-            || self.state.static_sources.iter().any(|&source| {
-                self.active_rule_fragment(source, |fragment| {
-                    matches!(
-                        fragment,
-                        StaticAbilityFragment::NoncreatureGraveyardOrExileCastsProhibited
-                    )
-                })
-            })
+        restricted || static_restrictions.noncreature_graveyard_or_exile
     }
+    fn linked_cast_names(
+        &self,
+        actor: Player,
+        state: &linked_choices::ChoiceState,
+    ) -> LinkedCastNames {
+        let mut names = LinkedCastNames::new();
+        let ordinary_links = state.links.iter().map(|link| (None, link));
+        let ability_links = state
+            .ability_exile_links
+            .iter()
+            .map(|row| (Some(row.link), &row.exile));
+        for (ability_link, link) in ordinary_links.chain(ability_links) {
+            legality_work::relation_reads(1);
+            let source = link.source;
+            if self.state.objects[source.card as usize].controller != actor
+                && link.acquired_link_cohort.is_none()
+                && self.object_ref(source.card) == source
+                && self.is_exact_face_up_exile_card(link.exiled)
+                && self.copy_ability_origin(source) == link.ability_origin
+                && self.active_rule_fragment(source.card, |fragment| {
+                    match (fragment, ability_link) {
+                        (StaticAbilityFragment::OpponentCannotCastLinkedNames, None) => true,
+                        (
+                            StaticAbilityFragment::OpponentCannotCastAbilityLinkedNames(expected),
+                            Some(actual),
+                        ) => *expected == actual,
+                        _ => false,
+                    }
+                })
+            {
+                names.extend(linear::name_keys(self.object_name(link.exiled.card)));
+            }
+        }
+        names
+    }
+
     fn controls_legendary_spell_enabler(&self, actor: Player) -> bool {
         ability_evaluation::legendary_cast_enabler(self, actor, || {
             self.state

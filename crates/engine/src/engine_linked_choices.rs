@@ -22,6 +22,7 @@ pub(super) enum PilePartition {
     HiddenByOpponent,
     Revealed,
     RevealedByOpponent,
+    ExiledByOpponentForBattlefield,
     Battlefield { target: Player },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -35,7 +36,9 @@ impl Piles {
     fn splitter(&self) -> Player {
         if matches!(
             self.partition,
-            PilePartition::HiddenByOpponent | PilePartition::RevealedByOpponent
+            PilePartition::HiddenByOpponent
+                | PilePartition::RevealedByOpponent
+                | PilePartition::ExiledByOpponentForBattlefield
         ) {
             self.controller.other()
         } else {
@@ -494,6 +497,25 @@ impl Game {
         self.advance_piles();
         true
     }
+    pub(super) fn start_exiled_return_piles(&mut self, controller: Player) -> bool {
+        let remembered = std::mem::take(&mut self.state.active_resolution_mut().milled);
+        let remaining: legality_work::Rows<_> = remembered
+            .into_iter()
+            .filter(|&object| self.is_exact_face_up_exile_card(object))
+            .collect();
+        if remaining.is_empty() {
+            return false;
+        }
+        self.state.linked_choices.get_or_insert_default().piles = Some(Piles {
+            controller,
+            remaining,
+            separated: Default::default(),
+            partition: PilePartition::ExiledByOpponentForBattlefield,
+            step: PileStep::Partition,
+        });
+        self.advance_piles();
+        true
+    }
     pub(super) fn start_battlefield_piles(&mut self, controller: Player, target: Player) {
         let remaining = self
             .state
@@ -619,6 +641,27 @@ impl Game {
                 .as_mut()
                 .or_rollback("linked choice")
                 .piles = Some(piles);
+            return;
+        }
+        if piles.partition == PilePartition::ExiledByOpponentForBattlefield {
+            let moves = piles
+                .separated
+                .into_iter()
+                .enumerate()
+                .flat_map(|(side, objects)| objects.into_iter().map(move |object| (side, object)))
+                .filter(|&(_, object)| self.is_exact_face_up_exile_card(object))
+                .map(|(side, object)| {
+                    if side == index {
+                        let mut movement = self.entry_move(object.card, Zone::Battlefield, false);
+                        movement.controller = piles.controller;
+                        movement
+                    } else {
+                        self.entry_move(object.card, Zone::Graveyard, false)
+                    }
+                })
+                .collect();
+            self.stage_entries(moves, None);
+            self.run_program();
             return;
         }
         // A partition still in the library can hide its former known top.

@@ -1706,6 +1706,15 @@ impl Game {
             }
         }
         self.observe_entry_triggers(first_token_trigger, &sources);
+        // A simultaneous batch of arrivals has a single post-entry battlefield.
+        // The following callbacks only queue abilities and record event history.
+        let mut entry_counts = (events.len() > 1
+            && events.iter().all(|event| {
+                !event.moved
+                    || (event.destination == Zone::Battlefield
+                        && event.before.zone != Zone::Battlefield)
+            }))
+        .then(steps::EntrySubtypeCounts::default);
         for event in events {
             // These zones are public in the supported rules subset (all exile
             // is face up). Preserve the exact new hand incarnation for both
@@ -1728,7 +1737,13 @@ impl Game {
                     }
                 }
             }
-            self.zone_triggers(event, death_sources, &sources, entry_rules);
+            self.zone_triggers(
+                event,
+                death_sources,
+                &sources,
+                entry_rules,
+                entry_counts.as_mut(),
+            );
             if event.moved && event.destination == Zone::Battlefield {
                 let entrant = self.object_view(event.after.card);
                 if self

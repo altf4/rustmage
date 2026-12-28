@@ -5,12 +5,17 @@ use crate::cards::{
     AnimationCreatureTypes, AnimationDuration, AnimationSpec, AttachedCharacteristics,
     CharacteristicAddition, PermanentForm, SourceCreatureForm, StaticAbilityFragment,
 };
+use std::rc::Rc;
 
 // Count projected type changes and ability timestamp rows independently
 // of the global work limit so small tests catch repeated scans.
 #[cfg(feature = "test-support")]
 thread_local! {
     static TYPE_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static LOYALTY_TIMELINE_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static LOYALTY_KIND_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static CHARACTERISTIC_RELATION_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static CHARACTERISTIC_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static ANIMATION_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static LEGENDARY_GRANT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
@@ -18,6 +23,11 @@ thread_local! {
 pub(super) fn type_reads(_n: usize) {
     #[cfg(feature = "test-support")]
     TYPE_READS.set(TYPE_READS.get().saturating_add(_n));
+}
+#[inline]
+pub(super) fn characteristic_relation_rows(_n: usize) {
+    #[cfg(feature = "test-support")]
+    CHARACTERISTIC_RELATION_ROWS.set(CHARACTERISTIC_RELATION_ROWS.get().saturating_add(_n));
 }
 #[inline]
 pub(super) fn animation_reads(_n: usize) {
@@ -28,6 +38,22 @@ pub(super) fn animation_reads(_n: usize) {
 impl Game {
     pub fn take_animation_reads() -> usize {
         ANIMATION_READS.replace(0)
+    }
+
+    pub fn take_loyalty_timeline_rows() -> usize {
+        LOYALTY_TIMELINE_ROWS.replace(0)
+    }
+
+    pub fn take_loyalty_kind_provider_rows() -> usize {
+        LOYALTY_KIND_PROVIDER_ROWS.replace(0)
+    }
+
+    pub fn take_characteristic_relation_rows() -> usize {
+        CHARACTERISTIC_RELATION_ROWS.replace(0)
+    }
+
+    pub fn take_characteristic_provider_rows() -> usize {
+        CHARACTERISTIC_PROVIDER_ROWS.replace(0)
     }
 
     pub fn take_type_reads() -> usize {
@@ -156,17 +182,8 @@ fn attached_effects<W: CharacteristicWorld + ?Sized, T>(
         return Vec::new();
     }
     let mut effects = Vec::new();
-    let Some(roles) = world.roles() else {
-        return effects;
-    };
-    for &reference in &roles.characteristic_sources {
+    for reference in ability_evaluation::characteristic_attachments(world, world.reference(id)) {
         let object = world.object(reference.card);
-        if object.zone != Zone::Battlefield
-            || world.reference(reference.card) != reference
-            || object.attached_to != Some(world.reference(id))
-        {
-            continue;
-        }
         for (index, group) in object.card.static_ability_groups().iter().enumerate() {
             if !available(reference, index, group) {
                 continue;
@@ -286,19 +303,14 @@ fn source_type_forms<W: CharacteristicWorld + ?Sized>(
     id: CardId,
 ) -> impl Iterator<Item = (&SourceLinkedEffectView, u16, SubtypeChange)> {
     let recipient = world.reference(id);
-    world
-        .roles()
-        .into_iter()
-        .flat_map(|roles| &roles.source_linked_effects)
-        .filter_map(move |row| {
-            let (kinds, change) = match row.kind {
-                SourceLinkedEffectKind::LandUntilControllerNextTurn => (2, SubtypeChange::LandOnly),
-                kind if kind.grants_treasure_mana() => (16, SubtypeChange::TreasureOnly),
-                _ => return None,
-            };
-            (row.recipient == recipient && source_linked_effects::active(world, row))
-                .then_some((row, kinds, change))
-        })
+    ability_evaluation::source_linked_characteristics(world, recipient).filter_map(move |row| {
+        let (kinds, change) = match row.kind {
+            SourceLinkedEffectKind::LandUntilControllerNextTurn => (2, SubtypeChange::LandOnly),
+            kind if kind.grants_treasure_mana() => (16, SubtypeChange::TreasureOnly),
+            _ => return None,
+        };
+        source_linked_effects::active(world, row).then_some((row, kinds, change))
+    })
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -448,7 +460,7 @@ pub(super) fn land_kind_events<W: CharacteristicWorld + ?Sized>(
     id: CardId,
 ) -> Vec<(u64, LandKindEvent)> {
     let object = world.object(id);
-    let (mut kinds, changes) = kind_timeline(world, id, original_kinds(world, id, object));
+    let (mut kinds, changes) = kind_timeline(world, id, original_kinds(world, id, object), true);
     changes
         .into_iter()
         .flat_map(|(timestamp, change)| {
@@ -475,11 +487,35 @@ pub(super) fn kinds<W: CharacteristicWorld + ?Sized>(
     id: CardId,
     object: &Object,
 ) -> u16 {
+    kinds_for_layers(world, id, object, true)
+}
+
+/// Evaluate the Creature bit through layer four. Independent additions of
+/// artifact and land cannot change this bit or the planeswalker condition in
+/// the one type-changing rule that reads another card type.
+pub(super) fn creature_kind<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> bool {
+    creature_related_kinds(world, id) & 1 != 0
+}
+
+pub(super) fn creature_related_kinds<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+) -> u16 {
+    kinds_for_layers(world, id, world.object(id), false)
+}
+
+fn kinds_for_layers<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+    object: &Object,
+    all_kinds: bool,
+) -> u16 {
     let mut result = original_kinds(world, id, object);
     if object.zone != Zone::Battlefield {
-        if world
-            .roles()
-            .is_none_or(|roles| roles.characteristic_sources.is_empty())
+        if !all_kinds
+            || world
+                .roles()
+                .is_none_or(|roles| roles.characteristic_sources.is_empty())
         {
             return result;
         }
@@ -507,7 +543,7 @@ pub(super) fn kinds<W: CharacteristicWorld + ?Sized>(
         }
         return result;
     }
-    changed_kinds(world, id, result)
+    changed_kinds(world, id, result, all_kinds)
 }
 pub(super) fn original_kinds<W: CharacteristicWorld + ?Sized>(
     world: &W,
@@ -622,6 +658,7 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
     mut result: u16,
+    all_kinds: bool,
 ) -> (u16, Vec<(u64, CardTypeChange)>) {
     let mut changes: Vec<_> = aura_effects(world, id)
         .into_iter()
@@ -704,13 +741,13 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
     {
         result |= 17;
     }
-    if world.counter_count(id, CounterKind::Loyalty) != 0 {
-        changes.extend(
-            loyalty_creature_effects(world)
-                .map(|timestamp| (timestamp, CardTypeChange::LoyaltyPlaneswalkerCreature)),
-        );
-    }
     linear::order(&mut changes, |c| u128::from(c.0));
+    if world.counter_count(id, CounterKind::Loyalty) != 0 {
+        insert_loyalty_type_changes(result, &mut changes, &loyalty_creature_effects(world));
+    }
+    if !all_kinds {
+        return (result, changes);
+    }
     if let Some(timestamp) = other_creatures_food_timestamp(world, id)
         && let Some(creature_since) = kind_scope_timestamp(result, &changes, 1)
     {
@@ -795,40 +832,113 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
     (result, changes)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn changed_kinds<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId, result: u16) -> u16 {
-    let (initial, changes) = kind_timeline(world, id, result);
+fn changed_kinds<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+    result: u16,
+    all_kinds: bool,
+) -> u16 {
+    let (initial, changes) = kind_timeline(world, id, result, all_kinds);
     changes
         .into_iter()
         .fold(initial, |kinds, (_, change)| change.apply(kinds))
 }
-fn loyalty_creature_effects<W: CharacteristicWorld + ?Sized>(
-    world: &W,
-) -> impl Iterator<Item = u64> + '_ {
-    world.roles().into_iter().flat_map(move |roles| {
-        roles
-            .characteristic_sources
-            .iter()
-            .filter(move |&&source| {
-                world.object(source.card).zone == Zone::Battlefield
-                    && world.reference(source.card) == source
-                    && world
-                        .definition(source.card)
-                        .static_ability_groups()
-                        .iter()
-                        .any(|group| {
-                            entry_modes::group_enabled(world, source, group)
-                                && group.fragments.iter().any(|fragment| {
-                                    matches!(
-                                        fragment,
-                                        StaticAbilityFragment::LoyaltyPlaneswalkerCreature
-                                    )
+/// One provider turns the object into a creature, removing planeswalker
+/// type. A later provider only becomes relevant after a local type change.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+fn insert_loyalty_type_changes(
+    mut kinds: u16,
+    changes: &mut Vec<(u64, CardTypeChange)>,
+    providers: &[u64],
+) {
+    if providers.is_empty() {
+        return;
+    }
+    let mut applied = Vec::new();
+    let mut after_local = 0;
+    for &(time, change) in changes.iter() {
+        if kinds & 64 != 0
+            && after_local < time
+            && let Some(provider) = first_loyalty_provider_at_or_after(providers, after_local)
+            && provider < time
+        {
+            applied.push((provider, CardTypeChange::LoyaltyPlaneswalkerCreature));
+            kinds = CardTypeChange::LoyaltyPlaneswalkerCreature.apply(kinds);
+        }
+        kinds = change.apply(kinds);
+        after_local = time;
+    }
+    if kinds & 64 != 0
+        && let Some(provider) = first_loyalty_provider_at_or_after(providers, after_local)
+    {
+        applied.push((provider, CardTypeChange::LoyaltyPlaneswalkerCreature));
+    }
+    if !applied.is_empty() {
+        // At equal timestamps all local effects precede loyalty conversions,
+        // the same stable tie order as adding the providers before sorting.
+        changes.extend(applied);
+        linear::order(changes, |row| u128::from(row.0));
+    }
+}
+
+fn first_loyalty_provider_at_or_after(providers: &[u64], start: u64) -> Option<u64> {
+    let first = *providers.first()?;
+    loyalty_timeline_probe();
+    if first >= start {
+        return Some(first);
+    }
+    let index = providers.partition_point(|&time| {
+        loyalty_timeline_probe();
+        time < start
+    });
+    providers.get(index).copied()
+}
+
+#[inline]
+fn loyalty_timeline_probe() {
+    legality_work::charge(1);
+    #[cfg(feature = "test-support")]
+    LOYALTY_TIMELINE_ROWS.set(LOYALTY_TIMELINE_ROWS.get().saturating_add(1));
+}
+
+fn loyalty_creature_effects<W: CharacteristicWorld + ?Sized>(world: &W) -> Rc<[u64]> {
+    ability_evaluation::loyalty_creature_timestamps(world, || {
+        let mut timestamps: Vec<_> = world
+            .roles()
+            .into_iter()
+            .flat_map(|roles| {
+                roles
+                    .characteristic_sources
+                    .iter()
+                    .filter(move |&&source| {
+                        #[cfg(feature = "test-support")]
+                        LOYALTY_KIND_PROVIDER_ROWS
+                            .set(LOYALTY_KIND_PROVIDER_ROWS.get().saturating_add(1));
+                        world.object(source.card).zone == Zone::Battlefield
+                            && world.reference(source.card) == source
+                            && world
+                                .definition(source.card)
+                                .static_ability_groups()
+                                .iter()
+                                .any(|group| {
+                                    entry_modes::group_enabled(world, source, group)
+                                        && group.fragments.iter().any(|fragment| {
+                                            matches!(
+                                                fragment,
+                                                StaticAbilityFragment::LoyaltyPlaneswalkerCreature
+                                            )
+                                        })
                                 })
-                        })
+                    })
+                    .map(|&source| {
+                        ability_evaluation::provider_time(world, source)
+                            .or_rollback("continuous type effect needs a timestamp")
+                    })
             })
-            .map(|&source| {
-                ability_evaluation::provider_time(world, source)
-                    .or_rollback("continuous type effect needs a timestamp")
-            })
+            .collect();
+        linear::order(&mut timestamps, |&time| u128::from(time));
+        timestamps.dedup();
+        timestamps
     })
 }
 
@@ -840,26 +950,19 @@ pub(super) fn loyalty_creature_applications<W: CharacteristicWorld + ?Sized>(
     id: CardId,
 ) -> impl Iterator<Item = u64> {
     let object = world.object(id);
-    let (initial, changes) = if object.zone == Zone::Battlefield
-        && world
-            .roles()
-            .is_some_and(|roles| !roles.characteristic_sources.is_empty())
+    let (_, changes) = if object.zone == Zone::Battlefield
         && world.counter_count(id, CounterKind::Loyalty) > 0
-        && loyalty_creature_effects(world).next().is_some()
+        && !loyalty_creature_effects(world).is_empty()
     {
-        kind_timeline(world, id, original_kinds(world, id, object))
+        // Later global additions of land and artifact never change whether
+        // a loyalty conversion was applicable at its layer-four timestamp.
+        kind_timeline(world, id, original_kinds(world, id, object), false)
     } else {
         (0, Vec::new())
     };
-    changes
-        .into_iter()
-        .scan(initial, |kinds, (time, change)| {
-            let applies =
-                *kinds & 64 != 0 && matches!(change, CardTypeChange::LoyaltyPlaneswalkerCreature);
-            *kinds = change.apply(*kinds);
-            Some(applies.then_some(time))
-        })
-        .flatten()
+    changes.into_iter().filter_map(|(time, change)| {
+        matches!(change, CardTypeChange::LoyaltyPlaneswalkerCreature).then_some(time)
+    })
 }
 
 /// Latest layer-four provider applying to other creatures. Its effect began
@@ -895,7 +998,7 @@ pub(super) fn loyalty_affects_entry<W: CharacteristicWorld + ?Sized>(
     kinds: u16,
     loyalty: u64,
 ) -> bool {
-    kinds & 64 != 0 && loyalty > 0 && loyalty_creature_effects(world).next().is_some()
+    kinds & 64 != 0 && loyalty > 0 && !loyalty_creature_effects(world).is_empty()
 }
 
 /// Fast entry paths have no entrant-specific layer-four changes. The existing
@@ -1013,7 +1116,7 @@ pub(super) fn creature_addition_timestamp<W: CharacteristicWorld + ?Sized>(
     id: CardId,
 ) -> Option<u64> {
     let object = world.object(id);
-    let (result, changes) = kind_timeline(world, id, original_kinds(world, id, object));
+    let (result, changes) = kind_timeline(world, id, original_kinds(world, id, object), false);
     kind_scope_timestamp(result, &changes, 1).filter(|&timestamp| timestamp != 0)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1094,6 +1197,9 @@ fn characteristic_sources_for_controller<'a, W: CharacteristicWorld + ?Sized>(
             .characteristic_sources
             .iter()
             .filter_map(move |&reference| {
+                #[cfg(feature = "test-support")]
+                CHARACTERISTIC_PROVIDER_ROWS
+                    .set(CHARACTERISTIC_PROVIDER_ROWS.get().saturating_add(1));
                 let source = world.object(reference.card);
                 if source.zone != Zone::Battlefield
                     || world.reference(reference.card) != reference
@@ -1288,6 +1394,7 @@ pub(super) enum SubtypeChange {
 pub(super) fn subtype_changes<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
+    all_types: bool,
 ) -> Vec<(u64, SubtypeChange)> {
     if world.roles().is_none_or(|r| {
         r.characteristic_sources.is_empty()
@@ -1298,12 +1405,13 @@ pub(super) fn subtype_changes<W: CharacteristicWorld + ?Sized>(
     }) {
         return Vec::new();
     }
-    changed_subtypes(world, id)
+    changed_subtypes(world, id, all_types)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
+    all_types: bool,
 ) -> Vec<(u64, SubtypeChange)> {
     // CR 205.3d, 613.7. A creature subtype must have a supporting
     // type at its timestamp and at the end of layer four. Resolve all
@@ -1316,7 +1424,12 @@ fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
     }
     use Condition::*;
     let timeline = std::cell::LazyCell::new(|| {
-        kind_timeline(world, id, original_kinds(world, id, world.object(id)))
+        kind_timeline(
+            world,
+            id,
+            original_kinds(world, id, world.object(id)),
+            all_types,
+        )
     });
     let creature_since =
         std::cell::LazyCell::new(|| kind_scope_timestamp(timeline.0, &timeline.1, 1));
@@ -1422,7 +1535,8 @@ fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
     }));
     // A dependent grant follows the subtype change on the enabling animation.
     changes.extend(dependent_attachments);
-    if let Some(timestamp) = other_creatures_food_timestamp(world, id)
+    if all_types
+        && let Some(timestamp) = other_creatures_food_timestamp(world, id)
         && let Some(start) = *creature_since
     {
         changes.push((timestamp.max(start), SubtypeChange::AddFood, Always));

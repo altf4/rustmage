@@ -62,6 +62,32 @@ check_record!(
     ]
 );
 
+// Public turn receipts are reconstructed by the actual events. Pirate hits
+// preserve their exact source identity and recipient through the turn.
+check_record!(
+    turn_facts::TurnEventHistory,
+    switch [],
+    replay [
+        zone_changes, damage_sources, damage_to_players, pirate_combat_damage,
+        noncombat_damage_received, activated_permanents, cast_names, declared_blockers,
+        plus_one_counter_recipients, plus_one_counters_put_on_controlled_creatures
+    ]
+);
+
+// A pending ability reconstructs the source's last exact combat relation
+// from the public declaration and the source's own departure.
+check_record!(
+    TargetingLki,
+    switch [],
+    replay [source_details, source_combat_opponents, target_types]
+);
+
+check_record!(
+    SourceCombatOpponent,
+    switch [],
+    replay [reference, blocking]
+);
+
 // Draw replacements are rebuilt from the proposed library and ordered draw choices.
 check_record!(
     miracle::MiracleState,
@@ -438,9 +464,15 @@ check_record!(
     switch [],
     replay [
         card_type, targets, copy_targets, damage, creature_destruction_power, revealed_library_batch,
-        remembered_controller_counts, removed_counter_amount, sacrificed_card_types,
+        revealed_library_life, remembered_controller_counts, removed_counter_amount, sacrificed_card_types,
         remembered_counter_distribution, resolution_x, die_roll
     ]
+);
+
+check_record!(
+    library_life::RevealedLibraryLife,
+    switch [],
+    replay [remaining, current, paid, life]
 );
 
 check_record!(programs::CreatureDestructionPower, switch [], replay [player, cohort]);

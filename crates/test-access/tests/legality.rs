@@ -717,6 +717,21 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ("engine_subtypes.rs", "clear_times", "rows"),
         ("engine_subtypes.rs", "for_source", "rows"),
         (
+            "engine_ability_evaluation.rs",
+            "stack_target_creature",
+            "get",
+        ),
+        (
+            "engine_combat_restrictions.rs",
+            "defender_attack_requirements",
+            "relation_reads",
+        ),
+        (
+            "engine_combat_restrictions.rs",
+            "can_supply_large_defender_attack",
+            "take",
+        ),
+        (
             "engine_funding_planner.rs",
             "obligations_met",
             "bounded_auto_resources",
@@ -1403,6 +1418,17 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "visit_limited_library_top_casts",
             "priority_origin",
         ),
+        (
+            "engine_activation_target_costs.rs",
+            "visit_target_cost_direct_actions",
+            "candidate_fee",
+        ),
+        (
+            "engine_target_costs.rs",
+            "prepare_target_pricing",
+            "candidate_fee",
+        ),
+        ("engine_target_costs.rs", "of", "battlefield_creature_types"),
     ];
     let mut issues = code.issues();
     assert!(

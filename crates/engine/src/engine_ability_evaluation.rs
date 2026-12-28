@@ -42,6 +42,8 @@ struct MoxColorFacts {
     colors: [Option<u8>; 2],
 }
 
+type ExactRecipientRows = Rc<linear::IdMap<Vec<usize>>>;
+
 struct Layers {
     owner: LayerOwner,
     needed: Option<bool>,
@@ -51,11 +53,15 @@ struct Layers {
     cross_zone_creature_subtypes: [Option<(bool, subtypes::CreatureTypeSet)>; 2],
     named_land_effects: Option<Rc<subtypes::NamedLandEffects>>,
     battlefield_counts: Vec<BattlefieldCount>,
+    hand_card_counts: Option<[usize; 2]>,
     controlled_land_mana_types: [Option<[u8; 3]>; 2],
     noncreature_cast_limits: [Option<cast_permissions::NoncreatureCastLimit>; 2],
+    static_cast_restrictions: [Option<cast_permissions::StaticCastRestrictions>; 2],
+    linked_cast_names: [Option<Rc<cast_permissions::LinkedCastNames>>; 2],
     legendary_cast_enablers: [Option<bool>; 2],
     controlled_planeswalker_loyalty_twice: [Option<bool>; 2],
     planeswalker_loyalty_blocked: Option<bool>,
+    graveyard_activations_blocked: Option<bool>,
     legendary_grants: Option<linear::IdSet>,
     mox_color_facts: Option<MoxColorFacts>,
     return_linked_exile_counts: Option<linear::IdMap<u64>>,
@@ -68,7 +74,12 @@ struct Layers {
     named_counters: Option<Vec<usize>>,
     attachments: Option<Rc<linear::IdMap<Vec<CardId>>>>,
     protection_rows: Option<Rc<linear::IdMap<Vec<usize>>>>,
-    animations_by_recipient: Option<Rc<linear::IdMap<Vec<usize>>>>,
+    animations_by_recipient: Option<ExactRecipientRows>,
+    characteristic_attachments: Option<ExactRecipientRows>,
+    source_linked_characteristics: Option<ExactRecipientRows>,
+    stack_target_creatures: linear::IdMap<bool>,
+    creature_type_rows: Option<ExactRecipientRows>,
+    loyalty_creature_timestamps: Option<Rc<[u64]>>,
     face_down: Option<linear::IdIndex>,
     provider_times: Option<linear::IdIndex>,
     temporary_copies: Option<linear::IdIndex>,
@@ -84,6 +95,9 @@ struct Layers {
     battlefield_graveyard_entries: Option<linear::IdSet>,
     ignores_defender: Option<linear::IdSet>,
     cannot_block: Option<linear::IdSet>,
+    static_block_rules: Option<Rc<blocking::StaticBlockRules>>,
+    subtype_target_taxes: [Option<Rc<target_costs::SubtypeTargetTaxes>>; 2],
+    creature_subtype_sources: Option<Rc<CreatureSubtypeSources>>,
     attacked: Option<linear::IdSet>,
     activated: Option<linear::IdSet>,
     blocked: Option<linear::IdSet>,
@@ -138,11 +152,15 @@ pub(super) fn during_visit<T>(
             cross_zone_creature_subtypes: [None; 2],
             named_land_effects: None,
             battlefield_counts: Vec::new(),
+            hand_card_counts: None,
             controlled_land_mana_types: [None; 2],
             noncreature_cast_limits: [None; 2],
+            static_cast_restrictions: [None; 2],
+            linked_cast_names: [None, None],
             legendary_cast_enablers: [None; 2],
             controlled_planeswalker_loyalty_twice: [None; 2],
             planeswalker_loyalty_blocked: None,
+            graveyard_activations_blocked: None,
             legendary_grants: None,
             mox_color_facts: None,
             return_linked_exile_counts: None,
@@ -156,6 +174,11 @@ pub(super) fn during_visit<T>(
             attachments: None,
             protection_rows: None,
             animations_by_recipient: None,
+            characteristic_attachments: None,
+            source_linked_characteristics: None,
+            stack_target_creatures: linear::IdMap::default(),
+            creature_type_rows: None,
+            loyalty_creature_timestamps: None,
             face_down: None,
             provider_times: None,
             temporary_copies: None,
@@ -171,6 +194,9 @@ pub(super) fn during_visit<T>(
             battlefield_graveyard_entries: None,
             ignores_defender: None,
             cannot_block: None,
+            static_block_rules: None,
+            subtype_target_taxes: [None, None],
+            creature_subtype_sources: None,
             attacked: None,
             activated: None,
             blocked: None,
@@ -198,6 +224,193 @@ fn current_owner<T>(owner: LayerOwner, use_layers: impl FnOnce(&mut Layers) -> T
             .filter(|view| view.owner == owner)
             .map(use_layers)
     })
+}
+
+pub(super) fn subtype_target_taxes(
+    game: &Game,
+    actor: Player,
+) -> Rc<target_costs::SubtypeTargetTaxes> {
+    let seat = actor.index();
+    if let Some(taxes) = current(game, |layers| layers.subtype_target_taxes[seat].clone()).flatten()
+    {
+        return taxes;
+    }
+    let taxes = Rc::new(target_costs::SubtypeTargetTaxes::new(game, actor));
+    current(game, |layers| {
+        layers.subtype_target_taxes[seat] = Some(Rc::clone(&taxes));
+    });
+    taxes
+}
+
+#[cfg(feature = "test-support")]
+thread_local! {
+    static CREATURE_SUBTYPE_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_creature_subtype_provider_rows() -> usize {
+        CREATURE_SUBTYPE_PROVIDER_ROWS.replace(0)
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) struct CreatureSubtypeSource {
+    pub card: CardId,
+    order: usize,
+    pub universal: Option<(usize, usize)>,
+}
+
+#[derive(Clone, Copy)]
+struct UniversalCreatureSubtypeSource {
+    source: CreatureSubtypeSource,
+    timestamp: u64,
+}
+
+struct CreatureSubtypeSources {
+    sources: [Vec<CreatureSubtypeSource>; 2],
+    latest_universal: [Option<UniversalCreatureSubtypeSource>; 2],
+    last_universal: [Option<CreatureSubtypeSource>; 2],
+    reads_noncreature_subtypes: [bool; 2],
+}
+
+fn creature_subtype_sources_for_world<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> Rc<CreatureSubtypeSources> {
+    current(world, |layers| layers.creature_subtype_sources.clone())
+        .flatten()
+        .unwrap_or_else(|| {
+            let mut facts = CreatureSubtypeSources {
+                sources: Default::default(),
+                latest_universal: [None; 2],
+                last_universal: [None; 2],
+                reads_noncreature_subtypes: [false; 2],
+            };
+            for (order, &id) in world.static_sources().iter().enumerate() {
+                let object = world.object(id);
+                if object.zone != Zone::Battlefield {
+                    continue;
+                }
+                let seat = object.controller.index();
+                let mut provides_creature_type = false;
+                let mut provider_timestamp = None;
+                for (group_index, group) in object.card.static_ability_groups().iter().enumerate() {
+                    for (fragment_index, fragment) in group.fragments.iter().enumerate() {
+                        use StaticAbilityFragment::*;
+                        match *fragment {
+                            ControlledCreatureSubtype {
+                                required_subtype, ..
+                            } => {
+                                provides_creature_type = true;
+                                if let Some(name) = required_subtype
+                                    && crate::cards::CreatureType::from_name(name).is_none()
+                                {
+                                    facts.reads_noncreature_subtypes[seat] = true;
+                                }
+                            }
+                            AllCreatureSubtypesAcrossZones
+                                if entry_modes::group_enabled(
+                                    world,
+                                    world.reference(id),
+                                    group,
+                                ) =>
+                            {
+                                let timestamp = *provider_timestamp.get_or_insert_with(|| {
+                                    provider_time(world, world.reference(id))
+                                        .or_rollback("registered type provider timestamp")
+                                });
+                                let source = CreatureSubtypeSource {
+                                    card: id,
+                                    order,
+                                    universal: Some((group_index, fragment_index)),
+                                };
+                                if facts.latest_universal[seat]
+                                    .is_none_or(|prior| prior.timestamp <= timestamp)
+                                {
+                                    facts.latest_universal[seat] =
+                                        Some(UniversalCreatureSubtypeSource { source, timestamp });
+                                }
+                                facts.last_universal[seat] = Some(source);
+                            }
+                            ControlledCreatureWithCounterSubtype { .. }
+                            | ChosenCreatureSubtypeAcrossZones
+                            | ControlledForeignOwnedCreatureSubtype(_) => {
+                                provides_creature_type = true;
+                            }
+                            _ => (),
+                        }
+                    }
+                }
+                if provides_creature_type {
+                    facts.sources[seat].push(CreatureSubtypeSource {
+                        card: id,
+                        order,
+                        universal: None,
+                    });
+                }
+            }
+            let facts = Rc::new(facts);
+            current(world, |layers| {
+                layers.creature_subtype_sources = Some(Rc::clone(&facts));
+            });
+            facts
+        })
+}
+
+pub(super) fn creature_subtypes_need_full_types<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    controller: Player,
+) -> bool {
+    creature_subtype_sources_for_world(world).reads_noncreature_subtypes[controller.index()]
+}
+
+pub(super) fn creature_subtype_sources<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    controller: Player,
+    creature_since: impl FnOnce() -> u64,
+) -> impl Iterator<Item = CreatureSubtypeSource> {
+    let sources = creature_subtype_sources_for_world(world);
+    let seat = controller.index();
+    // Replacing the creature types with all of them erases earlier creature
+    // subtype additions. If every All effect waits for the same animation,
+    // its last source in the original traversal wins the timestamp tie.
+    let mut universal = sources.latest_universal[seat].map(|latest| {
+        let last = sources.last_universal[seat].or_rollback("latest All source has a position");
+        if latest.source != last && latest.timestamp <= creature_since() {
+            last
+        } else {
+            latest.source
+        }
+    });
+    let mut next = 0;
+    std::iter::from_fn(move || {
+        let source = sources.sources[seat].get(next).copied();
+        let entry = if let Some(all) = universal
+            && source.is_none_or(|source| source.order >= all.order)
+        {
+            universal = None;
+            next += usize::from(source.is_some_and(|source| source.order == all.order));
+            all
+        } else {
+            next += 1;
+            source?
+        };
+        #[cfg(feature = "test-support")]
+        CREATURE_SUBTYPE_PROVIDER_ROWS.set(CREATURE_SUBTYPE_PROVIDER_ROWS.get().saturating_add(1));
+        legality_work::charge(1);
+        Some(entry)
+    })
+}
+
+pub(super) fn static_block_rules(game: &Game) -> Rc<blocking::StaticBlockRules> {
+    if let Some(rules) = current(game, |layers| layers.static_block_rules.clone()).flatten() {
+        return rules;
+    }
+    let rules = Rc::new(blocking::StaticBlockRules::new(game));
+    current(game, |layers| {
+        layers.static_block_rules = Some(Rc::clone(&rules));
+    });
+    rules
 }
 
 /// Index only the physical links during this immutable world visit. Callers
@@ -280,6 +493,130 @@ pub(super) fn protection_grants<W: CharacteristicWorld + ?Sized>(
     })
 }
 
+/// The layer-four providers are global; only their application to an exact
+/// recipient depends on that recipient's counters and other type changes.
+pub(super) fn loyalty_creature_timestamps<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    collect: impl FnOnce() -> Vec<u64>,
+) -> Rc<[u64]> {
+    let owner = world.characteristic_row_owner();
+    if let Some(timestamps) = owner
+        .and_then(|owner| current_owner(owner, |layers| layers.loyalty_creature_timestamps.clone()))
+        .flatten()
+    {
+        return timestamps;
+    }
+    let timestamps: Rc<[u64]> = collect().into();
+    if let Some(owner) = owner {
+        current_owner(owner, |layers| {
+            layers.loyalty_creature_timestamps = Some(Rc::clone(&timestamps))
+        });
+    }
+    timestamps
+}
+
+/// Cache the final creature bit only in the exact immutable world. An
+/// overlay can alter whether an animation applies despite sharing its rows.
+pub(super) fn stack_target_creature<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+) -> bool {
+    let key = linear::identity(Some(world.reference(id)));
+    if let Some(creature) = current(world, |layers| {
+        layers.stack_target_creatures.get(key).copied()
+    })
+    .flatten()
+    {
+        return creature;
+    }
+    let creature = characteristic_layers::creature_kind(world, id);
+    current(world, |layers| {
+        *layers.stack_target_creatures.entry(key) = creature;
+    });
+    creature
+}
+
+pub(super) fn characteristic_attachments<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    recipient: ObjectRef,
+) -> impl Iterator<Item = ObjectRef> + '_ {
+    let rows = world.roles().map(|roles| &roles.characteristic_sources);
+    characteristic_rows_for_recipient(
+        world,
+        recipient,
+        rows,
+        |layers| &mut layers.characteristic_attachments,
+        |source| {
+            let object = world.object(source.card);
+            if object.zone == Zone::Battlefield && world.reference(source.card) == *source {
+                object.attached_to
+            } else {
+                None
+            }
+        },
+    )
+    .copied()
+}
+
+pub(super) fn source_linked_characteristics<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    recipient: ObjectRef,
+) -> impl Iterator<Item = &SourceLinkedEffectView> {
+    let rows = world.roles().map(|roles| &roles.source_linked_effects);
+    characteristic_rows_for_recipient(
+        world,
+        recipient,
+        rows,
+        |layers| &mut layers.source_linked_characteristics,
+        |row| Some(row.recipient),
+    )
+}
+
+/// Preserve row order for equal timestamps. Index membership only; group
+/// availability and active durations still use the caller's exact world.
+fn characteristic_rows_for_recipient<'a, W: CharacteristicWorld + ?Sized, T>(
+    world: &'a W,
+    recipient: ObjectRef,
+    rows: Option<&'a legality_work::Rows<T>>,
+    cache: impl Fn(&mut Layers) -> &mut Option<ExactRecipientRows>,
+    recipient_of: impl Fn(&T) -> Option<ObjectRef> + 'a,
+) -> impl Iterator<Item = &'a T> {
+    let index = rows.filter(|rows| !rows.is_empty()).and_then(|rows| {
+        let owner = world.characteristic_row_owner()?;
+        if let Some(index) = current_owner(owner, |layers| cache(layers).clone())? {
+            return Some(index);
+        }
+        // Computing exact membership can use other immutable world indexes.
+        let mut index = linear::IdMap::<Vec<usize>>::default();
+        for (position, row) in rows.iter().enumerate() {
+            characteristic_layers::characteristic_relation_rows(1);
+            if let Some(object) = recipient_of(row) {
+                index.entry(linear::identity(Some(object))).push(position);
+            }
+        }
+        let index = Rc::new(index);
+        current_owner(owner, |layers| *cache(layers) = Some(Rc::clone(&index)));
+        Some(index)
+    });
+    let fallback = rows
+        .filter(|_| index.is_none())
+        .into_iter()
+        .flatten()
+        .filter(move |row| {
+            characteristic_layers::characteristic_relation_rows(1);
+            recipient_of(row) == Some(recipient)
+        });
+    let key = linear::identity(Some(recipient));
+    let mut next = 0;
+    let indexed = std::iter::from_fn(move || {
+        let &position = index.as_ref()?.get(key)?.get(next)?;
+        next += 1;
+        characteristic_layers::characteristic_relation_rows(1);
+        rows?.get(position)
+    });
+    indexed.chain(fallback)
+}
+
 /// Keep the world's row order, including effects with equal timestamps.
 pub(super) fn animation_rows<W: CharacteristicWorld + ?Sized>(
     world: &W,
@@ -287,7 +624,7 @@ pub(super) fn animation_rows<W: CharacteristicWorld + ?Sized>(
 ) -> impl Iterator<Item = &AnimationView> {
     let rows = world.roles().map(|roles| &roles.animations);
     let index = rows.filter(|rows| !rows.is_empty()).and_then(|rows| {
-        current_owner(world.animation_row_owner()?, |layers| {
+        current_owner(world.characteristic_row_owner()?, |layers| {
             Rc::clone(layers.animations_by_recipient.get_or_insert_with(|| {
                 let mut index = linear::IdMap::<Vec<usize>>::default();
                 characteristic_layers::animation_reads(rows.len());
@@ -319,6 +656,20 @@ pub(super) fn animation_rows<W: CharacteristicWorld + ?Sized>(
     indexed.chain(fallback)
 }
 
+/// Reuse an exact recipient index for temporary and permanent subtype rows.
+pub(super) fn creature_type_rows<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    recipient: ObjectRef,
+) -> impl Iterator<Item = &subtypes::CreatureTypesEffectView> {
+    characteristic_rows_for_recipient(
+        world,
+        recipient,
+        world.roles().map(|roles| &roles.creature_types),
+        |layers| &mut layers.creature_type_rows,
+        |row| Some(row.recipient),
+    )
+}
+
 pub(super) fn named_land_effects<W: CharacteristicWorld + ?Sized>(
     world: &W,
 ) -> Rc<subtypes::NamedLandEffects> {
@@ -336,14 +687,39 @@ pub(super) fn named_land_effects<W: CharacteristicWorld + ?Sized>(
 
 #[cfg(feature = "test-support")]
 thread_local! {
+    static HAND_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static NAMED_BATTLEFIELD_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 #[cfg(feature = "test-support")]
 impl Game {
+    pub fn take_hand_count_rows() -> usize {
+        HAND_COUNT_ROWS.replace(0)
+    }
+
     pub fn take_named_battlefield_count_rows() -> usize {
         NAMED_BATTLEFIELD_COUNT_ROWS.replace(0)
     }
+}
+
+/// Hand quantities are keyed to the exact Board, Funding or Cast view.
+pub(super) fn hand_card_counts<W: CharacteristicWorld + ?Sized>(world: &W) -> [usize; 2] {
+    if let Some(counts) = current(world, |layers| layers.hand_card_counts).flatten() {
+        return counts;
+    }
+    let len = world.game().state.objects.len();
+    legality_work::charge(len);
+    #[cfg(feature = "test-support")]
+    HAND_COUNT_ROWS.set(HAND_COUNT_ROWS.get() + len);
+    let mut counts = [0; 2];
+    for index in 0..len {
+        let object = world.object(index as CardId);
+        if object.zone == Zone::Hand && object.is_card() {
+            counts[object.owner.index()] += 1;
+        }
+    }
+    current(world, |layers| layers.hand_card_counts = Some(counts));
+    counts
 }
 
 /// Share a source-independent count across providers in this one world.
@@ -436,6 +812,44 @@ pub(super) fn noncreature_cast_limit(
     limit
 }
 
+/// All candidates in one visit see the same source availability and cast history.
+pub(super) fn static_cast_restrictions(
+    game: &Game,
+    actor: Player,
+    collect: impl FnOnce() -> cast_permissions::StaticCastRestrictions,
+) -> cast_permissions::StaticCastRestrictions {
+    let index = actor.index();
+    if let Some(restrictions) =
+        current(game, |scope| scope.static_cast_restrictions[index]).flatten()
+    {
+        return restrictions;
+    }
+    let restrictions = collect();
+    current(game, |scope| {
+        scope.static_cast_restrictions[index] = Some(restrictions)
+    });
+    restrictions
+}
+
+/// Resolve source and exile identities once; each spell tests its own face name.
+pub(super) fn linked_cast_names(
+    game: &Game,
+    actor: Player,
+    collect: impl FnOnce() -> cast_permissions::LinkedCastNames,
+) -> Rc<cast_permissions::LinkedCastNames> {
+    let index = actor.index();
+    if let Some(names) = current(game, |scope| scope.linked_cast_names[index].clone()).flatten() {
+        return names;
+    }
+    during_visit(game, || {
+        let names = Rc::new(collect());
+        current(game, |scope| {
+            scope.linked_cast_names[index] = Some(names.clone())
+        });
+        names
+    })
+}
+
 pub(super) fn legendary_cast_enabler(
     game: &Game,
     actor: Player,
@@ -498,6 +912,34 @@ pub(super) fn planeswalker_loyalty_blocked<W: CharacteristicWorld + ?Sized>(worl
     });
     current(world, |layers| {
         layers.planeswalker_loyalty_blocked = Some(blocked)
+    });
+    blocked
+}
+
+/// One global prohibition serves every graveyard activation inspected in this world.
+pub(super) fn graveyard_activations_blocked<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
+    if let Some(blocked) = current(world, |layers| layers.graveyard_activations_blocked).flatten() {
+        return blocked;
+    }
+    let restriction = |fragment: &StaticAbilityFragment| {
+        matches!(
+            fragment,
+            StaticAbilityFragment::GraveyardActivationsProhibited
+        )
+    };
+    let query =
+        std::cell::LazyCell::new(|| characteristic_query::CharacteristicQuery::in_world(world));
+    let blocked = world.static_sources().iter().any(|&id| {
+        world.object(id).zone == Zone::Battlefield
+            && world
+                .definition(id)
+                .static_ability_groups()
+                .iter()
+                .any(|group| group.fragments.iter().any(restriction))
+            && query.continuous_fragment_available(id, restriction)
+    });
+    current(world, |layers| {
+        layers.graveyard_activations_blocked = Some(blocked)
     });
     blocked
 }
@@ -2751,6 +3193,17 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
     let mut equipped_bonuses = Vec::new();
     let named_land_recipients =
         std::cell::LazyCell::new(|| subtypes::NamedLandRecipients::collect(world));
+    let loyalty_creature_recipients = std::cell::LazyCell::new(|| {
+        let mut recipients = linear::IdMap::<Vec<CardId>>::default();
+        for id in 0..game.state.objects.len() {
+            legality_work::charge(1);
+            let id = id as CardId;
+            for timestamp in characteristic_layers::loyalty_creature_applications(world, id) {
+                recipients.entry(u128::from(timestamp)).push(id);
+            }
+        }
+        recipients
+    });
     let effective_lands = std::cell::LazyCell::new(|| {
         legality_work::charge(game.state.objects.len());
         legality_work::land_nonmana_rows(game.state.objects.len());
@@ -3081,13 +3534,10 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             {
                 let time = provider_time(source);
                 let recipients: Vec<_> = if removes_loyalty_creature {
-                    (0..game.state.objects.len())
-                        .map(|id| id as CardId)
-                        .filter(|&id| {
-                            characteristic_layers::loyalty_creature_applications(world, id)
-                                .any(|timestamp| timestamp == time)
-                        })
-                        .collect()
+                    loyalty_creature_recipients
+                        .get(u128::from(time))
+                        .cloned()
+                        .unwrap_or_default()
                 } else if let Some(effect) = live_removal {
                     (0..game.state.objects.len())
                         .map(|id| id as CardId)
@@ -3184,7 +3634,17 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         }
                     }
                 }
-                if named_only && recipients.is_empty() && origin.first_layer < AbilityLayer::Ability
+                let loyalty_only = removes_loyalty_creature
+                    && origin.fragments.iter().all(|fragment| {
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::EntryMode(_)
+                                | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
+                        )
+                    });
+                if (named_only || loyalty_only)
+                    && recipients.is_empty()
+                    && origin.first_layer < AbilityLayer::Ability
                 {
                     None
                 } else {

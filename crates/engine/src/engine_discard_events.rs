@@ -43,6 +43,7 @@ pub(super) enum DiscardAfter {
     RememberActualCards,
     RememberActualControllers,
     RememberKinds,
+    RememberSharedKinds,
     RememberOne(Player),
     ReflexiveManaValue {
         controller: Player,
@@ -670,6 +671,18 @@ impl Game {
                     .filter_map(|event| self.discarded_card_kinds(event))
                     .fold(0, |all, kinds| all | kinds);
                 self.state.active_resolution_mut().discarded_kinds = kinds;
+            }
+            Some(DiscardAfter::RememberSharedKinds) => {
+                let mut seen = 0;
+                let mut shared = 0;
+                for kinds in events
+                    .iter()
+                    .filter_map(|event| self.discarded_card_kinds(event))
+                {
+                    shared |= seen & kinds;
+                    seen |= kinds;
+                }
+                self.state.active_resolution_mut().discarded_kinds = shared;
             }
             Some(DiscardAfter::RememberOne(player)) => {
                 self.state.active_resolution_mut().discarded_card = events

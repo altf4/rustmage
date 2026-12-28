@@ -120,6 +120,7 @@ decision_kinds! {
     ConniveOrder(player),
     ResolutionMana(player),
     ResolutionLife(player),
+    RevealedLibraryLifeChoice(player),
     MilledSelection(player),
     HandCardChoice(player),
     RevealedDiscard(player, victim, excluded_kinds, minimum, maximum),

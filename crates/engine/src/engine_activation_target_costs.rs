@@ -130,17 +130,31 @@ impl<'g> TargetPrices<'g> {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn item_activation_generic_increase(&self, item: &SpellView, mana: bool) -> u32 {
+        self.activation_increase_for_targets(item, mana, None)
+    }
+
+    fn activation_increase_for_targets(
+        &self,
+        item: &SpellView,
+        mana: bool,
+        extra: Option<Target>,
+    ) -> u32 {
         let StackKind::ActivatedAbility { ability } = item.kind else {
             return 0;
         };
         let source = item.source.or_rollback("activation source");
-        ability_world::CharacteristicWorld::activation_generic_increase_for(
+        let base = ability_world::CharacteristicWorld::activation_generic_increase_for(
             self,
             item.controller,
             source.id,
             mana,
             source.card.activation(ability).cost.loyalty.is_some(),
-        )
+        );
+        if mana || item.is_copy {
+            return base;
+        }
+        let tax = self.opposing_subtype_target_tax(item.controller, &item.targets, extra);
+        base.saturating_add(u32::try_from(tax).unwrap_or(u32::MAX))
     }
 
     fn equip_hand_life_cost(&self, a: &Announcement) -> u32 {
@@ -263,7 +277,7 @@ impl Game {
         a.activation_totals(
             a.raw_activation_choice(),
             discount,
-            self.item_activation_generic_increase(&a.item, false),
+            self.activation_increase_for_targets(&a.item, false, Some(target)),
         )
     }
 
@@ -393,8 +407,10 @@ impl Game {
         if proposal.item.x.is_none() && minimum != 0 {
             proposal.item.x = Some(minimum);
         }
-        if self.item_has_equipment_activation_target_discount(packet) {
-            return self.equipment_activation_target_fundable(&proposal, None, false);
+        if self.item_has_equipment_activation_target_discount(packet)
+            || self.item_has_activation_subtype_target_tax(packet)
+        {
+            return self.costed_activation_target_fundable(&proposal, None, false);
         }
         if proposal.has_equip_discard_alternative()
             || proposal.equip_pays_life_for_hand()
@@ -454,6 +470,7 @@ impl Game {
             || ability.counter_target_ceiling().is_some()
             || ability.has_phyrexian_activation_cost()
             || self.active_equipment_activation_target_reduction(*source, ability)
+            || self.activation_subtype_target_tax_applies(goal.actor, plan, ability)
         {
             let mut packet = self.activation_packet(goal.actor, source.card, *index);
             packet.set_source_definition(*definition);
@@ -582,8 +599,10 @@ impl Game {
         let StackKind::ActivatedAbility { ability } = a.item.kind else {
             unreachable!();
         };
-        if self.item_has_equipment_activation_target_discount(&a.item) {
-            return self.equipment_activation_target_fundable(a, extra, finished);
+        if self.item_has_equipment_activation_target_discount(&a.item)
+            || self.item_has_activation_subtype_target_tax(&a.item)
+        {
+            return self.costed_activation_target_fundable(a, extra, finished);
         }
         if a.has_equip_discard_alternative()
             || a.equip_pays_life_for_hand()
@@ -680,7 +699,7 @@ impl Game {
         }
     }
 
-    fn equipment_activation_target_fundable(
+    fn costed_activation_target_fundable(
         &self,
         a: &Announcement,
         extra: Option<Target>,
@@ -699,13 +718,13 @@ impl Game {
                 let mut proposal = a.clone();
                 proposal.item.mode = Some(u16::try_from(index).capacity("mode index"));
                 proposal.plan = self.target_spec(&proposal.item);
-                self.price_equipment_mode(&proposal, extra, finished)
+                self.price_costed_activation_mode(&proposal, extra, finished)
             });
         }
-        self.price_equipment_mode(a, extra, finished)
+        self.price_costed_activation_mode(a, extra, finished)
     }
 
-    fn price_equipment_mode(
+    fn price_costed_activation_mode(
         &self,
         a: &Announcement,
         extra: Option<Target>,
@@ -717,9 +736,9 @@ impl Game {
         let Some(source) = a.item.source else {
             return false;
         };
-        let increase = self.item_activation_generic_increase(&a.item, false);
         let base_discounts = self.item_activation_discount(&a.item);
         let fund = |choice: &Announcement| {
+            let increase = self.item_activation_generic_increase(&choice.item, false);
             let target_discount = if source.card.activation_target_color_discount(ability) != 0 {
                 choice.item.targets.first().map_or(0, |target| {
                     self.activation_target_discount(
@@ -894,7 +913,15 @@ impl Game {
         // It spends only the current pool. Mana-lot eligibility is checked
         // by the shared action filter, just as for untargeted activations.
         let prices = TargetPrices::new(self, actor, source, definition, ability);
-        let exact = definition.activation_target_color_discount(ability) != 0
+        let target_subtype_tax = self.activation_subtype_target_tax_applies(
+            actor,
+            definition.activation(ability).targets,
+            definition.activation(ability),
+        );
+        let subtype_taxes =
+            target_subtype_tax.then(|| ability_evaluation::subtype_target_taxes(self, actor));
+        let exact = target_subtype_tax
+            || definition.activation_target_color_discount(ability) != 0
             || self
                 .activation_generic_discount_for_actor(actor, card, definition, ability)
                 .leave_one
@@ -946,8 +973,12 @@ impl Game {
                 })
             };
             if let Some((a, discounts, increase)) = &proposal {
+                let generic = subtype_taxes.as_ref().map_or(*increase, |taxes| {
+                    let fee = taxes.candidate_fee(self, actor, target);
+                    increase.saturating_add(u32::try_from(fee).unwrap_or(u32::MAX))
+                });
                 choices.iter().any(|&choice| {
-                    a.activation_totals(choice, discounts.with_ordinary(discount), *increase)
+                    a.activation_totals(choice, discounts.with_ordinary(discount), generic)
                         .into_iter()
                         .flatten()
                         .any(&mut offer)

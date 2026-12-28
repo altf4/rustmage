@@ -2393,6 +2393,7 @@ impl Game {
             selected.insert(u128::from(object.card));
         }
         let library = &mut self.state.players[owner.index()].library;
+        legality_work::relation_reads(order.len() + library.len());
         library.retain(|id| !selected.contains(u128::from(*id)));
         library.splice(0..0, order.iter().rev().map(|r| r.card));
     }

@@ -1,0 +1,61 @@
+{
+  "name": "Belligerent Brontodon",
+  "catalogue_id": 17275,
+  "oracle_id": "fa2d8440-a44a-44fe-8624-0e8b4be53f44",
+  "facts_sha256": "f23b7c956f94602feab772f3661756b38df460829d2fd7319cdbf2f33a463e08",
+  "physical_metadata_sha256": "feb092df9c25996624386831e38fdb05225e55ed4061c7b35dc7eb8dc74bc349",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BelligerentBrontodon.java",
+  "java_sha256": "958ce082ab634bd880a1b1bd84abec33f487454d7fc2f496968f123bdd29bc31",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ruleModifying/CombatDamageByToughnessControlledEffect.java",
+      "sha256": "f53d12244705d3bec02687372af643608ee307af417a19d2f4ee28f072e6732b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ixalan-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "39bab75a-2c1f-4ff1-a26e-134e52f61d39",
+    "set": "xln",
+    "collector_number": "218",
+    "uri": null,
+    "card_api": "https://api.scryfall.com/cards/39bab75a-2c1f-4ff1-a26e-134e52f61d39",
+    "type_line": "Creature — Dinosaur",
+    "oracle_text_sha256": "d3d64d62a7e31217b6352248ab012701a8a901d03159cfc6f519be5571195a51",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=set&page=2&q=set%3Axln+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "a307866b1b70138c96da994a802b73f8dd824515d418ddb2f3794914a7589eb8"
+  },
+  "complete": true,
+  "rules_tests": "tests/xln_green_gold_cards/battlefield.rs::brontodon_uses_toughness_for_combat_and_sky_terror_needs_two_legal_blockers"
+}

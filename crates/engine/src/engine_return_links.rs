@@ -1,6 +1,6 @@
 //! Exact-object death returns and source-independent next-end-step returns.
 use super::*;
-use crate::cards::{ReturnDeathFilter, ReturnKind};
+use crate::cards::{CreatureType, ReturnDeathFilter, ReturnKind};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpellView {
@@ -587,7 +587,7 @@ impl Game {
         counter: Option<(CounterKind, u64)>,
         tapped: bool,
     ) {
-        self.blink_immediately_inner(item, counter, tapped, BlinkControl::Owner, false);
+        self.blink_immediately_inner(item, counter, tapped, BlinkControl::Owner, false, None);
     }
     pub(super) fn blink_immediately_under_controller(&mut self, item: &SpellView, tapped: bool) {
         self.blink_immediately_inner(
@@ -596,6 +596,7 @@ impl Game {
             tapped,
             BlinkControl::Controller(item.controller),
             true,
+            None,
         );
     }
     pub(super) fn blink_immediately_attacking(&mut self, item: &SpellView) {
@@ -605,10 +606,18 @@ impl Game {
             true,
             BlinkControl::Attacking(item.controller),
             true,
+            None,
         );
     }
     pub(super) fn blink_following_public_move(&mut self, item: &SpellView) {
-        self.blink_immediately_inner(item, None, false, BlinkControl::Owner, true);
+        self.blink_immediately_inner(item, None, false, BlinkControl::Owner, true, None);
+    }
+    pub(super) fn blink_following_public_move_remember_exile(
+        &mut self,
+        item: &SpellView,
+        kind: CreatureType,
+    ) {
+        self.blink_immediately_inner(item, None, false, BlinkControl::Owner, true, Some(kind));
     }
     fn blink_immediately_inner(
         &mut self,
@@ -617,6 +626,7 @@ impl Game {
         tapped: bool,
         control: BlinkControl,
         follow_public_move: bool,
+        remember_exiled_type: Option<CreatureType>,
     ) {
         let mut ids = Vec::new();
         for &bound in &item.targets {
@@ -628,7 +638,14 @@ impl Game {
                 ids.push(id);
             }
         }
-        self.blink_battlefield_objects(&ids, counter, tapped, control, follow_public_move);
+        self.blink_battlefield_objects(
+            &ids,
+            counter,
+            tapped,
+            control,
+            follow_public_move,
+            remember_exiled_type,
+        );
     }
 
     pub(super) fn blink_source_under_opponent(&mut self, item: &SpellView) {
@@ -643,11 +660,12 @@ impl Game {
             false,
             BlinkControl::Controller(item.controller.other()),
             false,
+            None,
         );
     }
 
     pub(super) fn blink_battlefield_objects_immediately(&mut self, ids: &[CardId]) {
-        self.blink_battlefield_objects(ids, None, false, BlinkControl::Owner, false);
+        self.blink_battlefield_objects(ids, None, false, BlinkControl::Owner, false, None);
     }
 
     fn blink_battlefield_objects(
@@ -657,9 +675,22 @@ impl Game {
         tapped: bool,
         control: BlinkControl,
         follow_public_move: bool,
+        remember_exiled_type: Option<CreatureType>,
     ) {
         let capture_entry = self.take_blink_entry_capture();
         let events = self.move_objects_raw(ids, Zone::Exile);
+        if let Some(kind) = remember_exiled_type {
+            let count = events
+                .iter()
+                .filter(|event| {
+                    event.moved
+                        && event.destination == Zone::Exile
+                        && event.before.has_subtype(kind.name())
+                })
+                .count();
+            self.state.active_resolution_mut().moved_count =
+                Some(u64::try_from(count).capacity("blink exile count exhausted"));
+        }
         let returning = events
             .iter()
             .filter(|event| {

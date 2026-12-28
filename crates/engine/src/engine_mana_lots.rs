@@ -73,8 +73,25 @@ pub enum ManaSpellBonusView {
     DragonCreatureHaste,
     Uncounterable,
     CopyRedInstantSorcery,
+    CopyInstantSorcery,
     CreatureSpellRiot,
     MulticoloredCreaturePlusOneCounter,
+}
+impl ManaSpellBonusView {
+    fn tracks_spell_copy(self) -> bool {
+        matches!(self, Self::CopyRedInstantSorcery | Self::CopyInstantSorcery)
+    }
+
+    fn copies_paid_spell(self, purpose: Purpose) -> bool {
+        match purpose {
+            Purpose::Spell(facts) if facts.kinds & (4 | 8) != 0 => match self {
+                Self::CopyRedInstantSorcery => facts.card.colors() & 8 != 0,
+                Self::CopyInstantSorcery => true,
+                _ => false,
+            },
+            _ => false,
+        }
+    }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -366,14 +383,18 @@ impl Quality {
                 ManaSpellBonus::Uncounterable => ManaSpellBonusView::Uncounterable,
                 ManaSpellBonus::DragonCreatureHaste => ManaSpellBonusView::DragonCreatureHaste,
                 ManaSpellBonus::CopyRedInstantSorcery => ManaSpellBonusView::CopyRedInstantSorcery,
+                ManaSpellBonus::CopyInstantSorcery => ManaSpellBonusView::CopyInstantSorcery,
                 ManaSpellBonus::CreatureSpellRiot => ManaSpellBonusView::CreatureSpellRiot,
                 ManaSpellBonus::MulticoloredCreaturePlusOneCounter => {
                     ManaSpellBonusView::MulticoloredCreaturePlusOneCounter
                 }
             },
             retention: quality.retention,
-            copy_source: (quality.spell_bonus == ManaSpellBonus::CopyRedInstantSorcery)
-                .then(|| ManaCopySource::capture(world, source)),
+            copy_source: matches!(
+                quality.spell_bonus,
+                ManaSpellBonus::CopyRedInstantSorcery | ManaSpellBonus::CopyInstantSorcery
+            )
+            .then(|| ManaCopySource::capture(world, source)),
             ..Self::ORDINARY
         }
         .with_producer(world, source)
@@ -1218,7 +1239,7 @@ impl Game {
             .flat_map(|state| state.pools.iter())
             .flat_map(|pool| pool.iter())
             .filter(|lot| {
-                lot.quality.spell_bonus == ManaSpellBonusView::CopyRedInstantSorcery
+                lot.quality.spell_bonus.tracks_spell_copy()
                     && lot.amounts.iter().any(|&amount| amount > 0)
             })
             .filter_map(|lot| lot.quality.copy_source.map(|source| source.object))
@@ -1683,8 +1704,7 @@ impl Game {
                 || (qualifying_spell && q.grants_multicolored_entry_counter())
                 || matches!(request.purpose, Purpose::Spell(_))
                     && q.spell_bonus == ManaSpellBonusView::Uncounterable
-                || matches!(request.purpose, Purpose::Spell(facts) if facts.kinds & (4 | 8) != 0 && facts.card.colors() & 8 != 0)
-                    && q.spell_bonus == ManaSpellBonusView::CopyRedInstantSorcery;
+                || q.spell_bonus.copies_paid_spell(request.purpose);
             let expiry = match q.retention {
                 ManaRetention::Step => 2,
                 ManaRetention::Combat => 1,
@@ -2268,15 +2288,12 @@ impl Game {
                     .checked_add(count)
                     .capacity("paid Riot ability instance count exhausted");
             }
-            if allocation != [0; 6]
-                && original.quality.spell_bonus == ManaSpellBonusView::CopyRedInstantSorcery
-            {
+            if allocation != [0; 6] && original.quality.spell_bonus.tracks_spell_copy() {
                 let source = original
                     .quality
                     .copy_source
                     .or_rollback("copy mana attribution");
-                if matches!(purpose, Purpose::Spell(facts) if facts.kinds & (4 | 8) != 0 && facts.card.colors() & 8 != 0)
-                {
+                if original.quality.spell_bonus.copies_paid_spell(purpose) {
                     let amount = allocation.into_iter().map(u64::from).sum();
                     outcome
                         .copies

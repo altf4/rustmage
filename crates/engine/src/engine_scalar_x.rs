@@ -626,6 +626,7 @@ impl Game {
             && self.exact_x_target_group(&a.item).is_none()
             && !Self::activation_target_sensitive(source.card, ability)
             && !self.item_has_equipment_activation_target_discount(&a.item)
+            && !self.item_has_activation_subtype_target_tax(&a.item)
         {
             // Once the first legal creature is reachable, larger X values
             // only add targets. Payability can only shrink as the tap group
@@ -1010,6 +1011,16 @@ impl Game {
                     .then(|| u128::from(self.object_mana_value(id)))
                 })
                 .unwrap_or(0),
+            AmountValue::TargetSpellManaValue(group) => item
+                .targets
+                .iter()
+                .find(|bound| {
+                    bound.group == group
+                        && matches!(bound.target, Target::Spell(_) | Target::Stack(_))
+                })
+                .and_then(|bound| self.bound_stack_item(bound))
+                .filter(|target| target.kind == StackKind::Spell)
+                .map_or(0, |target| u128::from(target.mana_value())),
             AmountValue::TargetCardsTotalManaValue(group) => item
                 .targets
                 .iter()

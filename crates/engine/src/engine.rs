@@ -26,6 +26,9 @@ pub use zone_search::{CombinedSearchSource, ZoneSearchView};
 #[path = "engine_library_cast_look.rs"]
 pub mod library_cast_look;
 pub use library_cast_look::LibraryCastLookView;
+#[path = "engine_library_life.rs"]
+pub mod library_life;
+pub use library_life::RevealedLibraryLifeView;
 #[doc(hidden)]
 #[path = "engine_player_control.rs"]
 pub mod player_control;
@@ -1639,7 +1642,15 @@ pub(crate) struct SourceDetailsLki {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct TargetingLki {
     source_details: Option<SourceDetailsLki>,
+    source_combat_opponents: Option<SharedVec<SourceCombatOpponent>>,
     target_types: legality_work::Rows<(ObjectRef, TargetTypeLki)>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct SourceCombatOpponent {
+    reference: ObjectRef,
+    blocking: bool,
 }
 
 /// Last controlled characteristics of an ability source when it leaves the
@@ -1941,7 +1952,7 @@ impl SpellView {
                     });
             } else if let Some(facts) = &mut self.targeting_lki {
                 facts.source_details = None;
-                if facts.target_types.is_empty() {
+                if facts.target_types.is_empty() && facts.source_combat_opponents.is_none() {
                     self.targeting_lki = None;
                 }
             }
@@ -2072,7 +2083,7 @@ impl SpellView {
     }
     pub(super) fn clear_target_type_lki(&mut self) {
         if let Some(facts) = &mut self.targeting_lki {
-            if facts.source_details.is_some() {
+            if facts.source_details.is_some() || facts.source_combat_opponents.is_some() {
                 facts.target_types = Default::default();
             } else {
                 self.targeting_lki = None;
@@ -2162,6 +2173,10 @@ impl SpellView {
             + self.targeting_lki.as_ref().map_or(0, |facts| {
                 std::mem::size_of::<TargetingLki>()
                     + facts.target_types.len() * std::mem::size_of::<(ObjectRef, TargetTypeLki)>()
+                    + facts.source_combat_opponents.as_ref().map_or(0, |rows| {
+                        std::mem::size_of::<Vec<SourceCombatOpponent>>()
+                            + rows.len() * std::mem::size_of::<SourceCombatOpponent>()
+                    })
             })
             + self.target_controller_lki.as_ref().map_or(0, |v| {
                 std::mem::size_of::<Vec<(ObjectRef, Player)>>()
@@ -3145,6 +3160,9 @@ enum Pending {
         player: Player,
     },
     ResolutionLife {
+        player: Player,
+    },
+    RevealedLibraryLifeChoice {
         player: Player,
     },
     MilledSelection {
@@ -4583,6 +4601,9 @@ pub struct Observation {
     pub permanent_damage_history: Vec<PermanentDamageHistoryView>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub player_damage_history: Vec<PlayerDamageHistoryView>,
+    /// Public per-seat receipt for combat damage from at least three distinct Pirates this turn.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub players_combat_damaged_by_three_pirates: Option<[bool; 2]>,
     pub counter_placement_history: Vec<CounterPlacementHistoryView>,
     pub cast_entry_counters: Vec<CastEntryCounterView>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -4733,6 +4754,8 @@ pub struct Observation {
     /// Library cards already publicly revealed while further choices are pending.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub revealed_library_batch: Vec<ObjectView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub revealed_library_life: Option<RevealedLibraryLifeView>,
     pub created_token_choice: Option<CreatedTokenChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub copied_saga_lore: Option<CopiedSagaLoreView>,
@@ -5796,6 +5819,7 @@ impl Game {
             | Pending::ActivationCost { player }
             | Pending::ConniveOrder { player }
             | Pending::ResolutionLife { player }
+            | Pending::RevealedLibraryLifeChoice { player }
             | Pending::ResolutionMana { player }
             | Pending::AttackPayment { player }
             | Pending::Enlist { player }
@@ -6927,6 +6951,9 @@ impl Game {
                 if self.visit_forage_actions(proposed, &mut emit) {
                     return true;
                 }
+            }
+            Pending::RevealedLibraryLifeChoice { player } => {
+                return self.visit_revealed_library_life_cards(player, &mut *emit);
             }
             Pending::ResolutionLife { .. } => {
                 if emit(Action::DeclineResolutionLife)
@@ -9115,6 +9142,7 @@ impl Game {
                         || !self.attack_declaration_has_company(&s.selected_attackers)
                         || self.has_global_attack_requirement(actor)
                         || self.has_player_attack_requirements(actor)
+                        || self.defender_attack_requirements(actor) != 0
                         || self.has_attack_tax_provider()
                         || self.has_planeswalker_attack_limit_provider())
                     && emit(Action::CancelAttackDeclaration)
@@ -12435,6 +12463,14 @@ impl Game {
                 self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseEffectObject { object }
+                if matches!(
+                    self.state.pending,
+                    Pending::RevealedLibraryLifeChoice { .. }
+                ) =>
+            {
+                self.choose_revealed_library_life_card(object);
+            }
+            Action::ChooseEffectObject { object }
                 if matches!(self.state.pending, Pending::TargetCounterRemoval { .. }) =>
             {
                 self.select_distributed_counter_donor(object)?;
@@ -14023,6 +14059,29 @@ impl Game {
     /// Preserve event facts while retaining source targeting LKI.
     pub(super) fn capture_waiting_source_types(&mut self, before: &ObjectView, phasing_out: bool) {
         let state = &mut self.state;
+        let blocks = &state.blocks;
+        let objects = &state.objects;
+        let combat_opponents = std::cell::LazyCell::new(|| {
+            let mut rows = Vec::new();
+            for &(blocker, attacker) in blocks {
+                let (other, blocking) = if attacker == before.id {
+                    (blocker, true)
+                } else if blocker == before.id {
+                    (attacker, false)
+                } else {
+                    continue;
+                };
+                rows.push(SourceCombatOpponent {
+                    reference: ObjectRef {
+                        card: other,
+                        generation: objects[other as usize].generation,
+                    },
+                    blocking,
+                });
+            }
+            linear::order(&mut rows, |row| linear::identity(Some(row.reference)));
+            SharedVec::from(rows)
+        });
         for item in state
             .stack
             .iter_mut()
@@ -14046,6 +14105,25 @@ impl Game {
                     packet.source_keywords = before.keywords;
                 }
                 packet.remember_source_target_lki_at_departure(before);
+                if before.zone == Zone::Battlefield
+                    && packet
+                        .source
+                        .is_some_and(|source| source.object == before.reference)
+                    && packet.program().is_some_and(|(targets, _)| {
+                        targets.visit_target_predicates(|predicate| {
+                            predicate == TargetPredicate::CombatOpponentOfSource
+                        })
+                    })
+                {
+                    if !combat_opponents.is_empty() {
+                        packet
+                            .targeting_lki
+                            .get_or_insert_default()
+                            .source_combat_opponents = Some((*combat_opponents).clone());
+                    } else if let Some(facts) = &mut packet.targeting_lki {
+                        facts.source_combat_opponents = None;
+                    }
+                }
             });
         }
         for item in [
@@ -16148,6 +16226,7 @@ impl Game {
             .as_ref()
             .is_some_and(|r| r.capture.is_some());
         let mut loyalty_removed = std::collections::BTreeMap::<ObjectRef, u64>::new();
+        let mut remembered_hits = None;
         for event in events {
             if event.amount <= 0 {
                 continue;
@@ -16200,9 +16279,20 @@ impl Game {
                             && let Some(permanent) = permanent
                             && (!receipt.creatures_only || permanent.was_creature)
                             && self.state.objects[id as usize].zone == Zone::Battlefield
-                            && !permanents.contains(&permanent.recipient)
                         {
-                            permanents.push(permanent.recipient);
+                            let seen = remembered_hits.get_or_insert_with(|| {
+                                #[cfg(feature = "test-support")]
+                                target_allocations::record_damage_membership_rows(
+                                    0,
+                                    permanents.len(),
+                                );
+                                linear::IdSet::objects(permanents)
+                            });
+                            #[cfg(feature = "test-support")]
+                            target_allocations::record_damage_membership_rows(0, 1);
+                            if seen.insert(linear::identity(Some(permanent.recipient))) {
+                                permanents.push(permanent.recipient);
+                            }
                         }
                     }
                     _ => {}
@@ -17042,6 +17132,7 @@ impl Game {
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.meld_departure_orders.to_vec()),
             zone_reveals: self.zone_reveals(),
+            revealed_library_life: self.revealed_library_life_view(),
             revealed_library_batch: s
                 .resolving
                 .as_ref()
@@ -17268,6 +17359,11 @@ impl Game {
                 },
             ),
             player_damage_history: self.damage_to_players_this_turn().to_vec(),
+            players_combat_damaged_by_three_pirates: {
+                let recipients = [Player::P0, Player::P1]
+                    .map(|player| self.combat_damage_from_three_pirates(player));
+                recipients.contains(&true).then_some(recipients)
+            },
             permanent_damage_history: s
                 .permanent_damage_history
                 .as_ref()
@@ -17568,6 +17664,7 @@ impl Game {
                 Pending::Enlist { .. } => "enlist",
                 Pending::BlockPayment { .. } => "block_payment",
                 Pending::ResolutionLife { .. } => "resolution_life",
+                Pending::RevealedLibraryLifeChoice { .. } => "revealed_library_life_choice",
                 Pending::ConniveOrder { .. } => "connive_order",
                 Pending::OpeningHand { .. } => "opening_hand",
                 Pending::OptionalSearch(_) => "optional_search",
@@ -19047,6 +19144,10 @@ impl Game {
                                     .map_or(0, |cards| {
                                         cards.len() * std::mem::size_of::<ObjectRef>()
                                     })
+                                + facts
+                                    .revealed_library_life
+                                    .as_ref()
+                                    .map_or(0, |frame| frame.bytes())
                                 + facts.revealed_library_batch.as_ref().map_or(0, |rows| {
                                     std::mem::size_of::<Vec<ObjectRef>>()
                                         + std::mem::size_of_val(rows.as_slice())

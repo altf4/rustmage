@@ -974,6 +974,26 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
 ) -> GrantedSubtypes {
+    in_world_with_types(world, id, true)
+}
+
+/// Earlier creature subtype layers without unrelated land/artifact projections.
+pub(super) fn battlefield_creature_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+) -> CreatureTypeSet {
+    let object = world.object(id);
+    // Lifecraft Engine's Vehicle requirement and other noncreature
+    // subtype tests must still see their correlated card-type changes.
+    let all_types = ability_evaluation::creature_subtypes_need_full_types(world, object.controller);
+    in_world_with_types(world, id, all_types).creature_type_set(object.card)
+}
+
+fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+    all_types: bool,
+) -> GrantedSubtypes {
     let target = world.object(id);
     if target.zone == Zone::Exile && world.game().exiled_face_down(world.reference(id)) {
         return GrantedSubtypes {
@@ -997,27 +1017,21 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
         return mask;
     }
     let counter_count = |source, kind| world.counter_count(source, kind);
-    let mut changes = characteristic_layers::subtype_changes(world, id);
+    let mut changes = characteristic_layers::subtype_changes(world, id, all_types);
     let reference = world.reference(id);
-    if let Some(state) = world.roles() {
-        changes.extend(
-            state
-                .creature_types
-                .iter()
-                .filter(|row| row.recipient == reference)
-                .map(|row| {
-                    (
-                        row.timestamp,
-                        if row.additional {
-                            characteristic_layers::SubtypeChange::Add(row.types)
-                        } else {
-                            characteristic_layers::SubtypeChange::Named(row.types, false)
-                        },
-                    )
-                }),
-        );
-    }
-    if let Some(state) = world.roles() {
+    changes.extend(
+        ability_evaluation::creature_type_rows(world, reference).map(|row| {
+            (
+                row.timestamp,
+                if row.additional {
+                    characteristic_layers::SubtypeChange::Add(row.types)
+                } else {
+                    characteristic_layers::SubtypeChange::Named(row.types, false)
+                },
+            )
+        }),
+    );
+    if all_types && let Some(state) = world.roles() {
         changes.extend(
             state
                 .basic_land_types
@@ -1033,7 +1047,11 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
     }
     // All changes below contribute to a local subtype mask. The target's
     // card types in this borrowed world are fixed for the entire query.
-    let target_kinds = world.kinds(id);
+    let target_kinds = if all_types {
+        world.kinds(id)
+    } else {
+        characteristic_layers::creature_related_kinds(world, id)
+    };
     // This battlefield-only conditional effect starts in layer four. It is
     // neither a changeling CDA nor a layer-six ability grant; later removal of
     // its printed ability does not undo a type effect that already started.
@@ -1076,8 +1094,8 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
         ability_evaluation::provider_time(world, source)
             .or_rollback("registered layer-four provider timestamp")
     };
-    if target_kinds & CREATURE_OR_KINDRED != 0 {
-        for &source in world.static_sources() {
+    if target_kinds & CREATURE_OR_KINDRED != 0 && world.has_attachment_sources() {
+        for source in ability_evaluation::attached_objects(world, reference) {
             let origin = world.reference(source);
             // An Aura's enchant restriction can query these same subtypes.
             // Check attachment legality only for sources that grant all types.
@@ -1105,7 +1123,9 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
         }
     }
     if target_kinds & 1 != 0 {
-        let mut dependency_time = None;
+        let dependency_time = std::cell::LazyCell::new(|| {
+            characteristic_layers::creature_addition_timestamp(world, id).unwrap_or(0)
+        });
         if target.card.static_ability_groups().iter().any(|g| {
             g.fragments
                 .iter()
@@ -1113,23 +1133,21 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
         }) && let Some(EntryChoiceValue::CreatureType(typ)) = world.entry_value(reference)
         {
             changes.push((
-                source_time(reference).max(*dependency_time.get_or_insert_with(|| {
-                    characteristic_layers::creature_addition_timestamp(world, id).unwrap_or(0)
-                })),
+                source_time(reference).max(*dependency_time),
                 characteristic_layers::SubtypeChange::Chosen(typ),
             ));
         }
-        for &source in world.static_sources() {
+        for entry in ability_evaluation::creature_subtype_sources(world, target.controller, || {
+            *dependency_time
+        }) {
+            let source = entry.card;
             let provider = world.object(source);
-            if provider.zone != Zone::Battlefield || provider.controller != target.controller {
-                continue;
-            }
             let origin = world.reference(source);
-            for group in provider.card.static_ability_groups() {
+            for (group_index, group) in provider.card.static_ability_groups().iter().enumerate() {
                 if !entry_modes::group_enabled(world, origin, group) {
                     continue;
                 }
-                for fragment in group.fragments {
+                for (fragment_index, fragment) in group.fragments.iter().enumerate() {
                     use crate::cards::{CreatureSubtypeGrant, StaticAbilityFragment};
                     let (grant, required_subtype) = match *fragment {
                         StaticAbilityFragment::ControlledCreatureSubtype {
@@ -1142,13 +1160,10 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
                         } if world.counter_count(id, counter) != 0 => {
                             (CreatureSubtypeGrant::Named(subtype), None)
                         }
-                        StaticAbilityFragment::AllCreatureSubtypesAcrossZones => {
-                            let timestamp = source_time(origin).max(
-                                *dependency_time.get_or_insert_with(|| {
-                                    characteristic_layers::creature_addition_timestamp(world, id)
-                                        .unwrap_or(0)
-                                }),
-                            );
+                        StaticAbilityFragment::AllCreatureSubtypesAcrossZones
+                            if entry.universal == Some((group_index, fragment_index)) =>
+                        {
+                            let timestamp = source_time(origin).max(*dependency_time);
                             changes.push((timestamp, characteristic_layers::SubtypeChange::All));
                             continue;
                         }
@@ -1176,10 +1191,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
                     };
                     if let Some(typ) = typ {
                         changes.push((
-                            source_time(origin).max(*dependency_time.get_or_insert_with(|| {
-                                characteristic_layers::creature_addition_timestamp(world, id)
-                                    .unwrap_or(0)
-                            })),
+                            source_time(origin).max(*dependency_time),
                             characteristic_layers::SubtypeChange::Granted(typ, required_subtype),
                         ));
                     }
@@ -1291,8 +1303,8 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
             }
         }
     }
-    let land_timeline = basic_land_timeline(world, id);
-    if land_timeline.has_events {
+    let land_timeline = all_types.then(|| basic_land_timeline(world, id));
+    if let Some(land_timeline) = land_timeline.filter(|timeline| timeline.has_events) {
         mask.effective_basic_lands = Some(land_timeline.final_types);
         mask.suppress_printed_land = land_timeline.lost_original_types;
         mask.added_basic_lands &= land_timeline.final_types;
@@ -1320,20 +1332,22 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
     if target_kinds & 16 == 0 {
         mask.set_flag(ADDED_ARTIFACT_SUBTYPES, false);
         mask.added_vehicle = false;
-    } else if world.roles().is_some_and(|roles| {
-        roles.characteristic_sources.iter().any(|&source| {
-            let provider = world.object(source.card);
-            provider.zone == Zone::Battlefield
-                && world.reference(source.card) == source
-                && provider.controller == target.controller
-                && provider.card.static_ability_groups().iter().any(|group| {
-                    entry_modes::group_enabled(world, source, group)
-                        && group.fragments.iter().any(|fragment| {
-                            matches!(fragment, StaticAbilityFragment::ControlledArtifactFood(_))
-                        })
-                })
+    } else if all_types
+        && world.roles().is_some_and(|roles| {
+            roles.characteristic_sources.iter().any(|&source| {
+                let provider = world.object(source.card);
+                provider.zone == Zone::Battlefield
+                    && world.reference(source.card) == source
+                    && provider.controller == target.controller
+                    && provider.card.static_ability_groups().iter().any(|group| {
+                        entry_modes::group_enabled(world, source, group)
+                            && group.fragments.iter().any(|fragment| {
+                                matches!(fragment, StaticAbilityFragment::ControlledArtifactFood(_))
+                            })
+                    })
+            })
         })
-    }) {
+    {
         // The subtype effect depends on the earlier-layer artifact set. Losing
         // printed abilities in layer six does not undo its layer-four work.
         mask.set_flag(ADDED_FOOD, true);
@@ -1358,12 +1372,13 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
             }
         }
     }
-    for &source in world.attachment_sources() {
+    if !world.has_attachment_sources() {
+        return mask;
+    }
+    for source in ability_evaluation::attached_objects(world, reference) {
         let o = world.object(source);
-        if o.zone == Zone::Battlefield
-            && world.kinds(source) & 1 == 0
-            && o.attached_to == Some(reference)
-            && let Some(subtype) = o.card.attached_subtype()
+        if let Some(subtype) = o.card.attached_subtype()
+            && !characteristic_layers::creature_kind(world, source)
             && newer(ObjectRef {
                 card: source,
                 generation: o.generation,
@@ -1666,7 +1681,7 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
 ) -> BasicLandTimeline {
     // A basic-type event needs a continuous provider, a local type
     // change or an attachment. Crew alone cannot add or remove Land.
-    if world.roles().is_none() && world.attachment_sources().is_empty() {
+    if world.roles().is_none() && !world.has_attachment_sources() {
         return BasicLandTimeline::default();
     }
     #[derive(Clone, Copy)]

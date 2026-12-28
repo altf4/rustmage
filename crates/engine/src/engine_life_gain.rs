@@ -46,6 +46,23 @@ pub(super) fn can_double(card: Card) -> bool {
         .any(|fragment| matches!(fragment, StaticAbilityFragment::LifeGainDouble))
 }
 
+/// Both targets have been revalidated at resolution. A one-target remainder
+/// cannot supply either half of the exchange.
+pub(super) fn exchange_players(item: &SpellView, group: u16) -> Option<(Player, Player)> {
+    let mut players = item.targets.iter().filter_map(|bound| {
+        if bound.group == group
+            && let Target::Player(player) = bound.target
+        {
+            Some(player)
+        } else {
+            None
+        }
+    });
+    let first = players.next()?;
+    let second = players.next()?;
+    (first != second && players.next().is_none()).then_some((first, second))
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn replacements<W: CharacteristicWorld + ?Sized>(
     world: &W,
@@ -174,6 +191,16 @@ impl Game {
     pub(super) fn can_pay_by_gaining_life(&self, player: Player) -> bool {
         replacements(self, player).is_some()
     }
+    pub(super) fn may_exchange_life_totals(&self, first: Player, second: Player) -> bool {
+        let first_life = self.state.players[first.index()].life;
+        let second_life = self.state.players[second.index()].life;
+        match first_life.cmp(&second_life) {
+            std::cmp::Ordering::Less => self.can_pay_by_gaining_life(first),
+            std::cmp::Ordering::Greater => self.can_pay_by_gaining_life(second),
+            std::cmp::Ordering::Equal => true,
+        }
+    }
+
     pub(super) fn exchange_life_totals(
         &mut self,
         controller: Player,

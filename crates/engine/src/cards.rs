@@ -593,6 +593,8 @@ pub enum TargetRule {
     CreatureOrLegendarySpell,
     /// A spell with at least one player target equal to the choosing player.
     SpellTargetsYou,
+    /// A spell or ability targeting the chooser or a live creature they control.
+    SpellOrAbilityTargetsYouOrControlledCreature,
     SpellTargetsPlayer,
     SpellTargetsCreature,
     SpellTargetsControlledCreature,
@@ -838,9 +840,14 @@ pub enum TargetPredicate {
     /// May also target a player. Compare against the Aura's current or last attachment.
     OtherThanAuraAttachment,
     OtherThanEventPlayer,
+    /// The target's current controller received combat damage from at least three Pirates this turn.
+    ControllerCombatDamagedByThreePirates,
     Blocking,
     /// The target creature is blocking this exact attacking ability source.
     BlockingSource,
+    /// A blocker directly blocking the source, or the attacker directly
+    /// blocked by the source, using the source's last battlefield relationship.
+    CombatOpponentOfSource,
     /// The source is still blocking this exact attacker.
     BlockedBySource,
     Nontoken,
@@ -1706,6 +1713,7 @@ pub enum ManaSpellBonus {
     DragonCreatureHaste,
     Uncounterable,
     CopyRedInstantSorcery,
+    CopyInstantSorcery,
     /// Each unit spent to cast a creature spell grants that spell one Riot.
     CreatureSpellRiot,
     /// Each unit paid toward a multicolored creature spell adds one entry counter.
@@ -5185,6 +5193,9 @@ pub enum Instruction {
     BlinkFollowingPublicMove {
         all_groups: bool,
     },
+    /// Blink to the owner's control, counting actual exiles whose departing
+    /// object had this creature type (even if it cannot return).
+    BlinkFollowingPublicMoveRememberExiledSubtype(CreatureType),
     BlinkImmediately {
         counter: Option<(CounterKind, u64)>,
         tapped: bool,
@@ -6509,6 +6520,8 @@ pub enum Instruction {
     },
     /// Sample once as targets are announced, retaining total/shares on copies.
     DamageDividedScaled(AmountValue),
+    /// Retain exact creature recipients that actually took the divided damage.
+    DamageDividedScaledRememberCreatures(AmountValue),
     DistributeCounters {
         total: u16,
         kind: CounterKind,
@@ -6578,6 +6591,8 @@ pub enum Instruction {
     LoseHalfLife(PlayerSet),
     /// Lose half of each selected player's nonnegative life total, rounded up.
     LoseHalfLifeRoundedUp(PlayerSet),
+    /// Lose one third of each selected player's nonnegative life total, rounded up.
+    LoseThirdLifeRoundedUp(PlayerSet),
     SetControllerLifeToHalfStarting,
     /// Set the selected players' life totals to half starting life with the specified rounding.
     SetPlayersLifeToHalfStarting {
@@ -6587,10 +6602,22 @@ pub enum Instruction {
     SetControllerLifeToStarting,
     /// Set the controller's life by gaining or losing the difference from a signed total.
     SetControllerLife(ResolvedStatValue),
+    SetPlayersLife {
+        players: PlayerSet,
+        value: ResolvedStatValue,
+    },
     /// Exchange with the targeted player, optionally drawing the controller's actual loss.
     ExchangeLifeTotalsWithTarget {
         draw_controller_loss: bool,
     },
+    /// Offer the exchange only while both distinct player targets remain
+    /// legal and the player who would gain life can do so.
+    MayExchangeTargetPlayersLifeTotals {
+        group: u16,
+        skip: usize,
+    },
+    /// Exchange the totals of both surviving player targets in this group.
+    ExchangeTargetPlayersLifeTotals(u16),
     /// Exchange the resolving controller's life with the exact source creature's live power.
     ExchangeLifeWithSourcePower,
     CopyTargetSpell {
@@ -7803,6 +7830,15 @@ pub enum Instruction {
     },
     /// Look at that many top cards and offer a free cast with strictly lower mana value.
     CastLibraryTopBelowManaValue(AmountValue),
+    /// Reveal this many cards and offer one spell with at most that mana value.
+    /// Pair with BottomLookedLibraryRandom to move the exact uncast cards.
+    RevealLibraryTopMayCastFreeUpTo(AmountValue),
+    /// Reveal the cohort, then for each card the opponent may pay life.
+    /// Put unpaid cards into hand as chosen, then exile all paid cards.
+    RevealTopOpponentMayPayLifeOrHand {
+        count: u16,
+        life: u16,
+    },
     /// Privately look at the top card, allow one land play or a free spell
     /// within this inclusive bound, and move the unplayed card to hand.
     LookLibraryTopPlayFreeElseHand(AmountValue),
@@ -7846,6 +7882,11 @@ pub enum Instruction {
     ExileAllCreaturesRemember,
     /// Remember the exact physical cards actually exiled by this target group.
     ExileTargetsRemember,
+    /// Exile legal target cards in one staged batch and retain actual exile results.
+    ExileTargetCardsRemember,
+    /// Opponent splits the remembered face-up exiles; controller puts one pile
+    /// onto the battlefield under their control and the other into owners' graveyards.
+    OpponentPartitionsRememberedExilesForBattlefield,
     /// Exile exact targets and put this counter on each physical card that arrives.
     ExileTargetCardsWithCounter(CounterKind),
     ExileTargetsReplaceWithSharedTypes,
@@ -9685,6 +9726,8 @@ pub enum Instruction {
     /// surcharge only for spells cast using this permission.
     ExileTargetsPlayForOwnersWithOpponentSurcharge(std::num::NonZeroU32),
     ExileUntilSourceLeaves,
+    /// Remember this effect's actual exiled physical cards for a later instruction.
+    ExileUntilSourceLeavesRememberResult,
     /// Also register the exact exiled cards for the specified linked ability pair.
     ExileUntilSourceLeavesLinked(u16),
     /// Use signed current power in exile. Missing power contributes zero.
@@ -10460,6 +10503,8 @@ pub enum Instruction {
     DiscardRandom(PlayerSet, u16),
     /// Remember the known card types of the cards actually discarded.
     DiscardRandomRememberKinds(PlayerSet, u16),
+    /// Remember only card types shared by two or more actual known discards.
+    DiscardRandomRememberSharedKinds(PlayerSet, u16),
     /// Record successful random discards regardless of replacement destination.
     DiscardRandomRememberCount(PlayerSet, u16),
     /// Single-card discard. Skip when a card known to be nonland was discarded.
@@ -10833,6 +10878,8 @@ pub enum AmountValue {
     },
     /// Current mana value of the exact, surviving card target in this group.
     TargetCardManaValue(u16),
+    /// Mana value of the exact stack spell bound in a single-target group.
+    TargetSpellManaValue(u16),
     /// Sum the current mana values of this group's surviving exact card targets.
     TargetCardsTotalManaValue(u16),
     /// Successful library-to-graveyard transitions for the surviving target this turn.
@@ -11167,6 +11214,8 @@ pub enum StatValue {
     AttachedPermanentHasSubtype(&'static str),
     AttachedPermanentHasColor(ChoiceColor),
     OtherAttackingCreatureCount,
+    /// Other creatures of this type currently attacking in this combat.
+    OtherAttackingSubtypeCount(&'static str),
     /// Current controlled creatures with this keyword.
     ControlledCreatureKeywordCount(Keywords),
     /// The same count excluding this exact source incarnation.
@@ -12970,6 +13019,7 @@ impl CreatureCastQualifier {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CastFilter {
     SourceChosenCreatureType,
+    SourceChosenCreatureSpell,
     SourceChosenCardType,
     CreaturePowerAtLeast(i32),
     /// Signed effective power of the actual creature spell, including both bounds.
@@ -13180,6 +13230,7 @@ impl CastFilter {
                 | Self::CasterMainPhase { .. }
                 | Self::SourceChosenColor
                 | Self::SourceChosenCreatureType
+                | Self::SourceChosenCreatureSpell
                 | Self::SourceChosenCardType
                 | Self::CreaturePowerAtLeast(_)
                 | Self::CreaturePowerRange { .. }
@@ -14639,6 +14690,8 @@ pub enum TriggerCondition {
     ControlledSubtypeAttacksAny(&'static [&'static str]),
     /// Once per declaration, retaining the exact declared attackers of this subtype.
     ControlledSubtypeAttackDeclaration(&'static str),
+    /// Once when at least one nontoken attacker of this effective creature type is declared.
+    ControlledNontokenCreatureTypeAttackDeclaration(CreatureType),
     ControlledSubtypeAttackAtLeast {
         subtype: &'static str,
         minimum: u16,
@@ -15757,6 +15810,11 @@ impl Keywords {
             || (opponent && self.contains(Self::PROTECTION_OPPONENTS))
             || self.protects_from_parity(|| Some(source_odd()))
     }
+    #[doc(hidden)]
+    pub const fn is_single_keyword(self) -> bool {
+        self.0.is_power_of_two()
+    }
+
     pub fn contains(self, keyword: Self) -> bool {
         self.0 & keyword.0 == keyword.0
     }

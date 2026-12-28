@@ -901,6 +901,7 @@ impl FundingState<'_> {
                                 | OpposingSpellTaxPerControlledKeywordCreature { .. }
                                 | ControlledPermanentTargetTax { .. }
                                 | OpponentSpellTargetBundleTax { .. }
+                                | OpponentTargetSubtypeBundleTax { .. }
                                 | OpponentNonhandCastProhibited
                                 | ControlledKeywordSpellsUncounterable(_)
                                 | ControlledSpellsTargetingCreatureReduction(_)

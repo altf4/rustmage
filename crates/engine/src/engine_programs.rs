@@ -86,6 +86,7 @@ pub(super) struct ResolutionFacts {
     pub damage: Option<RememberedDamage>,
     pub creature_destruction_power: Option<Box<CreatureDestructionPower>>,
     pub revealed_library_batch: Option<SharedVec<ObjectRef>>,
+    pub revealed_library_life: Option<Box<library_life::RevealedLibraryLife>>,
     pub remembered_controller_counts: [u64; 2],
     pub removed_counter_amount: u128,
     pub sacrificed_card_types: Option<u16>,
@@ -1239,6 +1240,7 @@ impl Game {
         death_sources: &[ObjectView],
         sources: &[ObjectView],
         entry_rules: entry_batch_triggers::EntryTriggerRules,
+        mut entry_counts: Option<&mut steps::EntrySubtypeCounts>,
     ) {
         if !event.moved {
             return;
@@ -2041,6 +2043,7 @@ impl Game {
                     | TriggerCondition::ControlledSuspectedCreaturesAttack
                     | TriggerCondition::CrewedVehicleAttacks
                     | TriggerCondition::ControlledSubtypeAttackDeclaration(_)
+                    | TriggerCondition::ControlledNontokenCreatureTypeAttackDeclaration(_)
                     | TriggerCondition::ControlledSubtypeAttacks { .. }
                     | TriggerCondition::ControlledSubtypeAttacksAny(_)
                     | TriggerCondition::ControlledSubtypeAttackAtLeast { .. }
@@ -2246,7 +2249,17 @@ impl Game {
                     .map(|grant| Some(Box::new(grant)))
                     .chain(printed)
                 {
-                    if !self.queue_zone_trigger_from(source, index, event, grant) {
+                    let counts = if grant.is_none()
+                        && same
+                        && ability.condition.event() == TriggerCondition::SelfEnters
+                    {
+                        entry_counts.as_deref_mut()
+                    } else {
+                        None
+                    };
+                    if !self
+                        .queue_zone_trigger_with_entry_counts(source, index, event, grant, counts)
+                    {
                         continue;
                     }
                     self.add_entry_trigger_multiplicity(
@@ -2366,6 +2379,7 @@ impl Game {
                                     instruction,
                                     Instruction::LoseLife(PlayerSet::EventObjectController, _)
                                         | Instruction::Draw(PlayerSet::EventObjectController, _)
+                                        | Instruction::DamageEventObjectController(_)
                                 )
                             })
                         }
@@ -2421,7 +2435,18 @@ impl Game {
         event: &ZoneChange,
         grant: Option<Box<AttachmentTriggerView>>,
     ) -> bool {
-        if !self.queue_trigger_from(source, index, grant) {
+        self.queue_zone_trigger_with_entry_counts(source, index, event, grant, None)
+    }
+
+    fn queue_zone_trigger_with_entry_counts(
+        &mut self,
+        source: &ObjectView,
+        index: usize,
+        event: &ZoneChange,
+        grant: Option<Box<AttachmentTriggerView>>,
+        entry_counts: Option<&mut steps::EntrySubtypeCounts>,
+    ) -> bool {
+        if !self.queue_trigger_with_entry_counts(source, index, grant, entry_counts) {
             return false;
         }
         if source.additional_creature_death_triggers != 0 && event.is_creature_death() {
@@ -2619,6 +2644,16 @@ impl Game {
         index: usize,
         event: Option<Box<AttachmentTriggerView>>,
     ) -> bool {
+        self.queue_trigger_with_entry_counts(source, index, event, None)
+    }
+
+    fn queue_trigger_with_entry_counts(
+        &mut self,
+        source: &ObjectView,
+        index: usize,
+        event: Option<Box<AttachmentTriggerView>>,
+        entry_counts: Option<&mut steps::EntrySubtypeCounts>,
+    ) -> bool {
         let copied = index >= granted_abilities::COPIED_TRIGGER_INDEX;
         let Some((mut definition, ability, acquired_link_cohort)) =
             source.trigger_template_identity(index)
@@ -2714,13 +2749,13 @@ impl Game {
         }
 
         if !self.trigger_time_guards_hold(condition, source)
-            || !self.trigger_guards_hold(
+            || !self.trigger_guards_hold_with(
                 condition,
                 source.controller,
                 source.reference,
                 source.tapped,
-                source.attached_to,
-                source.enchanted_or_equipped,
+                (source.attached_to, source.enchanted_or_equipped),
+                entry_counts.map(|counts| (source, counts)),
             )
         {
             return false;
@@ -3157,8 +3192,9 @@ impl Game {
                 CastFilter::CreatureWithKeyword(keywords) => {
                     spell_traits.kinds & 1 != 0 && spell_traits.keywords.intersects(keywords)
                 }
-                CastFilter::SourceChosenCreatureType => {
-                    matches!(source.entry_choice, Some(EntryChoiceValue::CreatureType(typ)) if spell_traits.subtypes.has(card, typ.name()))
+                CastFilter::SourceChosenCreatureType | CastFilter::SourceChosenCreatureSpell => {
+                    (filter == CastFilter::SourceChosenCreatureType || spell_traits.kinds & 1 != 0)
+                        && matches!(source.entry_choice, Some(EntryChoiceValue::CreatureType(typ)) if spell_traits.subtypes.has(card, typ.name()))
                 }
                 CastFilter::SourceChosenCardType => source.entry_choice.is_some_and(|choice| {
                     choice.chosen_spell_type_matches(spell_traits.kinds, card)
@@ -4419,6 +4455,7 @@ impl Game {
                 .map(|id| self.object_view(id))
                 .collect();
         let mut keyword_facts = None::<Vec<Option<(bool, Keywords)>>>;
+        let mut nontoken_attacker_types = None;
         for source in sources {
             for (index, ability) in source.trigger_templates() {
                 if source.zone == Zone::Graveyard
@@ -4842,6 +4879,26 @@ impl Game {
                         && self.queue_attack_trigger(&source, index)
                     {
                         self.state.pending_trigger_mut().refer_objects(matching);
+                    }
+                }
+                if let TriggerCondition::ControlledNontokenCreatureTypeAttackDeclaration(kind) =
+                    condition
+                {
+                    let types = nontoken_attacker_types.get_or_insert_with(|| {
+                        let mut types = subtypes::CreatureTypeSet::default();
+                        for attack in declared {
+                            let object = &self.state.objects[attack.card as usize];
+                            if object.controller == actor && !object.is_token() {
+                                types.union(
+                                    self.granted_subtypes(attack.card)
+                                        .creature_type_set(object.card),
+                                );
+                            }
+                        }
+                        types
+                    });
+                    if types.contains_type(kind) {
+                        self.queue_attack_trigger(&source, index);
                     }
                 }
                 let subtype_attack = match ability.condition.event() {
@@ -6285,6 +6342,10 @@ impl Game {
                     | Instruction::GainLifeScaled(PlayerSet::TargetController, _)
                     | Instruction::LoseLife(PlayerSet::TargetController, _)
                     | Instruction::LoseLifeScaled(PlayerSet::TargetController, _)
+                    | Instruction::SetPlayersLife {
+                        players: PlayerSet::TargetController,
+                        ..
+                    }
                     | Instruction::SetPlayersLifeToHalfStarting {
                         players: PlayerSet::TargetController,
                         ..
@@ -6581,6 +6642,7 @@ impl Game {
                 Some(
                     item.event_player
                         .or_else(|| item.attachment_trigger.as_ref()?.defender)
+                        .or_else(|| item.discard_event.map(|event| event.player))
                         .or_rollback("event player must be captured"),
                 ),
                 None,
@@ -6915,6 +6977,12 @@ impl Game {
                 }
                 continue;
             }
+            if let Some(choosing) = self.advance_revealed_library_life() {
+                if choosing {
+                    return Ok(());
+                }
+                continue;
+            }
             if self.finish_revealed_library_batch() {
                 continue;
             }
@@ -7138,6 +7206,8 @@ impl Game {
                     // These aggregate operations consume every independently
                     // revalidated target role, regardless of SelectGroup.
                     | Instruction::MayIfTargetGroupsPresent { .. }
+                    | Instruction::MayExchangeTargetPlayersLifeTotals { .. }
+                    | Instruction::ExchangeTargetPlayersLifeTotals(_)
                     | Instruction::ExchangeControlTargets
                     | Instruction::ExchangeControlTargetGroup(_)
                     | Instruction::MakeTargetsTreasureWhileSourceRemains
@@ -10083,6 +10153,9 @@ impl Game {
                 Instruction::BlinkFollowingPublicMove { .. } => {
                     self.blink_following_public_move(&item)
                 }
+                Instruction::BlinkFollowingPublicMoveRememberExiledSubtype(kind) => {
+                    self.blink_following_public_move_remember_exile(&item, kind)
+                }
                 Instruction::BlinkImmediately { counter, tapped } => {
                     self.blink_immediately(&item, counter, tapped)
                 }
@@ -12748,6 +12821,15 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::RevealTopOpponentMayPayLifeOrHand { count, life } => {
+                    self.start_revealed_library_life(item.controller, count, life);
+                }
+                Instruction::RevealLibraryTopMayCastFreeUpTo(amount) => {
+                    let amount = self.item_amount(amount, &item);
+                    if self.reveal_library_top_may_cast_free_up_to(item.controller, amount) {
+                        return Ok(());
+                    }
+                }
                 Instruction::LookLibraryTopPlayFreeElseHand(maximum) => {
                     let maximum = self.item_amount(maximum, &item);
                     if self.look_library_top_play_free_else_hand(item.controller, maximum) {
@@ -12845,6 +12927,22 @@ impl Game {
                         .filter_map(|bound| bound.object.map(|object| object.card))
                         .collect::<Vec<_>>();
                     self.exile_cards_remember(&ids);
+                }
+                Instruction::ExileTargetCardsRemember => {
+                    let moves = item
+                        .targets
+                        .iter()
+                        .copied()
+                        .filter(|&bound| self.same_target_object(bound))
+                        .filter_map(|bound| bound.object)
+                        .map(|object| self.entry_move(object.card, Zone::Exile, false))
+                        .collect();
+                    self.stage_entries_remembering_objects(moves, Zone::Exile, None);
+                }
+                Instruction::OpponentPartitionsRememberedExilesForBattlefield => {
+                    if self.start_exiled_return_piles(item.controller) {
+                        return Ok(());
+                    }
                 }
                 Instruction::IfTargetHasUnearth { skip } => {
                     if !item.targets.iter().any(|bound| {
@@ -15262,9 +15360,15 @@ impl Game {
                     }
                 }
                 Instruction::ExileOtherNightmares => self.exile_other_nightmares(item.controller),
-                Instruction::DamageDivided { .. } | Instruction::DamageDividedScaled(_) => {
-                    self.damage_divided(&item)
-                }
+                Instruction::DamageDivided { .. }
+                | Instruction::DamageDividedScaled(_)
+                | Instruction::DamageDividedScaledRememberCreatures(_) => self.damage_divided(
+                    &item,
+                    matches!(
+                        instruction,
+                        Instruction::DamageDividedScaledRememberCreatures(_)
+                    ),
+                ),
                 Instruction::DistributeCounters { kind, .. }
                 | Instruction::DistributeCountersX { kind }
                 | Instruction::DistributeCountersScaled { kind, .. } => {
@@ -15462,13 +15566,18 @@ impl Game {
                         self.lose_life(player, self.state.players[player.index()].life.max(0) / 2);
                     }
                 }
-                Instruction::LoseHalfLifeRoundedUp(players) => {
+                Instruction::LoseHalfLifeRoundedUp(players)
+                | Instruction::LoseThirdLifeRoundedUp(players) => {
+                    let divisor = if matches!(instruction, Instruction::LoseHalfLifeRoundedUp(_)) {
+                        2
+                    } else {
+                        3
+                    };
                     let mut amounts = [0; 2];
                     for player in self.program_players(players, &item) {
-                        // CR107.1b: negative calculated loss is zero. Avoid
-                        // overflowing at i128::MAX when rounding an odd half up.
+                        // CR107.1b: negative calculated loss is zero.
                         let life = self.state.players[player.index()].life.max(0);
-                        amounts[player.index()] = life / 2 + life % 2;
+                        amounts[player.index()] = life / divisor + i128::from(life % divisor != 0);
                     }
                     self.lose_life_simultaneously(amounts);
                 }
@@ -19403,6 +19512,7 @@ impl Game {
                 Instruction::May { skip }
                 | Instruction::MayIfLibraryNotEmpty { skip }
                 | Instruction::MayIfTargetGroupsPresent { skip, .. }
+                | Instruction::MayExchangeTargetPlayersLifeTotals { skip, .. }
                 | Instruction::MayIfSourceOnBattlefield { skip }
                 | Instruction::MayTransformSource { skip }
                 | Instruction::MayIfSourceInZone { skip, .. }
@@ -19456,6 +19566,11 @@ impl Game {
                         Instruction::MayIfTargetGroupsPresent { groups, .. } => groups
                             .iter()
                             .all(|&group| item.targets.iter().any(|bound| bound.group == group)),
+                        Instruction::MayExchangeTargetPlayersLifeTotals { group, .. } => {
+                            life_gain::exchange_players(&item, group).is_some_and(
+                                |(first, second)| self.may_exchange_life_totals(first, second),
+                            )
+                        }
                         Instruction::MayIfSourceOnBattlefield { .. } => self
                             .exact_source_in_zone(&item, TargetZone::Battlefield)
                             .is_some(),
@@ -19665,6 +19780,16 @@ impl Game {
                             .moved_count =
                             Some(count.try_into().capacity("exiled creature count exhausted"));
                     }
+                }
+                Instruction::ExileUntilSourceLeavesRememberResult => {
+                    let events = self.exile_until_source_leaves(&item);
+                    self.state.active_resolution_mut().milled = events
+                        .iter()
+                        .filter(|event| {
+                            event.moved && event.destination == Zone::Exile && event.was_card
+                        })
+                        .flat_map(ZoneChange::objects_after)
+                        .collect();
                 }
                 Instruction::ExileUntilSourceLeavesLinked(link) => {
                     self.exile_until_source_leaves_linked(&item, link);
@@ -20017,7 +20142,8 @@ impl Game {
                 }
                 Instruction::DiscardRandom(set, amount)
                 | Instruction::DiscardRandomRememberCount(set, amount)
-                | Instruction::DiscardRandomRememberKinds(set, amount) => {
+                | Instruction::DiscardRandomRememberKinds(set, amount)
+                | Instruction::DiscardRandomRememberSharedKinds(set, amount) => {
                     let players: Vec<_> = self.program_players(set, &item).collect();
                     let mut selected = Vec::new();
                     for player in players {
@@ -20031,6 +20157,9 @@ impl Game {
                         }
                         Instruction::DiscardRandomRememberKinds(..) => {
                             Some(discard_events::DiscardAfter::RememberKinds)
+                        }
+                        Instruction::DiscardRandomRememberSharedKinds(..) => {
+                            Some(discard_events::DiscardAfter::RememberSharedKinds)
                         }
                         _ => None,
                     };
@@ -20415,6 +20544,11 @@ impl Game {
                         self.exchange_life_totals(item.controller, target, draw_controller_loss);
                     }
                 }
+                Instruction::ExchangeTargetPlayersLifeTotals(group) => {
+                    if let Some((first, second)) = life_gain::exchange_players(&item, group) {
+                        self.exchange_life_totals(first, second, false);
+                    }
+                }
                 Instruction::ExchangeLifeWithSourcePower => {
                     self.exchange_life_with_source_power(&item);
                 }
@@ -20434,9 +20568,16 @@ impl Game {
                 Instruction::SetControllerLifeToStarting => {
                     self.set_player_life(item.controller, STARTING_LIFE);
                 }
-                Instruction::SetControllerLife(value) => {
+                Instruction::SetControllerLife(value)
+                | Instruction::SetPlayersLife { value, .. } => {
+                    let players = match instruction {
+                        Instruction::SetPlayersLife { players, .. } => players,
+                        _ => PlayerSet::Controller,
+                    };
                     if let Some(total) = self.resolved_stat_value(&item, value) {
-                        self.set_player_life(item.controller, total);
+                        for player in self.program_players(players, &item) {
+                            self.set_player_life(player, total);
+                        }
                     }
                 }
                 Instruction::GainLifeIfControlsAny { filters, amount } => {

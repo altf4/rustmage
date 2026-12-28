@@ -1,4 +1,4 @@
-//! Private looked-library cast and play offers with exact remainder handling.
+//! Public and private library casting offers with exact remainder handling.
 use super::*;
 use crate::cards::LibrarySelectionFilter;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -26,6 +26,13 @@ pub struct LibraryCastLookView {
     pub greatest_attacking_power: i128,
     pub cards: Vec<ObjectView>,
 }
+#[derive(Clone, Copy)]
+enum LibraryCastMode {
+    PrivateCast,
+    PrivatePlayOrHand,
+    PublicCast,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn cast_library_by_attacking_power(&mut self, item: &SpellView, amount: u16) {
@@ -48,7 +55,7 @@ impl Game {
             power_ceiling(greatest_power),
             greatest_power,
             0,
-            false,
+            LibraryCastMode::PrivateCast,
         );
     }
 
@@ -65,7 +72,7 @@ impl Game {
             power_ceiling(power),
             0,
             spell_kinds,
-            false,
+            LibraryCastMode::PrivateCast,
         );
     }
 
@@ -78,7 +85,34 @@ impl Game {
         if amount == 0 || self.state.players[player.index()].library.is_empty() {
             return false;
         }
-        self.offer_library_cast_look(player, amount, exclusive_maximum, 0, 0, false);
+        self.offer_library_cast_look(
+            player,
+            amount,
+            exclusive_maximum,
+            0,
+            0,
+            LibraryCastMode::PrivateCast,
+        );
+        true
+    }
+
+    pub(super) fn reveal_library_top_may_cast_free_up_to(
+        &mut self,
+        player: Player,
+        amount: u128,
+    ) -> bool {
+        if amount == 0 || self.top_library_card(player).is_none() {
+            return false;
+        }
+        let exclusive_maximum = u64::try_from(amount).ok().and_then(|mv| mv.checked_add(1));
+        self.offer_library_cast_look(
+            player,
+            amount,
+            exclusive_maximum,
+            0,
+            0,
+            LibraryCastMode::PublicCast,
+        );
         true
     }
 
@@ -93,7 +127,14 @@ impl Game {
         let exclusive_maximum = u64::try_from(maximum)
             .ok()
             .and_then(|amount| amount.checked_add(1));
-        self.offer_library_cast_look(player, 1, exclusive_maximum, 0, 0, true);
+        self.offer_library_cast_look(
+            player,
+            1,
+            exclusive_maximum,
+            0,
+            0,
+            LibraryCastMode::PrivatePlayOrHand,
+        );
         true
     }
 
@@ -104,19 +145,31 @@ impl Game {
         maximum_mana_value: Option<u64>,
         greatest_power: i128,
         spell_kinds: u8,
-        play_or_hand: bool,
+        mode: LibraryCastMode,
     ) {
         let objects = exile::top_library_cards(self, player, amount)
             .into_iter()
             .map(|id| self.object_ref(id))
             .collect::<Vec<_>>();
+        let play_or_hand = matches!(mode, LibraryCastMode::PrivatePlayOrHand);
+        let public = matches!(mode, LibraryCastMode::PublicCast);
+        if public && let Some(&top) = objects.first() {
+            self.remember_library_top(player, top);
+            for object in &objects {
+                self.record_zone_reveal(
+                    self.state.objects[object.card as usize].card,
+                    player,
+                    Zone::Library,
+                );
+            }
+        }
         self.state
             .linked_choices
             .get_or_insert_default()
             .library_cast = Some(Box::new(LibraryCastLook {
             player,
             greatest_power,
-            public: false,
+            public,
             objects: objects.clone().into(),
         }));
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
@@ -234,13 +287,12 @@ impl Game {
                     && self.state.objects[r.card as usize].zone == Zone::Library
                     && self.state.objects[r.card as usize].owner == looked.player
             })
-            .map(|r| r.card)
             .collect::<Vec<_>>();
         if bottom.is_empty() {
             return;
         }
         if self.state.players[looked.player.index()].library.len() == 1 {
-            let only = self.object_ref(bottom[0]);
+            let only = bottom[0];
             if looked.public {
                 self.remember_library_top(looked.player, only);
             } else {
@@ -251,9 +303,10 @@ impl Game {
         self.state.rng.shuffle(&mut bottom);
         self.forget_library_top(looked.player);
         self.library_top_changed(looked.player);
-        let library = &mut self.state.players[looked.player.index()].library;
-        library.retain(|id| !bottom.contains(id));
-        library.splice(0..0, bottom);
+        // The shuffle produces physical bottom-to-top order. The shared
+        // placement helper takes the reverse, beginning with the uppermost.
+        bottom.reverse();
+        self.place_library_bottom(looked.player, &bottom);
     }
     pub(super) fn library_cast_look_view(&self, viewer: Player) -> Option<LibraryCastLookView> {
         let looked = self.state.linked_choices.as_ref()?.library_cast.as_ref()?;

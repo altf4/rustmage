@@ -123,6 +123,7 @@ impl Game {
                     TriggerCondition::ControlledSubtypeAttackDeclaration(_)
                         | TriggerCondition::CreaturesAttackDeclared { .. }
                         | TriggerCondition::ControlledSubtypeAttackAtLeast { .. }
+                        | TriggerCondition::ControlledNontokenCreatureTypeAttackDeclaration(_)
                         | TriggerCondition::ControlledSubtypeAttacks { .. }
                         | TriggerCondition::ControlledSubtypeAttacksAny(_)
                 )
@@ -319,6 +320,7 @@ impl Game {
                     | TriggerCondition::OtherControlledCreatureAttacks
                     | TriggerCondition::ControlledSuspectedCreaturesAttack
                     | TriggerCondition::ControlledSubtypeAttackDeclaration(_)
+                    | TriggerCondition::ControlledNontokenCreatureTypeAttackDeclaration(_)
                     | TriggerCondition::ControlledSubtypeAttacks { .. }
                     | TriggerCondition::ControlledSubtypeAttacksAny(_)
                     | TriggerCondition::ControlledSubtypeAttackAtLeast { .. }
@@ -624,6 +626,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AttachmentAttackingKeywords(..)
                             | crate::cards::StaticAbilityFragment::AttachedAttackerMustBeBlocked
                             | crate::cards::StaticAbilityFragment::RequireAttacksAgainstAttachedController
+                            | crate::cards::StaticAbilityFragment::RequireAnAttackAgainstControllerOrPlaneswalker
                             | crate::cards::StaticAbilityFragment::AttachedCreatureAttacksEachCombat
                             | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockable
                             | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockableWhileAttackingAlone
@@ -639,6 +642,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::NoncreatureSpellTax(_)
                             | crate::cards::StaticAbilityFragment::SpellTaxPerPriorCast
                             | crate::cards::StaticAbilityFragment::OpponentCannotCastLinkedNames
+                            | crate::cards::StaticAbilityFragment::OpponentCannotCastAbilityLinkedNames(_)
                             | crate::cards::StaticAbilityFragment::OpponentNamedSpellTax(_)
                             | crate::cards::StaticAbilityFragment::EnchantedPlayerNamedSpellTax(_)
                             | crate::cards::StaticAbilityFragment::OptionalLifeForColoredPermanent(_)
@@ -660,6 +664,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::GraveyardPermanentEntryProhibited
                             | crate::cards::StaticAbilityFragment::GraveyardCreatureEntryProhibited
                             | crate::cards::StaticAbilityFragment::CastFromGraveyardProhibited
+                            | crate::cards::StaticAbilityFragment::GraveyardActivationsProhibited
                             | crate::cards::StaticAbilityFragment::NonlandEntryFromGraveyardOrLibraryProhibited
                             | crate::cards::StaticAbilityFragment::CreatureEntryFromGraveyardOrLibraryProhibited
                             | crate::cards::StaticAbilityFragment::ExileUncastCreatureEntries
@@ -674,6 +679,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpposingSpellTaxPerControlledKeywordCreature { .. }
                             | crate::cards::StaticAbilityFragment::ControlledPermanentTargetTax { .. }
                             | crate::cards::StaticAbilityFragment::OpponentSpellTargetBundleTax { .. }
+                            | crate::cards::StaticAbilityFragment::OpponentTargetSubtypeBundleTax { .. }
                             | crate::cards::StaticAbilityFragment::SpellCostPerTarget { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSpellsTargetingCreatureReduction(_)
                             | crate::cards::StaticAbilityFragment::ChosenCardTypeSpellTax(_)
@@ -778,6 +784,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtMost(_)
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesWithKeyword(_)
                             | crate::cards::StaticAbilityFragment::ControlledCreaturesCannotBeBlockedIfPowerOrToughnessAtMost(_)
+                            | crate::cards::StaticAbilityFragment::ControlledCreaturesWithPlusOneCountersCannotBeBlocked
                             | crate::cards::StaticAbilityFragment::ControlledCreaturesWithPowerAtLeastMaxOneBlocker(_)
                             | crate::cards::StaticAbilityFragment::ControlledCreaturesCannotBeBlockedByPower { .. }
                             | crate::cards::StaticAbilityFragment::SourceConditionalWard { .. }

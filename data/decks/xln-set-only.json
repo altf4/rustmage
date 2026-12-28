@@ -1,0 +1,655 @@
+{
+  "decks": [
+    {
+      "id": "ug_merfolk",
+      "name": "Simic Merfolk",
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 12
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 8
+        },
+        {
+          "name": "Woodland Stream",
+          "oracle_id": "e887fb3f-d4c9-4022-8f75-1de6ec94af96",
+          "count": 4
+        },
+        {
+          "name": "Kumena's Speaker",
+          "oracle_id": "68b26aeb-4952-4ca1-9b4a-82bdca16461b",
+          "count": 4
+        },
+        {
+          "name": "Jungle Delver",
+          "oracle_id": "2f299e69-d82b-48c9-b7f5-cf07cd9dced2",
+          "count": 4
+        },
+        {
+          "name": "Merfolk Branchwalker",
+          "oracle_id": "24b5dbe3-578a-4897-8215-e723f00a8f1a",
+          "count": 4
+        },
+        {
+          "name": "Tishana's Wayfinder",
+          "oracle_id": "86468528-833d-48f9-b299-cdf54dd47d77",
+          "count": 4
+        },
+        {
+          "name": "Wildgrowth Walker",
+          "oracle_id": "d80562c2-cf90-43a4-9721-28da40fdfeed",
+          "count": 3
+        },
+        {
+          "name": "River Sneak",
+          "oracle_id": "678095cc-ec8f-471a-b675-e59905d65c33",
+          "count": 4
+        },
+        {
+          "name": "Deeproot Waters",
+          "oracle_id": "8e7b31eb-7a91-4992-b24a-d81173e1dbc8",
+          "count": 3
+        },
+        {
+          "name": "Shapers of Nature",
+          "oracle_id": "744f79da-240f-4d14-a98c-e2796645ae88",
+          "count": 3
+        },
+        {
+          "name": "River Heralds' Boon",
+          "oracle_id": "682eb224-cab4-4829-810b-72e63a9ceb5d",
+          "count": 3
+        },
+        {
+          "name": "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun",
+          "oracle_id": "ea9c459a-6047-43aa-968f-a582be4000e8",
+          "count": 2
+        },
+        {
+          "name": "Tempest Caller",
+          "oracle_id": "b6ec5a5c-144d-4ac3-bd05-2dc360c670fd",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "bw_vampires",
+      "name": "Orzhov Vampires",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 12
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 9
+        },
+        {
+          "name": "Unclaimed Territory",
+          "oracle_id": "584b15f2-6ae9-413a-8b8d-9244dbea4878",
+          "count": 3
+        },
+        {
+          "name": "Legion's Landing // Adanto, the First Fort",
+          "oracle_id": "f7d8b91b-6541-4d3e-af51-7e000eac69c1",
+          "count": 4
+        },
+        {
+          "name": "Vicious Conquistador",
+          "oracle_id": "26b077df-7a05-459a-b5ff-bf27767bb519",
+          "count": 4
+        },
+        {
+          "name": "Duskborne Skymarcher",
+          "oracle_id": "f7ff0046-8365-4ea4-9872-583d140f7b3f",
+          "count": 4
+        },
+        {
+          "name": "Bishop's Soldier",
+          "oracle_id": "84487586-4f71-457a-b983-4f1f7a71deef",
+          "count": 4
+        },
+        {
+          "name": "Queen's Commission",
+          "oracle_id": "5e4c02c2-2e54-4e8d-8d94-6b2454027e7e",
+          "count": 4
+        },
+        {
+          "name": "Legion Conquistador",
+          "oracle_id": "b20671e6-d740-4ef6-b408-bf8a0465c0da",
+          "count": 4
+        },
+        {
+          "name": "Mavren Fein, Dusk Apostle",
+          "oracle_id": "1b94a11b-21b0-4465-a520-69608f022fb4",
+          "count": 3
+        },
+        {
+          "name": "Call to the Feast",
+          "oracle_id": "30536d1f-8b1a-474f-a508-d3426480a532",
+          "count": 3
+        },
+        {
+          "name": "Adanto Vanguard",
+          "oracle_id": "91c380f6-2c41-48b7-9f07-104e8659e397",
+          "count": 3
+        },
+        {
+          "name": "Vanquish the Weak",
+          "oracle_id": "4a3cc4f6-037f-461d-a3b7-9f9e24c4b8cf",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "rg_enrage",
+      "name": "Gruul Dinosaurs",
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 8
+        },
+        {
+          "name": "Rootbound Crag",
+          "oracle_id": "9516c4c1-d72d-434f-97e1-6a862434a169",
+          "count": 4
+        },
+        {
+          "name": "Unclaimed Territory",
+          "oracle_id": "584b15f2-6ae9-413a-8b8d-9244dbea4878",
+          "count": 2
+        },
+        {
+          "name": "Raptor Hatchling",
+          "oracle_id": "91638137-06ba-4b21-b088-28d2b4d1d8da",
+          "count": 4
+        },
+        {
+          "name": "Ranging Raptors",
+          "oracle_id": "2a86b70b-34ca-45df-8aa1-c3fb2da72dc3",
+          "count": 4
+        },
+        {
+          "name": "Drover of the Mighty",
+          "oracle_id": "6deba6e8-077b-4602-86af-64db766fbbd9",
+          "count": 4
+        },
+        {
+          "name": "Rile",
+          "oracle_id": "0c4e0e46-77f1-4ff6-afbc-1a67feceedfb",
+          "count": 4
+        },
+        {
+          "name": "Savage Stomp",
+          "oracle_id": "2ecda58d-9aa9-4857-bdc5-b6b7b70a79c0",
+          "count": 4
+        },
+        {
+          "name": "Commune with Dinosaurs",
+          "oracle_id": "27ca27f0-95a5-4292-b30b-1db3e9d639f8",
+          "count": 4
+        },
+        {
+          "name": "Ripjaw Raptor",
+          "oracle_id": "80bb9ce4-1f3c-42ca-b75f-9a6b2f42073b",
+          "count": 3
+        },
+        {
+          "name": "Nest Robber",
+          "oracle_id": "b909ff27-423f-4e84-887b-7840149a85be",
+          "count": 3
+        },
+        {
+          "name": "Regisaur Alpha",
+          "oracle_id": "0673f4e0-66ff-458c-b4ba-eb067e560cce",
+          "count": 2
+        },
+        {
+          "name": "Deathgorge Scavenger",
+          "oracle_id": "17da3654-7517-473b-89e7-0303f6f030cb",
+          "count": 2
+        },
+        {
+          "name": "Lightning Strike",
+          "oracle_id": "f34b9bc4-7bfe-47fd-ba23-4eeeb46026eb",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "ub_raid",
+      "name": "Dimir Raiders",
+      "cards": [
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Drowned Catacomb",
+          "oracle_id": "819fc966-434e-470f-91e9-a38df974ad17",
+          "count": 4
+        },
+        {
+          "name": "Siren Stormtamer",
+          "oracle_id": "59c7496b-19a2-478b-b28f-6f153c2458ae",
+          "count": 4
+        },
+        {
+          "name": "Fathom Fleet Captain",
+          "oracle_id": "7bcf3090-95c6-4384-a857-9fe571e6da85",
+          "count": 4
+        },
+        {
+          "name": "Dire Fleet Hoarder",
+          "oracle_id": "7d48ad95-d428-4e2d-b697-56907c3ce579",
+          "count": 4
+        },
+        {
+          "name": "Storm Fleet Aerialist",
+          "oracle_id": "b128d0cf-77d9-4751-99c6-0f3bc3660318",
+          "count": 4
+        },
+        {
+          "name": "Sailor of Means",
+          "oracle_id": "c4efae03-99de-4439-925b-504602623bfd",
+          "count": 4
+        },
+        {
+          "name": "Heartless Pillage",
+          "oracle_id": "8e5e8bca-b52a-4178-ab53-bdd0e0e11dc1",
+          "count": 4
+        },
+        {
+          "name": "Storm Fleet Spy",
+          "oracle_id": "42081a57-b521-45c2-928d-0a0a4641818d",
+          "count": 3
+        },
+        {
+          "name": "Depths of Desire",
+          "oracle_id": "caa0c20c-594b-4ffd-87de-60bf15d8c3be",
+          "count": 3
+        },
+        {
+          "name": "Deadeye Tormentor",
+          "oracle_id": "ab735456-f831-4988-84c6-50ca14351990",
+          "count": 3
+        },
+        {
+          "name": "Hostage Taker",
+          "oracle_id": "c5c2d209-e3ef-4b0d-85f5-e7402dcf09eb",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "ur_vehicles",
+      "name": "Izzet Fleet",
+      "cards": [
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 11
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 9
+        },
+        {
+          "name": "Unclaimed Territory",
+          "oracle_id": "584b15f2-6ae9-413a-8b8d-9244dbea4878",
+          "count": 4
+        },
+        {
+          "name": "Siren Stormtamer",
+          "oracle_id": "59c7496b-19a2-478b-b28f-6f153c2458ae",
+          "count": 4
+        },
+        {
+          "name": "Rigging Runner",
+          "oracle_id": "72b600e3-d671-4279-8ca6-9a3d6e774b53",
+          "count": 4
+        },
+        {
+          "name": "Captain Lannery Storm",
+          "oracle_id": "235bf0ba-658c-463f-b112-7478ba27bd7b",
+          "count": 4
+        },
+        {
+          "name": "Sailor of Means",
+          "oracle_id": "c4efae03-99de-4439-925b-504602623bfd",
+          "count": 4
+        },
+        {
+          "name": "Sleek Schooner",
+          "oracle_id": "3284010f-aeb2-493e-9252-3b953a192a94",
+          "count": 4
+        },
+        {
+          "name": "Fell Flagship",
+          "oracle_id": "e5afa88a-8bde-47fe-a890-3759f807360f",
+          "count": 2
+        },
+        {
+          "name": "Treasure Map // Treasure Cove",
+          "oracle_id": "0b55eac6-a745-4bf4-8926-5ce83bc38d7d",
+          "count": 4
+        },
+        {
+          "name": "Marauding Looter",
+          "oracle_id": "427bf4eb-3dfd-4747-be92-4a4a3d96a228",
+          "count": 3
+        },
+        {
+          "name": "Conqueror's Galleon // Conqueror's Foothold",
+          "oracle_id": "88b18901-50cd-461c-b1bc-be900210be8e",
+          "count": 3
+        },
+        {
+          "name": "Lightning Strike",
+          "oracle_id": "f34b9bc4-7bfe-47fd-ba23-4eeeb46026eb",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "bg_explore",
+      "name": "Golgari Explorers",
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 12
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 9
+        },
+        {
+          "name": "Unclaimed Territory",
+          "oracle_id": "584b15f2-6ae9-413a-8b8d-9244dbea4878",
+          "count": 3
+        },
+        {
+          "name": "Wildgrowth Walker",
+          "oracle_id": "d80562c2-cf90-43a4-9721-28da40fdfeed",
+          "count": 4
+        },
+        {
+          "name": "Ixalli's Diviner",
+          "oracle_id": "56c930c4-77e8-4547-8d55-663dc68ccf13",
+          "count": 4
+        },
+        {
+          "name": "Seekers' Squire",
+          "oracle_id": "a494cbe7-a4a5-4657-9f68-3811fe56a17e",
+          "count": 4
+        },
+        {
+          "name": "Merfolk Branchwalker",
+          "oracle_id": "24b5dbe3-578a-4897-8215-e723f00a8f1a",
+          "count": 4
+        },
+        {
+          "name": "Dire Fleet Interloper",
+          "oracle_id": "7ae7cfde-8f2a-4e66-abe2-c15477e9fac3",
+          "count": 3
+        },
+        {
+          "name": "Lurking Chupacabra",
+          "oracle_id": "178e73f9-fc6e-4425-870e-45f96644010a",
+          "count": 3
+        },
+        {
+          "name": "Pounce",
+          "oracle_id": "f4126dac-add4-4d5f-bf52-6f74c7c6aa67",
+          "count": 4
+        },
+        {
+          "name": "Ravenous Daggertooth",
+          "oracle_id": "f5ef25fb-545e-41b7-8fed-d3cfff3d8668",
+          "count": 4
+        },
+        {
+          "name": "Vraska, Relic Seeker",
+          "oracle_id": "3c037103-5af0-40a8-bbbe-7f3f5958b6e9",
+          "count": 3
+        },
+        {
+          "name": "Tishana's Wayfinder",
+          "oracle_id": "86468528-833d-48f9-b299-cdf54dd47d77",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "ug_merfolk",
+      "p1": "bw_vampires",
+      "runs": [
+        {
+          "seed": 20170929,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170929,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20171003,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20171003,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ug_merfolk",
+      "p1": "ur_vehicles",
+      "runs": [
+        {
+          "seed": 20171007,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20171007,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20171009,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20171009,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ug_merfolk",
+      "p1": "rg_enrage",
+      "runs": [
+        {
+          "seed": 20171013,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20171013,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20171017,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20171017,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "bw_vampires",
+      "p1": "ub_raid",
+      "runs": [
+        {
+          "seed": 20171019,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20171019,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20171023,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20171023,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "bw_vampires",
+      "p1": "ur_vehicles",
+      "runs": [
+        {
+          "seed": 20171027,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20171027,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20171031,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20171031,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ub_raid",
+      "p1": "rg_enrage",
+      "runs": [
+        {
+          "seed": 20171103,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20171103,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20171107,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20171107,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "bg_explore",
+      "p1": "rg_enrage",
+      "runs": [
+        {
+          "seed": 20171111,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20171111,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20171113,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20171113,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "bg_explore",
+      "p1": "ur_vehicles",
+      "runs": [
+        {
+          "seed": 20171117,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20171117,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20171119,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20171119,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

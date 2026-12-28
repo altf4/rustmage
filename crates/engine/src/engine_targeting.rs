@@ -38,6 +38,7 @@ fn stack_only_target_rule(mut rule: TargetRule) -> bool {
             | TargetRule::LegendarySpell
             | TargetRule::CreatureOrLegendarySpell
             | TargetRule::SpellTargetsYou
+            | TargetRule::SpellOrAbilityTargetsYouOrControlledCreature
             | TargetRule::SpellTargetsCreature
             | TargetRule::SpellTargetsPlayer
             | TargetRule::SpellTargetsControlledCreature
@@ -58,6 +59,52 @@ fn stack_only_target_rule(mut rule: TargetRule) -> bool {
             _ => return false,
         }
     }
+}
+
+pub(super) fn can_target_opposing_permanent(spec: TargetSpec) -> bool {
+    fn can_match(mut rule: TargetRule) -> bool {
+        if stack_only_target_rule(rule) {
+            return false;
+        }
+        loop {
+            match rule {
+                TargetRule::None
+                | TargetRule::Player { .. }
+                | TargetRule::CreatureExiledUntilSourceLeaves
+                | TargetRule::FaceUpExiledCard { .. }
+                | TargetRule::OwnedExileWithFlashback
+                | TargetRule::ExileWithWarp
+                | TargetRule::LinkedExileCreature { .. }
+                | TargetRule::LinkedExileCard { .. }
+                | TargetRule::GraveCreatureEnteredThisTurn
+                | TargetRule::GraveCreatureSourcePower { .. }
+                | TargetRule::GraveCreaturePower { .. }
+                | TargetRule::DefendingGraveyardCard
+                | TargetRule::DamagedPlayerNonlandPermanentCard
+                | TargetRule::Object {
+                    zone: TargetZone::Graveyard,
+                    ..
+                }
+                | TargetRule::DamagedPlayerObject {
+                    zone: TargetZone::Graveyard,
+                    ..
+                }
+                | TargetRule::Object { relation: 0, .. }
+                | TargetRule::CreatureOrVehicle { relation: 0 } => return false,
+                TargetRule::Filtered { base, .. }
+                | TargetRule::Grouped { base, .. }
+                | TargetRule::OtherThanEventObject { base, .. }
+                | TargetRule::ManaValueExactly { base, .. }
+                | TargetRule::ManaValueAtMost { base, .. }
+                | TargetRule::ManaValueLessThanX { base, .. }
+                | TargetRule::PowerAtMostX { base, .. }
+                | TargetRule::ToughnessAtMostX { base, .. } => rule = *base,
+                TargetRule::Union(rules) => return rules.iter().copied().any(can_match),
+                _ => return true,
+            }
+        }
+    }
+    spec.max != 0 && can_match(spec.rule)
 }
 
 /// Distinct candidates contribute nonnegative mana values. A completion exists
@@ -1674,6 +1721,7 @@ struct TargetSourceCharacteristics<'a> {
     snapshot: Option<&'a DamageFacts>,
     target_lki: Option<SourceTargetLki>,
     source_details_lki: Option<SourceDetailsLki>,
+    source_combat_opponents: Option<&'a SharedVec<SourceCombatOpponent>>,
     attachment: Option<ObjectRef>,
     attachment_event_recipient: Option<ObjectRef>,
     spell: Option<Card>,
@@ -1698,6 +1746,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             snapshot: None,
             target_lki: None,
             source_details_lki: None,
+            source_combat_opponents: None,
             attachment: None,
             attachment_event_recipient: None,
             spell: Some(definition),
@@ -1733,6 +1782,10 @@ impl<'a> TargetSourceCharacteristics<'a> {
             snapshot: Some(&source.facts),
             target_lki: source.target_lki,
             source_details_lki: item.source_details_lki(),
+            source_combat_opponents: item
+                .targeting_lki
+                .as_ref()
+                .and_then(|facts| facts.source_combat_opponents.as_ref()),
             attachment: item.source_attachment,
             attachment_event_recipient: item
                 .attachment_trigger
@@ -4575,6 +4628,9 @@ impl Game {
                         chosen.is_some_and(|kind| has_subtype(id, kind.name()))
                     }
                     TargetPredicate::OwnedByController => object.owner == controller,
+                    TargetPredicate::ControllerCombatDamagedByThreePirates => {
+                        self.combat_damage_from_three_pirates(object.controller)
+                    }
                     TargetPredicate::SameOwnerAsSource => {
                         lookup(source.card).is_some_and(|spell| spell.owner == object.owner)
                     }
@@ -4719,6 +4775,44 @@ impl Game {
                     TargetPredicate::Blocked => ability_evaluation::attacker(self, id)
                         .is_some_and(|attacker| attacker.blocked),
                     TargetPredicate::Blocking => ability_evaluation::blocking(self, id),
+                    TargetPredicate::CombatOpponentOfSource => {
+                        let reference = world.reference(id);
+                        if reference != self.object_ref(id)
+                            || object.zone != Zone::Battlefield
+                            || object.controller != self.state.objects[id as usize].controller
+                        {
+                            return false;
+                        }
+                        let source_object = world.object(source.card);
+                        if world.reference(source.card) == source
+                            && source_object.zone == Zone::Battlefield
+                        {
+                            source_object.controller
+                                == self.state.objects[source.card as usize].controller
+                                && (ability_evaluation::blocking_source(self, id, source.card)
+                                    || ability_evaluation::blocking_source(self, source.card, id))
+                                && world.kinds(source.card) & PermanentType::Creature.mask() != 0
+                        } else {
+                            qualification
+                                .and_then(|facts| facts.source_combat_opponents)
+                                .and_then(|opponents| {
+                                    let key = linear::identity(Some(reference));
+                                    opponents
+                                        .search_ordered_key(&key, |row| {
+                                            linear::identity(Some(row.reference))
+                                        })
+                                        .ok()
+                                        .map(|index| opponents[index])
+                                })
+                                .is_some_and(|opponent| {
+                                    if opponent.blocking {
+                                        ability_evaluation::blocking(self, id)
+                                    } else {
+                                        ability_evaluation::attacker(self, id).is_some()
+                                    }
+                                })
+                        }
+                    }
                     TargetPredicate::BlockedBySource => {
                         ability_evaluation::blocking_source(self, source.card, id)
                             && world.reference(id) == self.object_ref(id)
@@ -4932,14 +5026,14 @@ impl Game {
                     )
             }
             Target::Stack(id) => self.stack_candidate(stack_item, |item| {
-                item.id == id && self.stack_target_rule_matches(rule, item, controller)
+                item.id == id && self.stack_target_rule_matches(world, rule, item, controller)
             }),
             Target::Spell(id) => self.stack_candidate(stack_item, |item| {
                 item.kind == StackKind::Spell
                     && item
                         .source
                         .is_some_and(|identity| identity.id == id && identity.object != source)
-                    && self.stack_target_rule_matches(rule, item, controller)
+                    && self.stack_target_rule_matches(world, rule, item, controller)
             }),
             Target::Card(id) => {
                 let Some(obj) = lookup(id) else {

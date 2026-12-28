@@ -1,6 +1,24 @@
 //! Declared target shares stay attached to their exact occurrence through resolution.
 use super::*;
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static DAMAGE_MEMBERSHIP_ROWS: std::cell::Cell<(usize, usize)> = const { std::cell::Cell::new((0, 0)) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_damage_membership_rows() -> (usize, usize) {
+        DAMAGE_MEMBERSHIP_ROWS.replace((0, 0))
+    }
+}
+
+#[cfg(feature = "test-support")]
+pub(super) fn record_damage_membership_rows(targets: usize, permanents: usize) {
+    let (old_targets, old_permanents) = DAMAGE_MEMBERSHIP_ROWS.get();
+    DAMAGE_MEMBERSHIP_ROWS.set((old_targets + targets, old_permanents + permanents));
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct TargetAllocation {
@@ -25,6 +43,7 @@ impl SpellView {
                 Instruction::SelectGroup(selected) => group = selected,
                 Instruction::DamageDivided { .. }
                 | Instruction::DamageDividedScaled(_)
+                | Instruction::DamageDividedScaledRememberCreatures(_)
                 | Instruction::DistributeCounters { .. }
                 | Instruction::DistributeCountersX { .. }
                 | Instruction::DistributeCountersScaled { .. } => {
@@ -41,7 +60,9 @@ impl SpellView {
             Instruction::DamageDivided { total }
             | Instruction::DistributeCounters { total, .. } => u64::from(total),
             Instruction::DistributeCountersX { .. } => u64::from(self.x?),
-            Instruction::DamageDividedScaled(_) | Instruction::DistributeCountersScaled { .. } => {
+            Instruction::DamageDividedScaled(_)
+            | Instruction::DamageDividedScaledRememberCreatures(_)
+            | Instruction::DistributeCountersScaled { .. } => {
                 *self.announced_division.as_deref()?
             }
             _ => unreachable!(),
@@ -57,6 +78,7 @@ impl SpellView {
     fn scaled_division_amount(&self) -> Option<AmountValue> {
         match self.division_instruction()?.1 {
             Instruction::DamageDividedScaled(amount)
+            | Instruction::DamageDividedScaledRememberCreatures(amount)
             | Instruction::DistributeCountersScaled { total: amount, .. } => Some(amount),
             _ => None,
         }
@@ -195,22 +217,60 @@ impl Game {
         };
         self.finish_announcement();
     }
-    pub(super) fn damage_divided(&mut self, item: &SpellView) {
+    pub(super) fn damage_divided(&mut self, item: &SpellView, remember_creatures: bool) {
         let source = self.program_damage_source(item);
-        let events: Vec<_> = item
+        let events = item
             .target_allocations
-            .as_ref()
-            .into_iter()
-            .flat_map(|rows| rows.iter())
-            .filter(|row| item.targets.contains(&row.target) && self.same_target_object(row.target))
-            .map(|row| DamageEvent {
-                source,
-                target: row.target.target,
-                amount: i128::from(row.amount),
-                combat: false,
-                preventable: true,
-            })
-            .collect();
-        self.apply_damage_batch(&events);
+            .as_deref()
+            .map_or_else(Vec::new, |allocations| {
+                let mut targets = linear::IdIndex::default();
+                let mut alternate_refs = linear::IdMap::<linear::IdSet>::default();
+                #[cfg(feature = "test-support")]
+                record_damage_membership_rows(item.targets.len() + allocations.len(), 0);
+                for (index, target) in legality_work::rows(&item.targets).iter().enumerate() {
+                    let key = linear::bound(target);
+                    if let Some(first) = targets.insert(key, index)
+                        && item.targets[first].object != target.object
+                    {
+                        // Copies and retargets retain exact bound references.
+                        alternate_refs
+                            .entry(key)
+                            .insert(linear::identity(target.object));
+                    }
+                }
+                legality_work::rows(allocations)
+                    .iter()
+                    .filter(|row| {
+                        let key = linear::bound(&row.target);
+                        targets
+                            .get(key)
+                            .is_some_and(|index| item.targets[index] == row.target)
+                            || alternate_refs.get(key).is_some_and(|refs| {
+                                refs.contains(linear::identity(row.target.object))
+                            })
+                    })
+                    .filter(|row| self.same_target_object(row.target))
+                    .map(|row| DamageEvent {
+                        source,
+                        target: row.target.target,
+                        amount: i128::from(row.amount),
+                        combat: false,
+                        preventable: true,
+                    })
+                    .collect()
+            });
+        let remembering = remember_creatures.then(|| {
+            self.state
+                .active_resolution_mut()
+                .facts
+                .get_or_insert_with(Default::default)
+                .damage = Some(programs::RememberedDamage {
+                permanents: Some(Default::default()),
+                creatures_only: true,
+                ..Default::default()
+            });
+            item.id
+        });
+        self.apply_damage_batch_recording(&events, remembering);
     }
 }

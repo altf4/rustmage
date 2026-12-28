@@ -1,0 +1,61 @@
+{
+  "name": "Axis of Mortality",
+  "catalogue_id": 17314,
+  "oracle_id": "158cb888-a115-4d50-a82f-746622f0578e",
+  "facts_sha256": "f4437ccce7c625bc2a0c81282df94a1d8ca500a129bf78aa9c250d652ce7185f",
+  "physical_metadata_sha256": "dfd05569cf1de3dbce3b7c223676973c635573302ca8e2dca80a5b11031c8246",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AxisOfMortality.java",
+  "java_sha256": "e5229c0a98d38fe620188955d2cb66338457455f968389b834fe56f7157304e8",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExchangeLifeTwoTargetEffect.java",
+      "sha256": "be3f508cfc95fb3252b739142e7cc9d13b252cc15ac5b5355e509bbfb1a68687"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfUpkeepTriggeredAbility.java",
+      "sha256": "19d54f1b78cb52ba734fba0b70e19280b8b342d8bfa9a8e49aaeb96edccd8732"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ixalan-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "3b9d72a8-8acf-42c6-8adf-cbaecb4a985a",
+    "set": "xln",
+    "collector_number": "3",
+    "uri": null,
+    "card_api": "https://api.scryfall.com/cards/3b9d72a8-8acf-42c6-8adf-cbaecb4a985a",
+    "type_line": "Enchantment",
+    "oracle_text_sha256": "70c8ab7bed7bf6a4a41f5edf71f0c2b4ac6c23dbb7c18fe50e5c81d36f5349de",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Axln+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "b9c542c5fc11331ba9f27acf7947d898abfa74d2ed99565d1fd4575898a514a4"
+  },
+  "complete": true,
+  "rules_tests": "tests/xln_white_blue_cards.rs::axis_of_mortality_exchanges_two_distinct_players_only_if_its_controller_accepts"
+}

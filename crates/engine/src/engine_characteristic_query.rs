@@ -42,6 +42,7 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     source_terms: RefCell<linear::IdMap<Vec<(StatValue, i128)>>>,
     stat_providers: Option<StatProviderIndex>,
     legendary_creature_counts: [OnceCell<i128>; 2],
+    hand_card_counts: OnceCell<[usize; 2]>,
     distinct_name_counts: RefCell<Vec<(Player, CountFilter, i128)>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -72,6 +73,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             source_terms: Default::default(),
             stat_providers: None,
             legendary_creature_counts: Default::default(),
+            hand_card_counts: OnceCell::new(),
             distinct_name_counts: Default::default(),
         }
     }
@@ -2383,6 +2385,11 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn object(&self, id: CardId) -> &Object {
         self.world.object(id)
     }
+    fn hand_card_counts(&self) -> [usize; 2] {
+        *self
+            .hand_card_counts
+            .get_or_init(|| self.world.hand_card_counts())
+    }
     fn source_loyalty_usage(&self, id: CardId, kinds: u16) -> LoyaltyUsage {
         self.world.source_loyalty_usage(id, kinds)
     }
@@ -2458,11 +2465,14 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn attachment_sources(&self) -> &[CardId] {
         self.world.attachment_sources()
     }
+    fn has_attachment_sources(&self) -> bool {
+        self.world.has_attachment_sources()
+    }
     fn roles(&self) -> Option<&roles::RoleState> {
         self.world.roles()
     }
-    fn animation_row_owner(&self) -> Option<ability_evaluation::LayerOwner> {
-        self.world.animation_row_owner()
+    fn characteristic_row_owner(&self) -> Option<ability_evaluation::LayerOwner> {
+        self.world.characteristic_row_owner()
     }
     fn legendary(&self, id: CardId) -> bool {
         self.world.legendary(id)

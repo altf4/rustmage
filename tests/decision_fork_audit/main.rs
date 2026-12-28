@@ -51,6 +51,10 @@ mod rix_blue;
 mod routes;
 mod searches;
 mod tokens;
+mod xln_artifact_combat;
+mod xln_black_red;
+mod xln_green_gold;
+mod xln_white_blue;
 use fixture::*;
 
 #[derive(Default)]
@@ -108,6 +112,7 @@ macro_rules! families {
 }
 families! {
     hands: [HandCardChoice],
+    xln_black_red: [RevealedLibraryLifeChoice],
     links: [LinkedExile, RevealedLinkedPlay],
     piles: [LinkedChoice],
     searches: [HandLibrarySearch, LibraryGraveyardSearch, EffectSearch],
@@ -329,4 +334,25 @@ fn rix_citys_blessing_legend_fork() {
     let mut audit = Audit::default();
     rix_ascend::exercise(&mut audit);
     audit.check(&[K::Legend]);
+}
+
+#[test]
+fn xln_green_gold_forks() {
+    let mut audit = Audit::default();
+    xln_green_gold::exercise(&mut audit);
+    audit.check(&[K::SourceCounterAmount, K::Targets, K::TargetAmount]);
+}
+
+#[test]
+fn xln_artifact_combat_forks() {
+    let mut audit = Audit::default();
+    xln_artifact_combat::exercise(&mut audit);
+    audit.check(&[K::Attackers]);
+}
+
+#[test]
+fn xln_white_blue_forks() {
+    let mut audit = Audit::default();
+    xln_white_blue::exercise(&mut audit);
+    audit.check(&[K::Targets, K::EffectOptional]);
 }

@@ -201,8 +201,9 @@ impl Game {
             }
         }
     }
-    pub(super) fn stack_target_rule_matches(
+    pub(super) fn stack_target_rule_matches<W: ability_world::CharacteristicWorld + ?Sized>(
         &self,
+        world: &W,
         rule: TargetRule,
         item: &SpellView,
         controller: Player,
@@ -287,6 +288,23 @@ impl Game {
                     && legality_work::rows(&item.targets)
                         .iter()
                         .any(|bound| matches!(bound.target, Target::Player(_)))
+            }
+            TargetRule::SpellOrAbilityTargetsYouOrControlledCreature => {
+                // The visitor borrows the exact candidate packet. Inspect only
+                // its own bindings and classify their live projected objects.
+                legality_work::rows(&item.targets)
+                    .iter()
+                    .any(|bound| match bound.target {
+                        Target::Player(player) => player == controller,
+                        Target::Card(id) => {
+                            let object = world.object(id);
+                            bound.object == Some(world.reference(id))
+                                && object.zone == Zone::Battlefield
+                                && object.controller == controller
+                                && ability_evaluation::stack_target_creature(world, id)
+                        }
+                        Target::Spell(_) | Target::Stack(_) => false,
+                    })
             }
             TargetRule::SpellTargetsYou => {
                 // The candidate visitor already holds this stack item. Each
