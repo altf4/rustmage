@@ -115,3 +115,76 @@ fn nontoken_live_subtypes_qualify_once_per_committed_attack_declaration() {
         2
     );
 }
+
+const COUNTER_EVASION: CardRules = CardRules {
+    effect: Effect::Creature(2, 3),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::ControlledCreaturesWithPlusOneCountersCannotBeBlocked],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn counter_evasion_is_a_live_source_rule_and_qualifies_the_width_once_per_visit() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &COUNTER_EVASION)]);
+    let attacker = Player::P0;
+    let defender = attacker.other();
+    let mut game = scenario(attacker);
+    let sources: Vec<_> = (0..24)
+        .map(|_| {
+            let source = spawn(&mut game, attacker, Card::HillGiant, Zone::Battlefield);
+            game.object_ref(source)
+        })
+        .collect();
+    for _ in 0..48 {
+        put(
+            &mut game,
+            attacker,
+            "Knight of Dusk's Shadow",
+            Zone::Battlefield,
+        );
+    }
+    let plus = put(&mut game, attacker, "Grizzly Bears", Zone::Battlefield);
+    let shield = put(&mut game, attacker, "Grizzly Bears", Zone::Battlefield);
+    game.add_counter(plus, CounterKind::PlusOne, 1);
+    game.add_counter(shield, CounterKind::Shield, 1);
+    let plus_ref = game.object_ref(plus);
+    game.remove_abilities_exact(
+        &[plus_ref],
+        plus_ref,
+        attacker,
+        AnimationDuration::EndOfTurn,
+    );
+    let blockers: Vec<_> = (0..28)
+        .map(|_| put(&mut game, defender, "Grizzly Bears", Zone::Battlefield))
+        .collect();
+
+    declare(&mut game, &[plus, shield]);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    Game::take_static_block_rule_rows();
+    let offered = game.legal_actions();
+    assert_eq!(Game::take_static_block_rule_rows(), 24 + 48);
+    for blocker in blockers {
+        assert!(!offered.contains(&Action::Block {
+            attacker: plus,
+            blocker
+        }));
+        assert!(offered.contains(&Action::Block {
+            attacker: shield,
+            blocker
+        }));
+    }
+    game.remove_abilities_exact(&sources, plus_ref, attacker, AnimationDuration::EndOfTurn);
+    assert!(
+        game.legal_actions().iter().any(|action| {
+            matches!(action, Action::Block { attacker, .. } if *attacker == plus)
+        })
+    );
+    choose(
+        &mut game,
+        |action| matches!(action, Action::Block { attacker, .. } if *attacker == plus),
+    );
+}

@@ -156,12 +156,66 @@ fn cover_block_slots(
 #[cfg(feature = "test-support")]
 thread_local! {
     static PAIR_CHECKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static STATIC_BLOCK_RULE_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 #[cfg(feature = "test-support")]
 impl Game {
     pub fn take_block_pair_checks() -> usize {
         PAIR_CHECKS.replace(0)
+    }
+
+    pub fn take_static_block_rule_rows() -> usize {
+        STATIC_BLOCK_RULE_ROWS.replace(0)
+    }
+}
+
+pub(super) struct StaticBlockRules {
+    counter_evasion: [bool; 2],
+    pair_sources: Vec<CardId>,
+}
+
+impl StaticBlockRules {
+    pub(super) fn new(game: &Game) -> Self {
+        use StaticAbilityFragment::*;
+        let mut rules = Self {
+            counter_evasion: [false; 2],
+            pair_sources: Vec::new(),
+        };
+        for &source in &game.state.static_sources {
+            #[cfg(feature = "test-support")]
+            STATIC_BLOCK_RULE_ROWS.set(STATIC_BLOCK_RULE_ROWS.get().saturating_add(1));
+            let object = &game.state.objects[source as usize];
+            if object.zone != Zone::Battlefield {
+                continue;
+            }
+            let counter_evasion = |fragment: &StaticAbilityFragment| {
+                matches!(
+                    fragment,
+                    ControlledCreaturesWithPlusOneCountersCannotBeBlocked
+                )
+            };
+            let present = &mut rules.counter_evasion[object.controller.index()];
+            if !*present && game.active_rule_fragment(source, counter_evasion) {
+                *present = true;
+            }
+            if object.card.static_ability_groups().iter().any(|group| {
+                group.fragments.iter().any(|fragment| {
+                    matches!(
+                        fragment,
+                        SubtypeCannotBeBlockedBySubtype { .. }
+                            | ControlledCreaturesCannotBeBlockedIfPowerOrToughnessAtMost(_)
+                            | ControlledCreaturesCannotBeBlockedByPower { .. }
+                            | ControlledSubtypeCannotBeBlockedByKeyword { .. }
+                            | ControlledSubtypesBlockedOnlyByGroup(_)
+                            | ControlledSubtypeCannotBeBlockedBySubtype { .. }
+                    )
+                })
+            }) {
+                rules.pair_sources.push(source);
+            }
+        }
+        rules
     }
 }
 
@@ -221,9 +275,15 @@ impl Game {
 
     fn static_creature_block_forbidden(&self, attacker: CardId, blocker: CardId) -> bool {
         let controller = self.state.objects[attacker as usize].controller;
+        let rules = ability_evaluation::static_block_rules(self);
+        if rules.counter_evasion[controller.index()]
+            && self.counter_count(attacker, CounterKind::PlusOne) != 0
+        {
+            return true;
+        }
         let attacker_stats = std::cell::OnceCell::new();
         let blocker_power = std::cell::OnceCell::new();
-        self.state.static_sources.iter().copied().any(|source| {
+        legality_work::rows(&rules.pair_sources).iter().copied().any(|source| {
             let controlled = self.state.objects[source as usize].controller == controller;
             self.active_rule_fragment(source, |fragment| match *fragment {
                     StaticAbilityFragment::SubtypeCannotBeBlockedBySubtype {

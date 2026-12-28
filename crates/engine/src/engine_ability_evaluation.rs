@@ -86,6 +86,7 @@ struct Layers {
     battlefield_graveyard_entries: Option<linear::IdSet>,
     ignores_defender: Option<linear::IdSet>,
     cannot_block: Option<linear::IdSet>,
+    static_block_rules: Option<Rc<blocking::StaticBlockRules>>,
     attacked: Option<linear::IdSet>,
     activated: Option<linear::IdSet>,
     blocked: Option<linear::IdSet>,
@@ -175,6 +176,7 @@ pub(super) fn during_visit<T>(
             battlefield_graveyard_entries: None,
             ignores_defender: None,
             cannot_block: None,
+            static_block_rules: None,
             attacked: None,
             activated: None,
             blocked: None,
@@ -202,6 +204,17 @@ fn current_owner<T>(owner: LayerOwner, use_layers: impl FnOnce(&mut Layers) -> T
             .filter(|view| view.owner == owner)
             .map(use_layers)
     })
+}
+
+pub(super) fn static_block_rules(game: &Game) -> Rc<blocking::StaticBlockRules> {
+    if let Some(rules) = current(game, |layers| layers.static_block_rules.clone()).flatten() {
+        return rules;
+    }
+    let rules = Rc::new(blocking::StaticBlockRules::new(game));
+    current(game, |layers| {
+        layers.static_block_rules = Some(Rc::clone(&rules));
+    });
+    rules
 }
 
 /// Index only the physical links during this immutable world visit. Callers
