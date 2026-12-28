@@ -1,6 +1,7 @@
 //! Focused resolution-time and batched-recipient proofs for Amonkhet.
 
 use crate::support::*;
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 fn pass_pair(game: &mut Game) {
@@ -71,6 +72,93 @@ fn cartouche_offers_the_fight_only_if_the_exact_enchanted_creature_can_fight() {
             settle(&mut branch);
             assert_eq!(branch.object_view(opponent_creature).damage, 1);
             assert_eq!(branch.object_view(host).zone, Zone::Graveyard);
+        }
+    }
+}
+
+const FLYING_DAMAGE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::DamageCreaturesWithKeyword {
+            keyword: Keywords::FLYING,
+            amount: AmountValue::Fixed(1),
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const GROUND_DAMAGE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::DamageBattlefieldScaled {
+            filters: &[BattlefieldFilter {
+                kinds: 1,
+                relation: -1,
+                nonland: false,
+                tapped: None,
+                without: Keywords::FLYING,
+                subtype: None,
+                max_mana: u32::MAX,
+            }],
+            amount: AmountValue::Fixed(1),
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn damaging_flying_or_ground_creatures_shares_the_live_ability_world() {
+    let spell = Card::from_name("Shock").unwrap();
+    let player = Player::P0;
+    for (rules, hits_flyers) in [(&FLYING_DAMAGE, true), (&GROUND_DAMAGE, false)] {
+        let _rules = fixture_rules::activate(&[(spell, rules)]);
+        for width in [16, 64] {
+            let mut game = scenario(player);
+            let blanked = put(&mut game, player, "Shivan Dragon", Zone::Battlefield);
+            let flyers: Vec<_> = (0..width)
+                .map(|_| {
+                    put(
+                        &mut game,
+                        player.other(),
+                        "Shivan Dragon",
+                        Zone::Battlefield,
+                    )
+                })
+                .collect();
+            let ground: Vec<_> = (0..width)
+                .map(|_| put(&mut game, player.other(), "Hill Giant", Zone::Battlefield))
+                .collect();
+            let splendor = put(&mut game, player, "Overwhelming Splendor", Zone::Hand);
+            cast(&mut game, splendor, Some(Target::Player(player)));
+            settle(&mut game);
+            assert!(
+                !game
+                    .object_view(blanked)
+                    .keywords
+                    .contains(Keywords::FLYING)
+            );
+            assert!(
+                game.object_view(flyers[0])
+                    .keywords
+                    .contains(Keywords::FLYING)
+            );
+            let damage_spell = spawn(&mut game, player, spell, Zone::Hand);
+            cast(&mut game, damage_spell, None);
+            act(&mut game, Action::Pass);
+            Game::take_enchanted_player_layer_rows();
+            act(&mut game, Action::Pass);
+            let visits = Game::take_enchanted_player_layer_rows();
+
+            for id in flyers {
+                assert_eq!(game.object_view(id).damage, i128::from(hits_flyers));
+            }
+            for id in ground {
+                assert_eq!(game.object_view(id).damage, i128::from(!hits_flyers));
+            }
+            assert_eq!(game.on_battlefield(blanked), hits_flyers);
+            assert!(
+                (1..=24 * game.state.objects.len()).contains(&visits),
+                "damage selector flying={hits_flyers}, width={width} inspected {visits} layer rows"
+            );
         }
     }
 }
