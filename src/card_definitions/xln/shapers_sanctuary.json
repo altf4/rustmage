@@ -1,0 +1,61 @@
+{
+  "name": "Shapers' Sanctuary",
+  "catalogue_id": 17297,
+  "oracle_id": "15bd8fa1-0858-4029-9973-e24c86e45af3",
+  "facts_sha256": "f97efa2be5e8e9b5da1eecb8d4602fd207ee582ea4f0d2e882c03c02a72401b8",
+  "physical_metadata_sha256": "3385f1c08b4ae4baca4ad550f130ca30a0772e53dae46d8a299f0eea1c9e86e8",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/ShapersSanctuary.java",
+  "java_sha256": "68f54a586e55fa56b540ea2897bba20dee41b427a758550ae747dd673fc63110",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesTargetAnyTriggeredAbility.java",
+      "sha256": "40f53f591410759d2476f9d6a4ebf513c8769691b0c4f93d5f094c66cb39db51"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SetTargetPointer.java",
+      "sha256": "a8f2e34b69d3cf460248cf90b28dbea3bb31fa6c912d89a6fdb32b0fd46ad4e6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ixalan-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "930240dc-9c8c-4857-b6ce-85f1689c60e5",
+    "set": "xln",
+    "collector_number": "206",
+    "uri": null,
+    "card_api": "https://api.scryfall.com/cards/930240dc-9c8c-4857-b6ce-85f1689c60e5",
+    "type_line": "Enchantment",
+    "oracle_text_sha256": "aaf0652fb9541b26137940674fa0e4d3b9447cbfcad90ce146ebcbd0fefbbda8",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=set&page=2&q=set%3Axln+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "a307866b1b70138c96da994a802b73f8dd824515d418ddb2f3794914a7589eb8"
+  },
+  "complete": true,
+  "rules_tests": "tests/xln_green_gold_cards_choices.rs::sanctuary_may_draw_before_the_opposing_targeted_spell_resolves"
+}
