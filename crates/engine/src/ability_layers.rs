@@ -248,6 +248,8 @@ pub enum StaticAbilityFragment {
         generic: u32,
         leave_one_mana: bool,
     },
+    /// Reduce activations of creature cards in this controller's graveyard.
+    GraveyardCreatureActivationReduction(u32),
     ControlledLandTapManaBonus(Mana),
     ControlledLandSubtypeTapManaBonus {
         land_type: BasicLandType,
