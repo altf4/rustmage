@@ -21220,6 +21220,25 @@ impl Game {
                         self.grant_keyword_effects(&recipients, source.object, keywords);
                     }
                 }
+                Instruction::UntapPermanentGroupAndGrow {
+                    filters,
+                    power,
+                    toughness,
+                } => {
+                    let recipients = self.battlefield_group(&item, filters);
+                    let cohort: Vec<_> = recipients.iter().map(|&id| self.object_ref(id)).collect();
+                    self.untap_objects(&recipients, untap_rules::UntapCause::Effect);
+                    let growth = Stats {
+                        power: i128::from(power),
+                        toughness: i128::from(toughness),
+                    };
+                    for recipient in cohort {
+                        let id = recipient.card;
+                        if self.on_battlefield(id) && self.object_ref(id) == recipient {
+                            self.state.objects[id as usize].growth += growth;
+                        }
+                    }
+                }
                 Instruction::UntapSubtype {
                     players,
                     subtype,

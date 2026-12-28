@@ -823,14 +823,11 @@ fn untap_then_grow_keeps_creatures_that_were_present_before_the_untap() {
     const UNTAP_AND_GROW: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[
-                Instruction::UntapPermanentGroup(OWN_CREATURES),
-                Instruction::GrowPermanentGroup {
-                    filters: OWN_CREATURES,
-                    power: 1,
-                    toughness: 1,
-                },
-            ],
+            &[Instruction::UntapPermanentGroupAndGrow {
+                filters: OWN_CREATURES,
+                power: 1,
+                toughness: 1,
+            }],
         ),
         ..CardRules::EMPTY
     };

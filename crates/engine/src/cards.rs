@@ -9365,6 +9365,12 @@ pub enum Instruction {
         filters: &'static [BattlefieldFilter],
         keywords: Keywords,
     },
+    /// Untap a frozen battlefield group, then grow its surviving exact objects through cleanup.
+    UntapPermanentGroupAndGrow {
+        filters: &'static [BattlefieldFilter],
+        power: i32,
+        toughness: i32,
+    },
     /// Freeze controlled creatures with any kind of counter, then grant through cleanup.
     GrantCounterBearingCreatures(Keywords),
     /// Remove only these keyword abilities from a frozen union through cleanup.
