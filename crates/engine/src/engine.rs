@@ -16222,6 +16222,7 @@ impl Game {
             .as_ref()
             .is_some_and(|r| r.capture.is_some());
         let mut loyalty_removed = std::collections::BTreeMap::<ObjectRef, u64>::new();
+        let mut remembered_hits = None;
         for event in events {
             if event.amount <= 0 {
                 continue;
@@ -16275,9 +16276,17 @@ impl Game {
                             && (!receipt.creatures_only || permanent.was_creature)
                             && self.state.objects[id as usize].zone == Zone::Battlefield
                         {
+                            let seen = remembered_hits.get_or_insert_with(|| {
+                                #[cfg(feature = "test-support")]
+                                target_allocations::record_damage_membership_rows(
+                                    0,
+                                    permanents.len(),
+                                );
+                                linear::IdSet::objects(permanents)
+                            });
                             #[cfg(feature = "test-support")]
-                            target_allocations::record_damage_membership_rows(0, permanents.len());
-                            if !permanents.contains(&permanent.recipient) {
+                            target_allocations::record_damage_membership_rows(0, 1);
+                            if seen.insert(linear::identity(Some(permanent.recipient))) {
                                 permanents.push(permanent.recipient);
                             }
                         }
