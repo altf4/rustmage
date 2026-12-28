@@ -1341,20 +1341,22 @@ fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
     if target_kinds & 16 == 0 {
         mask.set_flag(ADDED_ARTIFACT_SUBTYPES, false);
         mask.added_vehicle = false;
-    } else if all_types && world.roles().is_some_and(|roles| {
-        roles.characteristic_sources.iter().any(|&source| {
-            let provider = world.object(source.card);
-            provider.zone == Zone::Battlefield
-                && world.reference(source.card) == source
-                && provider.controller == target.controller
-                && provider.card.static_ability_groups().iter().any(|group| {
-                    entry_modes::group_enabled(world, source, group)
-                        && group.fragments.iter().any(|fragment| {
-                            matches!(fragment, StaticAbilityFragment::ControlledArtifactFood(_))
-                        })
-                })
+    } else if all_types
+        && world.roles().is_some_and(|roles| {
+            roles.characteristic_sources.iter().any(|&source| {
+                let provider = world.object(source.card);
+                provider.zone == Zone::Battlefield
+                    && world.reference(source.card) == source
+                    && provider.controller == target.controller
+                    && provider.card.static_ability_groups().iter().any(|group| {
+                        entry_modes::group_enabled(world, source, group)
+                            && group.fragments.iter().any(|fragment| {
+                                matches!(fragment, StaticAbilityFragment::ControlledArtifactFood(_))
+                            })
+                    })
+            })
         })
-    }) {
+    {
         // The subtype effect depends on the earlier-layer artifact set. Losing
         // printed abilities in layer six does not undo its layer-four work.
         mask.set_flag(ADDED_FOOD, true);

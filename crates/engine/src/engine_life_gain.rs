@@ -50,7 +50,9 @@ pub(super) fn can_double(card: Card) -> bool {
 /// cannot supply either half of the exchange.
 pub(super) fn exchange_players(item: &SpellView, group: u16) -> Option<(Player, Player)> {
     let mut players = item.targets.iter().filter_map(|bound| {
-        if bound.group == group && let Target::Player(player) = bound.target {
+        if bound.group == group
+            && let Target::Player(player) = bound.target
+        {
             Some(player)
         } else {
             None

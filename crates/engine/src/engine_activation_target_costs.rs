@@ -914,10 +914,14 @@ impl Game {
         // by the shared action filter, just as for untargeted activations.
         let prices = TargetPrices::new(self, actor, source, definition, ability);
         let target_subtype_tax = self.activation_subtype_target_tax_applies(
-            actor, definition.activation(ability).targets, definition.activation(ability),
+            actor,
+            definition.activation(ability).targets,
+            definition.activation(ability),
         );
-        let subtype_taxes = target_subtype_tax.then(|| ability_evaluation::subtype_target_taxes(self, actor));
-        let exact = target_subtype_tax || definition.activation_target_color_discount(ability) != 0
+        let subtype_taxes =
+            target_subtype_tax.then(|| ability_evaluation::subtype_target_taxes(self, actor));
+        let exact = target_subtype_tax
+            || definition.activation_target_color_discount(ability) != 0
             || self
                 .activation_generic_discount_for_actor(actor, card, definition, ability)
                 .leave_one

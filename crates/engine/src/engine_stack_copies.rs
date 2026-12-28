@@ -292,17 +292,19 @@ impl Game {
             TargetRule::SpellOrAbilityTargetsYouOrControlledCreature => {
                 // The visitor borrows the exact candidate packet. Inspect only
                 // its own bindings and classify their live projected objects.
-                legality_work::rows(&item.targets).iter().any(|bound| match bound.target {
-                    Target::Player(player) => player == controller,
-                    Target::Card(id) => {
-                        let object = world.object(id);
-                        bound.object == Some(world.reference(id))
-                            && object.zone == Zone::Battlefield
-                            && object.controller == controller
-                            && characteristic_layers::creature_kind(world, id)
-                    }
-                    Target::Spell(_) | Target::Stack(_) => false,
-                })
+                legality_work::rows(&item.targets)
+                    .iter()
+                    .any(|bound| match bound.target {
+                        Target::Player(player) => player == controller,
+                        Target::Card(id) => {
+                            let object = world.object(id);
+                            bound.object == Some(world.reference(id))
+                                && object.zone == Zone::Battlefield
+                                && object.controller == controller
+                                && characteristic_layers::creature_kind(world, id)
+                        }
+                        Target::Spell(_) | Target::Stack(_) => false,
+                    })
             }
             TargetRule::SpellTargetsYou => {
                 // The candidate visitor already holds this stack item. Each

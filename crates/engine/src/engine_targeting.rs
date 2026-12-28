@@ -81,8 +81,14 @@ pub(super) fn can_target_opposing_permanent(spec: TargetSpec) -> bool {
                 | TargetRule::GraveCreaturePower { .. }
                 | TargetRule::DefendingGraveyardCard
                 | TargetRule::DamagedPlayerNonlandPermanentCard
-                | TargetRule::Object { zone: TargetZone::Graveyard, .. }
-                | TargetRule::DamagedPlayerObject { zone: TargetZone::Graveyard, .. }
+                | TargetRule::Object {
+                    zone: TargetZone::Graveyard,
+                    ..
+                }
+                | TargetRule::DamagedPlayerObject {
+                    zone: TargetZone::Graveyard,
+                    ..
+                }
                 | TargetRule::Object { relation: 0, .. }
                 | TargetRule::CreatureOrVehicle { relation: 0 } => return false,
                 TargetRule::Filtered { base, .. }

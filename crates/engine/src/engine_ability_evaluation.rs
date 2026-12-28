@@ -264,7 +264,9 @@ fn creature_subtype_sources_for_world<W: CharacteristicWorld + ?Sized>(
                     for fragment in group.fragments {
                         use StaticAbilityFragment::*;
                         match *fragment {
-                            ControlledCreatureSubtype { required_subtype, .. } => {
+                            ControlledCreatureSubtype {
+                                required_subtype, ..
+                            } => {
                                 provides_creature_type = true;
                                 if let Some(name) = required_subtype
                                     && crate::cards::CreatureType::from_name(name).is_none()

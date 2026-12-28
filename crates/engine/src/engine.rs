@@ -14106,7 +14106,9 @@ impl Game {
                 }
                 packet.remember_source_target_lki_at_departure(before);
                 if before.zone == Zone::Battlefield
-                    && packet.source.is_some_and(|source| source.object == before.reference)
+                    && packet
+                        .source
+                        .is_some_and(|source| source.object == before.reference)
                     && packet.program().is_some_and(|(targets, _)| {
                         targets.visit_target_predicates(|predicate| {
                             predicate == TargetPredicate::CombatOpponentOfSource
@@ -14114,8 +14116,10 @@ impl Game {
                     })
                 {
                     if !combat_opponents.is_empty() {
-                        packet.targeting_lki.get_or_insert_default().source_combat_opponents =
-                            Some((*combat_opponents).clone());
+                        packet
+                            .targeting_lki
+                            .get_or_insert_default()
+                            .source_combat_opponents = Some((*combat_opponents).clone());
                     } else if let Some(facts) = &mut packet.targeting_lki {
                         facts.source_combat_opponents = None;
                     }

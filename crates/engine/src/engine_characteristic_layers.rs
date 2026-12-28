@@ -492,7 +492,10 @@ pub(super) fn creature_kind<W: CharacteristicWorld + ?Sized>(world: &W, id: Card
     creature_related_kinds(world, id) & 1 != 0
 }
 
-pub(super) fn creature_related_kinds<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> u16 {
+pub(super) fn creature_related_kinds<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+) -> u16 {
     kinds_for_layers(world, id, world.object(id), false)
 }
 
@@ -1366,7 +1369,12 @@ fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
     }
     use Condition::*;
     let timeline = std::cell::LazyCell::new(|| {
-        kind_timeline(world, id, original_kinds(world, id, world.object(id)), all_types)
+        kind_timeline(
+            world,
+            id,
+            original_kinds(world, id, world.object(id)),
+            all_types,
+        )
     });
     let creature_since =
         std::cell::LazyCell::new(|| kind_scope_timestamp(timeline.0, &timeline.1, 1));

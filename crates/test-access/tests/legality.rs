@@ -1423,11 +1423,7 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "prepare_target_pricing",
             "candidate_fee",
         ),
-        (
-            "engine_target_costs.rs",
-            "of",
-            "battlefield_creature_types",
-        ),
+        ("engine_target_costs.rs", "of", "battlefield_creature_types"),
     ];
     let mut issues = code.issues();
     assert!(

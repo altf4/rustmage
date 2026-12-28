@@ -788,9 +788,8 @@ pub(super) trait CharacteristicWorld {
             .copied()
             .fold(0u32, |total, source| {
                 #[cfg(feature = "test-support")]
-                ACTIVATION_TAX_PROVIDER_ROWS.set(
-                    ACTIVATION_TAX_PROVIDER_ROWS.get().saturating_add(1),
-                );
+                ACTIVATION_TAX_PROVIDER_ROWS
+                    .set(ACTIVATION_TAX_PROVIDER_ROWS.get().saturating_add(1));
                 let provider = self.object(source);
                 if provider.zone != Zone::Battlefield {
                     return total;
