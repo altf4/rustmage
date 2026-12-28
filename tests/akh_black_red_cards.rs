@@ -333,3 +333,259 @@ fn never_destroys_a_walker_and_return_exiles_a_graveyard_card_and_makes_a_zombie
     assert_eq!(game.stats(zombie).power, 2);
     assert_eq!(game.stats(zombie).toughness, 2);
 }
+
+fn declaration(game: &mut Game, attacker: CardId) {
+    reach(game, |game| game.state.pending == Pending::Attackers);
+    act(game, Action::Attack { card: attacker });
+    act(game, Action::FinishAttackers);
+}
+
+fn choose_effect_object(game: &mut Game, card: CardId) {
+    let object = game.object_ref(card);
+    act(game, Action::ChooseEffectObject { object });
+}
+
+fn choose_additional_object(game: &mut Game, card: CardId) {
+    let object = game.object_ref(card);
+    act(game, Action::ChooseAdditionalCost { object });
+}
+
+#[test]
+fn red_attack_exert_applies_the_printed_combat_effect() {
+    for (name, base, exerted, keywords) in [
+        ("Ahn-Crop Crasher", (3, 2), (3, 2), Keywords::HASTE),
+        ("Emberhorn Minotaur", (4, 3), (5, 4), Keywords::MENACE),
+        (
+            "Glorybringer",
+            (4, 4),
+            (4, 4),
+            Keywords::FLYING.union(Keywords::HASTE),
+        ),
+        ("Nef-Crop Entangler", (2, 1), (3, 3), Keywords::TRAMPLE),
+    ] {
+        let mut game = scenario(P);
+        let attacker = put(&mut game, P, name, Zone::Battlefield);
+        let blocker = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+        let dragon = put(&mut game, Q, "Shivan Dragon", Zone::Battlefield);
+        let own = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+        assert_eq!(stats(&game, attacker), base);
+        declaration(&mut game, attacker);
+        let mut decline = game.clone();
+        act(&mut decline, Action::ChooseAttackExert { exert: false });
+        assert!(decline.observe(P).exertions.is_none());
+        act(&mut game, Action::ChooseAttackExert { exert: true });
+        if name == "Glorybringer" {
+            for invalid in [own, dragon] {
+                reject(
+                    &mut game,
+                    Action::ChooseTarget {
+                        target: Target::Card(invalid),
+                    },
+                );
+            }
+        }
+        if matches!(name, "Ahn-Crop Crasher" | "Glorybringer") {
+            select_target(&mut game, Target::Card(blocker));
+        }
+        settle(&mut game);
+        assert_eq!(stats(&game, attacker), exerted);
+        assert!(game.object_view(attacker).keywords.contains(keywords));
+        assert_eq!(game.observe(P).exertions.unwrap().len(), 1);
+        if name == "Glorybringer" {
+            assert_eq!(game.object_view(blocker).zone, Zone::Graveyard);
+            assert!(game.on_battlefield(dragon));
+        }
+        if name == "Ahn-Crop Crasher" {
+            reach(&mut game, |game| game.state.pending == Pending::Blockers);
+            reject(&mut game, Action::Block { blocker, attacker });
+            act(
+                &mut game,
+                Action::Block {
+                    blocker: dragon,
+                    attacker,
+                },
+            );
+        }
+    }
+}
+
+#[test]
+fn red_exert_observers_trigger_on_another_creature() {
+    for name in ["Battlefield Scavenger", "Trueheart Twins"] {
+        let mut game = scenario(P);
+        let observer = put(&mut game, P, name, Zone::Battlefield);
+        let attacker = put(&mut game, P, "Nef-Crop Entangler", Zone::Battlefield);
+        let discard = put(&mut game, P, "Forest", Zone::Hand);
+        let draw = put(&mut game, P, "Mountain", Zone::Library);
+        let base = stats(&game, observer);
+        declaration(&mut game, attacker);
+        act(&mut game, Action::ChooseAttackExert { exert: true });
+        reach(&mut game, |game| {
+            !matches!(game.state.pending, Pending::Priority)
+        });
+        while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+            choose(&mut game, |action| {
+                matches!(action, Action::PutTrigger { .. })
+            });
+        }
+        if name == "Battlefield Scavenger" {
+            reach(&mut game, |game| {
+                game.legal_actions().contains(&Action::FinishEffectChoice)
+            });
+            let mut decline = game.clone();
+            act(&mut decline, Action::FinishEffectChoice);
+            assert_eq!(decline.object_view(discard).zone, Zone::Hand);
+            choose_effect_object(&mut game, discard);
+            if game.legal_actions().contains(&Action::FinishEffectChoice) {
+                act(&mut game, Action::FinishEffectChoice);
+            }
+            settle(&mut game);
+            assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
+            assert_eq!(game.object_view(draw).zone, Zone::Hand);
+        } else {
+            if game.state.pending == Pending::Priority {
+                settle(&mut game);
+            }
+            assert_eq!(stats(&game, observer), (base.0 + 1, base.1));
+            assert_eq!(stats(&game, attacker), (4, 3));
+        }
+        let mut alone = scenario(P);
+        let observer = put(&mut alone, P, name, Zone::Battlefield);
+        declaration(&mut alone, observer);
+        act(&mut alone, Action::ChooseAttackExert { exert: false });
+        assert!(alone.observe(P).exertions.is_none());
+    }
+}
+
+#[test]
+fn bontu_uses_an_actual_creature_death_and_the_other_creature_cost() {
+    let mut game = scenario(P);
+    let bontu = put(&mut game, P, "Bontu the Glorified", Zone::Battlefield);
+    let victim = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let top = put(&mut game, P, "Forest", Zone::Library);
+    let before = (life(&game, P), life(&game, Q));
+    let mut combat = game.clone();
+    reach(&mut combat, |game| game.state.pending == Pending::Attackers);
+    reject(&mut combat, Action::Attack { card: bontu });
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: bontu,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    let source = game.object_ref(bontu);
+    reject(&mut game, Action::ChooseAdditionalCost { object: source });
+    choose_additional_object(&mut game, victim);
+    pay(&mut game);
+    assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::ArrangeLibrary {
+            card: top,
+            destination: LibraryDestination::Top,
+        },
+    );
+    settle(&mut game);
+    assert_eq!(
+        (life(&game, P), life(&game, Q)),
+        (before.0 + 1, before.1 - 1)
+    );
+    assert!(
+        game.object_view(bontu)
+            .keywords
+            .contains(Keywords::MENACE.union(Keywords::INDESTRUCTIBLE))
+    );
+    reach(&mut game, |game| game.state.pending == Pending::Attackers);
+    act(&mut game, Action::Attack { card: bontu });
+}
+
+#[test]
+fn hazoret_threshold_and_discard_cost_use_the_current_hand() {
+    let mut game = scenario(P);
+    let hazoret = put(&mut game, P, "Hazoret the Fervent", Zone::Battlefield);
+    let discard = put(&mut game, P, "Forest", Zone::Hand);
+    let keep = put(&mut game, P, "Island", Zone::Hand);
+    let mut combat = game.clone();
+    reach(&mut combat, |game| game.state.pending == Pending::Attackers);
+    reject(&mut combat, Action::Attack { card: hazoret });
+    let before = life(&game, Q);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: hazoret,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    choose_additional_object(&mut game, discard);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(life(&game, Q), before - 2);
+    assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(keep).zone, Zone::Hand);
+    assert!(
+        game.object_view(hazoret)
+            .keywords
+            .contains(Keywords::HASTE.union(Keywords::INDESTRUCTIBLE))
+    );
+    reach(&mut game, |game| game.state.pending == Pending::Attackers);
+    act(&mut game, Action::Attack { card: hazoret });
+}
+
+#[test]
+fn harsh_mentor_deals_damage_for_an_opponents_nonmana_permanent_activation() {
+    let mut game = scenario(Q);
+    put(&mut game, P, "Harsh Mentor", Zone::Battlefield);
+    let mana = put(&mut game, Q, "Forest", Zone::Battlefield);
+    let other = put(&mut game, Q, "Burning-Fist Minotaur", Zone::Battlefield);
+    let fuel = put(&mut game, Q, "Mountain", Zone::Hand);
+    let before = life(&game, Q);
+    act(&mut game, Action::TapMana { card: mana });
+    settle(&mut game);
+    assert_eq!(life(&game, Q), before);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: other,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    choose_additional_object(&mut game, fuel);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(life(&game, Q), before - 2);
+}
+
+#[test]
+fn hazorets_favor_only_sacrifices_the_accepted_combat_recipient() {
+    let mut game = scenario(P);
+    put(&mut game, P, "Hazoret's Favor", Zone::Battlefield);
+    let chosen = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let enemy = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    reach(&mut game, |game| {
+        game.legal_actions().contains(&Action::ChooseTarget {
+            target: Target::Card(chosen),
+        })
+    });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(enemy),
+        },
+    );
+    select_target(&mut game, Target::Card(chosen));
+    pass_pair(&mut game);
+    let mut decline = game.clone();
+    act(&mut decline, Action::ChooseOptional { accept: false });
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(stats(&game, chosen), (4, 2));
+    assert!(game.object_view(chosen).keywords.contains(Keywords::HASTE));
+    reach(&mut game, |game| !game.on_battlefield(chosen));
+    assert_eq!(game.object_view(chosen).zone, Zone::Graveyard);
+    reach(&mut decline, |game| game.state.step == Step::End);
+    assert!(decline.on_battlefield(chosen));
+}

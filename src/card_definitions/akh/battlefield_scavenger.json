@@ -1,0 +1,66 @@
+{
+  "name": "Battlefield Scavenger",
+  "catalogue_id": 17604,
+  "oracle_id": "f88b0634-144a-4a33-a369-62df8edf05fe",
+  "facts_sha256": "38e98298b40c9fb257070381eb197558651d429c4793a88de03762744faa8c0c",
+  "physical_metadata_sha256": "d3dd303ae313d0705a9ba4ae962913bc9bbc4c9687bbc9e9231f1384233cf4c3",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BattlefieldScavenger.java",
+  "java_sha256": "172e5ca843fdd1424d60f673e5cef8924e462d381f000c60f1429c729c16528a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/ExertCreatureControllerTriggeredAbility.java",
+      "sha256": "1185132227532b291a2e8d746dcad05ecde3179e1f8727019ddd71f15a3793b5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/RummageEffect.java",
+      "sha256": "3a1b40f91fe7998c461fb0ff7e662c50c331041d7bd96abf64edf63e9043dcf7"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ExertAbility.java",
+      "sha256": "a379ebd33134a8c726a15fe30faf25365c5802a2b276973e69e713735e75433f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/amonkhet-release-notes-2017-04-14",
+  "scryfall_reference": {
+    "scryfall_id": "f0eb1a40-8239-4544-96a1-a4acaf7e2054",
+    "set": "akh",
+    "collector_number": "118",
+    "uri": "https://scryfall.com/card/akh/118/battlefield-scavenger?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f0eb1a40-8239-4544-96a1-a4acaf7e2054",
+    "type_line": "Creature — Jackal Rogue",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aakh+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
+    "oracle_text_sha256": "94d7030566636d7dab50d0475917fd49a28fe6ec5a686e433c6af67d94de4698"
+  },
+  "complete": false,
+  "rules_tests": "tests/akh_black_red_cards.rs::red_exert_observers_trigger_on_another_creature"
+}
