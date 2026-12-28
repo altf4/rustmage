@@ -41,7 +41,7 @@ fn finish_scry(game: &mut Game, expected: usize) {
 fn quartermaster_offers_both_equipment_and_vehicle_and_keeps_its_search_private() {
     let mut game = scenario(P);
     let source = hand(&mut game, "Deadeye Quartermaster");
-    let vehicle = put(&mut game, P, "Smuggler's Copter", Zone::Library);
+    let vehicle = put(&mut game, P, "Weatherlight", Zone::Library);
     let equipment = put(&mut game, P, "Short Sword", Zone::Library);
     let invalid = put(&mut game, P, "Grizzly Bears", Zone::Library);
     cast(&mut game, source, None);
@@ -172,8 +172,7 @@ fn binding_exiles_a_nonland_and_prohibits_its_name_until_the_exact_binding_leave
 
     game.state.active = O;
     game.state.priority = O;
-    let forbidden = Action::AnnounceCast { card: copy };
-    reject(&mut game, forbidden.clone());
+    reject(&mut game, Action::AnnounceCast { card: copy });
     game.move_object(binding, Zone::Graveyard);
     assert_eq!(game.object_view(bear).zone, Zone::Battlefield);
     cast(&mut game, copy, None);
