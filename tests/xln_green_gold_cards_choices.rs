@@ -362,3 +362,80 @@ fn waker_pays_x_and_keeps_its_animated_lands_old_type_and_mana() {
     assert_ne!(game.state.turn, turn);
     assert_eq!(stats(&game, land), (3, 3));
 }
+
+#[test]
+fn avatar_joins_many_pending_toughness_triggers_to_the_exact_departures() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut work = Vec::new();
+    for width in [16u32, 64] {
+        let mut game = scenario(player);
+        let avatar = cast_named(&mut game, player, "Verdant Sun's Avatar", None);
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].life, 25);
+
+        let march = put(&mut game, player, "March of the Multitudes", Zone::Hand);
+        game.state.players[player.index()].mana = [2, 0, 0, 0, 1, width];
+        act(&mut game, Action::AnnounceCast { card: march });
+        act(&mut game, Action::ChooseX { value: width });
+        pay(&mut game);
+        pass_pair(&mut game);
+        for _ in 0..width {
+            if game.state.pending == Pending::Priority {
+                break;
+            }
+            choose(&mut game, |action| {
+                matches!(action, Action::PutTrigger { .. })
+            });
+        }
+        assert_eq!(game.state.stack.len(), width as usize);
+
+        game.state.players[player.index()].mana = [1, 0, 0, 0, 0, 2];
+        cast_named(&mut game, player, "Rallying Roar", None);
+        pass_pair(&mut game);
+        let soldiers: Vec<_> = game
+            .observe(player)
+            .objects
+            .into_iter()
+            .filter(|object| {
+                object.zone == Zone::Battlefield
+                    && object.is_token()
+                    && object.has_subtype("Soldier")
+            })
+            .map(|object| {
+                assert_eq!(object.toughness, 2);
+                object.id
+            })
+            .collect();
+        assert_eq!(soldiers.len(), width as usize);
+        assert_eq!(game.state.stack.len(), width as usize);
+
+        act(&mut game, Action::Pass);
+        cast_named(&mut game, opponent, "Fiery Cannonade", None);
+        act(&mut game, Action::Pass);
+        Game::take_event_departure_join_rows();
+        act(&mut game, Action::Pass);
+        work.push((width, Game::take_event_departure_join_rows()));
+        assert_eq!(game.object_view(avatar).zone, Zone::Battlefield);
+        for soldier in soldiers {
+            assert_ne!(game.object_view(soldier).zone, Zone::Battlefield);
+        }
+        assert_eq!(game.state.stack.len(), width as usize);
+        assert_eq!(game.state.players[player.index()].life, 25);
+
+        for _ in 0..width {
+            pass_pair(&mut game);
+        }
+        assert!(game.state.stack.is_empty());
+        assert_eq!(
+            game.state.players[player.index()].life,
+            25 + 2 * i128::from(width)
+        );
+    }
+
+    assert!(
+        work.iter()
+            .all(|&(width, inspected)| inspected <= 8 * (width as usize + 1) + 16),
+        "ordinary departure join rows at widths 16 and 64: {work:?}",
+    );
+}

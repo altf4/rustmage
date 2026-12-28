@@ -573,6 +573,23 @@ fn actor(view: &ObjectView) -> DamageSource {
         keywords: view.keywords,
     }
 }
+#[cfg(feature = "test-support")]
+thread_local! {
+    static EVENT_DEPARTURE_JOIN_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_event_departure_join_rows() -> usize {
+        EVENT_DEPARTURE_JOIN_ROWS.replace(0)
+    }
+}
+
+#[cfg(feature = "test-support")]
+fn record_event_departure_join_rows(rows: usize) {
+    EVENT_DEPARTURE_JOIN_ROWS.set(EVENT_DEPARTURE_JOIN_ROWS.get() + rows);
+}
+
 fn event_copy_recipe(view: &ObjectView) -> CopyRecipe {
     view.copy_recipe
         .unwrap_or_else(|| CopyRecipe::new(view.card))
@@ -852,7 +869,11 @@ impl Game {
             .into_iter()
             .filter(|v| matches!(v.zone, Zone::Battlefield | Zone::Stack))
             .filter(|v| {
+                #[cfg(feature = "test-support")]
+                record_event_departure_join_rows(1);
                 self.event_fact_packets().any(|p| {
+                    #[cfg(feature = "test-support")]
+                    record_event_departure_join_rows(1);
                     p.event_object
                         .as_ref()
                         .is_some_and(|e| e.object == v.reference)
@@ -891,15 +912,21 @@ impl Game {
             }
             if let Some(q) = &mut p.source_quantity_lki
                 && q.creature_comparison.is_some()
-                && let Some((_, stats, _, _, _, _)) = facts
-                    .iter()
-                    .find(|(r, _, _, _, _, _)| p.source.is_some_and(|source| *r == source.object))
+                && let Some((_, stats, _, _, _, _)) = facts.iter().find(|(r, _, _, _, _, _)| {
+                    #[cfg(feature = "test-support")]
+                    record_event_departure_join_rows(1);
+                    p.source.is_some_and(|source| *r == source.object)
+                })
             {
                 q.creature_comparison = Some(*stats);
             }
             if let Some(e) = &mut p.event_object
                 && let Some((_, stats, damage, recipe, counters, mana_value)) =
-                    facts.iter().find(|(r, _, _, _, _, _)| *r == e.object)
+                    facts.iter().find(|(r, _, _, _, _, _)| {
+                        #[cfg(feature = "test-support")]
+                        record_event_departure_join_rows(1);
+                        *r == e.object
+                    })
             {
                 if e.subtype_lki.is_some() {
                     e.subtype_lki = Some(damage.facts);
