@@ -17,6 +17,7 @@ impl Step {
 use ability_world::CharacteristicWorld;
 
 /// Temporary facts of a pure battlefield-entry batch, after all arrivals.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Default)]
 pub(super) struct EntrySubtypeCounts {
     controlled: [std::collections::HashMap<&'static str, i128>; 2],
