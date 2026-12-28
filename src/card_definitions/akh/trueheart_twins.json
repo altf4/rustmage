@@ -66,6 +66,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "16606556299dc498768e725620aed98a27948be8c58df29a150666bca714ff04"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::red_exert_observers_trigger_on_another_creature"
 }

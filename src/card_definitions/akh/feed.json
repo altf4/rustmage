@@ -86,7 +86,7 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "e591933890b6e05b2a4b1ac06f840e149670ba49b6df333d7b27044546d46a60"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "980f6341-3c13-4405-8550-b838b228f788",
     "index": 1,

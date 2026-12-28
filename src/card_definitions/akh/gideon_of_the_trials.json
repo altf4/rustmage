@@ -101,7 +101,7 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "717724c42a2ce4fb102e52be8d562994c4ac7467fec4b00c376d5a6c1c86b865"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::gideon_defends_animates_and_allows_companion_to_untap"
   ]

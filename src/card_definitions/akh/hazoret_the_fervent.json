@@ -116,6 +116,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "53d63ff327b5ad184f43e58c8a9f5b53942f41710f1e504b4a9b6270a1251822"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::hazoret_threshold_and_discard_cost_use_the_current_hand"
 }

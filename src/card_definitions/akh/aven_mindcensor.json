@@ -76,7 +76,7 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "060845af547d4f8541f920d08634081347c66d3c7464c01edbb46a11c3d3e137"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::aven_mindcensor_flashes_in_before_a_fetch_search"
   ]

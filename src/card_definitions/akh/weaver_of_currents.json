@@ -66,6 +66,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "8310b06afdea748af91bd3f1f23206140bba9309ef34fbd71e3211a8c3542d58"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::weaver_taps_for_exactly_two_colorless_mana"
 }

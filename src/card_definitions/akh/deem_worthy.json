@@ -66,6 +66,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "097bdc63ee9f855012935ff7c8ee981312a9afb5613f72b827d181e214745151"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::deem_and_stir_cycling_triggers_resolve_before_the_cycling_draw"
 }

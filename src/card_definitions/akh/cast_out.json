@@ -76,7 +76,7 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "c101637d8e708fe04fa197b23cf8ebd1a5c558dbf81c070e801e1411b04210f9"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::cast_out_flashes_and_returns_a_nonland_permanent_when_removed"
   ]

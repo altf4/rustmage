@@ -106,7 +106,7 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "00cee89e48bfdcb22817ede1166f1d84f0e5a2306ed8b1f02285eead46205968"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::gods_draw_return_a_land_and_create_a_vigilant_warrior"
   ]

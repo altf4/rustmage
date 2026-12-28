@@ -71,6 +71,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "4cca20814651c4dc66a9bee1a069207d88f7d760061f9de7eae47344a8205e11"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::trial_of_strength_makes_a_beast_and_returns_when_cartouche_fights"
 }

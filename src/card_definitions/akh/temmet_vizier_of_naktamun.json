@@ -101,7 +101,7 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "f3eda7ae9a3c9f929dc475c9da2a1162e32b7f548c43895abbedfd1ae4f03273"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::temmet_at_combat_grows_an_owned_creature_token_and_prevents_blocks"
   ]

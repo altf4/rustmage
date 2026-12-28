@@ -111,6 +111,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "17c211b2e9812c752a075e6a21fa757c7d485d576dd3281110af9c56917583c3"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::trespassers_curse_drains_for_each_enchanted_players_creature"
 }

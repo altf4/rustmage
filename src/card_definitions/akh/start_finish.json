@@ -96,6 +96,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::start_makes_vigilant_warriors_and_finish_sacrifices_as_a_cost"
 }

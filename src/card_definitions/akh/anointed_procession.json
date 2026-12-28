@@ -51,7 +51,7 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "a774995cbdf7ee2d73679ae422bfdcb2205735dc4753330e3435a16be8e2e07b"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::procession_and_wind_guide_apply_to_friendly_creature_tokens"
   ]

@@ -61,6 +61,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "51053857b65044911d068d7531abbc4a375186002697ccfb9171499643eef789"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::hydra_embalms_as_a_white_trampling_zombie_and_drains_through_servant"
 }

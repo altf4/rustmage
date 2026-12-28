@@ -106,7 +106,7 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "c13d4aae37177a30920a67a08e82d9f87c6f52c4595bea22545572361d6f763a"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::martial_paragon_untaps_and_grows_its_creatures_animates_and_taps_enemies"
   ]

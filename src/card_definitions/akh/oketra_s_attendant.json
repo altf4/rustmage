@@ -66,7 +66,7 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "84b0491acefc18e4960210f3c3667187c7b8d55e8076a2d4b7a09b67de9ae23f"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::attendants_cycle_and_embalm_and_vizier_copies_with_exact_exceptions"
   ]

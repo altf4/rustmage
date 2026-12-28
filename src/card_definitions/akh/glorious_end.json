@@ -61,6 +61,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "6500d994fda8b8761cc458d21394165c0d839d8cdbc6c239e27d544b324e7a66"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::glorious_end_skips_the_current_turn_and_loses_at_the_casters_next_end_step"
 }

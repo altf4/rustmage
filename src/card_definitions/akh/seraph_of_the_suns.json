@@ -56,7 +56,7 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "a74f61e9e25c55af4ac99a163fb278d7c589b47ccb5cb16d8d943514f746d46d"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::vizier_reduces_one_counter_and_seraph_survives_destroy"
   ]

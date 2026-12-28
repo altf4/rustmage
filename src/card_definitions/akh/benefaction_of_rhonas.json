@@ -86,6 +86,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "4ec954b8dac2b60d9aef270a92cf1435b837252592686542ac28f3d0853ceb97"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::benefaction_reveals_five_and_selects_one_creature_and_one_enchantment"
 }

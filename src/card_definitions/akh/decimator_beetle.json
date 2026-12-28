@@ -106,6 +106,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "92d0c26e096527446d203af492d513cddfccae5339d694db293de55c138b69ee"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::decimator_removes_an_allied_counter_and_places_one_on_the_actual_defender"
 }

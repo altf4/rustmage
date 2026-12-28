@@ -66,6 +66,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "81f0a23deacbe5b2afc59a46012fc20e5ba3b66b62f06b7f959c8876d96b5bab"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::lilianas_influence_searches_for_the_exact_name_even_when_counters_are_prevented"
 }

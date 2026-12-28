@@ -86,7 +86,7 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "551247c5b6aa49eb4303a9d9a9d6f89a5573f1d6678311092dc853b0629f05e6"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::angel_of_sanctions_exiles_until_the_exact_source_leaves"
   ]

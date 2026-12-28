@@ -91,7 +91,7 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "59ee137ca76f6858e7aec63d5f82210faa4617dd44132f63daa78f7b83767457"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::approach_returns_seventh_and_a_second_actual_cast_wins"
   ]

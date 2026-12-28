@@ -71,7 +71,7 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "bf94d938a2c1801f43fc18573a99ccda9efcd4a55f39ddc6bd4484d98525ddf5"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::exert_attackers_resolve_their_individual_rewards"
   ]

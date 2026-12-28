@@ -116,6 +116,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "6203cf0966084d37f3532a30f995694c6d4a336055c41f03016121b39b826b34"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::hazorets_favor_only_sacrifices_the_accepted_combat_recipient"
 }

@@ -71,6 +71,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "2e6c3ac9c12b97b0dc741dc7ff8db63b983f0d43e4621015c60f37b3287ee089"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::red_attack_exert_applies_the_printed_combat_effect"
 }

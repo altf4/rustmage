@@ -71,7 +71,7 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "347d8d81159f18625aab70cdc977e1f5d150107e9475231b52c4dee85beab925"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::glyph_keeper_counters_only_the_first_spell_and_labyrinth_guardian_sacrifices"
   ]

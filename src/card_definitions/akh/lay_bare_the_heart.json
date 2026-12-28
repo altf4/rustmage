@@ -66,6 +66,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "addb969a9130b27a75b8542afac53ccc08aa3abd8edb78ba5c2d9102b0a2e691"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::lay_bare_reveals_but_cannot_discard_a_land_or_legendary_card"
 }

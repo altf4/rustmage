@@ -71,6 +71,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "58012856a83f79f04ab9da3580c97abf389ea0b64d24fafa8fb15a2f6bec4c52"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::warfire_counts_only_your_live_instant_and_sorcery_cards"
 }

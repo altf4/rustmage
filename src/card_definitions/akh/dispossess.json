@@ -61,6 +61,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "93151b5dc83930ba6f541d3a6dc185c07597090d362430c369d79436c43177a4"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::dispossess_can_exile_more_than_four_from_the_named_artifact_cohort"
 }

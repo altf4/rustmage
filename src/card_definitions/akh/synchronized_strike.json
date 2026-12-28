@@ -61,6 +61,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "5bb4d435d94005b08ae5ea75590aef7759e57abacb171683e74dfc944395bf3e"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::synchronized_strike_untaps_two_distinct_creatures_and_pumps_both"
 }

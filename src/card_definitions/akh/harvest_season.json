@@ -101,6 +101,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "ae53258fde2130f49b1f0b433ab667f481db770ffaa9aca3967dd5f3f1874b5a"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::harvest_season_counts_only_tapped_own_creatures_and_puts_basics_in_tapped"
 }

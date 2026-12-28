@@ -81,6 +81,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "b8d0a4b082f44aa0cbae6b60467c22b65f1547703cbbe55ec7027a32de36e1b8"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::bitterblade_and_hooded_exert_only_when_chosen"
 }

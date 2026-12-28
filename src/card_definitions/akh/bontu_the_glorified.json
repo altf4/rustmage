@@ -151,6 +151,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "cc2ad5384c5e29ecb3b958554739c8e498edf630222a87da979b07697729f002"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::bontu_uses_an_actual_creature_death_and_the_other_creature_cost"
 }

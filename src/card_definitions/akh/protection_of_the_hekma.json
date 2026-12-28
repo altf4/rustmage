@@ -71,7 +71,7 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "c0ff6f89a823e319111371c8a885db1fbee2e00d771d39c8b9033fc7a87c946b"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::hekma_prevents_only_damage_to_its_controller_from_opposing_sources"
   ]

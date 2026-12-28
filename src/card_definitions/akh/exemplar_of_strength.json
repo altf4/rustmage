@@ -91,6 +91,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "b31864c7fe55765d7a7b0d94c9483bdec8a55c64bbfa174cb845aeb010303d3a"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::crocodile_and_exemplar_place_own_counters_then_attack_independently"
 }

@@ -66,6 +66,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "7605d7d935056cdb80e4fe77e1b8130ea88c1cbde3089b0a76e2d7a2b9d93ec4"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::faith_and_sniper_use_independent_payments_after_their_trigger_choices"
 }

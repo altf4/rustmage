@@ -71,6 +71,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "6b0efff3a485c08e547e54cc3de18a345b236df13629d0467d26b00290fcab0d"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::serpopard_keeps_own_creature_spells_uncounterable"
 }

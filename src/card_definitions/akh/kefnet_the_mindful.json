@@ -106,7 +106,7 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "0cbaaaa596853c9ae18980db69f7973f9e2cf0012dd0380f0b7c300ea1843c5f"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::gods_and_river_serpent_observe_their_attack_thresholds"
   ]

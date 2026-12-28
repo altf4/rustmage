@@ -71,6 +71,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "b420253b23d38e0fbcb4b22186480f11169387879b853ba0e49eef3c4438812e"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::combat_celebrant_untaps_the_other_attacker_and_cannot_exert_twice"
 }

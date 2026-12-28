@@ -76,7 +76,7 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "050a7a77839ce862085614d7de53750f3c672180c766ce8e18c3a7a79a793d7a"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::gideons_resolve_buffs_its_creatures_and_finds_martial_paragon"
   ]

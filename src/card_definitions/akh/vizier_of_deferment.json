@@ -111,7 +111,7 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "082f3883fb2620795d0321d6c594f54e73a3ad6f7c605def89a2f2ead1c5011a"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::vizier_of_deferment_blinks_a_combatant_until_the_end_step"
   ]

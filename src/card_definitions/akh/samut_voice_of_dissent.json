@@ -141,6 +141,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "6e7c4dea5aa50f4b8e921d0e9f34088c07f2734111f2807752f5617c52c19629"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::charioteer_and_samut_grant_other_creatures_live_keywords"
 }

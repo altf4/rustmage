@@ -76,7 +76,7 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "c89ee177e2b5988d95dc05092eae1a12dd4e9b965d40f6e6b9428a27fb8514b5"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::curator_haven_sentinels_and_zenith_observe_a_real_cycle"
   ]

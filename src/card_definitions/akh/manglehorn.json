@@ -91,6 +91,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "bce188fd9b69f9ad38890d3f312d3f9404e2ce229b3b0cce8a497ae9cb38192e"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::manglehorn_destroys_an_artifact_and_taps_only_opposing_artifact_entries"
 }

@@ -111,6 +111,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "84e35020bfc0b71ef55572ff6f3987e64e7e5675b1bc6a73badc899b3bc0acd9"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::manticore_chooses_sacrifice_before_target_and_embalms_the_exact_card"
 }

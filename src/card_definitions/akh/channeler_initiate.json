@@ -81,6 +81,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "b9c6f15b06c5a574766aebabaf9aebcc47437b2b60a00ee1ea96f8bd059d1d12"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::channeler_can_spend_its_own_entry_counters_for_colored_mana"
 }

@@ -61,7 +61,7 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "1c54322989499eb8fe09bd389c6ec53b4cb7398fbb1eaf2e94672af5928ef859"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::censor_counters_a_spell_when_its_controller_declines_payment"
   ]

@@ -76,6 +76,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "379f66d0c1debb012a16583d206ed10e45d4cd97c03cf18e8d38ec8e2fbb7326"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::red_and_black_trials_use_their_own_etb_then_return_for_a_cartouche"
 }

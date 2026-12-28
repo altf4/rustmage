@@ -86,6 +86,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "9cd5a3a7514e714fd21027765066c3aaff6eda3c0746e4390ddba20100ce6945"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::cycling_shefet_searches_then_draws_and_vizier_triggers_once_for_discard"
 }

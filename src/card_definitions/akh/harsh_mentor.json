@@ -91,6 +91,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "e1aa3af1c8715d1c719c0dddbfb2b19c00af7b9e0645c98797aadf98405da36e"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::harsh_mentor_deals_damage_for_an_opponents_nonmana_permanent_activation"
 }

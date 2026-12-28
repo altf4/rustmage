@@ -91,7 +91,7 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "cff5e41bb13cebe2b02b5fca306a5c43fb79095eac92d5483402c43e7a041d48"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::lay_claim_changes_control_of_a_land_until_it_leaves"
   ]

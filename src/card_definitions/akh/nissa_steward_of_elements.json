@@ -136,6 +136,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "f6e6923faa3cbb399452d315ed72d180faaf8ef42ccd60bbaccc8f952e77b3eb"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::nissa_uses_paid_x_and_live_loyalty_and_animates_lands_until_cleanup"
 }

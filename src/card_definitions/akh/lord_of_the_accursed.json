@@ -101,6 +101,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "0b1cfb5320c423b5b087ce7fbc936dda2530e62516294d392ed9777dc22eb664"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::zombie_anthems_track_current_subtypes_and_the_lord_grants_menace_to_both_sides"
 }

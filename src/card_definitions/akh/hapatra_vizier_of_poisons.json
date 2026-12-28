@@ -96,6 +96,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "dfdc44145a34e15cc4d2aedb99f6f2bd40ff4a2f77e37dde40e552048a64ba35"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::hapatra_combat_counters_and_own_counter_packets_make_exact_snakes"
 }

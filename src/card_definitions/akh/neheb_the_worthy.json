@@ -101,6 +101,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "dbf626f506d17596a59c43dd9efed267980b76acbdf94daca144525f894efcc5"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::neheb_grants_minotaur_first_strike_and_discard_after_player_damage"
 }

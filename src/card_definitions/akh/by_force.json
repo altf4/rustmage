@@ -51,6 +51,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "a61e64b3b441c47166f8fe58f8902a2b2f665958498ab148a7c606af35e464c7"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::by_force_chooses_exactly_x_distinct_artifacts_including_zero"
 }

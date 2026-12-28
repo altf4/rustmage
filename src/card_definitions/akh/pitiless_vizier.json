@@ -66,6 +66,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "723a0e22e154ce7fac2de7d9856798dc6d93e16b1596f6e0e2d1f4de0c231f86"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::red_black_discard_observers_trigger_once_for_each_actual_discard"
 }

@@ -61,6 +61,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "ea53c62957b19aadc6b25cb412955b0889894823d82ec4ec9793346aee891c08"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::champion_and_watchful_naga_turn_exert_into_private_deploy_and_draw"
 }

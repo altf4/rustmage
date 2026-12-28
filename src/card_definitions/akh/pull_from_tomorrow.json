@@ -56,7 +56,7 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "2f16c5cb7857cd89b4f3ef89ff2760e13b5540c6d16931df7b0a2ae925d86a25"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::pull_from_tomorrow_draws_x_then_discards_even_at_zero"
   ]

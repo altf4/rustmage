@@ -66,6 +66,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "8c8b50914bbcce4b2944ee21b2c40cb0d6569858ddcb123bd9d3013ac4797a79"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::black_entry_counters_target_your_creatures_and_report_actual_placement"
 }

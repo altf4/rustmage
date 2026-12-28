@@ -71,7 +71,7 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "37b32d3506079cf9d3ead05692350a0a0f4bb8b4aee0d384614ed9941eea512c"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::angler_drake_has_an_optional_creature_bounce"
   ]

@@ -81,6 +81,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "e973d052576dc01c03c69b9c30d607d02196405846a5d99890cee4f5e2a141c3"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::sandwurm_convergence_protects_its_controller_and_makes_own_end_step_wurms"
 }

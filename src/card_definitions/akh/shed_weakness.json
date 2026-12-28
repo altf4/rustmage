@@ -101,6 +101,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "f122ee3c04cf99ad0d3af2a22232b0625245bc0c4aa5ee2807c216f38f515502"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::shed_weakness_can_leave_or_remove_one_minus_counter_after_pumping"
 }

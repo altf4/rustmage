@@ -121,6 +121,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "36eabae0aa016bd7ade19a71819cf998a34e4d8036ac239a21e1d532e641cf53"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::greatmaw_removes_only_one_other_counter_when_a_batch_is_put_on_it"
 }

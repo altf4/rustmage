@@ -56,6 +56,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "a7bedac504adecf68dc89731dec156960f1f48a1a385bbb9e9b5ae755169ba3b"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::sweltering_suns_sweeps_both_creature_cohorts_and_can_cycle"
 }

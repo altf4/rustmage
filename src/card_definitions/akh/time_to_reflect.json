@@ -111,7 +111,7 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "79325fc400b13b2fbf3e7f424517c33919f830f845ae212ae664493a894b284b"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/akh_white_blue_cards.rs::trueheart_blocks_two_and_time_to_reflect_needs_a_zombie_partner"
   ]

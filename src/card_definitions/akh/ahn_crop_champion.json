@@ -66,6 +66,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "a02c4f473c203ebe2bee078b59ddd330e1bf42d811f0be0928c43c06fbdda9b0"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::ahn_crop_champion_untaps_other_controlled_creatures_on_exert"
 }

@@ -121,6 +121,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "657b80f11fa55c90ace84d6acf3418b5b4721d98bce1eb820dbed28f2bde5b02"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::consuming_fervor_grants_the_bearers_upkeep_trigger"
 }

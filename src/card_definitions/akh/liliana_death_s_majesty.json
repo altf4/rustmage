@@ -101,6 +101,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "4625e86100e905f8bc157945e2cd4e0eb026288cd630e96868996095fdbf83c5"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::deaths_majesty_mills_and_adds_zombie_characteristics_before_destroying_non_zombies"
 }

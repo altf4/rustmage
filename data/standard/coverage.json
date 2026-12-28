@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "f9d3c5e03479c4a967c11711c260b078b3210f881eb265430813be580dc3d5d9",
+  "catalogue_version": "a94c85114436d2ee047a164585b8a480882efeb5520ebd7b2bff0e730ac7a737",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 16356,
+  "implemented_total": 16496,
   "token_definitions": 449,
   "emblem_definitions": 50,
   "adventure_definitions": 116,
@@ -131029,6 +131029,1126 @@
       "implemented": true,
       "implementation": "typed_rust",
       "definition": "src/card_definitions/akh/watchers_of_the_dead.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Angel of Sanctions",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/angel_of_sanctions.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Angler Drake",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/angler_drake.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Anointed Procession",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/anointed_procession.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Approach of the Second Sun",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/approach_of_the_second_sun.rs",
+      "set": "akh"
+    },
+    {
+      "name": "As Foretold",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/as_foretold.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Aven Mindcensor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/aven_mindcensor.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Aven Wind Guide",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/aven_wind_guide.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Cast Out",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/cast_out.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Censor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/censor.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Commit // Memory",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/commit_memory.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Companion of the Trials",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/companion_of_the_trials.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Curator of Mysteries",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/curator_of_mysteries.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Devoted Crop-Mate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/devoted_crop_mate.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Drake Haven",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/drake_haven.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Dusk // Dawn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/dusk_dawn.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Failure // Comply",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/failure_comply.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Gideon of the Trials",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/gideon_of_the_trials.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Gideon's Intervention",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/gideon_s_intervention.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Gideon's Resolve",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/gideon_s_resolve.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Gideon, Martial Paragon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/gideon_martial_paragon.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Glory-Bound Initiate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/glory_bound_initiate.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Glyph Keeper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/glyph_keeper.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Gust Walker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/gust_walker.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Hekma Sentinels",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/hekma_sentinels.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Kefnet the Mindful",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/kefnet_the_mindful.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Labyrinth Guardian",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/labyrinth_guardian.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Lay Claim",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/lay_claim.rs",
+      "set": "akh"
+    },
+    {
+      "name": "New Perspectives",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/new_perspectives.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Oketra the True",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/oketra_the_true.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Oketra's Attendant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/oketra_s_attendant.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Open into Wonder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/open_into_wonder.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Protection of the Hekma",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/protection_of_the_hekma.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Pull from Tomorrow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/pull_from_tomorrow.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Rhet-Crop Spearmaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/rhet_crop_spearmaster.rs",
+      "set": "akh"
+    },
+    {
+      "name": "River Serpent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/river_serpent.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Sacred Excavation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/sacred_excavation.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Seraph of the Suns",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/seraph_of_the_suns.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Tah-Crop Elite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/tah_crop_elite.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Temmet, Vizier of Naktamun",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/temmet_vizier_of_naktamun.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Time to Reflect",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/time_to_reflect.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Trial of Knowledge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/trial_of_knowledge.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Trial of Solidarity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/trial_of_solidarity.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Trueheart Duelist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/trueheart_duelist.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Vizier of Deferment",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/vizier_of_deferment.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Vizier of Many Faces",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/vizier_of_many_faces.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Vizier of Remedies",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/vizier_of_remedies.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Zenith Seeker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/zenith_seeker.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Ahn-Crop Crasher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/ahn_crop_crasher.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Archfiend of Ifnir",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/archfiend_of_ifnir.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Baleful Ammit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/baleful_ammit.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Battlefield Scavenger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/battlefield_scavenger.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Bloodrage Brawler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/bloodrage_brawler.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Bontu the Glorified",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/bontu_the_glorified.rs",
+      "set": "akh"
+    },
+    {
+      "name": "By Force",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/by_force.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Combat Celebrant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/combat_celebrant.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Consuming Fervor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/consuming_fervor.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Cruel Reality",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/cruel_reality.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Cut // Ribbons",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/cut_ribbons.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Deem Worthy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/deem_worthy.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Desiccated Naga",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/desiccated_naga.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Dispossess",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/dispossess.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Dread Wanderer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/dread_wanderer.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Emberhorn Minotaur",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/emberhorn_minotaur.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Faith of the Devoted",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/faith_of_the_devoted.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Flameblade Adept",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/flameblade_adept.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Glorious End",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/glorious_end.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Glorybringer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/glorybringer.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Grim Strider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/grim_strider.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Harsh Mentor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/harsh_mentor.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Hazoret the Fervent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/hazoret_the_fervent.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Hazoret's Favor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/hazoret_s_favor.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Heart-Piercer Manticore",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/heart_piercer_manticore.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Horror of the Broken Lands",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/horror_of_the_broken_lands.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Insult // Injury",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/insult_injury.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Lay Bare the Heart",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/lay_bare_the_heart.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Liliana's Influence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/liliana_s_influence.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Liliana's Mastery",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/liliana_s_mastery.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Liliana, Death Wielder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/liliana_death_wielder.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Liliana, Death's Majesty",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/liliana_death_s_majesty.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Limits of Solidarity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/limits_of_solidarity.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Lord of the Accursed",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/lord_of_the_accursed.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Merciless Javelineer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/merciless_javelineer.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Nef-Crop Entangler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/nef_crop_entangler.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Neheb, the Worthy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/neheb_the_worthy.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Nest of Scarabs",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/nest_of_scarabs.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Never // Return",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/never_return.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Pitiless Vizier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/pitiless_vizier.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Plague Belcher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/plague_belcher.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Ruthless Sniper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/ruthless_sniper.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Shadow of the Grave",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/shadow_of_the_grave.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Soul-Scar Mage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/soul_scar_mage.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Stir the Sands",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/stir_the_sands.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Sweltering Suns",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/sweltering_suns.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Trespasser's Curse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/trespasser_s_curse.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Trial of Ambition",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/trial_of_ambition.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Trial of Zeal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/trial_of_zeal.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Trueheart Twins",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/trueheart_twins.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Warfire Javelineer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/warfire_javelineer.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Ahn-Crop Champion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/ahn_crop_champion.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Benefaction of Rhonas",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/benefaction_of_rhonas.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Bitterblade Warrior",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/bitterblade_warrior.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Bounty of the Luxa",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/bounty_of_the_luxa.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Champion of Rhonas",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/champion_of_rhonas.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Channeler Initiate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/channeler_initiate.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Crocodile of the Crossing",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/crocodile_of_the_crossing.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Decimator Beetle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/decimator_beetle.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Defiant Greatmaw",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/defiant_greatmaw.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Destined // Lead",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/destined_lead.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Exemplar of Strength",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/exemplar_of_strength.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Hapatra's Mark",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/hapatra_s_mark.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Hapatra, Vizier of Poisons",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/hapatra_vizier_of_poisons.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Harvest Season",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/harvest_season.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Heaven // Earth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/heaven_earth.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Honored Crop-Captain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/honored_crop_captain.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Honored Hydra",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/honored_hydra.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Hooded Brawler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/hooded_brawler.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Khenra Charioteer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/khenra_charioteer.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Manglehorn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/manglehorn.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Mouth // Feed",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/mouth_feed.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Nissa, Steward of Elements",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/nissa_steward_of_elements.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Onward // Victory",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/onward_victory.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Prepare // Fight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/prepare_fight.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Prowling Serpopard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/prowling_serpopard.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Rags // Riches",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/rags_riches.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Reduce // Rubble",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/reduce_rubble.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Rhonas the Indomitable",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/rhonas_the_indomitable.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Samut, Voice of Dissent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/samut_voice_of_dissent.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Sandwurm Convergence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/sandwurm_convergence.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Scaled Behemoth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/scaled_behemoth.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Shadowstorm Vizier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/shadowstorm_vizier.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Shed Weakness",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/shed_weakness.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Shefet Monitor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/shefet_monitor.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Sixth Sense",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/sixth_sense.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Spring // Mind",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/spring_mind.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Start // Finish",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/start_finish.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Synchronized Strike",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/synchronized_strike.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Trial of Strength",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/trial_of_strength.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Watchful Naga",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/watchful_naga.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Wayward Servant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/wayward_servant.rs",
+      "set": "akh"
+    },
+    {
+      "name": "Weaver of Currents",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/akh/weaver_of_currents.rs",
       "set": "akh"
     }
   ]

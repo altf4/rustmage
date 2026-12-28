@@ -91,6 +91,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "4e035b0f60df907e50bc5a01d3668bb07da590bc71a36775b5e03562c1e29396"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::soul_scar_replaces_shock_with_counters_even_when_the_placement_is_prohibited"
 }

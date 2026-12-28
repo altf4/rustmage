@@ -81,6 +81,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "4391e9df1a7c75f77f3606b595faa1b4c4e017c12bb67fe09d16ac82f5c21858"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::bloodrage_brawler_discards_while_grim_strider_recalculates"
 }

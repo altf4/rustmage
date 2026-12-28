@@ -121,6 +121,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "2e2b7d6d36579a95f36337c6a42041467d5fab5c7d9b8d511672494897bb1ef3"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::sixth_sense_lets_an_opposing_enchanted_creature_controller_draw"
 }

@@ -81,6 +81,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "ed8c9a4e28c2b2db214387fa2deda89ef312ac549b58aa7c21d9813711fb0e35"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::dread_wanderer_returns_tapped_only_at_the_live_hand_threshold"
 }

@@ -66,6 +66,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "3304f7c7019a45ba7cc70d1a1878e40dd3c6d517817df6f055580253dc3b8bbf"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_green_gold_cards.rs::hapatras_mark_grants_hexproof_and_removes_only_minus_counters"
 }

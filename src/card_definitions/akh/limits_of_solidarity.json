@@ -81,6 +81,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "873dfa4fc6b0ca2e60a8a7f864599107149b0661200dde7d9ccf22e26af8c511"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::limits_of_solidarity_returns_control_at_cleanup_and_can_cycle"
 }

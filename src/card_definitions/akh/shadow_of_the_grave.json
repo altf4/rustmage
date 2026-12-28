@@ -76,6 +76,6 @@
     "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
     "oracle_text_sha256": "0c2a72b569ee35c60db7f9f5b63791e0a674384f9d2aaffe9e7004fc40d50c99"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_black_red_cards.rs::shadow_recovers_a_cycling_discard_and_excludes_an_unrelated_graveyard_card"
 }
