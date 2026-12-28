@@ -15,7 +15,11 @@ use std::collections::{BTreeMap, BTreeSet};
 
 mod akh_choices;
 mod akh_combat;
+mod akh_counter_limited_cast;
+mod akh_cycling;
 mod akh_damage;
+mod akh_embalm_copy;
+mod akh_opponent_choices;
 mod akh_search;
 mod announcements;
 mod batches;
@@ -418,4 +422,18 @@ fn akh_choice_rules_forks() {
     let mut audit = Audit::default();
     akh_choices::exercise(&mut audit);
     audit.check(&[K::CardName, K::EffectChoice, K::EffectLibrarySelection, K::ResolutionCasts]);
+}
+
+#[test]
+fn akh_counter_limited_cast_forks() {
+    let mut audit = Audit::default();
+    akh_counter_limited_cast::exercise(&mut audit);
+    audit.check(&[K::Priority, K::PayCosts]);
+}
+
+#[test]
+fn akh_opponent_choice_forks() {
+    let mut audit = Audit::default();
+    akh_opponent_choices::exercise(&mut audit);
+    audit.check(&[K::EffectChoice, K::HandCardChoice]);
 }
