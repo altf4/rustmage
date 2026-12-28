@@ -619,7 +619,7 @@ fn dune_diviner_uses_an_untapped_desert_separately_from_its_mana() {
         ability: 0,
         counter_payment: Counters::default(),
     };
-    reject(&mut game, announce);
+    reject(&mut game, announce.clone());
     let land = put(&mut game, player, "Forest", Zone::Battlefield);
     act(&mut game, announce);
     let desert_ref = game.object_ref(desert);
@@ -1205,7 +1205,7 @@ fn unraveling_mummy_grants_either_keyword_only_to_attacking_zombies() {
         ability: 0,
         counter_payment: Counters::default(),
     };
-    reject(&mut game, announce);
+    reject(&mut game, announce.clone());
     begin_combat(&mut game);
     for card in [zombie, bear] {
         act(&mut game, Action::Attack { card });
