@@ -68,6 +68,7 @@ fn gideons_defeat_distinguishes_a_white_attacking_gideon_from_other_creatures() 
         act(&mut game, Action::Attack { card });
     }
     act(&mut game, Action::FinishAttackers);
+    game.state.players[P.index()].mana = [1, 0, 0, 0, 0, 0];
     act(&mut game, Action::AnnounceCast { card: defeat });
     reject(
         &mut game,
@@ -134,7 +135,7 @@ fn hour_of_revelation_discounts_at_ten_and_destroys_all_nonlands() {
     let mut game = scenario(P);
     let spell = put(&mut game, P, "Hour of Revelation", Zone::Hand);
     let land = put(&mut game, P.other(), "Island", Zone::Battlefield);
-    let knight = put(&mut game, P, "Darksteel Myr", Zone::Battlefield);
+    let indestructible = put(&mut game, P, "Darksteel Colossus", Zone::Battlefield);
     let mut others: Vec<_> = (0..8)
         .map(|index| {
             put(
@@ -158,7 +159,7 @@ fn hour_of_revelation_discounts_at_ten_and_destroys_all_nonlands() {
     for id in others {
         assert_eq!(game.object_view(id).zone, Zone::Graveyard);
     }
-    for id in [land, knight] {
+    for id in [land, indestructible] {
         assert_eq!(game.object_view(id).zone, Zone::Battlefield);
     }
 }

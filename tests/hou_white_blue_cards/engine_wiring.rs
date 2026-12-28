@@ -79,6 +79,7 @@ fn farm_targets_combat_and_market_draws_discards_and_exiles() {
     pass_pair(&mut game);
     act(&mut game, Action::Attack { card: attacker });
     act(&mut game, Action::FinishAttackers);
+    game.state.players[P.index()].mana = [1, 0, 0, 0, 0, 2];
     act(&mut game, split(SplitHalf::Left));
     reject(
         &mut game,
@@ -104,6 +105,7 @@ fn farm_targets_combat_and_market_draws_discards_and_exiles() {
 
     game.begin_step(Step::Main2);
     game.give_priority();
+    game.state.players[P.index()].mana = [1, 1, 0, 0, 0, 2];
     reject(&mut game, split(SplitHalf::Left));
     act(&mut game, split(SplitHalf::Right));
     pay(&mut game);
@@ -183,6 +185,7 @@ fn champion_and_sunscourge_use_live_or_departed_power_for_their_entry_effects() 
     let mut game = scenario(P);
     let champion = put(&mut game, P, "Champion of Wits", Zone::Hand);
     let growth = put(&mut game, P, "Giant Growth", Zone::Hand);
+    put(&mut game, P, "Forest", Zone::Library);
     cast(&mut game, champion, None);
     pass_pair(&mut game);
     let mut decline = game.clone();
@@ -241,7 +244,8 @@ fn sinuous_striker_grows_then_pays_a_distinct_hand_card_to_eternalize() {
     settle(&mut game);
     let token = game.controlled_token_ids(P).next().unwrap();
     assert_eq!(stats(&game, token), (4, 4));
-    assert!(game.object_view(token).has_subtype("Naga"));
+    assert!(game.object_view(token).has_subtype("Snake"));
+    assert!(game.object_view(token).has_subtype("Warrior"));
     assert!(game.object_view(token).has_subtype("Zombie"));
     assert_eq!(game.object_view(paid).zone, Zone::Graveyard);
     assert_eq!(game.object_view(source).zone, Zone::Exile);

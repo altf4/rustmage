@@ -58,6 +58,7 @@ fn heroism_untaps_and_allows_a_second_distinct_block() {
     }
     act(&mut game, Action::FinishAttackers);
     act(&mut game, Action::Pass);
+    game.state.players[P.other().index()].mana = [1, 0, 0, 0, 0, 1];
     cast(&mut game, trick, Some(Target::Card(blocker)));
     settle(&mut game);
     assert!(!game.object_view(blocker).tapped);
@@ -312,9 +313,12 @@ fn paid_attack_and_activation_exertions_use_actual_avenger_steward_and_vizier() 
     for _ in 0..2 {
         act(&mut game, Action::ChooseAttackExert { exert: true });
     }
-    order_triggers(&mut game);
-    while matches!(game.state.pending, Pending::Targets { .. }) {
-        target(&mut game, other);
+    loop {
+        match game.state.pending {
+            Pending::OrderTriggers { .. } => order_triggers(&mut game),
+            Pending::Targets { .. } => target(&mut game, other),
+            _ => break,
+        }
     }
     settle(&mut game);
     pass_pair(&mut game);
