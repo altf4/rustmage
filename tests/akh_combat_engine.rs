@@ -4,6 +4,142 @@ use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
+const REFLECT: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+            base: &TargetRule::Creature,
+            predicate: &TargetPredicate::AttackingOrBlocking,
+        })),
+        &[Instruction::Exile],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn combat_target_has_an_exact_zombie_partner_in_either_blocking_direction() {
+    let reflect = Card::from_name("Gods Willing").unwrap();
+    let _rules = fixture_rules::activate(&[(reflect, &REFLECT)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let attacking_zombie = put(&mut game, player, "Walking Corpse", Zone::Battlefield);
+    let blocked_by_zombie = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let unrelated_attacker = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let blocking_zombie = put(&mut game, opponent, "Walking Corpse", Zone::Battlefield);
+    let blocked_zombie = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    let unrelated_blocker = put(&mut game, opponent, "Centaur Courser", Zone::Battlefield);
+    let plains = put(&mut game, player, "Plains", Zone::Battlefield);
+    let second_plains = put(&mut game, player, "Plains", Zone::Battlefield);
+    let mountains = [
+        put(&mut game, player, "Mountain", Zone::Battlefield),
+        put(&mut game, player, "Mountain", Zone::Battlefield),
+    ];
+    let shocks = [
+        put(&mut game, player, "Shock", Zone::Hand),
+        put(&mut game, player, "Shock", Zone::Hand),
+    ];
+    let blink = put(&mut game, player, "Cloudshift", Zone::Hand);
+    let spell = spawn(&mut game, player, reflect, Zone::Hand);
+
+    pass_to_attackers(&mut game);
+    for card in [attacking_zombie, blocked_by_zombie, unrelated_attacker] {
+        act(&mut game, Action::Attack { card });
+    }
+    act(&mut game, Action::FinishAttackers);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    for (blocker, attacker) in [
+        (blocking_zombie, blocked_by_zombie),
+        (blocked_zombie, attacking_zombie),
+        (unrelated_blocker, unrelated_attacker),
+    ] {
+        act(&mut game, Action::Block { blocker, attacker });
+    }
+    act(&mut game, Action::FinishBlockers);
+
+    let mut first_menu = game.clone();
+    act(&mut first_menu, Action::TapMana { card: plains });
+    act(&mut first_menu, Action::AnnounceCast { card: spell });
+    for id in [
+        attacking_zombie,
+        blocking_zombie,
+        unrelated_attacker,
+        unrelated_blocker,
+    ] {
+        reject(
+            &mut first_menu,
+            Action::ChooseTarget {
+                target: Target::Card(id),
+            },
+        );
+    }
+    for id in [blocked_by_zombie, blocked_zombie] {
+        assert!(first_menu.legal_actions().contains(&Action::ChooseTarget {
+            target: Target::Card(id)
+        }));
+    }
+
+    for ((mountain, shock), zombie) in mountains
+        .into_iter()
+        .zip(shocks)
+        .zip([attacking_zombie, blocking_zombie])
+    {
+        act(&mut game, Action::TapMana { card: mountain });
+        cast(&mut game, shock, Some(Target::Card(zombie)));
+        settle(&mut game);
+        assert_eq!(game.object_view(zombie).zone, Zone::Graveyard);
+    }
+    for _ in 0..12 {
+        if game.state.step == Step::Main2 {
+            break;
+        }
+        act(&mut game, Action::Pass);
+    }
+    assert_eq!(game.state.step, Step::Main2);
+
+    let mut after_combat = game.clone();
+    act(&mut after_combat, Action::TapMana { card: plains });
+    let mut stale = after_combat.clone();
+    cast(&mut stale, spell, Some(Target::Card(blocked_by_zombie)));
+    let old = stale.object_ref(blocked_by_zombie);
+    act(
+        &mut stale,
+        Action::TapMana {
+            card: second_plains,
+        },
+    );
+    cast(&mut stale, blink, Some(Target::Card(blocked_by_zombie)));
+    settle(&mut stale);
+    assert_ne!(stale.object_ref(blocked_by_zombie), old);
+    assert!(stale.on_battlefield(blocked_by_zombie));
+    assert_eq!(stale.object_view(spell).zone, Zone::Graveyard);
+
+    act(&mut after_combat, Action::AnnounceCast { card: spell });
+    let parent = after_combat.snapshot();
+    for id in [blocked_by_zombie, blocked_zombie] {
+        let target = Action::ChooseTarget {
+            target: Target::Card(id),
+        };
+        let index = after_combat
+            .legal_actions()
+            .iter()
+            .position(|action| *action == target)
+            .unwrap();
+        let mut raw = after_combat.clone();
+        let mut indexed = after_combat.clone();
+        indexed
+            .apply_index(player, after_combat.revision(), index)
+            .unwrap();
+        act(&mut raw, target);
+        assert_eq!(raw.snapshot(), indexed.snapshot());
+        pay(&mut raw);
+        settle(&mut raw);
+        assert_eq!(raw.object_view(id).zone, Zone::Exile);
+        raw.restore(&parent).unwrap();
+        assert_eq!(raw.snapshot(), after_combat.snapshot());
+    }
+}
+
 const CELEBRANT: CardRules = CardRules {
     effect: Effect::Creature(4, 1),
     static_groups: &[StaticAbilityGroup {
@@ -220,138 +356,111 @@ fn flying_attack_protection_has_linear_menu_work_with_many_providers_and_flyers(
     }
 }
 
-const REFLECT: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
-            predicate: &TargetPredicate::AttackingOrBlocking,
-        })),
-        &[Instruction::Exile],
-    ),
-    ..CardRules::EMPTY
+const ACTIVATED_CELEBRANT: CardRules = CardRules {
+    keywords: Keywords::HASTE,
+    activated: &[ActivatedAbility {
+        exhaust: false,
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cycling: false,
+        cost: ActivationCost {
+            colored: [1, 0, 0, 0, 0, 0],
+            mana_component: true,
+            tap: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::ExertCost,
+            Instruction::GainLife(PlayerSet::Controller, 1),
+        ],
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CELEBRANT
 };
 
 #[test]
-fn combat_target_has_an_exact_zombie_partner_in_either_blocking_direction() {
-    let reflect = Card::from_name("Gods Willing").unwrap();
-    let _rules = fixture_rules::activate(&[(reflect, &REFLECT)]);
+fn committed_activated_exert_only_marks_the_exact_permanent_in_that_turn() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &ACTIVATED_CELEBRANT)]);
     let player = Player::P0;
     let opponent = player.other();
     let mut game = scenario(player);
-    let attacking_zombie = put(&mut game, player, "Walking Corpse", Zone::Battlefield);
-    let blocked_by_zombie = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
-    let unrelated_attacker = put(&mut game, player, "Bear Cub", Zone::Battlefield);
-    let blocking_zombie = put(&mut game, opponent, "Walking Corpse", Zone::Battlefield);
-    let blocked_zombie = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
-    let unrelated_blocker = put(&mut game, opponent, "Centaur Courser", Zone::Battlefield);
+    let celebrant = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
     let plains = put(&mut game, player, "Plains", Zone::Battlefield);
     let second_plains = put(&mut game, player, "Plains", Zone::Battlefield);
-    let mountains = [
-        put(&mut game, player, "Mountain", Zone::Battlefield),
-        put(&mut game, player, "Mountain", Zone::Battlefield),
-    ];
-    let shocks = [
-        put(&mut game, player, "Shock", Zone::Hand),
-        put(&mut game, player, "Shock", Zone::Hand),
-    ];
+    let forest = put(&mut game, player, "Forest", Zone::Battlefield);
+    let untap = put(&mut game, player, "Stony Strength", Zone::Hand);
     let blink = put(&mut game, player, "Cloudshift", Zone::Hand);
-    let spell = spawn(&mut game, player, reflect, Zone::Hand);
-
-    pass_to_attackers(&mut game);
-    for card in [attacking_zombie, blocked_by_zombie, unrelated_attacker] {
-        act(&mut game, Action::Attack { card });
-    }
-    act(&mut game, Action::FinishAttackers);
-    act(&mut game, Action::Pass);
-    act(&mut game, Action::Pass);
-    for (blocker, attacker) in [
-        (blocking_zombie, blocked_by_zombie),
-        (blocked_zombie, attacking_zombie),
-        (unrelated_blocker, unrelated_attacker),
-    ] {
-        act(&mut game, Action::Block { blocker, attacker });
-    }
-    act(&mut game, Action::FinishBlockers);
-
-    let mut first_menu = game.clone();
-    act(&mut first_menu, Action::TapMana { card: plains });
-    act(&mut first_menu, Action::AnnounceCast { card: spell });
-    for id in [
-        attacking_zombie,
-        blocking_zombie,
-        unrelated_attacker,
-        unrelated_blocker,
-    ] {
-        reject(
-            &mut first_menu,
-            Action::ChooseTarget {
-                target: Target::Card(id),
-            },
-        );
-    }
-    for id in [blocked_by_zombie, blocked_zombie] {
-        assert!(first_menu.legal_actions().contains(&Action::ChooseTarget {
-            target: Target::Card(id)
-        }));
-    }
-
-    for ((mountain, shock), zombie) in mountains
-        .into_iter()
-        .zip(shocks)
-        .zip([attacking_zombie, blocking_zombie])
-    {
-        act(&mut game, Action::TapMana { card: mountain });
-        cast(&mut game, shock, Some(Target::Card(zombie)));
-        settle(&mut game);
-        assert_eq!(game.object_view(zombie).zone, Zone::Graveyard);
-    }
-    for _ in 0..12 {
-        if game.state.step == Step::Main2 {
-            break;
-        }
-        act(&mut game, Action::Pass);
-    }
-    assert_eq!(game.state.step, Step::Main2);
-
-    let mut after_combat = game.clone();
-    act(&mut after_combat, Action::TapMana { card: plains });
-    let mut stale = after_combat.clone();
-    cast(&mut stale, spell, Some(Target::Card(blocked_by_zombie)));
-    let old = stale.object_ref(blocked_by_zombie);
+    let source = game.object_ref(celebrant);
+    game.state.players[player.index()].mana = [0; 6];
+    act(&mut game, Action::TapMana { card: plains });
     act(
-        &mut stale,
-        Action::TapMana {
-            card: second_plains,
+        &mut game,
+        Action::AnnounceActivate {
+            card: celebrant,
+            ability: 0,
+            counter_payment: Counters::default(),
         },
     );
-    cast(&mut stale, blink, Some(Target::Card(blocked_by_zombie)));
-    settle(&mut stale);
-    assert_ne!(stale.object_ref(blocked_by_zombie), old);
-    assert!(stale.on_battlefield(blocked_by_zombie));
-    assert_eq!(stale.object_view(spell).zone, Zone::Graveyard);
+    assert!(game.observe(player).exerted_this_turn.is_empty());
+    pay(&mut game);
+    assert_eq!(game.observe(player).exerted_this_turn, [source]);
+    assert_eq!(game.observe(opponent).exerted_this_turn, [source]);
+    settle(&mut game);
 
-    act(&mut after_combat, Action::AnnounceCast { card: spell });
-    let parent = after_combat.snapshot();
-    for id in [blocked_by_zombie, blocked_zombie] {
-        let target = Action::ChooseTarget {
-            target: Target::Card(id),
+    for blink_source in [false, true] {
+        let mut branch = game.clone();
+        let (land, spell) = if blink_source {
+            (second_plains, blink)
+        } else {
+            (forest, untap)
         };
-        let index = after_combat
-            .legal_actions()
-            .iter()
-            .position(|action| *action == target)
-            .unwrap();
-        let mut raw = after_combat.clone();
-        let mut indexed = after_combat.clone();
-        indexed
-            .apply_index(player, after_combat.revision(), index)
-            .unwrap();
-        act(&mut raw, target);
-        assert_eq!(raw.snapshot(), indexed.snapshot());
-        pay(&mut raw);
-        settle(&mut raw);
-        assert_eq!(raw.object_view(id).zone, Zone::Exile);
-        raw.restore(&parent).unwrap();
-        assert_eq!(raw.snapshot(), after_combat.snapshot());
+        act(&mut branch, Action::TapMana { card: land });
+        cast(&mut branch, spell, Some(Target::Card(celebrant)));
+        settle(&mut branch);
+        assert_eq!(branch.object_ref(celebrant) != source, blink_source);
+        assert!(!branch.object_view(celebrant).tapped);
+        assert_eq!(
+            branch.observe(player).exerted_this_turn.is_empty(),
+            blink_source
+        );
+        assert_eq!(branch.observe(player).exertions.is_none(), blink_source);
+        pass_to_attackers(&mut branch);
+        act(&mut branch, Action::Attack { card: celebrant });
+        act(&mut branch, Action::FinishAttackers);
+        assert_eq!(
+            branch.state.pending == (Pending::AttackExert { player }),
+            blink_source
+        );
     }
+
+    let original_turn = game.state.turn;
+    for _ in 0..40 {
+        if game.state.turn > original_turn
+            && game.state.active == player
+            && game.state.step == Step::Main1
+        {
+            break;
+        }
+        let action = match game.state.pending {
+            Pending::Attackers => Action::FinishAttackers,
+            Pending::Blockers => Action::FinishBlockers,
+            _ => Action::Pass,
+        };
+        act(&mut game, action);
+    }
+    assert!(game.state.turn > original_turn);
+    assert_eq!(game.state.active, player);
+    assert_eq!(game.state.step, Step::Main1);
+    assert!(game.observe(player).exerted_this_turn.is_empty());
+    assert!(game.observe(player).exertions.is_none());
+    assert!(game.object_view(celebrant).tapped);
+    act(&mut game, Action::TapMana { card: forest });
+    cast(&mut game, untap, Some(Target::Card(celebrant)));
+    settle(&mut game);
+    pass_to_attackers(&mut game);
+    act(&mut game, Action::Attack { card: celebrant });
+    act(&mut game, Action::FinishAttackers);
+    assert_eq!(game.state.pending, Pending::AttackExert { player });
 }
