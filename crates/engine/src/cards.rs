@@ -15697,6 +15697,13 @@ impl ActivatedAbility {
         exerts
     }
     #[doc(hidden)]
+    pub fn player_counter_cost(&self) -> Option<PlayerCounterCost> {
+        match self.program.first() {
+            Some(Instruction::ActivationPlayerCounterCost(cost)) => Some(*cost),
+            _ => None,
+        }
+    }
+    #[doc(hidden)]
     pub fn source_counter_cost(&self) -> Option<CounterKind> {
         match self.program.first() {
             Some(

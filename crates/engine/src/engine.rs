@@ -1295,6 +1295,20 @@ impl PlayerState {
         counters
     }
 
+    fn can_pay_counter_cost(&self, cost: crate::cards::PlayerCounterCost) -> bool {
+        self.player_counter(cost.kind) >= cost.amount
+    }
+
+    fn try_pay_counter_cost(&mut self, cost: crate::cards::PlayerCounterCost) -> bool {
+        if !self.can_pay_counter_cost(cost) {
+            return false;
+        }
+        let mut spent = crate::cards::PlayerCounters::default();
+        spent.set(cost.kind, cost.amount);
+        self.remove_player_counters(spent);
+        true
+    }
+
     fn remove_player_counters(&mut self, counters: crate::cards::PlayerCounters) {
         self.poison_counters = self
             .poison_counters
@@ -12920,6 +12934,7 @@ impl Game {
                 } else {
                     self.complete_optional_source_reflexive();
                     self.complete_optional_source_counters(skip_to);
+                    self.complete_optional_player_counters(skip_to);
                     self.complete_optional_discard_exile_play();
                     self.complete_optional_source_attachment(skip_to);
                 }

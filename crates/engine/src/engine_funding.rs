@@ -953,6 +953,7 @@ fn source_obligations<W: CharacteristicWorld + ?Sized>(
         // The activated ability already exists independently of its source.
         // Only unpaid costs that use that incarnation require it to remain.
         !requires_source(ability)
+            && activations::player_counter_cost_available(world, goal.actor, ability)
     }
 }
 

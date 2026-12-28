@@ -140,6 +140,19 @@ fn simple_loyalty_placement_prohibited<W: ability_world::CharacteristicWorld + ?
         && replacements::counter_kind_prohibited(world, source, CounterKind::Loyalty)
 }
 
+/// A player-counter cost belongs to the actor, even for an acquired activation.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn player_counter_cost_available<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    actor: Player,
+    ability: &ActivatedAbility,
+) -> bool {
+    // These are stack activations. No mana action during the cost window spends this cost.
+    ability
+        .player_counter_cost()
+        .is_none_or(|cost| world.game().state.players[actor.index()].can_pay_counter_cost(cost))
+}
+
 /// Starting restriction reads the same object overlay in actual and funding worlds.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn graveyard_cards_at_least<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -687,6 +700,7 @@ impl Game {
                 && object.controller != actor)
             || (ability.has_use_limit() && object.used_abilities & (1u64 << index) != 0)
             || (ability.cost.life != 0 && i128::from(ability.cost.life) > life)
+            || !player_counter_cost_available(world, actor, ability)
         {
             return false;
         }
@@ -1532,6 +1546,12 @@ impl Game {
             route,
             item.mana_activation_life_increase,
         ));
+        if let Some(cost) = definition.player_counter_cost() {
+            assert!(
+                self.state.players[item.controller.index()].try_pay_counter_cost(cost),
+                "the announced activation's player-counter cost must be payable"
+            );
+        }
         self.record_cast_mana_activation(item, payment, &counter_payment);
         let spent = self.spend_mana_for(item.controller, payment, self.purpose_for_item(item));
         let program = item

@@ -16265,8 +16265,6 @@ impl Game {
                 | Instruction::WaterbendXCost { .. }
                 | Instruction::TapCreaturesForActivationMana
                 | Instruction::ActivationPlayerCounterCost(_)
-                | Instruction::MayPayPlayerCounters { .. }
-                | Instruction::PayPlayerCountersOrSkip { .. }
                 | Instruction::ExertCost => (),
                 Instruction::RemoveCreatureCounterThenDraw => {
                     if self.start_resolution_counter_payment(
@@ -19191,6 +19189,25 @@ impl Game {
                             vec![(grant.grantor, Counters::of(kind, 1))],
                             replacements::ResumeMode::Program,
                         );
+                    }
+                }
+                Instruction::MayPayPlayerCounters { cost, skip } => {
+                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
+                    assert!(skip_to <= resolution.program.len());
+                    if self.state.players[item.controller.index()].can_pay_counter_cost(cost) {
+                        self.state.pending = Pending::EffectOptional {
+                            player: item.controller,
+                            skip_to,
+                        };
+                        return Ok(());
+                    }
+                    self.state.active_resolution_mut().pc = skip_to;
+                }
+                Instruction::PayPlayerCountersOrSkip { cost, skip } => {
+                    if !self.state.players[item.controller.index()].try_pay_counter_cost(cost) {
+                        let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
+                        assert!(skip_to <= resolution.program.len());
+                        self.state.active_resolution_mut().pc = skip_to;
                     }
                 }
                 Instruction::MayPaySourceCounters { kind, amount, skip } => {

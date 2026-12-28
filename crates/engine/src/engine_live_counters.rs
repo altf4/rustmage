@@ -422,6 +422,21 @@ impl Game {
         .then_some(source.id)
     }
 
+    pub(super) fn complete_optional_player_counters(&mut self, skip_to: usize) {
+        let resolution = self.state.active_resolution();
+        let Some(Instruction::MayPayPlayerCounters { cost, .. }) = resolution
+            .program
+            .get(resolution.pc.saturating_sub(1))
+            .copied()
+        else {
+            return;
+        };
+        let payer = resolution.item.controller;
+        if !self.state.players[payer.index()].try_pay_counter_cost(cost) {
+            self.state.active_resolution_mut().pc = skip_to;
+        }
+    }
+
     pub(super) fn complete_optional_source_counters(&mut self, skip_to: usize) {
         let resolution = self.state.active_resolution();
         let Some(Instruction::MayPaySourceCounters { kind, amount, .. }) = resolution
