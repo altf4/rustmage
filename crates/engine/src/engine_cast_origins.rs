@@ -2409,6 +2409,10 @@ impl Game {
             instruction,
             Some(Instruction::CastHandPermanentFreeAtManaValue(_))
         );
+        let qualify_hand_split_card = matches!(
+            instruction,
+            Some(Instruction::CastHandFreeUpToCardManaValue(_))
+        );
         let exact_paid_resolution_offer =
             matches!(instruction, Some(Instruction::CastOneOwnedLinkedPaid(_)));
         let matching_types = if instruction == Some(Instruction::CastHandFreeSharingCastType) {
@@ -2481,6 +2485,16 @@ impl Game {
                 continue;
             }
             let physical = self.state.objects[object.card as usize].card;
+            // Split cards, including Rooms, have both halves' mana values in hand.
+            // Once the card qualifies, use the ordinary rules for choosing a cast face.
+            if qualify_hand_split_card
+                && (physical.split_faces().is_some() || physical.room().is_some())
+                && free
+                    .remaining_mana_value
+                    .is_some_and(|limit| physical.fixed_mana_value() > limit)
+            {
+                continue;
+            }
             if free.allow_lands
                 && (origin != Zone::Graveyard || !graveyard_land_plays_prohibited(self, player))
                 && !ability_world::CharacteristicWorld::direct_entry_prohibited(self, object.card)

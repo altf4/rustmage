@@ -24,7 +24,7 @@ const EXPERTISE: CardRules = CardRules {
         }),
         &[
             Instruction::ReturnToHand,
-            Instruction::CastHandFreeUpTo(AmountValue::Fixed(4)),
+            Instruction::CastHandFreeUpToCardManaValue(AmountValue::Fixed(4)),
         ],
     ),
     ..CardRules::EMPTY
@@ -103,4 +103,50 @@ fn expertise_checks_both_split_halves_before_offering_a_cast_from_hand() {
     assert_eq!(indexed.snapshot(), root);
     settle(&mut game);
     assert_eq!(game.object_view(returned).zone, Zone::Battlefield);
+}
+
+#[test]
+fn newly_created_tokens_are_present_at_the_smaller_expertise_offer() {
+    const SERVO_EXPERTISE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::CreateTokens {
+                    token: Card(5487),
+                    amount: 3,
+                    tapped: false,
+                },
+                Instruction::CastHandFreeUpToCardManaValue(AmountValue::Fixed(3)),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let spell = Card::from_name("Divination").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &SERVO_EXPERTISE)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let expertise = spawn(&mut game, player, spell, Zone::Hand);
+    let split = put(&mut game, player, "Fire // Ice", Zone::Hand);
+    let blast = put(&mut game, player, "Shrapnel Blast", Zone::Hand);
+
+    cast(&mut game, expertise, None);
+    pass_pair(&mut game);
+    assert!(matches!(
+        game.state.pending,
+        Pending::ResolutionCasts { .. }
+    ));
+    assert_eq!(game.controlled_token_ids(player).count(), 3);
+    for face in [CastFace::SplitLeft, CastFace::SplitRight] {
+        let action = free(&game, split, face);
+        reject(&mut game, action);
+    }
+    // The permission now sees a legal way to pay the spell's required artifact sacrifice.
+    assert!(
+        game.legal_actions()
+            .contains(&free(&game, blast, CastFace::Normal))
+    );
+    act(&mut game, Action::FinishResolutionCasts);
+    settle(&mut game);
+    assert_eq!(game.object_view(blast).zone, Zone::Hand);
+    assert_eq!(game.controlled_token_ids(player).count(), 3);
 }
