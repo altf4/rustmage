@@ -13,6 +13,7 @@ use rustmage_core::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
+mod akh_choices;
 mod akh_combat;
 mod akh_damage;
 mod akh_search;
@@ -410,4 +411,11 @@ fn akh_combat_exert_forks() {
     let mut audit = Audit::default();
     akh_combat::exercise(&mut audit);
     audit.check(&[K::AttackExert, K::AttackPayment]);
+}
+
+#[test]
+fn akh_choice_rules_forks() {
+    let mut audit = Audit::default();
+    akh_choices::exercise(&mut audit);
+    audit.check(&[K::CardName, K::EffectChoice, K::EffectLibrarySelection, K::ResolutionCasts]);
 }
