@@ -593,6 +593,10 @@ name = "akh_scenarios"
 path = "tests/suite_akh_scenarios.rs"
 
 [[test]]
+name = "akh_complete_games"
+path = "tests/akh_complete_games.rs"
+
+[[test]]
 name = "hou_scenarios"
 path = "tests/suite_hou_scenarios.rs"
 
