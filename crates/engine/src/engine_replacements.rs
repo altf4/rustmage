@@ -351,6 +351,9 @@ pub struct PlayerCounterPlacementView {
     pub player: Player,
     pub kind: crate::cards::PlayerCounterKind,
     pub amount: u64,
+    /// All still-pending positive kinds when the affected player's event contains several.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub simultaneous: Option<crate::cards::PlayerCounters>,
     pub placed_by: Player,
     /// False for a cost event, including after amount replacements.
     pub effect: bool,
@@ -406,6 +409,36 @@ struct CounterBatch {
 }
 
 impl CounterBatch {
+    fn current_player_events(&self) -> &[player_counter_events::PlayerCounterEvent] {
+        let pending = &self.player_events.events()[self.next_player..];
+        if !self.self_effects.is_empty() {
+            // A self-replacement can split or redirect an individual event.
+            // Its descendants keep independent event identities.
+            return &pending[..1];
+        }
+        // Plain arrivals are staged in APNAP order with at most one row per
+        // kind for each player. Toxic stages one poison total per player.
+        let count = pending
+            .iter()
+            .take_while(|event| event.player == pending[0].player)
+            .count();
+        &pending[..count]
+    }
+
+    fn simultaneous_player_counters(&self) -> Option<crate::cards::PlayerCounters> {
+        let mut counters = crate::cards::PlayerCounters::default();
+        let mut kinds = 0;
+        for event in self
+            .current_player_events()
+            .iter()
+            .filter(|event| event.amount != 0)
+        {
+            counters.set(event.kind, event.amount);
+            kinds += 1;
+        }
+        (kinds > 1).then_some(counters)
+    }
+
     // A replacement can be used at most once for this event. Preserve
     // the original identities across redirected and split events.
     fn remaining_self_effects(
@@ -2038,6 +2071,16 @@ impl Game {
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+fn changes_all_player_counter_kinds(spec: ReplacementSpec) -> bool {
+    matches!(
+        spec,
+        ReplacementSpec::AdditionalPlayerCounterOfEachKind
+            | ReplacementSpec::DoubleCountersPlacedByController { .. }
+            | ReplacementSpec::HalveCountersPlacedByOpponents
+    )
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn modified_player_counters(spec: ReplacementSpec, amount: u64) -> u64 {
     let (factor, add) = match spec {
         ReplacementSpec::PlayerCounters { factor, add, .. } => (factor, add),
@@ -2132,20 +2175,18 @@ impl Game {
                 }))
         })
     }
-    fn player_counter_replacements(
-        &self,
-        player: Player,
-        kind: crate::cards::PlayerCounterKind,
-        placed_by: Player,
-        effect: bool,
-        amount: u64,
-        used: &[(ObjectRef, u16)],
-    ) -> Vec<ReplacementEffectView> {
-        if amount == 0 {
+    fn player_counter_replacements(&self, batch: &CounterBatch) -> Vec<ReplacementEffectView> {
+        let current = &batch.player_events.events()[batch.next_player];
+        if current.amount == 0 {
             return Vec::new();
         }
-        let applied = applied_printed(used);
+        let player = current.player;
+        let placed_by = batch.player_placed_by.unwrap_or(player);
+        let effect = batch.player_effect[player.index()];
+        let applied = applied_printed(&current.applied_external);
+        let mixed = batch.simultaneous_player_counters().is_some();
         let world = self.characteristic_query();
+        let mut whole = Vec::new();
         let mut out = Vec::new();
         for &id in legality_work::rows(&self.state.static_sources) {
             let object = &self.state.objects[id as usize];
@@ -2168,7 +2209,7 @@ impl Game {
                     }
                     ReplacementSpec::FirstPoisonCountersToController => {
                         player == object.controller
-                            && kind == crate::cards::PlayerCounterKind::Poison
+                            && current.kind == crate::cards::PlayerCounterKind::Poison
                     }
                     _ => player_counter_rule_matches(
                         spec,
@@ -2176,7 +2217,7 @@ impl Game {
                         player,
                         placed_by,
                         effect,
-                        kind,
+                        current.kind,
                     ),
                 };
                 if applies
@@ -2187,15 +2228,22 @@ impl Game {
                         |fragment| matches!(fragment, crate::cards::StaticAbilityFragment::Replacement(slot, _) if *slot == ability),
                     )
                 {
-                    out.push(ReplacementEffectView {
+                    let choice = ReplacementEffectView {
                         source: reference,
                         source_card: object.card,
                         ability,
-                    });
+                    };
+                    // CR 616.1g orders the whole event before a replacement
+                    // that applies to just one kind within that event.
+                    if mixed && changes_all_player_counter_kinds(spec) {
+                        whole.push(choice);
+                    } else {
+                        out.push(choice);
+                    }
                 }
             }
         }
-        out
+        if whole.is_empty() { out } else { whole }
     }
 
     fn apply_player_counter_replacement(
@@ -2203,22 +2251,32 @@ impl Game {
         batch: &mut CounterBatch,
         choice: ReplacementEffectView,
     ) {
-        let event = batch.player_events.event_mut(batch.next_player);
         let spec = choice.source_card.replacement_effects()[choice.ability as usize];
-        if spec == ReplacementSpec::FirstPoisonCountersToController {
-            self.state.players[event.player.index()].poison_counters_prohibited_until_cleanup =
-                true;
-            event.applied_poison_limit = true;
-            event.amount = 1;
+        let count = if changes_all_player_counter_kinds(spec) {
+            batch.current_player_events().len()
         } else {
-            event.amount = modified_player_counters(spec, event.amount);
+            1
+        };
+        for index in batch.next_player..batch.next_player + count {
+            let event = batch.player_events.event_mut(index);
+            if event.amount == 0 {
+                continue;
+            }
+            if spec == ReplacementSpec::FirstPoisonCountersToController {
+                self.state.players[event.player.index()].poison_counters_prohibited_until_cleanup =
+                    true;
+                event.applied_poison_limit = true;
+                event.amount = 1;
+            } else {
+                event.amount = modified_player_counters(spec, event.amount);
+            }
+            let id = event.id;
+            assert!(
+                batch
+                    .player_events
+                    .mark_external(id, (choice.source, choice.ability))
+            );
         }
-        let id = event.id;
-        assert!(
-            batch
-                .player_events
-                .mark_external(id, (choice.source, choice.ability))
-        );
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -6104,7 +6162,6 @@ impl Game {
                 Event::Counters(batch) => {
                     if let Some((player, kind)) = current_player_counter(batch, self.state.active) {
                         let event = &batch.player_events.events()[batch.next_player];
-                        let amount = event.amount;
                         if !event.applied_poison_limit
                             && self.turn_poison_prohibition_applies(player, kind)
                         {
@@ -6136,14 +6193,22 @@ impl Game {
                             batch.used.clear();
                             continue;
                         }
-                        let choices = self.player_counter_replacements(
-                            player,
-                            kind,
-                            batch.player_placed_by.unwrap_or(player),
-                            batch.player_effect[player.index()],
-                            amount,
-                            &batch.player_events.events()[batch.next_player].applied_external,
-                        );
+                        // Prohibited kinds cannot be made payable by a replacement
+                        // of the player's remaining simultaneous event (CR 614.17).
+                        let end = batch.next_player + batch.current_player_events().len();
+                        for index in batch.next_player + 1..end {
+                            let event = &batch.player_events.events()[index];
+                            if event.amount != 0
+                                && ((!event.applied_poison_limit
+                                    && self.turn_poison_prohibition_applies(player, event.kind))
+                                    || self.player_counters_prohibited_by_continuous_effect(
+                                        player, event.kind,
+                                    ))
+                            {
+                                batch.player_events.event_mut(index).amount = 0;
+                            }
+                        }
+                        let choices = self.player_counter_replacements(batch);
                         match choices.as_slice() {
                             [] => {
                                 batch.next_player += 1;
@@ -6826,18 +6891,8 @@ impl Game {
             Event::Counters(batch)
                 if current_player_counter(batch, self.state.active).is_some() =>
             {
-                let (player, kind) = current_player_counter(batch, self.state.active)
-                    .or_rollback("current player counter");
-                let amount = batch.player_events.events()[batch.next_player].amount;
                 let choice = self
-                    .player_counter_replacements(
-                        player,
-                        kind,
-                        batch.player_placed_by.unwrap_or(player),
-                        batch.player_effect[player.index()],
-                        amount,
-                        &batch.player_events.events()[batch.next_player].applied_external,
-                    )
+                    .player_counter_replacements(batch)
                     .into_iter()
                     .find(|c| c.source == source && c.ability == ability)
                     .or_rollback("choose replacement");
@@ -7200,18 +7255,7 @@ impl Game {
             Event::Proliferate(b) => self.proliferate_replacements(b),
             Event::Damage(_) => unreachable!("damage choices handled above"),
             Event::Counters(b) if current_player_counter(b, self.state.active).is_some() => {
-                let (player, kind) = match current_player_counter(b, self.state.active) {
-                    Some(value) => value,
-                    None => return false,
-                };
-                self.player_counter_replacements(
-                    player,
-                    kind,
-                    b.player_placed_by.unwrap_or(player),
-                    b.player_effect[player.index()],
-                    b.player_events.events()[b.next_player].amount,
-                    &b.player_events.events()[b.next_player].applied_external,
-                )
+                self.player_counter_replacements(b)
             }
             Event::Counters(b) => {
                 return self
@@ -7414,6 +7458,7 @@ impl Game {
                         player,
                         kind,
                         amount: batch.player_events.events()[batch.next_player].amount,
+                        simultaneous: batch.simultaneous_player_counters(),
                         placed_by: batch.player_placed_by?,
                         effect: batch.player_effect[player.index()],
                     }),
@@ -7424,14 +7469,7 @@ impl Game {
                     effects: if has_self_replacement {
                         Vec::new()
                     } else {
-                        self.player_counter_replacements(
-                            player,
-                            kind,
-                            batch.player_placed_by.unwrap_or(player),
-                            batch.player_effect[player.index()],
-                            batch.player_events.events()[batch.next_player].amount,
-                            &batch.player_events.events()[batch.next_player].applied_external,
-                        )
+                        self.player_counter_replacements(batch)
                     },
                     damage: None,
                     damage_preventions: Vec::new(),
