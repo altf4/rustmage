@@ -257,3 +257,108 @@ fn two_required_surviving_player_targets_exchange_life_atomically_or_decline() {
     assert_eq!(stale.state.players[0].life, 24);
     assert_eq!(stale.state.players[1].life, 13);
 }
+
+const BLINK_FOR_PIRATE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+            zone: TargetZone::Battlefield,
+            kinds: 1,
+            relation: 0,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        })),
+        &[
+            Instruction::BlinkFollowingPublicMoveRememberExiledSubtype(CreatureType::printed(
+                "Pirate",
+            )),
+            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn choose_entry_type(name: &'static str) -> Action {
+    Action::ChooseEntryValue {
+        value: EntryChoiceValue::CreatureType(CreatureType::printed(name)),
+    }
+}
+
+#[test]
+fn blink_remembers_successfully_exiled_subtype_across_the_owners_new_entry_choice() {
+    let blink = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(blink, &BLINK_FOR_PIRATE)]);
+    let owner = Player::P0;
+    let actor = owner.other();
+    for (before, after, drawn) in [("Pirate", "Bear", 1), ("Bear", "Pirate", 0)] {
+        let mut game = scenario(owner);
+        let automaton = put(&mut game, owner, "Adaptive Automaton", Zone::Hand);
+        cast(&mut game, automaton, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        act(&mut game, choose_entry_type(before));
+        assert!(game.object_view(automaton).has_subtype(before));
+        let exact = game.object_ref(automaton);
+        game.change_controller(exact, actor);
+
+        let spell = spawn(&mut game, actor, blink, Zone::Hand);
+        act(&mut game, Action::Pass);
+        cast(&mut game, spell, Some(Target::Card(automaton)));
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.state.pending, Pending::EntryValue { player: owner });
+        assert_eq!(game.object_view(automaton).zone, Zone::Exile);
+        assert_eq!(game.state.players[actor.index()].cards_drawn_this_turn, 0);
+
+        let choice = choose_entry_type(after);
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|option| *option == choice)
+            .unwrap();
+        let saved = game.snapshot();
+        let mut indexed = game.clone();
+        indexed.apply_index(owner, game.revision(), index).unwrap();
+        act(&mut game, choice.clone());
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        assert_eq!(game.object_view(automaton).controller, owner);
+        assert!(game.object_view(automaton).has_subtype(after));
+        assert_ne!(game.object_ref(automaton), exact);
+        assert_eq!(
+            game.state.players[actor.index()].cards_drawn_this_turn,
+            drawn
+        );
+        indexed.restore(&saved).unwrap();
+        act(&mut indexed, choice);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+    }
+}
+
+#[test]
+fn a_pirate_token_that_cannot_return_still_supplies_the_blink_exile_receipt() {
+    let blink = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(blink, &BLINK_FOR_PIRATE)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let pirate = spawn(
+        &mut game,
+        player,
+        Card::from_catalogue_id(9839),
+        Zone::Battlefield,
+    );
+    assert!(game.object_view(pirate).has_subtype("Pirate"));
+    assert!(game.object_view(pirate).is_token());
+    let spell = spawn(&mut game, player, blink, Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(pirate)));
+
+    let mut stale = game.clone();
+    stale.move_object(pirate, Zone::Graveyard);
+    settle(&mut stale);
+    assert_eq!(stale.state.players[player.index()].cards_drawn_this_turn, 0);
+
+    settle(&mut game);
+    assert_ne!(game.object_view(pirate).zone, Zone::Battlefield);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+}

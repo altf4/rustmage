@@ -5190,6 +5190,9 @@ pub enum Instruction {
     BlinkFollowingPublicMove {
         all_groups: bool,
     },
+    /// Blink to the owner's control, counting actual exiles whose departing
+    /// object had this creature type (even if it cannot return).
+    BlinkFollowingPublicMoveRememberExiledSubtype(CreatureType),
     BlinkImmediately {
         counter: Option<(CounterKind, u64)>,
         tapped: bool,

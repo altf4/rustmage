@@ -10113,6 +10113,9 @@ impl Game {
                 Instruction::BlinkFollowingPublicMove { .. } => {
                     self.blink_following_public_move(&item)
                 }
+                Instruction::BlinkFollowingPublicMoveRememberExiledSubtype(kind) => {
+                    self.blink_following_public_move_remember_exile(&item, kind)
+                }
                 Instruction::BlinkImmediately { counter, tapped } => {
                     self.blink_immediately(&item, counter, tapped)
                 }
