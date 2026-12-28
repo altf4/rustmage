@@ -2366,6 +2366,7 @@ impl Game {
                                     instruction,
                                     Instruction::LoseLife(PlayerSet::EventObjectController, _)
                                         | Instruction::Draw(PlayerSet::EventObjectController, _)
+                                        | Instruction::DamageEventObjectController(_)
                                 )
                             })
                         }
