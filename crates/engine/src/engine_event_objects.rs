@@ -594,6 +594,14 @@ fn event_copy_recipe(view: &ObjectView) -> CopyRecipe {
     view.copy_recipe
         .unwrap_or_else(|| CopyRecipe::new(view.card))
 }
+
+struct EventDepartureFacts<'a> {
+    stats: CreatureComparisonFacts,
+    damage: DamageSource,
+    recipe: CopyRecipe,
+    counters: &'a Counters,
+    mana_value: Option<u64>,
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     fn event_fact_packets(&self) -> impl Iterator<Item = &SpellView> {
@@ -865,38 +873,61 @@ impl Game {
                 Some((packet.id, attached, actor))
             })
             .collect();
-        let facts: Vec<_> = before
-            .into_iter()
-            .filter(|v| matches!(v.zone, Zone::Battlefield | Zone::Stack))
-            .filter(|v| {
+        let mut departures = linear::IdIndex::default();
+        for (index, view) in legality_work::rows(&before).iter().enumerate() {
+            #[cfg(feature = "test-support")]
+            record_event_departure_join_rows(1);
+            if matches!(view.zone, Zone::Battlefield | Zone::Stack) {
+                departures.insert(linear::identity(Some(view.reference)), index);
+            }
+        }
+
+        // Collect only facts read by the ordinary packets before reattaching
+        // Aura witnesses. Other packet stores have already captured their own facts.
+        let mut facts = linear::IdMap::<Option<EventDepartureFacts<'_>>>::default();
+        for packet in self.event_fact_packets() {
+            #[cfg(feature = "test-support")]
+            record_event_departure_join_rows(1);
+            let comparison = packet
+                .source_quantity_lki
+                .as_ref()
+                .is_some_and(|q| q.creature_comparison.is_some());
+            let references = [
+                packet.event_object.as_ref().map(|event| event.object),
+                packet
+                    .source
+                    .filter(|_| comparison)
+                    .map(|source| source.object),
+            ];
+            for reference in references.into_iter().flatten() {
                 #[cfg(feature = "test-support")]
                 record_event_departure_join_rows(1);
-                self.event_fact_packets().any(|p| {
-                    #[cfg(feature = "test-support")]
-                    record_event_departure_join_rows(1);
-                    p.event_object
-                        .as_ref()
-                        .is_some_and(|e| e.object == v.reference)
-                        || (p.source.is_some_and(|source| source.object == v.reference)
-                            && p.source_quantity_lki
-                                .as_ref()
-                                .is_some_and(|q| q.creature_comparison.is_some()))
-                })
-            })
-            .map(|v| {
-                (
-                    v.reference,
-                    CreatureComparisonFacts::from_view(v),
-                    actor(v),
-                    event_copy_recipe(v),
-                    &v.counters,
-                    (v.zone == Zone::Battlefield).then(|| self.object_mana_value(v.id)),
-                )
-            })
-            .collect();
-        if facts.is_empty() && attachments.is_empty() {
+                let key = linear::identity(Some(reference));
+                if let Some(index) = departures.get(key) {
+                    facts.entry(key).get_or_insert_with(|| {
+                        let view = before[index];
+                        EventDepartureFacts {
+                            stats: CreatureComparisonFacts::from_view(view),
+                            damage: actor(view),
+                            recipe: event_copy_recipe(view),
+                            counters: &view.counters,
+                            mana_value: (view.zone == Zone::Battlefield)
+                                .then(|| self.object_mana_value(view.id)),
+                        }
+                    });
+                }
+            }
+        }
+        if facts.values().is_empty() && attachments.is_empty() {
             return;
         }
+        let lookup_facts = |object| {
+            #[cfg(feature = "test-support")]
+            record_event_departure_join_rows(1);
+            facts
+                .get(linear::identity(Some(object)))
+                .and_then(Option::as_ref)
+        };
         for p in self.event_fact_packets_mut() {
             if let Some(&(_, attached, damage)) = attachments.iter().find(|row| row.0 == p.id) {
                 p.source_attachment = attached;
@@ -912,21 +943,19 @@ impl Game {
             }
             if let Some(q) = &mut p.source_quantity_lki
                 && q.creature_comparison.is_some()
-                && let Some((_, stats, _, _, _, _)) = facts.iter().find(|(r, _, _, _, _, _)| {
-                    #[cfg(feature = "test-support")]
-                    record_event_departure_join_rows(1);
-                    p.source.is_some_and(|source| *r == source.object)
-                })
+                && let Some(source) = p.source
+                && let Some(snapshot) = lookup_facts(source.object)
             {
-                q.creature_comparison = Some(*stats);
+                q.creature_comparison = Some(snapshot.stats);
             }
             if let Some(e) = &mut p.event_object
-                && let Some((_, stats, damage, recipe, counters, mana_value)) =
-                    facts.iter().find(|(r, _, _, _, _, _)| {
-                        #[cfg(feature = "test-support")]
-                        record_event_departure_join_rows(1);
-                        *r == e.object
-                    })
+                && let Some(EventDepartureFacts {
+                    stats,
+                    damage,
+                    recipe,
+                    counters,
+                    mana_value,
+                }) = lookup_facts(e.object)
             {
                 if e.subtype_lki.is_some() {
                     e.subtype_lki = Some(damage.facts);
