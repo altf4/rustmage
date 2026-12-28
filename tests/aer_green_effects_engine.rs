@@ -474,17 +474,7 @@ fn attached_artifact_returns_after_leaving_as_a_noncreature_including_a_shared_w
         .last()
         .expect("the Aura sees the departure");
     assert!(trigger.targets.is_empty());
-    assert_eq!(
-        trigger
-            .return_link
-            .as_ref()
-            .unwrap()
-            .cards()
-            .next()
-            .unwrap()
-            .object,
-        arrival
-    );
+    assert_eq!(trigger.return_link.as_ref().unwrap().object, arrival);
     let mut departed_again = destroyed.clone();
     cast(&mut departed_again, exile, Some(Target::Card(artifact)));
     settle(&mut departed_again);
