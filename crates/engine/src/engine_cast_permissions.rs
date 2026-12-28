@@ -325,7 +325,7 @@ impl Game {
             .filter(|state| !state.links.is_empty() || !state.ability_exile_links.is_empty());
         if (linked.is_some() || self.state.entry_values.is_some()) && {
             let prohibited = ability_evaluation::source_cast_name_bans(self, actor, || {
-                self.source_cast_name_bans(actor, linked)
+                self.source_cast_name_bans(actor, linked.map(Box::as_ref))
             });
             !prohibited.is_empty()
                 && linear::name_keys(proposed_name()).any(|key| prohibited.contains(key))
@@ -1749,6 +1749,7 @@ impl Game {
             activation_reductions: None,
             spell_order_costs: None,
             foretold_face,
+            zero_cast_provider: None,
             limited_cast_permission: linked_exile_paid
                 .map(LimitedCastPermission::LinkedExilePaid)
                 .or_else(|| library_top.map(LimitedCastPermission::LibraryTop))
