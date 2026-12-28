@@ -13595,6 +13595,14 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::RevealTargetHandDiscardNonlegendaryNonland => {
+                    if self.start_revealed_hand_kind_choice(
+                        &item,
+                        hand_choices::HandChoiceKind::DiscardRevealedNonlegendaryNonland,
+                    ) {
+                        return Ok(());
+                    }
+                }
                 Instruction::RevealHandDiscard { .. }
                 | Instruction::RevealHandDiscardAtMost { .. }
                 | Instruction::RevealHandDiscardAtLeast { .. } => {

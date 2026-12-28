@@ -7546,6 +7546,8 @@ impl Game {
                         | EffectChoiceKind::DeployRevealedSearchResult { .. }
                         | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
                         | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
+                        | EffectChoiceKind::KeepGraveyardCardsThenExileOthers
+                        | EffectChoiceKind::ChooseCreatureForOpponentToControl
                         | EffectChoiceKind::KeepOneOfKindsThenSacrificeOthers(_)
                         | EffectChoiceKind::KeepNonlandTypesThenSacrifice { .. }
                         | EffectChoiceKind::KeepNonlandThenReturnOthers

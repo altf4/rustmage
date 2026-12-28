@@ -2756,6 +2756,10 @@ pub enum EffectChoiceKind {
     KeepCreaturesByPowerForEachPlayer(i128),
     /// The ability controller saves one creature per player, then the rest are sacrificed.
     KeepOneCreatureForEachPlayerThenSacrifice,
+    /// Each choosing player keeps these exact cards in their graveyard; exile the remainder.
+    KeepGraveyardCardsThenExileOthers,
+    /// Each choosing player chooses a creature for the resolving player to control.
+    ChooseCreatureForOpponentToControl,
     /// Each player keeps one permanent with any of these types before sacrificing the rest.
     KeepOneOfKindsThenSacrificeOthers(u16),
     /// Eligible types for each seat, in artifact, creature, enchantment, planeswalker order.
@@ -8195,6 +8199,7 @@ pub enum Instruction {
         maximum: u64,
         token: Card,
     },
+    RevealTargetHandDiscardNonlegendaryNonland,
     RevealHandDiscard {
         excluded_kinds: u16,
     },

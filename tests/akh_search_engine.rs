@@ -494,3 +494,5 @@ fn blanked_creature_providers_do_not_replace_the_search() {
 }
 
 mod choices;
+
+mod opponent_choices;
