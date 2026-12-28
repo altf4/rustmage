@@ -13981,6 +13981,8 @@ pub enum DepartureSubject {
     AuraOrEquipment,
     SelfOnly,
     Token,
+    /// The departing permanent was owned by the source’s controller.
+    OwnedBySourceController,
     /// The source itself with the required counters, or another object that meets every filter.
     SelfOrOtherMatching,
 }

@@ -10,7 +10,7 @@ const ARTIFACT_RETURN: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             kinds: 16,
-            relation: CastRelation::You,
+            subject: DepartureSubject::OwnedBySourceController,
             nontoken: true,
             destinations: &[Zone::Graveyard],
             ..DepartureRule::ANY

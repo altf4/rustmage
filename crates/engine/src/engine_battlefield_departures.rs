@@ -131,6 +131,7 @@ impl DepartureMatch for DepartureRule {
                 before.has_subtype("Aura") || before.has_subtype("Equipment")
             }
             DepartureSubject::Token => before.is_token(),
+            DepartureSubject::OwnedBySourceController => source.controller == before.owner,
             DepartureSubject::SelfOnly => source.reference == before.reference,
         };
         related
