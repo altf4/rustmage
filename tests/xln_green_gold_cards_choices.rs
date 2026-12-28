@@ -433,6 +433,7 @@ fn avatar_joins_many_pending_toughness_triggers_to_the_exact_departures() {
         );
     }
 
+    eprintln!("ordinary departure join rows at widths 16 and 64: {work:?}");
     assert!(
         work.iter()
             .all(|&(width, inspected)| inspected <= 8 * (width as usize + 1) + 16),

@@ -46,8 +46,11 @@ fn quartermaster_offers_both_equipment_and_vehicle_and_keeps_its_search_private(
     let invalid = put(&mut game, P, "Grizzly Bears", Zone::Library);
     cast(&mut game, source, None);
     pass_pair(&mut game);
+    pass_pair(&mut game);
+    let unchanged_library = game.state.players[P.index()].library.clone();
     let mut decline = game.clone();
     choose_optional(&mut decline, false);
+    assert_eq!(decline.state.players[P.index()].library, unchanged_library);
     assert_eq!(decline.object_view(vehicle).zone, Zone::Library);
     choose_optional(&mut game, true);
     assert!(
