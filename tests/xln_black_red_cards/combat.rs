@@ -231,11 +231,12 @@ fn stampede_pumps_current_attackers_and_grants_own_idle_dinosaurs_trample() {
     let mut game = scenario(Q);
     let attacker = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
     let idle = put(&mut game, P, "Frenzied Raptor", Zone::Battlefield);
-    for _ in 0..3 {
-        put(&mut game, P, "Mountain", Zone::Battlefield);
-    }
+    let lands = [(); 3].map(|()| put(&mut game, P, "Mountain", Zone::Battlefield));
     declare(&mut game, &[attacker]);
     act(&mut game, Action::Pass);
+    for card in lands {
+        act(&mut game, Action::TapMana { card });
+    }
     cast_named(&mut game, P, "Dinosaur Stampede", None);
     settle(&mut game);
     assert_eq!(stats(&game, attacker), (4, 2));
@@ -264,10 +265,7 @@ fn fathom_captain_pays_for_its_distinct_menace_pirate_only_with_nontoken_company
             act(&mut declined, Action::DeclineResolutionMana);
             assert_eq!(tokens(&declined, P, PIRATE), [existing]);
             for land in sources {
-                choose(
-                    &mut game,
-                    |action| matches!(action, Action::ActivateMana { card, .. } if *card == land),
-                );
+                act(&mut game, Action::TapMana { card: land });
             }
             choose(&mut game, |action| {
                 matches!(action, Action::PayResolutionMana { .. })
@@ -379,13 +377,15 @@ fn otepec_reduces_the_dinosaur_spell_and_can_grant_a_dinosaur_haste() {
 fn rigging_runner_uses_actual_raid_history_on_entry() {
     for attacked in [false, true] {
         let mut game = scenario(P);
-        put(&mut game, P, "Mountain", Zone::Battlefield);
+        let land = put(&mut game, P, "Mountain", Zone::Battlefield);
         if attacked {
             let companion = put(&mut game, P, "Bear Cub", Zone::Battlefield);
             declare(&mut game, &[companion]);
             game.begin_step(Step::Main2);
             game.give_priority();
         }
+        game.state.players[P.index()].mana = [0; 6];
+        act(&mut game, Action::TapMana { card: land });
         let runner = cast_named(&mut game, P, "Rigging Runner", None);
         settle(&mut game);
         assert_eq!(

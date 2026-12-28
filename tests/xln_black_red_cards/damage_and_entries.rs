@@ -131,6 +131,12 @@ fn ferocidon_hits_the_other_entrant_controller_and_stops_life_gain() {
     assert_eq!(game.state.players[Q.index()].life, 19);
     assert_eq!(game.state.players[P.index()].life, 20);
     cast_named(&mut game, P, "Healer of the Glade", None);
+    pass_pair(&mut game);
+    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(&mut game, |action| {
+            matches!(action, Action::PutTrigger { .. })
+        });
+    }
     settle(&mut game);
     assert_eq!(game.state.players[P.index()].life, 19);
     game.move_object(ferocidon, Zone::Exile);
