@@ -201,7 +201,7 @@ fn a_permanent_can_gain_its_first_kind_between_targeting_and_resolution() {
     let mut changed = game.clone();
     choose(
         &mut changed,
-        |action| matches!(action, Action::ActivateMana { card, .. } if *card == forest),
+        |action| matches!(action, Action::TapMana { card, .. } if *card == forest),
     );
     cast(&mut changed, veil, Some(Target::Card(target)));
     settle(&mut changed);
@@ -210,14 +210,14 @@ fn a_permanent_can_gain_its_first_kind_between_targeting_and_resolution() {
     let before = game.object_ref(target);
     choose(
         &mut game,
-        |action| matches!(action, Action::ActivateMana { card, .. } if *card == plains),
+        |action| matches!(action, Action::TapMana { card, .. } if *card == plains),
     );
     cast(&mut game, blink, Some(Target::Card(target)));
     pass_pair(&mut game);
     assert_ne!(game.object_ref(target), before);
     choose(
         &mut game,
-        |action| matches!(action, Action::ActivateMana { card, .. } if *card == forest),
+        |action| matches!(action, Action::TapMana { card, .. } if *card == forest),
     );
     cast(&mut game, veil, Some(Target::Card(target)));
     settle(&mut game);
