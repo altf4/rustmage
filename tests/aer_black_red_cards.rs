@@ -603,3 +603,266 @@ fn herald_of_anguish_spends_artifact_as_a_cost_and_demands_end_step_discard() {
     act(&mut game, Action::Discard { card: drop });
     assert_eq!(game.object_view(drop).zone, Zone::Graveyard);
 }
+
+fn alternate_activation_cost(game: &mut Game, card: CardId) {
+    let object = game.object_ref(card);
+    act(game, Action::ChooseAdditionalCost { object });
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(game);
+    }
+}
+
+fn sweep_artifacts(game: &mut Game, spell: CardId) {
+    act(game, Action::AnnounceCast { card: spell });
+    act(game, Action::ChooseMode { mode: 1 });
+    pay(game);
+    pass_pair(game);
+}
+
+fn cast_with_x(game: &mut Game, spell: CardId, targets: &[CardId]) {
+    act(game, Action::AnnounceCast { card: spell });
+    act(
+        game,
+        Action::ChooseX {
+            value: targets.len() as u32,
+        },
+    );
+    for &card in targets {
+        act(game, target(card));
+    }
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(game, Action::FinishTargets);
+    }
+    pay(game);
+}
+
+#[test]
+fn gremlin_infestation_tracks_the_artifacts_controller_and_its_departure() {
+    let mut game = scenario(P);
+    let aura = put(&mut game, P, "Gremlin Infestation", Zone::Hand);
+    let host = put(&mut game, P, "Mind Stone", Zone::Battlefield);
+    let other = put(&mut game, Q, "Short Bow", Zone::Battlefield);
+    let exchange = put(&mut game, P, "Role Reversal", Zone::Hand);
+    let sweep = put(&mut game, P, "Cleansing Nova", Zone::Hand);
+    cast(&mut game, aura, Some(Target::Card(host)));
+    settle(&mut game);
+    announce(
+        &mut game,
+        exchange,
+        &[Target::Card(host), Target::Card(other)],
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(host).controller, Q);
+
+    let mut departure = game.clone();
+    sweep_artifacts(&mut departure, sweep);
+    settle(&mut departure);
+    assert_eq!(departure.object_view(aura).zone, Zone::Graveyard);
+    assert_eq!(departure.object_view(host).zone, Zone::Graveyard);
+    let tokens: Vec<_> = departure.controlled_token_ids(P).collect();
+    assert_eq!(tokens.len(), 1);
+    assert_eq!(
+        departure.object_view(tokens[0]).card,
+        Card::from_catalogue_id(17718)
+    );
+
+    reach(&mut game, |game| {
+        game.state.step == Step::End && !game.state.stack.is_empty()
+    });
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 20);
+    assert_eq!(game.state.players[Q.index()].life, 18);
+}
+
+#[test]
+fn midnight_entourage_buffs_other_allies_and_observes_simultaneous_deaths() {
+    let mut game = scenario(P);
+    let lord = put(&mut game, P, "Midnight Entourage", Zone::Battlefield);
+    let allied = put(&mut game, P, "Gifted Aetherborn", Zone::Battlefield);
+    let opposing = put(&mut game, Q, "Gifted Aetherborn", Zone::Battlefield);
+    let judgment = put(&mut game, P, "Day of Judgment", Zone::Hand);
+    assert_eq!(stats(&game, lord), (3, 3));
+    assert_eq!(stats(&game, allied), (3, 4));
+    assert_eq!(stats(&game, opposing), (2, 3));
+    cast(&mut game, judgment, None);
+    reach(&mut game, |game| {
+        game.state.pending == Pending::Priority && game.state.stack.is_empty()
+    });
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 2);
+    assert_eq!(game.state.players[P.index()].life, 18);
+}
+
+#[test]
+fn ravenous_intruder_pays_each_artifact_before_getting_a_temporary_bonus() {
+    let mut game = scenario(P);
+    let source = put(&mut game, P, "Ravenous Intruder", Zone::Battlefield);
+    let materials =
+        ["Short Bow", "Gingerbrute"].map(|name| put(&mut game, P, name, Zone::Battlefield));
+    let foreign = put(&mut game, Q, "Short Bow", Zone::Battlefield);
+    let own_plain = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    game.state.players[P.index()].mana = [0; 6];
+    for (index, card) in materials.into_iter().enumerate() {
+        announce_activation(&mut game, source, 0);
+        for invalid in [foreign, own_plain] {
+            let object = game.object_ref(invalid);
+            reject(&mut game, Action::ChooseAdditionalCost { object });
+        }
+        alternate_activation_cost(&mut game, card);
+        assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+        assert_eq!(
+            stats(&game, source),
+            (1 + index as i128 * 2, 2 + index as i128 * 2)
+        );
+        settle(&mut game);
+    }
+    assert_eq!(stats(&game, source), (5, 6));
+    game.finish_cleanup();
+    assert_eq!(stats(&game, source), (1, 2));
+}
+
+#[test]
+fn reckless_racer_offers_a_real_discard_on_tap_and_draws_only_if_paid() {
+    let mut game = scenario(P);
+    let racer = put(&mut game, P, "Reckless Racer", Zone::Battlefield);
+    assert!(game.keywords(racer).contains(Keywords::FIRST_STRIKE));
+    let mut empty = game.clone();
+    start_attack(&mut empty, &[racer]);
+    pass_pair(&mut empty);
+    assert_eq!(empty.state.pending, Pending::Priority);
+    assert!(empty.observe(P).effect_choice.is_none());
+
+    let discard = put(&mut game, P, "Plains", Zone::Hand);
+    let top = put(&mut game, P, "Opt", Zone::Library);
+    start_attack(&mut game, &[racer]);
+    pass_pair(&mut game);
+    assert!(game.observe(Q).effect_choice.is_none());
+    let mut decline = game.clone();
+    act(&mut decline, Action::DeclineEffectPayment);
+    assert_eq!(decline.object_view(discard).zone, Zone::Hand);
+    assert_eq!(decline.object_view(top).zone, Zone::Library);
+    act(&mut game, Action::Discard { card: discard });
+    assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(top).zone, Zone::Hand);
+}
+
+#[test]
+fn release_the_gremlins_creates_x_even_when_a_target_survives() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "Release the Gremlins", Zone::Hand);
+    let ordinary = put(&mut game, Q, "Mind Stone", Zone::Battlefield);
+    let indestructible = put(&mut game, Q, "Darksteel Ingot", Zone::Battlefield);
+    let mut zero = game.clone();
+    cast_with_x(&mut zero, spell, &[]);
+    settle(&mut zero);
+    assert_eq!(zero.controlled_token_ids(P).count(), 0);
+
+    cast_with_x(&mut game, spell, &[ordinary, indestructible]);
+    settle(&mut game);
+    assert_eq!(game.object_view(ordinary).zone, Zone::Graveyard);
+    assert!(game.on_battlefield(indestructible));
+    let tokens: Vec<_> = game.controlled_token_ids(P).collect();
+    assert_eq!(tokens.len(), 2);
+    for token in tokens {
+        assert_eq!(game.object_view(token).card, Card::from_catalogue_id(17718));
+        assert_eq!(stats(&game, token), (2, 2));
+    }
+}
+
+#[test]
+fn siege_modification_animates_a_vehicle_and_ends_when_vehicle_type_is_lost() {
+    let mut game = scenario(P);
+    let source = put(&mut game, P, "Siege Modification", Zone::Hand);
+    let vehicle = put(&mut game, P, "Cultivator's Caravan", Zone::Battlefield);
+    let other = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let containment = put(&mut game, P, "Minimus Containment", Zone::Hand);
+    let mut creature = game.clone();
+    cast(&mut creature, source, Some(Target::Card(other)));
+    settle(&mut creature);
+    assert_eq!(stats(&creature, other), (5, 2));
+    assert!(creature.keywords(other).contains(Keywords::FIRST_STRIKE));
+    assert!(!creature.has_subtype(other, "Vehicle"));
+
+    assert!(!game.is_creature(vehicle));
+    cast(&mut game, source, Some(Target::Card(vehicle)));
+    settle(&mut game);
+    assert!(game.is_creature(vehicle));
+    assert_eq!(stats(&game, vehicle), (8, 5));
+    assert!(game.keywords(vehicle).contains(Keywords::FIRST_STRIKE));
+    cast(&mut game, containment, Some(Target::Card(vehicle)));
+    settle(&mut game);
+    assert!(!game.has_subtype(vehicle, "Vehicle"));
+    assert!(!game.is_creature(vehicle));
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+}
+
+#[test]
+fn sly_requisitioner_counts_controlled_artifact_cards_actually_entering_graveyards() {
+    let mut game = scenario(P);
+    let source = cast_improvised_creature(&mut game, "Sly Requisitioner");
+    let own = put(&mut game, P, "Gingerbrute", Zone::Battlefield);
+    let borrowed = put(&mut game, Q, "Gingerbrute", Zone::Battlefield);
+    let token = spawn(
+        &mut game,
+        P,
+        Card::from_catalogue_id(5487),
+        Zone::Battlefield,
+    );
+    let swap = put(&mut game, P, "Switcheroo", Zone::Hand);
+    let sweep = put(&mut game, P, "Cleansing Nova", Zone::Hand);
+    game.state.players[P.index()].mana = [8; 6];
+    announce(
+        &mut game,
+        swap,
+        &[Target::Card(own), Target::Card(borrowed)],
+    );
+    settle(&mut game);
+    // Ornithopter used to improvise is another nontoken controlled artifact.
+    let mut redirected = game.clone();
+    put(&mut redirected, Q, "Rest in Peace", Zone::Battlefield);
+    sweep_artifacts(&mut redirected, sweep);
+    settle(&mut redirected);
+    assert_eq!(redirected.controlled_token_ids(P).count(), 0);
+    assert_eq!(redirected.object_view(borrowed).zone, Zone::Exile);
+
+    sweep_artifacts(&mut game, sweep);
+    reach(&mut game, |game| {
+        game.state.pending == Pending::Priority && game.state.stack.is_empty()
+    });
+    assert_eq!(game.object_view(borrowed).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(own).zone, Zone::Graveyard);
+    assert!(!game.on_battlefield(token));
+    assert!(game.on_battlefield(source));
+    let tokens: Vec<_> = game.controlled_token_ids(P).collect();
+    assert_eq!(tokens.len(), 2);
+    assert!(
+        tokens
+            .into_iter()
+            .all(|id| game.object_view(id).card == Card::from_catalogue_id(5487))
+    );
+}
+
+#[test]
+fn yahenni_grows_from_opposing_deaths_and_sacrifices_another_creature_to_survive() {
+    let mut game = scenario(P);
+    let source = put(&mut game, P, "Yahenni, Undying Partisan", Zone::Battlefield);
+    let other = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let enemy = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let judgment = put(&mut game, P, "Day of Judgment", Zone::Hand);
+    assert!(game.keywords(source).contains(Keywords::HASTE));
+    cast(&mut game, judgment, None);
+    announce_activation(&mut game, source, 0);
+    for card in [source, enemy] {
+        let object = game.object_ref(card);
+        reject(&mut game, Action::ChooseAdditionalCost { object });
+    }
+    alternate_activation_cost(&mut game, other);
+    assert_eq!(game.object_view(other).zone, Zone::Graveyard);
+    pass_pair(&mut game);
+    assert!(game.keywords(source).contains(Keywords::INDESTRUCTIBLE));
+    settle(&mut game);
+    assert!(game.on_battlefield(source));
+    assert_eq!(game.object_view(enemy).zone, Zone::Graveyard);
+    assert_eq!(game.counter_count(source, CounterKind::PlusOne), 1);
+    game.finish_cleanup();
+    assert!(!game.keywords(source).contains(Keywords::INDESTRUCTIBLE));
+}
