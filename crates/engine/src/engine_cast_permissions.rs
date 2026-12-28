@@ -317,7 +317,7 @@ impl Game {
                 .unwrap_or_else(|| definition.name())
         };
         if self.state.linked_choices.as_ref().is_some_and(|state| {
-            if state.links.is_empty() {
+            if state.links.is_empty() && state.ability_exile_links.is_empty() {
                 return false;
             }
             let prohibited = ability_evaluation::linked_cast_names(self, actor, || {
@@ -385,7 +385,12 @@ impl Game {
         state: &linked_choices::ChoiceState,
     ) -> LinkedCastNames {
         let mut names = LinkedCastNames::new();
-        for link in &state.links {
+        let ordinary_links = state.links.iter().map(|link| (None, link));
+        let ability_links = state
+            .ability_exile_links
+            .iter()
+            .map(|row| (Some(row.link), &row.exile));
+        for (ability_link, link) in ordinary_links.chain(ability_links) {
             legality_work::relation_reads(1);
             let source = link.source;
             if self.state.objects[source.card as usize].controller != actor
@@ -394,10 +399,14 @@ impl Game {
                 && self.is_exact_face_up_exile_card(link.exiled)
                 && self.copy_ability_origin(source) == link.ability_origin
                 && self.active_rule_fragment(source.card, |fragment| {
-                    matches!(
-                        fragment,
-                        StaticAbilityFragment::OpponentCannotCastLinkedNames
-                    )
+                    match (fragment, ability_link) {
+                        (StaticAbilityFragment::OpponentCannotCastLinkedNames, None) => true,
+                        (
+                            StaticAbilityFragment::OpponentCannotCastAbilityLinkedNames(expected),
+                            Some(actual),
+                        ) => *expected == actual,
+                        _ => false,
+                    }
                 })
             {
                 names.extend(linear::name_keys(self.object_name(link.exiled.card)));
