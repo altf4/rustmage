@@ -7316,9 +7316,6 @@ impl Game {
                     | Instruction::IfTargetCardKinds { .. }
                     | Instruction::IfTargetLegendary { .. }
                     | Instruction::FightForExcess { .. }
-                    | Instruction::GroupPowerDamage { .. }
-                    | Instruction::GroupPowerDamageAny { .. }
-                    | Instruction::GroupsPowerDamage { .. }
                     | Instruction::RevealTargetHandExileUntilSourceLeaves
                     | Instruction::MayAttachControlledEquipment { .. }
                     | Instruction::MayAttachAnyControlledEquipment { .. }
@@ -7381,13 +7378,10 @@ impl Game {
                     | Instruction::LoyaltyDamage { .. }
                     | Instruction::PowerDamage { .. }
                     | Instruction::PowerDamageWithTrample { .. }
-                    | Instruction::CreaturePowerDamageAny { .. }
-                    | Instruction::CreaturePowerDamageBatch { .. }
                     | Instruction::SacrificeTargetsThenRevealTopPermanent
                     | Instruction::SacrificeTarget { .. }
                     | Instruction::ScheduleEndCombatWithTargets { .. }
                     | Instruction::ScheduleNextEndStepWithTargets { .. }
-                    | Instruction::ScaledPowerDamage { .. }
                     | Instruction::CreateCopyTokenForPlayer { .. }
                     | Instruction::BecomeCopy(..)
                     | Instruction::CopyTargetOntoSourceUntilEnd(_)
@@ -16597,37 +16591,6 @@ impl Game {
                         .ok_or("active resolution")?
                         .target_group = group;
                 }
-                Instruction::CreaturePowerDamageAny { source, recipient } => {
-                    let source = item.targets.iter().find_map(|bound| {
-                        (bound.group == source && self.same_target_object(*bound))
-                            .then_some(bound.target)
-                            .and_then(|target| match target {
-                                Target::Card(id)
-                                    if self.on_battlefield(id) && self.is_creature(id) =>
-                                {
-                                    Some(id)
-                                }
-                                _ => None,
-                            })
-                    });
-                    let recipient = item
-                        .targets
-                        .iter()
-                        .find(|bound| bound.group == recipient && self.same_target_object(**bound));
-                    if let (Some(source), Some(recipient)) = (source, recipient) {
-                        let damage = DamageEvent {
-                            preventable: true,
-                            source: self.damage_source(source),
-                            target: recipient.target,
-                            amount: self.stats(source).power.max(0),
-                            combat: false,
-                        };
-                        self.apply_damage_batch(&[damage]);
-                    }
-                }
-                Instruction::CreaturePowerDamageBatch { source, recipients } => {
-                    self.creature_power_damage_batch(&item, source, recipients);
-                }
                 Instruction::PermanentsDealPowerDamage {
                     filters,
                     exclude_source,
@@ -16684,15 +16647,11 @@ impl Game {
                         self.sacrifice_batch(&[(item.controller, id)]);
                     }
                 }
-                Instruction::Fight { source, recipient }
-                | Instruction::PowerDamage { source, recipient } => {
-                    self.creature_power_damage(
-                        &item,
-                        source,
-                        recipient,
-                        matches!(instruction, Instruction::Fight { .. }),
-                        1,
-                    );
+                Instruction::Fight { source, recipient } => {
+                    self.fight_targets(&item, source, recipient);
+                }
+                Instruction::PowerDamage { sources, recipients, factor } => {
+                    self.creature_power_damage(&item, sources, recipients, factor);
                 }
                 Instruction::PowerDamageWithTrample { source, recipient } => {
                     self.power_damage_with_trample(&item, source, recipient);
@@ -16700,29 +16659,8 @@ impl Game {
                 Instruction::FightForExcess { source, recipient } => {
                     self.fight_for_excess(&item, source, recipient);
                 }
-                Instruction::GroupPowerDamage { source, recipient } => {
-                    self.group_power_damage(&item, std::slice::from_ref(&source), recipient, 1);
-                }
-                Instruction::GroupPowerDamageAny { source, recipient } => {
-                    self.group_power_damage(
-                        &item,
-                        std::slice::from_ref(&source),
-                        recipient,
-                        1 | 64 | crate::cards::BATTLE_KIND,
-                    );
-                }
-                Instruction::GroupsPowerDamage { sources, recipient } => {
-                    self.group_power_damage(&item, sources, recipient, 1);
-                }
                 Instruction::LoyaltyDamage { source, recipient } => {
                     self.planeswalker_loyalty_damage(&item, source, recipient);
-                }
-                Instruction::ScaledPowerDamage {
-                    source,
-                    recipient,
-                    factor,
-                } => {
-                    self.creature_power_damage(&item, source, recipient, false, factor);
                 }
                 Instruction::AddColorlessScaled(amount)
                 | Instruction::AddColorlessScaledFor(_, amount) => {

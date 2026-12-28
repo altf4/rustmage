@@ -798,10 +798,7 @@ const WHITE_ASSIGNED_DAMAGE: CardRules = CardRules {
                 opponent_only: false,
             }),
         ]),
-        &[Instruction::CreaturePowerDamageBatch {
-            source: 0,
-            recipients: CreaturePowerDamageRecipients::TargetGroup(1),
-        }],
+        &[Instruction::power_damage(&[0], 1)],
     ),
     ..CardRules::EMPTY
 };

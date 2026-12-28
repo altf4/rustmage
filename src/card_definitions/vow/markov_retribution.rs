@@ -30,10 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     constraint: TargetGroupConstraint::OtherThanGroup(0),
                 }),
             ]),
-            program: &[Instruction::CreaturePowerDamageBatch {
-                source: 0,
-                recipients: CreaturePowerDamageRecipients::TargetGroup(1),
-            }],
+            program: &[Instruction::power_damage(&[0], 1)],
         },
         SpellMode {
             text: "Choose both.",
@@ -62,10 +59,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     power: 1,
                     toughness: 0,
                 },
-                Instruction::CreaturePowerDamageBatch {
-                    source: 0,
-                    recipients: CreaturePowerDamageRecipients::TargetGroup(1),
-                },
+                Instruction::power_damage(&[0], 1),
             ],
         },
     ]),

@@ -43,10 +43,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max: 1,
             },
         ]),
-        program: &[Instruction::GroupsPowerDamage {
-            sources: &[0],
-            recipient: 1,
-        }],
+        program: &[Instruction::power_damage(&[0], 1)],
     }],
     ..CardRules::EMPTY
 };

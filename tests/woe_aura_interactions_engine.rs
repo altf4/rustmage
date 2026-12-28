@@ -36,10 +36,7 @@ const TAKEDOWN: CardRules = CardRules {
             },
             TargetSpec::one(OPPONENT_CREATURE),
         ]),
-        &[Instruction::GroupsPowerDamage {
-            sources: &[0, 1],
-            recipient: 2,
-        }],
+        &[Instruction::power_damage(&[0, 1], 2)],
     ),
     ..CardRules::EMPTY
 };

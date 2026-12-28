@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
         &[
-            Instruction::PowerDamage {
-                source: 0,
-                recipient: 0,
-            },
+            Instruction::power_damage(&[0], 0),
             Instruction::IfSubject {
                 subject: Subject::Targets,
                 filter: CreatureFilter {

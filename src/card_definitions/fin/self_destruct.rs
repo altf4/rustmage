@@ -8,9 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 constraint: TargetGroupConstraint::OtherThanGroup(0),
             }),
         ]),
-        &[Instruction::CreaturePowerDamageBatch {
-            source: 0,
+        &[Instruction::PowerDamage {
+            sources: &[0],
             recipients: CreaturePowerDamageRecipients::TargetGroupAndSelf(1),
+            factor: 1,
         }],
     ),
     ..CardRules::EMPTY

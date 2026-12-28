@@ -24,10 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::SelectGroup(0),
             Instruction::Tap,
-            Instruction::GroupPowerDamage {
-                source: 0,
-                recipient: 1,
-            },
+            Instruction::power_damage(&[0], 1),
         ],
     ),
     ..CardRules::EMPTY

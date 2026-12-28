@@ -20,10 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 power: 1,
                 toughness: 0,
             },
-            Instruction::GroupPowerDamage {
-                source: 0,
-                recipient: 1,
-            },
+            Instruction::power_damage(&[0], 1),
         ],
     ),
     ..CardRules::EMPTY

@@ -13,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             TargetSpec::one(TargetRule::Any),
         ]),
-        &[Instruction::PowerDamage {
-            source: 0,
-            recipient: 1,
-        }],
+        &[Instruction::power_damage(&[0], 1)],
     ),
     ..CardRules::EMPTY
 };

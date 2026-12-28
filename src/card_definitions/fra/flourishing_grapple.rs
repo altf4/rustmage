@@ -20,10 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]),
         &[
             Instruction::RemoveTargetAbilitiesUntilEndOfTurn,
-            Instruction::PowerDamage {
-                source: 1,
-                recipient: 0,
-            },
+            Instruction::power_damage(&[1], 0),
         ],
     ),
     ..CardRules::EMPTY

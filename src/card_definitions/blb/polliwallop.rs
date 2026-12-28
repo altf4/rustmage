@@ -33,9 +33,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max_mana: u32::MAX,
             }),
         ]),
-        &[Instruction::ScaledPowerDamage {
-            source: 0,
-            recipient: 1,
+        &[Instruction::PowerDamage {
+            sources: &[0],
+            recipients: CreaturePowerDamageRecipients::TargetGroup(1),
             factor: 2,
         }],
     ),

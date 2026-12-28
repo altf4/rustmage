@@ -13,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max_mana: u32::MAX,
             }),
         ]),
-        &[Instruction::CreaturePowerDamageBatch {
-            source: 0,
-            recipients: CreaturePowerDamageRecipients::TargetGroup(1),
-        }],
+        &[Instruction::power_damage(&[0], 1)],
     ),
     ..CardRules::EMPTY
 };

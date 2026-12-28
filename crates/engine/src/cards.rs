@@ -8525,29 +8525,12 @@ pub enum Instruction {
         source: u16,
         recipient: u16,
     },
-    /// Each legal creature in the source target group deals power damage simultaneously.
-    GroupPowerDamage {
-        source: u16,
-        recipient: u16,
-    },
-    /// Each legal creature in the source group damages one creature, planeswalker, or battle together.
-    GroupPowerDamageAny {
-        source: u16,
-        recipient: u16,
-    },
-    /// All still-legal creatures across these groups deal power damage in one event.
-    GroupsPowerDamage {
+    /// Each legal creature in the source target groups deals its current power
+    /// times the factor to each recipient in a single simultaneous damage event.
+    PowerDamage {
         sources: &'static [u16],
-        recipient: u16,
-    },
-    CreaturePowerDamageAny {
-        source: u16,
-        recipient: u16,
-    },
-    /// A legal creature target deals simultaneous damage using its own power and characteristics.
-    CreaturePowerDamageBatch {
-        source: u16,
         recipients: CreaturePowerDamageRecipients,
+        factor: u16,
     },
     /// Each matching permanent deals damage using its own power to the selected target group.
     PermanentsDealPowerDamage {
@@ -8584,19 +8567,10 @@ pub enum Instruction {
         source: u16,
         recipient: u16,
     },
-    PowerDamage {
-        source: u16,
-        recipient: u16,
-    },
     /// If the creature dealing its power has trample, split off excess to the defender.
     PowerDamageWithTrample {
         source: u16,
         recipient: u16,
-    },
-    ScaledPowerDamage {
-        source: u16,
-        recipient: u16,
-        factor: u16,
     },
     AddMana(ManaProduction),
     AddColorlessScaled(AmountValue),
@@ -10852,6 +10826,16 @@ pub enum Instruction {
 }
 
 impl Instruction {
+    /// Target groups are numbered in printed order. Unlike a fight, only the
+    /// creatures in the source groups deal damage.
+    pub const fn power_damage(sources: &'static [u16], recipient: u16) -> Self {
+        Self::PowerDamage {
+            sources,
+            recipients: CreaturePowerDamageRecipients::TargetGroup(recipient),
+            factor: 1,
+        }
+    }
+
     /// The number of additional legal targets each unit of X unlocks.
     #[doc(hidden)]
     pub fn x_target_factor(&self) -> Option<u16> {

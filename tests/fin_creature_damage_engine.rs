@@ -7,9 +7,10 @@ use rustmage_core::{cards::*, engine::*};
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-        &[Instruction::CreaturePowerDamageBatch {
-            source: 0,
+        &[Instruction::PowerDamage {
+            sources: &[0],
             recipients: CreaturePowerDamageRecipients::OtherCreatures,
+            factor: 1,
         }],
     ),
     ..CardRules::EMPTY
@@ -23,9 +24,10 @@ const SELF_HIT: CardRules = CardRules {
                 constraint: TargetGroupConstraint::OtherThanGroup(0),
             }),
         ]),
-        &[Instruction::CreaturePowerDamageBatch {
-            source: 0,
+        &[Instruction::PowerDamage {
+            sources: &[0],
             recipients: CreaturePowerDamageRecipients::TargetGroupAndSelf(1),
+            factor: 1,
         }],
     ),
     ..CardRules::EMPTY
@@ -318,10 +320,7 @@ fn creature_group_uses_separate_live_sources_against_a_planeswalker_or_battle() 
                     power: 1,
                     toughness: 0,
                 },
-                Instruction::GroupPowerDamageAny {
-                    source: 0,
-                    recipient: 1,
-                },
+                Instruction::power_damage(&[0], 1),
             ],
         ),
         ..CardRules::EMPTY

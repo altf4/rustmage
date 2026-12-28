@@ -24,10 +24,7 @@ const KICK: CardRules = CardRules {
         ]),
         &[
             Instruction::TargetGroupExactlyX(1),
-            Instruction::CreaturePowerDamageBatch {
-                source: 0,
-                recipients: CreaturePowerDamageRecipients::TargetGroup(1),
-            },
+            Instruction::power_damage(&[0], 1),
         ],
     ),
     extras: &CardExtras {

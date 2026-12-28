@@ -24,10 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
         ]),
         &[
-            Instruction::CreaturePowerDamageAny {
-                source: 0,
-                recipient: 1,
-            },
+            Instruction::power_damage(&[0], 1),
             Instruction::IfBeheld {
                 beheld: true,
                 skip: 1,

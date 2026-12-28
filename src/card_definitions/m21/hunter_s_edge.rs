@@ -21,10 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::PlusOne,
                 amount: 1,
             },
-            Instruction::GroupPowerDamage {
-                source: 0,
-                recipient: 1,
-            },
+            Instruction::power_damage(&[0], 1),
         ],
     ),
     ..CardRules::EMPTY

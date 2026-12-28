@@ -27,10 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 TargetSpec::one(TargetRule::creature_you_control()),
                 TargetSpec::one(ENEMY),
             ]),
-            program: &[Instruction::PowerDamage {
-                source: 0,
-                recipient: 1,
-            }],
+            program: &[Instruction::power_damage(&[0], 1)],
         },
         SpellMode {
             text: "Target planeswalker you control deals damage equal to its loyalty to target creature or planeswalker an opponent controls.",

@@ -20,10 +20,7 @@ const MODES: &[SpellMode] = &[
                 power: 1,
                 toughness: 0,
             },
-            Instruction::CreaturePowerDamageAny {
-                source: 0,
-                recipient: 1,
-            },
+            Instruction::power_damage(&[0], 1),
         ],
     },
     SpellMode {

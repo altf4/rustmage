@@ -25,10 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 keywords: Keywords::VIGILANCE,
             },
-            Instruction::PowerDamage {
-                source: 0,
-                recipient: 1,
-            },
+            Instruction::power_damage(&[0], 1),
         ],
     ),
     ..CardRules::EMPTY

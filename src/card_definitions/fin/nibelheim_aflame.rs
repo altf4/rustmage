@@ -3,9 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
         &[
-            Instruction::CreaturePowerDamageBatch {
-                source: 0,
+            Instruction::PowerDamage {
+                sources: &[0],
                 recipients: CreaturePowerDamageRecipients::OtherCreatures,
+                factor: 1,
             },
             Instruction::IfCastFromGraveyard { skip: 2 },
             Instruction::DiscardHandRememberCount(PlayerSet::Controller),

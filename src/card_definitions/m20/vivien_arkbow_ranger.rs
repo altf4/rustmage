@@ -53,10 +53,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     max_mana: u32::MAX,
                 }),
             ]),
-            program: &[Instruction::CreaturePowerDamageAny {
-                source: 0,
-                recipient: 1,
-            }],
+            program: &[Instruction::power_damage(&[0], 1)],
             ..LOYALTY
         },
         ActivatedAbility {

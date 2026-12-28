@@ -15,16 +15,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]),
         &[
             Instruction::IfKicked { skip: 2 },
-            Instruction::ScaledPowerDamage {
-                source: 0,
-                recipient: 1,
+            Instruction::PowerDamage {
+                sources: &[0],
+                recipients: CreaturePowerDamageRecipients::TargetGroup(1),
                 factor: 2,
             },
             Instruction::Skip(1),
-            Instruction::CreaturePowerDamageAny {
-                source: 0,
-                recipient: 1,
-            },
+            Instruction::power_damage(&[0], 1),
         ],
     ),
     extras: &CardExtras {

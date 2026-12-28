@@ -42,10 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     max_mana: u32::MAX,
                 }),
             ]),
-            program: &[Instruction::PowerDamage {
-                source: 0,
-                recipient: 1,
-            }],
+            program: &[Instruction::power_damage(&[0], 1)],
         },
         SpellMode {
             text: "Both, in printed order.",
@@ -84,13 +81,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     max_mana: u32::MAX,
                 }),
             ]),
-            program: &[
-                Instruction::Destroy,
-                Instruction::PowerDamage {
-                    source: 1,
-                    recipient: 2,
-                },
-            ],
+            program: &[Instruction::Destroy, Instruction::power_damage(&[1], 2)],
         },
     ]),
     extras: &CardExtras {

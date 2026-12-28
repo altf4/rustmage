@@ -29,10 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max_mana: u32::MAX,
             }),
         ]),
-        &[Instruction::GroupsPowerDamage {
-            sources: &[0, 1],
-            recipient: 2,
-        }],
+        &[Instruction::power_damage(&[0, 1], 2)],
     ),
     ..CardRules::EMPTY
 };

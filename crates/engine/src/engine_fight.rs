@@ -55,25 +55,18 @@ impl Game {
             object: Some(context.object),
             group: 0,
         });
-        self.creature_power_damage(&operands, 0, 1, true, 1);
+        self.fight_targets(&operands, 0, 1);
     }
-    pub(super) fn creature_power_damage(
-        &mut self,
-        item: &SpellView,
-        source: u16,
-        recipient: u16,
-        fight: bool,
-        factor: u16,
-    ) {
-        let recipient_kinds = if fight { 1 } else { 1 | 64 };
-        let (Some(source), Some(recipient)) = (
+
+    pub(super) fn fight_targets(&mut self, item: &SpellView, source: u16, recipient: u16) {
+        if let (Some(source), Some(recipient)) = (
             self.damage_permanent_target(item, source, 1),
-            self.damage_permanent_target(item, recipient, recipient_kinds),
-        ) else {
-            return;
-        };
-        self.creatures_deal_power_damage(source, recipient, fight, factor);
+            self.damage_permanent_target(item, recipient, 1),
+        ) {
+            self.fight_creatures(source, recipient);
+        }
     }
+
     pub(super) fn power_damage_with_trample(
         &mut self,
         item: &SpellView,
@@ -106,38 +99,7 @@ impl Game {
             return;
         };
         self.track_excess_damage(self.damage_source(source), self.object_ref(recipient));
-        self.creatures_deal_power_damage(source, recipient, true, 1);
-    }
-    pub(super) fn group_power_damage(
-        &mut self,
-        item: &SpellView,
-        sources: &[u16],
-        recipient: u16,
-        recipient_kinds: u16,
-    ) {
-        let Some(recipient) = self.damage_permanent_target(item, recipient, recipient_kinds) else {
-            return;
-        };
-        let events: Vec<_> = item
-            .targets
-            .iter()
-            .filter_map(|bound| {
-                if sources.contains(&bound.group)
-                    && self.same_target_object(*bound)
-                    && let Target::Card(id) = bound.target
-                    && self.on_battlefield(id)
-                    && self.is_creature(id)
-                {
-                    Some(power_damage_event(
-                        self.damage_source(id),
-                        Target::Card(recipient),
-                    ))
-                } else {
-                    None
-                }
-            })
-            .collect();
-        self.apply_damage_batch(&events);
+        self.fight_creatures(source, recipient);
     }
     fn damage_permanent_target(&self, item: &SpellView, group: u16, kinds: u16) -> Option<CardId> {
         item.targets.iter().find_map(|bound| {
@@ -153,49 +115,73 @@ impl Game {
             }
         })
     }
-    pub(super) fn creature_power_damage_batch(
+    /// Target plans have already checked the recipient types. Use the surviving
+    /// bindings, including players and battles, and freeze all hits before dealing any.
+    pub(super) fn creature_power_damage(
         &mut self,
         item: &SpellView,
-        source: u16,
+        sources: &[u16],
         recipients: CreaturePowerDamageRecipients,
+        factor: u16,
     ) {
-        let Some(creature) = self.damage_permanent_target(item, source, 1) else {
-            return;
-        };
-        let source = self.damage_source(creature);
-        if source.facts.power <= 0 {
-            return;
-        }
-        let events: Vec<_> = match recipients {
-            CreaturePowerDamageRecipients::OtherCreatures => self
+        use CreaturePowerDamageRecipients::*;
+        let query = self.characteristic_query();
+        let targets: Vec<_> = match recipients {
+            OtherCreatures => self
                 .state
                 .objects
                 .iter()
                 .enumerate()
                 .filter(|&(id, object)| {
-                    let id = id as CardId;
-                    id != creature && object.zone == Zone::Battlefield && self.is_creature(id)
+                    object.zone == Zone::Battlefield && query.kinds(id as CardId) & 1 != 0
                 })
-                .map(|(id, _)| power_damage_event(source, Target::Card(id as CardId)))
+                .map(|(id, _)| Target::Card(id as CardId))
                 .collect(),
-            CreaturePowerDamageRecipients::TargetGroup(group)
-            | CreaturePowerDamageRecipients::TargetGroupAndSelf(group) => item
+            TargetGroup(group) | TargetGroupAndSelf(group) => item
                 .targets
                 .iter()
                 .filter(|&&target| target.group == group && self.same_target_object(target))
                 .map(|target| target.target)
-                .chain(
-                    matches!(
-                        recipients,
-                        CreaturePowerDamageRecipients::TargetGroupAndSelf(_)
-                    )
-                    .then_some(Target::Card(creature)),
-                )
-                .map(|target| power_damage_event(source, target))
                 .collect(),
         };
+        let mut events = Vec::new();
+        for &bound in &item.targets {
+            let Target::Card(id) = bound.target else {
+                continue;
+            };
+            if !sources.contains(&bound.group)
+                || !self.same_target_object(bound)
+                || !self.on_battlefield(id)
+                || query.kinds(id) & 1 == 0
+            {
+                continue;
+            }
+            let source = self.damage_source(id);
+            if source.facts.power <= 0 {
+                continue;
+            }
+            let amount = source
+                .facts
+                .power
+                .checked_mul(i128::from(factor))
+                .capacity("damage representation exhausted");
+            let include_self = matches!(recipients, TargetGroupAndSelf(_));
+            for target in targets
+                .iter()
+                .copied()
+                .chain(include_self.then_some(Target::Card(id)))
+            {
+                if recipients != OtherCreatures || target != Target::Card(id) {
+                    events.push(DamageEvent {
+                        amount,
+                        ..power_damage_event(source, target)
+                    });
+                }
+            }
+        }
         self.apply_damage_batch(&events);
     }
+
     pub(super) fn permanents_deal_power_damage_to_themselves(
         &mut self,
         item: &SpellView,
@@ -302,7 +288,7 @@ impl Game {
     }
     pub(super) fn fight_event_creature(&mut self, item: &SpellView) {
         if let Some((source, other)) = self.source_and_event_fighters(item) {
-            self.creatures_deal_power_damage(source, other, true, 1);
+            self.fight_creatures(source, other);
         }
     }
     pub(super) fn fight_event_creature_with_target(&mut self, item: &SpellView, group: u16) {
@@ -312,7 +298,7 @@ impl Game {
             && self.is_creature(event.object.card)
             && let Some(target) = self.damage_permanent_target(item, group, 1)
         {
-            self.creatures_deal_power_damage(event.object.card, target, true, 1);
+            self.fight_creatures(event.object.card, target);
         }
     }
 
@@ -338,7 +324,7 @@ impl Game {
             }
         });
         if let Some(target) = target {
-            self.creatures_deal_power_damage(source.id, target, true, 1);
+            self.fight_creatures(source.id, target);
         }
     }
     pub(super) fn attached_fighters(&self, item: &SpellView) -> Option<(CardId, CardId)> {
@@ -359,46 +345,21 @@ impl Game {
 
     pub(super) fn attached_fight(&mut self, item: &SpellView) {
         if let Some((source, target)) = self.attached_fighters(item) {
-            self.creatures_deal_power_damage(source, target, true, 1);
+            self.fight_creatures(source, target);
         }
     }
-    fn creatures_deal_power_damage(
-        &mut self,
-        source: CardId,
-        recipient: CardId,
-        fight: bool,
-        factor: u16,
-    ) {
-        let power = self
-            .stats(source)
-            .power
-            .max(0)
-            .checked_mul(i128::from(factor))
-            .capacity("damage representation exhausted");
-        let source_damage = DamageEvent {
-            preventable: true,
-            source: self.damage_source(source),
-            target: Target::Card(recipient),
-            amount: if fight && source == recipient {
-                power
-                    .checked_mul(2)
-                    .capacity("damage representation exhausted")
-            } else {
-                power
-            },
-            combat: false,
-        };
-        if !fight || source == recipient {
-            self.apply_damage_batch(&[source_damage]);
+    fn fight_creatures(&mut self, source: CardId, recipient: CardId) {
+        let mut hit = power_damage_event(self.damage_source(source), Target::Card(recipient));
+        if source == recipient {
+            hit.amount = hit
+                .amount
+                .checked_mul(2)
+                .capacity("damage representation exhausted");
+            self.apply_damage_batch(&[hit]);
         } else {
-            let return_damage = DamageEvent {
-                preventable: true,
-                source: self.damage_source(recipient),
-                target: Target::Card(source),
-                amount: self.stats(recipient).power.max(0),
-                combat: false,
-            };
-            self.apply_damage_batch(&[source_damage, return_damage]);
+            let return_hit =
+                power_damage_event(self.damage_source(recipient), Target::Card(source));
+            self.apply_damage_batch(&[hit, return_hit]);
         }
     }
 }

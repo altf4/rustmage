@@ -259,9 +259,10 @@ const WATCH_DEATHS: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::creature_you_control()),
         &[
-            Instruction::CreaturePowerDamageBatch {
-                source: 0,
+            Instruction::PowerDamage {
+                sources: &[0],
                 recipients: CreaturePowerDamageRecipients::OtherCreatures,
+                factor: 1,
             },
             Instruction::ScheduleTurnTrigger {
                 event: TurnCallbackEvent::ControlledCreatureDeath,

@@ -215,10 +215,7 @@ fn paid_growth_applies_to_the_first_creature_before_it_deals_damage() {
                     power: 1,
                     toughness: 0,
                 },
-                Instruction::GroupPowerDamage {
-                    source: 0,
-                    recipient: 1,
-                },
+                Instruction::power_damage(&[0], 1),
             ],
         ),
         ..CardRules::EMPTY
