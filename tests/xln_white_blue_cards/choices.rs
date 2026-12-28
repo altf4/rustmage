@@ -204,8 +204,11 @@ fn dispersal_costs_one_generic_less_with_a_pirate_and_demands_four_from_the_spel
     settle(&mut can_pay);
     assert_eq!(can_pay.state.players[P.index()].life, 18);
     pass_pair(&mut game);
-    if game.legal_actions().contains(&Action::DeclineEffectPayment) {
-        act(&mut game, Action::DeclineEffectPayment);
+    if game
+        .legal_actions()
+        .contains(&Action::DeclineResolutionMana)
+    {
+        act(&mut game, Action::DeclineResolutionMana);
     }
     settle(&mut game);
     assert_eq!(game.state.players[P.index()].life, 20);
@@ -438,12 +441,14 @@ fn grasping_current_finds_ingenious_jace_and_his_abilities_use_their_exact_targe
 
     let mut draws = game.clone();
     act(&mut draws, activation(jace, 0));
+    pay(&mut draws);
     settle(&mut draws);
     assert_eq!(draws.state.players[P.index()].cards_drawn_this_turn, 1);
     assert_eq!(draws.object_view(jace).counters.loyalty, 6);
     let mut untaps = game.clone();
     untaps.state.objects[sentinel as usize].tapped = true;
     act(&mut untaps, activation(jace, 1));
+    pay(&mut untaps);
     settle(&mut untaps);
     assert!(!untaps.object_view(sentinel).tapped);
 
@@ -471,6 +476,7 @@ fn cunning_jace_loots_once_for_two_attackers_and_creates_its_exact_copies_and_il
     assert_eq!(game.object_view(jace).counters.loyalty, 3);
     let mut illusion = game.clone();
     act(&mut illusion, activation(jace, 1));
+    pay(&mut illusion);
     settle(&mut illusion);
     let token = Card::from_catalogue_id(17202);
     assert_eq!(count_card(&illusion, P, token), 1);
@@ -499,6 +505,7 @@ fn cunning_jace_loots_once_for_two_attackers_and_creates_its_exact_copies_and_il
     let mut copies = game.clone();
     copies.add_counter(jace, CounterKind::Loyalty, 2);
     act(&mut copies, activation(jace, 2));
+    pay(&mut copies);
     settle(&mut copies);
     assert_eq!(copies.object_view(jace).zone, Zone::Graveyard);
     let recipe = Card::from_name("Jace, Cunning Castaway").unwrap();
@@ -513,6 +520,7 @@ fn cunning_jace_loots_once_for_two_attackers_and_creates_its_exact_copies_and_il
     );
 
     act(&mut game, activation(jace, 0));
+    pay(&mut game);
     settle(&mut game);
     let attackers = [
         battlefield(&mut game, "Grizzly Bears"),

@@ -246,12 +246,11 @@ fn stormtamer_counters_a_bound_spell_and_swindle_credits_that_spells_mana_value(
     assert_eq!(swindle.object_view(spell).zone, Zone::Graveyard);
     assert_eq!(swindle.object_view(friend).damage, 0);
     assert_eq!(count_card(&swindle, P, Card::from_catalogue_id(5302)), 1);
-    let target = game.state.stack.last().unwrap().id;
     act(&mut game, activation(stormtamer, 0));
     act(
         &mut game,
         Action::ChooseTarget {
-            target: Target::Stack(target),
+            target: Target::Spell(spell),
         },
     );
     pay(&mut game);

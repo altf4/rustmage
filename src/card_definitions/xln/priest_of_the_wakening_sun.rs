@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::SearchRequired(SearchSpec {
+        program: &[Instruction::Search(SearchSpec {
             filter: SearchFilter::Subtype("Dinosaur"),
             maximum: 1,
             destination: SearchDestination::Hand,
