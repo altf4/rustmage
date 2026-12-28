@@ -19,6 +19,7 @@ mod akh_counter_limited_cast;
 mod akh_cycling;
 mod akh_damage;
 mod akh_embalm_copy;
+mod akh_fallback;
 mod akh_opponent_choices;
 mod akh_search;
 mod announcements;

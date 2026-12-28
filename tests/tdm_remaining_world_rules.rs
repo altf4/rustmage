@@ -1890,10 +1890,10 @@ fn prevention_callback_can_read_both_the_damage_actor_and_its_latest_controller(
 
 #[test]
 fn source_prevention_layout_matches_the_integrated_shared_state_budget() {
-    // Graveyard history and resumable attack exertion add 16 bytes to the state.
+    // Amonkhet replay and replacement records add 48 bytes after Hour of Devastation.
     assert_eq!(
         (std::mem::size_of::<Object>(), std::mem::size_of::<State>()),
-        (160, 6592)
+        (160, 6640)
     );
     if let Ok(path) = std::env::var("RUSTMAGE_TDM_WORLD_LAYOUT") {
         let layout = serde_json::json!({
