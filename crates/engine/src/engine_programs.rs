@@ -1240,6 +1240,7 @@ impl Game {
         death_sources: &[ObjectView],
         sources: &[ObjectView],
         entry_rules: entry_batch_triggers::EntryTriggerRules,
+        mut entry_counts: Option<&mut steps::EntrySubtypeCounts>,
     ) {
         if !event.moved {
             return;
@@ -2248,7 +2249,17 @@ impl Game {
                     .map(|grant| Some(Box::new(grant)))
                     .chain(printed)
                 {
-                    if !self.queue_zone_trigger_from(source, index, event, grant) {
+                    let counts = if grant.is_none()
+                        && same
+                        && ability.condition.event() == TriggerCondition::SelfEnters
+                    {
+                        entry_counts.as_deref_mut()
+                    } else {
+                        None
+                    };
+                    if !self
+                        .queue_zone_trigger_with_entry_counts(source, index, event, grant, counts)
+                    {
                         continue;
                     }
                     self.add_entry_trigger_multiplicity(
@@ -2424,7 +2435,18 @@ impl Game {
         event: &ZoneChange,
         grant: Option<Box<AttachmentTriggerView>>,
     ) -> bool {
-        if !self.queue_trigger_from(source, index, grant) {
+        self.queue_zone_trigger_with_entry_counts(source, index, event, grant, None)
+    }
+
+    fn queue_zone_trigger_with_entry_counts(
+        &mut self,
+        source: &ObjectView,
+        index: usize,
+        event: &ZoneChange,
+        grant: Option<Box<AttachmentTriggerView>>,
+        entry_counts: Option<&mut steps::EntrySubtypeCounts>,
+    ) -> bool {
+        if !self.queue_trigger_with_entry_counts(source, index, grant, entry_counts) {
             return false;
         }
         if source.additional_creature_death_triggers != 0 && event.is_creature_death() {
@@ -2622,6 +2644,16 @@ impl Game {
         index: usize,
         event: Option<Box<AttachmentTriggerView>>,
     ) -> bool {
+        self.queue_trigger_with_entry_counts(source, index, event, None)
+    }
+
+    fn queue_trigger_with_entry_counts(
+        &mut self,
+        source: &ObjectView,
+        index: usize,
+        event: Option<Box<AttachmentTriggerView>>,
+        entry_counts: Option<&mut steps::EntrySubtypeCounts>,
+    ) -> bool {
         let copied = index >= granted_abilities::COPIED_TRIGGER_INDEX;
         let Some((mut definition, ability, acquired_link_cohort)) =
             source.trigger_template_identity(index)
@@ -2717,13 +2749,13 @@ impl Game {
         }
 
         if !self.trigger_time_guards_hold(condition, source)
-            || !self.trigger_guards_hold(
+            || !self.trigger_guards_hold_with(
                 condition,
                 source.controller,
                 source.reference,
                 source.tapped,
-                source.attached_to,
-                source.enchanted_or_equipped,
+                (source.attached_to, source.enchanted_or_equipped),
+                entry_counts.map(|counts| (source, counts)),
             )
         {
             return false;
