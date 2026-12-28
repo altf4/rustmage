@@ -1,0 +1,86 @@
+{
+  "name": "Heaven // Earth",
+  "catalogue_id": 17674,
+  "oracle_id": "03d3fee8-f7de-4152-8c18-6d279cc6c125",
+  "facts_sha256": "e768a90c2561d3efc39f223819702f3aa37c34e8ae155b6cfa05a10e505a2102",
+  "physical_metadata_sha256": "a119e6af9d1982e25b7d9a7dbb0e435a228c3d4a048620f03d9a7bd86a12e4fc",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HeavenEarth.java",
+  "java_sha256": "362bb8b6497987982b72d672668afc72679da4f543424aa2cc329268a8d53a37",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/GetXValue.java",
+      "sha256": "f89e88f92691f18be851d355a42fecc0dfa47cc55d5f67c1a7aee84426f98cc0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageAllEffect.java",
+      "sha256": "0b4150468bb32f733a8cbc6485ae511b5141e87a1efc8b744911d62a7648c313"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AftermathAbility.java",
+      "sha256": "4f4dd743df718968452ba26b4bf107b04966d8ad27b7951e57b0f58598078a79"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/SplitCard.java",
+      "sha256": "c3ef91c49ed0a4c64334851d2a5f1ed3eb3e60b1d4aab43c17fe1b01a82bd3c1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SpellAbilityType.java",
+      "sha256": "d1c1d311389b1c51a17edd80f893bb4e4ecf72b1c5ef6cd3b547d58d3679b8ef"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/Predicates.java",
+      "sha256": "c5c8eea6d0ee1fb4d563abdf5045dce2dc779f9170cb8a476e07e0abdd9b8f98"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/AbilityPredicate.java",
+      "sha256": "6e8ecc0108fde867fbb47c3afbc24e5dd30a0e9de97efc5e06950498f0b32dda"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/amonkhet-release-notes-2017-04-14",
+  "scryfall_reference": {
+    "scryfall_id": "fe1a4032-efbb-4f72-9181-994b2b35f598",
+    "set": "akh",
+    "collector_number": "224",
+    "uri": "https://scryfall.com/card/akh/224/heaven-earth?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fe1a4032-efbb-4f72-9181-994b2b35f598",
+    "type_line": "Instant // Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=set&page=2&q=set%3Aakh+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "complete": false,
+  "rules_tests": "tests/akh_green_gold_cards.rs::heaven_and_earth_price_x_independently_and_damage_the_live_layers"
+}
