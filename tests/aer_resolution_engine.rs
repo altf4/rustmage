@@ -6,16 +6,20 @@ use rustmage_core::{
     engine::*,
 };
 
-const fn own_graveyard_type(kinds: u16) -> TargetRule {
-    TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
+const fn optional_own_graveyard_type(kinds: u8) -> TargetSpec {
+    TargetSpec {
+        rule: TargetRule::Object {
+            zone: TargetZone::Graveyard,
+            kinds,
+            relation: 0,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        },
+        min: 0,
+        max: 1,
     }
 }
 
@@ -29,8 +33,8 @@ const RESTORATION: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: TargetPlan::Groups(&[
-            TargetSpec::optional(own_graveyard_type(16)),
-            TargetSpec::optional(own_graveyard_type(32)),
+            optional_own_graveyard_type(16),
+            optional_own_graveyard_type(32),
         ]),
         program: &[Instruction::ReturnToHand],
         sorcery: false,
