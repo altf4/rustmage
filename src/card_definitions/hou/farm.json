@@ -1,0 +1,56 @@
+{
+  "name": "Farm",
+  "catalogue_id": 17395,
+  "oracle_id": "2ab857cc-64b9-4115-8fa5-6dfae9edbdb5",
+  "facts_sha256": "dc7debcd76282da56d3b7369b6bab775329cc349ba90adc90508f8b93653419b",
+  "physical_metadata_sha256": "bd37aa6cefa8cf76842e3c62294b581f804cf66bd68df01a4b5d307cb892b3ac",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FarmMarket.java",
+  "java_sha256": "76cf09a6a7b4382fc6a6d2e73b41ddb6a122992108f663e7d65f8416d4541e41",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawDiscardControllerEffect.java",
+      "sha256": "c848e9073c0f087183812189947b72de49f9ec0431ca7246b5251e54a5e64782"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AftermathAbility.java",
+      "sha256": "4f4dd743df718968452ba26b4bf107b04966d8ad27b7951e57b0f58598078a79"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/SplitCard.java",
+      "sha256": "c3ef91c49ed0a4c64334851d2a5f1ed3eb3e60b1d4aab43c17fe1b01a82bd3c1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetAttackingOrBlockingCreature.java",
+      "sha256": "9189ffcb3f50a8a262aa70b884d39333a1b1681897b0957724c77eb0bb163f09"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "d998db65-8785-4ee9-940e-fa9ab62e180f",
+    "set": "hou",
+    "collector_number": "148",
+    "uri": "https://scryfall.com/card/hou/148/farm-market?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d998db65-8785-4ee9-940e-fa9ab62e180f",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "f28fa2045b62c2aeb07745bbb7ccd28da9234fb311a19482cf651cb057379434"
+  },
+  "complete": true,
+  "oracle_face": {
+    "oracle_id": "2ab857cc-64b9-4115-8fa5-6dfae9edbdb5",
+    "index": 0,
+    "sha256": "b8029df5dabc0d42cd7ae5daaca6a326c9006d611f4dbb84a86553a0043a39ba"
+  },
+  "rules_tests": "tests/hou_white_blue_cards/engine_wiring.rs::farm_targets_combat_and_market_draws_discards_and_exiles"
+}

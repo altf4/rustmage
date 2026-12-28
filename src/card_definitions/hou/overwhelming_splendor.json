@@ -1,0 +1,61 @@
+{
+  "name": "Overwhelming Splendor",
+  "catalogue_id": 17408,
+  "oracle_id": "1099588c-cc26-4523-8bd2-90e1e1433f53",
+  "facts_sha256": "10994dbabafe65ced82cdcaa4c84eca45e9b612b62053063b1003c0c5d56c04a",
+  "physical_metadata_sha256": "64c1dc56cee5b4be32168841ced565f3d033f0a833fbffaa43068155e648e6eb",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/OverwhelmingSplendor.java",
+  "java_sha256": "9d6e76119a9884cc5a3dab151955492fbcff6629124323b2b92ab10ec1b190e3",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/ContinuousEffectImpl.java",
+      "sha256": "fc5f4d8be136383f99f2d09b0ac9f8bb640058097b862f7479afb701439b5f47"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/ContinuousRuleModifyingEffectImpl.java",
+      "sha256": "0f9822b6683144489e62ea1fa0e99c8e1e928479c90f8941e3794d57044e5948"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/AttachEffect.java",
+      "sha256": "c200654822a4b7d2513fdb9ee599db5ce6d6a74cbe382a0a3d3a355acb883c8d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EnchantAbility.java",
+      "sha256": "fe03844cf5cbe656f14eb9982418fd985fed4432daad6d12fe7eb969e84eb7fe"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "867b32d2-e396-411d-ac02-1af4106dd3d2",
+    "set": "hou",
+    "collector_number": "19",
+    "uri": "https://scryfall.com/card/hou/19/overwhelming-splendor?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/867b32d2-e396-411d-ac02-1af4106dd3d2",
+    "type_line": "Enchantment — Aura Curse",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "67999ee2367a722fdd54d9622d43c5f48ece1a978222cc35178b69eae3441d8b"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_white_blue_cards/engine_wiring.rs::splendor_affects_only_its_enchanted_player_and_preserves_mana_and_loyalty"
+}

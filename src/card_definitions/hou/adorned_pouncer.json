@@ -1,0 +1,46 @@
+{
+  "name": "Adorned Pouncer",
+  "catalogue_id": 17385,
+  "oracle_id": "80b8ee3d-4174-4f47-a533-a3db1e703382",
+  "facts_sha256": "8b895607dbdebf03eba8598e6a2834ab664203332878f4acb16d1fa056800fe4",
+  "physical_metadata_sha256": "8592e9f281fb9eb1c68d9deadd22771b45978debb76da39244db0f08f2074a7b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AdornedPouncer.java",
+  "java_sha256": "38aa8763b0c6df72c47b91bb2e11f3eb04965574374a813b2d770a15d0b86a49",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/ExileSourceFromGraveCost.java",
+      "sha256": "d7a1ca35cc0ab176e1c1550439750c8cb01d983da9e8223ec70c64a87db1160d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DoubleStrikeAbility.java",
+      "sha256": "dabf9a6900a6fb32bb83f222d00b3dfb0b11705fe9029838c50f8500a23afd27"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EternalizeAbility.java",
+      "sha256": "9fe6968a8c54c0083f0d01ca8f7376350505c8030b5eb48fe285d5a8b3c51b5b"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "865e267d-450c-4eeb-b61d-bd0ec5d8534a",
+    "set": "hou",
+    "collector_number": "2",
+    "uri": "https://scryfall.com/card/hou/2/adorned-pouncer?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/865e267d-450c-4eeb-b61d-bd0ec5d8534a",
+    "type_line": "Creature — Cat",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "8e7e68ab196bc8d5dbed26ff92e869a6a56b11bf4fc0b26d038da2e4b6498389"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_white_blue_cards/engine_wiring.rs::eternalized_tokens_preserve_printed_types_and_keywords_without_mana_cost"
+}
