@@ -818,14 +818,32 @@ impl Game {
         choice.spec.destination = destination;
         self.commit_search(player);
     }
-    pub(super) fn begin_library_search_window(&mut self, searcher: Player, owner: Player) {
-        let window = cast_origins::has_fragment(self, searcher.other(), |fragment| {
-            matches!(
-                fragment,
-                StaticAbilityFragment::OpponentLibrarySearchTopFour
-            )
+    fn opponent_limits_library_search(&self, searcher: Player) -> bool {
+        let query = std::cell::OnceCell::new();
+        self.state.static_sources.iter().copied().any(|id| {
+            let object = &self.state.objects[id as usize];
+            object.zone == Zone::Battlefield
+                && object.controller != searcher
+                && object
+                    .card
+                    .static_ability_groups()
+                    .iter()
+                    .enumerate()
+                    .any(|(index, group)| {
+                        group.fragments.iter().any(|fragment| {
+                            matches!(
+                                fragment,
+                                StaticAbilityFragment::OpponentLibrarySearchTopFour
+                            )
+                        }) && query
+                            .get_or_init(|| self.characteristic_query())
+                            .continuous_group_available(self.object_ref(id), index, group)
+                    })
         })
-        .then(|| {
+    }
+
+    pub(super) fn begin_library_search_window(&mut self, searcher: Player, owner: Player) {
+        let window = self.opponent_limits_library_search(searcher).then(|| {
             #[cfg(feature = "test-support")]
             {
                 let (captures, candidates) = SEARCH_WINDOW_WORK.get();
@@ -944,7 +962,9 @@ impl Game {
                 || self.library_card_count(player),
                 |window| window.cards.iter().flatten().count(),
             );
-            choice.minimum = choice.minimum.min(count as u64);
+            choice.minimum = choice
+                .minimum
+                .min(u64::try_from(count).capacity("library length"));
         }
         self.state.active_resolution_mut().search = Some(Box::new(choice));
         self.state.pending = Pending::EffectSearch { player };

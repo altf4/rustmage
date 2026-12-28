@@ -135,13 +135,14 @@ fn restricted_required_search_has_a_frozen_four_card_private_cohort() {
         for card in cohort {
             assert_eq!(game.object_view(card).zone, Zone::Hand);
         }
-        let unselected = &library[..library.len() - cohort.len()];
-        assert_ne!(&game.state.players[player.index()].library[..], unselected);
+        let mut expected_library = library[..library.len() - cohort.len()].to_vec();
+        let mut expected_rng = rng;
+        expected_rng.shuffle(&mut expected_library);
         assert_eq!(
-            game.state.players[player.index()].library.len(),
-            unselected.len()
+            &game.state.players[player.index()].library[..],
+            expected_library.as_slice()
         );
-        assert_ne!(game.state.rng, rng);
+        assert_eq!(game.state.rng, expected_rng);
         assert_eq!(game.object_view(fifth).zone, Zone::Library);
         assert!(game.observe(opponent).zone_reveals.is_empty());
     }
@@ -466,4 +467,26 @@ fn restricted_listing_only_visits_the_frozen_candidates_at_both_widths() {
         reject(&mut game, Action::ChooseSearch { card: fifth });
         assert_eq!(Game::take_library_search_window_work(), (0, 4));
     }
+}
+
+#[test]
+fn blanked_creature_providers_do_not_replace_the_search() {
+    let provider = search_provider();
+    let spell = search_spell();
+    let _rules = fixture_rules::activate(&[(provider, &LIMIT_SEARCH), (spell, &REQUIRED)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    for _ in 0..16 {
+        spawn(&mut game, player.other(), provider, Zone::Battlefield);
+    }
+    let curse = put(&mut game, player, "Overwhelming Splendor", Zone::Hand);
+    cast(&mut game, curse, Some(Target::Player(player.other())));
+    settle(&mut game);
+
+    let [fifth, _, _, _, _] = mixed_library(&mut game, player);
+    Game::take_library_search_window_work();
+    begin(&mut game, player, spell);
+    assert_eq!(Game::take_library_search_window_work(), (0, 0));
+    assert_eq!(game.observe(player).search_choice.unwrap().minimum, 6);
+    act(&mut game, Action::ChooseSearch { card: fifth });
 }
