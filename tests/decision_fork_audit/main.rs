@@ -19,6 +19,7 @@ mod aer_crew;
 mod aer_destruction;
 mod aer_energy;
 mod aer_grant;
+mod aer_green_effects;
 mod aer_loss;
 mod akh_choices;
 mod akh_combat;
@@ -477,4 +478,11 @@ fn aer_loss_forks() {
     let mut audit = Audit::default();
     aer_loss::exercise(&mut audit);
     audit.check(&[K::GameLossReplacement]);
+}
+
+#[test]
+fn aer_exact_source_and_counter_amount_forks() {
+    let mut audit = Audit::default();
+    aer_green_effects::exercise(&mut audit);
+    audit.check(&[K::EffectChoice, K::SourceCounterAmount]);
 }
