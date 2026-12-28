@@ -150,3 +150,110 @@ fn sacrificing_the_only_qualifying_creature_unbinds_the_counter_but_the_second_t
     settle(&mut game);
     assert_eq!(game.object_view(other).zone, Zone::Hand);
 }
+
+const AXIS_EXCHANGE: CardRules = CardRules {
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::Upkeep,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::Single(TargetSpec {
+            rule: TargetRule::Player {
+                opponent_only: false,
+            },
+            min: 2,
+            max: 2,
+        }),
+        program: &[
+            Instruction::MayExchangeTargetPlayersLifeTotals { group: 0, skip: 1 },
+            Instruction::ExchangeTargetPlayersLifeTotals(0),
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn exchange_upkeep(reverse: bool) -> Game {
+    let mut game = scenario(Player::P0);
+    put(&mut game, Player::P0, "Arcane Signet", Zone::Battlefield);
+    game.state.players[Player::P0.index()].life = 24;
+    game.state.players[Player::P1.index()].life = 13;
+    game.begin_step(Step::Upkeep);
+    game.give_priority();
+    game.prepare_triggers();
+    let first = if reverse { Player::P1 } else { Player::P0 };
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(first),
+        },
+    );
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(first),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(first.other()),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    game
+}
+
+#[test]
+fn two_required_surviving_player_targets_exchange_life_atomically_or_decline() {
+    let axis = Card::from_name("Arcane Signet").unwrap();
+    let _rules = fixture_rules::activate(&[(axis, &AXIS_EXCHANGE)]);
+    let actor = Player::P0;
+    let accept = Action::ChooseOptional { accept: true };
+    for reverse in [false, true] {
+        let mut game = exchange_upkeep(reverse);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        let saved = game.snapshot();
+        let mut declined = game.clone();
+        act(&mut declined, Action::ChooseOptional { accept: false });
+        assert_eq!(declined.state.players[0].life, 24);
+        assert_eq!(declined.state.players[1].life, 13);
+
+        let mut indexed = game.clone();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|offered| *offered == accept)
+            .unwrap();
+        indexed.apply_index(actor, game.revision(), index).unwrap();
+        act(&mut game, accept.clone());
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        assert_eq!(game.state.players[0].life, 13);
+        assert_eq!(game.state.players[1].life, 24);
+        indexed.restore(&saved).unwrap();
+        act(&mut indexed, accept.clone());
+        assert_eq!(game.snapshot(), indexed.snapshot());
+    }
+
+    let mut prohibited = exchange_upkeep(false);
+    put(
+        &mut prohibited,
+        actor,
+        "Knight of Dusk's Shadow",
+        Zone::Battlefield,
+    );
+    settle(&mut prohibited);
+    assert_eq!(prohibited.state.players[0].life, 24);
+    assert_eq!(prohibited.state.players[1].life, 13);
+
+    let mut stale = exchange_upkeep(false);
+    let ward = put(&mut stale, actor.other(), "Lazotep Plating", Zone::Hand);
+    act(&mut stale, Action::Pass);
+    cast(&mut stale, ward, None);
+    settle(&mut stale);
+    assert_eq!(stale.state.players[0].life, 24);
+    assert_eq!(stale.state.players[1].life, 13);
+}

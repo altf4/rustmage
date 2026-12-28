@@ -6597,6 +6597,11 @@ pub enum Instruction {
     ExchangeLifeTotalsWithTarget {
         draw_controller_loss: bool,
     },
+    /// Offer the exchange only while both distinct player targets remain
+    /// legal and the player who would gain life can do so.
+    MayExchangeTargetPlayersLifeTotals { group: u16, skip: usize },
+    /// Exchange the totals of both surviving player targets in this group.
+    ExchangeTargetPlayersLifeTotals(u16),
     /// Exchange the resolving controller's life with the exact source creature's live power.
     ExchangeLifeWithSourcePower,
     CopyTargetSpell {

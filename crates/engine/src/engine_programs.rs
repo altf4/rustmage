@@ -7142,6 +7142,8 @@ impl Game {
                     // These aggregate operations consume every independently
                     // revalidated target role, regardless of SelectGroup.
                     | Instruction::MayIfTargetGroupsPresent { .. }
+                    | Instruction::MayExchangeTargetPlayersLifeTotals { .. }
+                    | Instruction::ExchangeTargetPlayersLifeTotals(_)
                     | Instruction::ExchangeControlTargets
                     | Instruction::ExchangeControlTargetGroup(_)
                     | Instruction::MakeTargetsTreasureWhileSourceRemains
@@ -19407,6 +19409,7 @@ impl Game {
                 Instruction::May { skip }
                 | Instruction::MayIfLibraryNotEmpty { skip }
                 | Instruction::MayIfTargetGroupsPresent { skip, .. }
+                | Instruction::MayExchangeTargetPlayersLifeTotals { skip, .. }
                 | Instruction::MayIfSourceOnBattlefield { skip }
                 | Instruction::MayTransformSource { skip }
                 | Instruction::MayIfSourceInZone { skip, .. }
@@ -19460,6 +19463,11 @@ impl Game {
                         Instruction::MayIfTargetGroupsPresent { groups, .. } => groups
                             .iter()
                             .all(|&group| item.targets.iter().any(|bound| bound.group == group)),
+                        Instruction::MayExchangeTargetPlayersLifeTotals { group, .. } => {
+                            life_gain::exchange_players(&item, group).is_some_and(
+                                |(first, second)| self.may_exchange_life_totals(first, second),
+                            )
+                        }
                         Instruction::MayIfSourceOnBattlefield { .. } => self
                             .exact_source_in_zone(&item, TargetZone::Battlefield)
                             .is_some(),
@@ -20427,6 +20435,11 @@ impl Game {
                 } => {
                     if let Some(target) = self.program_players(PlayerSet::Targeted, &item).next() {
                         self.exchange_life_totals(item.controller, target, draw_controller_loss);
+                    }
+                }
+                Instruction::ExchangeTargetPlayersLifeTotals(group) => {
+                    if let Some((first, second)) = life_gain::exchange_players(&item, group) {
+                        self.exchange_life_totals(first, second, false);
                     }
                 }
                 Instruction::ExchangeLifeWithSourcePower => {
