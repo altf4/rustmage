@@ -405,10 +405,19 @@ fn doubled_embalm_entrants_each_keep_copiable_exceptions() {
             object: Some(donor_ref),
         },
     );
+    assert_eq!(game.state.pending, Pending::EntryTimestamp { player });
+    act(
+        &mut game,
+        Action::ChooseEntryTimestamp {
+            object: first.entrant,
+        },
+    );
     settle(&mut game);
 
     let tokens: Vec<_> = game.controlled_token_ids(player).collect();
     assert_eq!(tokens.len(), 2);
+    assert!(tokens.contains(&first.entrant.card));
+    assert!(tokens.contains(&second.entrant.card));
     let spell = put(&mut game, player, "Quasiduplicate", Zone::Hand);
     cast(&mut game, spell, Some(Target::Card(tokens[0])));
     settle(&mut game);
