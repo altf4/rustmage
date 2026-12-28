@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const DAMAGE_TO_COUNTERS: ReplacementSpec =
@@ -64,7 +64,7 @@ fn opposing_creature_gets_counters_instead_of_lifelink_deathtouch_damage() {
 
 #[test]
 fn resolved_damage_doublers_stack_for_their_controller() {
-    let _rules = fixture_rules::activate(&[(card("Divination"), &INSULT)]);
+    let _rules = fixture_rules::activate(&[(Card::from_name("Divination").unwrap(), &INSULT)]);
     let player = Player::P0;
     let opponent = player.other();
     let mut game = scenario(player);

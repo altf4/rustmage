@@ -136,7 +136,7 @@ fn restricted_required_search_has_a_frozen_four_card_private_cohort() {
             assert_eq!(game.object_view(card).zone, Zone::Hand);
         }
         let unselected = &library[..library.len() - cohort.len()];
-        assert_ne!(game.state.players[player.index()].library, unselected);
+        assert_ne!(&game.state.players[player.index()].library[..], unselected);
         assert_eq!(
             game.state.players[player.index()].library.len(),
             unselected.len()

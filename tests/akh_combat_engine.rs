@@ -18,7 +18,11 @@ const CELEBRANT: CardRules = CardRules {
             Instruction::UntapCreatures(CreatureFilter {
                 relation: 0,
                 other: true,
-                ..CreatureFilter::ANY
+                subtype: None,
+                keyword: Keywords::NONE,
+                attacking: false,
+                tokens: None,
+                artifact: false,
             }),
             Instruction::AdditionalCombat,
         ],
@@ -58,7 +62,11 @@ fn committed_attack_exert_is_ineligible_during_the_additional_combat() {
     assert_eq!(game.state.pending, Pending::AttackExert { player });
     let before = game.snapshot();
     let pay_exert = Action::ChooseAttackExert { exert: true };
-    let index = game.legal_actions().iter().position(|a| a == &pay_exert).unwrap();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| a == &pay_exert)
+        .unwrap();
     let mut indexed = game.clone();
     indexed.apply_index(player, game.revision(), index).unwrap();
     act(&mut game, pay_exert);
