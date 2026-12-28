@@ -11784,7 +11784,26 @@ impl Game {
                 Instruction::ReturnDiscardedThisTurnToHand => {
                     self.return_discarded_this_turn_to_hand(item.controller);
                 }
-                Instruction::ReturnOwnGraveyardCreaturesWithPowerAtMost(_) => {}
+                Instruction::ReturnOwnGraveyardCreaturesWithPowerAtMost(maximum) => {
+                    let query = self.characteristic_query();
+                    let cards = self
+                        .state
+                        .objects
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(id, object)| {
+                            let id = id as CardId;
+                            (object.zone == Zone::Graveyard
+                                && object.owner == item.controller
+                                && object.is_card()
+                                && self.object_kinds(id, object) & 1 != 0
+                                && query.stats(id).power <= i128::from(maximum))
+                                .then_some(id)
+                        })
+                        .collect::<Vec<_>>();
+                    let events = self.move_objects_raw(&cards, Zone::Hand);
+                    self.finish_zone_events(&events, &[]);
+                }
                 Instruction::ReturnOwnGraveyardKindsToHand(kinds) => {
                     let cards = self
                         .state
