@@ -36,7 +36,7 @@ const RESTORATION: CardRules = CardRules {
             optional_own_graveyard_type(16),
             optional_own_graveyard_type(32),
         ]),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::ReturnAllTargetsToHand],
         sorcery: false,
         cycling: false,
         exhaust: false,
