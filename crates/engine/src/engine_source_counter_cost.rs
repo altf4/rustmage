@@ -159,12 +159,13 @@ impl Game {
         if !self.on_battlefield(source.card) || self.object_ref(source.card) != source {
             return None;
         }
-        let recipient = resolution
-            .item
-            .targets
-            .iter()
-            .find(|target| target.group == resolution.target_group)?
-            .object?;
+        let [bound] = resolution.item.targets.as_slice() else {
+            return None;
+        };
+        if bound.group != resolution.target_group {
+            return None;
+        }
+        let recipient = bound.object?;
         let maximum = self.counter_count(source.card, kind);
         if maximum == 0
             || source == recipient

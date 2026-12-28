@@ -8814,7 +8814,7 @@ pub enum Instruction {
         kind: CounterKind,
         amount: AmountValue,
     },
-    /// Choose and move any amount of one counter kind from the source to its target.
+    /// Choose and move any amount of one counter kind from the source to its sole target.
     ChooseAmountToMoveCountersFromSource(CounterKind),
     /// Skip the following instructions if the exact source cannot receive counters.
     IfSourceCanReceiveCounters {
