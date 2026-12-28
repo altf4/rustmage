@@ -36,13 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ])),
             program: &[Instruction::Damage(1)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CopyCastSpell {
-                prior_spells: false,
-            }],
-        },
+        TriggeredAbility::DELAYED_SPELL_COPY,
     ],
     activated: &[
         loyalty(2, TargetPlan::NONE, &[Instruction::Scry(1)]),

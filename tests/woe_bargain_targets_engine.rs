@@ -44,10 +44,7 @@ const COPY_OBSERVER: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::One,
-            retarget: true,
-        }],
+        program: &[Instruction::COPY_SPELL],
     }],
     ..CardRules::EMPTY
 };

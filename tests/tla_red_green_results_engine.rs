@@ -52,10 +52,7 @@ const LESSON_COPY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedSpellCastSubtype("Lesson"),
         targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::One,
-            retarget: true,
-        }],
+        program: &[Instruction::COPY_SPELL],
     }],
     ..CardRules::EMPTY
 };

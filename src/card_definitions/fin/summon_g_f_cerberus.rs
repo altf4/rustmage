@@ -17,21 +17,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[Instruction::CopyNextInstantSorcery { ability: 4 }],
         },
+        TriggeredAbility::DELAYED_SPELL_COPY,
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CopyCapturedSpell {
-                count: SpellCopyCount::One,
-                retarget: true,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CopyCapturedSpell {
-                count: SpellCopyCount::Fixed(2),
-                retarget: true,
-            }],
+            program: &[Instruction::copy_spell(SpellCopyCount::Fixed(2))],
         },
     ],
     ..CardRules::EMPTY

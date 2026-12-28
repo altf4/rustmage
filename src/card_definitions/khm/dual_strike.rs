@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedInstantSorceryCastManaValueAtMost { maximum: 4 },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::One,
-            retarget: true,
-        }],
+        program: &[Instruction::COPY_SPELL],
     }],
     extras: &CardExtras {
         foretell_cost: Some(ManaCost {

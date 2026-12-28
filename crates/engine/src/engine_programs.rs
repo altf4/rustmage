@@ -8189,16 +8189,8 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::CopyCapturedSpell { retarget, .. } => {
-                    if self.copy_captured_spell_with_targets(&item, retarget) {
-                        return Ok(());
-                    }
-                }
-                Instruction::CopyCapturedSpellModified {
-                    retarget,
-                    modification,
-                } => {
-                    if self.copy_captured_spell_modified(&item, retarget, modification) {
+                Instruction::CopyCapturedSpell { retarget, modification, .. } => {
+                    if self.copy_captured_spell(&item, retarget, modification) {
                         return Ok(());
                     }
                 }
@@ -8206,15 +8198,7 @@ impl Game {
                     let modification = item.x.map_or(CapturedSpellModification::None, |x| {
                         CapturedSpellModification::NonlegendaryWithStartingLoyalty(u64::from(x))
                     });
-                    if self.copy_captured_spell_modified(&item, true, modification) {
-                        return Ok(());
-                    }
-                }
-                Instruction::CopyCastSpell { .. }
-                | Instruction::CopyCastSpellChosenX
-                | Instruction::CopyCastSpellForRangedSacrifices
-                | Instruction::CopyStormSpell => {
-                    if self.copy_captured_spell(&item) {
+                    if self.copy_captured_spell(&item, true, modification) {
                         return Ok(());
                     }
                 }

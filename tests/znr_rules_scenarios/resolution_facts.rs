@@ -539,14 +539,8 @@ const STORMCALLER: CardRules = CardRules {
                 Instruction::CopyNextInstantSorcery { ability: 1 },
             ],
         },
-        delayed_copy(&[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::One,
-            retarget: true,
-        }]),
-        delayed_copy(&[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::Fixed(2),
-            retarget: true,
-        }]),
+        delayed_copy(&[Instruction::COPY_SPELL]),
+        delayed_copy(&[Instruction::copy_spell(SpellCopyCount::Fixed(2))]),
     ],
     ..CardRules::EMPTY
 };
@@ -665,10 +659,7 @@ const PAID_COPY: CardRules = CardRules {
                 amount: 2,
                 skip: 1,
             },
-            Instruction::CopyCapturedSpell {
-                count: SpellCopyCount::One,
-                retarget: true,
-            },
+            Instruction::COPY_SPELL,
         ],
     }],
     ..CardRules::EMPTY

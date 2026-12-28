@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCastAfterRangedSacrifice,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCastSpellForRangedSacrifices],
+        program: &[Instruction::copy_spell(SpellCopyCount::RangedSacrifices)],
     }],
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {

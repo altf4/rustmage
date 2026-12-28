@@ -27,10 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::DelayedInstantSorceryCastManaValueAtMost { maximum: 3 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CopyCapturedSpell {
-                count: SpellCopyCount::One,
-                retarget: true,
-            }],
+            program: &[Instruction::COPY_SPELL],
         },
     ],
     ..CardRules::EMPTY

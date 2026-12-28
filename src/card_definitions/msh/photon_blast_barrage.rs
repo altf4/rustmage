@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCast,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCastSpellChosenX],
+        program: &[Instruction::copy_spell(SpellCopyCount::ChosenX)],
     }],
     ..CardRules::EMPTY
 };

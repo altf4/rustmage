@@ -140,9 +140,7 @@ const COPIER: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCastSpell {
-            prior_spells: false,
-        }],
+        program: &[Instruction::COPY_SPELL],
     }],
     ..CardRules::EMPTY
 };

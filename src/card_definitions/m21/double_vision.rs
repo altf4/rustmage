@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::One,
-            retarget: true,
-        }],
+        program: &[Instruction::COPY_SPELL],
     }],
     ..CardRules::EMPTY
 };

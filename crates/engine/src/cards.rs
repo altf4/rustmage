@@ -4419,9 +4419,13 @@ pub enum TurnCallbackEvent {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 /// Quantity frozen at the triggering cast, independently of later spells/copies.
 pub enum SpellCopyCount {
-    One,
     Fixed(u16),
+    /// Storm counts spells cast by every player before this one.
     EarlierSpellsThisTurn,
+    /// Only the caster's earlier instants and sorceries, sampled at cast time.
+    EarlierInstantsAndSorceries,
+    ChosenX,
+    RangedSacrifices,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -5627,10 +5631,6 @@ pub enum Instruction {
     CopyCapturedSpell {
         count: SpellCopyCount,
         retarget: bool,
-    },
-    /// A single captured copy with an explicitly different characteristic or ability.
-    CopyCapturedSpellModified {
-        retarget: bool,
         modification: CapturedSpellModification,
     },
     /// Exile only the unchanged captured stack spell, then grant suspend and time counters.
@@ -5668,15 +5668,8 @@ pub enum Instruction {
     /// the next instruction; declining continues into an optional free cast.
     MayTargetSpellControllerExile,
     ResolveReboundCast,
-    CopyCastSpell {
-        prior_spells: bool,
-    },
-    /// Copy the actual triggering spell its chosen X times.
-    CopyCastSpellChosenX,
     /// Count this ability controller's other instant and sorcery casts when it resolves.
     CopyCastSpellForOtherInstantsSorceriesThisTurn,
-    /// Copy the triggering spell once per object actually sacrificed to its ranged cost.
-    CopyCastSpellForRangedSacrifices,
     MayCopyCastSpellWithKeywords(Keywords),
     /// Optionally copy the captured spell with every target set to this ability's source.
     MayCopyCastSpellTargetingSource,
@@ -5695,7 +5688,6 @@ pub enum Instruction {
     CopyPaidExiledCardsFree {
         maximum_casts: u16,
     },
-    CopyStormSpell,
     CopyCasualtySpell,
     ChangeSingleStackTarget,
     /// Copy the exact triggered ability captured by an observer.
@@ -10771,6 +10763,17 @@ pub enum Instruction {
 }
 
 impl Instruction {
+    /// Copy the captured spell once, allowing its controller to choose new targets.
+    pub const COPY_SPELL: Self = Self::copy_spell(SpellCopyCount::Fixed(1));
+
+    pub const fn copy_spell(count: SpellCopyCount) -> Self {
+        Self::CopyCapturedSpell {
+            count,
+            retarget: true,
+            modification: CapturedSpellModification::None,
+        }
+    }
+
     pub const fn discard_up_to_draw(maximum: u16) -> Self {
         Self::DiscardThenDraw {
             players: PlayerSet::Controller,
@@ -15548,6 +15551,13 @@ pub struct TriggeredAbility {
 }
 
 impl TriggeredAbility {
+    /// The next-spell effect decides which cast fires this delayed callback.
+    pub const DELAYED_SPELL_COPY: Self = Self {
+        condition: TriggerCondition::Reflexive,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::COPY_SPELL],
+    };
+
     pub const TRAINING: Self = Self {
         condition: TriggerCondition::SelfAttacksWithGreaterPower,
         targets: TargetPlan::NONE,

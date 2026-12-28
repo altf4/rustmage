@@ -7,8 +7,9 @@ use rustmage_core::engine::*;
 
 const fn copy_program(retarget: bool) -> Instruction {
     Instruction::CopyCapturedSpell {
-        count: SpellCopyCount::One,
+        count: SpellCopyCount::Fixed(1),
         retarget,
+        modification: CapturedSpellModification::None,
     }
 }
 const NEXT: CardRules = CardRules {
@@ -44,9 +45,7 @@ const NARROW: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedSpellCastSourcePower,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCastSpell {
-            prior_spells: false,
-        }],
+        program: &[Instruction::COPY_SPELL],
     }],
     ..CardRules::EMPTY
 };
@@ -69,10 +68,9 @@ const STORM: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCast,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::EarlierSpellsThisTurn,
-            retarget: true,
-        }],
+        program: &[Instruction::copy_spell(
+            SpellCopyCount::EarlierSpellsThisTurn,
+        )],
     }],
     ..CardRules::EMPTY
 };

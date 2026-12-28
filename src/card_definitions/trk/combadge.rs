@@ -5,9 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfCast,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CopyCastSpell {
-                prior_spells: false,
-            }],
+            program: &[Instruction::COPY_SPELL],
         },
         TriggeredAbility {
             condition: TriggerCondition::When {

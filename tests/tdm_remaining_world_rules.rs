@@ -4566,9 +4566,7 @@ const AMPLIFIED_GOGGLES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ManaSpentForSpell,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCastSpell {
-            prior_spells: false,
-        }],
+        program: &[Instruction::COPY_SPELL],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {

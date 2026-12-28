@@ -16,7 +16,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::Reflexive),
             targets: TargetPlan::NONE,
-            program: &[Instruction::CopyStormSpell],
+            program: &[Instruction::copy_spell(
+                SpellCopyCount::EarlierSpellsThisTurn,
+            )],
         },
     ],
     ..CardRules::EMPTY

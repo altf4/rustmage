@@ -732,9 +732,13 @@ impl Game {
             .saturating_sub(1);
         let earlier_spells = self.earlier_spells_this_turn();
         let copy_count = |count| match count {
-            SpellCopyCount::One => 1,
-            SpellCopyCount::Fixed(amount) => u64::from(amount),
-            SpellCopyCount::EarlierSpellsThisTurn => earlier_spells,
+            SpellCopyCount::Fixed(amount) => Some(u64::from(amount)),
+            SpellCopyCount::EarlierSpellsThisTurn => Some(earlier_spells),
+            SpellCopyCount::EarlierInstantsAndSorceries => instant_or_sorcery.then_some(prior),
+            SpellCopyCount::ChosenX => {
+                instant_or_sorcery.then_some(u64::from(spell.x.unwrap_or(0)))
+            }
+            SpellCopyCount::RangedSacrifices => spell.cast.map(|cast| cast.ranged_sacrifices),
         };
         for trigger in &mut self.state.pending_triggers[first_trigger..] {
             if let Some(event) = cast_event
@@ -751,28 +755,15 @@ impl Game {
                 continue;
             };
             if let Some(amount) = program.iter().find_map(|i| match i {
-                Instruction::CopyCapturedSpell { count, .. } => Some(copy_count(*count)),
-                Instruction::CopyCastSpell {
-                    prior_spells: false,
-                } => Some(1),
-                Instruction::CopyCastSpell { prior_spells: true } if instant_or_sorcery => {
-                    Some(prior)
-                }
+                Instruction::CopyCapturedSpell { count, .. } => copy_count(*count),
                 Instruction::CopyCastSpellForOtherInstantsSorceriesThisTurn
                     if instant_or_sorcery =>
                 {
                     // The spell must be captured even when nobody has cast another spell yet.
                     Some(prior)
                 }
-                Instruction::CopyCastSpellForRangedSacrifices => {
-                    spell.cast.map(|cast| cast.ranged_sacrifices)
-                }
-                Instruction::CopyCastSpellChosenX if instant_or_sorcery => {
-                    Some(u64::from(spell.x.unwrap_or(0)))
-                }
                 Instruction::CopyPreparedCastSpell if instant_or_sorcery || prepared => Some(1),
-                Instruction::CopyCapturedSpellModified { .. }
-                | Instruction::FlipCoinForCapturedSpell { .. }
+                Instruction::FlipCoinForCapturedSpell { .. }
                 | Instruction::MayCopyCastSpellWithKeywords(_)
                 | Instruction::MayCopyCastSpellTargetingSource
                 | Instruction::CopyOneOtherControlledCastTarget
@@ -867,10 +858,7 @@ impl Game {
                         .program
                         .iter()
                         .find_map(|instruction| match instruction {
-                            Instruction::CopyCapturedSpell { count, .. } => {
-                                Some(copy_count(*count))
-                            }
-                            Instruction::CopyCapturedSpellModified { .. } => Some(1),
+                            Instruction::CopyCapturedSpell { count, .. } => copy_count(*count),
                             _ => None,
                         });
                 if condition != TriggerCondition::DelayedSpellCastCreature || copy_amount.is_some()
@@ -1316,17 +1304,7 @@ impl Game {
         }) {
             return false;
         }
-        self.copy_captured_spell(item)
-    }
-    pub(super) fn copy_captured_spell(&mut self, item: &SpellView) -> bool {
-        self.copy_captured_spell_with_targets(item, true)
-    }
-    pub(super) fn copy_captured_spell_with_targets(
-        &mut self,
-        item: &SpellView,
-        retarget: bool,
-    ) -> bool {
-        self.copy_captured_spell_modified(item, retarget, CapturedSpellModification::None)
+        self.copy_captured_spell(item, true, CapturedSpellModification::None)
     }
     pub(super) fn captured_copy_template<'a>(
         &'a self,
@@ -1374,7 +1352,7 @@ impl Game {
         (!template.source?.card.spell_cannot_be_copied()).then_some(template)
     }
 
-    pub(super) fn copy_captured_spell_modified(
+    pub(super) fn copy_captured_spell(
         &mut self,
         item: &SpellView,
         retarget: bool,
@@ -2173,7 +2151,7 @@ impl Game {
             Instruction::MayCopyCastSpellWithKeywords(keywords) => {
                 let item = resolution.item.clone();
                 if accept
-                    && self.copy_captured_spell_modified(
+                    && self.copy_captured_spell(
                         &item,
                         true,
                         CapturedSpellModification::OriginalAndCopies(keywords),

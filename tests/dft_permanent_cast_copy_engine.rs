@@ -12,9 +12,7 @@ const CONSUMER: TriggeredAbility = TriggeredAbility {
         ordinal: None,
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::CopyCastSpell {
-        prior_spells: false,
-    }],
+    program: &[Instruction::COPY_SPELL],
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -31,9 +29,7 @@ const OPTIONAL: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::CopyCastSpell {
-                prior_spells: false,
-            },
+            Instruction::COPY_SPELL,
         ],
         ..CONSUMER
     }],
@@ -377,14 +373,16 @@ fn unrelated_and_narrow_instant_only_programs_do_not_allocate_permanent_capture_
     };
     const PRIOR: CardRules = CardRules {
         triggers: &[TriggeredAbility {
-            program: &[Instruction::CopyCastSpell { prior_spells: true }],
+            program: &[Instruction::copy_spell(
+                SpellCopyCount::EarlierInstantsAndSorceries,
+            )],
             ..CONSUMER
         }],
         ..COPY
     };
     const CHOSEN_X: CardRules = CardRules {
         triggers: &[TriggeredAbility {
-            program: &[Instruction::CopyCastSpellChosenX],
+            program: &[Instruction::copy_spell(SpellCopyCount::ChosenX)],
             ..CONSUMER
         }],
         ..COPY

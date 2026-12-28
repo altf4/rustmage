@@ -32,13 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::CopyNextInstantSorcery { ability: 2 },
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CopyCastSpell {
-                prior_spells: false,
-            }],
-        },
+        TriggeredAbility::DELAYED_SPELL_COPY,
     ],
     ..CardRules::EMPTY
 };

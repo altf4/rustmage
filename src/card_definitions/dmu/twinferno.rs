@@ -14,16 +14,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
     ]),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
-            relation: CastRelation::You,
-            filter: CastFilter::InstantSorcery,
-            ordinal: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCastSpell {
-            prior_spells: false,
-        }],
-    }],
+    triggers: &[TriggeredAbility::DELAYED_SPELL_COPY],
     ..CardRules::EMPTY
 };

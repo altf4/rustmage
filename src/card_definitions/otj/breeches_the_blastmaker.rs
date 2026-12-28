@@ -32,10 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CopyCapturedSpell {
-                count: SpellCopyCount::One,
-                retarget: true,
-            }],
+            program: &[Instruction::COPY_SPELL],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,

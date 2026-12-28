@@ -13,9 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::CopyCastSpell {
-                prior_spells: false,
-            },
+            Instruction::COPY_SPELL,
             Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::PlusOne,

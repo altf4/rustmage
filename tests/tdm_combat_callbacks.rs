@@ -1755,10 +1755,9 @@ fn printed_storm_with_a_live_token_doubler_still_creates_one_spell_copy_and_posi
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfCast,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CopyCapturedSpell {
-                count: SpellCopyCount::EarlierSpellsThisTurn,
-                retarget: true,
-            }],
+            program: &[Instruction::copy_spell(
+                SpellCopyCount::EarlierSpellsThisTurn,
+            )],
         }],
         ..CardRules::EMPTY
     };

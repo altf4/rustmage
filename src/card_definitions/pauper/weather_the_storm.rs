@@ -6,10 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCast,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::EarlierSpellsThisTurn,
-            retarget: true,
-        }],
+        program: &[Instruction::copy_spell(
+            SpellCopyCount::EarlierSpellsThisTurn,
+        )],
     }],
     ..CardRules::EMPTY
 };

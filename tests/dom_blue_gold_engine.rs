@@ -925,8 +925,9 @@ const SCOPED_CAST_COPY: CardRules = CardRules {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
             program: &[Instruction::CopyCapturedSpell {
-                count: SpellCopyCount::One,
+                count: SpellCopyCount::Fixed(1),
                 retarget: false,
+                modification: CapturedSpellModification::None,
             }],
         },
     ],

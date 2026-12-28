@@ -223,25 +223,27 @@ fn dismissive_pyromancer_pays_the_discard_or_the_exact_source_as_separate_costs(
 
 #[test]
 fn doublecast_ignores_creature_casts_and_retargets_one_copy_of_the_first_instant() {
-    let mut game = scenario(P);
-    enters(&mut game, "Doublecast");
-    enters(&mut game, "Bear Cub");
-    cast_named(&mut game, "Shock", Some(Target::Player(Q)));
-    pass_pair(&mut game);
-    act(
-        &mut game,
-        Action::SetStackTarget {
-            index: 0,
-            target: Target::Player(P),
-        },
-    );
-    act(&mut game, Action::FinishStackTargets);
-    settle(&mut game);
-    assert_eq!(game.state.players[P.index()].life, 18);
-    assert_eq!(game.state.players[Q.index()].life, 18);
-    cast_named(&mut game, "Shock", Some(Target::Player(Q)));
-    settle(&mut game);
-    assert_eq!(game.state.players[Q.index()].life, 16);
+    for name in ["Doublecast", "Teach by Example", "Galvanic Iteration"] {
+        let mut game = scenario(P);
+        enters(&mut game, name);
+        enters(&mut game, "Bear Cub");
+        cast_named(&mut game, "Shock", Some(Target::Player(Q)));
+        pass_pair(&mut game);
+        act(
+            &mut game,
+            Action::SetStackTarget {
+                index: 0,
+                target: Target::Player(P),
+            },
+        );
+        act(&mut game, Action::FinishStackTargets);
+        settle(&mut game);
+        assert_eq!(game.state.players[P.index()].life, 18);
+        assert_eq!(game.state.players[Q.index()].life, 18);
+        cast_named(&mut game, "Shock", Some(Target::Player(Q)));
+        settle(&mut game);
+        assert_eq!(game.state.players[Q.index()].life, 16);
+    }
 }
 
 #[test]

@@ -2575,12 +2575,7 @@ impl SpellView {
                     (plan, program)
                 }),
             StackKind::CasualtyCopy => Some((TargetPlan::NONE, &[Instruction::CopyCasualtySpell])),
-            StackKind::ConspireCopy => Some((
-                TargetPlan::NONE,
-                &[Instruction::CopyCastSpell {
-                    prior_spells: false,
-                }],
-            )),
+            StackKind::ConspireCopy => Some((TargetPlan::NONE, &[Instruction::COPY_SPELL])),
             StackKind::ExileCounterTick { .. } => {
                 Some((TargetPlan::NONE, &[Instruction::ResolveExileCounterTick]))
             }

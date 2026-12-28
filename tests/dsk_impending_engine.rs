@@ -284,8 +284,9 @@ fn a_spell_copy_retains_the_paid_choice_and_a_battlefield_copy_does_not() {
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::CopyCapturedSpell {
-                count: SpellCopyCount::One,
+                count: SpellCopyCount::Fixed(1),
                 retarget: false,
+                modification: CapturedSpellModification::None,
             }],
         }],
         ..CardRules::EMPTY

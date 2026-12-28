@@ -18,7 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::MayCopyOncePerTurn { skip: 2 },
             Instruction::RecordOncePerTurn,
-            Instruction::CopyCapturedSpellModified {
+            Instruction::CopyCapturedSpell {
+                count: SpellCopyCount::Fixed(1),
                 retarget: true,
                 modification: CapturedSpellModification::PermanentHaste,
             },

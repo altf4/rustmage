@@ -25,9 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 3,
                 optional_skip: Some(1),
             },
-            Instruction::CopyCastSpell {
-                prior_spells: false,
-            },
+            Instruction::COPY_SPELL,
         ],
     }],
     ..CardRules::EMPTY

@@ -1088,9 +1088,7 @@ fn graveyard_cast_entries_qualify_in_both_paths_but_permanent_spell_copies_do_no
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CopyCastSpell {
-                prior_spells: false,
-            }],
+            program: &[Instruction::COPY_SPELL],
         }],
         ..CardRules::EMPTY
     };

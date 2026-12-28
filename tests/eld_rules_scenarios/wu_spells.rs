@@ -65,10 +65,7 @@ fn countering_a_copy_mills_its_controller_and_leaves_the_original_spell() {
     assert!(g.on_battlefield(original));
 }
 
-const COPY: Instruction = Instruction::CopyCapturedSpell {
-    count: SpellCopyCount::One,
-    retarget: true,
-};
+const COPY: Instruction = Instruction::COPY_SPELL;
 const HAND_ONLY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,

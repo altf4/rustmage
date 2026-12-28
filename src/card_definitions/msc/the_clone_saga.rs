@@ -23,7 +23,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::DelayedSpellCastCreature,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CopyCapturedSpellModified {
+            program: &[Instruction::CopyCapturedSpell {
+                count: SpellCopyCount::Fixed(1),
                 retarget: false,
                 modification: CapturedSpellModification::Nonlegendary,
             }],

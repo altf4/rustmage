@@ -77,8 +77,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::CopyCapturedSpell {
-                count: SpellCopyCount::One,
+                count: SpellCopyCount::Fixed(1),
                 retarget: false,
+                modification: CapturedSpellModification::None,
             },
         ],
     }],

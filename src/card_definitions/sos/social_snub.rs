@@ -42,12 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::SelfCast,
         },
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 1 },
-            Instruction::CopyCastSpell {
-                prior_spells: false,
-            },
-        ],
+        program: &[Instruction::May { skip: 1 }, Instruction::COPY_SPELL],
     }],
     ..CardRules::EMPTY
 };

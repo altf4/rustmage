@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::MayDraw { skip: 2 },
             Instruction::Draw(PlayerSet::Targeted, 1),
-            Instruction::CopyCapturedSpell {
-                count: SpellCopyCount::Fixed(1),
-                retarget: true,
-            },
+            Instruction::COPY_SPELL,
         ],
     }],
     ..CardRules::EMPTY

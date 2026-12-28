@@ -169,9 +169,7 @@ fn a_copied_spell_and_a_created_token_enter_front_face_up_before_transforming_at
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CopyCastSpell {
-                prior_spells: false,
-            }],
+            program: &[Instruction::COPY_SPELL],
         }],
         ..CardRules::EMPTY
     };

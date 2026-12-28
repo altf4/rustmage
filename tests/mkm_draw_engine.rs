@@ -389,10 +389,7 @@ const SPELL_TIMING_SETUP: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::Fixed(2),
-            retarget: true,
-        }],
+        program: &[Instruction::copy_spell(SpellCopyCount::Fixed(2))],
     }],
     ..CardRules::EMPTY
 };

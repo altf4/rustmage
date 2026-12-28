@@ -12,10 +12,7 @@ const ENCHANTMENTS: CountFilter = CountFilter {
     kind: 32,
     ..ARTIFACTS
 };
-const COPY: Instruction = Instruction::CopyCapturedSpell {
-    count: SpellCopyCount::One,
-    retarget: true,
-};
+const COPY: Instruction = Instruction::COPY_SPELL;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Object {

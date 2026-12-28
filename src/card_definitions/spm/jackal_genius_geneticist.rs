@@ -9,7 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::CopyCapturedSpellModified {
+            Instruction::CopyCapturedSpell {
+                count: SpellCopyCount::Fixed(1),
                 retarget: false,
                 modification: CapturedSpellModification::Nonlegendary,
             },

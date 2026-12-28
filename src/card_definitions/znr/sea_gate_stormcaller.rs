@@ -30,14 +30,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::CopyNextInstantSorcery { ability: 1 },
             ],
         },
-        spell_copy(&[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::One,
-            retarget: true,
-        }]),
-        spell_copy(&[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::Fixed(2),
-            retarget: true,
-        }]),
+        spell_copy(&[Instruction::COPY_SPELL]),
+        spell_copy(&[Instruction::copy_spell(SpellCopyCount::Fixed(2))]),
     ],
     ..CardRules::EMPTY
 };

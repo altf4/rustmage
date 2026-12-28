@@ -15,10 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 cost: generic(2),
                 skip: 1,
             },
-            Instruction::CopyCapturedSpell {
-                count: SpellCopyCount::One,
-                retarget: true,
-            },
+            Instruction::COPY_SPELL,
         ],
     }],
     ..CardRules::EMPTY
