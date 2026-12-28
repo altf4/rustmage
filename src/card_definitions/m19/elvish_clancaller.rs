@@ -16,12 +16,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::StaticModifier(0, ELF_BONUS)],
+        fragments: &[StaticAbilityFragment::StaticModifier(ELF_BONUS)],
     }],
-    extras: &CardExtras {
-        static_modifiers: &[ELF_BONUS],
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,

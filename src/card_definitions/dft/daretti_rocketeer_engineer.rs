@@ -19,7 +19,7 @@ const DYNAMIC: DynamicStats = DynamicStats {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Cda,
-    fragments: &[StaticAbilityFragment::DynamicStats(0, DYNAMIC)],
+    fragments: &[StaticAbilityFragment::DynamicStats(DYNAMIC)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 5),
@@ -56,9 +56,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ReturnToBattlefield,
         ],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(DYNAMIC),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

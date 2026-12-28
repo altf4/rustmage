@@ -13,7 +13,7 @@ const GRANT: KeywordGrant = KeywordGrant {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::KeywordGrant(0, GRANT)],
+    fragments: &[StaticAbilityFragment::KeywordGrant(GRANT)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
@@ -26,9 +26,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             amount: AmountValue::Fixed(2),
         }],
     }],
-    extras: &CardExtras {
-        keyword_grants: &[GRANT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

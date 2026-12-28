@@ -4,27 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(
-            0,
-            KeywordGrant {
-                condition: None,
-                requires_life_gain: false,
-                filter: CreatureFilter {
-                    attacking: true,
-                    ..CreatureFilter::YOURS
-                },
-                source_only: false,
-                own_turn: false,
-                keywords: Keywords::DOUBLE_STRIKE,
-            },
-        )],
-    }],
-    extras: &CardExtras {
-        sneak_costs: &[ManaCost {
-            colored: [0, 0, 0, 2, 0, 0],
-            generic: 1,
-        }],
-        keyword_grants: &[KeywordGrant {
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant {
             condition: None,
             requires_life_gain: false,
             filter: CreatureFilter {
@@ -34,6 +14,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             source_only: false,
             own_turn: false,
             keywords: Keywords::DOUBLE_STRIKE,
+        })],
+    }],
+    extras: &CardExtras {
+        sneak_costs: &[ManaCost {
+            colored: [0, 0, 0, 2, 0, 0],
+            generic: 1,
         }],
         ..CardExtras::EMPTY
     },

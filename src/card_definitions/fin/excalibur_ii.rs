@@ -9,7 +9,7 @@ const CHARGE_BONUS: ScalingModifier = ScalingModifier {
 const STATIC: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Modify,
-    fragments: &[StaticAbilityFragment::ScalingModifier(0, CHARGE_BONUS)],
+    fragments: &[StaticAbilityFragment::ScalingModifier(CHARGE_BONUS)],
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -51,9 +51,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         once_per_turn: false,
     }],
     static_groups: STATIC,
-    extras: &CardExtras {
-        scaling_modifiers: &[CHARGE_BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -20,14 +20,10 @@ const GRANT: KeywordGrant = KeywordGrant {
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        keyword_grants: &[GRANT],
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(0, GRANT)],
+        fragments: &[StaticAbilityFragment::KeywordGrant(GRANT)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SpellCast {

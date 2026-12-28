@@ -94950,20 +94950,8 @@
   },
   "helper_interface": [
     [
-      "static_modifiers",
-      "&'static [StaticModifier]"
-    ],
-    [
       "live_static_effects",
       "&'static [LiveStaticEffect]"
-    ],
-    [
-      "base_stat_setter",
-      "Option<BaseStatSetter>"
-    ],
-    [
-      "combat_restriction",
-      "Option<CombatRestriction>"
     ],
     [
       "role",
@@ -95006,34 +94994,6 @@
       "&'static [ReplacementSpec]"
     ],
     [
-      "attached_subtype",
-      "Option<&'static str>"
-    ],
-    [
-      "dynamic_stats",
-      "Option<DynamicStats>"
-    ],
-    [
-      "scaling_modifiers",
-      "&'static [ScalingModifier]"
-    ],
-    [
-      "entry_trigger_suppression",
-      "u16"
-    ],
-    [
-      "controlled_entry_untapped",
-      "u16"
-    ],
-    [
-      "opponent_entry_tapped",
-      "u16"
-    ],
-    [
-      "keyword_grants",
-      "&'static [KeywordGrant]"
-    ],
-    [
       "additional_cost",
       "Option<AdditionalCost>"
     ],
@@ -95064,10 +95024,6 @@
     [
       "kicked_entry_counters",
       "u16"
-    ],
-    [
-      "counter_keyword_grants",
-      "&'static [(CounterKind, Keywords)]"
     ],
     [
       "offspring_cost",
@@ -95114,16 +95070,8 @@
       "bool"
     ],
     [
-      "static_cast_restriction",
-      "u8"
-    ],
-    [
       "uncounterable",
       "bool"
-    ],
-    [
-      "enchanted_modifiers",
-      "&'static [EnchantedModifier]"
     ],
     [
       "flash_surcharge",

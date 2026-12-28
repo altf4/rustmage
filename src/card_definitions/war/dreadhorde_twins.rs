@@ -16,12 +16,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(0, ZOMBIE_TOKENS)],
+        fragments: &[StaticAbilityFragment::KeywordGrant(ZOMBIE_TOKENS)],
     }],
-    extras: &CardExtras {
-        keyword_grants: &[ZOMBIE_TOKENS],
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,

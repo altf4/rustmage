@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, SIZE)],
+        fragments: &[StaticAbilityFragment::DynamicStats(SIZE)],
     }],
     extras: &CardExtras {
         independent_kicker_costs: Some([
@@ -39,7 +39,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ]),
         entry_mill_per_kick: 3,
-        dynamic_stats: Some(SIZE),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -22,7 +22,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
         starting_loyalty: 4,
-        base_stat_setter: Some(BASE),
         replacement_effects: &[PREVENTION],
         ..CardExtras::EMPTY
     },
@@ -39,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     subtypes: &["Human", "Soldier"],
                     keywords: Keywords::INDESTRUCTIBLE,
                 },
-                StaticAbilityFragment::BaseStatSetter(0, BASE),
+                StaticAbilityFragment::BaseStatSetter(BASE),
             ],
         },
         StaticAbilityGroup {

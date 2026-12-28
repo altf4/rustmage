@@ -20,14 +20,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::CounterKeyword(
-            0,
             CounterKind::PlusOne,
             Keywords::FLYING,
         )],
     }],
-    extras: &CardExtras {
-        counter_keyword_grants: &[(CounterKind::PlusOne, Keywords::FLYING)],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

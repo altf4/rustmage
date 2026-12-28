@@ -52,13 +52,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtypes: &[],
                 keywords: Keywords::FLYING,
             },
-            StaticAbilityFragment::BaseStatSetter(0, BASE),
+            StaticAbilityFragment::BaseStatSetter(BASE),
         ],
     }],
-    extras: &CardExtras {
-        base_stat_setter: Some(BASE),
-        ..CardExtras::EMPTY
-    },
     activated: &[STATION],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,

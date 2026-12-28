@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::characteristic_query::CharacteristicQuery;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::{cards::*, engine::*};
@@ -55,13 +55,9 @@ const SQUIRRELS: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(0, MENACE)],
+            fragments: &[StaticAbilityFragment::KeywordGrant(MENACE)],
         },
     ],
-    extras: &CardExtras {
-        keyword_grants: &[MENACE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

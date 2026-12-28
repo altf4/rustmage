@@ -1,7 +1,7 @@
 //! Mana replacements, chosen-color quantities and projected payments.
 use crate::support::*;
 use crate::thb::branch;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 const P: Player = Player::P0;
 const GREEN: Mana = [0, 0, 0, 0, 1, 0];
@@ -71,12 +71,8 @@ const PLANT: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, UNTAPPED)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(UNTAPPED)],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[UNTAPPED],
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         program: &[Instruction::AddMana(
             ManaProduction::TapChoiceAtCreaturePowerThreshold {

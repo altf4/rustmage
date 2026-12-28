@@ -18,7 +18,7 @@ const BONUS: ScalingModifier = ScalingModifier {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,
-    fragments: &[StaticAbilityFragment::ScalingModifier(0, BONUS)],
+    fragments: &[StaticAbilityFragment::ScalingModifier(BONUS)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -28,9 +28,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
     }],
     static_groups: GROUPS,
-    extras: &CardExtras {
-        scaling_modifiers: &[BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

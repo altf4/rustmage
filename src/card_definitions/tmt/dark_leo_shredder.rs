@@ -34,28 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(
-            0,
-            KeywordGrant {
-                condition: None,
-                requires_life_gain: false,
-                filter: CreatureFilter {
-                    subtype: Some("Ninja"),
-                    attacking: true,
-                    ..CreatureFilter::YOURS
-                },
-                source_only: false,
-                own_turn: false,
-                keywords: Keywords::DEATHTOUCH,
-            },
-        )],
-    }],
-    extras: &CardExtras {
-        sneak_costs: &[ManaCost {
-            colored: [1, 0, 1, 0, 0, 0],
-            generic: 0,
-        }],
-        keyword_grants: &[KeywordGrant {
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant {
             condition: None,
             requires_life_gain: false,
             filter: CreatureFilter {
@@ -66,6 +45,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             source_only: false,
             own_turn: false,
             keywords: Keywords::DEATHTOUCH,
+        })],
+    }],
+    extras: &CardExtras {
+        sneak_costs: &[ManaCost {
+            colored: [1, 0, 1, 0, 0, 0],
+            generic: 0,
         }],
         ..CardExtras::EMPTY
     },

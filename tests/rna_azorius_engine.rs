@@ -1729,14 +1729,10 @@ const EXILED_SIZE: ScalingModifier = ScalingModifier {
 
 const EXILE_OWN_SUBSET: CardRules = CardRules {
     effect: Effect::Creature(4, 5),
-    extras: &CardExtras {
-        scaling_modifiers: &[EXILED_SIZE],
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, EXILED_SIZE)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(EXILED_SIZE)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
@@ -2136,10 +2132,6 @@ fn a_planeswalker_blocker_counts_forced_damage_from_an_unblocked_attacker() {
     };
     const WALKER: CardRules = CardRules {
         effect: Effect::Permanent,
-        extras: &CardExtras {
-            base_stat_setter: Some(BASE),
-            ..CardExtras::EMPTY
-        },
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Type,
@@ -2152,7 +2144,7 @@ fn a_planeswalker_blocker_counts_forced_damage_from_an_unblocked_attacker() {
                     subtypes: &[],
                     keywords: Keywords::NONE,
                 },
-                StaticAbilityFragment::BaseStatSetter(0, BASE),
+                StaticAbilityFragment::BaseStatSetter(BASE),
             ],
         }],
         ..CardRules::EMPTY

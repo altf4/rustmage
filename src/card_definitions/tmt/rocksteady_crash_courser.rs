@@ -22,12 +22,12 @@ const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::StaticRuleGrant(0, SELF)],
+        fragments: &[StaticAbilityFragment::StaticRuleGrant(SELF)],
     },
     StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::StaticRuleGrant(1, BOARS)],
+        fragments: &[StaticAbilityFragment::StaticRuleGrant(BOARS)],
     },
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -60,9 +60,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         once_per_turn: false,
     }],
     static_groups: GROUPS,
-    extras: &CardExtras {
-        keyword_grants: &[SELF, BOARS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Cda,
-            fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
+            fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
         },
         StaticAbilityGroup {
             line: 1,
@@ -23,10 +23,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::NoMaximumHandSize],
         },
     ],
-    extras: &CardExtras {
-        dynamic_stats: Some(STATS),
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,

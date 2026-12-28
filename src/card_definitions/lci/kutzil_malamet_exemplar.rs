@@ -26,11 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::StaticCastRestriction(0, 1)],
+        fragments: &[StaticAbilityFragment::StaticCastRestriction(1)],
     }],
-    extras: &CardExtras {
-        static_cast_restriction: 1,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

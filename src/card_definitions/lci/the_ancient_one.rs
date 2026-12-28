@@ -20,16 +20,12 @@ const RESTRICTION: CombatRestriction = CombatRestriction {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CombatRestriction(0, RESTRICTION)],
+    fragments: &[StaticAbilityFragment::CombatRestriction(RESTRICTION)],
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(8, 8),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        combat_restriction: Some(RESTRICTION),
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         exhaust: false,
         guard: ActivationGuard::Always,

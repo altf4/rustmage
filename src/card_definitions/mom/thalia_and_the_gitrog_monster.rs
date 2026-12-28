@@ -11,15 +11,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 1,
             first_layer: AbilityLayer::Rule,
             fragments: &[
-                StaticAbilityFragment::OpponentEntryTapped(0, 1),
+                StaticAbilityFragment::OpponentEntryTapped(1),
                 StaticAbilityFragment::OpponentNonbasicLandsEnterTapped,
             ],
         },
     ],
-    extras: &CardExtras {
-        opponent_entry_tapped: 1,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,

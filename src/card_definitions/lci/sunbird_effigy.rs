@@ -13,17 +13,13 @@ const KEYWORDS: Keywords = Keywords::FLYING
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 3,
     first_layer: AbilityLayer::Cda,
-    fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
+    fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     keywords: KEYWORDS,
     static_groups: GROUPS,
-    extras: &CardExtras {
-        dynamic_stats: Some(STATS),
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         exhaust: false,
         guard: ActivationGuard::Always,

@@ -14,7 +14,7 @@ const LORD: StaticModifier = StaticModifier {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Modify,
-    fragments: &[StaticAbilityFragment::StaticModifier(0, LORD)],
+    fragments: &[StaticAbilityFragment::StaticModifier(LORD)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -40,9 +40,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::Untap],
     }],
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_modifiers: &[LORD],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const RETURN: CardRules = CardRules {
@@ -37,14 +37,10 @@ const TAP_OPPOSING_ENTRY: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[
-            StaticAbilityFragment::OpponentEntryTapped(0, 1),
+            StaticAbilityFragment::OpponentEntryTapped(1),
             StaticAbilityFragment::OpponentNonbasicLandsEnterTapped,
         ],
     }],
-    extras: &CardExtras {
-        opponent_entry_tapped: 1,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

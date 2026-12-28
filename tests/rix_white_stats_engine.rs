@@ -202,10 +202,9 @@ const NAME_SCALING_ARTIFACT: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, LAND_CDA)],
+        fragments: &[StaticAbilityFragment::DynamicStats(LAND_CDA)],
     }],
     extras: &rustmage_core::cards::authored::CardExtras {
-        dynamic_stats: Some(LAND_CDA),
         ..rustmage_core::cards::authored::CardExtras::EMPTY
     },
     ..CardRules::EMPTY

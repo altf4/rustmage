@@ -1308,20 +1308,15 @@ impl Game {
 
     fn combat_restriction_from(&self, source: CardId, subject: CardId, attack: bool) -> bool {
         let object = &self.state.objects[source as usize];
-        // The compact card field is a presence check on the declaration path.
-        // Separate abilities on one source may have independent guards.
-        if object.zone != Zone::Battlefield || object.card.combat_restriction().is_none() {
+        if object.zone != Zone::Battlefield {
             return false;
         }
-        let query = self.characteristic_query();
+        // The restriction and its guard belong to the same printed ability.
+        let mut query = None;
         let reference = self.object_ref(source);
         for (index, group) in object.card.static_ability_groups().iter().enumerate() {
-            if !query.continuous_group_available(reference, index, group) {
-                continue;
-            }
             for fragment in group.fragments {
-                let crate::cards::StaticAbilityFragment::CombatRestriction(_, rule) = fragment
-                else {
+                let crate::cards::StaticAbilityFragment::CombatRestriction(rule) = fragment else {
                     continue;
                 };
                 let applies = match rule.subject {
@@ -1331,6 +1326,9 @@ impl Game {
                 };
                 if applies
                     && (if attack { rule.attack } else { rule.block })
+                    && query
+                        .get_or_insert_with(|| self.characteristic_query())
+                        .continuous_group_available(reference, index, group)
                     && rule.unless.is_none_or(|guard| {
                         !self.step_guard(guard, object.controller, reference, object.tapped)
                     })

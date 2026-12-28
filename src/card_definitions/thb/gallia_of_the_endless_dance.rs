@@ -14,7 +14,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Ability,
     fragments: &[
-        StaticAbilityFragment::KeywordGrant(0, HASTE),
+        StaticAbilityFragment::KeywordGrant(HASTE),
         StaticAbilityFragment::CreatureGroupBonus {
             filters: &[OTHER_SATYRS],
             stats: Stats {
@@ -50,9 +50,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     static_groups: GROUPS,
-    extras: &CardExtras {
-        keyword_grants: &[HASTE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

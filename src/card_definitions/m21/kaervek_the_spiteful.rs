@@ -16,11 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::StaticModifier(0, SHRINK)],
+        fragments: &[StaticAbilityFragment::StaticModifier(SHRINK)],
     }],
-    extras: &CardExtras {
-        static_modifiers: &[SHRINK],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

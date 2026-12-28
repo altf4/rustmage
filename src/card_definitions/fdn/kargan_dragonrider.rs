@@ -14,32 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(
-            0,
-            KeywordGrant {
-                condition: Some(StatValue::AtLeast {
-                    value: &StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
-                        subtype: Some("Dragon"),
-                        basic: false,
-                        other: false,
-                        cards_only: false,
-                    }),
-                    minimum: 1,
-                }),
-                requires_life_gain: false,
-                filter: CreatureFilter::YOURS,
-                source_only: true,
-                own_turn: false,
-                keywords: Keywords::FLYING,
-            },
-        )],
-    }],
-    extras: &CardExtras {
-        keyword_grants: &[KeywordGrant {
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant {
             condition: Some(StatValue::AtLeast {
                 value: &StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,
@@ -58,8 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             source_only: true,
             own_turn: false,
             keywords: Keywords::FLYING,
-        }],
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
     ..CardRules::EMPTY
 };

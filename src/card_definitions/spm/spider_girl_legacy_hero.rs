@@ -18,11 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(0, OWN_TURN_FLIGHT)],
+        fragments: &[StaticAbilityFragment::KeywordGrant(OWN_TURN_FLIGHT)],
     }],
-    extras: &CardExtras {
-        keyword_grants: &[OWN_TURN_FLIGHT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

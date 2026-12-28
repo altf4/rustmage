@@ -16,48 +16,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ScalingModifier(
-                0,
-                ScalingModifier {
-                    subject: Subject::Attached,
-                    value: StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 32,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: false,
-                    }),
-                    stats: Stats {
-                        power: 1,
-                        toughness: 1,
-                    },
+            StaticAbilityFragment::ScalingModifier(ScalingModifier {
+                subject: Subject::Attached,
+                value: StatValue::Count(CountFilter {
+                    zone: CountZone::Battlefield,
+                    relation: 0,
+                    kind: 32,
+                    exclude: 0,
+                    subtype: None,
+                    basic: false,
+                    other: false,
+                    cards_only: false,
+                }),
+                stats: Stats {
+                    power: 1,
+                    toughness: 1,
                 },
-            ),
+            }),
             StaticAbilityFragment::AttachmentKeywords(Keywords::FIRST_STRIKE),
         ],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[ScalingModifier {
-            subject: Subject::Attached,
-            value: StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 32,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            }),
-            stats: Stats {
-                power: 1,
-                toughness: 1,
-            },
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

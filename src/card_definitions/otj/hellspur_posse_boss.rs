@@ -31,16 +31,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::KeywordGrant(0, ASSASSINS),
-            StaticAbilityFragment::KeywordGrant(1, MERCENARIES),
-            StaticAbilityFragment::KeywordGrant(2, PIRATES),
-            StaticAbilityFragment::KeywordGrant(3, ROGUES),
-            StaticAbilityFragment::KeywordGrant(4, WARLOCKS),
+            StaticAbilityFragment::KeywordGrant(ASSASSINS),
+            StaticAbilityFragment::KeywordGrant(MERCENARIES),
+            StaticAbilityFragment::KeywordGrant(PIRATES),
+            StaticAbilityFragment::KeywordGrant(ROGUES),
+            StaticAbilityFragment::KeywordGrant(WARLOCKS),
         ],
     }],
-    extras: &CardExtras {
-        keyword_grants: &[ASSASSINS, MERCENARIES, PIRATES, ROGUES, WARLOCKS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

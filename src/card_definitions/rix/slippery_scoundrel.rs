@@ -18,12 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(0, GRANT)],
+            fragments: &[StaticAbilityFragment::KeywordGrant(GRANT)],
         },
     ],
-    extras: &CardExtras {
-        keyword_grants: &[GRANT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

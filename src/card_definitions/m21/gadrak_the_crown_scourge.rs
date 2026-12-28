@@ -24,15 +24,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CombatRestriction(
-            0,
-            ATTACK_RESTRICTION,
-        )],
+        fragments: &[StaticAbilityFragment::CombatRestriction(ATTACK_RESTRICTION)],
     }],
-    extras: &CardExtras {
-        combat_restriction: Some(ATTACK_RESTRICTION),
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AtStep {
             step: TriggerStep::End,

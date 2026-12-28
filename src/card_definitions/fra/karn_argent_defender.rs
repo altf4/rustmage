@@ -14,11 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::EntryTriggerSuppression(0, 17)],
+        fragments: &[StaticAbilityFragment::EntryTriggerSuppression(17)],
     }],
-    extras: &CardExtras {
-        entry_trigger_suppression: 17,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

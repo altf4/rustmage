@@ -30,12 +30,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 condition: DOVIN,
                 keywords: Keywords::VIGILANCE,
             },
-            StaticAbilityFragment::ScalingModifier(0, BONUS),
+            StaticAbilityFragment::ScalingModifier(BONUS),
         ],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

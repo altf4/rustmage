@@ -10,7 +10,7 @@ const UNTAPPED_HEXPROOF: KeywordGrant = KeywordGrant {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 2,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::KeywordGrant(0, UNTAPPED_HEXPROOF)],
+    fragments: &[StaticAbilityFragment::KeywordGrant(UNTAPPED_HEXPROOF)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
@@ -18,7 +18,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GROUPS,
     extras: &CardExtras {
         self_cast_timing: Some(SelfCastTiming::ControlSubtype("Faerie")),
-        keyword_grants: &[UNTAPPED_HEXPROOF],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

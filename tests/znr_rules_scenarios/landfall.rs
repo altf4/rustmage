@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::{cards::*, engine::*};
 
@@ -21,7 +21,7 @@ const LAND_CREATURES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Cda,
-            fragments: &[StaticAbilityFragment::DynamicStats(0, LAND_CREATURE_STATS)],
+            fragments: &[StaticAbilityFragment::DynamicStats(LAND_CREATURE_STATS)],
         },
         StaticAbilityGroup {
             line: 1,
@@ -33,10 +33,6 @@ const LAND_CREATURES: CardRules = CardRules {
             ],
         },
     ],
-    extras: &CardExtras {
-        dynamic_stats: Some(LAND_CREATURE_STATS),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const NONBASIC_TAP: CardRules = CardRules {

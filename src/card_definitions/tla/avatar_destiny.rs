@@ -46,13 +46,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Type,
         fragments: &[
             StaticAbilityFragment::AttachedSubtype("Avatar"),
-            StaticAbilityFragment::ScalingModifier(0, BONUS),
+            StaticAbilityFragment::ScalingModifier(BONUS),
         ],
     }],
-    extras: &CardExtras {
-        attached_subtype: Some("Avatar"),
-        scaling_modifiers: &[BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

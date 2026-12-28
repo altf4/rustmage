@@ -47,7 +47,7 @@ const GROUPS: &[StaticAbilityGroup] = &[
                 subtypes: &[],
                 keywords: Keywords::NONE,
             },
-            StaticAbilityFragment::BaseStatSetter(0, BASE),
+            StaticAbilityFragment::BaseStatSetter(BASE),
         ],
     },
     StaticAbilityGroup {
@@ -67,7 +67,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
     extras: &CardExtras {
-        base_stat_setter: Some(BASE),
         cost_reductions: &[AFFINITY],
         ..CardExtras::EMPTY
     },

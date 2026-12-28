@@ -12,10 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(0, FIRST_STRIKE)],
+        fragments: &[StaticAbilityFragment::KeywordGrant(FIRST_STRIKE)],
     }],
     extras: &CardExtras {
-        keyword_grants: &[FIRST_STRIKE],
         cost_alternatives: &[ManaCost {
             generic: 1,
             colored: [1, 0, 0, 0, 0, 0],

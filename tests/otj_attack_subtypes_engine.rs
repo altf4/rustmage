@@ -1,7 +1,7 @@
 //! One receipt for each declared Mount or Vehicle, including both types at once.
 use crate::support::*;
 use rustmage::Card;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -35,14 +35,10 @@ const OBSERVER: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::KeywordGrant(0, MOUNT),
-            StaticAbilityFragment::KeywordGrant(1, VEHICLE),
+            StaticAbilityFragment::KeywordGrant(MOUNT),
+            StaticAbilityFragment::KeywordGrant(VEHICLE),
         ],
     }],
-    extras: &CardExtras {
-        keyword_grants: &[MOUNT, VEHICLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const MOUNT_FIXTURE: CardRules = CardRules {

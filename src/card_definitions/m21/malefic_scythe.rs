@@ -12,11 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, SOUL_BONUS)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(SOUL_BONUS)],
     }],
     extras: &CardExtras {
         fixed_entry_counters: &[(CounterKind::Soul, 1)],
-        scaling_modifiers: &[SOUL_BONUS],
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {

@@ -26,8 +26,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::KeywordGrant(0, GRANT),
-            StaticAbilityFragment::StaticModifier(0, BOOST),
+            StaticAbilityFragment::KeywordGrant(GRANT),
+            StaticAbilityFragment::StaticModifier(BOOST),
         ],
     }],
     activated: &[ActivatedAbility {
@@ -49,10 +49,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: false,
         once_per_turn: false,
     }],
-    extras: &CardExtras {
-        static_modifiers: &[BOOST],
-        keyword_grants: &[GRANT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

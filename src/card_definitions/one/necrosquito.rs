@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, OIL_GROWTH)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(OIL_GROWTH)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::PermanentToGraveyard {
@@ -30,7 +30,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         fixed_entry_counters: &[(CounterKind::Oil, 2)],
-        scaling_modifiers: &[OIL_GROWTH],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

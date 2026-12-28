@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(0, FLYING)],
+        fragments: &[StaticAbilityFragment::KeywordGrant(FLYING)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ReturnDeath(ReturnDeathFilter::SourceWithoutCounter(
@@ -20,9 +20,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::ReturnDeathCard(ReturnKind::Persist)],
     }],
-    extras: &CardExtras {
-        keyword_grants: &[FLYING],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

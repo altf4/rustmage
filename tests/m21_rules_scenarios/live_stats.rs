@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const GRAVE_POWER: ScalingModifier = ScalingModifier {
@@ -15,12 +15,8 @@ const GRAVE_SCALER: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, GRAVE_POWER)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(GRAVE_POWER)],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[GRAVE_POWER],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const TAPPED_POWER: ScalingModifier = ScalingModifier {
@@ -36,12 +32,8 @@ const POWER_MANA: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, TAPPED_POWER)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(TAPPED_POWER)],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[TAPPED_POWER],
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         cost: ActivationCost {
             tap: true,

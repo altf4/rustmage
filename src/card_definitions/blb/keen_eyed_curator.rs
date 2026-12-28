@@ -21,13 +21,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 condition: CONDITION,
                 keywords: Keywords::TRAMPLE,
             },
-            StaticAbilityFragment::ScalingModifier(0, MODIFIER),
+            StaticAbilityFragment::ScalingModifier(MODIFIER),
         ],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[MODIFIER],
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         exhaust: false,
         guard: ActivationGuard::Always,

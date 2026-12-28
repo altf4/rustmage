@@ -34,7 +34,7 @@ const ABILITIES: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, BASE)],
+        fragments: &[StaticAbilityFragment::DynamicStats(BASE)],
     },
     StaticAbilityGroup {
         line: 1,
@@ -47,7 +47,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     static_groups: ABILITIES,
     extras: &CardExtras {
-        dynamic_stats: Some(BASE),
         cost_reductions: &[DISCOUNT],
         ..CardExtras::EMPTY
     },

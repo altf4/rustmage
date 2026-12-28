@@ -82,17 +82,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(
-                0,
-                KeywordGrant {
-                    condition: Some(StatValue::SourceClassLevelAtLeast(2)),
-                    requires_life_gain: false,
-                    filter: CreatureFilter::YOURS,
-                    source_only: false,
-                    own_turn: false,
-                    keywords: Keywords::MENACE,
-                },
-            )],
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant {
+                condition: Some(StatValue::SourceClassLevelAtLeast(2)),
+                requires_life_gain: false,
+                filter: CreatureFilter::YOURS,
+                source_only: false,
+                own_turn: false,
+                keywords: Keywords::MENACE,
+            })],
         },
         StaticAbilityGroup {
             line: 2,
@@ -111,16 +108,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
     ],
-    extras: &CardExtras {
-        keyword_grants: &[KeywordGrant {
-            condition: Some(StatValue::SourceClassLevelAtLeast(2)),
-            requires_life_gain: false,
-            filter: CreatureFilter::YOURS,
-            source_only: false,
-            own_turn: false,
-            keywords: Keywords::MENACE,
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -56,15 +56,11 @@ const HAND_SCALING: ScalingModifier = ScalingModifier {
 const HAND_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,
-    fragments: &[StaticAbilityFragment::ScalingModifier(0, HAND_SCALING)],
+    fragments: &[StaticAbilityFragment::ScalingModifier(HAND_SCALING)],
 }];
 const HAND_SIZED_CREATURE: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     static_groups: HAND_GROUPS,
-    extras: &CardExtras {
-        scaling_modifiers: &[HAND_SCALING],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

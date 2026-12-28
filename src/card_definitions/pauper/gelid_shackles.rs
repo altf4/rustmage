@@ -22,25 +22,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Rule,
         fragments: &[
-            StaticAbilityFragment::CombatRestriction(
-                0,
-                CombatRestriction {
-                    subject: Subject::Attached,
-                    attack: false,
-                    block: true,
-                    unless: None,
-                },
-            ),
+            StaticAbilityFragment::ATTACHED_CANT_BLOCK,
             StaticAbilityFragment::AttachedActivationsProhibited,
         ],
     }],
     extras: &CardExtras {
-        combat_restriction: Some(CombatRestriction {
-            subject: Subject::Attached,
-            attack: false,
-            block: true,
-            unless: None,
-        }),
         snow: true,
         activation_snow_costs: &[(0, 1)],
         ..CardExtras::EMPTY

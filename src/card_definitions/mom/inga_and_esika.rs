@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::KeywordGrant(0, VIGILANCE),
+            StaticAbilityFragment::KeywordGrant(VIGILANCE),
             StaticAbilityFragment::ControlledPermanentTapMana {
                 kinds: 1,
                 production: ManaProduction::Tagged {
@@ -27,10 +27,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     }],
-    extras: &CardExtras {
-        keyword_grants: &[VIGILANCE],
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CreatureManaSpent {
             minimum: printed_nonzero!(3),

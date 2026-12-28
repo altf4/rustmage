@@ -1,6 +1,6 @@
 //! The whole count contributes, and only during its controller's turn after the threshold.
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 const BONUS: ScalingModifier = ScalingModifier {
     subject: Subject::Source,
@@ -25,15 +25,11 @@ const BONUS: ScalingModifier = ScalingModifier {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,
-    fragments: &[StaticAbilityFragment::ScalingModifier(0, BONUS)],
+    fragments: &[StaticAbilityFragment::ScalingModifier(BONUS)],
 }];
 const SOURCE: CardRules = CardRules {
     effect: Effect::Creature(0, 4),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        scaling_modifiers: &[BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 #[test]

@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const INSERT_COMBAT: CardRules = CardRules {
@@ -78,12 +78,8 @@ const LIFE_CREATURE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, LIFE_SIZE)],
+        fragments: &[StaticAbilityFragment::DynamicStats(LIFE_SIZE)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(LIFE_SIZE),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

@@ -12,16 +12,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::StaticModifier(0, BONUS)],
+        fragments: &[StaticAbilityFragment::StaticModifier(BONUS)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card::from_catalogue_id(5246), 1)],
     }],
-    extras: &CardExtras {
-        static_modifiers: &[BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

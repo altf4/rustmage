@@ -36,10 +36,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::StaticRuleGrant(0, DESCEND)],
+        fragments: &[StaticAbilityFragment::StaticRuleGrant(DESCEND)],
     }],
     extras: &CardExtras {
-        keyword_grants: &[DESCEND],
         vehicle_stats: Some(Stats {
             power: 4,
             toughness: 4,

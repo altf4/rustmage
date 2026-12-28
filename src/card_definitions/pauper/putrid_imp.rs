@@ -22,13 +22,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 keywords: Keywords::CANT_BLOCK,
             },
-            StaticAbilityFragment::ScalingModifier(0, BONUS),
+            StaticAbilityFragment::ScalingModifier(BONUS),
         ],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[BONUS],
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,

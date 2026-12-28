@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, SIZE)],
+        fragments: &[StaticAbilityFragment::DynamicStats(SIZE)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
@@ -34,9 +34,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tapped: false,
         }],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(SIZE),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

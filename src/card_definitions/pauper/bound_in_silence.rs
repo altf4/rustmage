@@ -11,11 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CombatRestriction(0, RESTRICTION)],
+        fragments: &[StaticAbilityFragment::CombatRestriction(RESTRICTION)],
     }],
-    extras: &CardExtras {
-        combat_restriction: Some(RESTRICTION),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

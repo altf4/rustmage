@@ -15,13 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Rule,
         fragments: &[
-            StaticAbilityFragment::CombatRestriction(0, COMBAT),
+            StaticAbilityFragment::CombatRestriction(COMBAT),
             StaticAbilityFragment::AttachedActivationsProhibited,
         ],
     }],
-    extras: &CardExtras {
-        combat_restriction: Some(COMBAT),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

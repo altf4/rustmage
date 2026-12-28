@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(0, FIRST_STRIKE)],
+            fragments: &[StaticAbilityFragment::KeywordGrant(FIRST_STRIKE)],
         },
         StaticAbilityGroup {
             line: 1,
@@ -24,10 +24,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
     ],
-    extras: &CardExtras {
-        keyword_grants: &[FIRST_STRIKE],
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,

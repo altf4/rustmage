@@ -114,12 +114,8 @@ const CDA: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, HAND_POWER)],
+        fragments: &[StaticAbilityFragment::DynamicStats(HAND_POWER)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(HAND_POWER),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const BOUNCE: CardRules = CardRules {

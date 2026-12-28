@@ -8,7 +8,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Rule,
     fragments: &[
-        StaticAbilityFragment::CombatRestriction(0, RESTRICTION),
+        StaticAbilityFragment::CombatRestriction(RESTRICTION),
         StaticAbilityFragment::AttachedActivationsProhibited,
     ],
 }];
@@ -28,10 +28,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         relation: -1,
     }),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        combat_restriction: Some(RESTRICTION),
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::OpponentBattlefieldAsSorcery,
         guard: ActivationGuard::Always,

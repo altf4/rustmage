@@ -27,16 +27,12 @@ const THRESHOLD_ABILITY: &[StaticAbilityGroup] = &[StaticAbilityGroup {
             condition: THRESHOLD,
             keywords: Keywords::MENACE,
         },
-        StaticAbilityFragment::ScalingModifier(0, BONUS),
+        StaticAbilityFragment::ScalingModifier(BONUS),
     ],
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     static_groups: THRESHOLD_ABILITY,
-    extras: &CardExtras {
-        scaling_modifiers: &[BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

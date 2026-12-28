@@ -9,15 +9,11 @@ const PARTY: ScalingModifier = ScalingModifier {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        scaling_modifiers: &[PARTY],
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ScalingModifier(0, PARTY),
+            StaticAbilityFragment::ScalingModifier(PARTY),
             StaticAbilityFragment::AttachmentKeywords(Keywords::MENACE),
         ],
     }],

@@ -86,10 +86,6 @@ const WINGS: CardRules = CardRules {
             StaticAbilityFragment::attachment_stats(1, 0),
         ],
     }],
-    extras: &CardExtras {
-        attached_subtype: Some("Bird"),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const BLOCKED: TriggeredAbility = TriggeredAbility {

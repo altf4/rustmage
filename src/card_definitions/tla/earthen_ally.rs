@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, ALLY_COLORS)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(ALLY_COLORS)],
     }],
     activated: &[ActivatedAbility {
         guard: ActivationGuard::Always,
@@ -56,9 +56,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: false,
         once_per_turn: false,
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[ALLY_COLORS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

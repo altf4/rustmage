@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AtStep {
@@ -26,9 +26,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card::from_catalogue_id(8114), 1)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(STATS),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

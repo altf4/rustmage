@@ -47,11 +47,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtypes: &["Phyrexian"],
                 keywords: Keywords::NONE,
             },
-            StaticAbilityFragment::BaseStatSetter(0, PHYRESIS_BASE),
+            StaticAbilityFragment::BaseStatSetter(PHYRESIS_BASE),
         ],
     }],
     extras: &CardExtras {
-        base_stat_setter: Some(PHYRESIS_BASE),
         vehicle_stats: Some(Stats {
             power: 5,
             toughness: 5,

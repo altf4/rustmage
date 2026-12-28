@@ -185,10 +185,11 @@ const ADD_FOOD: CardRules = CardRules {
 };
 const SUPPRESS: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        entry_trigger_suppression: 1,
-        ..CardExtras::EMPTY
-    },
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::EntryTriggerSuppression(1)],
+    }],
     ..CardRules::EMPTY
 };
 const MARDU: CardRules = CardRules {

@@ -4,21 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::StaticModifier(
-            0,
-            StaticModifier {
-                own_turn: false,
-                requires_life_gain: false,
-                filter: CreatureFilter::YOURS,
-                stats: Stats {
-                    power: 2,
-                    toughness: 2,
-                },
-            },
-        )],
-    }],
-    extras: &CardExtras {
-        static_modifiers: &[StaticModifier {
+        fragments: &[StaticAbilityFragment::StaticModifier(StaticModifier {
             own_turn: false,
             requires_life_gain: false,
             filter: CreatureFilter::YOURS,
@@ -26,8 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 power: 2,
                 toughness: 2,
             },
-        }],
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
     ..CardRules::EMPTY
 };

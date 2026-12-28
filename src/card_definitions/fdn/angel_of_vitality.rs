@@ -11,35 +11,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(
-                0,
-                ScalingModifier {
-                    subject: Subject::Source,
-                    value: StatValue::AtLeast {
-                        value: &StatValue::ControllerLife,
-                        minimum: 25,
-                    },
-                    stats: Stats {
-                        power: 2,
-                        toughness: 2,
-                    },
+            fragments: &[StaticAbilityFragment::ScalingModifier(ScalingModifier {
+                subject: Subject::Source,
+                value: StatValue::AtLeast {
+                    value: &StatValue::ControllerLife,
+                    minimum: 25,
                 },
-            )],
+                stats: Stats {
+                    power: 2,
+                    toughness: 2,
+                },
+            })],
         },
     ],
-    extras: &CardExtras {
-        scaling_modifiers: &[ScalingModifier {
-            subject: Subject::Source,
-            value: StatValue::AtLeast {
-                value: &StatValue::ControllerLife,
-                minimum: 25,
-            },
-            stats: Stats {
-                power: 2,
-                toughness: 2,
-            },
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

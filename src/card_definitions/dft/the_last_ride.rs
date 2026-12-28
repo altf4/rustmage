@@ -10,7 +10,7 @@ const MODIFIER: ScalingModifier = ScalingModifier {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,
-    fragments: &[StaticAbilityFragment::ScalingModifier(0, MODIFIER)],
+    fragments: &[StaticAbilityFragment::ScalingModifier(MODIFIER)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -50,7 +50,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             power: 13,
             toughness: 13,
         }),
-        scaling_modifiers: &[MODIFIER],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

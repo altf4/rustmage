@@ -951,6 +951,16 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::PlusOnePlacedKeywords { .. }
                             | crate::cards::StaticAbilityFragment::CounterKeywordOwnTurn(..)
                             | crate::cards::StaticAbilityFragment::CounterKeywordOther(..)
+                            | crate::cards::StaticAbilityFragment::CounterKeyword(..)
+                            | crate::cards::StaticAbilityFragment::StaticModifier(_)
+                            | crate::cards::StaticAbilityFragment::EnchantedModifier(_)
+                            | crate::cards::StaticAbilityFragment::ScalingModifier(_)
+                            | crate::cards::StaticAbilityFragment::KeywordGrant(_)
+                            | crate::cards::StaticAbilityFragment::StaticRuleGrant(_)
+                            | crate::cards::StaticAbilityFragment::EntryTriggerSuppression(_)
+                            | crate::cards::StaticAbilityFragment::OpponentEntryTapped(_)
+                            | crate::cards::StaticAbilityFragment::ControlledEntryUntapped(_)
+                            | crate::cards::StaticAbilityFragment::StaticCastRestriction(_)
                     )
                 })
             })
@@ -977,44 +987,11 @@ impl Game {
                 .card
                 .replacement_effects()
                 .is_empty()
-            || !self.state.objects[id as usize]
-                .card
-                .enchanted_modifiers()
-                .is_empty()
-            || !self.state.objects[id as usize]
-                .card
-                .static_modifiers()
-                .is_empty()
-            || !self.state.objects[id as usize]
-                .card
-                .keyword_grants()
-                .is_empty()
-            || !self.state.objects[id as usize]
-                .card
-                .counter_keyword_grants()
-                .is_empty()
-            || !self.state.objects[id as usize]
-                .card
-                .scaling_modifiers()
-                .is_empty()
             || self.state.objects[id as usize]
                 .card
                 .cost_reductions()
                 .iter()
                 .any(|rule| !rule.source_only)
-            || self.state.objects[id as usize]
-                .card
-                .entry_trigger_suppression()
-                != 0
-            || self.state.objects[id as usize].card.opponent_entry_tapped() != 0
-            || self.state.objects[id as usize]
-                .card
-                .controlled_entry_untapped()
-                != 0
-            || self.state.objects[id as usize]
-                .card
-                .static_cast_restriction()
-                != 0
             || !self.state.objects[id as usize]
                 .card
                 .cast_timing_grants()

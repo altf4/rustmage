@@ -14,7 +14,6 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
     fragments: &[StaticAbilityFragment::KeywordGrant(
-        0,
         ARTIFACT_CREATURE_VIGILANCE,
     )],
 }];
@@ -30,9 +29,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::create_tokens(Card(5437), 1)],
     }],
     static_groups: GROUPS,
-    extras: &CardExtras {
-        keyword_grants: &[ARTIFACT_CREATURE_VIGILANCE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -25,11 +25,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, OIL)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(OIL)],
     }],
     extras: &CardExtras {
         fixed_entry_counters: &[(CounterKind::Oil, 1)],
-        scaling_modifiers: &[OIL],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

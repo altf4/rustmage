@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const NONLAND: TargetRule = TargetRule::Object {
@@ -28,14 +28,10 @@ const AURA: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Rule,
         fragments: &[
-            StaticAbilityFragment::CombatRestriction(0, COMBAT),
+            StaticAbilityFragment::CombatRestriction(COMBAT),
             StaticAbilityFragment::AttachedActivationsProhibited,
         ],
     }],
-    extras: &CardExtras {
-        combat_restriction: Some(COMBAT),
-        ..CardExtras::EMPTY
-    },
     activated: &[
         ActivatedAbility {
             origin: ActivationOrigin::OpponentBattlefieldAsSorcery,

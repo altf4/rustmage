@@ -62,12 +62,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtypes: &["Dragon", "God"],
                 keywords: Keywords::FLYING.union(Keywords::INDESTRUCTIBLE),
             },
-            StaticAbilityFragment::BaseStatSetter(0, BASE),
+            StaticAbilityFragment::BaseStatSetter(BASE),
         ],
     }],
     extras: &CardExtras {
         starting_loyalty: 3,
-        base_stat_setter: Some(BASE),
         ..CardExtras::EMPTY
     },
 

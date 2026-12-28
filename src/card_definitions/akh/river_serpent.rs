@@ -22,12 +22,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CombatRestriction(0, COMBAT)],
+        fragments: &[StaticAbilityFragment::CombatRestriction(COMBAT)],
     }],
-    extras: &CardExtras {
-        combat_restriction: Some(COMBAT),
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,
         guard: ActivationGuard::Always,

@@ -57,7 +57,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CombatRestriction(
-            0,
             CombatRestriction {
                 subject: Subject::Source,
                 attack: true,
@@ -66,14 +65,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         )],
     }],
-    extras: &CardExtras {
-        combat_restriction: Some(CombatRestriction {
-            subject: Subject::Source,
-            attack: true,
-            block: true,
-            unless: Some(StepGuard::SourcePowerAtLeast(6)),
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

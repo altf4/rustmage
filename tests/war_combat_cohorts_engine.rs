@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const COMBATANT: SacrificeFilter = SacrificeFilter {
@@ -59,10 +59,6 @@ const WALKER_BASE: BaseStatSetter = BaseStatSetter {
 };
 const ANIMATED_WALKER: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        base_stat_setter: Some(WALKER_BASE),
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Type,
@@ -75,7 +71,7 @@ const ANIMATED_WALKER: CardRules = CardRules {
                 subtypes: &["Human", "Soldier"],
                 keywords: Keywords::NONE,
             },
-            StaticAbilityFragment::BaseStatSetter(0, WALKER_BASE),
+            StaticAbilityFragment::BaseStatSetter(WALKER_BASE),
         ],
     }],
     ..CardRules::EMPTY

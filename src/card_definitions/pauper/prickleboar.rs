@@ -12,16 +12,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ScalingModifier(0, BONUSES[0]),
+            StaticAbilityFragment::ScalingModifier(BONUSES[0]),
             StaticAbilityFragment::SourceConditionalKeywords {
                 condition: StatValue::ControllerTurn,
                 keywords: Keywords::FIRST_STRIKE,
             },
         ],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: BONUSES,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

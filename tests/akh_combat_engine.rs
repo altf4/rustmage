@@ -1,7 +1,7 @@
 //! Amonkhet combat declarations, restrictions, and exact histories.
 
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const REFLECT: CardRules = CardRules {
@@ -621,12 +621,8 @@ macro_rules! combat_guard_fixture {
             static_groups: &[StaticAbilityGroup {
                 line: 0,
                 first_layer: AbilityLayer::Rule,
-                fragments: &[StaticAbilityFragment::CombatRestriction(0, $restriction)],
+                fragments: &[StaticAbilityFragment::CombatRestriction($restriction)],
             }],
-            extras: &CardExtras {
-                combat_restriction: Some($restriction),
-                ..CardExtras::EMPTY
-            },
             ..CardRules::EMPTY
         }
     };
@@ -831,10 +827,6 @@ fn untap_then_grow_keeps_creatures_that_were_present_before_the_untap() {
     };
     const STUN_ANIMATION: CardRules = CardRules {
         effect: Effect::Permanent,
-        extras: &CardExtras {
-            base_stat_setter: Some(BASE),
-            ..CardExtras::EMPTY
-        },
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Type,
@@ -847,7 +839,7 @@ fn untap_then_grow_keeps_creatures_that_were_present_before_the_untap() {
                     subtypes: &[],
                     keywords: Keywords::NONE,
                 },
-                StaticAbilityFragment::BaseStatSetter(0, BASE),
+                StaticAbilityFragment::BaseStatSetter(BASE),
             ],
         }],
         ..CardRules::EMPTY

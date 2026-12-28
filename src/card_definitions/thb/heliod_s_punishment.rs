@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 2,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::CombatRestriction(0, RESTRICTION),
+            StaticAbilityFragment::CombatRestriction(RESTRICTION),
             StaticAbilityFragment::RemoveAttachedAbilities,
             StaticAbilityFragment::AttachmentActivation {
                 ability: 0,
@@ -37,7 +37,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         once_per_turn: false,
     }],
     extras: &CardExtras {
-        combat_restriction: Some(RESTRICTION),
         fixed_entry_counters: &[(CounterKind::Task, 4)],
         ..CardExtras::EMPTY
     },

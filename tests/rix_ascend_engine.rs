@@ -62,13 +62,9 @@ const GROWING_ASCENDER: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(0, COUNT_GROWTH)],
+            fragments: &[StaticAbilityFragment::ScalingModifier(COUNT_GROWTH)],
         },
     ],
-    extras: &CardExtras {
-        scaling_modifiers: &[COUNT_GROWTH],
-        ..CardExtras::EMPTY
-    },
     ..ASCENDING_CREATURE
 };
 const FRAGILE_ASCENDER: CardRules = CardRules {

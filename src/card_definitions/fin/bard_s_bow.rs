@@ -56,9 +56,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::AttachmentKeywords(Keywords::REACH),
         ],
     }],
-    extras: &CardExtras {
-        attached_subtype: Some("Bard"),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -221,12 +221,8 @@ fn color_changes_follow_a_permanent_spell_through_replacement_preview_entry_and_
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(0, POWER_FROM_COLORS)],
+            fragments: &[StaticAbilityFragment::ScalingModifier(POWER_FROM_COLORS)],
         }],
-        extras: &CardExtras {
-            scaling_modifiers: &[POWER_FROM_COLORS],
-            ..CardExtras::EMPTY
-        },
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,

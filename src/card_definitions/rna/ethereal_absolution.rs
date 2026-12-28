@@ -25,12 +25,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::StaticModifier(0, BLESSING)],
+            fragments: &[StaticAbilityFragment::StaticModifier(BLESSING)],
         },
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::StaticModifier(1, CURSE)],
+            fragments: &[StaticAbilityFragment::StaticModifier(CURSE)],
         },
     ],
     activated: &[ActivatedAbility {
@@ -62,9 +62,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cycling: false,
         once_per_turn: false,
     }],
-    extras: &CardExtras {
-        static_modifiers: &[BLESSING, CURSE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -22,15 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CombatRestriction(
-                0,
-                CombatRestriction {
-                    subject: Subject::Attached,
-                    attack: true,
-                    block: true,
-                    unless: None,
-                },
-            )],
+            fragments: &[StaticAbilityFragment::ATTACHED_CANT_ATTACK_OR_BLOCK],
         },
         StaticAbilityGroup {
             line: 2,
@@ -41,15 +33,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
     ],
-    extras: &CardExtras {
-        combat_restriction: Some(CombatRestriction {
-            subject: Subject::Attached,
-            attack: true,
-            block: true,
-            unless: None,
-        }),
-        ..CardExtras::EMPTY
-    },
 
     ..CardRules::EMPTY
 };

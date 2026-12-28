@@ -18,15 +18,11 @@ const POWER: ScalingModifier = ScalingModifier {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,
-    fragments: &[StaticAbilityFragment::ScalingModifier(0, POWER)],
+    fragments: &[StaticAbilityFragment::ScalingModifier(POWER)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 3),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        scaling_modifiers: &[POWER],
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FirstDiscardEachTurn,
         targets: TargetPlan::NONE,

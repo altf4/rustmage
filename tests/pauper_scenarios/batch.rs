@@ -107,11 +107,6 @@ fn matching_cards_keep_their_typed_rules() {
         assert_eq!(card.aura(), model.aura(), "{name}");
         assert_eq!(card.attachment_bonus(), model.attachment_bonus(), "{name}");
         let (a, b) = (rules.extras, original.extras);
-        assert_eq!(a.combat_restriction, b.combat_restriction, "{name}");
-        assert_eq!(a.static_modifiers, b.static_modifiers, "{name}");
-        assert_eq!(a.scaling_modifiers, b.scaling_modifiers, "{name}");
-        assert_eq!(a.keyword_grants, b.keyword_grants, "{name}");
-        assert_eq!(a.dynamic_stats, b.dynamic_stats, "{name}");
         assert_eq!(a.additional_cost, b.additional_cost, "{name}");
         assert_eq!(a.cost_reductions, b.cost_reductions, "{name}");
         assert_eq!(a.has_convoke, b.has_convoke, "{name}");

@@ -18,15 +18,11 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
             condition: EIGHT_LANDS,
             keywords: Keywords::CANT_BE_BLOCKED,
         },
-        StaticAbilityFragment::ScalingModifier(0, POWER),
+        StaticAbilityFragment::ScalingModifier(POWER),
     ],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        scaling_modifiers: &[POWER],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

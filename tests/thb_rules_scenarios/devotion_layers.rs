@@ -127,7 +127,7 @@ const CDA: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Cda,
-            fragments: &[StaticAbilityFragment::DynamicStats(0, GROWTH)],
+            fragments: &[StaticAbilityFragment::DynamicStats(GROWTH)],
         },
         StaticAbilityGroup {
             line: 1,
@@ -136,7 +136,6 @@ const CDA: CardRules = CardRules {
         },
     ],
     extras: &CardExtras {
-        dynamic_stats: Some(GROWTH),
         cost_reductions: &[REDUCTION],
         ..CardExtras::EMPTY
     },

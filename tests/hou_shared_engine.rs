@@ -1,11 +1,7 @@
 //! Shared rule scenarios for Hour of Devastation.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::{
-    cards::authored::{CardExtras, CardRules},
-    cards::*,
-    engine::*,
-};
+use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
 
 const OWN_GRAVEYARD: CountFilter = CountFilter {
     zone: CountZone::Graveyard,
@@ -32,14 +28,9 @@ const GRAVEYARD_CREATURE: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Cda,
         fragments: &[StaticAbilityFragment::DynamicStats(
-            0,
             GRAVEYARD_CREATURE_STATS,
         )],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(GRAVEYARD_CREATURE_STATS),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

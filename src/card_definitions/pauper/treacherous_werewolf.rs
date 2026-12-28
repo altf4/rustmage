@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 condition: THRESHOLD,
                 ability: 0,
             },
-            StaticAbilityFragment::ScalingModifier(0, BOOST),
+            StaticAbilityFragment::ScalingModifier(BOOST),
         ],
     }],
     triggers: &[TriggeredAbility {
@@ -28,9 +28,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::LoseLife(PlayerSet::Controller, 4)],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[BOOST],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

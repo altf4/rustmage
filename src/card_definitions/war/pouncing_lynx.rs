@@ -9,14 +9,10 @@ const FIRST_STRIKE: KeywordGrant = KeywordGrant {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
-    extras: &CardExtras {
-        keyword_grants: &[FIRST_STRIKE],
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(0, FIRST_STRIKE)],
+        fragments: &[StaticAbilityFragment::KeywordGrant(FIRST_STRIKE)],
     }],
     ..CardRules::EMPTY
 };

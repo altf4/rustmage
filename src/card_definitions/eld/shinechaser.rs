@@ -18,17 +18,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(0, ARTIFACT)],
+            fragments: &[StaticAbilityFragment::ScalingModifier(ARTIFACT)],
         },
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(1, ENCHANTMENT)],
+            fragments: &[StaticAbilityFragment::ScalingModifier(ENCHANTMENT)],
         },
     ],
-    extras: &CardExtras {
-        scaling_modifiers: &[ARTIFACT, ENCHANTMENT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

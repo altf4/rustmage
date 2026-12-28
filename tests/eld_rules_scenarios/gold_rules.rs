@@ -2,7 +2,7 @@
 use crate::eld::{aim, branch};
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 fn passes(g: &mut Game) {
@@ -191,15 +191,11 @@ const RESTRICTION: CombatRestriction = CombatRestriction {
 const RESTRICTIONS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CombatRestriction(0, RESTRICTION)],
+    fragments: &[StaticAbilityFragment::CombatRestriction(RESTRICTION)],
 }];
 const RESTRICTED: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: RESTRICTIONS,
-    extras: &CardExtras {
-        combat_restriction: Some(RESTRICTION),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const CONDITIONAL: CardRules = CardRules {

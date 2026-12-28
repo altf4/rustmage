@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CombatRestriction(0, RESTRICTION)],
+        fragments: &[StaticAbilityFragment::CombatRestriction(RESTRICTION)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AtStep {
@@ -29,9 +29,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
         ],
     }],
-    extras: &CardExtras {
-        combat_restriction: Some(RESTRICTION),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

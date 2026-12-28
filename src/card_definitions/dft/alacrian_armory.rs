@@ -32,15 +32,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::StaticModifier(0, BONUS),
-            StaticAbilityFragment::KeywordGrant(0, VIGILANCE),
+            StaticAbilityFragment::StaticModifier(BONUS),
+            StaticAbilityFragment::KeywordGrant(VIGILANCE),
         ],
     }],
-    extras: &CardExtras {
-        static_modifiers: &[BONUS],
-        keyword_grants: &[VIGILANCE],
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AtStep {
             step: TriggerStep::BeginCombat,

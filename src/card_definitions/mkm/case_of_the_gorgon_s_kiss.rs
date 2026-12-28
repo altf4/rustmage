@@ -45,11 +45,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtypes: &["Gorgon"],
                 keywords: Keywords::DEATHTOUCH.union(Keywords::LIFELINK),
             },
-            StaticAbilityFragment::BaseStatSetter(0, GORGON_BASE),
+            StaticAbilityFragment::BaseStatSetter(GORGON_BASE),
         ],
     }],
     extras: &CardExtras {
-        base_stat_setter: Some(GORGON_BASE),
         solved_static_groups: &[2],
         ..CardExtras::EMPTY
     },

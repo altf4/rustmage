@@ -21,13 +21,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(0, BONUS)],
+            fragments: &[StaticAbilityFragment::ScalingModifier(BONUS)],
         },
     ],
-    extras: &CardExtras {
-        scaling_modifiers: &[BONUS],
-        ..CardExtras::EMPTY
-    },
     triggers: &[],
     activated: &[],
     enters: Counters {

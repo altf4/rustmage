@@ -9,14 +9,10 @@ const TOUGHNESS: ScalingModifier = ScalingModifier {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
-    extras: &CardExtras {
-        scaling_modifiers: &[TOUGHNESS],
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, TOUGHNESS)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(TOUGHNESS)],
     }],
     ..CardRules::EMPTY
 };

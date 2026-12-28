@@ -40,24 +40,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Base,
-        fragments: &[StaticAbilityFragment::BaseStatSetter(
-            0,
-            BaseStatSetter {
-                power: Some(5),
-                toughness: Some(2),
-                own_turn: true,
-                condition: None,
-            },
-        )],
-    }],
-    extras: &CardExtras {
-        base_stat_setter: Some(BaseStatSetter {
+        fragments: &[StaticAbilityFragment::BaseStatSetter(BaseStatSetter {
             power: Some(5),
             toughness: Some(2),
             own_turn: true,
             condition: None,
-        }),
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
     ..CardRules::EMPTY
 };

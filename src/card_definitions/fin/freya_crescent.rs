@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(0, JUMP)],
+        fragments: &[StaticAbilityFragment::KeywordGrant(JUMP)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -36,9 +36,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: false,
         once_per_turn: false,
     }],
-    extras: &CardExtras {
-        keyword_grants: &[JUMP],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

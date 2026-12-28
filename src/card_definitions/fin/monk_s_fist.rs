@@ -55,9 +55,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::attachment_stats(1, 0),
         ],
     }],
-    extras: &CardExtras {
-        attached_subtype: Some("Monk"),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

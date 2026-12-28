@@ -40,16 +40,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 2,
             first_layer: AbilityLayer::Ability,
             fragments: &[
-                StaticAbilityFragment::KeywordGrant(0, MENACE),
-                StaticAbilityFragment::ScalingModifier(0, FIRST_BONUS),
-                StaticAbilityFragment::ScalingModifier(1, SECOND_BONUS),
+                StaticAbilityFragment::KeywordGrant(MENACE),
+                StaticAbilityFragment::ScalingModifier(FIRST_BONUS),
+                StaticAbilityFragment::ScalingModifier(SECOND_BONUS),
             ],
         },
     ],
-    extras: &CardExtras {
-        scaling_modifiers: &[FIRST_BONUS, SECOND_BONUS],
-        keyword_grants: &[MENACE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

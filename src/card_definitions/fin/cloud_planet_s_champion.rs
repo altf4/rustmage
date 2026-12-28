@@ -10,7 +10,7 @@ const STATIC: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(0, OWN_TURN_EQUIPPED)],
+        fragments: &[StaticAbilityFragment::KeywordGrant(OWN_TURN_EQUIPPED)],
     },
     StaticAbilityGroup {
         line: 1,
@@ -22,9 +22,5 @@ const STATIC: &[StaticAbilityGroup] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     static_groups: STATIC,
-    extras: &CardExtras {
-        keyword_grants: &[OWN_TURN_EQUIPPED],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

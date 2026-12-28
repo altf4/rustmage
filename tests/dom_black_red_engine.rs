@@ -1626,10 +1626,9 @@ fn committed_blocker_count_lowers_power_until_the_second_exact_blocker_leaves() 
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(0, BLOCKED_BONUS)],
+            fragments: &[StaticAbilityFragment::ScalingModifier(BLOCKED_BONUS)],
         }],
         extras: &rustmage_core::cards::authored::CardExtras {
-            scaling_modifiers: &[BLOCKED_BONUS],
             ..rustmage_core::cards::authored::CardExtras::EMPTY
         },
         ..CardRules::EMPTY

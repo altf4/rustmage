@@ -39,8 +39,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::KeywordGrant(0, GRANTS[0]),
-            StaticAbilityFragment::KeywordGrant(1, GRANTS[1]),
+            StaticAbilityFragment::KeywordGrant(GRANTS[0]),
+            StaticAbilityFragment::KeywordGrant(GRANTS[1]),
             StaticAbilityFragment::CreatureGroupScaling {
                 filters: &[INSECT, SPIDER],
                 value: DELIRIUM,
@@ -51,9 +51,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     }],
-    extras: &CardExtras {
-        keyword_grants: GRANTS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

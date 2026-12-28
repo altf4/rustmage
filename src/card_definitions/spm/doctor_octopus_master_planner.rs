@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::StaticModifier(0, VILLAINS)],
+            fragments: &[StaticAbilityFragment::StaticModifier(VILLAINS)],
         },
         StaticAbilityGroup {
             line: 1,
@@ -25,10 +25,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::MaximumHandSize(8)],
         },
     ],
-    extras: &CardExtras {
-        static_modifiers: &[VILLAINS],
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AtStep {
             step: TriggerStep::End,

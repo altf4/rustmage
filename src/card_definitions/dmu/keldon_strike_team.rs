@@ -17,14 +17,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(0, HASTE_ON_ENTRY_TURN)],
+        fragments: &[StaticAbilityFragment::KeywordGrant(HASTE_ON_ENTRY_TURN)],
     }],
     extras: &CardExtras {
         kicker_cost: Some(ManaCost {
             colored: [1, 0, 0, 0, 0, 0],
             generic: 1,
         }),
-        keyword_grants: &[HASTE_ON_ENTRY_TURN],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

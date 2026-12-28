@@ -3,12 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::StaticCastRestriction(0, 3)],
+        fragments: &[StaticAbilityFragment::StaticCastRestriction(3)],
     }],
-    extras: &CardExtras {
-        static_cast_restriction: 3,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,

@@ -20,13 +20,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 condition: THREE,
                 keywords: Keywords::VIGILANCE,
             },
-            StaticAbilityFragment::ScalingModifier(0, GROWTH),
+            StaticAbilityFragment::ScalingModifier(GROWTH),
         ],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[GROWTH],
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,

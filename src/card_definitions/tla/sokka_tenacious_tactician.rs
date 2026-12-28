@@ -44,7 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::KeywordGrant(0, MENACE),
+            StaticAbilityFragment::KeywordGrant(MENACE),
             StaticAbilityFragment::ControlledSubtypeCastTrigger {
                 ability: 1,
                 other: true,
@@ -52,9 +52,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     }],
-    extras: &CardExtras {
-        keyword_grants: &[MENACE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

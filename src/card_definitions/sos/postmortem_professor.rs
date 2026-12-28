@@ -5,7 +5,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CombatRestriction(
-            0,
             CombatRestriction {
                 subject: Subject::Source,
                 attack: false,
@@ -14,15 +13,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         )],
     }],
-    extras: &CardExtras {
-        combat_restriction: Some(CombatRestriction {
-            subject: Subject::Source,
-            attack: false,
-            block: true,
-            unless: None,
-        }),
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,

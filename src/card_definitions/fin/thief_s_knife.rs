@@ -68,9 +68,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::AttachmentTrigger(1),
         ],
     }],
-    extras: &CardExtras {
-        attached_subtype: Some("Rogue"),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

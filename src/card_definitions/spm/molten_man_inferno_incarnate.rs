@@ -19,7 +19,7 @@ const MOUNTAIN_BOOST: ScalingModifier = ScalingModifier {
 const MOUNTAIN_ABILITY: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Modify,
-    fragments: &[StaticAbilityFragment::ScalingModifier(0, MOUNTAIN_BOOST)],
+    fragments: &[StaticAbilityFragment::ScalingModifier(MOUNTAIN_BOOST)],
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -61,9 +61,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     static_groups: MOUNTAIN_ABILITY,
-    extras: &CardExtras {
-        scaling_modifiers: &[MOUNTAIN_BOOST],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -956,7 +956,7 @@ impl Game {
             || card.static_ability_groups().iter().any(|group| {
                 group.fragments.iter().any(|fragment| match fragment {
                     StaticAbilityFragment::CannotBeBlockedAfterHistoricCast => true,
-                    StaticAbilityFragment::KeywordGrant(_, grant) => {
+                    StaticAbilityFragment::KeywordGrant(grant) => {
                         grant.condition == Some(StatValue::ArtifactEnteredThisTurn)
                     }
                     StaticAbilityFragment::CostReduction(_, rule) => {

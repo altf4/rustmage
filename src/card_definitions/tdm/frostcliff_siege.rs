@@ -21,8 +21,8 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     first_layer: AbilityLayer::Ability,
     fragments: &[
         StaticAbilityFragment::EntryMode(1),
-        StaticAbilityFragment::KeywordGrant(0, GRANT),
-        StaticAbilityFragment::StaticModifier(0, BONUS),
+        StaticAbilityFragment::KeywordGrant(GRANT),
+        StaticAbilityFragment::StaticModifier(BONUS),
     ],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -44,8 +44,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::NamedModes(&["Jeskai", "Temur"])),
         entry_mode_triggers: &[(0, 0)],
-        static_modifiers: &[BONUS],
-        keyword_grants: &[GRANT],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

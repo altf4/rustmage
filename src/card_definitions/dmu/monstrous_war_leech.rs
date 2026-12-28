@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
     }],
     extras: &CardExtras {
         kicker_cost: Some(ManaCost {
@@ -30,7 +30,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             generic: 0,
         }),
         entry_mill_per_kick: 4,
-        dynamic_stats: Some(STATS),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

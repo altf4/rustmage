@@ -56,9 +56,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::AttachmentKeywords(Keywords::HASTE.union(Keywords::TRAMPLE)),
         ],
     }],
-    extras: &CardExtras {
-        attached_subtype: Some("Samurai"),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::StaticModifier(0, BONUS)],
+            fragments: &[StaticAbilityFragment::StaticModifier(BONUS)],
         },
         StaticAbilityGroup {
             line: 2,
@@ -33,7 +33,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     extras: &CardExtras {
-        static_modifiers: &[BONUS],
         cost_reductions: &[DISCOUNT],
         ..CardExtras::EMPTY
     },

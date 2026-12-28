@@ -35,14 +35,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
     }],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {
             power: 0,
             toughness: 4,
         }),
-        dynamic_stats: Some(STATS),
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility {

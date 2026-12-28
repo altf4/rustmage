@@ -25,12 +25,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, DINOSAUR_BONUS)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(DINOSAUR_BONUS)],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[DINOSAUR_BONUS],
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,

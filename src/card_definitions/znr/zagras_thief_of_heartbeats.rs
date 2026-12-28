@@ -31,12 +31,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(0, DEATHTOUCH)],
+            fragments: &[StaticAbilityFragment::KeywordGrant(DEATHTOUCH)],
         },
     ],
     extras: &CardExtras {
         cost_reductions: &[PARTY_DISCOUNT],
-        keyword_grants: &[DEATHTOUCH],
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {

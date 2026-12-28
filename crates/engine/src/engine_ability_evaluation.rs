@@ -2239,8 +2239,8 @@ fn grant_enabled<W: CharacteristicWorld + ?Sized>(
     fragment: &StaticAbilityFragment,
 ) -> bool {
     match *fragment {
-        StaticAbilityFragment::KeywordGrant(_, grant)
-        | StaticAbilityFragment::StaticRuleGrant(_, grant) => {
+        StaticAbilityFragment::KeywordGrant(grant)
+        | StaticAbilityFragment::StaticRuleGrant(grant) => {
             (!grant.requires_life_gain || world.gained_life(world.object(source.card).controller))
                 && grant
                     .condition
@@ -3127,7 +3127,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             }
             value
         }
-        StaticAbilityFragment::CounterKeyword(_, kind, value) => {
+        StaticAbilityFragment::CounterKeyword(kind, value) => {
             if !own || world.kinds(id) & 1 == 0 || world.counter_count(id, kind) == 0 {
                 return None;
             }
@@ -3145,8 +3145,8 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             }
             keywords
         }
-        StaticAbilityFragment::KeywordGrant(_, grant)
-        | StaticAbilityFragment::StaticRuleGrant(_, grant) => {
+        StaticAbilityFragment::KeywordGrant(grant)
+        | StaticAbilityFragment::StaticRuleGrant(grant) => {
             let same = world.reference(id) == source;
             if (grant.source_only && !same)
                 || !grant.matches_characteristics_with(
@@ -3875,7 +3875,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     // A group consisting entirely of self grants cannot emit
                     // rows for any other object. Mixed groups keep the full pass.
                     let self_only = origin.fragments.iter().all(|fragment| match fragment {
-                        StaticAbilityFragment::KeywordGrant(_, grant) => grant.source_only,
+                        StaticAbilityFragment::KeywordGrant(grant) => grant.source_only,
                         StaticAbilityFragment::SourceConditionalKeywords { .. } => true,
                         _ => false,
                     });
@@ -4346,9 +4346,7 @@ pub(super) fn apply_rule_effects<W: CharacteristicWorld + ?Sized>(
                     continue;
                 }
                 let recipients = match fragment {
-                    StaticAbilityFragment::StaticRuleGrant(_, grant) if grant.source_only => {
-                        i..i + 1
-                    }
+                    StaticAbilityFragment::StaticRuleGrant(grant) if grant.source_only => i..i + 1,
                     _ => 0..game.state.objects.len(),
                 };
                 for recipient in recipients {

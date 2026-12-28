@@ -35,11 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(0, ZOMBIE_TOKEN_FLIGHT)],
+        fragments: &[StaticAbilityFragment::KeywordGrant(ZOMBIE_TOKEN_FLIGHT)],
     }],
-    extras: &CardExtras {
-        keyword_grants: &[ZOMBIE_TOKEN_FLIGHT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

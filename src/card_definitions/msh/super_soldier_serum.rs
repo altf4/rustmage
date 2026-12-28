@@ -36,9 +36,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::AttachEquipmentToAttached { group: 0 }],
     }],
     static_groups: GROUPS,
-    extras: &CardExtras {
-        attached_subtype: Some("Soldier"),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

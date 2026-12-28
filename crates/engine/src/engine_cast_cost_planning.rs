@@ -2596,15 +2596,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
             if resource.object.zone != Zone::Battlefield {
                 continue;
             }
-            if card.dynamic_stats().is_some()
-                || !card.scaling_modifiers().is_empty()
-                || !card.static_modifiers().is_empty()
-                || !card.enchanted_modifiers().is_empty()
-                || card.base_stat_setter().is_some()
-                || card
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|g| g.fragments)
+            if card.static_fragments()
                     .any(|f| {
                         !matches!(
                             f,

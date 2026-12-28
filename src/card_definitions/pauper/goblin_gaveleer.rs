@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, BONUSES[0])],
+        fragments: &[StaticAbilityFragment::ScalingModifier(BONUSES[0])],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: BONUSES,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

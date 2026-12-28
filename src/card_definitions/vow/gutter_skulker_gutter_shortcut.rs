@@ -12,7 +12,6 @@ const SOLO: KeywordGrant = KeywordGrant {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     extras: &CardExtras {
-        keyword_grants: &[SOLO],
         transforming_double_face: true,
         disturb_cost: Some(ManaCost {
             generic: 3,
@@ -23,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::StaticRuleGrant(0, SOLO)],
+        fragments: &[StaticAbilityFragment::StaticRuleGrant(SOLO)],
     }],
     ..CardRules::EMPTY
 };

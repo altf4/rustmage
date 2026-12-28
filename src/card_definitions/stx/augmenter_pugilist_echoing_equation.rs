@@ -16,11 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, LAND_BONUS)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(LAND_BONUS)],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[LAND_BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

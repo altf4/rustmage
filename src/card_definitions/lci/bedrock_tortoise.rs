@@ -10,7 +10,7 @@ const STATIC_GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(0, OWN_TURN_HEXPROOF)],
+        fragments: &[StaticAbilityFragment::KeywordGrant(OWN_TURN_HEXPROOF)],
     },
     StaticAbilityGroup {
         line: 1,
@@ -22,9 +22,5 @@ const STATIC_GROUPS: &[StaticAbilityGroup] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 6),
     static_groups: STATIC_GROUPS,
-    extras: &CardExtras {
-        keyword_grants: &[OWN_TURN_HEXPROOF],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

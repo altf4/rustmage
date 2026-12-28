@@ -18,7 +18,7 @@ const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 3,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CombatRestriction(0, RESTRICTION)],
+        fragments: &[StaticAbilityFragment::CombatRestriction(RESTRICTION)],
     },
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -48,10 +48,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         once_per_turn: false,
     }],
     triggers: &[],
-
-    extras: &CardExtras {
-        combat_restriction: Some(RESTRICTION),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

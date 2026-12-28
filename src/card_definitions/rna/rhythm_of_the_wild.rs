@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(0, RIOT)],
+            fragments: &[StaticAbilityFragment::KeywordGrant(RIOT)],
         },
     ],
     ..CardRules::EMPTY

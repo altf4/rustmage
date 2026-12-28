@@ -15,60 +15,29 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ScalingModifier(
-                0,
-                ScalingModifier {
-                    subject: Subject::Source,
-                    value: StatValue::AtLeast {
-                        value: &StatValue::NonlandEntriesThisTurn,
-                        minimum: 2,
-                    },
-                    stats: Stats {
-                        power: 1,
-                        toughness: 0,
-                    },
+            StaticAbilityFragment::ScalingModifier(ScalingModifier {
+                subject: Subject::Source,
+                value: StatValue::AtLeast {
+                    value: &StatValue::NonlandEntriesThisTurn,
+                    minimum: 2,
                 },
-            ),
-            StaticAbilityFragment::KeywordGrant(
-                0,
-                KeywordGrant {
-                    condition: Some(StatValue::AtLeast {
-                        value: &StatValue::NonlandEntriesThisTurn,
-                        minimum: 2,
-                    }),
-                    requires_life_gain: false,
-                    filter: CreatureFilter::YOURS,
-                    source_only: true,
-                    own_turn: false,
-                    keywords: Keywords::LIFELINK,
+                stats: Stats {
+                    power: 1,
+                    toughness: 0,
                 },
-            ),
+            }),
+            StaticAbilityFragment::KeywordGrant(KeywordGrant {
+                condition: Some(StatValue::AtLeast {
+                    value: &StatValue::NonlandEntriesThisTurn,
+                    minimum: 2,
+                }),
+                requires_life_gain: false,
+                filter: CreatureFilter::YOURS,
+                source_only: true,
+                own_turn: false,
+                keywords: Keywords::LIFELINK,
+            }),
         ],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[ScalingModifier {
-            subject: Subject::Source,
-            value: StatValue::AtLeast {
-                value: &StatValue::NonlandEntriesThisTurn,
-                minimum: 2,
-            },
-            stats: Stats {
-                power: 1,
-                toughness: 0,
-            },
-        }],
-        keyword_grants: &[KeywordGrant {
-            condition: Some(StatValue::AtLeast {
-                value: &StatValue::NonlandEntriesThisTurn,
-                minimum: 2,
-            }),
-            requires_life_gain: false,
-            filter: CreatureFilter::YOURS,
-            source_only: true,
-            own_turn: false,
-            keywords: Keywords::LIFELINK,
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

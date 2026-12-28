@@ -19,14 +19,10 @@ const MYRIARCH_STATS: DynamicStats = DynamicStats {
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
-    extras: &CardExtras {
-        dynamic_stats: Some(MYRIARCH_STATS),
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, MYRIARCH_STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(MYRIARCH_STATS)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AtStep {

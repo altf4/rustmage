@@ -15,34 +15,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     keywords: Keywords::NONE,
                 },
             },
-            StaticAbilityFragment::CombatRestriction(
-                0,
-                CombatRestriction {
-                    subject: Subject::Attached,
-                    attack: true,
-                    block: true,
-                    unless: Some(StepGuard::Expression {
-                        value: StatValue::AttachedPermanentHasSubtype("Human"),
-                        minimum: Some(1),
-                        maximum: None,
-                    }),
-                },
-            ),
+            StaticAbilityFragment::CombatRestriction(CombatRestriction {
+                subject: Subject::Attached,
+                attack: true,
+                block: true,
+                unless: Some(StepGuard::Expression {
+                    value: StatValue::AttachedPermanentHasSubtype("Human"),
+                    minimum: Some(1),
+                    maximum: None,
+                }),
+            }),
         ],
     }],
-    extras: &CardExtras {
-        combat_restriction: Some(CombatRestriction {
-            subject: Subject::Attached,
-            attack: true,
-            block: true,
-            unless: Some(StepGuard::Expression {
-                value: StatValue::AttachedPermanentHasSubtype("Human"),
-                minimum: Some(1),
-                maximum: None,
-            }),
-        }),
-        ..CardExtras::EMPTY
-    },
 
     ..CardRules::EMPTY
 };

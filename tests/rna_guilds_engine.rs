@@ -196,7 +196,7 @@ const RIOT_PROVIDER: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(0, RIOT_GRANT)],
+            fragments: &[StaticAbilityFragment::KeywordGrant(RIOT_GRANT)],
         },
     ],
     ..CardRules::EMPTY

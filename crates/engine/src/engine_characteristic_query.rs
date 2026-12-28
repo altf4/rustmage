@@ -120,41 +120,27 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let mut index: Option<StatProviderIndex> = None;
         for (slot, &source) in legality_work::rows(sources).iter().enumerate() {
             let card = self.world.object(source).card;
-            let fragments = || {
-                card.static_ability_groups()
-                    .iter()
-                    .flat_map(|group| group.fragments)
-            };
-            let scaling = card.scaling_modifiers();
-            let no_group_modifiers =
-                card.static_modifiers().is_empty() && card.enchanted_modifiers().is_empty();
-            let source_only = no_group_modifiers
-                && !scaling.is_empty()
-                && scaling
-                    .iter()
-                    .all(|modifier| modifier.subject == Subject::Source)
-                && fragments()
-                    .all(|fragment| matches!(fragment, StaticAbilityFragment::ScalingModifier(..)));
-            // A CDA already supplied this object's layer-seven base stats. It cannot add a modifier here.
-            let cda_only = no_group_modifiers
-                && scaling.is_empty()
-                && card.dynamic_stats().is_some()
-                && fragments()
-                    .all(|fragment| matches!(fragment, StaticAbilityFragment::DynamicStats(..)));
+            let mut fragments = card.static_fragments();
+            let nonempty = fragments.clone().next().is_some();
+            let source_only = nonempty && fragments.clone().all(|fragment| {
+                matches!(fragment, StaticAbilityFragment::ScalingModifier(modifier) if modifier.subject == Subject::Source)
+            });
+            // A CDA already supplied this object's layer-seven base stats.
+            let cda_only = nonempty
+                && fragments
+                    .clone()
+                    .all(|fragment| matches!(fragment, StaticAbilityFragment::DynamicStats(_)));
             // These clauses contribute earlier-layer abilities and indexed base
             // values only. They never provide an additive stat term.
-            let enchanted_player_base_only = no_group_modifiers
-                && scaling.is_empty()
-                && card.live_static_effects().iter().any(|effect| {
-                    effect.recipients == crate::cards::LiveStatRecipients::EnchantedPlayerCreatures
-                })
-                && fragments().all(|fragment| {
-                    matches!(fragment,
+            let enchanted_player_base_only = card.live_static_effects().iter().any(|effect| {
+                effect.recipients == crate::cards::LiveStatRecipients::EnchantedPlayerCreatures
+            }) && fragments.all(|fragment| {
+                matches!(fragment,
                     StaticAbilityFragment::RemoveLiveAbilities(_)
                     | StaticAbilityFragment::LiveBase(..)
                     | StaticAbilityFragment::EnchantedPlayerNonmanaNonloyaltyActivationsProhibited
                 )
-                });
+            });
             if source_only || cda_only || enchanted_player_base_only {
                 let index = index.get_or_insert_with(|| StatProviderIndex {
                     shared: sources[..slot].to_vec(),
@@ -732,8 +718,74 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     toughness: 1,
                 };
             }
-            for group in object.card.static_ability_groups() {
+            let reference = self.object_ref(source);
+            for (index, group) in object.card.static_ability_groups().iter().enumerate() {
+                if object.zone == Zone::Battlefield
+                    && !self.continuous_group_available(reference, index, group)
+                {
+                    continue;
+                }
                 for fragment in group.fragments {
+                    match *fragment {
+                        StaticAbilityFragment::ScalingModifier(modifier) => {
+                            let applies = match modifier.subject {
+                                Subject::Source => source == id,
+                                Subject::Attached => {
+                                    !self.is_creature(source)
+                                        && object.attached_to == Some(self.object_ref(id))
+                                }
+                                Subject::Targets | Subject::Entering => {
+                                    unreachable!("event or targeted scaling static modifier")
+                                }
+                            };
+                            if applies {
+                                let value =
+                                    self.stat_value(modifier.value, reference, object.controller);
+                                stats += Stats {
+                                    power: modifier
+                                        .stats
+                                        .power
+                                        .checked_mul(value)
+                                        .capacity("power exhausted"),
+                                    toughness: modifier
+                                        .stats
+                                        .toughness
+                                        .checked_mul(value)
+                                        .capacity("toughness exhausted"),
+                                };
+                            }
+                            continue;
+                        }
+                        StaticAbilityFragment::StaticModifier(modifier) => {
+                            if (!modifier.own_turn || self.state.active == object.controller)
+                                && (!modifier.requires_life_gain
+                                    || self.gained_life(object.controller))
+                                && self.creature_matches(
+                                    modifier.filter,
+                                    object.controller,
+                                    reference,
+                                    id,
+                                )
+                            {
+                                stats += modifier.stats;
+                            }
+                            continue;
+                        }
+                        StaticAbilityFragment::EnchantedModifier(modifier) => {
+                            if self.is_enchanted(id)
+                                && self.creature_matches(
+                                    modifier.filter,
+                                    object.controller,
+                                    reference,
+                                    id,
+                                )
+                            {
+                                stats += modifier.stats;
+                            }
+                            continue;
+                        }
+                        _ => {}
+                    }
                     let scaling = match *fragment {
                         StaticAbilityFragment::ControlledCreatureScaling {
                             subtype,
@@ -749,16 +801,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     if let Some((from_source, subtype, value, scale)) = scaling
                         && object.controller == self.object(id).controller
                         && subtype.is_none_or(|typ| self.subtypes(id).has(self.definition(id), typ))
-                        && self.continuous_fragment_available(source, |candidate| {
-                            std::ptr::eq(candidate, fragment)
-                        })
                     {
                         let value = if from_source {
-                            self.source_stat_value(
-                                value,
-                                self.object_ref(source),
-                                object.controller,
-                            )
+                            self.source_stat_value(value, reference, object.controller)
                         } else {
                             self.stat_value(value, self.object_ref(id), object.controller)
                         };
@@ -778,12 +823,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             subtype,
                             stats,
                             ..
-                        } if self.controlled_attacker_without_subtype(
-                            self.object_ref(source),
-                            id,
-                            subtype,
-                        ) =>
-                        {
+                        } if self.controlled_attacker_without_subtype(reference, id, subtype) => {
                             Some(stats)
                         }
                         StaticAbilityFragment::ControlledCreaturesWithCounterBonus {
@@ -808,9 +848,6 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     };
                     if let Some(bonus) = controlled_bonus
                         && object.controller == self.object(id).controller
-                        && self.continuous_fragment_available(source, |candidate| {
-                            std::ptr::eq(candidate, fragment)
-                        })
                     {
                         stats += bonus;
                     }
@@ -839,22 +876,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         _ => None,
                     };
                     if let Some((filters, bonus, value)) = group_bonus
-                        && self.continuous_fragment_available(source, |candidate| {
-                            std::ptr::eq(candidate, fragment)
-                        })
-                        && self.creature_matches_any(
-                            filters,
-                            object.controller,
-                            self.object_ref(source),
-                            id,
-                        )
+                        && self.creature_matches_any(filters, object.controller, reference, id)
                     {
                         let value = value.map_or(1, |value| {
-                            self.source_stat_value(
-                                value,
-                                self.object_ref(source),
-                                object.controller,
-                            )
+                            self.source_stat_value(value, reference, object.controller)
                         });
                         stats += Stats {
                             power: bonus
@@ -872,9 +897,6 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         maximum,
                     } = *fragment
                         && object.controller == self.object(id).controller
-                        && self.continuous_fragment_available(source, |candidate| {
-                            std::ptr::eq(candidate, fragment)
-                        })
                     {
                         let subtypes = self.subtypes(id);
                         let card = self.definition(id);
@@ -895,9 +917,6 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         StaticAbilityFragment::NontokenCreatureBonusPerSameName
                     ) && !self.object(id).is_token()
                         && object.controller == self.object(id).controller
-                        && self.continuous_fragment_available(source, |candidate| {
-                            std::ptr::eq(candidate, fragment)
-                        })
                     {
                         let name = self.world.name(id);
                         if !name.is_empty() {
@@ -939,16 +958,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             ))
                         && object.controller == self.object(id).controller
                         && self.legendary(id)
-                        && self.continuous_fragment_available(source, |candidate| {
-                            std::ptr::eq(candidate, fragment)
-                        })
                     {
                         let value = value.map_or(1, |value| {
-                            self.source_stat_value(
-                                value,
-                                self.object_ref(source),
-                                object.controller,
-                            )
+                            self.source_stat_value(value, reference, object.controller)
                         });
                         stats += Stats {
                             power: bonus.power.checked_mul(value).capacity("power exhausted"),
@@ -966,9 +978,6 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         && (!other || source != id)
                         && object.controller == self.object(id).controller
                         && self.current_kinds(id) & kinds == kinds
-                        && self.continuous_fragment_available(source, |candidate| {
-                            std::ptr::eq(candidate, fragment)
-                        })
                     {
                         stats += bonus;
                     }
@@ -976,22 +985,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         condition,
                         modifier,
                     } = *fragment
-                        && self.continuous_fragment_available(source, |candidate| {
-                            std::ptr::eq(candidate, fragment)
-                        })
                         && (!modifier.own_turn || self.state.active == object.controller)
                         && (!modifier.requires_life_gain || self.gained_life(object.controller))
-                        && self.source_stat_value(
-                            condition,
-                            self.object_ref(source),
-                            object.controller,
-                        ) != 0
-                        && self.creature_matches(
-                            modifier.filter,
-                            object.controller,
-                            self.object_ref(source),
-                            id,
-                        )
+                        && self.source_stat_value(condition, reference, object.controller) != 0
+                        && self.creature_matches(modifier.filter, object.controller, reference, id)
                     {
                         stats += modifier.stats;
                     }
@@ -1007,9 +1004,6 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             kind,
                             minimum,
                         )
-                        && self.continuous_fragment_available(source, |candidate| {
-                            std::ptr::eq(candidate, fragment)
-                        })
                     {
                         stats += bonus;
                     }
@@ -1018,15 +1012,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         filter,
                         stats: bonus,
                     } = *fragment
-                        && self.creature_matches(
-                            filter,
-                            object.controller,
-                            self.object_ref(source),
-                            id,
-                        )
-                        && self.continuous_fragment_available(source, |candidate| {
-                            std::ptr::eq(candidate, fragment)
-                        })
+                        && self.creature_matches(filter, object.controller, reference, id)
                     {
                         let count = i128::from(self.counter_count(id, kind));
                         stats += Stats {
@@ -1044,83 +1030,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         stats: bonus,
                     } = *fragment
                         && self.counter_count(source, kind) >= minimum
-                        && self.continuous_fragment_available(source, |candidate| {
-                            std::ptr::eq(candidate, fragment)
-                        })
-                        && self.creature_matches(
-                            filter,
-                            object.controller,
-                            self.object_ref(source),
-                            id,
-                        )
+                        && self.creature_matches(filter, object.controller, reference, id)
                     {
                         stats += bonus;
-                    }
-                }
-            }
-            for (index, modifier) in object.card.scaling_modifiers().iter().enumerate() {
-                if !self.continuous_fragment_available(source, |fragment| {
-                    matches!(fragment,
-                    StaticAbilityFragment::ScalingModifier(slot, _) if usize::from(*slot) == index)
-                }) {
-                    continue;
-                }
-                let applies = match modifier.subject {
-                    Subject::Source => source == id,
-                    Subject::Attached => {
-                        !self.is_creature(source) && object.attached_to == Some(self.object_ref(id))
-                    }
-                    Subject::Targets | Subject::Entering => {
-                        unreachable!("event or targeted scaling static modifier")
-                    }
-                };
-                if applies {
-                    let value =
-                        self.stat_value(modifier.value, self.object_ref(source), object.controller);
-                    stats += Stats {
-                        power: modifier
-                            .stats
-                            .power
-                            .checked_mul(value)
-                            .capacity("power exhausted"),
-                        toughness: modifier
-                            .stats
-                            .toughness
-                            .checked_mul(value)
-                            .capacity("toughness exhausted"),
-                    };
-                }
-            }
-            for (index, modifier) in object.card.static_modifiers().iter().enumerate() {
-                if !self.continuous_fragment_available(source, |fragment| {
-                    matches!(fragment,
-                    StaticAbilityFragment::StaticModifier(slot, _) if usize::from(*slot) == index)
-                }) {
-                    continue;
-                }
-                if (!modifier.own_turn || self.state.active == object.controller)
-                    && (!modifier.requires_life_gain || self.gained_life(object.controller))
-                    && self.creature_matches(
-                        modifier.filter,
-                        object.controller,
-                        self.object_ref(source),
-                        id,
-                    )
-                {
-                    stats += modifier.stats;
-                }
-            }
-            if !object.card.enchanted_modifiers().is_empty() && self.is_enchanted(id) {
-                for (index, modifier) in object.card.enchanted_modifiers().iter().enumerate() {
-                    if !self.continuous_fragment_available(source, |fragment| matches!(fragment,
-                        StaticAbilityFragment::EnchantedModifier(slot, _) if usize::from(*slot) == index)) { continue; }
-                    if self.creature_matches(
-                        modifier.filter,
-                        object.controller,
-                        self.object_ref(source),
-                        id,
-                    ) {
-                        stats += modifier.stats;
                     }
                 }
             }
@@ -1389,13 +1301,6 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             {
                 continue;
             }
-            if *target_kinds & 1 != 0 && target.controller == object.controller {
-                for &(kind, grant) in object.card.counter_keyword_grants() {
-                    if self.counter_count(id, kind) > 0 {
-                        keywords = keywords.union(grant);
-                    }
-                }
-            }
             for group in CharacteristicWorld::recipe(self, source)
                 .definition
                 .static_ability_groups()
@@ -1569,27 +1474,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         {
                             keywords = keywords.union(Keywords::DEATHTOUCH)
                         }
-                        StaticAbilityFragment::CounterKeywordOther(kind, grant)
-                            if source != id
-                                && target.controller == object.controller
-                                && *target_kinds & 1 != 0
-                                && self.counter_count(id, kind) > 0 =>
-                        {
-                            keywords = keywords.union(grant)
-                        }
-                        StaticAbilityFragment::CounterKeywordOwnTurn(kind, grant)
-                            if object.controller == self.state.active
-                                && target.controller == object.controller
-                                && *target_kinds & 1 != 0
-                                && self.counter_count(id, kind) > 0 =>
-                        {
-                            keywords = keywords.union(grant)
-                        }
-                        _ => (),
-                    }
-                }
-            }
-            for grant in object.card.keyword_grants() {
+                        StaticAbilityFragment::KeywordGrant(grant) | StaticAbilityFragment::StaticRuleGrant(grant) => {
                 let provider = self.object_ref(source);
                 if (!grant.source_only || reference == provider)
                     && grant.condition.is_none_or(|value| {
@@ -1608,6 +1493,31 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     )
                 {
                     keywords = keywords.union(grant.keywords);
+                }
+            }
+                        StaticAbilityFragment::CounterKeyword(kind, grant)
+                            if *target_kinds & 1 != 0 && target.controller == object.controller
+                                && self.counter_count(id, kind) > 0 => {
+                                    keywords = keywords.union(grant)
+                                }
+                        StaticAbilityFragment::CounterKeywordOther(kind, grant)
+                            if source != id
+                                && target.controller == object.controller
+                                && *target_kinds & 1 != 0
+                                && self.counter_count(id, kind) > 0 =>
+                        {
+                            keywords = keywords.union(grant)
+                        }
+                        StaticAbilityFragment::CounterKeywordOwnTurn(kind, grant)
+                            if object.controller == self.state.active
+                                && target.controller == object.controller
+                                && *target_kinds & 1 != 0
+                                && self.counter_count(id, kind) > 0 =>
+                        {
+                            keywords = keywords.union(grant)
+                        }
+                        _ => (),
+                    }
                 }
             }
         }
@@ -1640,7 +1550,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         continue;
                     };
                     if !self.continuous_fragment_available(effect.source.card, |fragment| {
-                        matches!(fragment, StaticAbilityFragment::BaseStatSetter(_, setter) if *setter == spec)
+                        matches!(fragment, StaticAbilityFragment::BaseStatSetter(setter) if *setter == spec)
                     }) {
                         continue;
                     }

@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtype: "Spirit",
                 keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
             },
-            StaticAbilityFragment::StaticModifier(0, SPIRIT_BONUS),
+            StaticAbilityFragment::StaticModifier(SPIRIT_BONUS),
         ],
     }],
     triggers: &[
@@ -46,9 +46,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::ReturnLinkedExileToGraveyard],
         },
     ],
-    extras: &CardExtras {
-        static_modifiers: &[SPIRIT_BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

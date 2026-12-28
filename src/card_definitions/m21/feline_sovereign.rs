@@ -21,13 +21,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtype: "Cat",
                 from: "Dog",
             },
-            StaticAbilityFragment::StaticModifier(0, CAT_BONUS),
+            StaticAbilityFragment::StaticModifier(CAT_BONUS),
         ],
     }],
-    extras: &CardExtras {
-        static_modifiers: &[CAT_BONUS],
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(&["Cat"]),
         targets: TargetPlan::Single(TargetSpec {

@@ -51,15 +51,11 @@ const DAY_POWER: DynamicStats = DynamicStats {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Cda,
-    fragments: &[StaticAbilityFragment::DynamicStats(0, DAY_POWER)],
+    fragments: &[StaticAbilityFragment::DynamicStats(DAY_POWER)],
 }];
 const DRUID: CardRules = CardRules {
     effect: Effect::Creature(0, 3),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        dynamic_stats: Some(DAY_POWER),
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         program: &[Instruction::AddMana(ManaProduction::TapSourcePowerChoice {
             mask: 2,

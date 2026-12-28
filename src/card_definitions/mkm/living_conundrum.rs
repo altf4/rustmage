@@ -24,13 +24,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     condition: EMPTY_LIBRARY,
                     keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
                 },
-                StaticAbilityFragment::BaseStatSetter(0, EMPTY_BASE),
+                StaticAbilityFragment::BaseStatSetter(EMPTY_BASE),
             ],
         },
     ],
-    extras: &CardExtras {
-        base_stat_setter: Some(EMPTY_BASE),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

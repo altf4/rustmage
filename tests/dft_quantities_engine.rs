@@ -34,17 +34,10 @@ const PARITY_RESTRICTION: CombatRestriction = CombatRestriction {
 };
 const COUNTER_PARITY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    extras: &CardExtras {
-        combat_restriction: Some(PARITY_RESTRICTION),
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CombatRestriction(
-            0,
-            PARITY_RESTRICTION,
-        )],
+        fragments: &[StaticAbilityFragment::CombatRestriction(PARITY_RESTRICTION)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AtStep {

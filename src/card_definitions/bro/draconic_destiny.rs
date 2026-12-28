@@ -40,9 +40,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::AttachmentKeywords(Keywords::FLYING.union(Keywords::HASTE)),
         ],
     }],
-    extras: &CardExtras {
-        attached_subtype: Some("Dragon"),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

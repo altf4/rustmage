@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CombatRestriction(0, RESTRICTION)],
+        fragments: &[StaticAbilityFragment::CombatRestriction(RESTRICTION)],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {
@@ -32,9 +32,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::create_tokens(Card::from_catalogue_id(5272), 1),
         ],
     }],
-    extras: &CardExtras {
-        combat_restriction: Some(RESTRICTION),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

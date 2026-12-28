@@ -74,11 +74,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::ControlledEntryUntapped],
+        fragments: &[StaticAbilityFragment::ControlledEntryUntapped(2)],
     }],
-    extras: &CardExtras {
-        controlled_entry_untapped: 2,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

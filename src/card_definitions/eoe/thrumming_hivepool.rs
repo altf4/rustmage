@@ -49,34 +49,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(
-                0,
-                KeywordGrant {
-                    condition: None,
-                    requires_life_gain: false,
-                    filter: CreatureFilter {
-                        subtype: Some("Sliver"),
-                        ..CreatureFilter::YOURS
-                    },
-                    source_only: false,
-                    own_turn: false,
-                    keywords: Keywords::HASTE.union(Keywords::DOUBLE_STRIKE),
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant {
+                condition: None,
+                requires_life_gain: false,
+                filter: CreatureFilter {
+                    subtype: Some("Sliver"),
+                    ..CreatureFilter::YOURS
                 },
-            )],
+                source_only: false,
+                own_turn: false,
+                keywords: Keywords::HASTE.union(Keywords::DOUBLE_STRIKE),
+            })],
         },
     ],
     extras: &CardExtras {
-        keyword_grants: &[KeywordGrant {
-            condition: None,
-            requires_life_gain: false,
-            filter: CreatureFilter {
-                subtype: Some("Sliver"),
-                ..CreatureFilter::YOURS
-            },
-            source_only: false,
-            own_turn: false,
-            keywords: Keywords::HASTE.union(Keywords::DOUBLE_STRIKE),
-        }],
         cost_reductions: &[SpellReduction {
             source_only: true,
             filter: CastFilter::Any,

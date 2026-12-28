@@ -14,7 +14,7 @@ const GRANT: KeywordGrant = KeywordGrant {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::KeywordGrant(0, GRANT)],
+    fragments: &[StaticAbilityFragment::KeywordGrant(GRANT)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
@@ -37,9 +37,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     entry: EntryTapped::Never,
     keywords: Keywords::NONE,
     static_groups: GROUPS,
-    extras: &CardExtras {
-        keyword_grants: &[GRANT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

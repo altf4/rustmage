@@ -27,50 +27,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::StaticModifier(
-                0,
-                StaticModifier {
-                    own_turn: false,
-                    requires_life_gain: true,
-                    filter: CreatureFilter::YOURS,
-                    stats: Stats {
-                        power: 1,
-                        toughness: 0,
-                    },
+            StaticAbilityFragment::StaticModifier(StaticModifier {
+                own_turn: false,
+                requires_life_gain: true,
+                filter: CreatureFilter::YOURS,
+                stats: Stats {
+                    power: 1,
+                    toughness: 0,
                 },
-            ),
-            StaticAbilityFragment::KeywordGrant(
-                0,
-                KeywordGrant {
-                    condition: None,
-                    requires_life_gain: true,
-                    filter: CreatureFilter::YOURS,
-                    source_only: false,
-                    own_turn: false,
-                    keywords: Keywords::TRAMPLE,
-                },
-            ),
+            }),
+            StaticAbilityFragment::KeywordGrant(KeywordGrant {
+                condition: None,
+                requires_life_gain: true,
+                filter: CreatureFilter::YOURS,
+                source_only: false,
+                own_turn: false,
+                keywords: Keywords::TRAMPLE,
+            }),
         ],
     }],
-    extras: &CardExtras {
-        static_modifiers: &[StaticModifier {
-            own_turn: false,
-            requires_life_gain: true,
-            filter: CreatureFilter::YOURS,
-            stats: Stats {
-                power: 1,
-                toughness: 0,
-            },
-        }],
-        keyword_grants: &[KeywordGrant {
-            condition: None,
-            requires_life_gain: true,
-            filter: CreatureFilter::YOURS,
-            source_only: false,
-            own_turn: false,
-            keywords: Keywords::TRAMPLE,
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

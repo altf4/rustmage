@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::StaticModifier(0, BONUS)],
+        fragments: &[StaticAbilityFragment::StaticModifier(BONUS)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AtStep {
@@ -66,9 +66,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Draw(PlayerSet::Controller, 2),
         ],
     }],
-    extras: &CardExtras {
-        static_modifiers: &[BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

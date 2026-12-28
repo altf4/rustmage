@@ -3,7 +3,7 @@ use crate::otj_e_l as steps;
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::characteristic_layers::AnimationTypeMode;
 use rustmage_core::{cards::*, engine::*};
 
@@ -57,7 +57,7 @@ const ALLY_GRANTS: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::KeywordGrant(0, MENACE),
+            StaticAbilityFragment::KeywordGrant(MENACE),
             StaticAbilityFragment::ControlledSubtypeCastTrigger {
                 ability: 1,
                 other: true,
@@ -77,10 +77,6 @@ const ALLY_GRANTS: CardRules = CardRules {
             program: PROWESS,
         },
     ],
-    extras: &CardExtras {
-        keyword_grants: &[MENACE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const LAND: TargetSpec = TargetSpec::one(TargetRule::Object {
@@ -178,12 +174,8 @@ const ALLY_COLORS: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, COLOR_SCALE)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(COLOR_SCALE)],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[COLOR_SCALE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const SCAVENGE: CardRules = CardRules {

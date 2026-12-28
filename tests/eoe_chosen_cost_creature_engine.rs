@@ -70,10 +70,9 @@ const WARPED: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, EXILE_POWER)],
+        fragments: &[StaticAbilityFragment::DynamicStats(EXILE_POWER)],
     }],
     extras: &CardExtras {
-        dynamic_stats: Some(EXILE_POWER),
         warp: Some(&WarpSpec::fixed(ManaCost {
             colored: [0, 1, 0, 0, 0, 0],
             generic: 0,

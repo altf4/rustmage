@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Cda,
-            fragments: &[StaticAbilityFragment::DynamicStats(0, SIZE)],
+            fragments: &[StaticAbilityFragment::DynamicStats(SIZE)],
         },
         StaticAbilityGroup {
             line: 2,
@@ -25,9 +25,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::Draw(PlayerSet::Controller, 1)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(SIZE),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

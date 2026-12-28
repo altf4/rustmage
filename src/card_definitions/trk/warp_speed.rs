@@ -12,13 +12,12 @@ const NAMES: StatValue = StatValue::DistinctNames(CountFilter {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::ControlledEntryUntapped],
+    fragments: &[StaticAbilityFragment::ControlledEntryUntapped(2)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
     extras: &CardExtras {
-        controlled_entry_untapped: 2,
         activation_generic_reductions: &[(
             0,
             ActivationGenericReduction::Stat {

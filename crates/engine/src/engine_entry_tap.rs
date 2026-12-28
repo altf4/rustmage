@@ -439,7 +439,7 @@ impl Game {
                 && self.continuous_fragment_available(id, |fragment| {
                     matches!(
                         fragment,
-                        crate::cards::StaticAbilityFragment::ControlledEntryUntapped
+                        crate::cards::StaticAbilityFragment::ControlledEntryUntapped(_)
                     )
                 })
             {

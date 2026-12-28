@@ -16365,12 +16365,6 @@ impl Card {
         Self(index)
     }
 
-    /// Intrinsic colors (W=1, U=2, B=4, R=8, G=16), including both hybrid halves
-    /// and token colors. Unsupported multiple-face identities describe the front.
-    #[doc(hidden)]
-    pub fn combat_restriction(self) -> Option<CombatRestriction> {
-        generated::combat_restriction(self)
-    }
     #[doc(hidden)]
     pub fn attached_turn_keywords(self) -> Keywords {
         self.static_ability_groups()
@@ -16383,7 +16377,11 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn attached_subtype(self) -> Option<&'static str> {
-        generated::attached_subtype(self)
+        self.static_fragments()
+            .find_map(|fragment| match *fragment {
+                StaticAbilityFragment::AttachedSubtype(value) => Some(value),
+                _ => None,
+            })
     }
     #[doc(hidden)]
     pub fn replacement_effects(self) -> &'static [ReplacementSpec] {
@@ -16497,7 +16495,11 @@ impl Card {
     /// Closed battlefield casting restrictions; unsupported bodies emit no rule.
     #[doc(hidden)]
     pub fn static_cast_restriction(self) -> u8 {
-        generated::static_cast_restriction(self)
+        self.static_fragments()
+            .fold(0, |mask, fragment| match *fragment {
+                StaticAbilityFragment::StaticCastRestriction(value) => mask | value,
+                _ => mask,
+            })
     }
     /// Executable prohibition for this card's own spell while on the stack.
     /// Unsupported bodies do not emit this metadata.
@@ -16824,6 +16826,18 @@ impl Card {
         }
         authored::rules(self).map_or(&[], |rules| rules.static_groups)
     }
+
+    /// Printed fragments in ability order. Consumers that check live availability
+    /// must keep the enclosing group and its index instead.
+    #[doc(hidden)]
+    pub fn static_fragments(
+        self,
+    ) -> impl DoubleEndedIterator<Item = &'static StaticAbilityFragment> + Clone {
+        self.static_ability_groups()
+            .iter()
+            .flat_map(|group| group.fragments)
+    }
+
     #[doc(hidden)]
     pub fn live_static_effects(self) -> &'static [LiveStaticEffect] {
         generated::live_static_effects(self)
@@ -16855,39 +16869,47 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn base_stat_setter(self) -> Option<BaseStatSetter> {
-        generated::base_stat_setter(self)
+        self.static_fragments()
+            .find_map(|fragment| match *fragment {
+                StaticAbilityFragment::BaseStatSetter(value) => Some(value),
+                _ => None,
+            })
     }
     #[doc(hidden)]
     pub fn dynamic_stats(self) -> Option<DynamicStats> {
-        generated::dynamic_stats(self)
-    }
-    #[doc(hidden)]
-    pub fn scaling_modifiers(self) -> &'static [ScalingModifier] {
-        generated::scaling_modifiers(self)
+        self.static_fragments()
+            .find_map(|fragment| match *fragment {
+                StaticAbilityFragment::DynamicStats(value) => Some(value),
+                _ => None,
+            })
     }
     /// Immutable entering-kind mask; valid while this source is on the battlefield.
     #[doc(hidden)]
     pub fn entry_trigger_suppression(self) -> u16 {
-        generated::entry_trigger_suppression(self)
+        self.static_fragments()
+            .fold(0, |mask, fragment| match *fragment {
+                StaticAbilityFragment::EntryTriggerSuppression(value) => mask | value,
+                _ => mask,
+            })
     }
     /// Opposing entering-kind mask while this source is on the battlefield.
     #[doc(hidden)]
     pub fn opponent_entry_tapped(self) -> u16 {
-        generated::opponent_entry_tapped(self)
+        self.static_fragments()
+            .fold(0, |mask, fragment| match *fragment {
+                StaticAbilityFragment::OpponentEntryTapped(value) => mask | value,
+                _ => mask,
+            })
     }
     #[doc(hidden)]
     pub fn controlled_entry_untapped(self) -> u16 {
-        generated::controlled_entry_untapped(self)
+        self.static_fragments()
+            .fold(0, |mask, fragment| match *fragment {
+                StaticAbilityFragment::ControlledEntryUntapped(value) => mask | value,
+                _ => mask,
+            })
     }
 
-    #[doc(hidden)]
-    pub fn static_modifiers(self) -> &'static [StaticModifier] {
-        generated::static_modifiers(self)
-    }
-    #[doc(hidden)]
-    pub fn enchanted_modifiers(self) -> &'static [EnchantedModifier] {
-        generated::enchanted_modifiers(self)
-    }
     #[doc(hidden)]
     pub fn flash_surcharge(self) -> Option<ManaCost> {
         generated::flash_surcharge(self)
@@ -17092,10 +17114,6 @@ impl Card {
             return rules.triggers;
         }
         generated::catalogue().definitions[self.0 as usize].triggers
-    }
-    #[doc(hidden)]
-    pub fn keyword_grants(self) -> &'static [KeywordGrant] {
-        generated::keyword_grants(self)
     }
 
     #[doc(hidden)]
@@ -18061,10 +18079,6 @@ impl Card {
     #[doc(hidden)]
     pub fn entry_mill_per_kick(self) -> u16 {
         authored::rules(self).map_or(0, |rules| rules.extras.entry_mill_per_kick)
-    }
-    #[doc(hidden)]
-    pub fn counter_keyword_grants(self) -> &'static [(CounterKind, Keywords)] {
-        generated::counter_keyword_grants(self)
     }
     /// Optional additional mana cost for the immutable offspring recipe.
     pub fn offspring_cost(self) -> Option<ManaCost> {

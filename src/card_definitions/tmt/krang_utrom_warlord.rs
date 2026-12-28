@@ -17,26 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(
-            0,
-            KeywordGrant {
-                condition: None,
-                requires_life_gain: false,
-                filter: CreatureFilter {
-                    artifact: true,
-                    ..CreatureFilter::OTHER_YOURS
-                },
-                source_only: false,
-                own_turn: false,
-                keywords: Keywords::FLYING
-                    .union(Keywords::HASTE)
-                    .union(Keywords::TRAMPLE)
-                    .union(Keywords::INDESTRUCTIBLE),
-            },
-        )],
-    }],
-    extras: &CardExtras {
-        keyword_grants: &[KeywordGrant {
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant {
             condition: None,
             requires_life_gain: false,
             filter: CreatureFilter {
@@ -49,8 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 .union(Keywords::HASTE)
                 .union(Keywords::TRAMPLE)
                 .union(Keywords::INDESTRUCTIBLE),
-        }],
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
     ..CardRules::EMPTY
 };

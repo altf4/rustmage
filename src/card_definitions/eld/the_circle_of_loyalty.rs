@@ -39,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::StaticModifier(0, ANTHEM)],
+            fragments: &[StaticAbilityFragment::StaticModifier(ANTHEM)],
         },
     ],
     triggers: &[TriggeredAbility {
@@ -70,7 +70,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         cost_reductions: &[AFFINITY],
-        static_modifiers: &[ANTHEM],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

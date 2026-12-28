@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(0, BONUSES[0])],
+            fragments: &[StaticAbilityFragment::ScalingModifier(BONUSES[0])],
         },
         StaticAbilityGroup {
             line: 0,
@@ -29,9 +29,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::CannotBeBlockedByCreaturesWithLessPower],
         },
     ],
-    extras: &CardExtras {
-        scaling_modifiers: BONUSES,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

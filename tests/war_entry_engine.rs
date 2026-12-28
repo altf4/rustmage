@@ -61,7 +61,6 @@ const TURN_WALKER: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
         starting_loyalty: 4,
-        base_stat_setter: Some(OWN_TURN_BASE),
         ..CardExtras::EMPTY
     },
     static_groups: &[StaticAbilityGroup {
@@ -76,7 +75,7 @@ const TURN_WALKER: CardRules = CardRules {
                 subtypes: &["Human", "Soldier"],
                 keywords: Keywords::INDESTRUCTIBLE,
             },
-            StaticAbilityFragment::BaseStatSetter(0, OWN_TURN_BASE),
+            StaticAbilityFragment::BaseStatSetter(OWN_TURN_BASE),
         ],
     }],
     ..CardRules::EMPTY

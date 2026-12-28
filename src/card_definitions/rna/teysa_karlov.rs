@@ -23,12 +23,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(0, TOKENS)],
+            fragments: &[StaticAbilityFragment::KeywordGrant(TOKENS)],
         },
     ],
-    extras: &CardExtras {
-        keyword_grants: &[TOKENS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

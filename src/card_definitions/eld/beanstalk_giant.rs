@@ -13,10 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
     }],
     extras: &CardExtras {
-        dynamic_stats: Some(STATS),
         adventure_identity: Some("Beanstalk Giant // Fertile Footsteps"),
         adventure_spell: Some(Card::from_catalogue_id(10511)),
         ..CardExtras::EMPTY

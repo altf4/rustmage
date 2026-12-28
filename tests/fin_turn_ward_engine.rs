@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::{cards::*, engine::*};
 
@@ -280,19 +280,12 @@ const TRANSFORMED_GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(
-            0,
-            TRANSFORMED_SCALING,
-        )],
+        fragments: &[StaticAbilityFragment::ScalingModifier(TRANSFORMED_SCALING)],
     },
 ];
 const TRANSFORMED_PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     static_groups: TRANSFORMED_GROUPS,
-    extras: &CardExtras {
-        scaling_modifiers: &[TRANSFORMED_SCALING],
-        ..CardExtras::EMPTY
-    },
     triggers: SOURCE.triggers,
     ..CardRules::EMPTY
 };

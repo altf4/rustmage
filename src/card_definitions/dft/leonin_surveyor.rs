@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(0, FIRST_STRIKE)],
+            fragments: &[StaticAbilityFragment::KeywordGrant(FIRST_STRIKE)],
         },
         StaticAbilityGroup {
             line: 2,
@@ -26,10 +26,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::SourceMaxSpeedActivation(0)],
         },
     ],
-    extras: &CardExtras {
-        keyword_grants: &[FIRST_STRIKE],
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         exhaust: false,
         guard: ActivationGuard::Always,

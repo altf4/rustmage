@@ -18,7 +18,7 @@ const RAT_BONUS: ScalingModifier = ScalingModifier {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,
-    fragments: &[StaticAbilityFragment::ScalingModifier(0, RAT_BONUS)],
+    fragments: &[StaticAbilityFragment::ScalingModifier(RAT_BONUS)],
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -51,9 +51,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     static_groups: GROUPS,
-    extras: &CardExtras {
-        scaling_modifiers: &[RAT_BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

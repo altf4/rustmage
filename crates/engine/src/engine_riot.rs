@@ -40,8 +40,8 @@ impl GrantRecipients {
                     self.nontokens = true;
                     self.tokens = true;
                 }
-                StaticAbilityFragment::KeywordGrant(_, grant)
-                | StaticAbilityFragment::StaticRuleGrant(_, grant)
+                StaticAbilityFragment::KeywordGrant(grant)
+                | StaticAbilityFragment::StaticRuleGrant(grant)
                     if grant.keywords.contains(Keywords::RIOT) =>
                 {
                     self.nontokens |= grant.filter.tokens != Some(true);

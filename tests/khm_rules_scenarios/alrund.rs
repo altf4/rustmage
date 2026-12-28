@@ -20,12 +20,8 @@ const BODY: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, SCALE)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(SCALE)],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[SCALE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const FORETELL: CardRules = CardRules {

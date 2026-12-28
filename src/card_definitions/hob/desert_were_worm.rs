@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, MOUNTAIN_BONUS)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(MOUNTAIN_BONUS)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FirstAttackWithTotalPowerAtLeast(12),
@@ -34,9 +34,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::AdditionalCombat,
         ],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[MOUNTAIN_BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

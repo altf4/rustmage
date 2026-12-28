@@ -10,7 +10,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
     fragments: &[
-        StaticAbilityFragment::KeywordGrant(0, ABILITIES),
+        StaticAbilityFragment::KeywordGrant(ABILITIES),
         StaticAbilityFragment::CreatureGroupScaling {
             filters: &[CreatureFilter::YOURS],
             value: StatValue::DistinctDungeonsCompleted,
@@ -25,9 +25,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Emblem,
     deck_limit: None,
     static_groups: GROUPS,
-    extras: &CardExtras {
-        keyword_grants: &[ABILITIES],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -17,7 +17,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
             subtypes: &["Ninja"],
             keywords: Keywords::HEXPROOF,
         },
-        StaticAbilityFragment::BaseStatSetter(0, BASE),
+        StaticAbilityFragment::BaseStatSetter(BASE),
     ],
 }];
 const fn loyalty(amount: i32) -> ActivationCost {
@@ -31,7 +31,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GROUPS,
     extras: &CardExtras {
         starting_loyalty: 4,
-        base_stat_setter: Some(BASE),
         ..CardExtras::EMPTY
     },
     activated: &[

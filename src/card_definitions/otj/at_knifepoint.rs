@@ -25,11 +25,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::KeywordGrant(0, GRANTS[0]),
-            StaticAbilityFragment::KeywordGrant(1, GRANTS[1]),
-            StaticAbilityFragment::KeywordGrant(2, GRANTS[2]),
-            StaticAbilityFragment::KeywordGrant(3, GRANTS[3]),
-            StaticAbilityFragment::KeywordGrant(4, GRANTS[4]),
+            StaticAbilityFragment::KeywordGrant(GRANTS[0]),
+            StaticAbilityFragment::KeywordGrant(GRANTS[1]),
+            StaticAbilityFragment::KeywordGrant(GRANTS[2]),
+            StaticAbilityFragment::KeywordGrant(GRANTS[3]),
+            StaticAbilityFragment::KeywordGrant(GRANTS[4]),
         ],
     }],
     triggers: &[TriggeredAbility {
@@ -37,9 +37,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card::from_catalogue_id(5612), 1)],
     }],
-    extras: &CardExtras {
-        keyword_grants: GRANTS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

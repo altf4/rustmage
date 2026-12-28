@@ -2,7 +2,7 @@
 use crate::support::*;
 
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::characteristic_layers::AnimationTypeMode;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
@@ -33,7 +33,7 @@ const CUBE_RULE: CardRules = CardRules {
                     subtypes: &[],
                     keywords: Keywords::NONE,
                 },
-                StaticAbilityFragment::BaseStatSetter(0, BASE),
+                StaticAbilityFragment::BaseStatSetter(BASE),
             ],
         },
         StaticAbilityGroup {
@@ -64,10 +64,6 @@ const CUBE_RULE: CardRules = CardRules {
         cycling: false,
         exhaust: false,
     }],
-    extras: &CardExtras {
-        base_stat_setter: Some(BASE),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const ADD_CHARGE: CardRules = CardRules {

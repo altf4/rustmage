@@ -21,16 +21,12 @@ const GROUPS: &[StaticAbilityGroup] = &[
                 condition: StatValue::HasEnduringStory,
                 keywords: Keywords::VIGILANCE,
             },
-            StaticAbilityFragment::ScalingModifier(0, BONUS),
+            StaticAbilityFragment::ScalingModifier(BONUS),
         ],
     },
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        scaling_modifiers: &[BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

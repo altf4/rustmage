@@ -189,18 +189,14 @@ fn independent_combat_restrictions_check_each_live_guard() {
             StaticAbilityGroup {
                 line: 0,
                 first_layer: AbilityLayer::Rule,
-                fragments: &[StaticAbilityFragment::CombatRestriction(0, ATTACK)],
+                fragments: &[StaticAbilityFragment::CombatRestriction(ATTACK)],
             },
             StaticAbilityGroup {
                 line: 1,
                 first_layer: AbilityLayer::Rule,
-                fragments: &[StaticAbilityFragment::CombatRestriction(1, BLOCK)],
+                fragments: &[StaticAbilityFragment::CombatRestriction(BLOCK)],
             },
         ],
-        extras: &CardExtras {
-            combat_restriction: Some(ATTACK),
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _guard = fixture_rules::activate(&[(Card::GrizzlyBears, &BOTH)]);

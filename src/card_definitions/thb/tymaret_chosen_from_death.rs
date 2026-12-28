@@ -12,12 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, DEVOTION)],
+        fragments: &[StaticAbilityFragment::DynamicStats(DEVOTION)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(DEVOTION),
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,

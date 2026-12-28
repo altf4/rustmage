@@ -8,7 +8,7 @@ const AURA_RESTRICTIONS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Rule,
     fragments: &[
-        StaticAbilityFragment::CombatRestriction(0, RESTRICTION),
+        StaticAbilityFragment::CombatRestriction(RESTRICTION),
         StaticAbilityFragment::AttachedNonmanaActivationsProhibited,
     ],
 }];
@@ -28,9 +28,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         relation: -1,
     }),
     static_groups: AURA_RESTRICTIONS,
-    extras: &CardExtras {
-        combat_restriction: Some(RESTRICTION),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

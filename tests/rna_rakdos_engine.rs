@@ -1818,12 +1818,8 @@ const SIGNED_LIBRARY_CREATURE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, SIGNED_LIBRARY_STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(SIGNED_LIBRARY_STATS)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(SIGNED_LIBRARY_STATS),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

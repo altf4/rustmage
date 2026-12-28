@@ -36,13 +36,9 @@ const SOURCE: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::StaticModifier(0, BONUS)],
+            fragments: &[StaticAbilityFragment::StaticModifier(BONUS)],
         },
     ],
-    extras: &CardExtras {
-        static_modifiers: &[BONUS],
-        ..CardExtras::EMPTY
-    },
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::CreatureDies {

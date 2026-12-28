@@ -1,7 +1,7 @@
 //! Exact turn facts and resolution values that read real objects and events.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const fn end_step(guard: StepGuard, program: &'static [Instruction]) -> TriggeredAbility {
@@ -64,12 +64,8 @@ const CDA: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, HAND_POWER)],
+        fragments: &[StaticAbilityFragment::DynamicStats(HAND_POWER)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(HAND_POWER),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

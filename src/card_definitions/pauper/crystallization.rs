@@ -9,23 +9,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CombatRestriction(
-            0,
-            CombatRestriction {
-                subject: Subject::Attached,
-                attack: true,
-                block: true,
-                unless: None,
-            },
-        )],
+        fragments: &[StaticAbilityFragment::ATTACHED_CANT_ATTACK_OR_BLOCK],
     }],
     extras: &CardExtras {
-        combat_restriction: Some(CombatRestriction {
-            subject: Subject::Attached,
-            attack: true,
-            block: true,
-            unless: None,
-        }),
         cost_alternatives: &[ManaCost {
             generic: 0,
             colored: [1, 1, 0, 0, 0, 0],

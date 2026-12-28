@@ -1,6 +1,6 @@
 use crate::eld::branch;
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 fn order_triggers(g: &mut Game) {
@@ -152,14 +152,10 @@ const SILENCE: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[
-            StaticAbilityFragment::EntryTriggerSuppression(0, 1),
+            StaticAbilityFragment::EntryTriggerSuppression(1),
             StaticAbilityFragment::CreatureDeathTriggerSuppression,
         ],
     }],
-    extras: &CardExtras {
-        entry_trigger_suppression: 1,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const ECHO: CardRules = CardRules {

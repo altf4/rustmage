@@ -1,7 +1,7 @@
 //! Exact exclusions, live permanent predicates, and simultaneous WAR effects.
 
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -80,10 +80,6 @@ const BASE: BaseStatSetter = BaseStatSetter {
 };
 const MIXED_WALKER: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        base_stat_setter: Some(BASE),
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Type,
@@ -96,7 +92,7 @@ const MIXED_WALKER: CardRules = CardRules {
                 subtypes: &["Human", "Soldier"],
                 keywords: Keywords::NONE,
             },
-            StaticAbilityFragment::BaseStatSetter(0, BASE),
+            StaticAbilityFragment::BaseStatSetter(BASE),
         ],
     }],
     activated: &[ActivatedAbility {

@@ -31,11 +31,10 @@ const SPIRIT: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, OTHER_SNOW)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(OTHER_SNOW)],
     }],
     extras: &CardExtras {
         snow: true,
-        scaling_modifiers: &[OTHER_SNOW],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

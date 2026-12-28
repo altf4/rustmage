@@ -10,14 +10,13 @@ const DOMAIN: DynamicStats = DynamicStats {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Cda,
-    fragments: &[StaticAbilityFragment::DynamicStats(0, DOMAIN)],
+    fragments: &[StaticAbilityFragment::DynamicStats(DOMAIN)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 2),
     static_groups: GROUPS,
     extras: &CardExtras {
         x_symbols: 1,
-        dynamic_stats: Some(DOMAIN),
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {

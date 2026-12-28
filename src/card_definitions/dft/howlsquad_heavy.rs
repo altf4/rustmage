@@ -19,7 +19,7 @@ const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(0, HASTE)],
+        fragments: &[StaticAbilityFragment::KeywordGrant(HASTE)],
     },
     StaticAbilityGroup {
         line: 3,
@@ -59,9 +59,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: false,
         once_per_turn: false,
     }],
-    extras: &CardExtras {
-        keyword_grants: &[HASTE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

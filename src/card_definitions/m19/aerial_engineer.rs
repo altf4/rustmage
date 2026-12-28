@@ -27,16 +27,12 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
             condition: CONDITION,
             keywords: Keywords::FLYING,
         },
-        StaticAbilityFragment::ScalingModifier(0, BONUS),
+        StaticAbilityFragment::ScalingModifier(BONUS),
     ],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        scaling_modifiers: &[BONUS],
-        ..CardExtras::EMPTY
-    },
 
     ..CardRules::EMPTY
 };

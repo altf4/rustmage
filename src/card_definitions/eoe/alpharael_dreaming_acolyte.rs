@@ -12,12 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(0, OWN_TURN)],
+        fragments: &[StaticAbilityFragment::KeywordGrant(OWN_TURN)],
     }],
-    extras: &CardExtras {
-        keyword_grants: &[OWN_TURN],
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,

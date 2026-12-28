@@ -10,7 +10,7 @@ const CREATURE_TRAMPLE: KeywordGrant = KeywordGrant {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::KeywordGrant(0, CREATURE_TRAMPLE)],
+    fragments: &[StaticAbilityFragment::KeywordGrant(CREATURE_TRAMPLE)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -22,7 +22,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GROUPS,
     extras: &CardExtras {
         x_symbols: 1,
-        keyword_grants: &[CREATURE_TRAMPLE],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

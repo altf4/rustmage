@@ -1450,13 +1450,13 @@ pub enum StaticAbilityFragment {
     ControlledNontokenCreatureActivation(u16),
     /// Grant the provider's activation template to its controller's face-down creatures.
     ControlledFaceDownCreatureActivation(u16),
-    KeywordGrant(u16, KeywordGrant),
-    StaticRuleGrant(u16, KeywordGrant),
+    KeywordGrant(KeywordGrant),
+    StaticRuleGrant(KeywordGrant),
     ControlledCreatureCounterRule {
         kind: Option<CounterKind>,
         keywords: Keywords,
     },
-    StaticModifier(u16, StaticModifier),
+    StaticModifier(StaticModifier),
     /// Choose the live layer-seven modifier using the recipient's current tap status.
     CreatureGroupTapStateBonus {
         filters: &'static [CreatureFilter],
@@ -1530,16 +1530,16 @@ pub enum StaticAbilityFragment {
         filter: CreatureFilter,
         stats: Stats,
     },
-    ScalingModifier(u16, ScalingModifier),
-    EnchantedModifier(u16, EnchantedModifier),
-    CounterKeyword(u16, CounterKind, Keywords),
+    ScalingModifier(ScalingModifier),
+    EnchantedModifier(EnchantedModifier),
+    CounterKeyword(CounterKind, Keywords),
     /// Other controlled creatures with this counter have the keyword.
     CounterKeywordOther(CounterKind, Keywords),
     /// One union effect: Skeletons and other Zombies, never twice for changeling.
     DeathBaronLord,
     CounterKeywordOwnTurn(CounterKind, Keywords),
-    DynamicStats(u16, DynamicStats),
-    BaseStatSetter(u16, BaseStatSetter),
+    DynamicStats(DynamicStats),
+    BaseStatSetter(BaseStatSetter),
     LiveBase(u16, LiveStaticEffect),
     LiveBonus(u16, LiveStaticEffect),
     LiveKeywords(u16, LiveStaticEffect),
@@ -1574,7 +1574,7 @@ pub enum StaticAbilityFragment {
         condition: StatValue,
     },
     TargetCostReduction(u16, TargetSpellReduction),
-    CombatRestriction(u16, CombatRestriction),
+    CombatRestriction(CombatRestriction),
     /// The source cannot be the sole declared attacker or blocker.
     CantAttackOrBlockAlone,
     /// The source cannot be the sole declared attacker; blocking is unrestricted.
@@ -1654,23 +1654,42 @@ pub enum StaticAbilityFragment {
         attacker_maximum: i128,
         blocker_minimum: i128,
     },
-    EntryTriggerSuppression(u16, u16),
+    EntryTriggerSuppression(u16),
     /// A creature dying cannot cause abilities to trigger (CR 603.10a).
     CreatureDeathTriggerSuppression,
     /// Permanents entering cannot cause opposing permanents' abilities to trigger.
     OpponentPermanentEntryTriggersProhibited,
-    OpponentEntryTapped(u16, u16),
+    OpponentEntryTapped(u16),
     /// Creatures enter tapped for either player unless they have this subtype.
     CreaturesEnterTappedExceptSubtype(&'static str),
     /// Effective creatures entering under the enchanted player’s control enter tapped.
     EnchantedPlayerCreaturesEnterTapped,
-    ControlledEntryUntapped,
+    ControlledEntryUntapped(u16),
     /// Controlled creatures enter tapped and attacking while you control an attacker.
     ControlledCreatureEntryTappedAttacking,
-    StaticCastRestriction(u16, u8),
+    StaticCastRestriction(u8),
 }
 
 impl StaticAbilityFragment {
+    pub const ATTACHED_CANT_ATTACK_OR_BLOCK: Self = Self::CombatRestriction(CombatRestriction {
+        subject: Subject::Attached,
+        attack: true,
+        block: true,
+        unless: None,
+    });
+    pub const ATTACHED_CANT_ATTACK: Self = Self::CombatRestriction(CombatRestriction {
+        subject: Subject::Attached,
+        attack: true,
+        block: false,
+        unless: None,
+    });
+    pub const ATTACHED_CANT_BLOCK: Self = Self::CombatRestriction(CombatRestriction {
+        subject: Subject::Attached,
+        attack: false,
+        block: true,
+        unless: None,
+    });
+
     pub const fn attachment_stats(power: i128, toughness: i128) -> Self {
         Self::AttachmentStats(Stats { power, toughness })
     }

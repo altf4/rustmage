@@ -19,11 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::StaticModifier(0, CREATURES)],
+        fragments: &[StaticAbilityFragment::StaticModifier(CREATURES)],
     }],
-    extras: &CardExtras {
-        static_modifiers: &[CREATURES],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

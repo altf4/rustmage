@@ -22,96 +22,47 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 2,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ScalingModifier(
-                0,
-                ScalingModifier {
-                    subject: Subject::Source,
-                    value: StatValue::AtLeast {
-                        value: &StatValue::Count(CountFilter {
-                            zone: CountZone::Graveyard,
-                            relation: 0,
-                            kind: 0,
-                            exclude: 0,
-                            subtype: None,
-                            basic: false,
-                            other: false,
-                            cards_only: true,
-                        }),
-                        minimum: 7,
-                    },
-                    stats: Stats {
-                        power: 1,
-                        toughness: 1,
-                    },
-                },
-            ),
-            StaticAbilityFragment::KeywordGrant(
-                0,
-                KeywordGrant {
-                    condition: Some(StatValue::AtLeast {
-                        value: &StatValue::Count(CountFilter {
-                            zone: CountZone::Graveyard,
-                            relation: 0,
-                            kind: 0,
-                            exclude: 0,
-                            subtype: None,
-                            basic: false,
-                            other: false,
-                            cards_only: true,
-                        }),
-                        minimum: 7,
+            StaticAbilityFragment::ScalingModifier(ScalingModifier {
+                subject: Subject::Source,
+                value: StatValue::AtLeast {
+                    value: &StatValue::Count(CountFilter {
+                        zone: CountZone::Graveyard,
+                        relation: 0,
+                        kind: 0,
+                        exclude: 0,
+                        subtype: None,
+                        basic: false,
+                        other: false,
+                        cards_only: true,
                     }),
-                    requires_life_gain: false,
-                    filter: CreatureFilter::YOURS,
-                    source_only: true,
-                    own_turn: false,
-                    keywords: Keywords::DEATHTOUCH,
+                    minimum: 7,
                 },
-            ),
+                stats: Stats {
+                    power: 1,
+                    toughness: 1,
+                },
+            }),
+            StaticAbilityFragment::KeywordGrant(KeywordGrant {
+                condition: Some(StatValue::AtLeast {
+                    value: &StatValue::Count(CountFilter {
+                        zone: CountZone::Graveyard,
+                        relation: 0,
+                        kind: 0,
+                        exclude: 0,
+                        subtype: None,
+                        basic: false,
+                        other: false,
+                        cards_only: true,
+                    }),
+                    minimum: 7,
+                }),
+                requires_life_gain: false,
+                filter: CreatureFilter::YOURS,
+                source_only: true,
+                own_turn: false,
+                keywords: Keywords::DEATHTOUCH,
+            }),
         ],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[ScalingModifier {
-            subject: Subject::Source,
-            value: StatValue::AtLeast {
-                value: &StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                }),
-                minimum: 7,
-            },
-            stats: Stats {
-                power: 1,
-                toughness: 1,
-            },
-        }],
-        keyword_grants: &[KeywordGrant {
-            condition: Some(StatValue::AtLeast {
-                value: &StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                }),
-                minimum: 7,
-            }),
-            requires_life_gain: false,
-            filter: CreatureFilter::YOURS,
-            source_only: true,
-            own_turn: false,
-            keywords: Keywords::DEATHTOUCH,
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

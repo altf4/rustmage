@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::StaticModifier(0, BONUS)],
+        fragments: &[StaticAbilityFragment::StaticModifier(BONUS)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AtStep {
@@ -25,7 +25,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::Draw(PlayerSet::Controller, 1)],
     }],
     extras: &CardExtras {
-        static_modifiers: &[BONUS],
         adventure_identity: Some("The Arkenstone // Seek the Heart"),
         adventure_spell: Some(Card(5411)),
         ..CardExtras::EMPTY

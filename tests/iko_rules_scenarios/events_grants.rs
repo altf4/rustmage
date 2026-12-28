@@ -1,7 +1,7 @@
 //! Live subtype grants, dependencies between keyword effects, and combat options.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const GRANT: CardRules = CardRules {
@@ -98,12 +98,8 @@ const FLYER: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, SCALE)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(SCALE)],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[SCALE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const BYPASS: CardRules = CardRules {

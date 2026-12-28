@@ -22,12 +22,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 condition: TWO_DRAWS,
                 keywords: Keywords::VIGILANCE,
             },
-            StaticAbilityFragment::ScalingModifier(0, TOUGHNESS),
+            StaticAbilityFragment::ScalingModifier(TOUGHNESS),
         ],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[TOUGHNESS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

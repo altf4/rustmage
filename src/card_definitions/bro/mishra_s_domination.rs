@@ -22,16 +22,12 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
                 keywords: Keywords::NONE,
             },
         },
-        StaticAbilityFragment::CombatRestriction(0, RESTRICTION),
+        StaticAbilityFragment::CombatRestriction(RESTRICTION),
     ],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
     aura: Some(AuraSpec::CREATURE),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        combat_restriction: Some(RESTRICTION),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

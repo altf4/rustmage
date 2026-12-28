@@ -21,14 +21,10 @@ const BOOST: ScalingModifier = ScalingModifier {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    extras: &CardExtras {
-        scaling_modifiers: &[BOOST],
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, BOOST)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(BOOST)],
     }],
     ..CardRules::EMPTY
 };

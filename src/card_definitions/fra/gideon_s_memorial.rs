@@ -24,18 +24,13 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
     fragments: &[
-        StaticAbilityFragment::StaticModifier(0, MODIFIER),
-        StaticAbilityFragment::KeywordGrant(0, VIGILANCE),
+        StaticAbilityFragment::StaticModifier(MODIFIER),
+        StaticAbilityFragment::KeywordGrant(VIGILANCE),
     ],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_modifiers: &[MODIFIER],
-        keyword_grants: &[VIGILANCE],
-        ..CardExtras::EMPTY
-    },
     activated: &[
         ActivatedAbility {
             exhaust: false,

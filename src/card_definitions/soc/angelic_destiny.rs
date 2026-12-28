@@ -18,9 +18,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
         ],
     }],
-    extras: &CardExtras {
-        attached_subtype: Some("Angel"),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

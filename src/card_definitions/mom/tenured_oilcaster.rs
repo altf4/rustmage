@@ -22,17 +22,13 @@ const GRAVEYARD_BONUS: ScalingModifier = ScalingModifier {
 const STATIC: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Modify,
-    fragments: &[StaticAbilityFragment::ScalingModifier(0, GRAVEYARD_BONUS)],
+    fragments: &[StaticAbilityFragment::ScalingModifier(GRAVEYARD_BONUS)],
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     keywords: Keywords::MENACE,
     static_groups: STATIC,
-    extras: &CardExtras {
-        scaling_modifiers: &[GRAVEYARD_BONUS],
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksOrBlocks,
         targets: TargetPlan::NONE,

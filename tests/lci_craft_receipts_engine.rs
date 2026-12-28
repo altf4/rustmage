@@ -456,29 +456,21 @@ fn crafted_power_uses_exile_cdas_and_signed_physical_card_power() {
     const SOULS_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, SOULS_STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(SOULS_STATS)],
     }];
     const RAPTOR_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, RAPTOR_STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(RAPTOR_STATS)],
     }];
     const SOULS: CardRules = CardRules {
         effect: Effect::Creature(0, 1),
         static_groups: SOULS_GROUPS,
-        extras: &CardExtras {
-            dynamic_stats: Some(SOULS_STATS),
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     const RAPTOR: CardRules = CardRules {
         effect: Effect::Creature(0, 4),
         static_groups: RAPTOR_GROUPS,
-        extras: &CardExtras {
-            dynamic_stats: Some(RAPTOR_STATS),
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     const NEGATIVE: CardRules = CardRules {

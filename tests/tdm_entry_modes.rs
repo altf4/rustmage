@@ -33,8 +33,8 @@ const STATIC: &[StaticAbilityGroup] = &[
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::EntryMode(1),
-            StaticAbilityFragment::KeywordGrant(0, GRANT),
-            StaticAbilityFragment::StaticModifier(0, BONUS),
+            StaticAbilityFragment::KeywordGrant(GRANT),
+            StaticAbilityFragment::StaticModifier(BONUS),
         ],
     },
     StaticAbilityGroup {
@@ -109,8 +109,6 @@ const SIEGE: CardRules = CardRules {
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::NamedModes(MODES)),
         entry_mode_triggers: &[(0, 0), (1, 0)],
-        static_modifiers: &[BONUS],
-        keyword_grants: &[GRANT],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

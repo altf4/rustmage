@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::StaticModifier(0, MODIFIER)],
+        fragments: &[StaticAbilityFragment::StaticModifier(MODIFIER)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,
@@ -39,9 +39,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         exhaust: false,
         once_per_turn: false,
     }],
-    extras: &CardExtras {
-        static_modifiers: &[MODIFIER],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

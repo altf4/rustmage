@@ -1,16 +1,12 @@
 const OPPONENT_ARTIFACTS_ENTER_TAPPED: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::OpponentEntryTapped(0, 16)],
+    fragments: &[StaticAbilityFragment::OpponentEntryTapped(16)],
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     static_groups: OPPONENT_ARTIFACTS_ENTER_TAPPED,
-    extras: &CardExtras {
-        opponent_entry_tapped: 16,
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         exhaust: false,
         guard: ActivationGuard::Always,

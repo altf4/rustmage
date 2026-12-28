@@ -14,10 +14,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::OpponentEntryTapped(0, 17)],
+        fragments: &[StaticAbilityFragment::OpponentEntryTapped(17)],
     }],
     extras: &CardExtras {
-        opponent_entry_tapped: 17,
         cost_alternatives: &[ManaCost {
             colored: [1, 0, 0, 0, 0, 0],
             generic: 1,

@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::StaticModifier(0, BOOST)],
+        fragments: &[StaticAbilityFragment::StaticModifier(BOOST)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
@@ -52,7 +52,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             power: 6,
             toughness: 10,
         }),
-        static_modifiers: &[BOOST],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

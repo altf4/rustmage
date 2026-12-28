@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::ability_world::CharacteristicWorld, engine::*};
 
 const SOLO: StatValue = StatValue::Not(&StatValue::OtherAttackingCreatureCount);
@@ -19,12 +19,8 @@ const CREATURE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::StaticRuleGrant(0, GRANT)],
+        fragments: &[StaticAbilityFragment::StaticRuleGrant(GRANT)],
     }],
-    extras: &CardExtras {
-        keyword_grants: &[GRANT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

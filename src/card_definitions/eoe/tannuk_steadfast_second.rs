@@ -9,15 +9,11 @@ const HASTE_GRANT: KeywordGrant = KeywordGrant {
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
-    extras: &CardExtras {
-        keyword_grants: &[HASTE_GRANT],
-        ..CardExtras::EMPTY
-    },
     static_groups: &[
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(0, HASTE_GRANT)],
+            fragments: &[StaticAbilityFragment::KeywordGrant(HASTE_GRANT)],
         },
         StaticAbilityGroup {
             line: 1,

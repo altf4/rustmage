@@ -34,11 +34,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 condition: LAND_OR_ENTRY,
                 keywords: Keywords::TRAMPLE,
             },
-            StaticAbilityFragment::ScalingModifier(0, BONUS),
+            StaticAbilityFragment::ScalingModifier(BONUS),
         ],
     }],
     extras: &CardExtras {
-        scaling_modifiers: &[BONUS],
         cost_alternatives: &[ManaCost {
             colored: [0, 0, 0, 1, 0, 0],
             generic: 3,

@@ -30,13 +30,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::KeywordGrant(0, MOUNTS),
-            StaticAbilityFragment::KeywordGrant(1, VEHICLES),
+            StaticAbilityFragment::KeywordGrant(MOUNTS),
+            StaticAbilityFragment::KeywordGrant(VEHICLES),
         ],
     }],
-    extras: &CardExtras {
-        keyword_grants: &[MOUNTS, VEHICLES],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

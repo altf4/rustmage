@@ -1,7 +1,7 @@
 //! Station's exact paid subject, threshold abilities and projected mana.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -56,7 +56,7 @@ const SHIP_GROUPS: &[StaticAbilityGroup] = &[
                 subtypes: &[],
                 keywords: Keywords::FLYING,
             },
-            StaticAbilityFragment::BaseStatSetter(0, SHIP_BASE),
+            StaticAbilityFragment::BaseStatSetter(SHIP_BASE),
         ],
     },
     StaticAbilityGroup {
@@ -73,10 +73,6 @@ const SHIP_GROUPS: &[StaticAbilityGroup] = &[
 const SHIP: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: SHIP_GROUPS,
-    extras: &CardExtras {
-        base_stat_setter: Some(SHIP_BASE),
-        ..CardExtras::EMPTY
-    },
     activated: &[ACTIVATE],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {

@@ -23,14 +23,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::StaticModifier(0, BOOST),
-            StaticAbilityFragment::KeywordGrant(0, TRAMPLE),
+            StaticAbilityFragment::StaticModifier(BOOST),
+            StaticAbilityFragment::KeywordGrant(TRAMPLE),
         ],
     }],
-    extras: &CardExtras {
-        static_modifiers: &[BOOST],
-        keyword_grants: &[TRAMPLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

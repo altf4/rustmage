@@ -14,7 +14,7 @@ const ATTACKING_VAMPIRES: KeywordGrant = KeywordGrant {
 const STATIC_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::KeywordGrant(0, ATTACKING_VAMPIRES)],
+    fragments: &[StaticAbilityFragment::KeywordGrant(ATTACKING_VAMPIRES)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
@@ -33,9 +33,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     static_groups: STATIC_GROUPS,
-    extras: &CardExtras {
-        keyword_grants: &[ATTACKING_VAMPIRES],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

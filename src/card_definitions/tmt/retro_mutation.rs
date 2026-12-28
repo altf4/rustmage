@@ -24,25 +24,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: Some((0, 1)),
             }),
             StaticAbilityFragment::RemoveAttachedAbilities,
-            StaticAbilityFragment::CombatRestriction(
-                0,
-                CombatRestriction {
-                    subject: Subject::Attached,
-                    attack: true,
-                    block: false,
-                    unless: None,
-                },
-            ),
+            StaticAbilityFragment::ATTACHED_CANT_ATTACK,
         ],
     }],
-    extras: &CardExtras {
-        combat_restriction: Some(CombatRestriction {
-            subject: Subject::Attached,
-            attack: true,
-            block: false,
-            unless: None,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

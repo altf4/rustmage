@@ -28,13 +28,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(0, LIFELINK)],
+            fragments: &[StaticAbilityFragment::KeywordGrant(LIFELINK)],
         },
     ],
-    extras: &CardExtras {
-        keyword_grants: &[LIFELINK],
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AtStep {
             step: TriggerStep::End,

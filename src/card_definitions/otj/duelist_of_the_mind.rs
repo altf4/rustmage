@@ -9,7 +9,7 @@ const STATS: DynamicStats = DynamicStats {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Cda,
-    fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
+    fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -25,9 +25,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Discard(PlayerSet::Controller, 1),
         ],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(STATS),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

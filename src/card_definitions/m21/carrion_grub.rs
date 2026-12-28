@@ -12,12 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, GRAVE_POWER)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(GRAVE_POWER)],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[GRAVE_POWER],
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,

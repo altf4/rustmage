@@ -105,12 +105,8 @@ const STAT_DEFINING_DONOR: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, DONOR_STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(DONOR_STATS)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(DONOR_STATS),
-        ..CardExtras::EMPTY
-    },
     ..COPIED_ETB
 };
 

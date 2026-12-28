@@ -22,8 +22,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::KeywordGrant(0, DION_FLYING),
-            StaticAbilityFragment::KeywordGrant(1, KNIGHT_FLYING),
+            StaticAbilityFragment::KeywordGrant(DION_FLYING),
+            StaticAbilityFragment::KeywordGrant(KNIGHT_FLYING),
         ],
     }],
     triggers: &[TriggeredAbility {
@@ -53,7 +53,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         transforming_double_face: true,
-        keyword_grants: &[DION_FLYING, KNIGHT_FLYING],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

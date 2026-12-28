@@ -18,32 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::StaticRuleGrant(
-            0,
-            KeywordGrant {
-                condition: Some(StatValue::AtLeast {
-                    value: &StatValue::Count(CountFilter {
-                        zone: CountZone::Graveyard,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: true,
-                    }),
-                    minimum: 7,
-                }),
-                requires_life_gain: false,
-                filter: CreatureFilter::YOURS,
-                source_only: true,
-                own_turn: false,
-                keywords: Keywords::CANT_BE_BLOCKED,
-            },
-        )],
-    }],
-    extras: &CardExtras {
-        keyword_grants: &[KeywordGrant {
+        fragments: &[StaticAbilityFragment::StaticRuleGrant(KeywordGrant {
             condition: Some(StatValue::AtLeast {
                 value: &StatValue::Count(CountFilter {
                     zone: CountZone::Graveyard,
@@ -62,8 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             source_only: true,
             own_turn: false,
             keywords: Keywords::CANT_BE_BLOCKED,
-        }],
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
     ..CardRules::EMPTY
 };

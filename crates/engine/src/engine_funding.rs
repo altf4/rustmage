@@ -1872,17 +1872,6 @@ impl<'g> FundingState<'g> {
                 {
                     continue;
                 }
-                if self.kinds(target) & 1 != 0
-                    && target.object.controller == source.object.controller
-                {
-                    for &(kind, grant) in source.object.card.counter_keyword_grants() {
-                        if ability_world::CharacteristicWorld::counter_count(self, target.id, kind)
-                            > 0
-                        {
-                            keywords = keywords.union(grant);
-                        }
-                    }
-                }
                 for group in ability_world::CharacteristicWorld::recipe(self, source.id)
                     .definition
                     .static_ability_groups()
@@ -1892,6 +1881,35 @@ impl<'g> FundingState<'g> {
                     }
                     for fragment in group.fragments {
                         match *fragment {
+                            StaticAbilityFragment::KeywordGrant(grant) | StaticAbilityFragment::StaticRuleGrant(grant) => {
+                    let same = target.id == source.id
+                        && target.object.generation == source.object.generation;
+                    if (!grant.source_only || same)
+                        && (!grant.requires_life_gain
+                            || self.life_gained[source.object.controller.index()] > 0)
+                        && grant.matches_characteristics_with(
+                            target.object.card,
+                            target.object.is_token(),
+                            self.kinds(target),
+                            || self.granted_subtypes(target.id),
+                            target.object.controller == source.object.controller,
+                            same,
+                            || target.attacking,
+                            source.object.controller == self.active,
+                        )
+                        && grant
+                            .condition
+                            .is_none_or(|value| self.stat_value(value, source) != 0)
+                    {
+                        keywords = keywords.union(grant.keywords);
+                    }
+                }
+                            StaticAbilityFragment::CounterKeyword(kind, grant)
+                                if self.kinds(target) & 1 != 0
+                                    && target.object.controller == source.object.controller
+                                    && ability_world::CharacteristicWorld::counter_count(self, target.id, kind) > 0 => {
+                                keywords = keywords.union(grant);
+                            }
                             StaticAbilityFragment::ControlledTransformedKeywordsAndWard {
                                 other,
                                 keywords: grant,
@@ -2057,29 +2075,6 @@ impl<'g> FundingState<'g> {
                             }
                             _ => (),
                         }
-                    }
-                }
-                for grant in source.object.card.keyword_grants() {
-                    let same = target.id == source.id
-                        && target.object.generation == source.object.generation;
-                    if (!grant.source_only || same)
-                        && (!grant.requires_life_gain
-                            || self.life_gained[source.object.controller.index()] > 0)
-                        && grant.matches_characteristics_with(
-                            target.object.card,
-                            target.object.is_token(),
-                            self.kinds(target),
-                            || self.granted_subtypes(target.id),
-                            target.object.controller == source.object.controller,
-                            same,
-                            || target.attacking,
-                            source.object.controller == self.active,
-                        )
-                        && grant
-                            .condition
-                            .is_none_or(|value| self.stat_value(value, source) != 0)
-                    {
-                        keywords = keywords.union(grant.keywords);
                     }
                 }
             }

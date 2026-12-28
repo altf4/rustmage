@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCast,
@@ -57,7 +57,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })],
     }],
     extras: &CardExtras {
-        dynamic_stats: Some(STATS),
         x_symbols: 1,
         ..CardExtras::EMPTY
     },

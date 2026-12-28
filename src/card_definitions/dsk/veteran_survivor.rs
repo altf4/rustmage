@@ -39,12 +39,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 condition: LINKED_THRESHOLD,
                 keywords: Keywords::HEXPROOF,
             },
-            StaticAbilityFragment::ScalingModifier(0, BOOST),
+            StaticAbilityFragment::ScalingModifier(BOOST),
         ],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[BOOST],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

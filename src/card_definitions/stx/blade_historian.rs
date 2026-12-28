@@ -20,10 +20,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(0, ATTACKERS)],
+        fragments: &[StaticAbilityFragment::KeywordGrant(ATTACKERS)],
     }],
     extras: &CardExtras {
-        keyword_grants: &[ATTACKERS],
         cost_alternatives: &[hybrid(1), hybrid(2), hybrid(3), hybrid(4)],
         ..CardExtras::EMPTY
     },

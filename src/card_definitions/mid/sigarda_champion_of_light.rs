@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::StaticModifier(0, BONUS)],
+        fragments: &[StaticAbilityFragment::StaticModifier(BONUS)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
@@ -47,9 +47,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             maximum_mana_value: None,
         })],
     }],
-    extras: &CardExtras {
-        static_modifiers: &[BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -44,7 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 0,
             first_layer: AbilityLayer::Ability,
             fragments: &[
-                StaticAbilityFragment::KeywordGrant(0, VIGILANCE),
+                StaticAbilityFragment::KeywordGrant(VIGILANCE),
                 StaticAbilityFragment::ConditionalCreatureModifier {
                     condition: threshold(3),
                     modifier: POWER,
@@ -55,7 +55,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 1,
             first_layer: AbilityLayer::Ability,
             fragments: &[
-                StaticAbilityFragment::KeywordGrant(1, TRAMPLE),
+                StaticAbilityFragment::KeywordGrant(TRAMPLE),
                 StaticAbilityFragment::ConditionalCreatureModifier {
                     condition: threshold(6),
                     modifier: POWER,
@@ -66,7 +66,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 2,
             first_layer: AbilityLayer::Ability,
             fragments: &[
-                StaticAbilityFragment::KeywordGrant(2, DOUBLE_STRIKE),
+                StaticAbilityFragment::KeywordGrant(DOUBLE_STRIKE),
                 StaticAbilityFragment::ConditionalCreatureModifier {
                     condition: threshold(9),
                     modifier: POWER,
@@ -74,9 +74,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
     ],
-    extras: &CardExtras {
-        keyword_grants: &[VIGILANCE, TRAMPLE, DOUBLE_STRIKE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

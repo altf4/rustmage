@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::StaticModifier(0, TOKEN_BONUS)],
+        fragments: &[StaticAbilityFragment::StaticModifier(TOKEN_BONUS)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDepartureBatch(
@@ -37,7 +37,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::create_tokens(Card::from_catalogue_id(8984), 1)],
     }],
     extras: &CardExtras {
-        static_modifiers: &[TOKEN_BONUS],
         cost_alternatives: &[hybrid(1), hybrid(2), hybrid(3), hybrid(4)],
         ..CardExtras::EMPTY
     },

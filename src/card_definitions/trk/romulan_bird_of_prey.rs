@@ -32,14 +32,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     subtypes: &[],
                     keywords: Keywords::FLYING,
                 },
-                StaticAbilityFragment::BaseStatSetter(1, BASE),
+                StaticAbilityFragment::BaseStatSetter(BASE),
             ],
         },
     ],
-    extras: &CardExtras {
-        base_stat_setter: Some(BASE),
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::SpellCast {

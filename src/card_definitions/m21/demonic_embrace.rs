@@ -34,9 +34,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
     ],
-    extras: &CardExtras {
-        attached_subtype: Some("Demon"),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -10,14 +10,10 @@ const SIZE: ScalingModifier = ScalingModifier {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 5),
     keywords: Keywords::VIGILANCE,
-    extras: &CardExtras {
-        scaling_modifiers: &[SIZE],
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, SIZE)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(SIZE)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,

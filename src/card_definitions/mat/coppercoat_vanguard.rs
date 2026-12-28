@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::StaticModifier(0, HUMAN_BOOST),
+            StaticAbilityFragment::StaticModifier(HUMAN_BOOST),
             StaticAbilityFragment::ControlledPermanentWard {
                 filter: ControlledPermanentFilter {
                     subtype: Some("Human"),
@@ -41,9 +41,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             unpaid_skip: 0,
         }],
     }],
-    extras: &CardExtras {
-        static_modifiers: &[HUMAN_BOOST],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

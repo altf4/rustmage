@@ -28,6 +28,42 @@ fn army(name: &str, size: usize) -> (Game, Vec<CardId>) {
 }
 
 #[test]
+fn attached_combat_restrictions_forbid_attack_and_block_until_the_aura_leaves() {
+    let p = Player::P0;
+    for name in ["Pacifism", "Planar Disruption", "Desert's Hold"] {
+        let mut game = scenario(p);
+        let card = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+        let blocker = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+        let first = put(&mut game, p, name, Zone::Hand);
+        let second = put(&mut game, p, name, Zone::Hand);
+        cast(&mut game, first, Some(Target::Card(card)));
+        settle(&mut game);
+        cast(&mut game, second, Some(Target::Card(blocker)));
+        settle(&mut game);
+
+        game.state.step = Step::Attackers;
+        game.state.pending = Pending::Attackers;
+        let attack = Action::Attack { card };
+        assert!(!game.legal_actions().contains(&attack), "{name}");
+        reject(&mut game, attack.clone());
+        game.move_object(first, Zone::Graveyard);
+        act(&mut game, attack);
+        act(&mut game, Action::FinishAttackers);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+
+        let block = Action::Block {
+            blocker,
+            attacker: card,
+        };
+        assert!(!game.legal_actions().contains(&block), "{name}");
+        reject(&mut game, block.clone());
+        game.move_object(second, Zone::Graveyard);
+        act(&mut game, block);
+    }
+}
+
+#[test]
 fn ability_work_scales_with_the_army() {
     for (name, expected) in [
         ("Garruk's Uprising", Keywords::TRAMPLE),

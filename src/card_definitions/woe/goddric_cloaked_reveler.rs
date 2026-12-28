@@ -21,13 +21,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::FLYING,
                 activation: 0,
             },
-            StaticAbilityFragment::BaseStatSetter(0, DRAGON_BASE),
+            StaticAbilityFragment::BaseStatSetter(DRAGON_BASE),
         ],
     }],
-    extras: &CardExtras {
-        base_stat_setter: Some(DRAGON_BASE),
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         cost: ActivationCost {
             colored: [0, 0, 0, 1, 0, 0],

@@ -23,12 +23,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 3,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(0, INDESTRUCTIBLE)],
+            fragments: &[StaticAbilityFragment::KeywordGrant(INDESTRUCTIBLE)],
         },
     ],
     extras: &CardExtras {
         uncounterable: true,
-        keyword_grants: &[INDESTRUCTIBLE],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

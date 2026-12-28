@@ -13,7 +13,7 @@ const RHINOS: KeywordGrant = KeywordGrant {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::KeywordGrant(0, RHINOS)],
+    fragments: &[StaticAbilityFragment::KeywordGrant(RHINOS)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
@@ -46,9 +46,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         once_per_turn: false,
     }],
     static_groups: GROUPS,
-    extras: &CardExtras {
-        keyword_grants: &[RHINOS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

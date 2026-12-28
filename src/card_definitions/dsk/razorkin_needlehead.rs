@@ -21,13 +21,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::KeywordGrant(
-            0,
             FIRST_STRIKE_ON_OWN_TURN,
         )],
     }],
-    extras: &CardExtras {
-        keyword_grants: &[FIRST_STRIKE_ON_OWN_TURN],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

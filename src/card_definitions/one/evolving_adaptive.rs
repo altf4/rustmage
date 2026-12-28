@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, BOOST)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(BOOST)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OtherCreatureEntersYouIfGreaterStats,
@@ -28,7 +28,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
             amount: EntryCounterAmount::FixedCounters(&[(CounterKind::Oil, 1)]),
         }],
-        scaling_modifiers: &[BOOST],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

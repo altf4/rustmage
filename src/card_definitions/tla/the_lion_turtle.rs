@@ -45,7 +45,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 2,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CombatRestriction(
-            0,
             CombatRestriction {
                 subject: Subject::Source,
                 attack: true,
@@ -67,27 +66,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         )],
     }],
-    extras: &CardExtras {
-        combat_restriction: Some(CombatRestriction {
-            subject: Subject::Source,
-            attack: true,
-            block: true,
-            unless: Some(StepGuard::Expression {
-                value: StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: Some("Lesson"),
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                }),
-                minimum: Some(3),
-                maximum: None,
-            }),
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

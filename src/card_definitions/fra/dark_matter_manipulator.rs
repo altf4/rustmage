@@ -22,7 +22,7 @@ const MODIFIER: ScalingModifier = ScalingModifier {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Modify,
-    fragments: &[StaticAbilityFragment::ScalingModifier(0, MODIFIER)],
+    fragments: &[StaticAbilityFragment::ScalingModifier(MODIFIER)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
@@ -35,9 +35,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     static_groups: GROUPS,
-    extras: &CardExtras {
-        scaling_modifiers: &[MODIFIER],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -5,29 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(
-            0,
-            ScalingModifier {
-                subject: Subject::Attached,
-                value: StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                }),
-                stats: Stats {
-                    power: -1,
-                    toughness: 0,
-                },
-            },
-        )],
-    }],
-    extras: &CardExtras {
-        scaling_modifiers: &[ScalingModifier {
+        fragments: &[StaticAbilityFragment::ScalingModifier(ScalingModifier {
             subject: Subject::Attached,
             value: StatValue::Count(CountFilter {
                 zone: CountZone::Graveyard,
@@ -43,9 +21,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 power: -1,
                 toughness: 0,
             },
-        }],
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
 
     ..CardRules::EMPTY
 };

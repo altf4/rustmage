@@ -47,13 +47,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::KeywordGrant(0, WOLF),
-            StaticAbilityFragment::KeywordGrant(1, WEREWOLF),
+            StaticAbilityFragment::KeywordGrant(WOLF),
+            StaticAbilityFragment::KeywordGrant(WEREWOLF),
         ],
     }],
     extras: &CardExtras {
         bound_face: Some(DayNight::Night),
-        keyword_grants: &[WOLF, WEREWOLF],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

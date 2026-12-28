@@ -1,4 +1,4 @@
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 use crate::support::*;
@@ -51,13 +51,9 @@ const CHANGED_BY_PHYRESIS: CardRules = CardRules {
                 subtypes: &["Phyrexian"],
                 keywords: Keywords::NONE,
             },
-            StaticAbilityFragment::BaseStatSetter(0, PHYRESIS_BASE),
+            StaticAbilityFragment::BaseStatSetter(PHYRESIS_BASE),
         ],
     }],
-    extras: &CardExtras {
-        base_stat_setter: Some(PHYRESIS_BASE),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

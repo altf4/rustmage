@@ -14,17 +14,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Type,
         fragments: &[
             StaticAbilityFragment::SourceTappedCreatureTypes(&["Human", "Citizen"]),
-            StaticAbilityFragment::BaseStatSetter(0, BASE),
+            StaticAbilityFragment::BaseStatSetter(BASE),
             StaticAbilityFragment::SourceConditionalKeywords {
                 condition: TAPPED,
                 keywords: Keywords::CANT_BE_BLOCKED,
             },
         ],
     }],
-    extras: &CardExtras {
-        base_stat_setter: Some(BASE),
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         cost: ActivationCost {
             generic: 2,

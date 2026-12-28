@@ -20,16 +20,12 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
             subtypes: &[],
             keywords: Keywords::FLYING,
         },
-        StaticAbilityFragment::BaseStatSetter(0, BASE),
+        StaticAbilityFragment::BaseStatSetter(BASE),
     ],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
-    extras: &CardExtras {
-        base_stat_setter: Some(BASE),
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Object {

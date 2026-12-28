@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::StaticModifier(0, DEBUFF)],
+        fragments: &[StaticAbilityFragment::StaticModifier(DEBUFF)],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {
@@ -49,9 +49,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
         ],
     }],
-    extras: &CardExtras {
-        static_modifiers: &[DEBUFF],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

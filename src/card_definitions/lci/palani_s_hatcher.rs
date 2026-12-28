@@ -14,7 +14,7 @@ const OTHER_DINOSAURS: KeywordGrant = KeywordGrant {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::KeywordGrant(0, OTHER_DINOSAURS)],
+    fragments: &[StaticAbilityFragment::KeywordGrant(OTHER_DINOSAURS)],
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -67,9 +67,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
     ],
-    extras: &CardExtras {
-        keyword_grants: &[OTHER_DINOSAURS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

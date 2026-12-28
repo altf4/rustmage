@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const VOLO: CardRules = CardRules {
@@ -105,13 +105,9 @@ const BEAR_FORM: CardRules = CardRules {
         first_layer: AbilityLayer::Type,
         fragments: &[
             StaticAbilityFragment::SourceControllerTurnCreatureTypes(&["Bear"]),
-            StaticAbilityFragment::BaseStatSetter(0, BEAR_BASE),
+            StaticAbilityFragment::BaseStatSetter(BEAR_BASE),
         ],
     }],
-    extras: &CardExtras {
-        base_stat_setter: Some(BEAR_BASE),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

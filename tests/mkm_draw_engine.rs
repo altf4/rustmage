@@ -30,14 +30,10 @@ const CONUNDRUM: CardRules = CardRules {
                     condition: LIBRARY_EMPTY,
                     keywords: EMPTY_KEYWORDS,
                 },
-                StaticAbilityFragment::BaseStatSetter(0, EMPTY_BASE),
+                StaticAbilityFragment::BaseStatSetter(EMPTY_BASE),
             ],
         },
     ],
-    extras: &CardExtras {
-        base_stat_setter: Some(EMPTY_BASE),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const DRAW_THREE: CardRules = CardRules {

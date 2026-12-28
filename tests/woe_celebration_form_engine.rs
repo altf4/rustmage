@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const SOURCE: &str = "Linden, the Steadfast Queen";
@@ -25,17 +25,13 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
             keywords: Keywords::FLYING,
             activation: 0,
         },
-        StaticAbilityFragment::BaseStatSetter(0, BASE),
+        StaticAbilityFragment::BaseStatSetter(BASE),
     ],
 }];
 const FORM: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::HASTE,
     static_groups: GROUPS,
-    extras: &CardExtras {
-        base_stat_setter: Some(BASE),
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         exhaust: false,
         guard: ActivationGuard::Always,

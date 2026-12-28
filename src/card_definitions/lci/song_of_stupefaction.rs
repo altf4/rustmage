@@ -18,7 +18,7 @@ const SCALE: ScalingModifier = ScalingModifier {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 2,
     first_layer: AbilityLayer::Modify,
-    fragments: &[StaticAbilityFragment::ScalingModifier(0, SCALE)],
+    fragments: &[StaticAbilityFragment::ScalingModifier(SCALE)],
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -35,7 +35,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GROUPS,
     extras: &CardExtras {
         aura_kind_or_subtype: Some("Vehicle"),
-        scaling_modifiers: &[SCALE],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

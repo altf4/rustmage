@@ -26,27 +26,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(
-            0,
-            KeywordGrant {
-                condition: Some(StatValue::SourceModified),
-                requires_life_gain: false,
-                filter: CreatureFilter::YOURS,
-                source_only: true,
-                own_turn: false,
-                keywords: Keywords::FLYING,
-            },
-        )],
-    }],
-    extras: &CardExtras {
-        keyword_grants: &[KeywordGrant {
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant {
             condition: Some(StatValue::SourceModified),
             requires_life_gain: false,
             filter: CreatureFilter::YOURS,
             source_only: true,
             own_turn: false,
             keywords: Keywords::FLYING,
-        }],
+        })],
+    }],
+    extras: &CardExtras {
         cost_alternatives: &[
             ManaCost {
                 colored: [1, 1, 0, 0, 0, 0],

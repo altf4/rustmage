@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, GRAVEYARD)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(GRAVEYARD)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
@@ -66,7 +66,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         once_per_turn: false,
     }],
     extras: &CardExtras {
-        scaling_modifiers: &[GRAVEYARD],
         cost_alternatives: &[
             ManaCost {
                 colored: [0, 0, 1, 0, 1, 0],

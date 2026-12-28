@@ -20,10 +20,9 @@ const HASTE: KeywordGrant = KeywordGrant {
 const HASTE_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::KeywordGrant(0, HASTE)],
+    fragments: &[StaticAbilityFragment::KeywordGrant(HASTE)],
 }];
 const HASTE_EXTRAS: CardExtras = CardExtras {
-    keyword_grants: &[HASTE],
     ..CardExtras::EMPTY
 };
 const TAX: CardRules = CardRules {

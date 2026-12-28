@@ -19,8 +19,8 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
     fragments: &[
-        StaticAbilityFragment::KeywordGrant(0, GRANT),
-        StaticAbilityFragment::StaticModifier(0, BONUS),
+        StaticAbilityFragment::KeywordGrant(GRANT),
+        StaticAbilityFragment::StaticModifier(BONUS),
     ],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -48,10 +48,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::UntapPlayerCreatures(PlayerSet::Controller)],
         },
     ],
-    extras: &CardExtras {
-        static_modifiers: &[BONUS],
-        keyword_grants: &[GRANT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

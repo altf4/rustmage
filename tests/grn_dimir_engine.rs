@@ -366,12 +366,8 @@ const SURVEIL_COMBAT: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(0, SURVEIL_DEATHTOUCH)],
+        fragments: &[StaticAbilityFragment::KeywordGrant(SURVEIL_DEATHTOUCH)],
     }],
-    extras: &CardExtras {
-        keyword_grants: &[SURVEIL_DEATHTOUCH],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

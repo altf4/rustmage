@@ -23,30 +23,16 @@ const SPEED_RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(
-                0,
-                ScalingModifier {
-                    subject: Subject::Source,
-                    value: MAX_SPEED,
-                    stats: Stats {
-                        power: 1,
-                        toughness: 2,
-                    },
+            fragments: &[StaticAbilityFragment::ScalingModifier(ScalingModifier {
+                subject: Subject::Source,
+                value: MAX_SPEED,
+                stats: Stats {
+                    power: 1,
+                    toughness: 2,
                 },
-            )],
+            })],
         },
     ],
-    extras: &CardExtras {
-        scaling_modifiers: &[ScalingModifier {
-            subject: Subject::Source,
-            value: MAX_SPEED,
-            stats: Stats {
-                power: 1,
-                toughness: 2,
-            },
-        }],
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
             guard: StepGuard::Expression {

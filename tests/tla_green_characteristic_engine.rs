@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::funding::FundingGoal;
 use rustmage_core::{cards::*, engine::*};
@@ -51,12 +51,8 @@ const AUDIENCE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, UNTAPPED_BONUS)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(UNTAPPED_BONUS)],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[UNTAPPED_BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const GREATEST_POWER: CardRules = CardRules {
@@ -107,12 +103,8 @@ const LAND_COUNTERS: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, LAND_COUNTER_STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(LAND_COUNTER_STATS)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(LAND_COUNTER_STATS),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const LAND_CREATURE_OR_ENTRY: StatValue = StatValue::AtLeast {
@@ -149,13 +141,9 @@ const WRESTLERS: CardRules = CardRules {
                 condition: LAND_CREATURE_OR_ENTRY,
                 keywords: Keywords::TRAMPLE,
             },
-            StaticAbilityFragment::ScalingModifier(0, WRESTLER_BONUS),
+            StaticAbilityFragment::ScalingModifier(WRESTLER_BONUS),
         ],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[WRESTLER_BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

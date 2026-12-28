@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::StaticModifier(0, VAMPIRE_BOOST)],
+        fragments: &[StaticAbilityFragment::StaticModifier(VAMPIRE_BOOST)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Madness,
@@ -29,7 +29,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         has_convoke: true,
-        static_modifiers: &[VAMPIRE_BOOST],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

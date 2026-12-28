@@ -25,7 +25,7 @@ const GROUPS: &[StaticAbilityGroup] = &[
                 condition: MAX_SPEED,
                 keywords: Keywords::MENACE,
             },
-            StaticAbilityFragment::ScalingModifier(0, BOOST),
+            StaticAbilityFragment::ScalingModifier(BOOST),
         ],
     },
 ];
@@ -44,10 +44,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             exile: false,
         }],
     }],
-
-    extras: &CardExtras {
-        scaling_modifiers: &[BOOST],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

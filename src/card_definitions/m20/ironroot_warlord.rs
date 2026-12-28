@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, CREATURE_POWER)],
+        fragments: &[StaticAbilityFragment::DynamicStats(CREATURE_POWER)],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {
@@ -39,9 +39,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: false,
         once_per_turn: false,
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(CREATURE_POWER),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
