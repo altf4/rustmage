@@ -497,6 +497,12 @@ fn trials_resolve_and_return_when_your_cartouche_enters() {
         }
         let cartouche = put(&mut game, P, "Cartouche of Solidarity", Zone::Hand);
         cast(&mut game, cartouche, Some(Target::Card(bearer)));
+        pass_pair(&mut game);
+        while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+            choose(&mut game, |action| {
+                matches!(action, Action::PutTrigger { .. })
+            });
+        }
         settle(&mut game);
         assert_eq!(game.object_view(trial).zone, Zone::Hand);
     }
@@ -682,8 +688,18 @@ fn gideon_defends_animates_and_allows_companion_to_untap() {
     let gideon = play(&mut game, P, "Gideon of the Trials", None);
     assert_eq!(game.counter_count(gideon, CounterKind::Loyalty), 3);
     let mut prevent = game.clone();
-    take_loyalty(&mut prevent, gideon, 0, Some(Target::Card(target)));
+    let source = put(
+        &mut prevent,
+        P.other(),
+        "Prodigal Pyromancer",
+        Zone::Battlefield,
+    );
+    take_loyalty(&mut prevent, gideon, 0, Some(Target::Card(source)));
     assert_eq!(prevent.counter_count(gideon, CounterKind::Loyalty), 4);
+    act(&mut prevent, Action::Pass);
+    activation(&mut prevent, source, Some(Target::Player(P)));
+    settle(&mut prevent);
+    assert_eq!(life(&prevent, P), 20);
 
     let mut animate = game.clone();
     take_loyalty(&mut animate, gideon, 1, None);
