@@ -77,3 +77,54 @@ pub(super) fn exercise(audit: &mut Audit) {
             != 0
     );
 }
+
+const MANA_VEHICLE: CardRules = CardRules {
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            generic: 1,
+            mana_component: true,
+            ..ActivationCost::ZERO
+        },
+        ..VEHICLE.activated[0]
+    }],
+    ..VEHICLE
+};
+
+pub(super) fn exercise_mana(audit: &mut Audit) {
+    let mut trial = Deal::new(&["Irontread Crusher", "Gideon of the Trials"])
+        .rules("Irontread Crusher", &MANA_VEHICLE)
+        .start(audit);
+    trial.resolve("Irontread Crusher");
+    trial.resolve("Gideon of the Trials");
+    trial.announce_ability("Irontread Crusher", 0);
+    assert_eq!(trial.kind(), K::Crew);
+    let walker = trial.id("Gideon of the Trials");
+    let walker_ref = trial.game().object_ref(walker);
+    let loyalty = trial
+        .game()
+        .object_view(walker)
+        .counters
+        .get(CounterKind::Loyalty);
+    trial.act(Action::ChooseAdditionalCost { object: walker_ref });
+    assert_eq!(trial.kind(), K::PayCosts);
+    assert_eq!(
+        trial
+            .game()
+            .object_view(walker)
+            .counters
+            .get(CounterKind::Loyalty),
+        loyalty
+    );
+    trial.pay();
+    assert_eq!(
+        trial
+            .game()
+            .object_view(walker)
+            .counters
+            .get(CounterKind::Loyalty),
+        loyalty - 1
+    );
+    trial.pass();
+    let vehicle = trial.id("Irontread Crusher");
+    assert_ne!(trial.game().object_view(vehicle).kinds & 1, 0);
+}
