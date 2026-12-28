@@ -33,7 +33,7 @@ fn banewhip_separates_optional_entry_counters_from_its_sacrifice_cost() {
     assert_eq!(game.object_view(source).zone, Zone::Graveyard);
     assert!(game.on_battlefield(target));
     let mut invalidated = game.clone();
-    invalidated.remove_permanent_counters(invalidated.object_ref(target), CounterKind::MinusOne, 1);
+    invalidated.pay_counters(target, &Counters::of(CounterKind::MinusOne, 1));
     settle(&mut invalidated);
     assert!(invalidated.on_battlefield(target));
     settle(&mut game);
