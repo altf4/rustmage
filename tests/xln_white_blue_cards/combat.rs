@@ -356,6 +356,14 @@ fn landing_transforms_from_three_declared_attackers_then_its_land_creates_lifeli
     settle(&mut game);
     assert_eq!(game.object_ref(landing), reference);
     assert_eq!(game.object_view(landing).name, "Adanto, the First Fort");
+    let mut mana = game.clone();
+    let white_before = mana.state.players[P.index()].mana[0];
+    choose(&mut mana, |action| {
+        matches!(action, Action::ActivateMana { card, production, .. }
+        if *card == landing && *production == [1, 0, 0, 0, 0, 0])
+    });
+    assert_eq!(mana.state.players[P.index()].mana[0], white_before + 1);
+    assert!(mana.object_view(landing).tapped);
     game.state.players[P.index()].mana = [1, 0, 0, 0, 0, 2];
     act(&mut game, activation(landing, 1));
     pay(&mut game);

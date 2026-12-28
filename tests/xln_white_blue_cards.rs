@@ -4,6 +4,7 @@ use rustmage_core::{cards::*, engine::*};
 
 mod choices;
 mod combat;
+mod reprints;
 
 const P: Player = Player::P0;
 const O: Player = Player::P1;

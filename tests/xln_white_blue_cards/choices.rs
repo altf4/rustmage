@@ -321,6 +321,14 @@ fn azcanta_transforms_after_its_own_surveil_then_reveals_only_a_noncreature_nonl
     choose_optional(&mut game, true);
     assert_eq!(game.object_ref(search), before);
     assert_eq!(game.object_view(search).name, "Azcanta, the Sunken Ruin");
+    let mut mana = game.clone();
+    let blue_before = mana.state.players[P.index()].mana[1];
+    choose(&mut mana, |action| {
+        matches!(action, Action::ActivateMana { card, production, .. }
+        if *card == search && *production == [0, 1, 0, 0, 0, 0])
+    });
+    assert_eq!(mana.state.players[P.index()].mana[1], blue_before + 1);
+    assert!(mana.object_view(search).tapped);
     game.state.players[P.index()].mana = [0, 1, 0, 0, 0, 2];
     act(&mut game, activation(search, 1));
     pay(&mut game);
@@ -468,6 +476,26 @@ fn cunning_jace_loots_once_for_two_attackers_and_creates_its_exact_copies_and_il
     let token = Card::from_catalogue_id(17202);
     assert_eq!(count_card(&illusion, P, token), 1);
     assert_eq!(illusion.object_view(jace).counters.loyalty, 1);
+    let creature = illusion
+        .observe(P)
+        .objects
+        .into_iter()
+        .find(|row| row.zone == Zone::Battlefield && row.card == token)
+        .unwrap()
+        .id;
+    let manipulator = battlefield(&mut illusion, "Icy Manipulator");
+    act(&mut illusion, activation(manipulator, 0));
+    choose_target(&mut illusion, Target::Card(creature));
+    pay(&mut illusion);
+    settle(&mut illusion);
+    assert!(illusion.object_view(creature).tapped);
+    assert_eq!(count_card(&illusion, P, token), 1);
+    let shock = hand(&mut illusion, "Shock");
+    cast(&mut illusion, shock, Some(Target::Card(creature)));
+    pass_pair(&mut illusion);
+    assert_eq!(count_card(&illusion, P, token), 0);
+    assert_eq!(illusion.object_view(shock).zone, Zone::Stack);
+    settle(&mut illusion);
 
     let mut copies = game.clone();
     copies.add_counter(jace, CounterKind::Loyalty, 2);
