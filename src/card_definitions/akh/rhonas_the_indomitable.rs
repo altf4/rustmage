@@ -26,6 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         cost: ActivationCost {
             generic: 2,
+            mana_component: true,
             colored: [0, 0, 0, 0, 1, 0],
             ..ActivationCost::ZERO
         },
