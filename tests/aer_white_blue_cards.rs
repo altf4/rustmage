@@ -314,3 +314,239 @@ fn baral_reduces_a_spell_and_loots_after_an_actual_counter() {
     assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 1);
     assert_eq!(game.state.players[P.index()].life, 20);
 }
+
+#[test]
+fn crackdown_and_arrest_exile_only_opposing_artifacts_or_creatures() {
+    for name in ["Consulate Crackdown", "Thopter Arrest"] {
+        let mut game = scenario(P);
+        let ward = put(&mut game, P, name, Zone::Hand);
+        let first = put(&mut game, Q, "Mind Stone", Zone::Battlefield);
+        let second = put(&mut game, Q, "Ornithopter", Zone::Battlefield);
+        let friend = put(&mut game, P, "Mind Stone", Zone::Battlefield);
+        let creature = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+        let removal = put(&mut game, Q, "Disenchant", Zone::Hand);
+        cast(&mut game, ward, None);
+        if name == "Thopter Arrest" {
+            pass_pair(&mut game);
+            reject(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Card(friend),
+                },
+            );
+            assert!(game.legal_actions().contains(&Action::ChooseTarget {
+                target: Target::Card(creature)
+            }));
+            target(&mut game, first);
+        }
+        settle(&mut game);
+        assert_eq!(game.object_view(first).zone, Zone::Exile);
+        assert_eq!(
+            game.object_view(second).zone,
+            if name == "Thopter Arrest" {
+                Zone::Battlefield
+            } else {
+                Zone::Exile
+            }
+        );
+        assert_eq!(game.object_view(friend).zone, Zone::Battlefield);
+        assert_eq!(game.object_view(creature).zone, Zone::Battlefield);
+        let old = game.object_ref(first);
+        act(&mut game, Action::Pass);
+        cast(&mut game, removal, Some(Target::Card(ward)));
+        settle(&mut game);
+        assert_eq!(game.object_view(first).zone, Zone::Battlefield);
+        assert_eq!(game.object_view(first).controller, Q);
+        assert_ne!(game.object_ref(first), old);
+        assert_eq!(game.object_view(second).zone, Zone::Battlefield);
+    }
+}
+
+#[test]
+fn dismissal_divides_damage_among_combat_targets() {
+    let mut game = scenario(P);
+    let attacker = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    let blocker = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let waiting = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let spell = put(&mut game, P, "Deft Dismissal", Zone::Hand);
+    attack(&mut game, attacker);
+    pass_pair(&mut game);
+    act(&mut game, Action::Block { blocker, attacker });
+    act(&mut game, Action::FinishBlockers);
+    game.state.players[P.index()].mana = [1, 0, 0, 0, 0, 3];
+    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(waiting),
+        },
+    );
+    target(&mut game, attacker);
+    target(&mut game, blocker);
+    act(&mut game, Action::FinishTargets);
+    reject(&mut game, Action::AllocateTargetAmount { amount: 0 });
+    act(&mut game, Action::AllocateTargetAmount { amount: 1 });
+    act(&mut game, Action::AllocateTargetAmount { amount: 2 });
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(attacker).damage, 1);
+    assert_eq!(game.object_view(blocker).damage, 2);
+}
+
+#[test]
+fn disallow_counters_an_ability_and_leaves_its_source_in_play() {
+    let mut game = scenario(P);
+    let source = put(&mut game, Q, "Prodigal Pyromancer", Zone::Battlefield);
+    let disallow = put(&mut game, P, "Disallow", Zone::Hand);
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(P),
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    let ability = game.state.stack.last().unwrap().id;
+    act(&mut game, Action::Pass);
+    cast(&mut game, disallow, Some(Target::Stack(ability)));
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 20);
+    assert_eq!(game.object_view(source).zone, Zone::Battlefield);
+    assert!(game.object_view(source).tapped);
+}
+
+#[test]
+fn archangel_replaces_lethal_loss_and_exiles_itself() {
+    let mut game = scenario(P);
+    let angel = put(&mut game, P, "Exquisite Archangel", Zone::Hand);
+    let shock = put(&mut game, Q, "Shock", Zone::Hand);
+    cast(&mut game, angel, None);
+    settle(&mut game);
+    assert!(game.keywords(angel).contains(Keywords::FLYING));
+    game.state.players[P.index()].life = 2;
+    act(&mut game, Action::Pass);
+    cast(&mut game, shock, Some(Target::Player(P)));
+    settle(&mut game);
+    assert_eq!(game.outcome(), None);
+    assert_eq!(game.state.players[P.index()].life, 20);
+    assert_eq!(game.object_view(angel).zone, Zone::Exile);
+}
+
+#[test]
+fn guardian_and_stratagem_blink_exact_permanents_under_their_owners() {
+    let mut game = scenario(P);
+    let guardian = put(&mut game, P, "Felidar Guardian", Zone::Hand);
+    let land = put(&mut game, Q, "Island", Zone::Battlefield);
+    let opposing = put(&mut game, Q, "Forest", Zone::Battlefield);
+    game.change_controller(game.object_ref(land), P);
+    let held = game.object_ref(land);
+    cast(&mut game, guardian, None);
+    pass_pair(&mut game);
+    for card in [guardian, opposing] {
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            },
+        );
+    }
+    target(&mut game, land);
+    pass_pair(&mut game);
+    let mut decline = game.clone();
+    optional(&mut decline, false);
+    settle(&mut decline);
+    assert_eq!(decline.object_ref(land), held);
+    optional(&mut game, true);
+    settle(&mut game);
+    assert_ne!(game.object_ref(land), held);
+    assert_eq!(game.object_view(land).controller, Q);
+
+    let spell = put(&mut game, P, "Illusionist's Stratagem", Zone::Hand);
+    let borrowed = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    game.change_controller(game.object_ref(borrowed), P);
+    let second = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let old = [game.object_ref(second), game.object_ref(borrowed)];
+    let mut nobody = game.clone();
+    announce(&mut nobody, spell, &[]);
+    settle(&mut nobody);
+    assert_eq!(nobody.object_ref(borrowed), old[1]);
+    assert_eq!(nobody.state.players[P.index()].cards_drawn_this_turn, 1);
+    announce(
+        &mut game,
+        spell,
+        &[Target::Card(second), Target::Card(borrowed)],
+    );
+    settle(&mut game);
+    assert_ne!(game.object_ref(second), old[0]);
+    assert_ne!(game.object_ref(borrowed), old[1]);
+    assert_eq!(game.object_view(borrowed).controller, Q);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 1);
+}
+
+#[test]
+fn drake_blocks_a_flying_creature_but_not_a_flying_artifact() {
+    let mut game = scenario(P);
+    let artifact = put(&mut game, P, "Ornithopter", Zone::Battlefield);
+    let flying = put(&mut game, P, "Ghirapur Osprey", Zone::Battlefield);
+    let drake = put(&mut game, Q, "Hinterland Drake", Zone::Battlefield);
+    assert!(game.keywords(drake).contains(Keywords::FLYING));
+    advance(&mut game, |g| g.state.pending == Pending::Attackers);
+    for card in [artifact, flying] {
+        act(&mut game, Action::Attack { card });
+    }
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::Block {
+            blocker: drake,
+            attacker: artifact,
+        },
+    );
+    act(
+        &mut game,
+        Action::Block {
+            blocker: drake,
+            attacker: flying,
+        },
+    );
+    act(&mut game, Action::FinishBlockers);
+    assert!(game.state.blocks.contains(&(drake, flying)));
+}
+
+#[test]
+fn mechanized_production_wins_after_creating_the_eighth_artifact() {
+    let mut game = scenario(P);
+    let subject = put(&mut game, P, "Mind Stone", Zone::Battlefield);
+    for _ in 0..6 {
+        put(&mut game, P, "Mind Stone", Zone::Battlefield);
+    }
+    let other = put(&mut game, Q, "Mind Stone", Zone::Battlefield);
+    let aura = put(&mut game, P, "Mechanized Production", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: aura });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(other),
+        },
+    );
+    target(&mut game, subject);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.outcome(), None);
+    game.begin_step(Step::Upkeep);
+    game.prepare_triggers();
+    settle(&mut game);
+    assert_eq!(new_tokens(&game, P)[0].name(), "Mind Stone");
+    assert_eq!(game.outcome(), Some(Outcome::Winner(P)));
+}
