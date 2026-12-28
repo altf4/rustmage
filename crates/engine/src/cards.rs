@@ -14648,6 +14648,8 @@ pub enum TriggerCondition {
         kinds: u16,
         subtype: &'static str,
     },
+    /// A spell or ability controlled by the observer actually countered a spell.
+    ControlledStackItemCounteredSpell,
     SpellCast {
         relation: CastRelation,
         filter: CastFilter,
