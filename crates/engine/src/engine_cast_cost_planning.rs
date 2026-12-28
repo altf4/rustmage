@@ -1641,6 +1641,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
         object.damaged_this_turn = false;
         object.dealt_damage_this_turn = false;
         object.targeted_this_turn_by = 0;
+        object.exerted_this_turn = false;
         object.dealt_damage_this_incarnation = false;
         object.dealt_combat_damage_this_incarnation = false;
         object.deathtouch_since_sba = false;

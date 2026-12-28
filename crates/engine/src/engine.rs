@@ -16930,7 +16930,9 @@ impl Game {
                     })
                     .map(|(i, row)| {
                         let mut object = query.object_view(i as CardId);
-                        if row.exerted_this_turn {
+                        if row.exerted_this_turn
+                            && matches!(row.zone, Zone::Battlefield | Zone::PhasedOut)
+                        {
                             exerted_this_turn.push(object.reference);
                         }
                         if let Some(top) = object.copy_recipe.and_then(|recipe| recipe.merged_top) {

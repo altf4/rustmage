@@ -649,6 +649,7 @@ impl FundingState<'_> {
             o.damaged_this_turn = false;
             o.dealt_damage_this_turn = false;
             o.targeted_this_turn_by = 0;
+            o.exerted_this_turn = false;
             o.dealt_damage_this_incarnation = false;
             o.dealt_combat_damage_this_incarnation = false;
             o.deathtouch_since_sba = false;
