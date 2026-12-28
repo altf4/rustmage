@@ -121,3 +121,164 @@ fn energy_activation_rejects_missing_counters_then_commits_exact_energy_with_tap
         assert_eq!(peer.snapshot(), checkpoint);
     }
 }
+
+const OPTIONAL_PAYMENT: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::PutPlayerCountersScaled {
+                players: PlayerSet::Controller,
+                kind: ENERGY,
+                amount: AmountValue::Fixed(2),
+            },
+            Instruction::MayPayPlayerCounters { cost: TWO, skip: 1 },
+            Instruction::GainLife(PlayerSet::Controller, 3),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+const RAMPAGER: CardRules = CardRules {
+    effect: Effect::Creature(3, 4),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::PayPlayerCountersOrSkip { cost: TWO, skip: 1 },
+            Instruction::Skip(2),
+            Instruction::ReturnSourceToHand(TargetZone::Battlefield),
+            Instruction::PutPlayerCountersScaled {
+                players: PlayerSet::Controller,
+                kind: ENERGY,
+                amount: AmountValue::Fixed(1),
+            },
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+const EXILE_PAYMENT: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            exile_self: true,
+            ..TAP_PAYMENT.activated[0].cost
+        },
+        ..TAP_PAYMENT.activated[0]
+    }],
+    ..CardRules::EMPTY
+};
+const SACRIFICE_PAYMENT: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            sacrifice: true,
+            ..TAP_PAYMENT.activated[0].cost
+        },
+        ..TAP_PAYMENT.activated[0]
+    }],
+    ..CardRules::EMPTY
+};
+
+fn pass_pair(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+#[test]
+fn optional_energy_payment_uses_the_settled_gain_and_allows_declining() {
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &OPTIONAL_PAYMENT)]);
+    let payer = Player::P0;
+    let mut game = scenario(payer);
+    let spell = spawn(&mut game, payer, spell, Zone::Hand);
+    let mut prohibited = game.clone();
+    put(
+        &mut prohibited,
+        payer.other(),
+        "Solemnity",
+        Zone::Battlefield,
+    );
+    prohibited.state.players[payer.index()].add_player_counter(ENERGY, 1);
+    cast(&mut prohibited, spell, None);
+    settle(&mut prohibited);
+    assert_eq!(
+        prohibited.state.players[payer.index()].player_counter(ENERGY),
+        1
+    );
+    assert_eq!(prohibited.state.players[payer.index()].life, 20);
+
+    cast(&mut game, spell, None);
+    pass_pair(&mut game);
+    assert_eq!(game.actor(), Some(payer));
+    assert_eq!(game.state.players[payer.index()].player_counter(ENERGY), 2);
+    assert_eq!(game.object_view(spell).zone, Zone::Stack);
+    let mut declined = game.clone();
+    act(&mut declined, Action::ChooseOptional { accept: false });
+    assert_eq!(
+        declined.state.players[payer.index()].player_counter(ENERGY),
+        2
+    );
+    assert_eq!(declined.state.players[payer.index()].life, 20);
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(game.state.players[payer.index()].player_counter(ENERGY), 0);
+    assert_eq!(game.state.players[payer.index()].life, 23);
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+}
+
+#[test]
+fn mandatory_energy_payment_returns_the_entrant_or_pays_without_a_choice() {
+    let fixture = Card::from_name("Grizzly Bears").unwrap();
+    let _rules = fixture_rules::activate(&[(fixture, &RAMPAGER)]);
+    let payer = Player::P0;
+    let mut game = scenario(payer);
+    let rampager = spawn(&mut game, payer, fixture, Zone::Hand);
+    let removal = put(&mut game, payer.other(), "Murder", Zone::Hand);
+
+    cast(&mut game, rampager, None);
+    pass_pair(&mut game);
+    let mut departed = game.clone();
+    if departed.actor() == Some(payer) {
+        act(&mut departed, Action::Pass);
+    }
+    cast(&mut departed, removal, Some(Target::Card(rampager)));
+    settle(&mut departed);
+    assert_eq!(departed.object_view(rampager).zone, Zone::Graveyard);
+    assert_eq!(
+        departed.state.players[payer.index()].player_counter(ENERGY),
+        1
+    );
+
+    settle(&mut game);
+    assert_eq!(game.object_view(rampager).zone, Zone::Hand);
+    assert_eq!(game.state.players[payer.index()].player_counter(ENERGY), 1);
+    cast(&mut game, rampager, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(rampager).zone, Zone::Hand);
+    assert_eq!(game.state.players[payer.index()].player_counter(ENERGY), 2);
+    cast(&mut game, rampager, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(rampager).zone, Zone::Battlefield);
+    assert_eq!(game.state.players[payer.index()].player_counter(ENERGY), 0);
+}
+
+#[test]
+fn energy_and_exact_source_departure_are_both_paid_before_effects_resolve() {
+    let source = Card::from_name("Mind Stone").unwrap();
+    for (rules, destination) in [
+        (&EXILE_PAYMENT, Zone::Exile),
+        (&SACRIFICE_PAYMENT, Zone::Graveyard),
+    ] {
+        let _rules = fixture_rules::activate(&[(source, rules)]);
+        let payer = Player::P0;
+        let mut game = scenario(payer);
+        let source = spawn(&mut game, payer, source, Zone::Battlefield);
+        game.state.players[payer.index()].add_player_counter(ENERGY, 3);
+        activate_source(&mut game, source);
+        assert_eq!(game.object_view(source).zone, destination);
+        assert_eq!(game.state.players[payer.index()].player_counter(ENERGY), 1);
+        assert_eq!(game.state.players[payer.index()].life, 20);
+        settle(&mut game);
+        assert_eq!(game.state.players[payer.index()].life, 23);
+    }
+}
