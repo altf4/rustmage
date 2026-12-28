@@ -25,18 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     duration: AnimationDuration::EndOfTurn,
                 },
             },
-            Instruction::GrantCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                keywords: Keywords::HASTE,
-            },
+            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::HASTE),
         ],
     ),
     ..CardRules::EMPTY

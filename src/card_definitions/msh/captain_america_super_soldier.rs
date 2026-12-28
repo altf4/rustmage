@@ -3,13 +3,8 @@ const HEROES: KeywordGrant = KeywordGrant {
     condition: Some(StatValue::SourceCounters(CounterKind::Shield)),
     requires_life_gain: false,
     filter: CreatureFilter {
-        relation: 0,
-        other: true,
         subtype: Some("Hero"),
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
+        ..CreatureFilter::OTHER_YOURS
     },
     source_only: false,
     own_turn: false,

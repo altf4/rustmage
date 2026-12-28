@@ -4,13 +4,8 @@ const ZOMBIES: KeywordGrant = KeywordGrant {
     source_only: false,
     own_turn: false,
     filter: CreatureFilter {
-        relation: 0,
-        other: true,
         subtype: Some("Zombie"),
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
+        ..CreatureFilter::OTHER_YOURS
     },
     keywords: Keywords::VIGILANCE,
 };

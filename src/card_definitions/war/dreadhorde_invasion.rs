@@ -26,13 +26,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::ControlledCreatureAttacksMatching {
                 filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
                     subtype: Some("Zombie"),
-                    keyword: Keywords::NONE,
-                    attacking: false,
                     tokens: Some(true),
-                    artifact: false,
+                    ..CreatureFilter::YOURS
                 },
                 power_min: 6,
             },

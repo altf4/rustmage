@@ -16,11 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 1,
-                toughness: 0,
-            }],
+            program: &[Instruction::grow_creatures(CreatureSet::YOURS, 1, 0)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },

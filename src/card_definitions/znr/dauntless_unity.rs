@@ -3,17 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfKicked { skip: 2 },
-            Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 2,
-                toughness: 1,
-            },
+            Instruction::grow_creatures(CreatureSet::YOURS, 2, 1),
             Instruction::Skip(1),
-            Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow_creatures(CreatureSet::YOURS, 1, 1),
         ],
     ),
     extras: &CardExtras {

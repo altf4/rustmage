@@ -33,13 +33,8 @@ const UNC: CardRules = CardRules {
             first_layer: AbilityLayer::Modify,
             fragments: &[StaticAbilityFragment::CreatureGroupBonus {
                 filters: &[CreatureFilter {
-                    relation: 0,
-                    other: true,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
                     artifact: true,
+                    ..CreatureFilter::OTHER_YOURS
                 }],
                 stats: Stats {
                     power: 1,

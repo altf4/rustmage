@@ -1,13 +1,4 @@
 // Directly authored from pinned Oracle and XMage sources; admission awaits rules tests.
-const CONTROLLED_CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 const ARTIFACTS: CountFilter = CountFilter {
     zone: CountZone::Battlefield,
     relation: 0,
@@ -25,12 +16,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GrantCreatures {
-                filter: CONTROLLED_CREATURES,
-                keywords: Keywords::TRAMPLE,
-            },
+            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::TRAMPLE),
             Instruction::GrowCreaturesScaled {
-                filter: CONTROLLED_CREATURES,
+                filter: CreatureFilter::YOURS,
                 excluding_subtype: None,
                 amount: AmountValue::Stat(StatValue::Count(ARTIFACTS)),
                 power: 1,

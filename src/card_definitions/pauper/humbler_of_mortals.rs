@@ -3,7 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::EnchantmentEntersYou,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrantControlledCreaturesThisTurn(
+        program: &[Instruction::grant_creatures(
+            CreatureSet::YOURS,
             Keywords::TRAMPLE,
         )],
     }],

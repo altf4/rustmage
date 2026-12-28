@@ -17,19 +17,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 spells_only: false,
             }),
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::GrowCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
+            program: &[Instruction::grow_creatures(
+                CreatureSet::Matching(&[CreatureFilter {
                     subtype: Some("Mouse"),
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                power: 1,
-                toughness: 0,
-            }],
+                    ..CreatureFilter::YOURS
+                }]),
+                1,
+                0,
+            )],
         },
     ],
     activated: &[],

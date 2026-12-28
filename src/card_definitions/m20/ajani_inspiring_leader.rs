@@ -55,7 +55,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
 
-            program: &[Instruction::GrantControlledCreaturesThisTurn(
+            program: &[Instruction::grant_creatures(
+                CreatureSet::YOURS,
                 Keywords::FLYING.union(Keywords::DOUBLE_STRIKE),
             )],
             ..LOYALTY

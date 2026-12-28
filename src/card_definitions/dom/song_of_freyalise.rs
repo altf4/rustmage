@@ -19,18 +19,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::PutCreatureCountersAndRemember {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
+                Instruction::PutCreatureCounters {
+                    creatures: CreatureSet::YOURS,
                     kind: CounterKind::PlusOne,
                     amount: 1,
+                    remember: true,
                 },
                 Instruction::GrantRememberedCreatures(
                     Keywords::VIGILANCE

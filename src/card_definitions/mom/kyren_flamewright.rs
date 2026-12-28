@@ -34,8 +34,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 2,
                 tapped: false,
             },
-            Instruction::ModifyPlayerCreatures {
-                players: PlayerSet::Controller,
+            Instruction::ModifyCreatures {
+                creatures: CreatureSet::YOURS,
                 power: 1,
                 toughness: 0,
                 keywords: Keywords::HASTE,

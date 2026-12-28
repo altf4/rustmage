@@ -6,17 +6,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[Instruction::PutCreatureCounters {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: true,
+                creatures: CreatureSet::Matching(&[CreatureFilter {
                     subtype: Some("Ally"),
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
+                    ..CreatureFilter::OTHER_YOURS
+                }]),
                 kind: CounterKind::PlusOne,
                 amount: 1,
+                remember: false,
             }],
         },
         TriggeredAbility {

@@ -1,12 +1,7 @@
 // Direct Oracle and pinned XMage rules; gated pending integration validation.
 const TOKENS: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
     tokens: Some(true),
-    artifact: false,
+    ..CreatureFilter::YOURS
 };
 const MODIFIER: StaticModifier = StaticModifier {
     own_turn: false,

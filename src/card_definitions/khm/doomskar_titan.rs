@@ -3,14 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 1,
-                toughness: 0,
-            },
-            Instruction::GrantControlledCreaturesThisTurn(Keywords::HASTE),
-        ],
+        program: &[Instruction::ModifyCreatures {
+            creatures: CreatureSet::YOURS,
+            power: 1,
+            toughness: 0,
+            keywords: Keywords::HASTE,
+        }],
     }],
     extras: &CardExtras {
         foretell_cost: Some(ManaCost {

@@ -33,13 +33,8 @@ const CAST_TRIGGER: CardRules = CardRules {
             kind: CounterKind::Soul,
             minimum: 5,
             filter: CreatureFilter {
-                relation: 0,
-                other: false,
                 subtype: Some("Spirit"),
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
+                ..CreatureFilter::YOURS
             },
             stats: Stats {
                 power: 3,

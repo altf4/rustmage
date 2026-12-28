@@ -78,15 +78,7 @@ const LEADER: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupScaling {
-            filters: &[CreatureFilter {
-                relation: 0,
-                other: true,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS],
             value: StatValue::SourceAuraOrEquipmentCount,
             stats: Stats {
                 power: 1,

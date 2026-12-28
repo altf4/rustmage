@@ -20,15 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::GrantCreaturesWithPowerAtLeast {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: true,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
+                filter: CreatureFilter::OTHER_YOURS,
                 minimum: 4,
                 keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
             }],

@@ -5,15 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[Instruction::UnsuspectCreatures {
-                filter: CreatureFilter {
-                    relation: -1,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
+                filter: CreatureFilter::ANY,
             }],
         },
         TriggeredAbility {

@@ -6,15 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Damage(2),
             Instruction::IfSubject {
                 subject: Subject::Targets,
-                filter: CreatureFilter {
-                    relation: -1,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
+                filter: CreatureFilter::ANY,
                 skip: 1,
             },
             Instruction::GrantKeywords {

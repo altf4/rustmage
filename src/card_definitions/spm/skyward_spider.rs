@@ -31,15 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             KeywordGrant {
                 condition: Some(StatValue::SourceModified),
                 requires_life_gain: false,
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
+                filter: CreatureFilter::YOURS,
                 source_only: true,
                 own_turn: false,
                 keywords: Keywords::FLYING,
@@ -50,15 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         keyword_grants: &[KeywordGrant {
             condition: Some(StatValue::SourceModified),
             requires_life_gain: false,
-            filter: CreatureFilter {
-                relation: 0,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
+            filter: CreatureFilter::YOURS,
             source_only: true,
             own_turn: false,
             keywords: Keywords::FLYING,

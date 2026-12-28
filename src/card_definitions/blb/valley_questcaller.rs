@@ -1,13 +1,3 @@
-const FILTER: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: true,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
@@ -25,19 +15,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filters: &[
                 CreatureFilter {
                     subtype: Some("Rabbit"),
-                    ..FILTER
+                    ..CreatureFilter::OTHER_YOURS
                 },
                 CreatureFilter {
                     subtype: Some("Bat"),
-                    ..FILTER
+                    ..CreatureFilter::OTHER_YOURS
                 },
                 CreatureFilter {
                     subtype: Some("Bird"),
-                    ..FILTER
+                    ..CreatureFilter::OTHER_YOURS
                 },
                 CreatureFilter {
                     subtype: Some("Mouse"),
-                    ..FILTER
+                    ..CreatureFilter::OTHER_YOURS
                 },
             ],
             stats: Stats {

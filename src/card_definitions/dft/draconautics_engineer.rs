@@ -24,18 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[
-                Instruction::GrantCreatures {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: true,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
-                    keywords: Keywords::HASTE,
-                },
+                Instruction::grant_creatures(CreatureSet::OTHER_YOURS, Keywords::HASTE),
                 Instruction::PutCounters {
                     subject: Subject::Source,
                     kind: CounterKind::PlusOne,

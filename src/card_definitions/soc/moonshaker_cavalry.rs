@@ -1,13 +1,4 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const OWN_CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
@@ -16,12 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GrantCreatures {
-                filter: OWN_CREATURES,
-                keywords: Keywords::FLYING,
-            },
+            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::FLYING),
             Instruction::GrowCreaturesScaled {
-                filter: OWN_CREATURES,
+                filter: CreatureFilter::YOURS,
                 excluding_subtype: None,
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,

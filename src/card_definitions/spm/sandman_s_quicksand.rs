@@ -7,17 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 paid: true,
                 skip: 2,
             },
-            Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Opponent,
-                power: -2,
-                toughness: -2,
-            },
+            Instruction::grow_creatures(CreatureSet::OPPONENTS, -2, -2),
             Instruction::Skip(1),
-            Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Each,
-                power: -2,
-                toughness: -2,
-            },
+            Instruction::grow_creatures(CreatureSet::ALL, -2, -2),
         ],
     ),
     extras: &CardExtras {

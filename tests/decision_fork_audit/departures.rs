@@ -347,13 +347,8 @@ fn a_public_random_trigger_survives_reconstruction_with_new_future_randomness() 
 fn order_deaths_after_a_registered_sweep(audit: &mut Audit) {
     const SWEEP: Instruction = GrowCreatures {
         filter: CreatureFilter {
-            relation: -1,
             other: true,
-            subtype: None,
-            keyword: Keywords::NONE,
-            attacking: false,
-            tokens: None,
-            artifact: false,
+            ..CreatureFilter::ANY
         },
         power: -1,
         toughness: -1,

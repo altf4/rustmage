@@ -344,15 +344,7 @@ const GRAVEYARD_SURVEIL: CardRules = CardRules {
 const SURVEIL_DEATHTOUCH: KeywordGrant = KeywordGrant {
     condition: Some(StatValue::SurveilledThisTurn),
     requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
+    filter: CreatureFilter::YOURS,
     source_only: true,
     own_turn: false,
     keywords: Keywords::DEATHTOUCH,

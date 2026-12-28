@@ -10,14 +10,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 1,
-                toughness: 1,
-            },
-            Instruction::GrantControlledCreaturesThisTurn(Keywords::TRAMPLE),
-        ],
+        program: &[Instruction::ModifyCreatures {
+            creatures: CreatureSet::YOURS,
+            power: 1,
+            toughness: 1,
+            keywords: Keywords::TRAMPLE,
+        }],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

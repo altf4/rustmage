@@ -5,13 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::PlayerDamaged {
             subject: DamageSubject::Creatures {
                 filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
                     keyword: Keywords::TRAMPLE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
+                    ..CreatureFilter::YOURS
                 },
                 qualification: DamageQualification::Any,
             },

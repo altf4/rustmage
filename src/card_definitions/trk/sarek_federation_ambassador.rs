@@ -17,10 +17,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 3,
                 skip: 1,
             },
-            Instruction::PutPlayerCreatureCounters {
-                players: PlayerSet::Controller,
+            Instruction::PutCreatureCounters {
+                creatures: CreatureSet::YOURS,
                 kind: CounterKind::PlusOne,
                 amount: 2,
+                remember: false,
             },
         ],
     }],

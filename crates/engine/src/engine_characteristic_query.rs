@@ -450,7 +450,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     ) -> bool {
         self.creature_matches_any(std::slice::from_ref(&filter), controller, source, id)
     }
-    fn creature_matches_any(
+    pub(super) fn creature_matches_any(
         &self,
         filters: &[CreatureFilter],
         controller: Player,

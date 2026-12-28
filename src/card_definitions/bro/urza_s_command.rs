@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Weaken opposing creatures and Create a Powerstone",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::GrowPlayerCreatures {
-                    players: PlayerSet::Opponent,
-                    power: -2,
-                    toughness: 0,
-                },
+                Instruction::grow_creatures(CreatureSet::OPPONENTS, -2, 0),
                 Instruction::CreateTokens {
                     token: Card(6972),
                     amount: 1,
@@ -20,11 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Weaken opposing creatures and Create a Construct",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::GrowPlayerCreatures {
-                    players: PlayerSet::Opponent,
-                    power: -2,
-                    toughness: 0,
-                },
+                Instruction::grow_creatures(CreatureSet::OPPONENTS, -2, 0),
                 Instruction::CreateTokens {
                     token: Card(5345),
                     amount: 1,
@@ -36,11 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Weaken opposing creatures and Scry and draw",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::GrowPlayerCreatures {
-                    players: PlayerSet::Opponent,
-                    power: -2,
-                    toughness: 0,
-                },
+                Instruction::grow_creatures(CreatureSet::OPPONENTS, -2, 0),
                 Instruction::Scry(1),
                 Instruction::Draw(PlayerSet::Controller, 1),
             ],

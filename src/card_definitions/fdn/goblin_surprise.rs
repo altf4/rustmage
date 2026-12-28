@@ -4,19 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Creatures you control get +2/+0 until end of turn.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::GrowCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                power: 2,
-                toughness: 0,
-            }],
+            program: &[Instruction::grow_creatures(CreatureSet::YOURS, 2, 0)],
         },
         SpellMode {
             text: "Create two 1/1 red Goblin creature tokens.",

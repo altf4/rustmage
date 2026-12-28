@@ -48,15 +48,7 @@ const SWEEP: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
-const CONTROLLED: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
+const CONTROLLED: CreatureFilter = CreatureFilter::YOURS;
 const GRANTS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
@@ -65,13 +57,13 @@ const GRANTS: CardRules = CardRules {
                 filter: CONTROLLED,
                 keywords: Keywords::TRAMPLE.union(Keywords::MAX_ONE_BLOCKER),
             },
-            Instruction::GrantCreatures {
-                filter: CreatureFilter {
+            Instruction::grant_creatures(
+                CreatureSet::Matching(&[CreatureFilter {
                     relation: 1,
                     ..CONTROLLED
-                },
-                keywords: Keywords::MAX_ONE_BLOCKER,
-            },
+                }]),
+                Keywords::MAX_ONE_BLOCKER,
+            ),
         ],
     ),
     ..CardRules::EMPTY

@@ -3,19 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::UntapPlayerCreatures(PlayerSet::Controller),
-            Instruction::GrowCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
+            Instruction::grow_creatures(
+                CreatureSet::Matching(&[CreatureFilter {
                     keyword: Keywords::FLYING,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                power: 2,
-                toughness: 2,
-            },
+                    ..CreatureFilter::YOURS
+                }]),
+                2,
+                2,
+            ),
         ],
     ),
     ..CardRules::EMPTY

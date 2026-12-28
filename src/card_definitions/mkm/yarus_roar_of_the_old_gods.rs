@@ -1,15 +1,7 @@
 const HASTE: KeywordGrant = KeywordGrant {
     condition: None,
     requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: true,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
+    filter: CreatureFilter::OTHER_YOURS,
     source_only: false,
     own_turn: false,
     keywords: Keywords::HASTE,

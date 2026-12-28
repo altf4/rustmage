@@ -3,19 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksWithTotalPowerAtLeast(6),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowCreatures {
-            filter: CreatureFilter {
-                relation: -1,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
+        program: &[Instruction::grow_creatures(
+            CreatureSet::Matching(&[CreatureFilter {
                 attacking: true,
-                tokens: None,
-                artifact: false,
-            },
-            power: 1,
-            toughness: 0,
-        }],
+                ..CreatureFilter::ANY
+            }]),
+            1,
+            0,
+        )],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

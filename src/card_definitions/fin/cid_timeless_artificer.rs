@@ -8,15 +8,6 @@ const ARTIFICERS: CountFilter = CountFilter {
     other: false,
     cards_only: false,
 };
-const CONTROLLED_CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     deck_limit: None,
@@ -28,11 +19,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filters: &[
                 CreatureFilter {
                     artifact: true,
-                    ..CONTROLLED_CREATURES
+                    ..CreatureFilter::YOURS
                 },
                 CreatureFilter {
                     subtype: Some("Hero"),
-                    ..CONTROLLED_CREATURES
+                    ..CreatureFilter::YOURS
                 },
             ],
             value: StatValue::Sum(&[

@@ -3,13 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CreatureDiesFiltered {
             filter: CreatureFilter {
-                relation: 0,
-                other: true,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
                 tokens: Some(false),
-                artifact: false,
+                ..CreatureFilter::OTHER_YOURS
             },
         },
         targets: TargetPlan::Single(TargetSpec::NONE),

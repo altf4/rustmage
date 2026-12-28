@@ -17,17 +17,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ActivationX,
             Instruction::DrawScaled(PlayerSet::Controller, AmountValue::ChosenX),
             Instruction::PutCreatureCounters {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
+                creatures: CreatureSet::Matching(&[CreatureFilter {
                     subtype: Some("Merfolk"),
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
+                    ..CreatureFilter::YOURS
+                }]),
                 kind: CounterKind::PlusOne,
                 amount: 1,
+                remember: false,
             },
         ],
         sorcery: false,

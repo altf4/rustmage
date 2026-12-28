@@ -35,18 +35,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrantCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                keywords: Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
-            }],
+            program: &[Instruction::grant_creatures(
+                CreatureSet::YOURS,
+                Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
+            )],
         },
     ],
     ..CardRules::EMPTY

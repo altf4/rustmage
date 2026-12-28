@@ -8,17 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one_or_more: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::BoostControlledPermanents {
-            filter: ControlledPermanentFilter {
-                all_kinds: 1,
-                ..ControlledPermanentFilter::ANY
-            },
-            stats: Stats {
-                power: 1,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }],
+        program: &[Instruction::grow_creatures(CreatureSet::YOURS, 1, 0)],
     }],
     ..CardRules::EMPTY
 };

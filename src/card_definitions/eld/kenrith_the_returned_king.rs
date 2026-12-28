@@ -33,18 +33,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             0,
             [0, 0, 0, 1, 0, 0],
             TargetPlan::NONE,
-            &[Instruction::GrantCreatures {
-                filter: CreatureFilter {
-                    relation: -1,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
-            }],
+            &[Instruction::grant_creatures(
+                CreatureSet::ALL,
+                Keywords::TRAMPLE.union(Keywords::HASTE),
+            )],
         ),
         ability(
             1,

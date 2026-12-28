@@ -3,13 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OncePerTurn(&TriggerCondition::CreatureDiesBatch {
             filter: CreatureFilter {
-                relation: -1,
                 other: true,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
+                ..CreatureFilter::ANY
             },
         }),
         targets: TargetPlan::NONE,

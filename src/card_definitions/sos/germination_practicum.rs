@@ -3,10 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::PutPlayerCreatureCounters {
-                players: PlayerSet::Controller,
+            Instruction::PutCreatureCounters {
+                creatures: CreatureSet::YOURS,
                 kind: CounterKind::PlusOne,
                 amount: 2,
+                remember: false,
             },
             Instruction::Paradigm { ability: 0 },
         ],

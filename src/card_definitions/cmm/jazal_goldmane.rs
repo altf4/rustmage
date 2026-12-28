@@ -24,13 +24,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::Single(TargetSpec::NONE),
         program: &[Instruction::GrowCreaturesScaled {
             filter: CreatureFilter {
-                relation: 0,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
                 attacking: true,
-                tokens: None,
-                artifact: false,
+                ..CreatureFilter::YOURS
             },
             excluding_subtype: None,
             amount: AmountValue::Stat(StatValue::AllAttackingCreatures),

@@ -23,13 +23,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     own_turn: false,
                     requires_life_gain: false,
                     filter: CreatureFilter {
-                        relation: 0,
-                        other: true,
                         subtype: Some("Angel"),
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
+                        ..CreatureFilter::OTHER_YOURS
                     },
                     stats: Stats {
                         power: 1,
@@ -43,13 +38,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     condition: None,
                     requires_life_gain: false,
                     filter: CreatureFilter {
-                        relation: 0,
-                        other: true,
                         subtype: Some("Angel"),
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
+                        ..CreatureFilter::OTHER_YOURS
                     },
                     source_only: false,
                     own_turn: false,
@@ -63,13 +53,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             own_turn: false,
             requires_life_gain: false,
             filter: CreatureFilter {
-                relation: 0,
-                other: true,
                 subtype: Some("Angel"),
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
+                ..CreatureFilter::OTHER_YOURS
             },
             stats: Stats {
                 power: 1,
@@ -80,13 +65,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: None,
             requires_life_gain: false,
             filter: CreatureFilter {
-                relation: 0,
-                other: true,
                 subtype: Some("Angel"),
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
+                ..CreatureFilter::OTHER_YOURS
             },
             source_only: false,
             own_turn: false,

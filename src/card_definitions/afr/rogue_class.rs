@@ -1,15 +1,7 @@
 const MENACE: KeywordGrant = KeywordGrant {
     condition: Some(StatValue::SourceClassLevelAtLeast(2)),
     requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
+    filter: CreatureFilter::YOURS,
     source_only: false,
     own_turn: false,
     keywords: Keywords::MENACE,
@@ -20,15 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::PlayerDamaged {
             subject: DamageSubject::Creatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
+                filter: CreatureFilter::YOURS,
                 qualification: DamageQualification::Any,
             },
             combat_only: true,

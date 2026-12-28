@@ -1,15 +1,7 @@
 const MODIFIER: StaticModifier = StaticModifier {
     own_turn: false,
     requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 1,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
+    filter: CreatureFilter::OPPONENTS,
     stats: Stats {
         power: -1,
         toughness: 0,

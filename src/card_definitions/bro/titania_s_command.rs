@@ -41,18 +41,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::ExileGraveyardRememberCount(PlayerSet::Targeted),
                 Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::MovedCount),
-                Instruction::PutCreatureGroupCounters {
-                    filters: &[CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    }],
+                Instruction::PutCreatureCounters {
+                    creatures: CreatureSet::YOURS,
                     kind: CounterKind::PlusOne,
                     amount: 2,
+                    remember: false,
                 },
             ],
         },
@@ -86,18 +79,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     tapped: true,
                     reveal: false,
                 }),
-                Instruction::PutCreatureGroupCounters {
-                    filters: &[CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    }],
+                Instruction::PutCreatureCounters {
+                    creatures: CreatureSet::YOURS,
                     kind: CounterKind::PlusOne,
                     amount: 2,
+                    remember: false,
                 },
             ],
         },
@@ -111,18 +97,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 2,
                     tapped: false,
                 },
-                Instruction::PutCreatureGroupCounters {
-                    filters: &[CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    }],
+                Instruction::PutCreatureCounters {
+                    creatures: CreatureSet::YOURS,
                     kind: CounterKind::PlusOne,
                     amount: 2,
+                    remember: false,
                 },
             ],
         },

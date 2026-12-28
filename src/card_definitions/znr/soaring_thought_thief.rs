@@ -18,13 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupScaling {
             filters: &[CreatureFilter {
-                relation: 0,
-                other: false,
                 subtype: Some("Rogue"),
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
+                ..CreatureFilter::YOURS
             }],
             value: StatValue::AtLeast {
                 value: &OPPONENT_GRAVEYARD,

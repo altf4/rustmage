@@ -1,23 +1,14 @@
-const OPPOSING_CREATURE: CreatureFilter = CreatureFilter {
-    relation: 1,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCreatureGroupCounters {
-                filters: &[OPPOSING_CREATURE],
+            program: &[Instruction::PutCreatureCounters {
+                creatures: CreatureSet::OPPONENTS,
                 kind: CounterKind::Rejection,
                 amount: 1,
+                remember: false,
             }],
         },
         TriggeredAbility {

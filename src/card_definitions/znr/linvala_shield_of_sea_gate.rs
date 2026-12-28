@@ -36,9 +36,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::May { skip: 2 },
-            Instruction::GrantControlledCreaturesThisTurn(Keywords::HEXPROOF),
+            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::HEXPROOF),
             Instruction::Skip(1),
-            Instruction::GrantControlledCreaturesThisTurn(Keywords::INDESTRUCTIBLE),
+            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::INDESTRUCTIBLE),
         ],
         sorcery: false,
         once_per_turn: false,

@@ -60,11 +60,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             program: &[
-                Instruction::GrowPlayerCreatures {
-                    players: PlayerSet::Controller,
-                    power: 2,
-                    toughness: 2,
-                },
+                Instruction::grow_creatures(CreatureSet::YOURS, 2, 2),
                 Instruction::TapPermanentGroup(&[BattlefieldFilter {
                     relation: 1,
                     ..CREATURES

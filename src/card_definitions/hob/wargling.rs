@@ -18,18 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 power: 1,
                 toughness: 0,
             },
-            Instruction::GrantCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                keywords: Keywords::TRAMPLE,
-            },
+            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::TRAMPLE),
         ],
     }],
     ..CardRules::EMPTY

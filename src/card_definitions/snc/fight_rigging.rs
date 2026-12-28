@@ -33,15 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                 },
                 Instruction::IfAmountAtLeast {
-                    value: AmountValue::GreatestCreaturePower(CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    }),
+                    value: AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
                     minimum: 7,
                     skip: 1,
                 },

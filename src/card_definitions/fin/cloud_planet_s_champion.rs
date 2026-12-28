@@ -1,15 +1,7 @@
 const OWN_TURN_EQUIPPED: KeywordGrant = KeywordGrant {
     condition: Some(StatValue::SourceEquipmentCount),
     requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
+    filter: CreatureFilter::YOURS,
     source_only: true,
     own_turn: true,
     keywords: Keywords::DOUBLE_STRIKE.union(Keywords::INDESTRUCTIBLE),

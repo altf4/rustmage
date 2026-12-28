@@ -5,15 +5,7 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const ALL_CREATURES: CreatureFilter = CreatureFilter {
-    relation: -1,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
+const ALL_CREATURES: CreatureFilter = CreatureFilter::ANY;
 const GONTI: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {

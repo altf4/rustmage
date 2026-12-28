@@ -4,15 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::BoostControlledPermanents {
-                filter: ControlledPermanentFilter {
-                    all_kinds: 1,
-                    ..ControlledPermanentFilter::ANY
-                },
-                stats: Stats {
-                    power: 2,
-                    toughness: 1,
-                },
+            program: &[Instruction::ModifyCreatures {
+                creatures: CreatureSet::YOURS,
+                power: 2,
+                toughness: 1,
                 keywords: Keywords::VIGILANCE,
             }],
         },

@@ -2524,15 +2524,7 @@ fn source_world_completion_damage_aggregate_retains_named_dealers_but_player_onl
         const NAMED: CardRules =
             event_observer(&[event_trigger(TriggerCondition::PlayerDamaged {
                 subject: DamageSubject::Creatures {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
+                    filter: CreatureFilter::YOURS,
                     qualification: DamageQualification::Any,
                 },
                 combat_only: false,
@@ -2796,15 +2788,7 @@ fn source_world_completion_discard_batches_keep_each_explicit_old_card_and_publi
 fn source_world_completion_simultaneous_deaths_refer_to_all_matching_old_and_public_result_objects()
 {
     const OBS: CardRules = event_observer(&[event_trigger(TriggerCondition::CreatureDiesBatch {
-        filter: CreatureFilter {
-            relation: 0,
-            other: true,
-            subtype: None,
-            keyword: Keywords::NONE,
-            attacking: false,
-            tokens: None,
-            artifact: false,
-        },
+        filter: CreatureFilter::OTHER_YOURS,
     })]);
     let _scope = fixture_rules::activate(&[(card("Opt"), &NWF), (card("Bear Cub"), &OBS)]);
     let p = Player::P0;

@@ -1,15 +1,7 @@
 const OWN_TURN_HEXPROOF: KeywordGrant = KeywordGrant {
     condition: None,
     requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
+    filter: CreatureFilter::YOURS,
     source_only: false,
     own_turn: true,
     keywords: Keywords::HEXPROOF,

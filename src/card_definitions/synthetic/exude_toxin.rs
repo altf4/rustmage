@@ -3,15 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
         &[Instruction::GrowCreaturesScaled {
-            filter: CreatureFilter {
-                relation: -1,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
+            filter: CreatureFilter::ANY,
             excluding_subtype: Some("Dragon"),
             amount: AmountValue::ChosenX,
             power: -1,

@@ -190,15 +190,7 @@ fn projected_aura_entry_accepts_the_same_noncreature_vehicle_as_actual_entry() {
     assert!(actual.keywords(vehicle).contains(Keywords::REACH));
 }
 
-const OWN_CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
+const OWN_CREATURES: CreatureFilter = CreatureFilter::YOURS;
 const CAPTAIN: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     static_groups: &[StaticAbilityGroup {

@@ -5,15 +5,6 @@ const fn loyalty(amount: i32) -> ActivationCost {
         ..ActivationCost::ZERO
     }
 }
-const CONTROLLED_CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 const TOKEN_DOUBLING: ReplacementSpec = ReplacementSpec::DoubleTokens {
     effects_only: false,
 };
@@ -54,10 +45,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cost: loyalty(0),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::PutCreatureCountersAndRemember {
-                    filter: CONTROLLED_CREATURES,
+                Instruction::PutCreatureCounters {
+                    creatures: CreatureSet::YOURS,
                     kind: CounterKind::PlusOne,
                     amount: 1,
+                    remember: true,
                 },
                 Instruction::GrantRememberedCreaturesUntilNextTurn(Keywords::FLYING),
             ],

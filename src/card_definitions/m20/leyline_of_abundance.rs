@@ -15,10 +15,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutPlayerCreatureCounters {
-            players: PlayerSet::Controller,
+        program: &[Instruction::PutCreatureCounters {
+            creatures: CreatureSet::YOURS,
             kind: CounterKind::PlusOne,
             amount: 1,
+            remember: false,
         }],
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,

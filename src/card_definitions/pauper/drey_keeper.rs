@@ -19,33 +19,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::GrowCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: Some("Squirrel"),
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                power: 1,
-                toughness: 0,
-            },
-            Instruction::GrantCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: Some("Squirrel"),
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                keywords: Keywords::MENACE,
-            },
-        ],
+        program: &[Instruction::ModifyCreatures {
+            creatures: CreatureSet::Matching(&[CreatureFilter {
+                subtype: Some("Squirrel"),
+                ..CreatureFilter::YOURS
+            }]),
+            power: 1,
+            toughness: 0,
+            keywords: Keywords::MENACE,
+        }],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

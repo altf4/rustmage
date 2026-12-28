@@ -16,10 +16,11 @@ const INKLING: Instruction = Instruction::CreateTokensFor {
 };
 const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, 1);
 const LOSE: Instruction = Instruction::LoseLife(PlayerSet::Targeted, 1);
-const COUNTERS: Instruction = Instruction::PutPlayerCreatureCounters {
-    players: PlayerSet::Targeted,
+const COUNTERS: Instruction = Instruction::PutCreatureCounters {
+    creatures: CreatureSet::ControlledBy(PlayerSet::Targeted),
     kind: CounterKind::PlusOne,
     amount: 1,
+    remember: false,
 };
 const SECOND: Instruction = Instruction::SelectGroup(1);
 pub(in crate::cards) const RULES: CardRules = CardRules {

@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::PlusOne,
                 amount: 2,
             },
-            Instruction::GrowOtherThanTargetedControlledCreatures {
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow_creatures(CreatureSet::YoursExceptTargets, 1, 1),
         ],
     ),
     ..CardRules::EMPTY

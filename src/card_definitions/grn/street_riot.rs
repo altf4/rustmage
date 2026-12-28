@@ -1,15 +1,7 @@
 const BONUS: StaticModifier = StaticModifier {
     own_turn: true,
     requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
+    filter: CreatureFilter::YOURS,
     stats: Stats {
         power: 1,
         toughness: 0,
@@ -18,15 +10,7 @@ const BONUS: StaticModifier = StaticModifier {
 const TRAMPLE: KeywordGrant = KeywordGrant {
     condition: None,
     requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
+    filter: CreatureFilter::YOURS,
     source_only: false,
     own_turn: true,
     keywords: Keywords::TRAMPLE,

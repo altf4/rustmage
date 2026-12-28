@@ -24,15 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: DamageSubject::Creatures {
                     filter: CreatureFilter {
                         keyword: Keywords::FLYING,
-                        ..CreatureFilter {
-                            relation: 0,
-                            other: false,
-                            subtype: None,
-                            keyword: Keywords::NONE,
-                            attacking: false,
-                            tokens: None,
-                            artifact: false,
-                        }
+                        ..CreatureFilter::YOURS
                     },
                     qualification: DamageQualification::Any,
                 },

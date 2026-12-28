@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Charge Them",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 2,
-                toughness: 0,
-            }],
+            program: &[Instruction::grow_creatures(CreatureSet::YOURS, 2, 0)],
         },
         SpellMode {
             text: "Befriend Them",

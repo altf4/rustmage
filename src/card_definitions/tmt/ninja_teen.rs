@@ -71,15 +71,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 modifier: StaticModifier {
                     own_turn: false,
                     requires_life_gain: false,
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
+                    filter: CreatureFilter::YOURS,
                     stats: Stats {
                         power: 1,
                         toughness: 0,
@@ -95,15 +87,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 KeywordGrant {
                     condition: Some(StatValue::SourceClassLevelAtLeast(2)),
                     requires_life_gain: false,
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
+                    filter: CreatureFilter::YOURS,
                     source_only: false,
                     own_turn: false,
                     keywords: Keywords::MENACE,
@@ -131,15 +115,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         keyword_grants: &[KeywordGrant {
             condition: Some(StatValue::SourceClassLevelAtLeast(2)),
             requires_life_gain: false,
-            filter: CreatureFilter {
-                relation: 0,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
+            filter: CreatureFilter::YOURS,
             source_only: false,
             own_turn: false,
             keywords: Keywords::MENACE,

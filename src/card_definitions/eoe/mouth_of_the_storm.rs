@@ -16,15 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[Instruction::CreatureStatsUntilNextTurn {
-                filter: CreatureFilter {
-                    relation: 1,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
+                filter: CreatureFilter::OPPONENTS,
                 power: -3,
                 toughness: 0,
             }],

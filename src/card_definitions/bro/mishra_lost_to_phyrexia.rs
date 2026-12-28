@@ -5,13 +5,11 @@ const ARTIFACT_OR_WALKER: TargetRule = object(16 | 64);
 const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, 2);
 const DAMAGE: Instruction = Instruction::Damage(3);
 const DESTROY: Instruction = Instruction::Destroy;
-const MENACE_TRAMPLE: Instruction =
-    Instruction::GrantControlledCreaturesThisTurn(Keywords::MENACE.union(Keywords::TRAMPLE));
-const WEAKEN: Instruction = Instruction::GrowPlayerCreatures {
-    players: PlayerSet::Opponent,
-    power: -1,
-    toughness: -1,
-};
+const MENACE_TRAMPLE: Instruction = Instruction::grant_creatures(
+    CreatureSet::YOURS,
+    Keywords::MENACE.union(Keywords::TRAMPLE),
+);
+const WEAKEN: Instruction = Instruction::grow_creatures(CreatureSet::OPPONENTS, -1, -1);
 const POWERSTONES: Instruction = Instruction::CreateTokens {
     token: Card::from_catalogue_id(6972),
     amount: 2,

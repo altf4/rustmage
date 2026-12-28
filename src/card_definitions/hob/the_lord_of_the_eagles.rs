@@ -21,13 +21,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 filter: CastFilter::Any,
                 amount: SpellReductionAmount::CreaturePower {
                     filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
                         keyword: Keywords::FLYING,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
+                        ..CreatureFilter::YOURS
                     },
                     greatest: false,
                 },
@@ -42,13 +37,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Any,
             amount: SpellReductionAmount::CreaturePower {
                 filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
                     keyword: Keywords::FLYING,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
+                    ..CreatureFilter::YOURS
                 },
                 greatest: false,
             },

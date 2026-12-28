@@ -10,31 +10,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GrowCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                power: 1,
-                toughness: 1,
-            },
-            Instruction::GrantCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
+            Instruction::grow_creatures(CreatureSet::YOURS, 1, 1),
+            Instruction::grant_creatures(
+                CreatureSet::Matching(&[CreatureFilter {
                     subtype: Some("Soldier"),
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                keywords: Keywords::VIGILANCE,
-            },
+                    ..CreatureFilter::YOURS
+                }]),
+                Keywords::VIGILANCE,
+            ),
         ],
         once_per_turn: false,
         sorcery: false,

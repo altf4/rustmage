@@ -21,19 +21,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowCreatures {
-            filter: CreatureFilter {
-                relation: -1,
-                other: false,
+        program: &[Instruction::grow_creatures(
+            CreatureSet::Matching(&[CreatureFilter {
                 subtype: Some("Goblin"),
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
-            power: 2,
-            toughness: 0,
-        }],
+                ..CreatureFilter::ANY
+            }]),
+            2,
+            0,
+        )],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

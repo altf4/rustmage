@@ -12,13 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::GrantCreaturesWithoutSubtype {
                 filter: CreatureFilter {
-                    relation: -1,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
                     attacking: true,
-                    tokens: None,
-                    artifact: false,
+                    ..CreatureFilter::ANY
                 },
                 subtype: "Human",
                 keywords: Keywords::TRAMPLE,

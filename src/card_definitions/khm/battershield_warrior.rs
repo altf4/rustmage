@@ -14,12 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         exhaust: false,
         cycling: false,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModifyPlayerCreatures {
-            players: PlayerSet::Controller,
-            power: 1,
-            toughness: 1,
-            keywords: Keywords::NONE,
-        }],
+        program: &[Instruction::grow_creatures(CreatureSet::YOURS, 1, 1)],
     }],
     ..CardRules::EMPTY
 };

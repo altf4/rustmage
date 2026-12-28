@@ -4,10 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Battle Stations — counter each creature you control",
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutPlayerCreatureCounters {
-                players: PlayerSet::Controller,
+            program: &[Instruction::PutCreatureCounters {
+                creatures: CreatureSet::YOURS,
                 kind: CounterKind::PlusOne,
                 amount: 1,
+                remember: false,
             }],
         },
         SpellMode {

@@ -14,13 +14,9 @@ const fn amass(amount: AmountValue) -> Instruction {
 
 const ZOMBIE_TOKEN_FLIGHT: KeywordGrant = KeywordGrant {
     filter: CreatureFilter {
-        relation: 0,
-        other: false,
         subtype: Some("Zombie"),
-        keyword: Keywords::NONE,
-        attacking: false,
         tokens: Some(true),
-        artifact: false,
+        ..CreatureFilter::YOURS
     },
     condition: None,
     requires_life_gain: false,

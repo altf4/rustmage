@@ -12,11 +12,7 @@ const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Each,
-                power: -2,
-                toughness: -2,
-            },
+            Instruction::grow_creatures(CreatureSet::ALL, -2, -2),
             Instruction::ExileOpposingCreaturesThatWouldDieThisTurn,
         ],
     ),

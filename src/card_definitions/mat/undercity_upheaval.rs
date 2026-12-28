@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     cards_only: true,
                 })),
             },
-            Instruction::GrantControlledCreaturesThisTurn(Keywords::VIGILANCE),
+            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::VIGILANCE),
         ],
     ),
     ..CardRules::EMPTY

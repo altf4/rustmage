@@ -2,13 +2,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GrantControlledCreaturesThisTurn(Keywords::FIRST_STRIKE),
+            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::FIRST_STRIKE),
             Instruction::IfKicked { skip: 1 },
-            Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow_creatures(CreatureSet::YOURS, 1, 1),
         ],
     ),
     extras: &CardExtras {

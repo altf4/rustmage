@@ -2,13 +2,8 @@ const RIOT: KeywordGrant = KeywordGrant {
     condition: None,
     requires_life_gain: false,
     filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
         tokens: Some(false),
-        artifact: false,
+        ..CreatureFilter::YOURS
     },
     source_only: false,
     own_turn: false,

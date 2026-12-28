@@ -8,11 +8,7 @@ const OFFICER: Instruction = Instruction::CreateTokens {
     amount: 1,
     tapped: false,
 };
-const GROW: Instruction = Instruction::GrowPlayerCreatures {
-    players: PlayerSet::Controller,
-    power: 1,
-    toughness: 0,
-};
+const GROW: Instruction = Instruction::grow_creatures(CreatureSet::YOURS, 1, 0);
 const MODES: &[SpellMode] = &[
     SpellMode {
         text: "Discard, then draw",

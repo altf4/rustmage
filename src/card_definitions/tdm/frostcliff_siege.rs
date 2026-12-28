@@ -1,17 +1,8 @@
 // Directly authored from the complete pinned Oracle and XMage implementation.
-const OWN: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 const BONUS: StaticModifier = StaticModifier {
     own_turn: false,
     requires_life_gain: false,
-    filter: OWN,
+    filter: CreatureFilter::YOURS,
     stats: Stats {
         power: 1,
         toughness: 0,
@@ -20,7 +11,7 @@ const BONUS: StaticModifier = StaticModifier {
 const GRANT: KeywordGrant = KeywordGrant {
     condition: None,
     requires_life_gain: false,
-    filter: OWN,
+    filter: CreatureFilter::YOURS,
     source_only: false,
     own_turn: false,
     keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
@@ -40,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::PlayerDamaged {
             subject: DamageSubject::Creatures {
-                filter: OWN,
+                filter: CreatureFilter::YOURS,
                 qualification: DamageQualification::Any,
             },
             combat_only: true,

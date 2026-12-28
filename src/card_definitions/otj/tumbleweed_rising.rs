@@ -1,19 +1,9 @@
-const CONTROLLED_CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::CreateSizedToken {
             token: Card(5614),
-            size: AmountValue::GreatestCreaturePower(CONTROLLED_CREATURES),
+            size: AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
         }],
     ),
     extras: &CardExtras {

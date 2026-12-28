@@ -246,15 +246,7 @@ fn token_and_growth_amounts_count_opponents_of_the_resolver() {
                     tapped: false,
                 },
                 Instruction::GrowCreaturesScaled {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
+                    filter: CreatureFilter::YOURS,
                     excluding_subtype: None,
                     amount: AmountValue::Opponents,
                     power: 1,

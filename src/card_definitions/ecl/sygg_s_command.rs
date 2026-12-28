@@ -29,12 +29,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                 },
                 Instruction::SelectGroup(1),
-                Instruction::ModifyPlayerCreatures {
-                    players: PlayerSet::Targeted,
-                    power: 0,
-                    toughness: 0,
-                    keywords: Keywords::LIFELINK,
-                },
+                Instruction::grant_creatures(
+                    CreatureSet::ControlledBy(PlayerSet::Targeted),
+                    Keywords::LIFELINK,
+                ),
             ],
         },
         SpellMode {
@@ -112,12 +110,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::ModifyPlayerCreatures {
-                    players: PlayerSet::Targeted,
-                    power: 0,
-                    toughness: 0,
-                    keywords: Keywords::LIFELINK,
-                },
+                Instruction::grant_creatures(
+                    CreatureSet::ControlledBy(PlayerSet::Targeted),
+                    Keywords::LIFELINK,
+                ),
                 Instruction::SelectGroup(1),
                 Instruction::Draw(PlayerSet::Targeted, 1),
             ],
@@ -132,12 +128,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::ModifyPlayerCreatures {
-                    players: PlayerSet::Targeted,
-                    power: 0,
-                    toughness: 0,
-                    keywords: Keywords::LIFELINK,
-                },
+                Instruction::grant_creatures(
+                    CreatureSet::ControlledBy(PlayerSet::Targeted),
+                    Keywords::LIFELINK,
+                ),
                 Instruction::SelectGroup(1),
                 Instruction::Tap,
                 Instruction::PutCounters {

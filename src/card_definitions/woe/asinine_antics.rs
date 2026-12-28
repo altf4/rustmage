@@ -4,15 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::NONE),
         &[Instruction::CreateRolesMatching {
             token: Card(5263),
-            filter: CreatureFilter {
-                relation: 1,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
+            filter: CreatureFilter::OPPONENTS,
         }],
     ),
     triggers: &[],

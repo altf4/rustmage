@@ -19,15 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::EnchantedModifier(
             0,
             EnchantedModifier {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
+                filter: CreatureFilter::YOURS,
                 stats: Stats {
                     power: 1,
                     toughness: 1,
@@ -37,15 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         enchanted_modifiers: &[EnchantedModifier {
-            filter: CreatureFilter {
-                relation: 0,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
+            filter: CreatureFilter::YOURS,
             stats: Stats {
                 power: 1,
                 toughness: 1,

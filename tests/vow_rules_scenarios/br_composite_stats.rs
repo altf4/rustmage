@@ -7,13 +7,8 @@ const GRANT: KeywordGrant = KeywordGrant {
     condition: Some(SOLO),
     requires_life_gain: false,
     filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
         attacking: true,
-        tokens: None,
-        artifact: false,
+        ..CreatureFilter::YOURS
     },
     source_only: true,
     own_turn: false,

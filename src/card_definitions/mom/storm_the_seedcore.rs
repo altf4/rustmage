@@ -11,7 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 total: 4,
                 kind: CounterKind::PlusOne,
             },
-            Instruction::GrantControlledCreaturesThisTurn(
+            Instruction::grant_creatures(
+                CreatureSet::YOURS,
                 Keywords::VIGILANCE.union(Keywords::TRAMPLE),
             ),
         ],

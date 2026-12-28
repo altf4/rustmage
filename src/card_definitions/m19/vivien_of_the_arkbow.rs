@@ -69,15 +69,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-9),
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::BoostControlledPermanents {
-                filter: ControlledPermanentFilter {
-                    all_kinds: 1,
-                    ..ControlledPermanentFilter::ANY
-                },
-                stats: Stats {
-                    power: 4,
-                    toughness: 4,
-                },
+            program: &[Instruction::ModifyCreatures {
+                creatures: CreatureSet::YOURS,
+                power: 4,
+                toughness: 4,
                 keywords: Keywords::TRAMPLE,
             }],
             ..LOYALTY

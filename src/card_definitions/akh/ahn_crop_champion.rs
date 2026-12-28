@@ -9,15 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttackExerted,
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapCreatures(CreatureFilter {
-            relation: 0,
-            other: true,
-            subtype: None,
-            keyword: Keywords::NONE,
-            attacking: false,
-            tokens: None,
-            artifact: false,
-        })],
+        program: &[Instruction::UntapCreatures(CreatureFilter::OTHER_YOURS)],
     }],
     ..CardRules::EMPTY
 };

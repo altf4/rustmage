@@ -3,15 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::GrowCreaturesScaled {
-                filter: CreatureFilter {
-                    relation: 1,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
+                filter: CreatureFilter::OPPONENTS,
                 excluding_subtype: None,
                 amount: AmountValue::ColorsSpent,
                 power: -1,

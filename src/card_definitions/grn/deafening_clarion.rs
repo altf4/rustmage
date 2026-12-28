@@ -2,18 +2,7 @@ const DAMAGE: Instruction = Instruction::DamagePlayerCreatures {
     players: PlayerSet::Each,
     amount: 3,
 };
-const LIFELINK: Instruction = Instruction::GrantCreatures {
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
-    keywords: Keywords::LIFELINK,
-};
+const LIFELINK: Instruction = Instruction::grant_creatures(CreatureSet::YOURS, Keywords::LIFELINK);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[

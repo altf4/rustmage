@@ -2,13 +2,8 @@ const GRANT: KeywordGrant = KeywordGrant {
     condition: None,
     requires_life_gain: false,
     filter: CreatureFilter {
-        relation: -1,
-        other: false,
         subtype: Some("Sliver"),
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
+        ..CreatureFilter::ANY
     },
     source_only: false,
     own_turn: false,

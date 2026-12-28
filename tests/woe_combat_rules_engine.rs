@@ -43,12 +43,7 @@ const CRESCENDO: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ModifyPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 2,
-                toughness: 0,
-                keywords: Keywords::NONE,
-            },
+            Instruction::grow_creatures(CreatureSet::YOURS, 2, 0),
             Instruction::ScheduleTurnTrigger {
                 event: TurnCallbackEvent::ControlledNontokenCreatureDeath,
                 ability: 0,

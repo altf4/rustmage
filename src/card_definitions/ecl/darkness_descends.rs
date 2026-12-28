@@ -3,17 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
         &[Instruction::PutCreatureCounters {
-            filter: CreatureFilter {
-                relation: -1,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
+            creatures: CreatureSet::ALL,
             kind: CounterKind::MinusOne,
             amount: 2,
+            remember: false,
         }],
     ),
     triggers: &[],

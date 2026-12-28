@@ -5,13 +5,8 @@ const DELIRIUM: StatValue = StatValue::AtLeast {
 };
 
 const INSECT: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
     subtype: Some("Insect"),
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
+    ..CreatureFilter::YOURS
 };
 const SPIDER: CreatureFilter = CreatureFilter {
     subtype: Some("Spider"),

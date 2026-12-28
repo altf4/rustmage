@@ -28,8 +28,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::ModifyPlayerCreatures {
-                players: PlayerSet::Controller,
+            program: &[Instruction::ModifyCreatures {
+                creatures: CreatureSet::YOURS,
                 power: 1,
                 toughness: 1,
                 keywords: Keywords::DOUBLE_STRIKE,

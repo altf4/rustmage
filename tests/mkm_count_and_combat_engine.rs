@@ -128,15 +128,7 @@ const LOW_POWER_GRANT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::GrantCreaturesWithPowerAtMost {
-            filter: CreatureFilter {
-                relation: 0,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
+            filter: CreatureFilter::YOURS,
             maximum: 2,
             keywords: Keywords::DEATHTOUCH.union(Keywords::LIFELINK),
         }],

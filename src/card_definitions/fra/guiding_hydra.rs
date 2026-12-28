@@ -17,9 +17,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::PlusOne,
                 skip: 1,
             },
-            Instruction::PutOtherControlledCreaturesExceptSource {
+            Instruction::PutCreatureCounters {
+                creatures: CreatureSet::OTHER_YOURS,
                 kind: CounterKind::PlusOne,
                 amount: 1,
+                remember: false,
             },
         ],
     }],

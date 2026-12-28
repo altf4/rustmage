@@ -5,15 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::GrowScaled {
             subject: Subject::Source,
-            amount: AmountValue::GreatestCreaturePowerOrToughness(CreatureFilter {
-                relation: 0,
-                other: true,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            }),
+            amount: AmountValue::GreatestCreaturePowerOrToughness(CreatureFilter::OTHER_YOURS),
             power: 1,
             toughness: 1,
         }],

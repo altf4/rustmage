@@ -1,13 +1,3 @@
-const CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
-
 const FORESTS: StatValue = StatValue::Count(CountFilter {
     zone: CountZone::Battlefield,
     relation: 0,
@@ -65,16 +55,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetPlan::NONE,
             &[
                 Instruction::GrowCreaturesScaled {
-                    filter: CREATURES,
+                    filter: CreatureFilter::YOURS,
                     excluding_subtype: None,
                     amount: AmountValue::Stat(FORESTS),
                     power: 1,
                     toughness: 1,
                 },
-                Instruction::GrantCreatures {
-                    filter: CREATURES,
-                    keywords: Keywords::TRAMPLE,
-                },
+                Instruction::grant_creatures(CreatureSet::YOURS, Keywords::TRAMPLE),
             ],
         ),
     ],

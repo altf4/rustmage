@@ -1,16 +1,7 @@
-const CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 const ABILITIES: KeywordGrant = KeywordGrant {
     condition: None,
     requires_life_gain: false,
-    filter: CREATURES,
+    filter: CreatureFilter::YOURS,
     source_only: false,
     own_turn: false,
     keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
@@ -21,7 +12,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     fragments: &[
         StaticAbilityFragment::KeywordGrant(0, ABILITIES),
         StaticAbilityFragment::CreatureGroupScaling {
-            filters: &[CREATURES],
+            filters: &[CreatureFilter::YOURS],
             value: StatValue::DistinctDungeonsCompleted,
             stats: Stats {
                 power: 2,

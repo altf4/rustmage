@@ -22,11 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 1,
                 optional_skip: Some(0),
             },
-            Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Each,
-                power: -4,
-                toughness: -4,
-            },
+            Instruction::grow_creatures(CreatureSet::ALL, -4, -4),
         ],
     ),
     extras: &CardExtras {

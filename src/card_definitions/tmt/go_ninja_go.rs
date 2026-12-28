@@ -36,15 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max: 1,
             }),
             program: &[Instruction::DamageScaled(
-                AmountValue::GreatestCreaturePower(CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                }),
+                AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
             )],
         },
         SpellMode {
@@ -74,15 +66,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::BlinkFollowingPublicMove { all_groups: false },
                 Instruction::SelectGroup(1),
-                Instruction::DamageScaled(AmountValue::GreatestCreaturePower(CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                })),
+                Instruction::DamageScaled(AmountValue::GreatestCreaturePower(
+                    CreatureFilter::YOURS,
+                )),
             ],
         },
     ]),

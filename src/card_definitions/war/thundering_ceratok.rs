@@ -4,18 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrantCreatures {
-            filter: CreatureFilter {
-                relation: 0,
-                other: true,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
-            keywords: Keywords::TRAMPLE,
-        }],
+        program: &[Instruction::grant_creatures(
+            CreatureSet::OTHER_YOURS,
+            Keywords::TRAMPLE,
+        )],
     }],
     ..CardRules::EMPTY
 };

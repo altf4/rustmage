@@ -570,15 +570,7 @@ fn aggregate_destruction_is_one_simultaneous_batch_and_deduplicates_repeated_gro
         effect: Effect::Creature(2, 1),
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::CreatureDiesBatch {
-                filter: CreatureFilter {
-                    relation: -1,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
+                filter: CreatureFilter::ANY,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::GainLife(PlayerSet::Controller, 1)],

@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Creatures you control get +1/+0.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 1,
-                toughness: 0,
-            }],
+            program: &[Instruction::grow_creatures(CreatureSet::YOURS, 1, 0)],
         },
         SpellMode {
             text: "Target Vampire deals damage equal to its power to another target creature.",
@@ -54,11 +50,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
             ]),
             program: &[
-                Instruction::GrowPlayerCreatures {
-                    players: PlayerSet::Controller,
-                    power: 1,
-                    toughness: 0,
-                },
+                Instruction::grow_creatures(CreatureSet::YOURS, 1, 0),
                 Instruction::power_damage(&[0], 1),
             ],
         },

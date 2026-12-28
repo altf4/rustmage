@@ -26,13 +26,8 @@ fn command_emblems_stack_real_ward_and_keep_the_stat_bonus_through_ability_remov
             fragments: &[
                 StaticAbilityFragment::CreatureGroupBonus {
                     filters: &[CreatureFilter {
-                        relation: 0,
-                        other: false,
                         subtype: Some("Knight"),
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
+                        ..CreatureFilter::YOURS
                     }],
                     stats: Stats {
                         power: 1,

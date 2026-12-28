@@ -24,17 +24,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::PutCreatureCounters {
-            filter: CreatureFilter {
-                relation: 0,
-                other: false,
-                subtype: None,
+            creatures: CreatureSet::Matching(&[CreatureFilter {
                 keyword: Keywords::MENACE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
+                ..CreatureFilter::YOURS
+            }]),
             kind: CounterKind::PlusOne,
             amount: 1,
+            remember: false,
         }],
         sorcery: false,
         once_per_turn: false,

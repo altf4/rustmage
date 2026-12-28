@@ -9,10 +9,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutPlayerCreatureCounters {
-                players: PlayerSet::Controller,
+            Instruction::PutCreatureCounters {
+                creatures: CreatureSet::YOURS,
                 kind: CounterKind::PlusOne,
                 amount: 1,
+                remember: false,
             },
             Instruction::UntapPlayerCreatures(PlayerSet::Controller),
         ],

@@ -1,12 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::ModifyPlayerCreatures {
-            players: PlayerSet::Controller,
-            power: 2,
-            toughness: 1,
-            keywords: Keywords::NONE,
-        }],
+        &[Instruction::grow_creatures(CreatureSet::YOURS, 2, 1)],
     ),
     extras: &CardExtras {
         foretell_cost: Some(ManaCost {

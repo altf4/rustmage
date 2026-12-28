@@ -15,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }))),
             Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
             Instruction::DrawScaled(PlayerSet::Controller, AmountValue::RememberedCount),
-            Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow_creatures(CreatureSet::YOURS, 1, 1),
         ],
     ),
     ..CardRules::EMPTY

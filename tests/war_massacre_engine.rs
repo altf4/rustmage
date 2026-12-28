@@ -8,19 +8,14 @@ use rustmage_core::{
 
 const P: Player = Player::P0;
 const Q: Player = Player::P1;
-const SWEEP: Instruction = Instruction::GrowCreatures {
-    filter: CreatureFilter {
-        relation: -1,
+const SWEEP: Instruction = Instruction::grow_creatures(
+    CreatureSet::Matching(&[CreatureFilter {
         other: true,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
-    power: -1,
-    toughness: -1,
-};
+        ..CreatureFilter::ANY
+    }]),
+    -1,
+    -1,
+);
 const SOURCE: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[

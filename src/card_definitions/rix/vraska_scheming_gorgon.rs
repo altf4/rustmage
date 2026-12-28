@@ -29,18 +29,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             2,
             TargetPlan::NONE,
-            &[Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 1,
-                toughness: 0,
-            }],
+            &[Instruction::grow_creatures(CreatureSet::YOURS, 1, 0)],
         ),
         loyalty(-3, one(TargetRule::Creature), &[Instruction::Destroy]),
         loyalty(
             -10,
             TargetPlan::NONE,
             &[
-                Instruction::GrantControlledCreaturesThisTurn(Keywords::DEATHTOUCH),
+                Instruction::grant_creatures(CreatureSet::YOURS, Keywords::DEATHTOUCH),
                 Instruction::BoostControlledPermanentsAndGrantTrigger {
                     filter: ControlledPermanentFilter {
                         all_kinds: 1,

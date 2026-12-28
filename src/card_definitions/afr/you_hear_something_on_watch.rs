@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Rouse the Party",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 1,
-                toughness: 1,
-            }],
+            program: &[Instruction::grow_creatures(CreatureSet::YOURS, 1, 1)],
         },
         SpellMode {
             text: "Set Off Traps",

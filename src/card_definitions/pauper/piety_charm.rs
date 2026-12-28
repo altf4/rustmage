@@ -23,18 +23,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Creatures you control gain vigilance until end of turn.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrantCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                keywords: Keywords::VIGILANCE,
-            }],
+            program: &[Instruction::grant_creatures(
+                CreatureSet::YOURS,
+                Keywords::VIGILANCE,
+            )],
         },
     ]),
     ..CardRules::EMPTY

@@ -3,13 +3,8 @@ const LORD: StaticModifier = StaticModifier {
     own_turn: false,
     requires_life_gain: false,
     filter: CreatureFilter {
-        relation: 0,
-        other: false,
         subtype: Some("Hero"),
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
+        ..CreatureFilter::YOURS
     },
     stats: Stats {
         power: 2,

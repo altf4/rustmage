@@ -3,19 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowCreatures {
-            filter: CreatureFilter {
-                relation: 0,
-                other: false,
+        program: &[Instruction::grow_creatures(
+            CreatureSet::Matching(&[CreatureFilter {
                 subtype: Some("Goblin"),
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
-            power: 1,
-            toughness: 1,
-        }],
+                ..CreatureFilter::YOURS
+            }]),
+            1,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

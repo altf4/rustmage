@@ -1,13 +1,4 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
@@ -38,17 +29,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: false,
         once_per_turn: false,
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::GrowCreatures {
-                filter: CREATURES,
-                power: 0,
-                toughness: 5,
-            },
-            Instruction::GrantCreatures {
-                filter: CREATURES,
-                keywords: Keywords::INDESTRUCTIBLE,
-            },
-        ],
+        program: &[Instruction::ModifyCreatures {
+            creatures: CreatureSet::YOURS,
+            power: 0,
+            toughness: 5,
+            keywords: Keywords::INDESTRUCTIBLE,
+        }],
     }],
     ..CardRules::EMPTY
 };

@@ -2,13 +2,8 @@ const BONUS: StaticModifier = StaticModifier {
     own_turn: false,
     requires_life_gain: false,
     filter: CreatureFilter {
-        relation: -1,
-        other: false,
         subtype: Some("Sliver"),
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
+        ..CreatureFilter::ANY
     },
     stats: Stats {
         power: 2,

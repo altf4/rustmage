@@ -2,33 +2,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
-        &[
-            Instruction::GrowCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                power: 3,
-                toughness: 3,
-            },
-            Instruction::GrantCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                keywords: Keywords::TRAMPLE,
-            },
-        ],
+        &[Instruction::ModifyCreatures {
+            creatures: CreatureSet::YOURS,
+            power: 3,
+            toughness: 3,
+            keywords: Keywords::TRAMPLE,
+        }],
     ),
     triggers: &[],
     activated: &[],

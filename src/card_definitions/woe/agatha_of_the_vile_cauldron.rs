@@ -1,13 +1,4 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const OTHER_CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: true,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
@@ -28,17 +19,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::GrowCreatures {
-                filter: OTHER_CREATURES,
-                power: 1,
-                toughness: 1,
-            },
-            Instruction::GrantCreatures {
-                filter: OTHER_CREATURES,
-                keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
-            },
-        ],
+        program: &[Instruction::ModifyCreatures {
+            creatures: CreatureSet::OTHER_YOURS,
+            power: 1,
+            toughness: 1,
+            keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
+        }],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         cycling: false,

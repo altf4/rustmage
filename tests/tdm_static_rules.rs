@@ -144,13 +144,9 @@ const GRANT: KeywordGrant = KeywordGrant {
     condition: Some(StatValue::ControllerEndStep),
     requires_life_gain: false,
     filter: CreatureFilter {
-        relation: 0,
-        other: false,
         subtype: Some("Warrior"),
-        keyword: Keywords::NONE,
-        attacking: false,
         tokens: Some(true),
-        artifact: false,
+        ..CreatureFilter::YOURS
     },
     source_only: false,
     own_turn: false,
@@ -1192,15 +1188,7 @@ fn windcrag_does_not_duplicate_independent_attack_callback_after_its_source_leav
 
 #[test]
 fn windcrag_temporary_grant_still_obeys_a_printed_once_per_turn_trigger_limit() {
-    const FILTER: CreatureFilter = CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    };
+    const FILTER: CreatureFilter = CreatureFilter::YOURS;
     const LIMITED: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
@@ -1240,15 +1228,7 @@ fn windcrag_temporary_grant_still_obeys_a_printed_once_per_turn_trigger_limit() 
 
 #[test]
 fn independent_native_once_per_turn_grants_keep_separate_acquisitions_and_owned_trigger_history() {
-    const FILTER: CreatureFilter = CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    };
+    const FILTER: CreatureFilter = CreatureFilter::YOURS;
     const LIMITED: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
@@ -1389,15 +1369,7 @@ fn independent_native_evolved_trigger_grants_keep_prior_acquired_abilities() {
 
 #[test]
 fn independent_native_granted_and_printed_abilities_at_the_same_index_do_not_share_history() {
-    const FILTER: CreatureFilter = CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    };
+    const FILTER: CreatureFilter = CreatureFilter::YOURS;
     const GRANT: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,

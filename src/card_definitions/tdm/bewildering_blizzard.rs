@@ -4,19 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::NONE),
         &[
             Instruction::Draw(PlayerSet::Controller, 3),
-            Instruction::GrowCreatures {
-                filter: CreatureFilter {
-                    relation: 1,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                power: -3,
-                toughness: 0,
-            },
+            Instruction::grow_creatures(CreatureSet::OPPONENTS, -3, 0),
         ],
     ),
     triggers: &[],

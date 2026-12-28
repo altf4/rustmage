@@ -8,19 +8,10 @@ const CONTROLLED_CREATURES: StatValue = StatValue::Count(CountFilter {
     other: false,
     cards_only: false,
 });
-const CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 const POWER: StaticModifier = StaticModifier {
     own_turn: false,
     requires_life_gain: false,
-    filter: CREATURES,
+    filter: CreatureFilter::YOURS,
     stats: Stats {
         power: 1,
         toughness: 0,
@@ -36,7 +27,7 @@ const fn grant(condition: StatValue, keywords: Keywords) -> KeywordGrant {
     KeywordGrant {
         condition: Some(condition),
         requires_life_gain: false,
-        filter: CREATURES,
+        filter: CreatureFilter::YOURS,
         source_only: false,
         own_turn: false,
         keywords,

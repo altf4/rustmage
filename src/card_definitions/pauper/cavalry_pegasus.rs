@@ -4,18 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrantCreatures {
-            filter: CreatureFilter {
-                relation: -1,
-                other: false,
+        program: &[Instruction::grant_creatures(
+            CreatureSet::Matching(&[CreatureFilter {
                 subtype: Some("Human"),
-                keyword: Keywords::NONE,
                 attacking: true,
-                tokens: None,
-                artifact: false,
-            },
-            keywords: Keywords::FLYING,
-        }],
+                ..CreatureFilter::ANY
+            }]),
+            Keywords::FLYING,
+        )],
     }],
     ..CardRules::EMPTY
 };

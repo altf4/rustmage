@@ -19,13 +19,8 @@ const RULES: CardRules = CardRules {
             first_layer: AbilityLayer::Ability,
             fragments: &[StaticAbilityFragment::CreatureGroupBonus {
                 filters: &[CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
                     artifact: true,
+                    ..CreatureFilter::YOURS
                 }],
                 stats: Stats {
                     power: 1,

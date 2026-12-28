@@ -1,13 +1,4 @@
 // Directly authored from the complete pinned Oracle and XMage implementation.
-const OWN: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::TRAMPLE,
@@ -39,9 +30,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
             program: &[Instruction::PutCreatureCounters {
-                filter: OWN,
+                creatures: CreatureSet::YOURS,
                 kind: CounterKind::PlusOne,
                 amount: 1,
+                remember: false,
             }],
         },
     ],

@@ -3,9 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDamaged,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutOtherControlledCreaturesExceptSource {
+        program: &[Instruction::PutCreatureCounters {
+            creatures: CreatureSet::OTHER_YOURS,
             kind: CounterKind::PlusOne,
             amount: 1,
+            remember: false,
         }],
     }],
     ..CardRules::EMPTY

@@ -9,15 +9,7 @@ const RHONAS: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[Instruction::SnapshotDoubleCreaturePowerAndGrantKeywords {
-            filter: CreatureFilter {
-                relation: 0,
-                other: true,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
+            filter: CreatureFilter::OTHER_YOURS,
             keywords: Keywords::VIGILANCE,
         }],
     }],

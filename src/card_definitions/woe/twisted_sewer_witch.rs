@@ -13,13 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::CreateRolesMatching {
                 token: Card(5248),
                 filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
                     subtype: Some("Rat"),
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
+                    ..CreatureFilter::YOURS
                 },
             },
         ],

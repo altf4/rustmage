@@ -21,13 +21,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 own_turn: false,
                 requires_life_gain: false,
                 filter: CreatureFilter {
-                    relation: 0,
-                    other: true,
                     subtype: Some("Dinosaur"),
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
+                    ..CreatureFilter::OTHER_YOURS
                 },
                 stats: Stats {
                     power: 1,
@@ -41,13 +36,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             own_turn: false,
             requires_life_gain: false,
             filter: CreatureFilter {
-                relation: 0,
-                other: true,
                 subtype: Some("Dinosaur"),
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
+                ..CreatureFilter::OTHER_YOURS
             },
             stats: Stats {
                 power: 1,

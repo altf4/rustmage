@@ -1,11 +1,6 @@
 const OTHER_SATYRS: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: true,
     subtype: Some("Satyr"),
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
+    ..CreatureFilter::OTHER_YOURS
 };
 const HASTE: KeywordGrant = KeywordGrant {
     filter: OTHER_SATYRS,

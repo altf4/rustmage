@@ -21,15 +21,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::BoostControlledPermanents {
-            filter: ControlledPermanentFilter {
-                all_kinds: 1,
-                ..ControlledPermanentFilter::ANY
-            },
-            stats: Stats {
-                power: 1,
-                toughness: 0,
-            },
+        program: &[Instruction::ModifyCreatures {
+            creatures: CreatureSet::YOURS,
+            power: 1,
+            toughness: 0,
             keywords: Keywords::HASTE,
         }],
         cycling: false,

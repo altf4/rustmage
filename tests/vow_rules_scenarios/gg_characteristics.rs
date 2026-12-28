@@ -2,15 +2,7 @@ use crate::support::*;
 use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const OTHER: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: true,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
+const OTHER: CreatureFilter = CreatureFilter::OTHER_YOURS;
 const HUNTER: CardRules = CardRules {
     effect: Effect::Creature(1, 12),
     triggers: &[TriggeredAbility {

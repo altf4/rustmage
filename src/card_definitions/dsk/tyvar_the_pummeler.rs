@@ -1,13 +1,4 @@
 // Directly authored from the paired Oracle and pinned XMage sources.
-const CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
@@ -57,9 +48,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::GrowCreaturesScaled {
-                filter: CREATURES,
+                filter: CreatureFilter::YOURS,
                 excluding_subtype: None,
-                amount: AmountValue::GreatestCreaturePower(CREATURES),
+                amount: AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
                 power: 1,
                 toughness: 1,
             }],

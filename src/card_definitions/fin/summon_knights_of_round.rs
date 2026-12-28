@@ -1,13 +1,4 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const OTHER_CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: true,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 
 const CREATE_KNIGHTS: &[Instruction] = &[Instruction::CreateTokens {
     token: Card(5236),
@@ -35,15 +26,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 5 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::GrowCreatures {
-                    filter: OTHER_CREATURES,
-                    power: 2,
-                    toughness: 2,
-                },
+                Instruction::grow_creatures(CreatureSet::OTHER_YOURS, 2, 2),
                 Instruction::PutCreatureCounters {
-                    filter: OTHER_CREATURES,
+                    creatures: CreatureSet::OTHER_YOURS,
                     kind: CounterKind::Indestructible,
                     amount: 1,
+                    remember: false,
                 },
             ],
         },

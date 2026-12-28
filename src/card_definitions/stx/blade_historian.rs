@@ -4,13 +4,8 @@ const ATTACKERS: KeywordGrant = KeywordGrant {
     source_only: false,
     own_turn: false,
     filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
         attacking: true,
-        tokens: None,
-        artifact: false,
+        ..CreatureFilter::YOURS
     },
     keywords: Keywords::DOUBLE_STRIKE,
 };

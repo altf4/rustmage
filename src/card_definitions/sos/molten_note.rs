@@ -4,15 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
             Instruction::DamageScaled(AmountValue::ManaSpent),
-            Instruction::UntapCreatures(CreatureFilter {
-                relation: 0,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            }),
+            Instruction::UntapCreatures(CreatureFilter::YOURS),
         ],
     ),
     extras: &CardExtras {

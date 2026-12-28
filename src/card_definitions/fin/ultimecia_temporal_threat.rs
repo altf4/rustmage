@@ -5,28 +5,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::TapCreatures(CreatureFilter {
-                relation: 1,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            })],
+            program: &[Instruction::TapCreatures(CreatureFilter::OPPONENTS)],
         },
         TriggeredAbility {
             condition: TriggerCondition::PlayerDamaged {
                 subject: DamageSubject::Creatures {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
+                    filter: CreatureFilter::YOURS,
                     qualification: DamageQualification::Any,
                 },
                 combat_only: true,

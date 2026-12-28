@@ -315,15 +315,7 @@ fn the_main_phase_keyword_grant_places_counters_only_on_its_exact_creatures() {
             TargetPlan::NONE,
             &[
                 Instruction::GrantCreaturesRemembering {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
+                    filter: CreatureFilter::YOURS,
                     keywords: Keywords::INDESTRUCTIBLE,
                 },
                 Instruction::IfCastDuringYourMainPhase { skip: 2 },
@@ -590,11 +582,7 @@ fn graveyard_sweep_exiles_only_current_creature_cards_from_battlefield_arrivals(
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[
-                Instruction::GrowPlayerCreatures {
-                    players: PlayerSet::Each,
-                    power: -2,
-                    toughness: -2,
-                },
+                Instruction::grow_creatures(CreatureSet::ALL, -2, -2),
                 Instruction::ExileCreatureCardsFromBattlefieldThisTurn,
                 Instruction::ExileAllCreatureDeathsThisTurn,
             ],

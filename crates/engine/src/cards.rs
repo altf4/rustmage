@@ -4488,8 +4488,9 @@ pub enum Instruction {
         other: bool,
         keywords: Keywords,
     },
-    ModifyPlayerCreatures {
-        players: PlayerSet,
+    /// Freeze the recipients once for both parts of a temporary boost or penalty.
+    ModifyCreatures {
+        creatures: CreatureSet,
         power: i32,
         toughness: i32,
         keywords: Keywords,
@@ -6172,8 +6173,6 @@ pub enum Instruction {
     GrantPermanentsThisTurn(Keywords),
     /// Grant keywords through cleanup to the permanents that are transformed now.
     GrantControlledTransformedPermanentsThisTurn(Keywords),
-    /// Grant only creatures currently controlled by the resolving controller.
-    GrantControlledCreaturesThisTurn(Keywords),
     /// The source damages the target creature as that creature deals its power to your player.
     DamageTargetAndTakeItsPowerDamage(u16),
     DamageTargetAndController {
@@ -9435,21 +9434,6 @@ pub enum Instruction {
         colors: u8,
     },
     UntapPlayerCreatures(PlayerSet),
-    /// Controlled creatures other than exact objects in the selected target group.
-    PutOtherControlledCreatureCounters {
-        kind: CounterKind,
-        amount: u32,
-    },
-    /// All controlled creatures except the exact source, in one placement event.
-    PutOtherControlledCreaturesExceptSource {
-        kind: CounterKind,
-        amount: u32,
-    },
-    PutPlayerCreatureCounters {
-        players: PlayerSet,
-        kind: CounterKind,
-        amount: u32,
-    },
     /// Put counters on controlled creatures that already have the specified kind.
     PutControlledCreatureCountersWith {
         required: CounterKind,
@@ -9717,10 +9701,6 @@ pub enum Instruction {
         filters: &'static [BattlefieldFilter],
         keywords: Keywords,
     },
-    GrantCreatures {
-        filter: CreatureFilter,
-        keywords: Keywords,
-    },
     /// Grant to the current matching creatures for their current incarnations.
     GrantCreaturesForIncarnation {
         filter: CreatureFilter,
@@ -9770,21 +9750,6 @@ pub enum Instruction {
     GrantControlledTokenKeywordsUntilNextTurn(Keywords),
     /// Freeze current creatures controlled by the selected players until cleanup.
     DoublePlayerCreatureStats(PlayerSet),
-    GrowPlayerCreatures {
-        players: PlayerSet,
-        power: i32,
-        toughness: i32,
-    },
-    /// Freeze controlled creatures other than the exact targets of the selected group.
-    GrowOtherThanTargetedControlledCreatures {
-        power: i32,
-        toughness: i32,
-    },
-    GrowCreatures {
-        filter: CreatureFilter,
-        power: i32,
-        toughness: i32,
-    },
     GrowCreaturesExceptChosenType {
         power: i32,
         toughness: i32,
@@ -10236,15 +10201,12 @@ pub enum Instruction {
         kind: CounterKind,
         amount: u16,
     },
+    /// One simultaneous placement event, remembering exact recipients when needed.
     PutCreatureCounters {
-        filter: CreatureFilter,
+        creatures: CreatureSet,
         kind: CounterKind,
         amount: u32,
-    },
-    PutCreatureCountersAndRemember {
-        filter: CreatureFilter,
-        kind: CounterKind,
-        amount: u32,
+        remember: bool,
     },
     /// Place counters once per permanent in the union of the battlefield filters.
     PutPermanentGroupCounters {
@@ -10276,12 +10238,6 @@ pub enum Instruction {
     PutControlledPermanentCounterBatchWithOthers {
         all: &'static [ControlledPermanentCounterClause],
         other: &'static [ControlledPermanentCounterClause],
-    },
-    /// Apply one simultaneous counter event to the union of live creature clauses.
-    PutCreatureGroupCounters {
-        filters: &'static [CreatureFilter],
-        kind: CounterKind,
-        amount: u32,
     },
     /// Place counters simultaneously on the current creatures declared attacking this turn.
     PutCountersOnCreaturesThatAttackedThisTurn {
@@ -10826,6 +10782,24 @@ pub enum Instruction {
 }
 
 impl Instruction {
+    pub const fn grow_creatures(creatures: CreatureSet, power: i32, toughness: i32) -> Self {
+        Self::ModifyCreatures {
+            creatures,
+            power,
+            toughness,
+            keywords: Keywords::NONE,
+        }
+    }
+
+    pub const fn grant_creatures(creatures: CreatureSet, keywords: Keywords) -> Self {
+        Self::ModifyCreatures {
+            creatures,
+            power: 0,
+            toughness: 0,
+            keywords,
+        }
+    }
+
     /// Target groups are numbered in printed order. Unlike a fight, only the
     /// creatures in the source groups deal damage.
     pub const fn power_damage(sources: &'static [u16], recipient: u16) -> Self {
@@ -11828,6 +11802,24 @@ pub struct ScalingModifier {
     pub stats: Stats,
 }
 
+/// Creatures selected at resolution, in battlefield object order. Multiple
+/// matching clauses still include a creature only once.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CreatureSet {
+    ControlledBy(PlayerSet),
+    Matching(&'static [CreatureFilter]),
+    /// Creatures you control except the exact objects in the selected target group.
+    YoursExceptTargets,
+}
+
+impl CreatureSet {
+    pub const ALL: Self = Self::ControlledBy(PlayerSet::Each);
+    pub const YOURS: Self = Self::ControlledBy(PlayerSet::Controller);
+    pub const OPPONENTS: Self = Self::ControlledBy(PlayerSet::Opponent);
+    pub const OTHER_YOURS: Self = Self::Matching(&[CreatureFilter::OTHER_YOURS]);
+}
+
 /// Predicates depend only on earlier-layer characteristics and combat membership.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -11843,6 +11835,28 @@ pub struct CreatureFilter {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CreatureFilter {
+    pub const ANY: Self = Self {
+        relation: -1,
+        other: false,
+        subtype: None,
+        keyword: Keywords::NONE,
+        attacking: false,
+        tokens: None,
+        artifact: false,
+    };
+    pub const YOURS: Self = Self {
+        relation: 0,
+        ..Self::ANY
+    };
+    pub const OTHER_YOURS: Self = Self {
+        other: true,
+        ..Self::YOURS
+    };
+    pub const OPPONENTS: Self = Self {
+        relation: 1,
+        ..Self::ANY
+    };
+
     #[allow(clippy::too_many_arguments)]
     #[doc(hidden)]
     pub fn matches_characteristics(

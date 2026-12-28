@@ -5,19 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowCreatures {
-                filter: CreatureFilter {
-                    relation: 1,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                power: -1,
-                toughness: -1,
-            }],
+            program: &[Instruction::grow_creatures(CreatureSet::OPPONENTS, -1, -1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),

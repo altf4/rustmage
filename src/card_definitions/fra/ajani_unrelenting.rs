@@ -1,13 +1,4 @@
 // Direct typed rules from pinned Oracle and XMage sources; gated pending integration.
-const OWN: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 const OWN_CREATURES: CountFilter = CountFilter {
     zone: CountZone::Battlefield,
     relation: 0,
@@ -58,17 +49,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         loyalty(
             1,
-            &[
-                Instruction::GrowPlayerCreatures {
-                    players: PlayerSet::Controller,
-                    power: 1,
-                    toughness: 0,
-                },
-                Instruction::GrantCreatures {
-                    filter: OWN,
-                    keywords: Keywords::HASTE,
-                },
-            ],
+            &[Instruction::ModifyCreatures {
+                creatures: CreatureSet::YOURS,
+                power: 1,
+                toughness: 0,
+                keywords: Keywords::HASTE,
+            }],
         ),
         loyalty(
             -2,

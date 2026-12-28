@@ -20,15 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 source_only: true,
                 filter: CastFilter::Any,
                 amount: SpellReductionAmount::CreaturePower {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
+                    filter: CreatureFilter::YOURS,
                     greatest: false,
                 },
                 turn: CostTurn::Any,
@@ -41,15 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             source_only: true,
             filter: CastFilter::Any,
             amount: SpellReductionAmount::CreaturePower {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
+                filter: CreatureFilter::YOURS,
                 greatest: false,
             },
             turn: CostTurn::Any,

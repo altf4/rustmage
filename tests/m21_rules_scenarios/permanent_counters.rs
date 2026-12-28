@@ -29,19 +29,7 @@ const SWEEP: CardRules = CardRules {
         SpellMode {
             text: "Shrink creatures",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowCreatures {
-                filter: CreatureFilter {
-                    relation: -1,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                power: -2,
-                toughness: -2,
-            }],
+            program: &[Instruction::grow_creatures(CreatureSet::ALL, -2, -2)],
         },
     ]),
     ..CardRules::EMPTY

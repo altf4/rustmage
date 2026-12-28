@@ -38,12 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::ModifyPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 2,
-                toughness: 0,
-                keywords: Keywords::NONE,
-            }],
+            program: &[Instruction::grow_creatures(CreatureSet::YOURS, 2, 0)],
             sorcery: false,
             once_per_turn: false,
             exhaust: false,

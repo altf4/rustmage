@@ -1,17 +1,8 @@
-const CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 const REDUCTION: SpellReduction = SpellReduction {
     source_only: true,
     filter: CastFilter::Any,
     amount: SpellReductionAmount::CreaturePower {
-        filter: CREATURES,
+        filter: CreatureFilter::YOURS,
         greatest: true,
     },
     turn: CostTurn::Any,
@@ -34,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::CreatureDiesBatch {
             filter: CreatureFilter {
                 tokens: Some(false),
-                ..CREATURES
+                ..CreatureFilter::YOURS
             },
         },
         targets: TargetPlan::NONE,

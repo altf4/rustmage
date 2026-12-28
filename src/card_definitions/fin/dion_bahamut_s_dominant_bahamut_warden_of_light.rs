@@ -1,16 +1,7 @@
-const CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 const DION_FLYING: KeywordGrant = KeywordGrant {
     condition: None,
     requires_life_gain: false,
-    filter: CREATURES,
+    filter: CreatureFilter::YOURS,
     source_only: true,
     own_turn: true,
     keywords: Keywords::FLYING,
@@ -19,7 +10,7 @@ const KNIGHT_FLYING: KeywordGrant = KeywordGrant {
     filter: CreatureFilter {
         other: true,
         subtype: Some("Knight"),
-        ..CREATURES
+        ..CreatureFilter::YOURS
     },
     source_only: false,
     ..DION_FLYING

@@ -4,14 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 1,
-                toughness: 1,
-            },
-            Instruction::GrantControlledCreaturesThisTurn(Keywords::VIGILANCE),
-        ],
+        program: &[Instruction::ModifyCreatures {
+            creatures: CreatureSet::YOURS,
+            power: 1,
+            toughness: 1,
+            keywords: Keywords::VIGILANCE,
+        }],
     }],
     ..CardRules::EMPTY
 };

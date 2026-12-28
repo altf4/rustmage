@@ -3,13 +3,9 @@ const ATTACKING_VAMPIRES: KeywordGrant = KeywordGrant {
     condition: None,
     requires_life_gain: false,
     filter: CreatureFilter {
-        relation: 0,
-        other: false,
         subtype: Some("Vampire"),
-        keyword: Keywords::NONE,
         attacking: true,
-        tokens: None,
-        artifact: false,
+        ..CreatureFilter::YOURS
     },
     source_only: false,
     own_turn: false,

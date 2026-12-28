@@ -12,15 +12,6 @@ const GREEN_OR_WHITE_CREATURE_CARD: TargetRule = TargetRule::Filtered {
     },
     predicate: &TargetPredicate::Colors(1 | 16),
 };
-const OUR_CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
@@ -43,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::GainLifeScaled(
                     PlayerSet::Controller,
-                    AmountValue::GreatestCreaturePower(OUR_CREATURES),
+                    AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
                 ),
                 Instruction::CreateTokens {
                     token: Card(5302),

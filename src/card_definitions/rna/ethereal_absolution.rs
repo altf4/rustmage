@@ -1,16 +1,7 @@
-const CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 const BLESSING: StaticModifier = StaticModifier {
     own_turn: false,
     requires_life_gain: false,
-    filter: CREATURES,
+    filter: CreatureFilter::YOURS,
     stats: Stats {
         power: 1,
         toughness: 1,
@@ -19,7 +10,7 @@ const BLESSING: StaticModifier = StaticModifier {
 const CURSE: StaticModifier = StaticModifier {
     filter: CreatureFilter {
         relation: 1,
-        ..CREATURES
+        ..CreatureFilter::YOURS
     },
     stats: Stats {
         power: -1,

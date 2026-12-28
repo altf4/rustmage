@@ -12,19 +12,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Creature tokens get -2/-2 until end of turn.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowCreatures {
-                filter: CreatureFilter {
-                    relation: -1,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
+            program: &[Instruction::grow_creatures(
+                CreatureSet::Matching(&[CreatureFilter {
                     tokens: Some(true),
-                    artifact: false,
-                },
-                power: -2,
-                toughness: -2,
-            }],
+                    ..CreatureFilter::ANY
+                }]),
+                -2,
+                -2,
+            )],
         },
     ]),
     ..CardRules::EMPTY

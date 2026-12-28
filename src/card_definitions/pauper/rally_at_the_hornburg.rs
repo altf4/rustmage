@@ -7,18 +7,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 2,
                 tapped: false,
             },
-            Instruction::GrantCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
+            Instruction::grant_creatures(
+                CreatureSet::Matching(&[CreatureFilter {
                     subtype: Some("Human"),
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                keywords: Keywords::HASTE,
-            },
+                    ..CreatureFilter::YOURS
+                }]),
+                Keywords::HASTE,
+            ),
         ],
     ),
     ..CardRules::EMPTY

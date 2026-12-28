@@ -1,13 +1,4 @@
 // Direct typed behavior from complete Oracle and pinned XMage sources.
-const OTHER_YOURS: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: true,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     // Disjoint predicates select the printed ability's branch at the event.
@@ -15,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::CreatureDiesAttackState {
-                filter: OTHER_YOURS,
+                filter: CreatureFilter::OTHER_YOURS,
                 attacking: true,
             },
             targets: TargetPlan::NONE,
@@ -23,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::CreatureDiesAttackState {
-                filter: OTHER_YOURS,
+                filter: CreatureFilter::OTHER_YOURS,
                 attacking: false,
             },
             targets: TargetPlan::NONE,

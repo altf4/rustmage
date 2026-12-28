@@ -21,11 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Creatures you control get +1/+2 until end of turn.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 1,
-                toughness: 2,
-            }],
+            program: &[Instruction::grow_creatures(CreatureSet::YOURS, 1, 2)],
         },
     ]),
     ..CardRules::EMPTY

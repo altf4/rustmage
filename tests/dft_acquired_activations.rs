@@ -308,13 +308,8 @@ fn temporary_target_activation_keeps_the_donor_slot_and_uses_the_recipients_cont
                     Instruction::IfSubject {
                         subject: Subject::Targets,
                         filter: CreatureFilter {
-                            relation: -1,
                             other: true,
-                            subtype: None,
-                            keyword: Keywords::NONE,
-                            attacking: false,
-                            tokens: None,
-                            artifact: false,
+                            ..CreatureFilter::ANY
                         },
                         skip: 1,
                     },

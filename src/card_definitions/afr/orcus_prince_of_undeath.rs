@@ -15,13 +15,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 program: &[
                     Instruction::GrowCreaturesScaled {
                         filter: CreatureFilter {
-                            relation: -1,
                             other: true,
-                            subtype: None,
-                            keyword: Keywords::NONE,
-                            attacking: false,
-                            tokens: None,
-                            artifact: false,
+                            ..CreatureFilter::ANY
                         },
                         excluding_subtype: None,
                         amount: AmountValue::ChosenX,

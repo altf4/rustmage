@@ -18,15 +18,7 @@ const OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CreatureDiesBatch {
-            filter: CreatureFilter {
-                relation: -1,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
+            filter: CreatureFilter::ANY,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::GainLife(PlayerSet::Controller, 1)],

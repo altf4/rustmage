@@ -14,13 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::CreatureDiesFiltered {
                 filter: CreatureFilter {
-                    relation: 0,
-                    other: true,
-                    subtype: None,
                     keyword: Keywords::DEATHTOUCH,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
+                    ..CreatureFilter::OTHER_YOURS
                 },
             },
             targets: TargetPlan::Single(TargetSpec::NONE),

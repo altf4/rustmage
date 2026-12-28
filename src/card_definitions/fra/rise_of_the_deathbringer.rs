@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "All creatures get -3/-3 until end of turn.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Each,
-                power: -3,
-                toughness: -3,
-            }],
+            program: &[Instruction::grow_creatures(CreatureSet::ALL, -3, -3)],
         },
     ]),
     ..CardRules::EMPTY

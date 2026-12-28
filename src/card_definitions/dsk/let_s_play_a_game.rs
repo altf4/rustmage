@@ -2,19 +2,7 @@ const DELIRIUM: StatValue = StatValue::AtLeast {
     value: &StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES,
     minimum: 4,
 };
-const SHRINK: Instruction = Instruction::GrowCreatures {
-    filter: CreatureFilter {
-        relation: 1,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
-    power: -1,
-    toughness: -1,
-};
+const SHRINK: Instruction = Instruction::grow_creatures(CreatureSet::OPPONENTS, -1, -1);
 const DISCARD: Instruction = Instruction::Discard(PlayerSet::Opponent, 2);
 const LOSE: Instruction = Instruction::LoseLife(PlayerSet::Opponent, 3);
 const GAIN: Instruction = Instruction::GainLife(PlayerSet::Controller, 3);

@@ -19,10 +19,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::Destroy,
             Instruction::SelectGroup(1),
-            Instruction::PutPlayerCreatureCounters {
-                players: PlayerSet::Targeted,
+            Instruction::PutCreatureCounters {
+                creatures: CreatureSet::ControlledBy(PlayerSet::Targeted),
                 kind: CounterKind::PlusOne,
                 amount: 1,
+                remember: false,
             },
         ],
     ),

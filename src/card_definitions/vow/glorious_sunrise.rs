@@ -11,22 +11,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Creatures you control get +1/+1 and gain trample until end of turn",
                 targets: TargetPlan::NONE,
-                program: &[
-                    Instruction::GrowCreatures {
-                        filter: CreatureFilter {
-                            relation: 0,
-                            other: false,
-                            subtype: None,
-                            keyword: Keywords::NONE,
-                            attacking: false,
-                            tokens: None,
-                            artifact: false,
-                        },
-                        power: 1,
-                        toughness: 1,
-                    },
-                    Instruction::GrantControlledCreaturesThisTurn(Keywords::TRAMPLE),
-                ],
+                program: &[Instruction::ModifyCreatures {
+                    creatures: CreatureSet::YOURS,
+                    power: 1,
+                    toughness: 1,
+                    keywords: Keywords::TRAMPLE,
+                }],
             },
             SpellMode {
                 text: "Target land gains a green mana ability",
@@ -47,15 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 targets: TargetPlan::NONE,
                 program: &[
                     Instruction::IfAmountAtLeast {
-                        value: AmountValue::GreatestCreaturePower(CreatureFilter {
-                            relation: 0,
-                            other: false,
-                            subtype: None,
-                            keyword: Keywords::NONE,
-                            attacking: false,
-                            tokens: None,
-                            artifact: false,
-                        }),
+                        value: AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
                         minimum: 3,
                         skip: 1,
                     },

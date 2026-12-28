@@ -16,15 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::IfSubject {
                 subject: Subject::Targets,
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
+                filter: CreatureFilter::YOURS,
                 skip: 1,
             },
             Instruction::Draw(PlayerSet::Controller, 2),

@@ -29,8 +29,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                 },
                 Instruction::SelectGroup(1),
-                Instruction::ModifyPlayerCreatures {
-                    players: PlayerSet::Targeted,
+                Instruction::ModifyCreatures {
+                    creatures: CreatureSet::ControlledBy(PlayerSet::Targeted),
                     power: 1,
                     toughness: 1,
                     keywords: Keywords::HASTE,
@@ -131,8 +131,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::ModifyPlayerCreatures {
-                    players: PlayerSet::Targeted,
+                Instruction::ModifyCreatures {
+                    creatures: CreatureSet::ControlledBy(PlayerSet::Targeted),
                     power: 1,
                     toughness: 1,
                     keywords: Keywords::HASTE,
@@ -153,8 +153,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::ModifyPlayerCreatures {
-                    players: PlayerSet::Targeted,
+                Instruction::ModifyCreatures {
+                    creatures: CreatureSet::ControlledBy(PlayerSet::Targeted),
                     power: 1,
                     toughness: 1,
                     keywords: Keywords::HASTE,

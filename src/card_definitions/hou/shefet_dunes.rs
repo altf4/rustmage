@@ -50,17 +50,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..COLORLESS.cost
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::BoostControlledPermanents {
-                filter: ControlledPermanentFilter {
-                    all_kinds: 1,
-                    ..ControlledPermanentFilter::ANY
-                },
-                stats: Stats {
-                    power: 1,
-                    toughness: 1,
-                },
-                keywords: Keywords::NONE,
-            }],
+            program: &[Instruction::grow_creatures(CreatureSet::YOURS, 1, 1)],
             sorcery: true,
             ..COLORLESS
         },

@@ -5,13 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupScaling {
             filters: &[CreatureFilter {
-                relation: 0,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
                 artifact: true,
+                ..CreatureFilter::YOURS
             }],
             value: StatValue::Fixed(1),
             stats: Stats {

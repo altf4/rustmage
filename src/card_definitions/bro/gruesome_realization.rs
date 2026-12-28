@@ -11,11 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Give opposing creatures -1/-1",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Opponent,
-                power: -1,
-                toughness: -1,
-            }],
+            program: &[Instruction::grow_creatures(CreatureSet::OPPONENTS, -1, -1)],
         },
     ]),
     ..CardRules::EMPTY

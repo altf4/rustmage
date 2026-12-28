@@ -3,8 +3,8 @@ const SPIRIT: Instruction = Instruction::CreateTokens {
     amount: 1,
     tapped: false,
 };
-const RALLY: Instruction = Instruction::ModifyPlayerCreatures {
-    players: PlayerSet::Controller,
+const RALLY: Instruction = Instruction::ModifyCreatures {
+    creatures: CreatureSet::YOURS,
     power: 1,
     toughness: 0,
     keywords: Keywords::INDESTRUCTIBLE.union(Keywords::HASTE),

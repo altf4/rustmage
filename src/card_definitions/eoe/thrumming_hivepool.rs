@@ -59,13 +59,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     condition: None,
                     requires_life_gain: false,
                     filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
                         subtype: Some("Sliver"),
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
+                        ..CreatureFilter::YOURS
                     },
                     source_only: false,
                     own_turn: false,
@@ -79,13 +74,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: None,
             requires_life_gain: false,
             filter: CreatureFilter {
-                relation: 0,
-                other: false,
                 subtype: Some("Sliver"),
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
+                ..CreatureFilter::YOURS
             },
             source_only: false,
             own_turn: false,

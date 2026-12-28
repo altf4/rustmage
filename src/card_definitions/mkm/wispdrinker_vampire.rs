@@ -24,15 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         once_per_turn: false,
         targets: TargetPlan::NONE,
         program: &[Instruction::GrantCreaturesWithPowerAtMost {
-            filter: CreatureFilter {
-                relation: 0,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
+            filter: CreatureFilter::YOURS,
             maximum: 2,
             keywords: Keywords::DEATHTOUCH.union(Keywords::LIFELINK),
         }],

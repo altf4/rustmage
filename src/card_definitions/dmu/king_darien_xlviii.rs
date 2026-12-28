@@ -16,15 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                relation: 0,
-                other: true,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS],
             stats: Stats {
                 power: 1,
                 toughness: 1,
@@ -60,13 +52,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             program: &[Instruction::GrantCreatureKeywordAbilities {
                 filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
                     tokens: Some(true),
-                    artifact: false,
+                    ..CreatureFilter::YOURS
                 },
                 keywords: Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
             }],

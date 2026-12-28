@@ -3,19 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowCreatures {
-            filter: CreatureFilter {
-                relation: 1,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
-            power: -4,
-            toughness: 0,
-        }],
+        program: &[Instruction::grow_creatures(CreatureSet::OPPONENTS, -4, 0)],
     }],
     extras: &CardExtras {
         adventure_identity: Some("Sea Hag // Aquatic Ingress"),

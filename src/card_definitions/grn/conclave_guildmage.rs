@@ -13,7 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrantControlledCreaturesThisTurn(
+            program: &[Instruction::grant_creatures(
+                CreatureSet::YOURS,
                 Keywords::TRAMPLE,
             )],
             sorcery: false,

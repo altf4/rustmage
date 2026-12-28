@@ -2,15 +2,7 @@ const SCALES: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,
     fragments: &[StaticAbilityFragment::CreatureCounterScaling {
-        filter: CreatureFilter {
-            relation: 1,
-            other: false,
-            subtype: None,
-            keyword: Keywords::NONE,
-            attacking: false,
-            tokens: None,
-            artifact: false,
-        },
+        filter: CreatureFilter::OPPONENTS,
         kind: CounterKind::Slime,
         stats: Stats {
             power: -1,

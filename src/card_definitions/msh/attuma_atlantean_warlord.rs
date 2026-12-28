@@ -3,13 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttackPlayer(CreatureFilter {
-            relation: 0,
-            other: false,
             subtype: Some("Merfolk"),
-            keyword: Keywords::NONE,
-            attacking: false,
-            tokens: None,
-            artifact: false,
+            ..CreatureFilter::YOURS
         }),
         targets: TargetPlan::NONE,
         program: &[Instruction::Draw(PlayerSet::Controller, 1)],
@@ -23,13 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 own_turn: false,
                 requires_life_gain: false,
                 filter: CreatureFilter {
-                    relation: 0,
-                    other: true,
                     subtype: Some("Merfolk"),
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
+                    ..CreatureFilter::OTHER_YOURS
                 },
                 stats: Stats {
                     power: 1,
@@ -43,13 +33,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             own_turn: false,
             requires_life_gain: false,
             filter: CreatureFilter {
-                relation: 0,
-                other: true,
                 subtype: Some("Merfolk"),
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
+                ..CreatureFilter::OTHER_YOURS
             },
             stats: Stats {
                 power: 1,

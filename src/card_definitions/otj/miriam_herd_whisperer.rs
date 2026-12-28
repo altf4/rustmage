@@ -4,13 +4,8 @@ const fn hexproof_on_your_turn(subtype: &'static str) -> KeywordGrant {
         condition: None,
         requires_life_gain: false,
         filter: CreatureFilter {
-            relation: 0,
-            other: false,
             subtype: Some(subtype),
-            keyword: Keywords::NONE,
-            attacking: false,
-            tokens: None,
-            artifact: false,
+            ..CreatureFilter::YOURS
         },
         source_only: false,
         own_turn: true,

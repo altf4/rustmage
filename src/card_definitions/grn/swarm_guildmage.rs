@@ -13,14 +13,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::GrowPlayerCreatures {
-                    players: PlayerSet::Controller,
-                    power: 1,
-                    toughness: 0,
-                },
-                Instruction::GrantControlledCreaturesThisTurn(Keywords::MENACE),
-            ],
+            program: &[Instruction::ModifyCreatures {
+                creatures: CreatureSet::YOURS,
+                power: 1,
+                toughness: 0,
+                keywords: Keywords::MENACE,
+            }],
             sorcery: false,
             cycling: false,
             exhaust: false,

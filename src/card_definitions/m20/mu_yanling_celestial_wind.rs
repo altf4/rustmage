@@ -52,19 +52,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
 
-            program: &[Instruction::GrowCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
+            program: &[Instruction::grow_creatures(
+                CreatureSet::Matching(&[CreatureFilter {
                     keyword: Keywords::FLYING,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                power: 5,
-                toughness: 5,
-            }],
+                    ..CreatureFilter::YOURS
+                }]),
+                5,
+                5,
+            )],
             ..LOYALTY
         },
     ],

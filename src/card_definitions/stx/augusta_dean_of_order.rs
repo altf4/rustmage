@@ -1,15 +1,6 @@
-const YOUR_CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 const OTHERS: CreatureFilter = CreatureFilter {
     other: true,
-    ..YOUR_CREATURES
+    ..CreatureFilter::YOURS
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
@@ -53,7 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::UntapCreatures(YOUR_CREATURES),
+            Instruction::UntapCreatures(CreatureFilter::YOURS),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::TapAnyUntappedPermanents,
                 players: PlayerSet::Controller,

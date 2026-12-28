@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::TransformTarget,
-            Instruction::GrantControlledCreaturesThisTurn(Keywords::TRAMPLE),
+            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::TRAMPLE),
         ],
     ),
     ..CardRules::EMPTY

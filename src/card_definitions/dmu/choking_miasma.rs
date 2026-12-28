@@ -16,19 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     max_mana: u32::MAX,
                 },
             },
-            Instruction::GrowCreatures {
-                filter: CreatureFilter {
-                    relation: -1,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                power: -2,
-                toughness: -2,
-            },
+            Instruction::grow_creatures(CreatureSet::ALL, -2, -2),
         ],
     ),
     extras: &CardExtras {

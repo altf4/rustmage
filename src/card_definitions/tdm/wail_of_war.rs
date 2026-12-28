@@ -6,11 +6,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
                 opponent_only: true,
             })),
-            program: &[Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Targeted,
-                power: -1,
-                toughness: -1,
-            }],
+            program: &[Instruction::grow_creatures(
+                CreatureSet::ControlledBy(PlayerSet::Targeted),
+                -1,
+                -1,
+            )],
         },
         SpellMode {
             text: "Return up to two target creature cards from your graveyard to your hand.",

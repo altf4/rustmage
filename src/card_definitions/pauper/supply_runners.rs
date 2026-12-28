@@ -4,17 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec::NONE),
         program: &[Instruction::PutCreatureCounters {
-            filter: CreatureFilter {
-                relation: 0,
-                other: true,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
+            creatures: CreatureSet::OTHER_YOURS,
             kind: CounterKind::PlusOne,
             amount: 1,
+            remember: false,
         }],
     }],
     ..CardRules::EMPTY

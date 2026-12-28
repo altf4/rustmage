@@ -9,15 +9,7 @@ const RECOVER: Instruction = Instruction::SelectMilled(MilledSelectionSpec {
 });
 const DEPLOY: Instruction = Instruction::PutHandCreatures { maximum: 2 };
 const PROTECT: Instruction = Instruction::GrantCreaturesWithPowerAtLeast {
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
+    filter: CreatureFilter::YOURS,
     minimum: 4,
     keywords: Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
 };

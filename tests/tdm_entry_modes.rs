@@ -9,15 +9,7 @@ use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::engine::*;
 
 const MODES: &[&str] = &["Jeskai", "Temur"];
-const OWN_CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
+const OWN_CREATURES: CreatureFilter = CreatureFilter::YOURS;
 const BONUS: StaticModifier = StaticModifier {
     own_turn: false,
     requires_life_gain: false,

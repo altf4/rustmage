@@ -29,15 +29,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             2,
             TargetPlan::NONE,
-            &[Instruction::BoostControlledPermanents {
-                filter: ControlledPermanentFilter {
-                    all_kinds: 1,
-                    ..ControlledPermanentFilter::ANY
-                },
-                stats: Stats {
-                    power: 1,
-                    toughness: 1,
-                },
+            &[Instruction::ModifyCreatures {
+                creatures: CreatureSet::YOURS,
+                power: 1,
+                toughness: 1,
                 keywords: Keywords::HASTE,
             }],
         ),
@@ -46,18 +41,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             -8,
             TargetPlan::NONE,
             &[
-                Instruction::PutCreatureCountersAndRemember {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
+                Instruction::PutCreatureCounters {
+                    creatures: CreatureSet::YOURS,
                     kind: CounterKind::PlusOne,
                     amount: 3,
+                    remember: true,
                 },
                 Instruction::GrantRememberedCreatures(Keywords::TRAMPLE),
             ],

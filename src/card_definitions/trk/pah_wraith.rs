@@ -6,15 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
         program: &[Instruction::GrowCreaturesScaled {
-            filter: CreatureFilter {
-                relation: 0,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
+            filter: CreatureFilter::YOURS,
             excluding_subtype: None,
             amount: AmountValue::Stat(StatValue::DistinctNames(CountFilter {
                 zone: CountZone::Battlefield,

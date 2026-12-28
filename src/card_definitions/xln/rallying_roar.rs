@@ -2,17 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::BoostControlledPermanents {
-                filter: ControlledPermanentFilter {
-                    all_kinds: 1,
-                    ..ControlledPermanentFilter::ANY
-                },
-                stats: Stats {
-                    power: 1,
-                    toughness: 1,
-                },
-                keywords: Keywords::NONE,
-            },
+            Instruction::grow_creatures(CreatureSet::YOURS, 1, 1),
             Instruction::UntapPlayerCreatures(PlayerSet::Controller),
         ],
     ),

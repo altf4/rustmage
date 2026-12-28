@@ -177,15 +177,7 @@ fn optional_noncreature_payment_is_exact_and_committed_as_one_batch() {
     }
 }
 
-const CONTROLLED: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
+const CONTROLLED: CreatureFilter = CreatureFilter::YOURS;
 
 const RESTRICTION: CombatRestriction = CombatRestriction {
     subject: Subject::Source,

@@ -10,13 +10,8 @@ const RAT: Card = Card::from_catalogue_id(5323);
 const SIZED_DEATH_TOKEN: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::CreatureDiesBatch {
         filter: CreatureFilter {
-            relation: 0,
-            other: false,
-            subtype: None,
-            keyword: Keywords::NONE,
-            attacking: false,
             tokens: Some(false),
-            artifact: false,
+            ..CreatureFilter::YOURS
         },
     },
     targets: TargetPlan::NONE,

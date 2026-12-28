@@ -17,22 +17,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::CreatureGroupBonus {
                 filters: &[
                     CreatureFilter {
-                        relation: 0,
-                        other: true,
                         subtype: Some("Ninja"),
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
+                        ..CreatureFilter::OTHER_YOURS
                     },
                     CreatureFilter {
-                        relation: 0,
-                        other: true,
                         subtype: Some("Rogue"),
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
+                        ..CreatureFilter::OTHER_YOURS
                     },
                 ],
                 stats: Stats {

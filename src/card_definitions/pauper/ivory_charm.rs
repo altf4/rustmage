@@ -3,19 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "All creatures get -2/-0 until end of turn.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowCreatures {
-                filter: CreatureFilter {
-                    relation: -1,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                power: -2,
-                toughness: 0,
-            }],
+            program: &[Instruction::grow_creatures(CreatureSet::ALL, -2, 0)],
         },
         SpellMode {
             text: "Tap target creature.",

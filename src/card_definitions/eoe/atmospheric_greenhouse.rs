@@ -32,10 +32,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutPlayerCreatureCounters {
-            players: PlayerSet::Controller,
+        program: &[Instruction::PutCreatureCounters {
+            creatures: CreatureSet::YOURS,
             kind: CounterKind::PlusOne,
             amount: 1,
+            remember: false,
         }],
     }],
     activated: &[ActivatedAbility {

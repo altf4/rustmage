@@ -1,12 +1,3 @@
-const OWN_CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::HASTE,
@@ -14,12 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GrantCreatures {
-                filter: OWN_CREATURES,
-                keywords: Keywords::TRAMPLE,
-            },
+            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::TRAMPLE),
             Instruction::GrowCreaturesScaled {
-                filter: OWN_CREATURES,
+                filter: CreatureFilter::YOURS,
                 excluding_subtype: None,
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,

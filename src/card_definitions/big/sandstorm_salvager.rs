@@ -31,30 +31,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::PutCreatureCounters {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
+                creatures: CreatureSet::Matching(&[CreatureFilter {
                     tokens: Some(true),
-                    artifact: false,
-                },
+                    ..CreatureFilter::YOURS
+                }]),
                 kind: CounterKind::PlusOne,
                 amount: 1,
+                remember: false,
             },
-            Instruction::GrantCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
+            Instruction::grant_creatures(
+                CreatureSet::Matching(&[CreatureFilter {
                     tokens: Some(true),
-                    artifact: false,
-                },
-                keywords: Keywords::TRAMPLE,
-            },
+                    ..CreatureFilter::YOURS
+                }]),
+                Keywords::TRAMPLE,
+            ),
         ],
         sorcery: false,
         once_per_turn: false,

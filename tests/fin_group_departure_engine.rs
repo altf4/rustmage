@@ -17,15 +17,7 @@ const ARTIFICERS: CountFilter = CountFilter {
     other: false,
     cards_only: false,
 };
-const CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
+const CREATURES: CreatureFilter = CreatureFilter::YOURS;
 const ARTIFICER_BONUS: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     static_groups: &[StaticAbilityGroup {

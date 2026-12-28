@@ -2,11 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow_creatures(CreatureSet::YOURS, 1, 1),
             Instruction::IfKicked { skip: 1 },
             Instruction::GrowPermanentGroup {
                 filters: &[BattlefieldFilter {

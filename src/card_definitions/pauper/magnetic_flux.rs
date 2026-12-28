@@ -1,18 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GrantCreatures {
-            filter: CreatureFilter {
-                relation: 0,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
+        &[Instruction::grant_creatures(
+            CreatureSet::Matching(&[CreatureFilter {
                 artifact: true,
-            },
-            keywords: Keywords::FLYING,
-        }],
+                ..CreatureFilter::YOURS
+            }]),
+            Keywords::FLYING,
+        )],
     ),
     ..CardRules::EMPTY
 };

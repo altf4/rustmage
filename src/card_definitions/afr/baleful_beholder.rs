@@ -27,18 +27,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Fear Ray",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::BoostControlledPermanents {
-                    filter: ControlledPermanentFilter {
-                        all_kinds: 1,
-                        legendary: false,
-                        subtype: None,
-                    },
-                    stats: Stats {
-                        power: 0,
-                        toughness: 0,
-                    },
-                    keywords: Keywords::MENACE,
-                }],
+                program: &[Instruction::grant_creatures(
+                    CreatureSet::YOURS,
+                    Keywords::MENACE,
+                )],
             },
         ])],
     }],

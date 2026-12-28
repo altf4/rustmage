@@ -1,13 +1,4 @@
 const KEYWORDS: Keywords = Keywords::REACH.union(Keywords::VIGILANCE);
-const OTHER_OWN: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: true,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -16,19 +7,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCreatureGroupCounters {
-                filters: &[
+            Instruction::PutCreatureCounters {
+                creatures: CreatureSet::Matching(&[
                     CreatureFilter {
                         tokens: Some(true),
-                        ..OTHER_OWN
+                        ..CreatureFilter::OTHER_YOURS
                     },
                     CreatureFilter {
                         subtype: Some("Rabbit"),
-                        ..OTHER_OWN
+                        ..CreatureFilter::OTHER_YOURS
                     },
-                ],
+                ]),
                 kind: CounterKind::PlusOne,
                 amount: 1,
+                remember: false,
             },
             Instruction::If {
                 guard: StepGuard::Threshold {

@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowPlayerCreatures {
-            players: PlayerSet::Controller,
-            power: 3,
-            toughness: 0,
-        }],
+        program: &[Instruction::grow_creatures(CreatureSet::YOURS, 3, 0)],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

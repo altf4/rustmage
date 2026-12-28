@@ -22,13 +22,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::GainLifeScaled(
                 PlayerSet::Controller,
                 AmountValue::GreatestCreaturePower(CreatureFilter {
-                    relation: 0,
-                    other: false,
                     subtype: Some("Giant"),
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
+                    ..CreatureFilter::YOURS
                 }),
             )],
         },

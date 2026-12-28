@@ -12,15 +12,7 @@ const GROUPS: &[StaticAbilityGroup] = &[
         line: 1,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupScaling {
-            filters: &[CreatureFilter {
-                relation: 0,
-                other: true,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS],
             value: StatValue::AtLeast {
                 value: &StatValue::SourceCounters(CounterKind::Charge),
                 minimum: 2,

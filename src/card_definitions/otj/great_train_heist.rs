@@ -6,21 +6,10 @@ const IF_YOUR_COMBAT: Instruction = Instruction::If {
     skip: 1,
 };
 const EXTRA_COMBAT: Instruction = Instruction::AdditionalCombat;
-const GROW: Instruction = Instruction::GrowPlayerCreatures {
-    players: PlayerSet::Controller,
+const BOOST: Instruction = Instruction::ModifyCreatures {
+    creatures: CreatureSet::YOURS,
     power: 1,
     toughness: 0,
-};
-const FIRST_STRIKE: Instruction = Instruction::GrantCreatures {
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
     keywords: Keywords::FIRST_STRIKE,
 };
 const OPPONENT: TargetPlan = one(TargetRule::Player {
@@ -46,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Give your creatures +1/+0 and first strike",
             targets: TargetPlan::NONE,
-            program: &[GROW, FIRST_STRIKE],
+            program: &[BOOST],
         },
         SpellMode {
             text: "Create Treasures for combat damage to target opponent",
@@ -56,7 +45,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Untap and add combat + Give +1/+0 and first strike",
             targets: TargetPlan::NONE,
-            program: &[UNTAP, IF_YOUR_COMBAT, EXTRA_COMBAT, GROW, FIRST_STRIKE],
+            program: &[UNTAP, IF_YOUR_COMBAT, EXTRA_COMBAT, BOOST],
         },
         SpellMode {
             text: "Untap and add combat + Combat damage Treasures",
@@ -66,19 +55,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Give +1/+0 and first strike + Combat damage Treasures",
             targets: OPPONENT,
-            program: &[GROW, FIRST_STRIKE, DAMAGE_CALLBACK],
+            program: &[BOOST, DAMAGE_CALLBACK],
         },
         SpellMode {
             text: "Untap and add combat + Give +1/+0 and first strike + Combat damage Treasures",
             targets: OPPONENT,
-            program: &[
-                UNTAP,
-                IF_YOUR_COMBAT,
-                EXTRA_COMBAT,
-                GROW,
-                FIRST_STRIKE,
-                DAMAGE_CALLBACK,
-            ],
+            program: &[UNTAP, IF_YOUR_COMBAT, EXTRA_COMBAT, BOOST, DAMAGE_CALLBACK],
         },
     ]),
     mode_costs: Some(&[

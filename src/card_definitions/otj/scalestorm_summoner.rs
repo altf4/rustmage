@@ -1,13 +1,3 @@
-const CONTROLLED_CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
@@ -15,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::IfAmountAtLeast {
-                value: AmountValue::GreatestCreaturePower(CONTROLLED_CREATURES),
+                value: AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
                 minimum: 4,
                 skip: 1,
             },

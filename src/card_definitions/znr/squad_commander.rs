@@ -21,14 +21,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             },
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::GrowPlayerCreatures {
-                    players: PlayerSet::Controller,
-                    power: 1,
-                    toughness: 0,
-                },
-                Instruction::GrantControlledCreaturesThisTurn(Keywords::INDESTRUCTIBLE),
-            ],
+            program: &[Instruction::ModifyCreatures {
+                creatures: CreatureSet::YOURS,
+                power: 1,
+                toughness: 0,
+                keywords: Keywords::INDESTRUCTIBLE,
+            }],
         },
     ],
     ..CardRules::EMPTY

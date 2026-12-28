@@ -3,12 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfKicked,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModifyPlayerCreatures {
-            players: PlayerSet::Controller,
-            power: 0,
-            toughness: 0,
-            keywords: Keywords::MENACE,
-        }],
+        program: &[Instruction::grant_creatures(
+            CreatureSet::YOURS,
+            Keywords::MENACE,
+        )],
     }],
     extras: &CardExtras {
         kicker_cost: Some(ManaCost {

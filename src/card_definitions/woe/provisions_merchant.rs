@@ -29,31 +29,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         subtype: Some("Food"),
                     },
                     amount: 1,
-                    optional_skip: Some(2),
+                    optional_skip: Some(1),
                 },
-                Instruction::GrowCreatures {
-                    filter: CreatureFilter {
-                        relation: -1,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
+                Instruction::ModifyCreatures {
+                    creatures: CreatureSet::Matching(&[CreatureFilter {
                         attacking: true,
-                        tokens: None,
-                        artifact: false,
-                    },
+                        ..CreatureFilter::ANY
+                    }]),
                     power: 1,
                     toughness: 1,
-                },
-                Instruction::GrantCreatures {
-                    filter: CreatureFilter {
-                        relation: -1,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: true,
-                        tokens: None,
-                        artifact: false,
-                    },
                     keywords: Keywords::TRAMPLE,
                 },
             ],

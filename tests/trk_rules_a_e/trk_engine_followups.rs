@@ -87,10 +87,11 @@ const DRAW_ONE_THRESHOLD: CardRules = CardRules {
                 minimum: 2,
                 skip: 1,
             },
-            Instruction::PutPlayerCreatureCounters {
-                players: PlayerSet::Controller,
+            Instruction::PutCreatureCounters {
+                creatures: CreatureSet::YOURS,
                 kind: CounterKind::PlusOne,
                 amount: 2,
+                remember: false,
             },
         ],
     ),
@@ -105,10 +106,11 @@ const DRAW_TWO_THRESHOLD: CardRules = CardRules {
                 minimum: 2,
                 skip: 1,
             },
-            Instruction::PutPlayerCreatureCounters {
-                players: PlayerSet::Controller,
+            Instruction::PutCreatureCounters {
+                creatures: CreatureSet::YOURS,
                 kind: CounterKind::PlusOne,
                 amount: 2,
+                remember: false,
             },
         ],
     ),

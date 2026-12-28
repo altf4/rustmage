@@ -6,33 +6,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::GrowCreatures {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: true,
-                        subtype: Some("Dinosaur"),
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
-                    power: 1,
-                    toughness: 1,
-                },
-                Instruction::GrantCreatures {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: true,
-                        subtype: Some("Dinosaur"),
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
-                    keywords: Keywords::FLYING,
-                },
-            ],
+            program: &[Instruction::ModifyCreatures {
+                creatures: CreatureSet::Matching(&[CreatureFilter {
+                    subtype: Some("Dinosaur"),
+                    ..CreatureFilter::OTHER_YOURS
+                }]),
+                power: 1,
+                toughness: 1,
+                keywords: Keywords::FLYING,
+            }],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,

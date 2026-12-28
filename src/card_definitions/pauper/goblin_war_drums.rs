@@ -8,15 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             KeywordGrant {
                 condition: None,
                 requires_life_gain: false,
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
+                filter: CreatureFilter::YOURS,
                 source_only: false,
                 own_turn: false,
                 keywords: Keywords::MENACE,
@@ -27,15 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         keyword_grants: &[KeywordGrant {
             condition: None,
             requires_life_gain: false,
-            filter: CreatureFilter {
-                relation: 0,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
+            filter: CreatureFilter::YOURS,
             source_only: false,
             own_turn: false,
             keywords: Keywords::MENACE,

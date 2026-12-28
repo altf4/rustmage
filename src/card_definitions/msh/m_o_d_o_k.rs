@@ -10,15 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticModifier {
                 own_turn: false,
                 requires_life_gain: false,
-                filter: CreatureFilter {
-                    relation: 1,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
+                filter: CreatureFilter::OPPONENTS,
                 stats: Stats {
                     power: -1,
                     toughness: -1,
@@ -57,15 +49,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         static_modifiers: &[StaticModifier {
             own_turn: false,
             requires_life_gain: false,
-            filter: CreatureFilter {
-                relation: 1,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
+            filter: CreatureFilter::OPPONENTS,
             stats: Stats {
                 power: -1,
                 toughness: -1,

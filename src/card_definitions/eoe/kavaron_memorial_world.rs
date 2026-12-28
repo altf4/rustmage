@@ -46,16 +46,6 @@ const BASE_MANA: ActivatedAbility = ActivatedAbility {
     once_per_turn: false,
 };
 
-const YOUR_CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::Always,
@@ -89,13 +79,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                     tapped: false,
                 },
-                Instruction::GrowCreatures {
-                    filter: YOUR_CREATURES,
+                Instruction::ModifyCreatures {
+                    creatures: CreatureSet::YOURS,
                     power: 1,
                     toughness: 0,
-                },
-                Instruction::GrantCreatures {
-                    filter: YOUR_CREATURES,
                     keywords: Keywords::HASTE,
                 },
             ],

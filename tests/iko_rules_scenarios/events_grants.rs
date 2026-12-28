@@ -34,13 +34,8 @@ const GRANT: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const FILTER: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: true,
     subtype: Some("Human"),
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
+    ..CreatureFilter::OTHER_YOURS
 };
 const LORD: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

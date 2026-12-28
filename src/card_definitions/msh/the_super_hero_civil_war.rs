@@ -1,13 +1,4 @@
 // Exact-source Saga control followed by frozen EOT boosts and an optional fight.
-const OWN: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
@@ -26,17 +17,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::GrowCreatures {
-                    filter: OWN,
-                    power: 1,
-                    toughness: 1,
-                },
-                Instruction::GrantCreatures {
-                    filter: OWN,
-                    keywords: Keywords::VIGILANCE,
-                },
-            ],
+            program: &[Instruction::ModifyCreatures {
+                creatures: CreatureSet::YOURS,
+                power: 1,
+                toughness: 1,
+                keywords: Keywords::VIGILANCE,
+            }],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },

@@ -10,13 +10,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 own_turn: false,
                 requires_life_gain: false,
                 filter: CreatureFilter {
-                    relation: 0,
-                    other: true,
                     subtype: Some("Villain"),
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
+                    ..CreatureFilter::OTHER_YOURS
                 },
                 stats: Stats {
                     power: 2,
@@ -60,13 +55,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             own_turn: false,
             requires_life_gain: false,
             filter: CreatureFilter {
-                relation: 0,
-                other: true,
                 subtype: Some("Villain"),
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
+                ..CreatureFilter::OTHER_YOURS
             },
             stats: Stats {
                 power: 2,
