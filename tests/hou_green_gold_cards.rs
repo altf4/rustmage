@@ -1378,6 +1378,7 @@ fn nissa_genesis_mage_untaps_a_target_union_once_and_recruits_from_ten() {
         Zone::Battlefield,
     );
     let forest = put(&mut game, player, "Forest", Zone::Battlefield);
+    let plains = put(&mut game, player, "Plains", Zone::Battlefield);
     let creature = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
     let recruit = put(&mut game, player, "Harrier Naga", Zone::Library);
     let land = put(&mut game, player, "Desert of the True", Zone::Library);
@@ -1391,6 +1392,7 @@ fn nissa_genesis_mage_untaps_a_target_union_once_and_recruits_from_ten() {
 
     let mut untap = game.clone();
     act(&mut untap, Action::TapMana { card: forest });
+    act(&mut untap, Action::TapMana { card: plains });
     untap.add_counter(forest, CounterKind::Stun, 1);
     act(
         &mut untap,
@@ -1403,7 +1405,7 @@ fn nissa_genesis_mage_untaps_a_target_union_once_and_recruits_from_ten() {
     target(&mut untap, Target::Card(forest));
     act(&mut untap, Action::FinishTargets);
     target(&mut untap, Target::Card(forest));
-    act(&mut untap, Action::FinishTargets);
+    target(&mut untap, Target::Card(plains));
     if matches!(untap.state.pending, Pending::PayCosts { .. }) {
         pay(&mut untap);
     }
@@ -1411,6 +1413,7 @@ fn nissa_genesis_mage_untaps_a_target_union_once_and_recruits_from_ten() {
     assert_eq!(untap.counter_count(nissa, CounterKind::Loyalty), 7);
     assert_eq!(untap.counter_count(forest, CounterKind::Stun), 0);
     assert!(untap.object_view(forest).tapped);
+    assert!(!untap.object_view(plains).tapped);
 
     let mut boost = game.clone();
     activate(&mut boost, nissa, 1, &[Target::Card(creature)]);
