@@ -168,3 +168,52 @@ fn a_separate_generic_cost_defers_the_loyalty_debit_until_payment() {
     settle(&mut game);
     assert!(game.object_view(vehicle).kinds & 1 != 0);
 }
+
+#[test]
+fn loyalty_crew_menu_funding_work_scales_with_the_board_once() {
+    fn menu_cutoff(walkers: usize) -> usize {
+        let actor = Player::P0;
+        let definition = Card::from_name("Irontread Crusher").unwrap();
+        let _fixture = fixture_rules::activate(&[(definition, &VEHICLE)]);
+        let mut game = scenario(actor);
+        let vehicle = spawn(&mut game, actor, definition, Zone::Battlefield);
+        put(&mut game, actor, "Mirror Box", Zone::Battlefield);
+        let sources: Vec<_> = (0..walkers)
+            .map(|_| {
+                let walker = put(&mut game, actor, "Gideon of the Trials", Zone::Battlefield);
+                game.add_counter(walker, CounterKind::Loyalty, 1);
+                game.object_ref(walker)
+            })
+            .collect();
+        act(&mut game, crew(vehicle));
+        let options = game.legal_actions();
+        assert_eq!(
+            options
+                .iter()
+                .filter_map(|action| match action {
+                    Action::ChooseAdditionalCost { object } => Some(*object),
+                    _ => None,
+                })
+                .collect::<Vec<_>>(),
+            sources,
+        );
+        let last = Action::ChooseAdditionalCost {
+            object: *sources.last().unwrap(),
+        };
+        let (mut low, mut high) = (0, 1 << 24);
+        while low < high {
+            let next = (low + high) / 2;
+            Game::limit_next_legality_check(next);
+            if game.legal_action_space().choices.contains(&last) {
+                high = next;
+            } else {
+                low = next + 1;
+            }
+        }
+        low
+    }
+
+    let small = menu_cutoff(32);
+    let wide = menu_cutoff(96);
+    assert!(wide <= small * 4, "crew menu work grew {small} → {wide}");
+}
