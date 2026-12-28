@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::DrawScaled(
             PlayerSet::Controller,
-            AmountValue::Stat(StatValue::ControlledCreaturePowerCount { minimum: 3 }),
+            AmountValue::ControlledCreaturePowerCount { minimum: 3 },
         )],
     ),
     extras: &CardExtras {
