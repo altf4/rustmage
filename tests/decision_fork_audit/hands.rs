@@ -67,6 +67,7 @@ hand_cases! {
     RevealSubset() => [RevealTargetHandSubsetDiscard(AmountValue::Fixed(2))],
     RevealSubsetForControlledCast() => [RevealHandForControlledCast(AmountValue::Fixed(2))],
     DiscardRevealedKinds(kinds) => [RevealTargetHandChoose { kinds: 1, exile: false }],
+    DiscardRevealedNonlegendaryNonland() => [RevealTargetHandDiscardNonlegendaryNonland],
     MayDiscardRevealedNonland() => [RevealTargetHandMayDiscardNonland { skip_if_chosen: 0 }],
     MayDiscardRevealedKinds(kinds) => [RevealTargetHandMayDiscard { kinds: 1, skip_if_chosen: 0 }],
     ExileRevealedKinds(kinds) => [RevealTargetHandChoose { kinds: 1, exile: true }],
