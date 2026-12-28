@@ -173,11 +173,81 @@ fn binding_exiles_a_nonland_and_prohibits_its_name_until_the_exact_binding_leave
     game.state.active = O;
     game.state.priority = O;
     reject(&mut game, Action::AnnounceCast { card: copy });
+    let mut transferred = game.clone();
+    let friendly_copy = hand(&mut transferred, "Grizzly Bears");
+    let clutches = put(&mut transferred, O, "In Bolas's Clutches", Zone::Hand);
+    cast(&mut transferred, clutches, Some(Target::Card(binding)));
+    settle(&mut transferred);
+    assert_eq!(transferred.object_view(binding).controller, O);
+    cast(&mut transferred, copy, None);
+    settle(&mut transferred);
+    assert_eq!(transferred.object_view(copy).zone, Zone::Battlefield);
+    transferred.state.active = P;
+    transferred.state.priority = P;
+    reject(
+        &mut transferred,
+        Action::AnnounceCast {
+            card: friendly_copy,
+        },
+    );
+
     game.move_object(binding, Zone::Graveyard);
     assert_eq!(game.object_view(bear).zone, Zone::Battlefield);
     cast(&mut game, copy, None);
     settle(&mut game);
     assert_eq!(game.object_view(copy).zone, Zone::Battlefield);
+}
+
+#[test]
+fn copied_bindings_prohibit_only_the_names_each_exact_copy_exiled() {
+    let mut game = scenario(P);
+    let binding = hand(&mut game, "Ixalan's Binding");
+    let bear = put(&mut game, O, "Grizzly Bears", Zone::Battlefield);
+    let raptor = put(&mut game, O, "Raptor Companion", Zone::Battlefield);
+    let same_bear = put(&mut game, O, "Grizzly Bears", Zone::Hand);
+    let same_raptor = put(&mut game, O, "Raptor Companion", Zone::Hand);
+    let unrelated = put(&mut game, O, "Headwater Sentries", Zone::Hand);
+    let duplicate = hand(&mut game, "Doppelgang");
+    cast(&mut game, binding, None);
+    pass_pair(&mut game);
+    choose_target(&mut game, Target::Card(bear));
+    settle(&mut game);
+    act(&mut game, Action::AnnounceCast { card: duplicate });
+    act(&mut game, Action::ChooseX { value: 1 });
+    choose_target(&mut game, Target::Card(binding));
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
+    pass_pair(&mut game);
+    choose_target(&mut game, Target::Card(raptor));
+    settle(&mut game);
+    assert_eq!(game.object_view(bear).zone, Zone::Exile);
+    assert_eq!(game.object_view(raptor).zone, Zone::Exile);
+
+    game.state.active = O;
+    game.state.priority = O;
+    let cast_bear = Action::AnnounceCast { card: same_bear };
+    let cast_raptor = Action::AnnounceCast { card: same_raptor };
+    let can_cast = |game: &Game, card: CardId| {
+        game.legal_actions().iter().any(|action| {
+            matches!(action,
+            Action::AnnounceCast { card: id } | Action::Cast { card: id, .. } if *id == card)
+        })
+    };
+    reject(&mut game, cast_bear);
+    reject(&mut game, cast_raptor.clone());
+    assert!(can_cast(&game, unrelated));
+
+    game.move_object(binding, Zone::Graveyard);
+    assert_eq!(game.object_view(bear).zone, Zone::Battlefield);
+    assert!(can_cast(&game, same_bear));
+    reject(&mut game, cast_raptor);
+    let departed = game.object_ref(raptor);
+    game.move_object(raptor, Zone::Graveyard);
+    game.move_object(raptor, Zone::Exile);
+    assert_ne!(game.object_ref(raptor), departed);
+    assert!(can_cast(&game, same_raptor));
 }
 
 #[test]
