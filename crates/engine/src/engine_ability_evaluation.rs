@@ -3722,8 +3722,10 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     }
                     // A group consisting entirely of self grants cannot emit
                     // rows for any other object. Mixed groups keep the full pass.
-                    let self_only = origin.fragments.iter().all(|fragment| {
-                        matches!(fragment, StaticAbilityFragment::KeywordGrant(_, grant) if grant.source_only)
+                    let self_only = origin.fragments.iter().all(|fragment| match fragment {
+                        StaticAbilityFragment::KeywordGrant(_, grant) => grant.source_only,
+                        StaticAbilityFragment::SourceConditionalKeywords { .. } => true,
+                        _ => false,
                     });
                     let first = if self_only { i } else { 0 };
                     let end = if named_only {
