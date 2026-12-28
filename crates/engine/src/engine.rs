@@ -4150,6 +4150,7 @@ pub enum ActivationCostRoute {
     FirstEquipZero,
     DiscardCard,
     PhyrexianMultipleLife(u16),
+    ZeroCycling,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ActivationCostRoute {

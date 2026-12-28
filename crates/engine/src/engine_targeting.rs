@@ -608,6 +608,7 @@ impl Announcement {
             ActivationCostRoute::FirstEquipZero => return None,
             ActivationCostRoute::DiscardCard => return Some(equip_costs::discard_cost()),
             ActivationCostRoute::Printed
+            | ActivationCostRoute::ZeroCycling
             | ActivationCostRoute::PhyrexianLife
             | ActivationCostRoute::PhyrexianMultipleLife(_) => {}
         }

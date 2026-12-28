@@ -1560,6 +1560,8 @@ pub enum StaticAbilityFragment {
         amount: u32,
         condition: StatValue,
     },
+    /// With at least this many cards in hand, the controller may waive cycling mana.
+    CyclingZeroManaAtHandSize(u16),
     /// Optional replacement of the first equip activation's whole cost.
     FirstEquipZeroCost {
         condition: StatValue,

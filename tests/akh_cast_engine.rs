@@ -205,3 +205,61 @@ fn counter_limited_cast_price_uses_the_exact_provider_once_per_turn() {
     let fresh = zero(&game, second_spell, first);
     assert!(game.legal_actions().contains(&fresh));
 }
+
+const CYCLING_PROVIDER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CyclingZeroManaAtHandSize(7)],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn cycling_zero_mana_route_keeps_the_exact_discard_at_seven_cards() {
+    let _rules = fixture_rules::activate(&[(
+        Card::from_name("Glorious Anthem").unwrap(),
+        &CYCLING_PROVIDER,
+    )]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    put(&mut game, player, "Glorious Anthem", Zone::Battlefield);
+    let cycling = put(&mut game, player, "Desert Cerodon", Zone::Hand);
+    for _ in 0..5 {
+        put(&mut game, player, "Forest", Zone::Hand);
+    }
+    game.state.players[player.index()].mana = [0; 6];
+    let announce = Action::AnnounceActivate {
+        card: cycling,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    assert!(!game.legal_actions().contains(&announce));
+    put(&mut game, player, "Forest", Zone::Hand);
+    assert!(
+        game.legal_actions().contains(&announce),
+        "seven cards including the cycling card permit the zero mana alternative"
+    );
+
+    act(&mut game, announce);
+    let view = game.observe(player);
+    assert_eq!(view.cost_choices.len(), 1);
+    let price = &view.cost_choices[0];
+    assert_eq!(
+        price.activation_route,
+        Some(ActivationCostRoute::ZeroCycling)
+    );
+    assert_eq!(price.cost, ManaCost::ZERO);
+    act(
+        &mut game,
+        Action::ChooseActivationCost { cost: price.index },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    assert_eq!(game.object_view(cycling).zone, Zone::Graveyard);
+    assert_eq!(game.hand_count(player), 6);
+    settle(&mut game);
+    assert_eq!(game.hand_count(player), 7);
+}
