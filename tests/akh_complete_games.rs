@@ -197,12 +197,7 @@ impl AmonkhetMechanics {
         }
     }
 
-    fn record_activation_payment(
-        &mut self,
-        coverage: &mut Coverage,
-        before: &Observation,
-        after: &Observation,
-    ) {
+    fn record_activation_payment(&mut self, before: &Observation, after: &Observation) {
         let Some(packet) = before
             .announcing
             .as_ref()
@@ -354,7 +349,7 @@ impl Mechanics for AmonkhetMechanics {
             );
         }
         if matches!(action, Action::PayCosts { .. }) {
-            self.record_activation_payment(coverage, before, after);
+            self.record_activation_payment(before, after);
         }
         if let Some(packet) = finished(before, after, action)
             && let Some((source, definition)) = packet.source_identity()
