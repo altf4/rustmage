@@ -187,16 +187,16 @@ fn leave_uses_ownership_and_chance_draws_the_actual_private_discard_count() {
     cast_half(&mut game, card, SplitHalf::Right, &[]);
     pass_pair(&mut game);
     let mut skip = game.clone();
-    act(&mut skip, Action::ChooseOptional { accept: false });
+    act(&mut skip, Action::FinishEffectChoice);
     assert_eq!(skip.state.players[p.index()].cards_drawn_this_turn, 0);
-    act(&mut game, Action::Discard { card: owned });
+    assert_eq!(skip.object_view(owned).zone, Zone::Hand);
+
+    let object = game.object_ref(owned);
+    act(&mut game, Action::ChooseEffectObject { object });
     assert_eq!(game.object_view(owned).zone, Zone::Hand);
-    if game
-        .legal_actions()
-        .contains(&Action::ChooseOptional { accept: false })
-    {
-        act(&mut game, Action::ChooseOptional { accept: false });
-    }
+    assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 0);
+    assert!(game.observe(p.other()).effect_choice.is_none());
+    act(&mut game, Action::FinishEffectChoice);
     assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 1);
     assert_eq!(game.object_view(owned).zone, Zone::Graveyard);
     assert_eq!(game.object_view(island).zone, Zone::Hand);
@@ -924,8 +924,10 @@ fn avid_reclaimer_selects_blue_or_green_and_counts_one_effective_nissa() {
     let player = Player::P0;
     let mut game = scenario(player);
     let elf = put(&mut game, player, "Avid Reclaimer", Zone::Battlefield);
-    let wrong = put(&mut game, player, "Vivien Reid", Zone::Battlefield);
-    assert_ne!(game.counter_count(wrong, CounterKind::Loyalty), 0);
+    let vivien = put(&mut game, player, "Vivien Reid", Zone::Hand);
+    cast(&mut game, vivien, None);
+    settle(&mut game);
+    assert_eq!(game.counter_count(vivien, CounterKind::Loyalty), 5);
     let mana = |production| Action::ActivateMana {
         card: elf,
         ability: 0,
@@ -942,9 +944,14 @@ fn avid_reclaimer_selects_blue_or_green_and_counts_one_effective_nissa() {
         no_nissa.state.players[player.index()].mana,
         [0, 1, 0, 0, 0, 0]
     );
+    game.state.players[player.index()].mana = [8; 6];
     for name in ["Nissa, Who Shakes the World", "Nissa, Genesis Mage"] {
-        put(&mut game, player, name, Zone::Battlefield);
+        let nissa = put(&mut game, player, name, Zone::Hand);
+        cast(&mut game, nissa, None);
+        settle(&mut game);
+        assert_eq!(game.object_view(nissa).zone, Zone::Battlefield);
     }
+    game.state.players[player.index()].mana = [0; 6];
     act(&mut game, mana([0, 0, 0, 0, 1, 0]));
     assert_eq!(game.state.players[player.index()].mana, [0, 0, 0, 0, 1, 0]);
     assert_eq!(game.state.players[player.index()].life, 22);
@@ -1017,8 +1024,19 @@ fn nissas_defeat_checks_effective_forest_and_draws_only_for_a_nissa_planeswalker
         Zone::Battlefield,
     );
     let other_walker = put(&mut game, player.other(), "Vivien Reid", Zone::Battlefield);
-    for (card, draws) in [(forest, 0), (other_walker, 0), (nissa, 1)] {
+    for walker in [nissa, other_walker] {
+        game.add_counter(walker, CounterKind::Loyalty, 5);
+    }
+    for (card, indestructible, draws, zone) in [
+        (forest, false, 0, Zone::Graveyard),
+        (other_walker, false, 0, Zone::Graveyard),
+        (nissa, false, 1, Zone::Graveyard),
+        (nissa, true, 1, Zone::Battlefield),
+    ] {
         let mut branch = game.clone();
+        if indestructible {
+            branch.state.objects[card as usize].gained_keywords = Keywords::INDESTRUCTIBLE;
+        }
         act(&mut branch, Action::AnnounceCast { card: defeat });
         reject(
             &mut branch,
@@ -1029,7 +1047,7 @@ fn nissas_defeat_checks_effective_forest_and_draws_only_for_a_nissa_planeswalker
         target(&mut branch, Target::Card(card));
         pay(&mut branch);
         settle(&mut branch);
-        assert_eq!(branch.object_view(card).zone, Zone::Graveyard);
+        assert_eq!(branch.object_view(card).zone, zone);
         assert_eq!(
             branch.state.players[player.index()].cards_drawn_this_turn,
             draws

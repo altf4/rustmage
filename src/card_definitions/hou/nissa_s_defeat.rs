@@ -31,12 +31,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ])),
         &[
             Instruction::IfLiveTarget {
-                predicate: LiveTargetPredicate::Kinds(64),
-                skip: 4,
-            },
-            Instruction::IfSubjectSubtype {
-                subject: Subject::Targets,
-                subtype: "Nissa",
+                predicate: LiveTargetPredicate::KindsWithSubtype {
+                    kinds: 64,
+                    subtype: "Nissa",
+                },
                 skip: 3,
             },
             Instruction::Destroy,
