@@ -712,7 +712,7 @@ impl Game {
                 }
             })
         };
-        let added_fee = |bits, kinds_only| {
+        let added_fee = |bits: usize, kinds_only: bool| {
             bundles
                 .iter()
                 .enumerate()
