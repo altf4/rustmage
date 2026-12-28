@@ -17,7 +17,7 @@ const RAID: &str = "A declared attacker enabled a Raid effect";
 const ENRAGE: &str = "Actual damage triggered Enrage and its effect resolved";
 const TREASURE: &str = "A produced Treasure was sacrificed to pay for a spell";
 const TRANSFORM: &str = "A resolving ability turned an exact permanent into its land face";
-const GARRISON: &str = "Galleon was exiled after combat and returned as a fresh land";
+const GALLEON_TRANSFORM: &str = "Galleon was exiled after combat and returned as a fresh land";
 const CREW: &str = "A paid and resolved Crew ability let its Vehicle attack";
 const TERRITORY: &str = "Unclaimed Territory mana paid for a creature of the chosen type";
 
@@ -270,6 +270,8 @@ impl IxalanMechanics {
                     spell: spell.id,
                     color,
                 };
+                // Equivalent mana lots may hide their producers. The paid
+                // spell can identify this source only while its unit is unique.
                 if produced.balance(&before.mana_lots) == [0; 6]
                     && produced.uniquely_available(&after.mana_lots)
                 {
@@ -443,7 +445,7 @@ impl IxalanMechanics {
         {
             self.note(
                 coverage,
-                GARRISON,
+                GALLEON_TRANSFORM,
                 json!({"packet": packet.id, "exiled": source,
                 "land": back.reference, "controller": player}),
             );
@@ -484,7 +486,7 @@ impl Mechanics for IxalanMechanics {
             row.is_creature()
                 && !row.tapped
                 && !row.summoning_sick
-                && (missing(GARRISON) && row.name == "Conqueror's Galleon"
+                && (missing(GALLEON_TRANSFORM) && row.name == "Conqueror's Galleon"
                     || missing(CREW) && row.has_subtype("Vehicle"))
         };
         if before.decision == "priority"
@@ -511,7 +513,7 @@ impl Mechanics for IxalanMechanics {
                     "Raptor Hatchling" | "Ranging Raptors" | "Ripjaw Raptor" => missing(ENRAGE),
                     "Sailor of Means" | "Captain Lannery Storm" => missing(TREASURE),
                     "Sleek Schooner" | "Fell Flagship" => missing(CREW),
-                    "Conqueror's Galleon" => missing(GARRISON),
+                    "Conqueror's Galleon" => missing(GALLEON_TRANSFORM),
                     "Legion's Landing" | "Treasure Map" | "Growing Rites of Itlimoc" => {
                         missing(TRANSFORM)
                     }
@@ -540,7 +542,7 @@ impl Mechanics for IxalanMechanics {
                             && row.kinds & 1 == 0
                     }
                     "Conqueror's Galleon" => {
-                        missing(GARRISON)
+                        missing(GALLEON_TRANSFORM)
                             && before.step == Step::BeginCombat
                             && !row.summoning_sick
                             && row.kinds & 1 == 0
@@ -548,13 +550,14 @@ impl Mechanics for IxalanMechanics {
                     "Treasure Map" => missing(TRANSFORM),
                     _ => false,
                 }),
-            Action::Attack { card } if missing(CREW) || missing(GARRISON) => object(before, *card)
-                .is_some_and(|row| {
+            Action::Attack { card } if missing(CREW) || missing(GALLEON_TRANSFORM) => {
+                object(before, *card).is_some_and(|row| {
                     before
                         .crewed_vehicles
                         .iter()
                         .any(|history| history.vehicle == row.reference && history.resolved)
-                }),
+                })
+            }
             Action::Attack { .. }
                 if missing(TRANSFORM) && own().any(|row| row.name == "Legion's Landing") =>
             {
@@ -656,7 +659,7 @@ fn ixalan_complete_games_exercise_exact_rules_interactions() {
         ENRAGE,
         TREASURE,
         TRANSFORM,
-        GARRISON,
+        GALLEON_TRANSFORM,
         CREW,
         TERRITORY,
     ] {
