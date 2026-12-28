@@ -252,7 +252,12 @@ impl Game {
         self.forget_library_top(looked.player);
         self.library_top_changed(looked.player);
         let library = &mut self.state.players[looked.player.index()].library;
-        library.retain(|id| !bottom.contains(id));
+        library.retain(|id| {
+            !bottom.iter().any(|selected| {
+                legality_work::relation_reads(1);
+                selected == id
+            })
+        });
         library.splice(0..0, bottom);
     }
     pub(super) fn library_cast_look_view(&self, viewer: Player) -> Option<LibraryCastLookView> {
