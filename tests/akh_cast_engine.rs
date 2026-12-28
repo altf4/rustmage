@@ -263,3 +263,114 @@ fn cycling_zero_mana_route_keeps_the_exact_discard_at_seven_cards() {
     settle(&mut game);
     assert_eq!(game.hand_count(player), 7);
 }
+
+#[test]
+fn cycling_zero_mana_route_still_pays_imposed_activation_tax() {
+    const TAX: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::OpponentNonmanaActivationTaxDuringOwnTurn(1)],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (
+            Card::from_name("Glorious Anthem").unwrap(),
+            &CYCLING_PROVIDER,
+        ),
+        (Card::from_name("Solemnity").unwrap(), &TAX),
+    ]);
+    let player = Player::P1;
+    let mut game = scenario(player.other());
+    put(&mut game, player, "Glorious Anthem", Zone::Battlefield);
+    put(&mut game, player.other(), "Solemnity", Zone::Battlefield);
+    let cycling = put(&mut game, player, "Desert Cerodon", Zone::Hand);
+    for _ in 0..6 {
+        put(&mut game, player, "Forest", Zone::Hand);
+    }
+    let announce = Action::AnnounceActivate {
+        card: cycling,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    act(&mut game, Action::Pass);
+    assert_eq!(game.actor(), Some(player));
+    game.state.players[player.index()].mana = [0; 6];
+    assert!(!game.legal_actions().contains(&announce));
+
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 0, 1];
+    act(&mut game, announce);
+    let view = game.observe(player);
+    assert_eq!(view.cost_choices.len(), 1);
+    let price = &view.cost_choices[0];
+    assert_eq!(
+        price.activation_route,
+        Some(ActivationCostRoute::ZeroCycling)
+    );
+    assert_eq!(price.cost.generic, 1);
+    assert_eq!(price.cost.colored, [0; 6]);
+    assert!(game.observe(player.other()).cost_choices.is_empty());
+    act(
+        &mut game,
+        Action::ChooseActivationCost { cost: price.index },
+    );
+    pay(&mut game);
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+    assert_eq!(game.object_view(cycling).zone, Zone::Graveyard);
+    settle(&mut game);
+}
+
+#[test]
+fn printed_cycling_price_remains_a_distinct_route_at_the_threshold() {
+    let _rules = fixture_rules::activate(&[(
+        Card::from_name("Glorious Anthem").unwrap(),
+        &CYCLING_PROVIDER,
+    )]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    put(&mut game, player, "Glorious Anthem", Zone::Battlefield);
+    let cycling = put(&mut game, player, "Desert Cerodon", Zone::Hand);
+    let next = put(&mut game, player, "Desert Cerodon", Zone::Hand);
+    for _ in 0..5 {
+        put(&mut game, player, "Forest", Zone::Hand);
+    }
+    game.state.players[player.index()].mana = [0, 0, 0, 1, 0, 0];
+    let announce = |card| Action::AnnounceActivate {
+        card,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    act(&mut game, announce(cycling));
+    let choices = game.observe(player).cost_choices;
+    assert_eq!(choices.len(), 2);
+    let paid = choices
+        .iter()
+        .find(|choice| choice.activation_route == Some(ActivationCostRoute::Printed))
+        .unwrap();
+    let free = choices
+        .iter()
+        .find(|choice| choice.activation_route == Some(ActivationCostRoute::ZeroCycling))
+        .unwrap();
+    assert_eq!(paid.cost.colored, [0, 0, 0, 1, 0, 0]);
+    let saved = game.snapshot();
+    act(&mut game, Action::ChooseActivationCost { cost: paid.index });
+    pay(&mut game);
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+    assert!(!game.legal_actions().contains(&announce(next)));
+    game.restore(&saved).unwrap();
+    act(&mut game, Action::ChooseActivationCost { cost: free.index });
+    pay(&mut game);
+    assert_eq!(game.state.players[player.index()].mana, [0, 0, 0, 1, 0, 0]);
+    act(&mut game, announce(next));
+    assert_eq!(game.state.pending, Pending::PayCosts { player });
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(cycling).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(next).zone, Zone::Graveyard);
+    assert_eq!(
+        game.observe(player).players[player.index()].cards_drawn_this_turn,
+        2
+    );
+}
