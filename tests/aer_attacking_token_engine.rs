@@ -7,16 +7,23 @@ const Q: Player = Player::P1;
 
 const CREATOR: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensThenCleanup {
-            token: Card::from_catalogue_id(6072),
-            amount: 1,
-            attacking: true,
-            cleanup: temporary_tokens::TokenCleanup::EndCombatSacrifice,
-        }],
-    }],
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::SelfAttacks,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::CreateTokensThenCleanup {
+                token: Card::from_catalogue_id(6072),
+                amount: 1,
+                attacking: true,
+                cleanup: temporary_tokens::TokenCleanup::EndCombatExile { ability: 1 },
+            }],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::Reflexive,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::ExileDelayedBattlefieldObjects],
+        },
+    ],
     ..CardRules::EMPTY
 };
 
@@ -115,4 +122,38 @@ fn attacking_token_exiles_at_end_of_combat_after_its_creator_leaves() {
         "exile is not a sacrifice"
     );
     assert_eq!(game.state.players[Q.index()].life, 20);
+}
+
+#[test]
+fn combat_cleanup_does_not_exile_a_preexisting_token_of_the_same_name() {
+    let attacker = Card::from_name("Fervent Champion").unwrap();
+    let _rules = fixture_rules::activate(&[(attacker, &CREATOR)]);
+    let mut game = scenario(P);
+    let source = spawn(&mut game, P, attacker, Zone::Battlefield);
+    let previous = spawn(
+        &mut game,
+        P,
+        Card::from_catalogue_id(6072),
+        Zone::Battlefield,
+    );
+    let old = game.object_ref(previous);
+    let name = game.object_view(previous).name;
+    reach(&mut game, |game| game.state.pending == Pending::Attackers);
+    act(&mut game, Action::Attack { card: source });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    let keep = Action::KeepLegend { object: old };
+    assert!(game.legal_actions().contains(&keep));
+    act(&mut game, keep);
+    assert_eq!(
+        game.controlled_token_ids(P).collect::<Vec<_>>(),
+        vec![previous]
+    );
+    reach(&mut game, |game| {
+        game.state.step == Step::EndCombat && !game.state.stack.is_empty()
+    });
+    pass_pair(&mut game);
+    assert!(game.on_battlefield(previous));
+    assert_eq!(game.object_ref(previous), old);
+    assert_eq!(game.object_view(previous).name, name);
 }

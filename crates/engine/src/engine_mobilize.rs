@@ -285,15 +285,13 @@ impl Game {
         if tokens.is_empty() || cleanup == TokenCleanup::None {
             return;
         }
-        if let TokenCleanup::NextEndStepExile { ability } = cleanup {
-            self.schedule_delayed_step(
-                item,
-                TriggerStep::End,
-                CastRelation::Any,
-                ability,
-                tokens,
-                None,
-            );
+        let exile = match cleanup {
+            TokenCleanup::EndCombatExile { ability } => Some((TriggerStep::EndCombat, ability)),
+            TokenCleanup::NextEndStepExile { ability } => Some((TriggerStep::End, ability)),
+            _ => None,
+        };
+        if let Some((step, ability)) = exile {
+            self.schedule_delayed_step(item, step, CastRelation::Any, ability, tokens, None);
             return;
         }
         let Some(source) = item.source else {
