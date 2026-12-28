@@ -1,0 +1,74 @@
+{
+  "name": "Knight of Old Benalia",
+  "catalogue_id": 16848,
+  "oracle_id": "673ddb72-d800-49c3-9ea9-ff74a0e20a97",
+  "facts_sha256": "2ba961095c87b7cd16015ac6950d29eb1059a36a1354d497e061b0de8ef4dcc5",
+  "physical_metadata_sha256": "cf9ac33bf8625e8840efc70130029d7f1b76ccfce2916510b9d9a9867adb3273",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/k/KnightOfOldBenalia.java",
+  "java_sha256": "8797ee066dfcf39793cecf5c4b3b08aec69b0777938a626f43c48ec3a868f18d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/SuspendAbility.java",
+      "sha256": "a274a7e7a0b7e2f5509691be21be5b47e04c69992c38e22a6de1081c4ba58abf"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "6d919fc0-0117-4dad-a368-e76b216cdd2a",
+    "set": "mh1",
+    "collector_number": "17",
+    "uri": "https://scryfall.com/card/mh1/17/knight-of-old-benalia?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6d919fc0-0117-4dad-a368-e76b216cdd2a",
+    "type_line": "Creature — Human Knight",
+    "oracle_text_sha256": "61f7d619b5c0192fda42e7f1b2d2c3d59b1d87342581aceb542a738fa84447fd",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered15.rs::knight_strengthens_only_other_allies"
+}

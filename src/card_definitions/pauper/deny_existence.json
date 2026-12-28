@@ -1,0 +1,59 @@
+{
+  "name": "Deny Existence",
+  "catalogue_id": 16765,
+  "oracle_id": "b665a64b-4772-42dd-9fd2-fd8598e689ba",
+  "facts_sha256": "beea80f98a106d55624913ee02d1e250fa31f83e400c732a63238d47186c0330",
+  "physical_metadata_sha256": "f63140484959ba38e5d50cedaf6d19362290cb3629a30be649c18d448a9b4e17",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DenyExistence.java",
+  "java_sha256": "4dc5bfa5665f639458d8959e26ebfd89077e267ad8509c813e4656a41fd4eccd",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetWithReplacementEffect.java",
+      "sha256": "8a8b01606e6b2af82070ecc7b743a5ff9f8b7470cff6b1e04f520701b6dee011"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreatureSpell.java",
+      "sha256": "69d4089d83ed550f12a33a594de04758902f4f7a4b1f2b1e0fe52bf7be0ef90a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "16a14eeb-1c85-4029-a047-39a4efef3f74",
+    "set": "soi",
+    "collector_number": "55",
+    "uri": "https://scryfall.com/card/soi/55/deny-existence?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/16a14eeb-1c85-4029-a047-39a4efef3f74",
+    "type_line": "Instant",
+    "oracle_text_sha256": "55474e93445a7c02714ff2eae358001b55a739689e4ebf5515b8dc217260eb38",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/utility_spells.rs::exiling_counterspells_enforce_spell_characteristics"
+}

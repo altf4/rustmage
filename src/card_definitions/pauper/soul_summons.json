@@ -1,0 +1,44 @@
+{
+  "name": "Soul Summons",
+  "catalogue_id": 17041,
+  "oracle_id": "0f5b79ca-9f80-420b-a6c5-bb2a9a95c7e7",
+  "facts_sha256": "789240c926eb415ff2054318e5f40b1a12076f40f425809de157261c057faa65",
+  "physical_metadata_sha256": "4b34ac26aa9ccf7ea926bb2d577924f96e94a2c7c7dc058c8b7d37adac0de680",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SoulSummons.java",
+  "java_sha256": "4b21f59141e38c258f84c56941a35f4c7f8e8ebf69fad3a3062443785ab263c1",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ManifestEffect.java",
+      "sha256": "3e10e9e875387a4e22f4a16410900548e2925071fb537a86a83ec8aef6a5b80e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "fb884ac2-c990-4ab0-8610-e07d93da2f13",
+    "set": "frf",
+    "collector_number": "26",
+    "uri": "https://scryfall.com/card/frf/26/soul-summons?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fb884ac2-c990-4ab0-8610-e07d93da2f13",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "19de0fc61295548e6de3ce3f74ebde1cb144d67ab45fdb5cd865b5aece23a293",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered18.rs::manifest_uses_one_private_entry_per_card_without_manifest_dread"
+}

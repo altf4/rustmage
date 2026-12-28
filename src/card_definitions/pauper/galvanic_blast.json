@@ -1,0 +1,69 @@
+{
+  "name": "Galvanic Blast",
+  "catalogue_id": 16329,
+  "oracle_id": "d211c03a-03cd-40c5-b7c8-ada352fd01a6",
+  "facts_sha256": "15c04083da487e7223efa2a263ef81aead22aa0e45d51efa3548c5a79375cc83",
+  "physical_metadata_sha256": "a4359556f65c4cf085ac9aa4fe5b5d985dcf10c702b6a5d5d05c28835cc8c98e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GalvanicBlast.java",
+  "java_sha256": "f40af4ee8f5eeb64eeb8ebdc1b91c73fbe14e90ac61778df75e5d445a06d8fb5",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/MetalcraftCondition.java",
+      "sha256": "8ba0e86131864b81bdade83f8e374cc3bf96eb0f139ffd0d39871b33070527f5"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalOneShotEffect.java",
+      "sha256": "f2c65781fd6b4afa9420ae66cad6d37dfa52e0bcfd6fb0ae6ad91ae6f3929c7c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/MetalcraftHint.java",
+      "sha256": "2d08bb3082a4756dbb87639a42969c9d7aa81f387a2148e404fd1cd10dfebc0c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/AbilityWord.java",
+      "sha256": "64dc2e3c31e83c0e048f040d221dade34cb478f51d612f7d6dfd9f49ad5968a1"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "0cf8cb1e-314a-4894-82df-f9812825f52e",
+    "set": "2xm",
+    "collector_number": "125",
+    "uri": "https://scryfall.com/card/2xm/125/galvanic-blast?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0cf8cb1e-314a-4894-82df-f9812825f52e",
+    "type_line": "Instant",
+    "oracle_text_sha256": "ff7ab1f271a2ef61ca85947621e9ba9172a2676422cffdc3229a0bbdd4840339",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/conditional.rs::conditional_spells_change_outcome_at_the_printed_threshold"
+}

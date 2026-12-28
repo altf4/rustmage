@@ -1,0 +1,69 @@
+{
+  "name": "Penumbra Spider",
+  "catalogue_id": 16145,
+  "oracle_id": "47678f44-b595-492e-af00-4e73f941e24e",
+  "facts_sha256": "d1046f3219abf0bc5020a9c991a5ed8ffc65eb7e56ae1158b6f67aead50ead69",
+  "physical_metadata_sha256": "831f8dd9c6dcd3a1293084ea6e735adb3d8df9339f13fc36a1586c867195b949",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/PenumbraSpider.java",
+  "java_sha256": "16e7966fd20d60cc7341b99e6e92bc9eaabc208e9d81d3fab3e3d17b8bc043b6",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReachAbility.java",
+      "sha256": "99cf1067899dff68c26a4d403159b7f70653df59b029831c5b4979f4e2afc559"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/PenumbraSpiderToken.java",
+      "sha256": "5fbdf919a38bd70fbfd83598a49f8588f287d788a69214daf2d8ccc9b6798323"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c862a2f7-673e-44bd-b8ee-e4295da1e0d5",
+    "set": "tsr",
+    "collector_number": "223",
+    "uri": "https://scryfall.com/card/tsr/223/penumbra-spider?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c862a2f7-673e-44bd-b8ee-e4295da1e0d5",
+    "type_line": "Creature — Spider",
+    "oracle_text_sha256": "d3269aa2845407b67a7c8f7a49bfb1bf413e631e44dac04e06a836943de4caff",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered8.rs::entry_and_death_leave_the_expected_permanent"
+}

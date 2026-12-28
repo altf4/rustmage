@@ -1,0 +1,64 @@
+{
+  "name": "Phantasmal Dreadmaw",
+  "catalogue_id": 14178,
+  "oracle_id": "cbde4b9d-1549-4892-b8ca-38256a6ac1ba",
+  "facts_sha256": "62a8153d89c4f14545e6c89fdaae52c273f8ca67f6ec5e7e80b8439ac3ebe8f8",
+  "physical_metadata_sha256": "fa87023af7933a3e78dc9cae7194920be91c755a1afbe5bbcb503e143cf069dc",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/PhantasmalDreadmaw.java",
+  "java_sha256": "b7445b1aabf4722d86cf30afd530c7e510b2133c1af3a14c76796e2b57e24cf5",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesTargetSourceTriggeredAbility.java",
+      "sha256": "a02a6e1d236c20da057b2ca37087d096bc1c989bdb1ea6ff0c4d16d917e7c7e7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeSourceEffect.java",
+      "sha256": "67db08baf9a6cc6c7fad953388bdd2adb74e4c9af4c5e2f5483c8cc546bbb098"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "a7f09ddb-0dec-47a7-92d4-efbeaf8cd85c",
+    "set": "mh2",
+    "collector_number": "55",
+    "uri": "https://scryfall.com/card/mh2/55/phantasmal-dreadmaw?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a7f09ddb-0dec-47a7-92d4-efbeaf8cd85c",
+    "type_line": "Creature — Dinosaur Illusion",
+    "oracle_text_sha256": "ad7c08c677fbfc0dc376b1bcfa9ca9072fa58b0fbb8b5c1f2aa6f3bcf71c7fc1",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered.rs::being_targeted_resolves_before_the_spell"
+}

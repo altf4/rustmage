@@ -1,0 +1,59 @@
+{
+  "name": "Crippling Chill",
+  "catalogue_id": 16480,
+  "oracle_id": "4459117a-d11c-44f4-9aac-caefc5b2d6f2",
+  "facts_sha256": "260e6db3c79da75caf567b8a114c32f8a6a59bc847bb1b8c4b7ada3fc00ea236",
+  "physical_metadata_sha256": "14e746215c4c24eb9e8f6534364a76bd7a5ee146a9744fe34aa0b168201392f2",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/CripplingChill.java",
+  "java_sha256": "53f35c6b7306120f3d4bce0740e24899565d954219cf9f10d4389ef55c4c8e50",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DontUntapInControllersNextUntapStepTargetEffect.java",
+      "sha256": "4ebd8c13806fff20310cd47acca0f17f61e01d26e86cfda09675d7b17243cd23"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TapTargetEffect.java",
+      "sha256": "b5034a8802be9867ee395d5222aa4d7574fd79e9a2746ae746eb94cbc77139bb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "53f73e5f-6228-494f-b74e-aca3520dc2b2",
+    "set": "mm3",
+    "collector_number": "34",
+    "uri": "https://scryfall.com/card/mm3/34/crippling-chill?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/53f73e5f-6228-494f-b74e-aca3520dc2b2",
+    "type_line": "Instant",
+    "oracle_text_sha256": "cc34eb0567f86951f65f1259189ffa1a31dd582d8a9cf4b4b887c02d19415069",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/motion.rs::next_untap_restrictions_are_consumed_once"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Dramatic Rescue",
+  "catalogue_id": 14242,
+  "oracle_id": "a5386844-ea24-48ee-9337-ae10bcfddfb9",
+  "facts_sha256": "e44b1ca6d81a2447381a6d2794102969547e745313b557f186e7cf3c7a58b8db",
+  "physical_metadata_sha256": "ba58e584369ad9c0e0ba3c02740a5a5228ede3e27ff5a0d6ba85c0f88933af95",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DramaticRescue.java",
+  "java_sha256": "d030a09f58fb0d35f82ade530007a8fa38cad04f18895a729faca5b95acfb544",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "041afd23-1ecc-4cca-9244-fe42203ad689",
+    "set": "rtr",
+    "collector_number": "156",
+    "uri": "https://scryfall.com/card/rtr/156/dramatic-rescue?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/041afd23-1ecc-4cca-9244-fe42203ad689",
+    "type_line": "Instant",
+    "oracle_text_sha256": "cb9f2f594cbf62cb6cf6e9db2f5b755868ca0acd73df02a9bb5a05cc1d9f19ff",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

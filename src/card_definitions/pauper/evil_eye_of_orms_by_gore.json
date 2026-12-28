@@ -1,0 +1,69 @@
+{
+  "name": "Evil Eye of Orms-by-Gore",
+  "catalogue_id": 17126,
+  "oracle_id": "3f79780a-accd-4782-94a8-a6e71fb3ada7",
+  "facts_sha256": "f084d600ef8a75bc1f21617f20755d55003f4adea851f2d71281e9197c851e08",
+  "physical_metadata_sha256": "b0f128924714a45a1978adc85af72804ed2503f44ece07d42bc0822f2bf9f16e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/e/EvilEyeOfOrmsByGore.java",
+  "java_sha256": "13ba2e80736f3a873ab379bf444cb0069e93a7f68056844c766ed4745f773ae6",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleEvasionAbility.java",
+      "sha256": "5aaef4e966ea819bfaf53e40490349a2fc58cb94378c34fefc316404db189c9b"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CantAttackAllEffect.java",
+      "sha256": "7c9dc7683f85c29a9f4a354cabb88bd587dc7581a691b24dc6bf8837fff5c7bd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CantBeBlockedByCreaturesSourceEffect.java",
+      "sha256": "db532584552c032f8fed7fb9a2cb025e45f58c4710c0d3bb1406f6aab7a338f5"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/predicate/Predicates.java",
+      "sha256": "c5c8eea6d0ee1fb4d563abdf5045dce2dc779f9170cb8a476e07e0abdd9b8f98"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "e3b3dbd4-7c3d-49df-98b0-068db5399083",
+    "set": "dmr",
+    "collector_number": "83",
+    "uri": "https://scryfall.com/card/dmr/83/evil-eye-of-orms-by-gore?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e3b3dbd4-7c3d-49df-98b0-068db5399083",
+    "type_line": "Creature — Eye",
+    "oracle_text_sha256": "79ba7835d20cb114f900586089ced22e411fe8a1bbc42a9b22c516c295ad7e45",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics5.rs::only_eyes_attack_and_only_walls_can_block_the_eye"
+}

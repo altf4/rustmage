@@ -1,0 +1,69 @@
+{
+  "name": "Mossdog",
+  "catalogue_id": 14168,
+  "oracle_id": "95cc3652-b78b-473b-84cf-0dd3a7006219",
+  "facts_sha256": "54db1ad50ba3bf30595d7117a4f798f2ac87e2225a2b5712f316222a7aa9bbc6",
+  "physical_metadata_sha256": "50ede1e8f8c6b44f634aeb3ae0ab5f87cb070e763047771951eb78788480d4d3",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/Mossdog.java",
+  "java_sha256": "335edf44965c5685deb3e6aa7a1c74e49efced593d6a21d8a82fb2da5a9a1ab1",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesTargetSourceTriggeredAbility.java",
+      "sha256": "a02a6e1d236c20da057b2ca37087d096bc1c989bdb1ea6ff0c4d16d917e7c7e7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCountersSourceEffect.java",
+      "sha256": "8424f9f855d38b7fa402b6c7ebd681ef7a95d867fc2d2126bfc7c450bd44dc53"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/counters/CounterType.java",
+      "sha256": "d64dd5cd9a6f3818e7f21ef2d09bc1917b61352ce8650b37e69c2a1a37456753"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "2bbe0201-3df3-4d0c-8aa4-8f35f12c322c",
+    "set": "nem",
+    "collector_number": "106",
+    "uri": "https://scryfall.com/card/nem/106/mossdog?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2bbe0201-3df3-4d0c-8aa4-8f35f12c322c",
+    "type_line": "Creature — Plant Dog",
+    "oracle_text_sha256": "b5efe5f9fbee89a15bcf22f604bb197f9a3dbaa87ce4c7025553c533bcf17da8",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered.rs::being_targeted_resolves_before_the_spell"
+}

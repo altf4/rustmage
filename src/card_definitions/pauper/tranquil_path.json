@@ -1,0 +1,54 @@
+{
+  "name": "Tranquil Path",
+  "catalogue_id": 16316,
+  "oracle_id": "a9595011-8ddb-403a-ba35-5a79d346557e",
+  "facts_sha256": "a2855334f37ae139d2d9683a3566a5711eab2ec7fbc9dad32a978a3e89a08c98",
+  "physical_metadata_sha256": "6a73bcacfa80d05aeca43a5f050dc68cef6ab6156e3a9ca4b34968461930a1d2",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TranquilPath.java",
+  "java_sha256": "cc9060cff01f9776856a8649fa6867484bea6c4ae8165aca6e19b62747a80cbb",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyAllEffect.java",
+      "sha256": "ff52578966339bd976dc24cb1505f5862e3ee9b7b1abf41d2d8fac78cb43b48d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterEnchantmentPermanent.java",
+      "sha256": "ce5cc589b786134d7741060b5f31a5c19f8455b19f76fa8e81e88ae8908d32c4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "2da8c059-3309-49a5-ae97-c048aefc922f",
+    "set": "apc",
+    "collector_number": "89",
+    "uri": "https://scryfall.com/card/apc/89/tranquil-path?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2da8c059-3309-49a5-ae97-c048aefc922f",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "7eb76749fce27a8e5c12dc1be38a93c30194606fe0a03dcb1511e90e65b7fca6",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/choices.rs::mass_enchantment_removal_distinguishes_auras"
+}

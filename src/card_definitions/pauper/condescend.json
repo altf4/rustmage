@@ -1,0 +1,59 @@
+{
+  "name": "Condescend",
+  "catalogue_id": 14345,
+  "oracle_id": "96cf3c10-733d-4110-9dab-43d0cd4e6629",
+  "facts_sha256": "aa5204e9334388228d7c7cffd697d6d071622234479f09ec2c50f62898e8c555",
+  "physical_metadata_sha256": "e982963c9c5d54457459a3b382808c969f12c7c929380ffa97b6ee7571db7417",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/Condescend.java",
+  "java_sha256": "09514e0a7d549f65594a9f32a0f084330eeb19081e54decee6d1328d37580aeb",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/GetXValue.java",
+      "sha256": "f89e88f92691f18be851d355a42fecc0dfa47cc55d5f67c1a7aee84426f98cc0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterUnlessPaysEffect.java",
+      "sha256": "5ffa921304ee0b483a705a1348d308bcfcbfd5f6093ab59e679b0d8f858a34e4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "5ba16c0f-dd42-4a2a-8f08-bc8c8478952b",
+    "set": "ima",
+    "collector_number": "46",
+    "uri": "https://scryfall.com/card/ima/46/condescend?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5ba16c0f-dd42-4a2a-8f08-bc8c8478952b",
+    "type_line": "Instant",
+    "oracle_text_sha256": "3443cf21ba1a56d8b453f4c21a8af9cdea1828e21dacce57d76bb1636fc2c9ea",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counterspells.rs::counterspells_respect_spell_type_payment_and_secondary_effects"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Inflame",
+  "catalogue_id": 16887,
+  "oracle_id": "8426bdb6-b002-4d27-9eaf-d7f8353aa7e8",
+  "facts_sha256": "6bb06210876e4485ada5d099467c7ab094fc35fd604dc90950377af4b04262f6",
+  "physical_metadata_sha256": "3dd628552df37dec73b7d39813e9cb99e815208c2bcacd2bf70ba848224a1f0c",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/i/Inflame.java",
+  "java_sha256": "f9442e34e6331c166b2a19dd1a1fdba9f64a8adfbeb421bdd89ece820eb99623",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageAllEffect.java",
+      "sha256": "0b4150468bb32f733a8cbc6485ae511b5141e87a1efc8b744911d62a7648c313"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/predicate/permanent/WasDealtDamageThisTurnPredicate.java",
+      "sha256": "e49e438ca9457fc7739c9d7bff5d354e470be766ce9b61c2c0d39de2ca7fba86"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "e1efad9a-2fcf-4045-8105-bf9f5e79d12c",
+    "set": "dst",
+    "collector_number": "64",
+    "uri": "https://scryfall.com/card/dst/64/inflame?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e1efad9a-2fcf-4045-8105-bf9f5e79d12c",
+    "type_line": "Instant",
+    "oracle_text_sha256": "4cd453801a42fe2fb1f3c5c32a0bdbff962831d009c3a6d97fe7c3f7743b71e5",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/groups.rs::damage_groups_use_turn_history_subtypes_and_live_attackers"
+}

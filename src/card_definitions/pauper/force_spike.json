@@ -1,0 +1,54 @@
+{
+  "name": "Force Spike",
+  "catalogue_id": 14356,
+  "oracle_id": "896ea218-3019-47e4-b0a0-2487335872bb",
+  "facts_sha256": "597893195b382cacd2f082ec251d008bd99e8e3e89f5bd05eecd2920c416aa6b",
+  "physical_metadata_sha256": "234342b625a0641b1fe62eb3c2ea4581ea8394f221677643c47c77bc6f8bc47f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/ForceSpike.java",
+  "java_sha256": "fc99dc2064664e083182012c1ddce226970ed87cff7cc09610e9d1439854690e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/GenericManaCost.java",
+      "sha256": "aa33b85567960c3a5eba6e72ee50b1ca29b7d26281235e3e1d4d5403f94029b5"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterUnlessPaysEffect.java",
+      "sha256": "5ffa921304ee0b483a705a1348d308bcfcbfd5f6093ab59e679b0d8f858a34e4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "97a6c6c9-dd26-4ce7-850f-0b3fc49245bd",
+    "set": "ddj",
+    "collector_number": "14",
+    "uri": "https://scryfall.com/card/ddj/14/force-spike?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/97a6c6c9-dd26-4ce7-850f-0b3fc49245bd",
+    "type_line": "Instant",
+    "oracle_text_sha256": "3a0b8061274b0df3eeed8aa556f4f8ab16f4f13fc99945d1eef6827bd7f17cad",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counterspells.rs::counterspells_respect_spell_type_payment_and_secondary_effects"
+}

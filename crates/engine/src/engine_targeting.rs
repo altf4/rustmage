@@ -38,8 +38,12 @@ fn stack_only_target_rule(mut rule: TargetRule) -> bool {
             | TargetRule::LegendarySpell
             | TargetRule::CreatureOrLegendarySpell
             | TargetRule::SpellTargetsYou
+            | TargetRule::SpellTargetsCreature
+            | TargetRule::SpellTargetsPlayer
+            | TargetRule::SpellTargetsControlledCreature
             | TargetRule::SpellTargetsControlledArtifactOrCreature
             | TargetRule::SpellTargetsControlledPermanent
+            | TargetRule::SpellTypes { .. }
             | TargetRule::SpellKinds { .. }
             | TargetRule::SpellKindsControlled { .. }
             | TargetRule::SpellCharacteristics { .. } => return true,
@@ -523,7 +527,7 @@ impl Announcement {
             _ => self.printed_additional_cost(),
         }
     }
-    pub(super) fn printed_alternative_tap_cost(&self) -> Option<AdditionalCost> {
+    pub(super) fn printed_alternative_payment(&self) -> Option<AdditionalCost> {
         let cost = self.item.cast?.printed_mana_alternative?;
         self.item
             .source?
@@ -532,6 +536,11 @@ impl Announcement {
             .iter()
             .flat_map(|group| group.fragments)
             .find_map(|fragment| match *fragment {
+                StaticAbilityFragment::SelfAlternativeWithPayment { mana, payment, .. }
+                    if mana == cost =>
+                {
+                    Some(*payment)
+                }
                 StaticAbilityFragment::SelfAlternativeManaAndTapPermanents {
                     mana,
                     count,
@@ -664,7 +673,7 @@ impl Announcement {
                     .cast
                     .filter(|cast| cast.kicker == Some(true))
                     .and_then(|_| card.kicker_additional_cost())
-                    .or_else(|| self.printed_alternative_tap_cost())
+                    .or_else(|| self.printed_alternative_payment())
                     .or_else(|| {
                         (self.item.cast?.additional_cost_route != Some(AdditionalCostRoute::Mana))
                             .then(|| card.additional_cost())
@@ -687,6 +696,12 @@ impl Announcement {
                         if cost.kind == EffectChoiceKind::DiscardXCards(None) {
                             let count = std::num::NonZeroU32::new(self.item.x?)?;
                             cost.kind = EffectChoiceKind::DiscardXCards(Some(count));
+                        }
+                        if cost.kind == EffectChoiceKind::ExileXGraveyardCards {
+                            // Zero has no selectable payment object.
+                            cost.kind = EffectChoiceKind::ExileGraveyardCards(
+                                std::num::NonZeroU32::new(self.item.x?)?.get(),
+                            );
                         }
                         if cost.kind == EffectChoiceKind::BlightXCost {
                             cost.kind = EffectChoiceKind::BlightCost(self.item.x.unwrap_or(0));
@@ -1862,10 +1877,21 @@ impl Game {
         if let TargetPlan::Single(mut spec) = plan
             && let TargetRule::ManaValueAtMost { base, amount, .. } = spec.rule
         {
+            // Target legality uses the declared quantity even while the
+            // payment is still reserved. Resolution reads the paid receipt.
+            let declared = match amount {
+                AmountValue::PaidSourceCounterQuantity(kind) => item
+                    .source_counter_payment
+                    .filter(|payment| payment.kind == kind)
+                    .map(|payment| payment.amount),
+                _ => None,
+            };
             spec.rule = TargetRule::ManaValueAtMost {
                 base,
                 amount,
-                maximum: Some(u64::try_from(self.item_amount(amount, item)).unwrap_or(u64::MAX)),
+                maximum: Some(declared.unwrap_or_else(|| {
+                    u64::try_from(self.item_amount(amount, item)).unwrap_or(u64::MAX)
+                })),
             };
             return TargetPlan::Single(spec);
         }
@@ -3515,9 +3541,7 @@ impl Game {
             self.capture_announcement_division();
             let improvise =
                 convoke::item_cost_potential(self, &self.state.active_announcement().item);
-            if self.state.active_announcement().item.kind == StackKind::Spell
-                && delve::potential(self)
-            {
+            if delve::item_potential(self, &self.state.active_announcement().item) {
                 self.state
                     .active_announcement_mut()
                     .add_cast_cost_clause(CastCostClause::Mana);
@@ -4195,6 +4219,66 @@ impl Game {
         }
     }
 
+    /// Evaluate just the characteristic or state predicate for a member of
+    /// a non-targeted group. No shroud, protection or targeting restrictions.
+    pub(super) fn filter_permanent_group(
+        &self,
+        item: &SpellView,
+        ids: &mut Vec<CardId>,
+        predicate: &'static TargetPredicate,
+    ) {
+        let query = self.characteristic_query();
+        let rule = TargetRule::Filtered {
+            base: &TargetRule::Any,
+            predicate,
+        };
+        let greatest_power = OnceCell::new();
+        let source = item.source.or_rollback("group effect has a source").object;
+        ids.retain(|&id| {
+            self.target_clause(
+                &query,
+                rule,
+                item.controller,
+                source,
+                TargetCandidate {
+                    target: Target::Card(id),
+                    stack_item: None,
+                    greatest_power: &greatest_power,
+                },
+                None,
+            )
+        });
+    }
+
+    /// Blocking is not targeting. Use the live characteristic predicates
+    /// without testing shroud, hexproof, or other targeting prohibitions.
+    pub(super) fn forbidden_blocker_matches(
+        &self,
+        attacker: CardId,
+        blocker: CardId,
+        predicates: &'static [TargetPredicate],
+    ) -> bool {
+        let query = self.characteristic_query();
+        let greatest_power = OnceCell::new();
+        predicates.iter().all(|predicate| {
+            self.target_clause(
+                &query,
+                TargetRule::Filtered {
+                    base: &TargetRule::Any,
+                    predicate,
+                },
+                self.state.objects[attacker as usize].controller,
+                self.object_ref(attacker),
+                TargetCandidate {
+                    target: Target::Card(blocker),
+                    stack_item: None,
+                    greatest_power: &greatest_power,
+                },
+                None,
+            )
+        })
+    }
+
     fn target_clause<W: CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
@@ -4632,7 +4716,20 @@ impl Game {
                             attached.is_some_and(|r| self.object_ref(id) != r)
                         }
                     }
+                    TargetPredicate::Blocked => ability_evaluation::attacker(self, id)
+                        .is_some_and(|attacker| attacker.blocked),
                     TargetPredicate::Blocking => ability_evaluation::blocking(self, id),
+                    TargetPredicate::BlockedBySource => {
+                        ability_evaluation::blocking_source(self, source.card, id)
+                            && world.reference(id) == self.object_ref(id)
+                            && world.reference(source.card) == source
+                            && object.zone == Zone::Battlefield
+                            && world.object(source.card).zone == Zone::Battlefield
+                            && world.kinds(source.card) & 1 != 0
+                            && object.controller == self.state.objects[id as usize].controller
+                            && world.object(source.card).controller
+                                == self.state.objects[source.card as usize].controller
+                    }
                     TargetPredicate::BlockingSource => {
                         ability_evaluation::blocking_source(self, id, source.card)
                             && world.reference(id) == self.object_ref(id)
@@ -4650,6 +4747,13 @@ impl Game {
                     TargetPredicate::Equipped => world.equipped(id),
                     TargetPredicate::EquipmentAttachedToSource => {
                         world.equipment_attached_to(id, source)
+                    }
+                    TargetPredicate::AuraAttachedToCreature => {
+                        world.is_aura(id)
+                            && object.attached_to.is_some_and(|bearer| {
+                                world.attachment_link(world.reference(id), bearer)
+                                    && world.kinds(bearer.card) & 1 != 0
+                            })
                     }
                     TargetPredicate::AuraOrEquipmentAttachedToControlledCreature => {
                         (world.is_aura(id) || world.is_equipment(id))
@@ -4678,6 +4782,10 @@ impl Game {
                         world.kinds(id) & 1 != 0 && world.has_modification(id)
                     }
                     TargetPredicate::Attacking => world.attacking(id),
+                    TargetPredicate::UnblockedAttacker => {
+                        world.attacking(id)
+                            && self.ninjutsu_attacker(self.state.active, world.reference(id))
+                    }
                     TargetPredicate::ActivatedThisTurn => {
                         object.zone == Zone::Battlefield
                             && self.permanent_activated_this_turn(world.reference(id))
@@ -4767,6 +4875,7 @@ impl Game {
                         stats.power.saturating_add(stats.toughness) <= i128::from(n)
                     }
                     TargetPredicate::Colors(mask) => world.colors(id) & mask != 0,
+                    TargetPredicate::WithoutColors(mask) => world.colors(id) & mask == 0,
                     TargetPredicate::ColorCount(count) => count.matches(world.colors(id)),
                     TargetPredicate::Keyword(keyword) => {
                         characteristics().keywords(id).contains(keyword)
@@ -4785,6 +4894,7 @@ impl Game {
                     TargetPredicate::Legendary => world.legendary(id),
                     TargetPredicate::Historic => world.historic(id),
                     TargetPredicate::Snow => world.snow(id),
+                    TargetPredicate::Nonsnow => !world.snow(id),
                     TargetPredicate::Nonlegendary => !world.legendary(id),
                     TargetPredicate::Nonbasic => !object.card.is_basic_land(),
                     TargetPredicate::Outlaw | TargetPredicate::NonOutlaw => {
@@ -4869,25 +4979,38 @@ impl Game {
                 }
                 if obj.zone == Zone::Battlefield {
                     let source_subtypes = std::cell::OnceCell::new();
-                    if world.protected_from_source_subtype(
-                        id,
-                        || {
-                            self.target_source_qualities(world, controller, source, qualification)
-                                .is_some_and(|(_, kinds)| kinds & 1 != 0)
-                        },
-                        |subtype| {
-                            source_subtypes
-                                .get_or_init(|| {
-                                    self.target_source_subtypes(
-                                        world,
-                                        source,
-                                        controller,
-                                        qualification,
-                                    )
-                                })
-                                .is_some_and(|(card, types)| types.has(card, subtype))
-                        },
-                    ) {
+                    if world
+                        .protections_from_source(
+                            id,
+                            || {
+                                let context = self.target_source_context(source, qualification);
+                                let (colors, kinds) = self
+                                    .target_source_qualities(world, controller, source, context)?;
+                                // A creature can change control after its ability has been activated.
+                                // Consult the source itself, including its last known controller.
+                                let owner = if context.is_some_and(|q| q.spell.is_some()) {
+                                    controller
+                                } else {
+                                    self.ability_source_controller(world, source, context)
+                                        .unwrap_or(controller)
+                                };
+                                Some((colors, kinds, owner))
+                            },
+                            |subtype| {
+                                source_subtypes
+                                    .get_or_init(|| {
+                                        self.target_source_subtypes(
+                                            world,
+                                            source,
+                                            controller,
+                                            qualification,
+                                        )
+                                    })
+                                    .is_some_and(|(card, types)| types.has(card, subtype))
+                            },
+                        )
+                        .any()
+                    {
                         return false;
                     }
                 }
@@ -5878,10 +6001,14 @@ impl Game {
             return;
         }
         if let Some(a) = &mut self.state.announcing
-            && a.additional_cost()
-                .is_some_and(|cost| cost.kind == EffectChoiceKind::DiscardHand)
+            && a.additional_cost().is_some_and(|cost| {
+                matches!(
+                    cost.kind,
+                    EffectChoiceKind::DiscardHand | EffectChoiceKind::DiscardRandomCard
+                )
+            })
         {
-            // The whole hand is sampled at payment, after the mana window.
+            // Automatic discards sample the hand at payment, after the mana window.
             a.additional_group_complete = true;
         }
         if self.start_crew_payment() {
@@ -6084,6 +6211,7 @@ impl Game {
                         | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
                         | EffectChoiceKind::ReturnToHand
                         | EffectChoiceKind::ReturnSnowLands(_)
+                        | EffectChoiceKind::ReturnBasicLands(_)
                         | EffectChoiceKind::ReturnLands(_)
                         | EffectChoiceKind::UntapCreatures(_)
                 ) || forage::is_forage_cost(spec)

@@ -1,0 +1,69 @@
+{
+  "name": "Thriving Bluff",
+  "catalogue_id": 13519,
+  "oracle_id": "91fceb34-0f2d-4392-be27-00dcd765637f",
+  "facts_sha256": "b5dfdf5f2b8e42339609c14bf74fa2be38c8748810b732ba20438aed3fa9277f",
+  "physical_metadata_sha256": "af2f0461ddf2a2dccbecd1d46c4b6bccb0377db767ba7a970ab9cf4fa82f0622",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/ThrivingBluff.java",
+  "java_sha256": "585a19cce5ce4c283e5a9c3ec376a29def0acdb7d1e481dc1f5ef314f35ebd3f",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAsItEntersChooseColorAbility.java",
+      "sha256": "0af92c82cece7d16a6beb725c917176b0c6ab5503e2c1729949b46c208b60a9a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/TapSourceCost.java",
+      "sha256": "41b33f6e584b5116680537101b6fb839541ff884bab7d029e570f076ba77d93b"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/mana/AddManaChosenColorEffect.java",
+      "sha256": "e129dbded6a8eeaa978804934e34f9b3c5992ad5c560692e1fa5120b8c3f2e48"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/RedManaAbility.java",
+      "sha256": "1648a5c546271d42dd7cb1e3b988d6be224431812867755b96dd633593a5b8ee"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/SimpleManaAbility.java",
+      "sha256": "ffbd6c3be6ec8684aa67a8fc907e8ac29726751ae3f37cda50a024843e650bba"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "82c96473-d7b9-48dc-9569-cdb649c78463",
+    "set": "msc",
+    "collector_number": "578",
+    "uri": "https://scryfall.com/card/msc/578/thriving-bluff?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/82c96473-d7b9-48dc-9569-cdb649c78463",
+    "type_line": "Land",
+    "oracle_text_sha256": "ce942f29f39e5969a6140e0791804eb811f283608eb47cfe03036d64e5886b47",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/lands.rs::gates_and_thriving_lands_exclude_printed_color_on_entry"
+}

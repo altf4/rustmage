@@ -77,6 +77,32 @@ pub(super) fn exercise(audit: &mut Audit) {
 
     plot(audit);
     {
+        const PRINTED: CardRules = CardRules {
+            effect: Effect::Creature(3, 3),
+            extras: &CardExtras {
+                suspend: Some(SuspendCost {
+                    time: 2,
+                    cost: ManaCost {
+                        colored: [0, 0, 0, 1, 0, 0],
+                        generic: 0,
+                    },
+                }),
+                ..CardExtras::EMPTY
+            },
+            ..CardRules::EMPTY
+        };
+        let mut t = Deal::new(&["Hill Giant"])
+            .rules("Hill Giant", &PRINTED)
+            .start(audit);
+        let card = t.id("Hill Giant");
+        t.act(Action::AnnounceSuspend {
+            object: t.game().object_ref(card),
+        });
+        assert_eq!(t.game().observe(P0).decision, "suspend_payment");
+        t.pick(|a| matches!(a, Action::PaySuspend { .. }));
+        assert_eq!(t.game().counter_count(card, CounterKind::Time), 2);
+    }
+    {
         let mut t = Deal::new(&["Behold the Multiverse"]).start(audit);
         t.pick(|a| matches!(a, Action::AnnounceForetell { .. }));
         assert_eq!(t.game().observe(P0).decision, "foretell_payment");

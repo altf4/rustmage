@@ -1,0 +1,64 @@
+{
+  "name": "Growth Spasm",
+  "catalogue_id": 16405,
+  "oracle_id": "6c022656-2b97-46c5-8f7b-72a71996457a",
+  "facts_sha256": "d93efe7ccfba5c6b45b86b3ef469b9ed848e333e03d82cf472f2a6416175a93a",
+  "physical_metadata_sha256": "be93303b8bd7ef7b0ad61832422753bcfd3ec09e6524c7553ed2a7e44b261507",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GrowthSpasm.java",
+  "java_sha256": "44fddfdec381e4d52d42fc362a47983277aafe06b86d9b6bf115a292983d3704",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutInPlayEffect.java",
+      "sha256": "0bb9a67ad4f01956cd50eb190b2086d6d070c993cccbecece569b37726129394"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/EldraziSpawnToken.java",
+      "sha256": "dac7a80eaa600e116f4bd0b13553173bd79d7014249bc6f6037c5c88cd5be2fc"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d8a6849b-6391-4c2c-97bd-267a31e57b38",
+    "set": "mic",
+    "collector_number": "139",
+    "uri": "https://scryfall.com/card/mic/139/growth-spasm?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d8a6849b-6391-4c2c-97bd-267a31e57b38",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "aa1cf9a26593224bdad345b925f1c783fa813e849b8cde774f3404aa69a350ff",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/library_spells.rs::land_searches_collect_their_cost_and_resolve_secondary_effects"
+}

@@ -1,0 +1,74 @@
+{
+  "name": "Web Shot",
+  "catalogue_id": 16536,
+  "oracle_id": "e0b5b3af-af89-4b91-8b55-947ec095d6f2",
+  "facts_sha256": "bafd2ee935d84e50d5480a731f1f6254814bda6e443b0fc53eb7a70652fd3f22",
+  "physical_metadata_sha256": "0107d346f3e2282d4afc25b2aa9152d2392ff2b198e7e155816f4f2a08ef9ee9",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/e/Ettercap.java",
+  "java_sha256": "2e50c26c867439f390fa7308b94f306fc914848b5f59895209004dd46d1339a0",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReachAbility.java",
+      "sha256": "99cf1067899dff68c26a4d403159b7f70653df59b029831c5b4979f4e2afc559"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/AdventureCard.java",
+      "sha256": "b9a7b04e6575138b44c3aae159b47b1c2e11bc221bb4f2a301cc4a944dc31b8b"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "oracle_face": {
+    "oracle_id": "e0b5b3af-af89-4b91-8b55-947ec095d6f2",
+    "index": 1,
+    "sha256": "550d380b3cd742cb08b8286416c69482532ae4223e20c155d7caec921de44b37"
+  },
+  "scryfall_reference": {
+    "scryfall_id": "8f5228dc-ec9d-456f-a89c-1bc592a1bbab",
+    "set": "clb",
+    "collector_number": "231",
+    "uri": "https://scryfall.com/card/clb/231/ettercap-web-shot?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8f5228dc-ec9d-456f-a89c-1bc592a1bbab",
+    "type_line": "Instant — Adventure",
+    "oracle_text_sha256": "a490f178d1187b048e3dfffa89e0d638760b9624102e0a9b47ab5696f04397ff",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/layouts.rs::web_shot_needs_a_flying_target"
+}

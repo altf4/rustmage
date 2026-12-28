@@ -1,0 +1,54 @@
+{
+  "name": "Indestructible Aura",
+  "catalogue_id": 16714,
+  "oracle_id": "e10e8d56-bba6-412d-970e-c24969f32b5b",
+  "facts_sha256": "4aaa4fe63d73c852bc62c5ea5a02f30c370b90a100380d6b5176e2c8774f77b7",
+  "physical_metadata_sha256": "e48304e10b40f79fd11a46a25f069ff82d8ee98bc310a3c4f8e3275261df2093",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/i/IndestructibleAura.java",
+  "java_sha256": "aecc878443687bae1fdb1f87eb6b079c8f8ecff3334aa025099fd67e4e41dfdd",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventDamageToTargetEffect.java",
+      "sha256": "26543ea6d43812062dc3980d021300f29a1eec9f847b130a8a0d3ae000f95847"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "0397a4f3-6d7c-43d1-9fc2-c0eaf780ecb0",
+    "set": "chr",
+    "collector_number": "7",
+    "uri": "https://scryfall.com/card/chr/7/indestructible-aura?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0397a4f3-6d7c-43d1-9fc2-c0eaf780ecb0",
+    "type_line": "Instant",
+    "oracle_text_sha256": "1a5f1ba597c122de5558fb875d7a0447e41f02d0e6ce4c67541d7b73a64a49c4",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/prevention.rs::damage_filters_distinguish_creatures_from_players_and_sources"
+}

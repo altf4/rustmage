@@ -1,0 +1,54 @@
+{
+  "name": "Lay of the Land",
+  "catalogue_id": 16411,
+  "oracle_id": "cedc52eb-66a6-4b43-87f1-9bb9f4d4871e",
+  "facts_sha256": "652b06468aadb8e91b577f09cb3a557c30246b0b2ef75bb856032c7366c95e32",
+  "physical_metadata_sha256": "515523e291876eefb42548078496504ae717f0fc130d41e1b50069d7ea9dc8bd",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/l/LayOfTheLand.java",
+  "java_sha256": "a120ded1ef52199d82dabea357ee470c8df5db06697ec53415e26958e0ccc456",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutInHandEffect.java",
+      "sha256": "d627ed22804c7861e4c4eba4a79711c429ab9a5ca2a975c26a0e174eca75a97a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "42018b2d-b8db-4d37-b42f-15ee0d1a22ee",
+    "set": "cn2",
+    "collector_number": "185",
+    "uri": "https://scryfall.com/card/cn2/185/lay-of-the-land?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/42018b2d-b8db-4d37-b42f-15ee0d1a22ee",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "87ccc4dd397b1bb8f325a9c72c6113aea4f8cb8b8addf735dd7739244d634028",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/library_spells.rs::searches_check_type_intersections_destination_and_limits"
+}

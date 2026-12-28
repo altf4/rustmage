@@ -1,0 +1,59 @@
+{
+  "name": "Warren-Scourge Elf",
+  "catalogue_id": 16672,
+  "oracle_id": "64368768-77b9-4f78-adb7-951ca71dfb28",
+  "facts_sha256": "7527bbbcaa7019e802230503ecfc5f7a7be69047089c5641e6169f658c2d7851",
+  "physical_metadata_sha256": "367b58407a8f5a1e7c8751c321ef6ab23615d7a03238292bd534731ae88aa5fb",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WarrenScourgeElf.java",
+  "java_sha256": "cf96743531d69e7c426bdc98ac77e1500efd8cd270f6f2b8582a53938011d8cd",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ProtectionAbility.java",
+      "sha256": "9e9e989ed896c2061243d8db26a7d6a364116b654a8477bbeb52c613e9d943cd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "7ab5fe17-5499-427b-9267-3b3a9676a087",
+    "set": "lrw",
+    "collector_number": "241",
+    "uri": "https://scryfall.com/card/lrw/241/warren-scourge-elf?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7ab5fe17-5499-427b-9267-3b3a9676a087",
+    "type_line": "Creature — Elf Warrior",
+    "oracle_text_sha256": "12a55cbfcf661ca4067d25b7d20dd5b382aa415d8da2741d846e47890e24069b",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered13.rs::subtype_protection_stops_damage_and_disallows_matching_blockers"
+}

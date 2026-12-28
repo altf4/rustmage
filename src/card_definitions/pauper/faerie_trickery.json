@@ -1,0 +1,69 @@
+{
+  "name": "Faerie Trickery",
+  "catalogue_id": 17080,
+  "oracle_id": "bbe370ba-412b-4052-89d9-2d0ae4928118",
+  "facts_sha256": "fdb694d56c11d57e7afe86986d3e03e674344c5b9058c6054ee7cd15ae431812",
+  "physical_metadata_sha256": "9c4a443e71ca19197fc482a7170dd04f32f6d073c9990d5ca02246a03a5c1a9d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FaerieTrickery.java",
+  "java_sha256": "b83b5de4bd0271c47d4adc64dd5b16278515466c772095ac8db4a59414b42c4b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetWithReplacementEffect.java",
+      "sha256": "8a8b01606e6b2af82070ecc7b743a5ff9f8b7470cff6b1e04f520701b6dee011"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterSpell.java",
+      "sha256": "50fd3169b7ed9ae7f81bce450a44155f4326c657186c1ba6713e2d0f8c3e3a6c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/predicate/Predicates.java",
+      "sha256": "c5c8eea6d0ee1fb4d563abdf5045dce2dc779f9170cb8a476e07e0abdd9b8f98"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "defb9f0b-195e-4aeb-92c1-8f827ad6724b",
+    "set": "lrw",
+    "collector_number": "62",
+    "uri": "https://scryfall.com/card/lrw/62/faerie-trickery?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/defb9f0b-195e-4aeb-92c1-8f827ad6724b",
+    "type_line": "Kindred Instant — Faerie",
+    "oracle_text_sha256": "4ea86195d45cc9e244aa7e44aa2c9234e2635a731a617e2c04c81c1d93b0b7da",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/answers.rs::counters_use_current_types_spell_targets_and_the_correct_destination"
+}

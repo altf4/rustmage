@@ -1,0 +1,54 @@
+{
+  "name": "Bitter Revelation",
+  "catalogue_id": 16385,
+  "oracle_id": "f3e025ce-6114-42d0-842f-73366c853657",
+  "facts_sha256": "ae3e4dd9d91391f4f9a7f763d519c35ecdcbdac60f22022fe7a283fa053da52e",
+  "physical_metadata_sha256": "043c7cd6ed3a74f8db061240242da2566773ae26dd4974dea1ffcb6cd48c6325",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BitterRevelation.java",
+  "java_sha256": "a254802bab5a97af66311abee111799961a144b270e83fe952e65e930d1a5b3c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryAndPickControllerEffect.java",
+      "sha256": "04b0d04b69bfadc479e5237de62f058d4350086f1bba5bf577a7efc39735421e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeSourceControllerEffect.java",
+      "sha256": "d384378167b3ab4285c39d5bfba2281fa4481005d6a5e11f6ba81aa2c49c07be"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "25657da2-e7bc-4e9b-8ec2-5a5779738436",
+    "set": "cmr",
+    "collector_number": "109",
+    "uri": "https://scryfall.com/card/cmr/109/bitter-revelation?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/25657da2-e7bc-4e9b-8ec2-5a5779738436",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "fbbd7f90b6380f49c0e33c1d95681a4ea691ba13d330a70aaa56938ceec0aaa7",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/library_spells.rs::private_selections_choose_cards_and_order_the_unseen_remainder"
+}

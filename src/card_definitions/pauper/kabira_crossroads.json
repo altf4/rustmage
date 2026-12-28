@@ -1,0 +1,59 @@
+{
+  "name": "Kabira Crossroads",
+  "catalogue_id": 13475,
+  "oracle_id": "b3dbb16f-fa8f-4406-bcf3-e647e4337619",
+  "facts_sha256": "c87851bc8dabe229e7d10a54fe6b45d2727febcd5d531db93750b76589129e8d",
+  "physical_metadata_sha256": "59d7ca7973fba40483d90cdf1d721c51e8efb147437882a96bc51fd441333536",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/k/KabiraCrossroads.java",
+  "java_sha256": "55f6095cd768c978a0d2726157087bdd5d953f7b74560cfec5758016377d2536",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/WhiteManaAbility.java",
+      "sha256": "36c9c240bb0e9509d304d9300d0a157085253b4ab5d9a52cbdf1d051a43221b6"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "7a78246d-4cbd-4b6c-bc3a-277f96db900b",
+    "set": "j25",
+    "collector_number": "768",
+    "uri": "https://scryfall.com/card/j25/768/kabira-crossroads?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7a78246d-4cbd-4b6c-bc3a-277f96db900b",
+    "type_line": "Land",
+    "oracle_text_sha256": "5e907769185838a4db7ad5c36dab0d821d3cb092ab2c916524338c520bff98b7",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/lands.rs::entry_life_and_damage_triggers_have_distinct_recipients"
+}

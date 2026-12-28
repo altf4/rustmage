@@ -499,7 +499,33 @@ impl Game {
         .then_some((source, bearer))
     }
 
-    fn reattach_battlefield_aura(&mut self, source: ObjectRef, recipient: ObjectRef) {
+    pub(super) fn move_source_aura(&mut self, item: &SpellView) {
+        let Some(source) = item.source.map(|source| source.object) else {
+            return;
+        };
+        let Some(bearer) = item
+            .targets
+            .iter()
+            .find(|target| self.same_target_object(**target))
+            .and_then(|target| target.object)
+        else {
+            return;
+        };
+        if source != bearer
+            && self.on_battlefield(source.card)
+            && self.object_ref(source.card) == source
+            && ability_world::CharacteristicWorld::is_aura(self, source.card)
+            && !self.is_creature(source.card)
+            && self.current_kinds(source.card) & crate::cards::BATTLE_KIND == 0
+            && self.state.objects[source.card as usize].attached_to != Some(bearer)
+            && self.battlefield_aura_can_enchant(source.card, bearer)
+            && (!ability_world::CharacteristicWorld::is_equipment(self, source.card)
+                || self.equipment_can_attach(source, bearer))
+        {
+            self.reattach_battlefield_aura(source, bearer);
+        }
+    }
+    pub(super) fn reattach_battlefield_aura(&mut self, source: ObjectRef, recipient: ObjectRef) {
         let watch = self.freeze_control_watch();
         self.forget_control_attachment(source);
         self.forget_attachment_origin(source);
@@ -768,13 +794,21 @@ fn can_attach_with_target_kinds<W: ability_world::CharacteristicWorld + ?Sized>(
         && world
             .protection_exception(target.card)
             .is_none_or(|allowed| allowed == world.mana_value(source.card))
-        && !world.protected_from_source_subtype(
-            target.card,
-            || world.kinds(source.card) & 1 != 0,
-            |subtype| {
-                world
-                    .subtypes(source.card)
-                    .has(world.definition(source.card), subtype)
-            },
-        )
+        && !world
+            .protections_from_source(
+                target.card,
+                || {
+                    Some((
+                        world.colors(source.card),
+                        world.kinds(source.card),
+                        controller,
+                    ))
+                },
+                |subtype| {
+                    world
+                        .subtypes(source.card)
+                        .has(world.definition(source.card), subtype)
+                },
+            )
+            .any()
 }

@@ -371,6 +371,29 @@ impl CardRules {
             !matches!(self.effect, Effect::Unsupported),
             "complete authored card lacks behavior"
         );
+        let mut limit_index = 0;
+        while limit_index < self.extras.activation_turn_limits.len() {
+            let (slot, limit) = self.extras.activation_turn_limits[limit_index];
+            assert!(
+                (slot as usize) < self.activated.len(),
+                "turn limit lacks activated slot"
+            );
+            assert!(limit > 1, "use once_per_turn for a single activation");
+            let rules = self.activated[slot as usize];
+            assert!(
+                !rules.once_per_turn && !matches!(rules.guard, ActivationGuard::Boast),
+                "conflicting activation limits"
+            );
+            let mut previous = 0;
+            while previous < limit_index {
+                assert!(
+                    self.extras.activation_turn_limits[previous].0 != slot,
+                    "duplicate activation turn limit"
+                );
+                previous += 1;
+            }
+            limit_index += 1;
+        }
         let mut power_up_index = 0;
         while power_up_index < self.extras.power_up_abilities.len() {
             let slot = self.extras.power_up_abilities[power_up_index] as usize;
@@ -536,6 +559,7 @@ pub const fn object(kinds: u8) -> TargetRule {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub struct CardExtras {
+    pub draft: Option<DraftAbility>,
     /// Outside-game keyword, never a restriction on casting a main-deck card.
     pub companion: Option<CompanionCondition>,
     /// Printed total toxic value before copy exceptions and continuous effects.
@@ -608,6 +632,8 @@ pub struct CardExtras {
     /// Other equivalents of the printed mana cost, for hybrid reduction choices.
     /// These are not alternative casting costs.
     pub power_up_mana_cost_alternatives: &'static [ManaCost],
+    /// Printed slot and its fixed maximum activations per turn (two or more).
+    pub activation_turn_limits: &'static [(u16, u8)],
     pub activation_target_reductions: &'static [(u16, TargetActivationReduction)],
     /// Generic cost reduced by the chosen target's counters of this kind.
     pub activation_target_counter_discounts: &'static [(u16, CounterKind)],
@@ -652,6 +678,7 @@ pub struct CardExtras {
     pub role: Option<RoleKind>,
     pub plot_cost: Option<ManaCost>,
     pub foretell_cost: Option<ManaCost>,
+    pub suspend: Option<SuspendCost>,
     /// Number of X symbols in the intrinsic foretell alternative.
     pub foretell_x_symbols: u8,
     pub adventure_identity: Option<&'static str>,
@@ -714,6 +741,8 @@ pub struct CardExtras {
     pub gift: Option<GiftSpec>,
     /// +1/+1 counters added as this permanent enters for each paid kicker cost.
     pub kicked_entry_counters: u16,
+    /// These abilities arrive with a kicked permanent and last for that incarnation.
+    pub kicked_entry_keywords: Keywords,
     /// Mill this many cards per paid kicker cost before the permanent enters.
     pub entry_mill_per_kick: u16,
     pub counter_keyword_grants: &'static [(CounterKind, Keywords)],
@@ -740,6 +769,7 @@ pub struct CardExtras {
     /// Reveal an eligible card from the caster's hand or increase the spell's cost.
     pub reveal_hand_subtype_or_pay: Option<RevealHandSubtypeCost>,
     pub cast_timing_grants: &'static [CastFilter],
+    pub cast_timing_grants_all_players: bool,
     pub cast_timing_requires_opponent_spell: bool,
     pub self_cast_timing: Option<SelfCastTiming>,
     pub cast_timing_guard: StepGuard,
@@ -773,6 +803,8 @@ pub struct CardExtras {
     pub exhaust_mask: u64,
     pub has_convoke: bool,
     pub has_improvise: bool,
+    pub has_delve: bool,
+    pub has_conspire: bool,
     pub static_cast_restriction: u8,
     pub uncounterable: bool,
     /// Only this spell with at least this chosen X cannot be countered.
@@ -784,6 +816,8 @@ pub struct CardExtras {
     /// This Aura can enchant only an object that is currently legendary.
     pub enchant_legendary: bool,
     pub enchant_basic: bool,
+    /// Additional live enchant requirement, separate from spell targeting.
+    pub enchant_restriction: Option<EnchantRestriction>,
     pub enchant_player: bool,
     pub enchanted_modifiers: &'static [EnchantedModifier],
     pub flash_surcharge: Option<ManaCost>,
@@ -791,6 +825,7 @@ pub struct CardExtras {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CardExtras {
     pub const EMPTY: Self = Self {
+        draft: None,
         companion: None,
         toxic: 0,
         snow: false,
@@ -835,6 +870,7 @@ impl CardExtras {
         power_up_additional_uses: 0,
         power_up_other_creature_reduction: 0,
         power_up_mana_cost_alternatives: &[],
+        activation_turn_limits: &[],
         activation_target_reductions: &[],
         activation_target_counter_discounts: &[],
         activation_target_color_discounts: &[],
@@ -874,6 +910,7 @@ impl CardExtras {
         role: None,
         plot_cost: None,
         foretell_cost: None,
+        suspend: None,
         foretell_x_symbols: 0,
         adventure_identity: None,
         adventure_spell: None,
@@ -926,6 +963,7 @@ impl CardExtras {
         kicker_additional_cost: None,
         gift: None,
         kicked_entry_counters: 0,
+        kicked_entry_keywords: Keywords::NONE,
         entry_mill_per_kick: 0,
         counter_keyword_grants: &[],
         offspring_cost: None,
@@ -944,6 +982,7 @@ impl CardExtras {
         behold_cast: None,
         reveal_hand_subtype_or_pay: None,
         cast_timing_grants: &[],
+        cast_timing_grants_all_players: false,
         cast_timing_requires_opponent_spell: false,
         self_cast_timing: None,
         cast_timing_guard: StepGuard::Always,
@@ -966,6 +1005,8 @@ impl CardExtras {
         exhaust_mask: 0,
         has_convoke: false,
         has_improvise: false,
+        has_delve: false,
+        has_conspire: false,
         static_cast_restriction: 0,
         uncounterable: false,
         uncounterable_x_minimum: None,
@@ -973,6 +1014,7 @@ impl CardExtras {
         aura_kind_or_subtype: None,
         enchant_legendary: false,
         enchant_basic: false,
+        enchant_restriction: None,
         enchant_player: false,
         enchanted_modifiers: &[],
         flash_surcharge: None,

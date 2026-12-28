@@ -1,0 +1,64 @@
+{
+  "name": "Twitch",
+  "catalogue_id": 16519,
+  "oracle_id": "321fd970-a259-448d-bd98-e85e386174f9",
+  "facts_sha256": "a743f7cd7253bc246055f79d651980c17cd16f1f7e143ff4d0a4582e00965056",
+  "physical_metadata_sha256": "c9fb595fc30b0511ed5a4d98fa4360e2f62e81fe279873a9202fbcfa12476a26",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/Twitch.java",
+  "java_sha256": "b176e726167d1a96b9c415f90a12d695ffc79071007e1d7a3e9eceb6bd3ef109",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/MayTapOrUntapTargetEffect.java",
+      "sha256": "bf68e65917470aa2ed124b99227338b670bee423ad569565e663d05456c799fe"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/predicate/Predicates.java",
+      "sha256": "c5c8eea6d0ee1fb4d563abdf5045dce2dc779f9170cb8a476e07e0abdd9b8f98"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "6c47db5b-7cc4-446f-b96c-e0c69ed9f0b0",
+    "set": "tpr",
+    "collector_number": "76",
+    "uri": "https://scryfall.com/card/tpr/76/twitch?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6c47db5b-7cc4-446f-b96c-e0c69ed9f0b0",
+    "type_line": "Instant",
+    "oracle_text_sha256": "7a10032b551d29db453e07404bcaa557748f797e0a7afc793c0ea89b1a93bba7",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/motion.rs::snap_and_twitch_make_choices_at_resolution"
+}

@@ -1,0 +1,59 @@
+{
+  "name": "Nature's Claim",
+  "catalogue_id": 14276,
+  "oracle_id": "6d4e558e-9109-4918-a082-fdcbaffd516b",
+  "facts_sha256": "01ea985e3d765be9307f922538e3a77fd3b17fa92c0b7a15222640e9f1ef4558",
+  "physical_metadata_sha256": "caa93051a58a67ebb3d95ee071fb06777742a1623fee5232631d69ccef891142",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/n/NaturesClaim.java",
+  "java_sha256": "00fe89ac2132fa2e604056dd9636b6e25917dd5426d84cd990752d1f076af08d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeTargetControllerEffect.java",
+      "sha256": "15624d34fcccc4fd5d08aff89da25f52de4520572583b0155cfe430e79b35e52"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d24b6640-ef2f-4c92-beb3-afdf78f9c2d5",
+    "set": "ima",
+    "collector_number": "177",
+    "uri": "https://scryfall.com/card/ima/177/natures-claim?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d24b6640-ef2f-4c92-beb3-afdf78f9c2d5",
+    "type_line": "Instant",
+    "oracle_text_sha256": "b52be57e45076976f27af3ebb631c435825db776e7ba808cee0449077c69d7ae",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

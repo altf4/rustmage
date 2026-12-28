@@ -1,0 +1,59 @@
+{
+  "name": "Darkmoss Bridge",
+  "catalogue_id": 13450,
+  "oracle_id": "2065cada-4078-41c4-9e06-2460d2a2e8ee",
+  "facts_sha256": "024958d8af32eadc3e3b4b08fc4a69c04f8937960e1b88f5c179eb7e3c77c9b2",
+  "physical_metadata_sha256": "a2a4f550f28e10e4b64db257e97aabadc829836a5522ad041a1c9b0d7c4c3d8f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DarkmossBridge.java",
+  "java_sha256": "f063ef2fb3b8eaebc841def8c8109ce73dd93472cd6bc4d57df8d86bafdf04b5",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/IndestructibleAbility.java",
+      "sha256": "a15d29ac3de3ff567bc597760c30e431b7f039f605ce7e462ede4e9f55790400"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlackManaAbility.java",
+      "sha256": "c7c69b99a3cc42aa1be3926c5f631440e6a34cb0156dd5065ab32204e954d28f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/GreenManaAbility.java",
+      "sha256": "77cae7fc213823ee0bdb2f8447f60c1323776dae061b5062edacc26fd304808c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3ca3ef68-ea62-4098-bd43-4597ff0647d4",
+    "set": "dsc",
+    "collector_number": "269",
+    "uri": "https://scryfall.com/card/dsc/269/darkmoss-bridge?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3ca3ef68-ea62-4098-bd43-4597ff0647d4",
+    "type_line": "Artifact Land",
+    "oracle_text_sha256": "0e27236e548512eee2ad180c0d2970dda65cd5120269329c10bd593522a26e47",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/lands.rs::artifact_lands_have_their_printed_entry_mana_and_indestructibility"
+}

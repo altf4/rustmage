@@ -1,0 +1,54 @@
+{
+  "name": "Ash Barrens",
+  "catalogue_id": 13435,
+  "oracle_id": "58257464-278e-45fa-8e0b-bcd9a7500bc1",
+  "facts_sha256": "8df4ff883ea08932b340aa2da89a74bff31ccbda250dc370a24fa003895da90e",
+  "physical_metadata_sha256": "054630a3e2dfd5c5dc176994fb48040af8973358f2a2fb218d750e8f667d77c8",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/AshBarrens.java",
+  "java_sha256": "59772f3651bb582476b3442effd36075ede031e32100e50a8c321ccd215540ba",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/BasicLandcyclingAbility.java",
+      "sha256": "cdead6dec40f9d3f99eaaf7f84279bc1f8140885c5ec48dae0c092aa18f622aa"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/ColorlessManaAbility.java",
+      "sha256": "4987cb71ee89f496075de0f3a30824281e53300d701d9c7442230e7a7ec2e03a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "e8510205-4baa-4f1c-bf64-5d931e2ddf48",
+    "set": "tmc",
+    "collector_number": "60",
+    "uri": "https://scryfall.com/card/tmc/60/ash-barrens?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e8510205-4baa-4f1c-bf64-5d931e2ddf48",
+    "type_line": "Land",
+    "oracle_text_sha256": "11b4a162b8244898823083a23bc471b97dc449eb5db329f3838c3bd0e1e03eff",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/lands.rs::ash_barrens_cycles_for_a_revealed_basic_instead_of_drawing"
+}

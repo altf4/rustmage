@@ -1,0 +1,14 @@
+{
+  "name": "@token/pauper-white-citizen",
+  "catalogue_id": 16006,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "79da6b1446514afe2c1514f45d95c45addb62b51f86873592e424aa238cd7489",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/CitizenToken.java",
+  "java_sha256": "0b235e7448a841bb8afddfb2275f5ee8024618c6ecaf4ff71894eddfbcdf9c72",
+  "xmage_dependencies": [],
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/activated11.rs::tokens_have_their_exact_names_colors_kinds_and_abilities"
+}

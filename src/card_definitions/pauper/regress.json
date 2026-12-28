@@ -1,0 +1,49 @@
+{
+  "name": "Regress",
+  "catalogue_id": 14289,
+  "oracle_id": "2fa763ad-4d94-4c3a-a099-13ac22c09ce4",
+  "facts_sha256": "c2a556ee9929ab6fa6b6b541ff9a8ce1f02dc9e2c103bbfa45adea53718cf8b8",
+  "physical_metadata_sha256": "ed15b85bf9bfdb530fbbc6ea0546541a9b51d45c04e5af7ac74d003d85749dd7",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/Regress.java",
+  "java_sha256": "5af3e7a43456d1b60c4e082c267b73a83e417bd43b0bf81361d583bc1241e1c3",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b7aba8e0-34e7-43ec-bce5-b6b472daa841",
+    "set": "roe",
+    "collector_number": "83",
+    "uri": "https://scryfall.com/card/roe/83/regress?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b7aba8e0-34e7-43ec-bce5-b6b472daa841",
+    "type_line": "Instant",
+    "oracle_text_sha256": "4cd870dbd2f05590c18288ce61dd453d1be92a4f20e211378adde96aa6f42e45",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

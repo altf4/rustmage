@@ -1,0 +1,59 @@
+{
+  "name": "Unmake the Graves",
+  "catalogue_id": 14328,
+  "oracle_id": "d9b99c58-8e2e-496c-8288-eda934f49162",
+  "facts_sha256": "50e9af5bc80912f09d940d75ae2f26424f9be205d51d0d9bdac81de8fb75ae8d",
+  "physical_metadata_sha256": "446273b0cb170dfc5b7b20daaa1c951b142bd4658975fd52b887b8aef693f659",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/u/UnmakeTheGraves.java",
+  "java_sha256": "decccde77bdde7f6ea8b5fb32967e1d20adda8f7390574aec19a0a5fc4c8bcd6",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardToHandTargetEffect.java",
+      "sha256": "cf61cc4b2968d71da7451ff35e5f796d948ffa287bd8ef70dd35b00ff0858e63"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ConvokeAbility.java",
+      "sha256": "6fc895e50f70dc47cf8e159c6a59ea474a14241decc9fd2e2c995465d3162220"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d6fd00bb-b247-45b7-9cb2-0d65b92c0360",
+    "set": "m15",
+    "collector_number": "120",
+    "uri": "https://scryfall.com/card/m15/120/unmake-the-graves?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d6fd00bb-b247-45b7-9cb2-0d65b92c0360",
+    "type_line": "Instant",
+    "oracle_text_sha256": "8a09f70769842f60632c74517c6e84796128f87627dc6e568a40d220e6333d74",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

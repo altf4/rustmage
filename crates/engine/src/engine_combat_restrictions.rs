@@ -335,6 +335,14 @@ impl Game {
                 })
                 || self.source_ignores_defender(actor, id))
             && !self.combat_restricted(id, true)
+            && !self.state.static_sources.iter().any(|&source|{
+                let provider=&self.state.objects[source as usize];
+                provider.controller==actor && self.on_battlefield(source)
+                    && provider.card.static_ability_groups().iter().flat_map(|group|group.fragments).any(|fragment|{
+                        matches!(*fragment,crate::cards::StaticAbilityFragment::ControlledAttacksRequireSubtype(subtype)
+                        if !self.has_subtype(id,subtype) && self.continuous_fragment_available(source,|f| std::ptr::eq(f, fragment)))
+                    })
+            })
     }
 
     fn source_ignores_defender(&self, player: Player, id: CardId) -> bool {
@@ -489,11 +497,16 @@ impl Game {
             .iter()
             .enumerate()
             .filter(|(index, group)| {
-                group.fragments.iter().any(|fragment| {
-                    matches!(
-                        fragment,
-                        crate::cards::StaticAbilityFragment::AttacksEachCombat
-                    )
+                group.fragments.iter().any(|fragment| match *fragment {
+                    StaticAbilityFragment::AttacksEachCombat => true,
+                    StaticAbilityFragment::AttacksEachCombatUnless(value) => {
+                        self.stat_value(
+                            value,
+                            recipient,
+                            self.state.objects[id as usize].controller,
+                        ) == 0
+                    }
+                    _ => false,
                 }) && query
                     .get_or_init(|| self.characteristic_query())
                     .continuous_group_available(recipient, *index, group)
@@ -621,7 +634,9 @@ impl Game {
                 .flat_map(|group| group.fragments)
             {
                 match fragment {
-                    F::AttacksEachCombat => named[id as usize] = true,
+                    F::AttacksEachCombat | F::AttacksEachCombatUnless(_) => {
+                        named[id as usize] = true
+                    }
                     F::ControlledCreaturesAttackEachCombat
                     | F::ControlledSubtypeAttacksEachCombat(_) => {
                         all |= object.controller == self.state.active;
@@ -1135,8 +1150,14 @@ impl Game {
                     SourceLinkedEffectKind::ControlAndCombatLockWhileControlled
                         | SourceLinkedEffectKind::ControlWithoutAbilitiesOrCombat
                         | SourceLinkedEffectKind::CombatLockWhileSourceControlled
+                        | SourceLinkedEffectKind::CombatLockUntilCleanup
                         | SourceLinkedEffectKind::CombatLockUntilNextTurn
-                ) || (attack && row.kind == SourceLinkedEffectKind::AttackLockUntilNextTurn)
+                ) || (attack
+                    && matches!(
+                        row.kind,
+                        SourceLinkedEffectKind::AttackLockUntilNextTurn
+                            | SourceLinkedEffectKind::AttackLockUntilCleanup
+                    ))
                     || (!attack && row.kind == SourceLinkedEffectKind::BlockLockUntilCleanup))
                     && row.recipient == self.object_ref(id)
                     && source_linked_effects::active(self, row)

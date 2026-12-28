@@ -1,0 +1,74 @@
+{
+  "name": "Inescapable Brute",
+  "catalogue_id": 15682,
+  "oracle_id": "cb69e07c-c831-4992-8089-3a3a1278c45b",
+  "facts_sha256": "2c121fcb695fd1d6a015bd70ceba3667a2e614e02c2c809d8fec40430bc9372d",
+  "physical_metadata_sha256": "3e7e15715c92f1c3e5674ffb06d5c13443d10be5fdd7e24c613c73624a45a664",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/i/InescapableBrute.java",
+  "java_sha256": "cd4acafe98aea455664974dc16652ec3e9e2763cd1733060d19a4beb66be38b2",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/MustBeBlockedByAtLeastOneSourceEffect.java",
+      "sha256": "42ab952dae5eebdb7102f4b9fcaecab4c07c03e855267c0e83d8d35a5f478cd5"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/WitherAbility.java",
+      "sha256": "11ab0a230f7faae0791dc6a67a5db54dc79804ccbb44ef19ff0f80fc805205e7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "ab4a1d42-eaf8-424a-9649-5f3b4602bf0d",
+    "set": "shm",
+    "collector_number": "95",
+    "uri": "https://scryfall.com/card/shm/95/inescapable-brute?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ab4a1d42-eaf8-424a-9649-5f3b4602bf0d",
+    "type_line": "Creature — Giant Warrior",
+    "oracle_text_sha256": "f8e4a9e746cd2bae51a1abe16bafe6dfe9c577dc420eadbaf454976d1d4234cc",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics2.rs::evasion_and_blocking_requirements_differ_for_a_lone_attacker"
+}

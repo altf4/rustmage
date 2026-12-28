@@ -1,0 +1,64 @@
+{
+  "name": "Slashing Tiger",
+  "catalogue_id": 14948,
+  "oracle_id": "c07a86de-ec29-478c-b6cb-057eb9d3e126",
+  "facts_sha256": "37fd802840cb32d4ec305ad5de886bd38df193388bd4f96159eec05556b922c5",
+  "physical_metadata_sha256": "6248cea142683f41e7a9fa386c26726cf5762b9bb501e9d08c56f34ea97eab54",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SlashingTiger.java",
+  "java_sha256": "721b2f887af119c922e8127f8a42cc1d4d447a42f98e6a41fbb3f2dc946e0be7",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesBlockedSourceTriggeredAbility.java",
+      "sha256": "a6fd68a591f2a8b99d5d1d6fc52adfaee6ba12683b2a23aafece837c68f4c4fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostSourceEffect.java",
+      "sha256": "f70c5d44d10fe7ecc2e640530cdbf486b741ea8f559b5d5aad2c0324776ea950"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c4aa7846-adb7-48df-b838-ffbe9f7bfd85",
+    "set": "me3",
+    "collector_number": "133",
+    "uri": "https://scryfall.com/card/me3/133/slashing-tiger?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c4aa7846-adb7-48df-b838-ffbe9f7bfd85",
+    "type_line": "Creature — Cat",
+    "oracle_text_sha256": "6819a0182bc79bc2bc7c7be30e42b513c7917868d389fe52a4739ef76ca8ad5c",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered3.rs::blocking_once_or_twice_triggers_only_the_printed_number"
+}

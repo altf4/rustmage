@@ -1,0 +1,74 @@
+{
+  "name": "Mwonvuli Acid-Moss",
+  "catalogue_id": 16417,
+  "oracle_id": "53fb8118-f332-407b-add8-1b329e420226",
+  "facts_sha256": "e78945dffa89fc6edc10a3d80f2929e56a5b9aa6395d7ac06c880ce7e0929aae",
+  "physical_metadata_sha256": "d50fbcc619e85d6ed8187d832929f127a97bb62ca3ede6bf4013fdb2d23d90ff",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MwonvuliAcidMoss.java",
+  "java_sha256": "0a3c3ce05ca70dcb218ee8c9a0be32ba45b6ca8396b3db18add56f423bf78479",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutInPlayEffect.java",
+      "sha256": "0bb9a67ad4f01956cd50eb190b2086d6d070c993cccbecece569b37726129394"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterLandCard.java",
+      "sha256": "e9e31535856250c875e2036b551236be506dd0b4229c3e7a4f3f4f639ac257df"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterLandPermanent.java",
+      "sha256": "efba60ffb8cf55463b746f675ff624e8fb59c2125ab9f9a3e96930b4e3573d98"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "6841dbf6-5023-4612-bbd7-182fd35b05c8",
+    "set": "tsp",
+    "collector_number": "207",
+    "uri": "https://scryfall.com/card/tsp/207/mwonvuli-acid-moss?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6841dbf6-5023-4612-bbd7-182fd35b05c8",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "d7fdbef297e4cd0f1e18b12dbde0e703aabe29128c0c3e94d8895ea8517f3457",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/library_spells.rs::destroyed_lands_leave_the_right_player_searching"
+}

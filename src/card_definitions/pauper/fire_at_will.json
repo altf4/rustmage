@@ -1,0 +1,54 @@
+{
+  "name": "Fire at Will",
+  "catalogue_id": 16812,
+  "oracle_id": "ca8409ab-d438-441a-861f-c41e307d5621",
+  "facts_sha256": "f570b8495ccbefb012dab8807ba4159e693aae99194046eeb7f537df9936f0ef",
+  "physical_metadata_sha256": "59222d8b83419b846fd5afcfc2fd230bb87ddd291d8235a24cc38df6f962305b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FireAtWill.java",
+  "java_sha256": "0457f5c4e63d0fa5b69deba7c8310e72edb7a0c8b4c6bbf6452ef8ee49190211",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageMultiEffect.java",
+      "sha256": "8abe9d89813203699d21532058cc5a3ffb2fc4cd247dc3cd960a076863a96818"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanentAmount.java",
+      "sha256": "39059e7727fb6a2d73dd37bf6e148419181fa315f60da40642d94c49adff7fb0"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "53617fbc-a6e9-4f06-8c4b-4699325cdcac",
+    "set": "eve",
+    "collector_number": "140",
+    "uri": "https://scryfall.com/card/eve/140/fire-at-will?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/53617fbc-a6e9-4f06-8c4b-4699325cdcac",
+    "type_line": "Instant",
+    "oracle_text_sha256": "c016a58636014228a342ae383b44396200944e353599409806511a3f887e834a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counts.rs::divided_damage_locks_shares_for_legal_and_departed_targets"
+}

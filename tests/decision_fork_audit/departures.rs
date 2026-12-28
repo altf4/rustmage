@@ -284,42 +284,14 @@ fn a_public_random_trigger_survives_reconstruction_with_new_future_randomness() 
     };
     let creature = named("Llanowar Elves");
     let _rules = fixture_rules::activate(&[(creature, &ENTRY)]);
-    let mut decks = [vec![Card::Forest; 7], vec![Card::Island; 7]];
-    decks[0][0] = creature;
-    let mut host = SearchGame::new(Config {
-        decks: decks.clone(),
-        seed: 41,
-        starting_player: P0,
-        deck_rules: DeckRules::Freeform,
-    })
-    .unwrap();
-    let mut opponent = Vec::new();
-    for _ in 0..12 {
-        let g = host.game();
-        if g.state.step == Step::Main1 && g.state.pending == Pending::Priority {
-            break;
-        }
-        let action = match g.state.pending {
-            Pending::OpeningHand { .. } => Action::FinishOpeningHand,
-            Pending::Mulligan(_) => Action::Keep,
-            _ => Action::Pass,
-        };
-        let actor = g.actor().unwrap();
-        if actor == P1 {
-            opponent.push(action.clone());
-        }
-        host.apply(actor, action).unwrap();
-    }
-    for action in [
-        Action::PlayLand { card: 1 },
-        Action::TapMana { card: 1 },
-        Action::AnnounceCast { card: 0 },
+    let (mut host, decks, mut opponent) = before_opening_payment(creature);
+    host.apply(
+        P0,
         Action::PayCosts {
             payment: [0, 0, 0, 0, 1, 0],
         },
-    ] {
-        host.apply(P0, action).unwrap();
-    }
+    )
+    .unwrap();
 
     // At the last decision before entry, the three simulation seeds select
     // different modes. Restoring a branch must replay its own roll.
@@ -534,4 +506,102 @@ fn targeted_player_exiles_from_their_own_graveyard(audit: &mut Audit) {
         t.game().object_view(candidates[1].card).zone,
         Zone::Graveyard
     );
+}
+
+fn before_opening_payment(creature: Card) -> (SearchGame, [Vec<Card>; 2], Vec<Action>) {
+    let mut decks = [vec![Card::Forest; 7], vec![Card::Island; 7]];
+    decks[0][0] = creature;
+    let mut host = SearchGame::new(Config {
+        decks: decks.clone(),
+        seed: 41,
+        starting_player: P0,
+        deck_rules: DeckRules::Freeform,
+    })
+    .unwrap();
+    let mut opponent = Vec::new();
+    for _ in 0..12 {
+        let g = host.game();
+        if g.state.step == Step::Main1 && g.state.pending == Pending::Priority {
+            break;
+        }
+        let action = match g.state.pending {
+            Pending::OpeningHand { .. } => Action::FinishOpeningHand,
+            Pending::Mulligan(_) => Action::Keep,
+            _ => Action::Pass,
+        };
+        let actor = g.actor().unwrap();
+        if actor == P1 {
+            opponent.push(action.clone());
+        }
+        host.apply(actor, action).unwrap();
+    }
+    for action in [
+        Action::PlayLand { card: 1 },
+        Action::TapMana { card: 1 },
+        Action::AnnounceCast { card: 0 },
+    ] {
+        host.apply(P0, action).unwrap();
+    }
+    (host, decks, opponent)
+}
+
+#[test]
+fn random_discard_cost_reconstructs_past_payment_and_reseeds_only_future_payment() {
+    const CREATURE: CardRules = CardRules {
+        effect: Effect::Creature(1, 1),
+        extras: &CardExtras {
+            additional_cost: Some(AdditionalCost::DISCARD_RANDOM_CARD),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let creature = named("Llanowar Elves");
+    let _rules = fixture_rules::activate(&[(creature, &CREATURE)]);
+    let (mut host, decks, opponent) = before_opening_payment(creature);
+    let payment = Action::PayCosts {
+        payment: [0, 0, 0, 0, 1, 0],
+    };
+    let discarded = |g: &Game| {
+        let mut ids = (2..7).filter(|&id| g.object_view(id).zone == Zone::Graveyard);
+        let id = ids.next().unwrap();
+        assert!(ids.next().is_none());
+        id
+    };
+    let before = host.search_position(P0, host.game().revision()).unwrap();
+    let mut outcomes = BTreeSet::new();
+    for seed in 0..8 {
+        let mut world = SearchGame::from_hypothesis(
+            &before,
+            Hypothesis::new(decks.clone(), 41, opponent.clone()),
+            seed,
+        )
+        .unwrap();
+        let saved = world.snapshot();
+        world.apply(P0, payment.clone()).unwrap();
+        outcomes.insert(discarded(world.game()));
+        let end = world.snapshot();
+        world.restore(&saved).unwrap();
+        let index = world
+            .game()
+            .legal_actions()
+            .iter()
+            .position(|a| *a == payment)
+            .unwrap();
+        world
+            .apply_index(P0, world.game().revision(), index)
+            .unwrap();
+        assert_eq!(world.snapshot(), end);
+    }
+    assert!(outcomes.len() > 1);
+    host.apply(P0, payment).unwrap();
+    let after = host.search_position(P0, host.game().revision()).unwrap();
+    for seed in 0..3 {
+        let world = SearchGame::from_hypothesis(
+            &after,
+            Hypothesis::new(decks.clone(), 41, opponent.clone()),
+            seed,
+        )
+        .unwrap();
+        assert_eq!(discarded(world.game()), discarded(host.game()));
+    }
 }

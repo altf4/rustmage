@@ -1,0 +1,64 @@
+{
+  "name": "Yamabushi's Flame",
+  "catalogue_id": 16839,
+  "oracle_id": "0462e985-c99e-4404-b212-e9d8baecce72",
+  "facts_sha256": "e3fc1b5d11e43228bb4d3b4b021e426196608dca64b5d54a8ecca4adb1c6855e",
+  "physical_metadata_sha256": "a7c13e8f7f7006a0b566b12b19ed4e0c6afd85640a9b0c2257982c18c37e000a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/y/YamabushisFlame.java",
+  "java_sha256": "1971e3ea87d20b51533a3b8463919d0101833ae29105878be5385cac8e212e4a",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/replacement/DealtDamageToCreatureBySourceDies.java",
+      "sha256": "4bc2baaa6f939bdcb4f3a943ba75326557b26aae1f74832c52c98bab08b1886e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/watchers/common/DamagedByWatcher.java",
+      "sha256": "4db43ae2d24bfe548ad8de56a48ed124fd37601f6e6c247a02f748da4bd22fd1"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "1a9bacba-55c4-4b92-bdd9-01b6035ed1b2",
+    "set": "chk",
+    "collector_number": "198",
+    "uri": "https://scryfall.com/card/chk/198/yamabushis-flame?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1a9bacba-55c4-4b92-bdd9-01b6035ed1b2",
+    "type_line": "Instant",
+    "oracle_text_sha256": "3183d501ab104243d879a8992b11be93dc2d3b2f41555fd0596f4392a0ab9f3e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counts.rs::exile_replacements_distinguish_damage_death_and_prevention"
+}

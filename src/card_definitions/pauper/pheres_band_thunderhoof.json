@@ -1,0 +1,64 @@
+{
+  "name": "Pheres-Band Thunderhoof",
+  "catalogue_id": 14696,
+  "oracle_id": "651a1f3d-d6f0-4a38-a776-bceba698127b",
+  "facts_sha256": "e8c822c32c1025a50028d4784708b82d6d76256fb2fb123f482ed4ab50086dcf",
+  "physical_metadata_sha256": "04de6634dd33a80ade015cc1f28fefd26dd321ae377e35f34127dd39e079566d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/PheresBandThunderhoof.java",
+  "java_sha256": "8365afa75eeee184f1620a8ca794176d15e46939227346990debaecc6774fbcb",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCountersSourceEffect.java",
+      "sha256": "8424f9f855d38b7fa402b6c7ebd681ef7a95d867fc2d2126bfc7c450bd44dc53"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HeroicAbility.java",
+      "sha256": "e17d2b03eeac54ebe933ea21365b02dfa0b9af3f86abc630427f65bd90c9b518"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/counters/CounterType.java",
+      "sha256": "d64dd5cd9a6f3818e7f21ef2d09bc1917b61352ce8650b37e69c2a1a37456753"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "a19a2e8e-9d8f-4537-838c-ac60e09d78bf",
+    "set": "jou",
+    "collector_number": "134",
+    "uri": "https://scryfall.com/card/jou/134/pheres-band-thunderhoof?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a19a2e8e-9d8f-4537-838c-ac60e09d78bf",
+    "type_line": "Creature — Centaur Warrior",
+    "oracle_text_sha256": "3d53642de72e45bc9f69bc990a4ea14ef85bb3d372fb33556771766e513cc37e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics.rs::heroic_watches_the_cast_target_and_keeps_permanent_counters"
+}

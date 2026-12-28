@@ -137,11 +137,13 @@ pub(super) fn can_enchant<W: CharacteristicWorld + ?Sized>(
         && world
             .protection_exception(id)
             .is_none_or(|allowed| allowed == source_value())
-        && !world.protected_from_source_subtype(
-            id,
-            || kinds & 1 != 0,
-            |subtype| subtypes.has(definition, subtype),
-        )
+        && !world
+            .protections_from_source(
+                id,
+                || Some((colors, kinds, controller)),
+                |subtype| subtypes.has(definition, subtype),
+            )
+            .any()
         && (matches!(spec, Spec::ControlledCreature { .. })
             || (!definition.enchants_player()
                 && definition.aura().is_none_or(|printed| {

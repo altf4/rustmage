@@ -1,0 +1,44 @@
+{
+  "name": "Brainstorm",
+  "catalogue_id": 13817,
+  "oracle_id": "36cd2364-d113-47d1-b2c4-b088d9eb88dd",
+  "facts_sha256": "6efec6413ae0a901cf69296ee1276f5428522c2ace1bab5879232594cffec411",
+  "physical_metadata_sha256": "0fd415f730bb83a281a7f33358cf0bbcf3f8ebebbf953f0847cd7d3920a7f84e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/Brainstorm.java",
+  "java_sha256": "71f2f0b8a48fa27aa3c9eb745c2ac34fae6c286c09ec10f580ed02468efdc00c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/BrainstormEffect.java",
+      "sha256": "f67ad9d0b8dbac6772005a09bdc75181f011b1f404e95188bb64b3d185cde2bd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "ec7d6864-7b6b-4f74-8474-9b9ec96b1d33",
+    "set": "frc",
+    "collector_number": "39",
+    "uri": "https://scryfall.com/card/frc/39/brainstorm?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ec7d6864-7b6b-4f74-8474-9b9ec96b1d33",
+    "type_line": "Instant",
+    "oracle_text_sha256": "565cea493e38fbb7cdec078181bf5d74ffb23b0cabbb0896b9a67b223051ab9d",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/life_and_mana.rs::prepared_names_have_independent_physical_spells"
+}

@@ -1,0 +1,64 @@
+{
+  "name": "Spiraling Embers",
+  "catalogue_id": 15580,
+  "oracle_id": "25a2f4c8-cdab-49a5-80fd-a75230829f3f",
+  "facts_sha256": "c72a8b88b768a7b90e73ca2628ab83456e33a5895a7adccf74ed6dd9b2d01ff4",
+  "physical_metadata_sha256": "cc1bf636816dc412e15661d61748d6e8af6e0ae67d7ce7669340d7df4173d2bc",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SpiralingEmbers.java",
+  "java_sha256": "57009471970c43a0a82fe5a0867a53e752d66243beecdb8f394260d8fe0e3ffe",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/CardsInControllerHandCount.java",
+      "sha256": "765c3acced450b7a4f5b4f9659d478415f7b18f09e385a4dc10a78437d71b811"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "73503423-30d8-42bc-a697-6d986e4945c8",
+    "set": "sok",
+    "collector_number": "116",
+    "uri": "https://scryfall.com/card/sok/116/spiraling-embers?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/73503423-30d8-42bc-a697-6d986e4945c8",
+    "type_line": "Sorcery — Arcane",
+    "oracle_text_sha256": "191307cfbb407c5342334e45de216dcbe65dc3cbfdf4d8cd372d6510b6542a5a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/scaling.rs::counted_effects_look_at_live_objects_in_the_right_zone"
+}

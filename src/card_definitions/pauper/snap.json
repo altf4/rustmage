@@ -1,0 +1,54 @@
+{
+  "name": "Snap",
+  "catalogue_id": 16506,
+  "oracle_id": "ac914d98-221e-426c-8a50-342896b15f9e",
+  "facts_sha256": "bf3ad82f36aa48f2ae257258f818abaec678adfff91ba9d0b5cfd2e240181715",
+  "physical_metadata_sha256": "d45b745616c08a0d356d33ed9b979a1a7456b8b2c960406b72f39cd9f3a61b9e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/Snap.java",
+  "java_sha256": "e1f9418fa4f7f87d9e4100b82c987a05b10740df38435b4c2fb2b67f6c967d5c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/UntapLandsEffect.java",
+      "sha256": "d8e52f4e3f45e496eaad3057fd4b7279b7b6c77aaa9e87cf8e9685bbb8d0fbf0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f13406c6-f208-402a-94d3-a94a24f03563",
+    "set": "dmr",
+    "collector_number": "66",
+    "uri": "https://scryfall.com/card/dmr/66/snap?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f13406c6-f208-402a-94d3-a94a24f03563",
+    "type_line": "Instant",
+    "oracle_text_sha256": "b4a21298a2a40f16a2cf3304cd38289ea26ffd075239319b5ca47189aba081f0",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/motion.rs::snap_and_twitch_make_choices_at_resolution"
+}

@@ -1,0 +1,59 @@
+{
+  "name": "Beckon Apparition",
+  "catalogue_id": 16801,
+  "oracle_id": "10762505-ebaa-47de-9f3e-08d48f2ac240",
+  "facts_sha256": "684628fce6b63e672181874f69ad3e3c196db313a92cc5f57f7f4d05a5af4c69",
+  "physical_metadata_sha256": "4c7b06a0c3c215223ac4d3265a1275663e23a18b7f86110bc5ba6ef94531d09c",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BeckonApparition.java",
+  "java_sha256": "3bd2e92937fd88263b1936841e19e329e31c1f35c69da2603272c01f9f907bc1",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/WhiteBlackSpiritToken.java",
+      "sha256": "f49b3d6ef029f4358080ba87595c6b9a4049af48e18ac4f6a716440746b66ceb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInGraveyard.java",
+      "sha256": "906e86825eed8b6d1a0e9e72c0761aa181aabdc61abbf99fd526f2d3531020b7"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "396bdd5f-2aad-48ba-a4b1-f2b2365a1a53",
+    "set": "uma",
+    "collector_number": "211",
+    "uri": "https://scryfall.com/card/uma/211/beckon-apparition?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/396bdd5f-2aad-48ba-a4b1-f2b2365a1a53",
+    "type_line": "Instant",
+    "oracle_text_sha256": "63a6d0ade62c5c2cb0beb5c53a7ca9bc34224b1f2fd9608dbce41e788faa9c12",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counts.rs::token_spells_assign_the_correct_controller_and_characteristics"
+}

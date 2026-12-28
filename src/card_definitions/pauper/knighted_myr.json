@@ -1,0 +1,74 @@
+{
+  "name": "Knighted Myr",
+  "catalogue_id": 15843,
+  "oracle_id": "dfee20a6-7737-49a8-b1cb-0a4914ac0ad3",
+  "facts_sha256": "d99648fe64916bb4e2d79949736fe58cd1fb59a293bb7014c10b997155d0bf02",
+  "physical_metadata_sha256": "2d4b3dd4d37d3c619e56276a8d45437f1aa225a3625c6aef1fbc145a345a3a51",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/k/KnightedMyr.java",
+  "java_sha256": "c8190b4aea6c14d335e33131ebdabe8e4fcf3ba17483a099199af4b9e1893cdd",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/OneOrMoreCountersAddedTriggeredAbility.java",
+      "sha256": "9e91b178b6105c21f8c93c39730c2f674f939e8d2594e906ae174e5e53d4dbcc"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainAbilitySourceEffect.java",
+      "sha256": "c50de3c643777a7006e318469307c6dcf3cf45ea9786e80ac4a67099495f27c9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AdaptAbility.java",
+      "sha256": "79d718c3c7120129a2536bdd28f885f2e22c62f5aa556587f241fc6853c3ff69"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DoubleStrikeAbility.java",
+      "sha256": "dabf9a6900a6fb32bb83f222d00b3dfb0b11705fe9029838c50f8500a23afd27"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "db0489ee-96b6-4437-a716-ee07ecbd4cb7",
+    "set": "cmm",
+    "collector_number": "36",
+    "uri": "https://scryfall.com/card/cmm/36/knighted-myr?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/db0489ee-96b6-4437-a716-ee07ecbd4cb7",
+    "type_line": "Artifact Creature — Myr Knight",
+    "oracle_text_sha256": "e6cdc455a4806a7767a6726aec40d3f0ea05f3634f6261222fcc458b89f834e1",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered6.rs::adapt_only_adds_counters_when_none_are_present"
+}

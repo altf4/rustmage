@@ -1,0 +1,69 @@
+{
+  "name": "Sengir Vampire",
+  "catalogue_id": 15243,
+  "oracle_id": "749141aa-f6c4-4ad8-b146-406e68ae9b0b",
+  "facts_sha256": "3f480134ea9b856fe20832bd67e8a31ed144d41f038b80c3c593dc87ae02ed85",
+  "physical_metadata_sha256": "14b98ad57971ccff6c12c6295833f299625736ced3bd184db443f4c42f7fcfe1",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SengirVampire.java",
+  "java_sha256": "aacd666a11d005e5d7a601e985888284d465e5e039dbbf652e1cdedf4b5f7460",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DealtDamageAndDiedTriggeredAbility.java",
+      "sha256": "de10aa1545a7bd37296b1d7591be29f164817e86f0f69551afb301507ad2cf19"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCountersSourceEffect.java",
+      "sha256": "8424f9f855d38b7fa402b6c7ebd681ef7a95d867fc2d2126bfc7c450bd44dc53"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/counters/CounterType.java",
+      "sha256": "d64dd5cd9a6f3818e7f21ef2d09bc1917b61352ce8650b37e69c2a1a37456753"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "de652420-eacf-4f9d-9f13-c6bc02b0fa72",
+    "set": "jmp",
+    "collector_number": "275",
+    "uri": "https://scryfall.com/card/jmp/275/sengir-vampire?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/de652420-eacf-4f9d-9f13-c6bc02b0fa72",
+    "type_line": "Creature — Vampire",
+    "oracle_text_sha256": "6e990d77ed0f7d9869ecc5552a1e6a2cf496eef8f4abb89d349564563bdaf3a2",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered4.rs::sengir_creatures_remember_damage_to_the_dying_blocker"
+}

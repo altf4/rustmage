@@ -1,0 +1,54 @@
+{
+  "name": "Mutagenic Growth",
+  "catalogue_id": 13775,
+  "oracle_id": "c17b9e5b-58b6-4ccf-8283-945ba77429e7",
+  "facts_sha256": "0b0b5d4091580b2ff6d39d4927e623ebb7b3a95a2eb4dd4e1e9ea3535d3dd339",
+  "physical_metadata_sha256": "807c7f8568d6f57eed2c967c172352f043434e282d4cf1810413b6591f1e21f3",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MutagenicGrowth.java",
+  "java_sha256": "afdf4fea996b77163a5261f838d2441061ea992c19803f4eb986ec45257b9d2d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "2e0861a2-1858-47af-8154-20a977c2b298",
+    "set": "mm2",
+    "collector_number": "149",
+    "uri": "https://scryfall.com/card/mm2/149/mutagenic-growth?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2e0861a2-1858-47af-8154-20a977c2b298",
+    "type_line": "Instant",
+    "oracle_text_sha256": "24055d2448daaa2eeb78aa7e6f101c56058820ba2fb6cb08ed984397f5c06c70",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/combat_spells.rs::targeted_changes_expire_and_respect_secondary_effects"
+}

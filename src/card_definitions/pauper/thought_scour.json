@@ -1,0 +1,54 @@
+{
+  "name": "Thought Scour",
+  "catalogue_id": 15006,
+  "oracle_id": "83101ba8-a569-4827-8c53-9ca0dfcd59a7",
+  "facts_sha256": "c872ee548dbc6f817d6050bbaf6744cece032aeac6e1642aeb7ad49c0eeaa3e5",
+  "physical_metadata_sha256": "8bfb4a2282602389d709ced03315d2d646854855d611e290517462e319b03c3d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/ThoughtScour.java",
+  "java_sha256": "d5378d886b1e7b7165160f0b3c20e3b33bcb74b00fe57f6564e1c53ed204d565",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/MillCardsTargetEffect.java",
+      "sha256": "5a01d741ed0a7d1449d5d4591025205bc130e7e5eb5f861d2761b1fd64557365"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "4afee6b3-55a4-44e5-b08c-85e0c813cd09",
+    "set": "2x2",
+    "collector_number": "65",
+    "uri": "https://scryfall.com/card/2x2/65/thought-scour?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4afee6b3-55a4-44e5-b08c-85e0c813cd09",
+    "type_line": "Instant",
+    "oracle_text_sha256": "8a35d5ab9f0323bdc0442643e7975c137407a7520e7f32fd0b5f4abd8c060bab",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

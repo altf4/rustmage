@@ -1,0 +1,54 @@
+{
+  "name": "Expose Evil",
+  "catalogue_id": 15037,
+  "oracle_id": "b5483037-5dd2-4282-a201-de2e08aaa76e",
+  "facts_sha256": "4de4ad91336285b4af96b0e8b43bdd3b1bbed77f23bc5b1e99354d0b76166e0e",
+  "physical_metadata_sha256": "c80fe6ac32d2528876a15a926c586b4dc1125d6ce593c38a34b3ed1ce90ee915",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/e/ExposeEvil.java",
+  "java_sha256": "0247cda23d4e3c3884edc4e62e39438c338298e821d0ae153852e326be5f6699",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TapTargetEffect.java",
+      "sha256": "b5034a8802be9867ee395d5222aa4d7574fd79e9a2746ae746eb94cbc77139bb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/InvestigateEffect.java",
+      "sha256": "db04263634b8969dee966be525deac8165e358e3a0774b3e11de300f024ac3ed"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9de0341a-cd45-439c-adc2-8d24c47c4bd5",
+    "set": "soi",
+    "collector_number": "19",
+    "uri": "https://scryfall.com/card/soi/19/expose-evil?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9de0341a-cd45-439c-adc2-8d24c47c4bd5",
+    "type_line": "Instant",
+    "oracle_text_sha256": "1c009ed6b5cd28effd756a22e7dc20d15a3810c895a4060c5d0550d40c0f1c75",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/tricks.rs::temporary_changes_counters_and_combat_restrictions"
+}

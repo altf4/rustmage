@@ -1,0 +1,54 @@
+{
+  "name": "Obelisk of Grixis",
+  "catalogue_id": 13659,
+  "oracle_id": "e193ae18-91a0-4870-b8a1-f8dedf744708",
+  "facts_sha256": "29bf1e9dc2d3ec2cb6db2fce438e2eb2d347d11288849b890ce20e0ec2db54a1",
+  "physical_metadata_sha256": "64132e92ffa053d4bb7b534daa1717a2182ee6dd308dcc7ff862c7256dadef04",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/o/ObeliskOfGrixis.java",
+  "java_sha256": "15dce60a4d41bfe1669c36466cb47dd1452e3d2361602c5305cf20c35753c852",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlackManaAbility.java",
+      "sha256": "c7c69b99a3cc42aa1be3926c5f631440e6a34cb0156dd5065ab32204e954d28f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlueManaAbility.java",
+      "sha256": "8b0ffaec3d6002607e0a62e142031604a31556313e44830d9ad44026872cdf1f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/RedManaAbility.java",
+      "sha256": "1648a5c546271d42dd7cb1e3b988d6be224431812867755b96dd633593a5b8ee"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "1bf29333-2fe4-4bd3-855b-8eef8d14c5d6",
+    "set": "e01",
+    "collector_number": "88",
+    "uri": "https://scryfall.com/card/e01/88/obelisk-of-grixis?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1bf29333-2fe4-4bd3-855b-8eef8d14c5d6",
+    "type_line": "Artifact",
+    "oracle_text_sha256": "ac0d1c2e85f4487b01832146f8a3a0a6dfaeb4dbf89cccedb326fc9e99754b15",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/permanents.rs::artifact_mana_filters_costs_and_color_choices"
+}

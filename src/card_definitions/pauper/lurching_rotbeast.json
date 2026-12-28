@@ -1,0 +1,59 @@
+{
+  "name": "Lurching Rotbeast",
+  "catalogue_id": 13345,
+  "oracle_id": "771be8ad-5ab5-40b1-ad9b-e5e834949d32",
+  "facts_sha256": "2ee7d792d4b893f140b8ef9ba1da7c0d98477119c824c1901dbb81bc5a5857d3",
+  "physical_metadata_sha256": "be57054246c856515b6bcfd4b6fc74aa52aee97121d1c53844f7e12fa28b5f08",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/l/LurchingRotbeast.java",
+  "java_sha256": "9e158acb9ddda365f6144da9e495cca5b96ee23d979e71d02cac5c6e4991eaeb",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CyclingAbility.java",
+      "sha256": "ef482a6a01ae60a29d658b669d218e5a0c73bc6ef618b2d0c93b287cf5fe753c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9f06be97-71c8-46c8-a1c2-5da3af25e6de",
+    "set": "hou",
+    "collector_number": "69",
+    "uri": "https://scryfall.com/card/hou/69/lurching-rotbeast?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9f06be97-71c8-46c8-a1c2-5da3af25e6de",
+    "type_line": "Creature — Zombie Beast",
+    "oracle_text_sha256": "a465e0ef3df0c373204b03340f14c2fadb5a290ea5d53f6e651f57cc6a8b20c0",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::cycling_discards_for_each_printed_price_and_draws_one"
+}

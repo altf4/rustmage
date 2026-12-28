@@ -1,0 +1,59 @@
+{
+  "name": "Nacatl Savage",
+  "catalogue_id": 16857,
+  "oracle_id": "475412c9-8960-4085-bd8f-5f8a7c7485b9",
+  "facts_sha256": "ea61f1154214aef4b731980fdddc202a58f7796cbdc025790fa65611462b10e3",
+  "physical_metadata_sha256": "206a5740628fad2a4385ef97ca2b708d8de4be912bbfcee826227a6227616452",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/n/NacatlSavage.java",
+  "java_sha256": "c585758066d00acd1646c505ddbf351f0b028daaa67d7a099c28e903e9063c24",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ProtectionAbility.java",
+      "sha256": "9e9e989ed896c2061243d8db26a7d6a364116b654a8477bbeb52c613e9d943cd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterArtifactCard.java",
+      "sha256": "b83bf74eb3350828f9e0d61a716272f06439b9752ece9b10b041b03ee0dc32d4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "ad602fba-6a73-4fd0-aff5-802c3be3100e",
+    "set": "con",
+    "collector_number": "86",
+    "uri": "https://scryfall.com/card/con/86/nacatl-savage?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ad602fba-6a73-4fd0-aff5-802c3be3100e",
+    "type_line": "Creature — Cat Warrior",
+    "oracle_text_sha256": "1bd6efb27d050c8708c6b2be041e6c9cd9999b612539569fa91b4ec1c2ce2478",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered16.rs::artifacts_cannot_equip_or_block_protected_creatures"
+}

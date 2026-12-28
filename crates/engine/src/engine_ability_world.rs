@@ -48,6 +48,41 @@ fn has_loyalty_activation_grant<W: CharacteristicWorld + ?Sized>(
     })
 }
 
+/// Distinct protection effects from printed, linked and resolution-created abilities.
+/// Only matching qualities are presented during damage prevention ordering.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Default)]
+pub(super) struct ProtectionMatches {
+    pub(super) subtype: bool,
+    qualities: u8,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl ProtectionMatches {
+    fn add(&mut self, rule: ability_order::SourceProtection) {
+        if let ability_order::SourceProtection::Quality(quality) = rule {
+            self.qualities |= 1 << quality as u8;
+        } else {
+            self.subtype = true;
+        }
+    }
+    pub(super) fn any(&self) -> bool {
+        self.subtype || self.qualities != 0
+    }
+    pub(super) fn qualities(&self) -> impl Iterator<Item = crate::cards::ProtectionQuality> {
+        use crate::cards::ProtectionQuality::*;
+        [
+            Artifacts,
+            Enchantments,
+            Monocolored,
+            OpposingCreatures,
+            NonHumanCreatures,
+        ]
+        .into_iter()
+        .filter(|&quality| self.qualities & (1 << quality as u8) != 0)
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) trait CharacteristicWorld {
     fn departed_source_power(&self, source: ObjectRef) -> Option<i128> {
@@ -1726,12 +1761,25 @@ pub(super) trait CharacteristicWorld {
         fragment: StaticAbilityFragment,
     ) -> Option<u16> {
         match fragment {
+            StaticAbilityFragment::OwnedCommanderCreatureTrigger { ability } => {
+                let target = self.object(id);
+                (target.zone == Zone::Battlefield
+                    && target.owner == self.object(source.card).controller
+                    && self.game().is_commander(target.owner, self.reference(id))
+                    && self.kinds(id) & 1 != 0)
+                    .then_some(ability)
+            }
             StaticAbilityFragment::ControlledCreatureTrigger {
                 ability,
                 other,
                 nontoken,
             } => self
                 .controlled_creature_trigger_applies(source, id, other, nontoken)
+                .then_some(ability),
+            StaticAbilityFragment::OtherEnchantmentStepTrigger(ability) => (self.reference(id)
+                != source
+                && self.object(id).zone == Zone::Battlefield
+                && self.kinds(id) & 32 != 0)
                 .then_some(ability),
             StaticAbilityFragment::ControlledArtifactCreatureTrigger { ability } => self
                 .controlled_creature_trigger_applies(source, id, false, false)
@@ -1757,6 +1805,13 @@ pub(super) trait CharacteristicWorld {
             }
             _ => None,
         }
+    }
+    fn controlled_multicolored_creature(&self, source: ObjectRef, id: CardId) -> bool {
+        let target = self.object(id);
+        target.zone == Zone::Battlefield
+            && target.controller == self.object(source.card).controller
+            && self.kinds(id) & 1 != 0
+            && self.colors(id).count_ones() >= 2
     }
     fn other_controlled_legendary_creature(&self, source: ObjectRef, id: CardId) -> bool {
         let target = self.object(id);
@@ -1867,7 +1922,8 @@ pub(super) trait CharacteristicWorld {
         target: CardId,
         source_has_subtype: impl FnMut(&str) -> bool,
     ) -> bool {
-        self.protected_from_source_subtype(target, || false, source_has_subtype)
+        self.protections_from_source(target, || None, source_has_subtype)
+            .subtype
     }
 
     /// Absence of a choice (for example, copying the ability after entry)
@@ -1897,67 +1953,91 @@ pub(super) trait CharacteristicWorld {
         protected.then_some(u64::from(number))
     }
 
-    fn protected_from_source_subtype(
+    fn protections_from_source(
         &self,
         target: CardId,
-        source_is_creature: impl Fn() -> bool,
+        source: impl FnOnce() -> Option<(u8, u16, Player)>,
         mut source_has_subtype: impl FnMut(&str) -> bool,
-    ) -> bool {
-        use ability_order::SubtypeProtection;
-        let creature = std::cell::OnceCell::new();
+    ) -> ProtectionMatches {
+        use crate::cards::ProtectionQuality;
+        use ability_order::SourceProtection;
+        let source = std::cell::LazyCell::new(source);
         let mut matches_source_rule = |rule| match rule {
-            SubtypeProtection::Any(subtype) => source_has_subtype(subtype),
-            SubtypeProtection::Creature(subtype) => {
-                source_has_subtype(subtype) && *creature.get_or_init(&source_is_creature)
+            SourceProtection::Any(subtype) => source_has_subtype(subtype),
+            SourceProtection::Creature(subtype) => {
+                source_has_subtype(subtype) && source.is_some_and(|(_, kinds, _)| kinds & 1 != 0)
+            }
+            SourceProtection::Quality(quality) => {
+                source.is_some_and(|(colors, kinds, controller)| match quality {
+                    ProtectionQuality::Artifacts => kinds & 16 != 0,
+                    ProtectionQuality::Enchantments => kinds & 32 != 0,
+                    ProtectionQuality::Monocolored => colors.count_ones() == 1,
+                    ProtectionQuality::OpposingCreatures => {
+                        kinds & 1 != 0 && controller != self.object(target).controller
+                    }
+                    ProtectionQuality::NonHumanCreatures => {
+                        kinds & 1 != 0 && !source_has_subtype("Human")
+                    }
+                })
             }
         };
-        let query = std::cell::OnceCell::new();
-        self.definition(target)
+        let query =
+            std::cell::LazyCell::new(|| characteristic_query::CharacteristicQuery::in_world(self));
+        let recipient = self.reference(target);
+        let mut found = ProtectionMatches::default();
+        for (index, group) in self
+            .definition(target)
             .static_ability_groups()
             .iter()
             .enumerate()
-            .any(|(index, group)| {
-                let matches_source = group
-                    .fragments
+        {
+            for rule in group
+                .fragments
+                .iter()
+                .filter_map(SourceProtection::from_fragment)
+            {
+                if matches_source_rule(rule)
+                    && query.continuous_group_available(recipient, index, group)
+                {
+                    found.add(rule);
+                }
+            }
+        }
+        for (timestamp, quality) in ability_evaluation::protection_grants(self, recipient) {
+            if matches_source_rule(SourceProtection::Quality(quality))
+                && query.self_grant_available(recipient, timestamp)
+            {
+                found.add(SourceProtection::Quality(quality));
+            }
+        }
+        // Avoid a layer-six query when no indexed source could grant
+        // protection against this source's subtype.
+        let possible_grant = self.static_sources().iter().copied().any(|id| {
+            let object = self.object(id);
+            object.zone == Zone::Battlefield
+                && self
+                    .definition(id)
+                    .static_ability_groups()
                     .iter()
-                    .filter_map(SubtypeProtection::from_fragment)
-                    .any(&mut matches_source_rule);
-                matches_source
-                    && query
-                        .get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
-                        .continuous_group_available(self.reference(target), index, group)
-            })
-            || {
-                // Avoid a layer-six query when no indexed source could grant
-                // protection against this source's subtype.
-                let possible_grant = self.static_sources().iter().copied().any(|id| {
-                    let object = self.object(id);
-                    object.zone == Zone::Battlefield
-                        && self
-                            .definition(id)
-                            .static_ability_groups()
-                            .iter()
-                            .flat_map(|group| group.fragments)
-                            .any(|fragment| match fragment {
-                                StaticAbilityFragment::AttachmentProtectionFromSubtype(subtype) => {
-                                    object.attached_to == Some(self.reference(target))
-                                        && matches_source_rule(SubtypeProtection::Any(subtype))
-                                }
-                                StaticAbilityFragment::OtherControlledSubtypeProtection {
-                                    subtype,
-                                    from,
-                                } => {
-                                    id != target
-                                        && object.controller == self.object(target).controller
-                                        && matches_source_rule(SubtypeProtection::Any(from))
-                                        && self
-                                            .subtypes(target)
-                                            .has(self.definition(target), subtype)
-                                }
-                                _ => false,
-                            })
-                });
-                let linked = self.game().state.linked_choices.as_ref().is_some_and(|state| {
+                    .flat_map(|group| group.fragments)
+                    .any(|fragment| match fragment {
+                        StaticAbilityFragment::AttachmentProtectionFromSubtype(subtype) => {
+                            object.attached_to == Some(self.reference(target))
+                                && matches_source_rule(SourceProtection::Any(subtype))
+                        }
+                        StaticAbilityFragment::OtherControlledSubtypeProtection {
+                            subtype,
+                            from,
+                        } => {
+                            id != target
+                                && object.controller == self.object(target).controller
+                                && matches_source_rule(SourceProtection::Any(from))
+                                && self.subtypes(target).has(self.definition(target), subtype)
+                        }
+                        _ => false,
+                    })
+        });
+        let linked = self.game().state.linked_choices.as_ref().is_some_and(|state| {
                     state.links.iter().any(|link| {
                         let source = link.source;
                         self.reference(source.card) == source
@@ -1969,11 +2049,14 @@ pub(super) trait CharacteristicWorld {
                                 })
                     })
                 });
-                (possible_grant || linked)
-                    && query
-                        .get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
-                        .granted_subtype_protection(target, matches_source_rule)
-            }
+        if possible_grant || linked {
+            query.visit_granted_protections(target, |rule| {
+                if matches_source_rule(rule) {
+                    found.add(rule);
+                }
+            });
+        }
+        found
     }
     fn fragment_available(
         &self,
@@ -2365,19 +2448,26 @@ pub(super) trait CharacteristicWorld {
             let source = self.object(provider);
             let definition = self.definition(provider);
             source.zone == Zone::Battlefield
-                && source.controller == recipient.controller
                 && definition
                     .static_ability_groups()
                     .iter()
                     .flat_map(|group| group.fragments)
                     .any(|fragment| {
-                        fragment
-                            .controlled_subtype_mana_template(definition, provider != id)
-                            .is_some_and(|(subtype, _)| {
-                                subtypes
-                                    .get_or_insert_with(|| self.subtypes(id))
-                                    .has(recipient.card, subtype)
-                            })
+                        (source.controller == recipient.controller
+                            || matches!(
+                                fragment,
+                                StaticAbilityFragment::SubtypeActivation {
+                                    controlled_only: false,
+                                    ..
+                                }
+                            ))
+                            && fragment
+                                .controlled_subtype_mana_template(definition, provider != id)
+                                .is_some_and(|(subtype, _)| {
+                                    subtypes
+                                        .get_or_insert_with(|| self.subtypes(id))
+                                        .has(self.definition(id), subtype)
+                                })
                     })
         });
         if !potential
@@ -2425,7 +2515,7 @@ pub(super) trait CharacteristicWorld {
         if object.zone != ability.source_zone()
             || !object.card.static_ability_groups().iter().any(|group| {
                 group.fragments.iter().any(|fragment| matches!(fragment,
-                    crate::cards::StaticAbilityFragment::SourceMaxSpeedActivation(slot) | crate::cards::StaticAbilityFragment::SourceEntryModeActivation { ability: slot, .. } | crate::cards::StaticAbilityFragment::SourceCelebrationCreatureForm { activation: slot, .. } if *slot == index))
+                    crate::cards::StaticAbilityFragment::SourceMaxSpeedActivation(slot) | crate::cards::StaticAbilityFragment::SourceConditionalActivation { ability:slot,.. } | crate::cards::StaticAbilityFragment::SourceEntryModeActivation { ability: slot, .. } | crate::cards::StaticAbilityFragment::SourceCelebrationCreatureForm { activation: slot, .. } if *slot == index))
             })
         {
             return false;
@@ -2442,6 +2532,10 @@ pub(super) trait CharacteristicWorld {
                         activation,
                         ..
                     } => activation == index && self.celebrating(controller),
+                    crate::cards::StaticAbilityFragment::SourceConditionalActivation {
+                        ability,
+                        condition,
+                    } => ability == index && self.value(condition, id) != 0,
                     crate::cards::StaticAbilityFragment::SourceMaxSpeedActivation(slot) => {
                         slot == index && self.game().state.players[controller.index()].speed >= 4
                     }
@@ -2750,6 +2844,23 @@ pub(super) trait CharacteristicWorld {
             LiveStatRecipients::CreaturesAttackingYou => {
                 self.attacking_defender(id) == Some(CombatDefender::Player(provider.controller))
             }
+            LiveStatRecipients::ColoredCreatures(color) => {
+                self.colors(id) & (1 << color.index()) != 0
+            }
+            LiveStatRecipients::EnchantedCreaturesYouControl => {
+                target.controller == provider.controller && self.enchanted(id)
+            }
+            LiveStatRecipients::CreaturesOfSubtypeWhileAttachedToBasic { subtype, land_type } => {
+                self.subtypes(id).has(self.definition(id), subtype)
+                    && provider.attached_to.is_some_and(|land| {
+                        self.attachment_link(source, land)
+                            && self.kinds(land.card) & 2 != 0
+                            && self.definition(land.card).is_basic_land()
+                            && self
+                                .subtypes(land.card)
+                                .has(self.definition(land.card), land_type)
+                    })
+            }
             LiveStatRecipients::EquippedCreaturesYouControl => {
                 target.controller == provider.controller && self.equipped(id)
             }
@@ -3052,7 +3163,22 @@ pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
     let source_subtypes = std::cell::OnceCell::new();
     // Check layer-six restrictions alongside protection at attachment and
     // state-based action time. The earlier type layer cannot query keywords.
-    let keywords = characteristic_query::CharacteristicQuery::in_world(world).keywords(recipient);
+    use crate::cards::EnchantRestriction;
+    let query = characteristic_query::CharacteristicQuery::in_world(world);
+    let allowed = match aura.enchant_restriction() {
+        None => true,
+        Some(EnchantRestriction::Nonbasic) => !world.definition(recipient).is_basic_land(),
+        Some(EnchantRestriction::Tapped) => object.tapped,
+        Some(EnchantRestriction::Colors(mask)) => world.colors(recipient) & mask != 0,
+        Some(EnchantRestriction::WithoutColors(mask)) => world.colors(recipient) & mask == 0,
+        Some(EnchantRestriction::PowerAtMost(maximum)) => {
+            query.stats(recipient).power <= i128::from(maximum)
+        }
+    };
+    if !allowed {
+        return false;
+    }
+    let keywords = query.keywords(recipient);
     aura.enchant_without_keyword()
         .is_none_or(|excluded| !keywords.contains(excluded))
         && !keywords
@@ -3060,11 +3186,13 @@ pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
         && world
             .protection_exception(recipient)
             .is_none_or(|allowed| allowed == source_value())
-        && !world.protected_from_source_subtype(
-            recipient,
-            || kinds & 1 != 0,
-            |subtype| source_subtypes.get_or_init(&subtypes).has(aura, subtype),
-        )
+        && !world
+            .protections_from_source(
+                recipient,
+                || Some((colors, kinds, controller)),
+                |subtype| source_subtypes.get_or_init(&subtypes).has(aura, subtype),
+            )
+            .any()
         && aura_kind_matches(world, aura, recipient)
         && match spec.relation {
             0 => same_controller,
@@ -3157,6 +3285,17 @@ impl ManaInWorld for ManaProduction {
         source: CardId,
         controller: Player,
     ) -> Self {
+        if let Self::BasicLandManaColors = self.base() {
+            return reflected_mana::land_color(world, controller, true);
+        }
+        if let Self::LandManaColors { opponent } = self.base() {
+            let lands = if opponent {
+                controller.other()
+            } else {
+                controller
+            };
+            return reflected_mana::land_color(world, lands, false);
+        }
         if let Self::ControlledLandManaTypes {
             gates_only,
             with_plus_one,
@@ -3279,7 +3418,9 @@ impl ManaInWorld for ManaProduction {
                     Self::Choice { mask, amount: 1 }
                 }
             }
-            Self::ControlledLandManaTypes { .. } => {
+            Self::ControlledLandManaTypes { .. }
+            | Self::LandManaColors { .. }
+            | Self::BasicLandManaColors => {
                 unreachable!("reflected mana uses the land type inventory")
             }
             Self::ColorsAmongControlledPermanents => {

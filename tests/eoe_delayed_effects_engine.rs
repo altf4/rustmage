@@ -160,7 +160,7 @@ fn counter_cleanup_requires_actual_placement_and_tracks_the_exact_recipient() {
             let previous = game.object_ref(artifact);
             game.move_object(artifact, Zone::Exile);
             game.move_object(artifact, Zone::Battlefield);
-            assert!(game.chosen_source_objects().0.contains(&previous));
+            assert!(game.chosen_source_objects(None).0.contains(&previous));
         }
         game.set_counters(artifact, Counters::of(CounterKind::Charge, 12));
         let turn = game.state.turn;

@@ -1,0 +1,69 @@
+{
+  "name": "Deeproot Warrior",
+  "catalogue_id": 14908,
+  "oracle_id": "2af1930c-a5f2-4e7e-910f-e84458b051ac",
+  "facts_sha256": "26913f567fe02044b1157d3676eacc8376ae5d1d498683c914a68bbbccf1cbe0",
+  "physical_metadata_sha256": "9e9051be9dc4e8db77841dd45324dc06b1246c0aa7164001e639b2bd4b9f4dbf",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DeeprootWarrior.java",
+  "java_sha256": "473a689c72b88f533bbb6efce0403508cb68ea8f0b12abf70bf5a4a35eea6202",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesBlockedSourceTriggeredAbility.java",
+      "sha256": "a6fd68a591f2a8b99d5d1d6fc52adfaee6ba12683b2a23aafece837c68f4c4fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostSourceEffect.java",
+      "sha256": "f70c5d44d10fe7ecc2e640530cdbf486b741ea8f559b5d5aad2c0324776ea950"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "7c1a1963-ec46-4ed3-9be1-e4cc09687922",
+    "set": "xln",
+    "collector_number": "186",
+    "uri": "https://scryfall.com/card/xln/186/deeproot-warrior?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7c1a1963-ec46-4ed3-9be1-e4cc09687922",
+    "type_line": "Creature — Merfolk Warrior",
+    "oracle_text_sha256": "0cd5067ccf4a985899c687a7e09db43b887355d0d9b1036df28a9dba2ec31fce",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered3.rs::blocking_once_or_twice_triggers_only_the_printed_number"
+}

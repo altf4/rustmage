@@ -1,0 +1,54 @@
+{
+  "name": "Puncture Blast",
+  "catalogue_id": 16944,
+  "oracle_id": "e296581d-01ac-43bf-898c-2edb4c81bcbe",
+  "facts_sha256": "9af82b619ffe676e53ebad8d59eb4079a9ca486a97516080ec70338f8e894b4a",
+  "physical_metadata_sha256": "23fe1e0e26e52be2b48912c94873ae2e1f94afb62b5406cc21208b6f51f86b30",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/PunctureBlast.java",
+  "java_sha256": "3c8e27dbff2c721addbc54132fe365ad8b54f5ce71dce1a9f1a1f2e5350a69a6",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/WitherAbility.java",
+      "sha256": "11ab0a230f7faae0791dc6a67a5db54dc79804ccbb44ef19ff0f80fc805205e7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3bf90b4d-98cf-4953-b6ae-c41d21ab559b",
+    "set": "eve",
+    "collector_number": "60",
+    "uri": "https://scryfall.com/card/eve/60/puncture-blast?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3bf90b4d-98cf-4953-b6ae-c41d21ab559b",
+    "type_line": "Instant",
+    "oracle_text_sha256": "92fe3ea808fb6be7fc00a62dccf2221d011953fe242f0390b14b0e7ee4f353a8",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/odds.rs::changeling_and_wither_apply_to_the_spells_themselves"
+}

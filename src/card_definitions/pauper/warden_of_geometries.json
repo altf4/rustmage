@@ -1,0 +1,59 @@
+{
+  "name": "Warden of Geometries",
+  "catalogue_id": 14550,
+  "oracle_id": "448da389-81db-4931-9cf7-3fde0ce9392f",
+  "facts_sha256": "17f97f20648d739719218e2f653d25b049cff3e5907508701dcb45d74b3b1ab8",
+  "physical_metadata_sha256": "bfb70253767aa93651476a4f3e9a7223dd2872f9911b000886b3660573e7c9b7",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WardenOfGeometries.java",
+  "java_sha256": "ff9d1086281bd86593bb43619c1a334311526aec2028e4ba9e51c2c4d4fa3602",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/ColorlessManaAbility.java",
+      "sha256": "4987cb71ee89f496075de0f3a30824281e53300d701d9c7442230e7a7ec2e03a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c7f517b9-ac10-4710-8ef1-ced1253d5ecf",
+    "set": "ogw",
+    "collector_number": "11",
+    "uri": "https://scryfall.com/card/ogw/11/warden-of-geometries?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c7f517b9-ac10-4710-8ef1-ced1253d5ecf",
+    "type_line": "Creature — Eldrazi Drone",
+    "oracle_text_sha256": "db8ce4b011e8c7562e2ded7693798bff157673fadd6046cfa0c203d92b6c04f2",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/activated4.rs::mana_abilities_charge_the_printed_cost_and_offer_exact_outputs"
+}

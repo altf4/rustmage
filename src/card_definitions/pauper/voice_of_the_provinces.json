@@ -1,0 +1,69 @@
+{
+  "name": "Voice of the Provinces",
+  "catalogue_id": 14209,
+  "oracle_id": "81b15ed1-7069-4f8b-96b9-f6d67298afef",
+  "facts_sha256": "0a4cd78df2db1e375842666cc79473761de8738f00504234096a181058479b2d",
+  "physical_metadata_sha256": "06e73a26166f1d5765569fbcd91fc9c07e4610fd1ddbdd141f9f254aecccb749",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/v/VoiceOfTheProvinces.java",
+  "java_sha256": "70bf16c90b1cdec210755778a9afc4d17db77405cf7b6172320aab8940208ba6",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/HumanToken.java",
+      "sha256": "4ff29e9dd1a6f48978a2106131baac20f4c46790a17d78c77416dd11b379b63d"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "30a78066-c52e-48fd-bcf9-d0b60f00fddc",
+    "set": "jmp",
+    "collector_number": "137",
+    "uri": "https://scryfall.com/card/jmp/137/voice-of-the-provinces?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/30a78066-c52e-48fd-bcf9-d0b60f00fddc",
+    "type_line": "Creature — Angel",
+    "oracle_text_sha256": "dad22f7855505f0d180acaf877887fd6039c6c87aa4c9398dfa2ab10736b8e35",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered.rs::tokens_appear_on_the_right_side_of_a_zone_change"
+}

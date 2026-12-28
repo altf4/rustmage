@@ -1,0 +1,69 @@
+{
+  "name": "Loyal Sentry",
+  "catalogue_id": 16135,
+  "oracle_id": "54b1a496-1f8e-4581-8260-bad57b25c6e3",
+  "facts_sha256": "ed5563febbc4dd89d2d6f6448ba9b0dfab9ca8057e1b78330e1405e21694404c",
+  "physical_metadata_sha256": "c679e92f40d94b3f2ca997154c20b6d304c525afc063028d1064f2e142a04e10",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/l/LoyalSentry.java",
+  "java_sha256": "20c1ce3d78b9734d4e04529a6f6193cf34fc16aeb4d3e9b5692ec9f9c9f64eb6",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/TriggeredAbility.java",
+      "sha256": "e2c6e35677bf97f6c0e8d6f852d1593814bf5f8ef8048f011c218a1bd534b9f4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/BlocksCreatureTriggeredAbility.java",
+      "sha256": "882a9dee68268528469c7dd60f1d56b1d742abe1fd34c0fed35774839d5670a5"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroySourceEffect.java",
+      "sha256": "424fc4c789c00060779f552542a01ada8a159617d8dc1dcc83529950a6dec668"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "8854cc80-6201-4066-80c8-97c0fdc9baa8",
+    "set": "a25",
+    "collector_number": "22",
+    "uri": "https://scryfall.com/card/a25/22/loyal-sentry?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8854cc80-6201-4066-80c8-97c0fdc9baa8",
+    "type_line": "Creature — Human Soldier",
+    "oracle_text_sha256": "c608004a0574224600c74a8105aaab494275e4e066e41d1ae56ce5196de78dff",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered8.rs::loyal_sentry_destroys_the_pair_before_damage"
+}

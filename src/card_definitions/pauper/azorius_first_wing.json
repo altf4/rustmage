@@ -1,0 +1,64 @@
+{
+  "name": "Azorius First-Wing",
+  "catalogue_id": 16854,
+  "oracle_id": "08d02fdb-4b3f-4f55-b5fc-6bb4d2a14b1f",
+  "facts_sha256": "6cb78b03d1fdeb2298d1fc208b7a227fe88838cbc01f4592b577bec779f2b911",
+  "physical_metadata_sha256": "dd3c3f44b760ace3ad0d48d529085ec4a1de69fedec053fbea322f9e3545b209",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/AzoriusFirstWing.java",
+  "java_sha256": "aa92df08889646133a74d0da4395de77a858dcc57cee225c341fb65dd8338c29",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ProtectionAbility.java",
+      "sha256": "9e9e989ed896c2061243d8db26a7d6a364116b654a8477bbeb52c613e9d943cd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterEnchantmentCard.java",
+      "sha256": "07e15aa8e48ba8750ab8ebb5d2a07b775bf93814bdb5a5a9e18b025ea0c5326f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b675c1e6-add5-4959-a5be-f2571ccebcb4",
+    "set": "dis",
+    "collector_number": "105",
+    "uri": "https://scryfall.com/card/dis/105/azorius-first-wing?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b675c1e6-add5-4959-a5be-f2571ccebcb4",
+    "type_line": "Creature — Griffin",
+    "oracle_text_sha256": "322c850c3b4eeeb9768bf4345ab7b19e3a468a04d421dc53a3c7c8b2da6d166e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered16.rs::first_wing_rejects_auras"
+}

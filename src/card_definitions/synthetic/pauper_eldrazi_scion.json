@@ -1,0 +1,13 @@
+{
+  "name": "@token/pauper-eldrazi-scion",
+  "catalogue_id": 15990,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "b5befe8c8fed7b43ddf5f46cc4bef29ceccf47fca5679a56d5ad1db7d6fb33f9",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/EldraziScionToken.java",
+  "java_sha256": "b0ee39993be0c058c78cad6b6344a56860ce0f7f23836cadfc9d0ce1db69ed8b",
+  "xmage_dependencies": [],
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered8.rs::scions_can_pay_for_mana_without_tapping"
+}

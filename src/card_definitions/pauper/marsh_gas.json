@@ -1,0 +1,49 @@
+{
+  "name": "Marsh Gas",
+  "catalogue_id": 13772,
+  "oracle_id": "08ae9f91-48c8-4721-a82d-063defc1b727",
+  "facts_sha256": "c926f32d1dbfd7f5926d9ec36b462ed700d41ceb01068fefdd918ca1f0829d00",
+  "physical_metadata_sha256": "0e144d6d4b0d2e93258036c72e266f3f32a7b37df55b4faa23e6de15649fd4d8",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MarshGas.java",
+  "java_sha256": "257a63956be3d96efa16b0adce1ab1c6492b813b292de0a5aaa06138da5747b7",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostAllEffect.java",
+      "sha256": "207759bf847022c212e713d520d0899243c37ef89c90c19473082c0ddd03099e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c8c65bf9-cbab-45ee-9c6e-f8ee832dbe61",
+    "set": "4ed",
+    "collector_number": "146",
+    "uri": "https://scryfall.com/card/4ed/146/marsh-gas?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c8c65bf9-cbab-45ee-9c6e-f8ee832dbe61",
+    "type_line": "Instant",
+    "oracle_text_sha256": "0ebc03901653a74ff5fef9272bb1a0960985f11859bc4603c8c4388a687a8a3e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/combat_spells.rs::mass_bonuses_are_frozen_to_the_correct_side"
+}

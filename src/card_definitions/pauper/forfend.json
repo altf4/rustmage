@@ -1,0 +1,54 @@
+{
+  "name": "Forfend",
+  "catalogue_id": 16706,
+  "oracle_id": "59f8f2c4-d30d-411c-9fac-a5a3219bb124",
+  "facts_sha256": "d0480488a263b282108508a919e0620674ae1034926e263de371aaa6b0bc8257",
+  "physical_metadata_sha256": "f387dddf086c19a5b345082b942c3370f5674ec6df0af90df4451383a6b8272a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/Forfend.java",
+  "java_sha256": "23580831f8aef18cf85935e1e7769f856b7003d743a6c6f79f6e41d0607dabee",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventAllDamageToAllEffect.java",
+      "sha256": "a1f5430c82b64c3358c7961f03ded85b2526b86d45c7bef1db07b99a3fd6bf14"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "a410e333-60f2-4e19-ad0f-5259d4feab37",
+    "set": "mor",
+    "collector_number": "10",
+    "uri": "https://scryfall.com/card/mor/10/forfend?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a410e333-60f2-4e19-ad0f-5259d4feab37",
+    "type_line": "Instant",
+    "oracle_text_sha256": "ddf0ccda6362f31b0149e64171ea920e32b829495d12034b8d23794cdb680839",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/prevention.rs::damage_filters_distinguish_creatures_from_players_and_sources"
+}

@@ -1,0 +1,59 @@
+{
+  "name": "Momentary Blink",
+  "catalogue_id": 16498,
+  "oracle_id": "a3ec6b5d-08ec-4ae0-b1db-c4b87a1849c7",
+  "facts_sha256": "dcd7c0b2fda0e178e6948029cd96ec08df60ec2b7ca98272a8979a6f37f8c920",
+  "physical_metadata_sha256": "48ed47bceb09a259054f1be7cab04a064d73bd5ee767c85ed200dd4ce047a23a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MomentaryBlink.java",
+  "java_sha256": "cb4a6eecb5635d30a4500febe420d5e9fa92f722fc1bed8a174e0183a951710b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileThenReturnTargetEffect.java",
+      "sha256": "4217e01de7184be471a8a30f82298a81946260b08b239d049ab3b6700d034418"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlashbackAbility.java",
+      "sha256": "6a3cea9f6a49b61f425bf267cc280a991d4d1315322b11059cd0604e0dd76e87"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetControlledCreaturePermanent.java",
+      "sha256": "7e4049282d7c129ce96024a1b6dc9a5b9eb0c79192307b3f53e791dc90fb719e"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "619c620d-1920-40d1-98d4-df5607f84d26",
+    "set": "dmr",
+    "collector_number": "15",
+    "uri": "https://scryfall.com/card/dmr/15/momentary-blink?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/619c620d-1920-40d1-98d4-df5607f84d26",
+    "type_line": "Instant",
+    "oracle_text_sha256": "f222b74d81d4d4d7f19d51f7ce81545159e1ec56faf8aa484917dc641fd740e7",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/motion.rs::blink_returns_a_new_object_and_keeps_its_printed_extras"
+}

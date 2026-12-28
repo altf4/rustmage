@@ -1,0 +1,74 @@
+{
+  "name": "Coal Stoker",
+  "catalogue_id": 15820,
+  "oracle_id": "7f3f7fb0-da18-467b-bf57-2ded458fda4d",
+  "facts_sha256": "eeb3460bc0c6cfe492e3afe1831b36780d69f330d5a79599e926dbdac936cf22",
+  "physical_metadata_sha256": "18a63215d6dedca1d5095992eb05557c7b0c0b4a1ac07606e0e0123dbf216244",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/CoalStoker.java",
+  "java_sha256": "92d23736549e8b87cd5a120cfccb2f6e2437d1acf524588c3b11605dbaffda14",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/Mana.java",
+      "sha256": "9f730490ab8fc4ff699235287db1ad8ffee0329950f283d6df7fa0224b00d8ef"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/CastFromHandSourcePermanentCondition.java",
+      "sha256": "31d5373dcc771682ad52057b992de924cc708652da4d23f06255a9be879fc713"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/mana/BasicManaEffect.java",
+      "sha256": "2056afcf1bd1b06dc7417604d0eb3f8b7b6fc31f4c467f6bd00b7bc706353f62"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/watchers/common/CastFromHandWatcher.java",
+      "sha256": "8b7528a43f9ebd6bcbf5621c5554c9384d2b3ad3b1e9f49c8b5d45b71003d856"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "67c8578e-052f-4182-9bb1-fb35450d22c0",
+    "set": "dmr",
+    "collector_number": "114",
+    "uri": "https://scryfall.com/card/dmr/114/coal-stoker?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/67c8578e-052f-4182-9bb1-fb35450d22c0",
+    "type_line": "Creature — Elemental",
+    "oracle_text_sha256": "7d1cce1575256926cb3dbe49ca8bd0beb7ae8972ebceb593c72d286d6776d29d",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered6.rs::coal_stoker_refunds_only_a_cast_from_hand"
+}

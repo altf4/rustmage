@@ -1,0 +1,59 @@
+{
+  "name": "Faithless Looting",
+  "catalogue_id": 14976,
+  "oracle_id": "3d6fa57a-aa53-4b5c-b8af-a7612c823117",
+  "facts_sha256": "fe56577e25523e0bc0fbea4e55a0368d5003e5493e92cc1c87b2a3ebc715a90c",
+  "physical_metadata_sha256": "13a13f4013ed2e52f4f740f66b01ce2e913db0e55aadef2fa6259d4628b549d5",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FaithlessLooting.java",
+  "java_sha256": "ad07caf1a798216bcd821e791b6bc28f1174d6a30bfe90dc0588851fc34e6034",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawDiscardControllerEffect.java",
+      "sha256": "c848e9073c0f087183812189947b72de49f9ec0431ca7246b5251e54a5e64782"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlashbackAbility.java",
+      "sha256": "6a3cea9f6a49b61f425bf267cc280a991d4d1315322b11059cd0604e0dd76e87"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/TimingRule.java",
+      "sha256": "ce29c2591308e309ec653a343d24ae0c1cdd477341ac1e060f7a6725d1269024"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "fc019ffa-4461-4f3d-ab8d-e4d20e77ca0c",
+    "set": "soc",
+    "collector_number": "244",
+    "uri": "https://scryfall.com/card/soc/244/faithless-looting?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fc019ffa-4461-4f3d-ab8d-e4d20e77ca0c",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "4defe25e5e7b93fc67c6dc2eda87811c3cf06dbcf9f5f02c86e140af1741640d",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

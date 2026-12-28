@@ -1,0 +1,54 @@
+{
+  "name": "Scout the Borders",
+  "catalogue_id": 16431,
+  "oracle_id": "08781f2a-0d43-495c-aac8-7ff7a2e5752f",
+  "facts_sha256": "d7ac2afbbbd263daf1245c2df2ccf21f437918a29575dbded5e6ada5e0a49ee3",
+  "physical_metadata_sha256": "d40964e9efd3a6ca3824168a3c80841c44e76cff47320ad2ef5dd40dce264f35",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/ScoutTheBorders.java",
+  "java_sha256": "a5d3a9f0241b156071030a51fb9456af826a3634fef47ceab73abc8050701934",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/RevealLibraryPickControllerEffect.java",
+      "sha256": "4b3e2720f6b9a640fb1749edb19c4dab583cdf0d602f86fa32dff827571d52a4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "eb15c6c7-8fe6-496c-9977-3e7942b920c4",
+    "set": "ktk",
+    "collector_number": "148",
+    "uri": "https://scryfall.com/card/ktk/148/scout-the-borders?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/eb15c6c7-8fe6-496c-9977-3e7942b920c4",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "79a37d382bc103f775a78d3af23c3e22c0b7df8b969417434b70fb51d9df5f58",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/library_spells.rs::public_selections_reveal_the_pool_and_move_the_remainder"
+}

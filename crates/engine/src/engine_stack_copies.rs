@@ -219,6 +219,16 @@ impl Game {
                 self.spell_face_kinds_for(item.controller, source.object, source.card)
             })
         };
+        let targets_controlled = |kinds: u16| {
+            item.kind == StackKind::Spell
+                && legality_work::rows(&item.targets).iter().any(|bound| {
+                    matches!(bound.target, Target::Card(id)
+                        if self.same_target_object(*bound)
+                            && self.on_battlefield(id)
+                            && self.state.objects[id as usize].controller == controller
+                            && (kinds == 0 || self.current_kinds(id) & kinds != 0))
+                })
+        };
         match rule {
             TargetRule::YourAbilityFromSourceKinds { kinds } => {
                 item.kind != StackKind::Spell
@@ -252,22 +262,31 @@ impl Game {
                 item.controller == controller
                     && spell_kinds(kinds).is_some_and(|current| current & kinds != 0)
             }
-            TargetRule::SpellTargetsControlledArtifactOrCreature
-            | TargetRule::SpellTargetsControlledPermanent => {
-                item.kind == StackKind::Spell
-                    && item.targets.iter().any(|bound| {
-                        self.same_target_object(*bound)
-                            && matches!(bound.target, Target::Card(id) if self.on_battlefield(id)
-                            && self.state.objects[id as usize].controller == controller
-                            && (rule == TargetRule::SpellTargetsControlledPermanent
-                                || self.current_kinds(id) & 17 != 0))
-                    })
+            TargetRule::SpellTargetsControlledCreature => {
+                targets_controlled(PermanentType::Creature.mask())
             }
+            TargetRule::SpellTargetsControlledArtifactOrCreature => {
+                targets_controlled(PermanentType::Artifact.mask() | PermanentType::Creature.mask())
+            }
+            TargetRule::SpellTargetsControlledPermanent => targets_controlled(0),
             TargetRule::LegendarySpell => {
                 item.kind == StackKind::Spell
                     && item
                         .source
                         .is_some_and(|source| self.spell_face_legendary(source.object, source.card))
+            }
+            TargetRule::SpellTargetsCreature => {
+                item.kind == StackKind::Spell
+                    && legality_work::rows(&item.targets).iter().any(|bound| {
+                        matches!(bound.target, Target::Card(id) if self.same_target_object(*bound)
+                            && self.on_battlefield(id) && self.current_kinds(id) & 1 != 0)
+                    })
+            }
+            TargetRule::SpellTargetsPlayer => {
+                item.kind == StackKind::Spell
+                    && legality_work::rows(&item.targets)
+                        .iter()
+                        .any(|bound| matches!(bound.target, Target::Player(_)))
             }
             TargetRule::SpellTargetsYou => {
                 // The candidate visitor already holds this stack item. Each
@@ -293,6 +312,25 @@ impl Game {
                         }
                         .card
                         .is_legendary())
+            }
+            TargetRule::SpellTypes {
+                kinds,
+                subtypes,
+                excluded_subtypes,
+                targets_controlled_permanent,
+            } => {
+                let Some(current) = spell_kinds(kinds) else {
+                    return false;
+                };
+                let Some(source) = item.source else {
+                    return false;
+                };
+                let matches = |subtype: &&str| self.has_subtype(source.id, subtype);
+                ((kinds == 0 && subtypes.is_empty())
+                    || current & kinds != 0
+                    || subtypes.iter().any(matches))
+                    && !excluded_subtypes.iter().any(matches)
+                    && (!targets_controlled_permanent || targets_controlled(0))
             }
             TargetRule::SpellKinds { kinds, excluded } => spell_kinds(kinds | excluded)
                 .is_some_and(|current| {

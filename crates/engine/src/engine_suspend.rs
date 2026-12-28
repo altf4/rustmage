@@ -49,26 +49,52 @@ impl Game {
         }
     }
     fn has_suspend(&self, object: ObjectRef) -> bool {
-        self.object_ref(object.card) == object
-            && self.state.objects[object.card as usize].zone == Zone::Exile
-            && self.state.objects[object.card as usize].is_card()
-            && self
-                .state
-                .suspend
-                .as_ref()
-                .is_some_and(|state| state.cards.contains(&object))
+        self.is_exact_face_up_exile_card(object)
+            && (self.state.objects[object.card as usize]
+                .card
+                .suspend_cost()
+                .is_some()
+                || self
+                    .state
+                    .suspend
+                    .as_ref()
+                    .is_some_and(|state| state.cards.contains(&object)))
     }
     pub(super) fn suspend_views(&self) -> Option<Vec<ObjectRef>> {
-        let cards: Vec<_> = self
-            .state
-            .suspend
-            .as_ref()?
-            .cards
-            .iter()
-            .copied()
-            .filter(|&object| self.has_suspend(object))
-            .collect();
-        (!cards.is_empty()).then_some(cards)
+        if self.state.suspend.is_none() && self.state.named_counters.is_none() {
+            return None;
+        }
+        // Keep grant order first, then independent printed cards in counter
+        // order. Share the face-down exile index across both passes.
+        ability_evaluation::during_visit(self, || {
+            let mut cards = Vec::new();
+            let mut seen = linear::IdSet::default();
+            if let Some(state) = &self.state.suspend {
+                for &object in &state.cards {
+                    if self.is_exact_face_up_exile_card(object)
+                        && seen.insert(linear::identity(Some(object)))
+                    {
+                        cards.push(object);
+                    }
+                }
+            }
+            if let Some(rows) = &self.state.named_counters {
+                for row in rows.iter() {
+                    let object = row.object();
+                    if row.count(CounterKind::Time) != 0
+                        && self.is_exact_face_up_exile_card(object)
+                        && self.state.objects[object.card as usize]
+                            .card
+                            .suspend_cost()
+                            .is_some()
+                        && seen.insert(linear::identity(Some(object)))
+                    {
+                        cards.push(object);
+                    }
+                }
+            }
+            (!cards.is_empty()).then_some(cards)
+        })
     }
     pub(super) fn forget_suspend_card(&mut self, object: ObjectRef) {
         if let Some(state) = &mut self.state.suspend {
@@ -98,8 +124,16 @@ impl Game {
         {
             return;
         }
-        let physical = self.state.objects[source.id as usize].is_card();
-        let moved = self.move_object(source.id, Zone::Exile);
+        self.exile_with_suspend(source.id, time, replacements::ResumeMode::Program);
+    }
+    pub(super) fn exile_with_suspend(
+        &mut self,
+        card: CardId,
+        time: u16,
+        mode: replacements::ResumeMode,
+    ) {
+        let physical = self.state.objects[card as usize].is_card();
+        let moved = self.move_object(card, Zone::Exile);
         if !physical || !moved.moved || moved.destination != Zone::Exile {
             return;
         }
@@ -107,12 +141,7 @@ impl Game {
         if !state.cards.contains(&moved.after) {
             state.cards.push(moved.after);
         }
-        self.effect_counter(
-            source.id,
-            CounterKind::Time,
-            u64::from(time),
-            replacements::ResumeMode::Program,
-        );
+        self.effect_counter(card, CounterKind::Time, u64::from(time), mode);
     }
     fn queue_suspend_trigger(&mut self, object: ObjectRef, kind: StackKind) {
         let owner = self.state.objects[object.card as usize].owner;
@@ -124,20 +153,12 @@ impl Game {
         self.state.pending_triggers.push(item);
     }
     pub(super) fn queue_suspend_upkeep(&mut self) {
-        let cards: Vec<_> = self.state.suspend.as_ref().map_or_else(Vec::new, |state| {
-            state
-                .cards
-                .iter()
-                .copied()
-                .filter(|&object| {
-                    self.has_suspend(object)
-                        && self.state.objects[object.card as usize].owner == self.state.active
-                        && self.counter_count(object.card, CounterKind::Time) > 0
-                })
-                .collect()
-        });
-        for object in cards {
-            self.queue_suspend_trigger(object, StackKind::SuspendTick);
+        for object in self.suspend_views().into_iter().flatten() {
+            if self.state.objects[object.card as usize].owner == self.state.active
+                && self.counter_count(object.card, CounterKind::Time) > 0
+            {
+                self.queue_suspend_trigger(object, StackKind::SuspendTick);
+            }
         }
         let grants = self
             .state
@@ -411,7 +432,7 @@ impl Game {
         if !self.has_suspend(source.object) {
             return false;
         }
-        self.state.suspend.as_mut().or_rollback("suspend").offering = Some(source.object);
+        self.state.suspend.get_or_insert_default().offering = Some(source.object);
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
             additional_origin: None,
             include_owned_viewable_exile: false,

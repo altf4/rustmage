@@ -1,0 +1,59 @@
+{
+  "name": "Harvester Druid",
+  "catalogue_id": 17025,
+  "oracle_id": "c2b4f43a-6609-43ca-ad0d-897b6f8cb22f",
+  "facts_sha256": "61f19849dbfdd4aabc534dbfcc2bd0a94dd5a90624feff5172bc2407c820c9f2",
+  "physical_metadata_sha256": "0f7a198b1ae006be511efb76f492085475321a33db173371d367a9f49046adad",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HarvesterDruid.java",
+  "java_sha256": "09fbb05103d9a48ad7c853c5de2cc45e77ade09a055697b77639b6b0b1766bbb",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/AnyColorLandsProduceManaAbility.java",
+      "sha256": "7be11908e01eeb2bfce03dee1f3fb25866b46d4b54c348be69ae9533128b88a2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "97337e6e-1b3f-43a2-91f2-ca8f6c5dea88",
+    "set": "jud",
+    "collector_number": "120",
+    "uri": "https://scryfall.com/card/jud/120/harvester-druid?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/97337e6e-1b3f-43a2-91f2-ca8f6c5dea88",
+    "type_line": "Creature — Human Druid",
+    "oracle_text_sha256": "476d60cdb5f175e30b772f9b0472626cf3807c6a1147f52d6ac01b00d2b2df43",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/activated20.rs::reflect_only_colors_of_lands_controlled_by_the_specified_player"
+}

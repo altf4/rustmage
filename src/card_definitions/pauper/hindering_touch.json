@@ -1,0 +1,59 @@
+{
+  "name": "Hindering Touch",
+  "catalogue_id": 15748,
+  "oracle_id": "90c6f338-fc41-4499-8f39-1cd202a2cd31",
+  "facts_sha256": "90c9c5cbf8693cd93fc147e36f0b23c9d40f290426d88916df76d9595723cdba",
+  "physical_metadata_sha256": "edb9e5ffdbfacc3f3564780f7c940fec06799c0deb899ac14cd64d78df44f52d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HinderingTouch.java",
+  "java_sha256": "3f025c1767c4ed282dc6e9c30bf14355fdc020501417bfeb567519a9cba2e7af",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/GenericManaCost.java",
+      "sha256": "aa33b85567960c3a5eba6e72ee50b1ca29b7d26281235e3e1d4d5403f94029b5"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterUnlessPaysEffect.java",
+      "sha256": "5ffa921304ee0b483a705a1348d308bcfcbfd5f6093ab59e679b0d8f858a34e4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/StormAbility.java",
+      "sha256": "50780a61df4fcc4f08d1055021373554d896532c977990f209edf1dd3606c1fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "db9735d9-4aac-4175-8ec8-fc9bfd8f2c5c",
+    "set": "scg",
+    "collector_number": "37",
+    "uri": "https://scryfall.com/card/scg/37/hindering-touch?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/db9735d9-4aac-4175-8ec8-fc9bfd8f2c5c",
+    "type_line": "Instant",
+    "oracle_text_sha256": "c2944277ecf9b062e70a12cec7913bfe3d6f3439917adb4c60f443c45df4f093",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/storm.rs::storm_reuses_the_cast_snapshot_and_allows_new_targets"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Smoldering Butcher",
+  "catalogue_id": 13388,
+  "oracle_id": "b0f56eef-1abc-437e-8e2e-c079731fe783",
+  "facts_sha256": "6d5669e9aa2a941c5cd768ee7e7560dd5c49fabc582d127d0c9166ba59f42b74",
+  "physical_metadata_sha256": "1a7aeb5c63a217c5893ae1b9c49294a6782729496c7218e730caa8409882a542",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SmolderingButcher.java",
+  "java_sha256": "e627c24d6761176079434946035749cb56e10ea61bfb7b47b111b26cfdfca526",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/WitherAbility.java",
+      "sha256": "11ab0a230f7faae0791dc6a67a5db54dc79804ccbb44ef19ff0f80fc805205e7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "7f764936-fceb-4a3d-ac32-15397d7ce664",
+    "set": "eve",
+    "collector_number": "42",
+    "uri": "https://scryfall.com/card/eve/42/smoldering-butcher?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7f764936-fceb-4a3d-ac32-15397d7ce664",
+    "type_line": "Creature — Elemental Warrior",
+    "oracle_text_sha256": "a35eb47df4d2b6a3a254afcb3abee617a6a1c6136d8fb3c5a7d186f808a3b90d",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::creature_bodies_retain_printed_keywords_and_types"
+}

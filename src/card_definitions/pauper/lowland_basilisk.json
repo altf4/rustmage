@@ -1,0 +1,69 @@
+{
+  "name": "Lowland Basilisk",
+  "catalogue_id": 17033,
+  "oracle_id": "effe239e-ade0-4ee2-99d7-f93b2f5ef585",
+  "facts_sha256": "f9b7cf02acd39f3b3510dde60b311402a5bacfdd3276908d98f20a7eef78afb5",
+  "physical_metadata_sha256": "d805b978e0d3d06fb48d5032516bdfc347e0accfe07594b5abf384c496e03254",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/l/LowlandBasilisk.java",
+  "java_sha256": "435c658e4a1a13b2c7c04d17a643d19e5087cfb92589da8ee9a4f9de327f758b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DealsDamageToACreatureTriggeredAbility.java",
+      "sha256": "5aefa1ce2fe30cee71b8de23334fcf0945b60954b1af2297838bf4b99766931d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/delayed/AtTheEndOfCombatDelayedTriggeredAbility.java",
+      "sha256": "002e2647f2a140f6779712baab32f0c9677bc25421148a9c457ac978e8896c33"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateDelayedTriggeredAbilityEffect.java",
+      "sha256": "537fdb546ad334c8e75d07346e68cf02ee4fa38bf830cbbd041ef491234f0661"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "2c3cce7a-637f-4c68-af30-6f89f6c9f096",
+    "set": "tpr",
+    "collector_number": "178",
+    "uri": "https://scryfall.com/card/tpr/178/lowland-basilisk?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2c3cce7a-637f-4c68-af30-6f89f6c9f096",
+    "type_line": "Creature — Basilisk",
+    "oracle_text_sha256": "588cbf7e0adb3d5a49cb630789cd19be9382e90d868c7fb0955bf35c91863d10",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered18.rs::basilisk_needs_actual_damage_and_tracks_the_exact_recipient"
+}

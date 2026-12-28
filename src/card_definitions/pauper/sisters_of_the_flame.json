@@ -1,0 +1,54 @@
+{
+  "name": "Sisters of the Flame",
+  "catalogue_id": 14540,
+  "oracle_id": "389a9d46-d3fb-47f0-91cd-f6d487636916",
+  "facts_sha256": "d032d40b3feceb0469d0f862cf2979ca775eae127942b0d0103a62a03eb82dfb",
+  "physical_metadata_sha256": "d7c4d0821bb27f06dc5340ca6f597d1bd7c0dde5d82bf04c6dff1777e4267bfe",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SistersOfTheFlame.java",
+  "java_sha256": "27b2e6e7363e8a7198e7362485a929bb2592b0c9ea119b672fd53832874416ad",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/RedManaAbility.java",
+      "sha256": "1648a5c546271d42dd7cb1e3b988d6be224431812867755b96dd633593a5b8ee"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "a39ab53c-133a-4211-8499-aea00ed3ee1d",
+    "set": "4ed",
+    "collector_number": "221",
+    "uri": "https://scryfall.com/card/4ed/221/sisters-of-the-flame?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a39ab53c-133a-4211-8499-aea00ed3ee1d",
+    "type_line": "Creature — Human Shaman",
+    "oracle_text_sha256": "535bb08cb15181c56bcbc0b4b04ce9c65f0d6ee80f85c8dcfd79f48b89501210",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/activated4.rs::mana_abilities_charge_the_printed_cost_and_offer_exact_outputs"
+}

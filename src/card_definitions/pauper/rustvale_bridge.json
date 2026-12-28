@@ -1,0 +1,59 @@
+{
+  "name": "Rustvale Bridge",
+  "catalogue_id": 13492,
+  "oracle_id": "a3faf70d-c034-4692-9e92-1922029e3852",
+  "facts_sha256": "aac4be838832ff5dd53ffcf202cea7a38167ec08b2e66d0f5a15615f82a7cd38",
+  "physical_metadata_sha256": "86ea5e0ac61fcf64d70595690aa53e445cdb4dc0d2fe0f8d76af3c2402ac100d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/RustvaleBridge.java",
+  "java_sha256": "1d2063371bbfd28c48596de08321f2d10a60c44a976da42f9f0cc3bda334f64f",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/IndestructibleAbility.java",
+      "sha256": "a15d29ac3de3ff567bc597760c30e431b7f039f605ce7e462ede4e9f55790400"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/RedManaAbility.java",
+      "sha256": "1648a5c546271d42dd7cb1e3b988d6be224431812867755b96dd633593a5b8ee"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/WhiteManaAbility.java",
+      "sha256": "36c9c240bb0e9509d304d9300d0a157085253b4ab5d9a52cbdf1d051a43221b6"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "da54e458-1d4f-45f0-a225-99eb9c4049fb",
+    "set": "eoc",
+    "collector_number": "175",
+    "uri": "https://scryfall.com/card/eoc/175/rustvale-bridge?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/da54e458-1d4f-45f0-a225-99eb9c4049fb",
+    "type_line": "Artifact Land",
+    "oracle_text_sha256": "f3a90b736b51807bfe487b377cdd6d2e4b1d2a146fe4251304dc2d07480b8af6",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/lands.rs::artifact_lands_have_their_printed_entry_mana_and_indestructibility"
+}

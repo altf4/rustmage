@@ -1,0 +1,59 @@
+{
+  "name": "Whirlwind Adept",
+  "catalogue_id": 13422,
+  "oracle_id": "0c7e261f-45d5-4c86-8cba-9b6edce8ef49",
+  "facts_sha256": "a8e18066ecf843428611be46919610e74e0a4476a0f0b81c1522e5626d299dff",
+  "physical_metadata_sha256": "847a885f954b2080551d48d022c6da9deaab4f462a636b836615f1cf3d573349",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WhirlwindAdept.java",
+  "java_sha256": "09db2f540a331ecfa9a54a99054c6999e45af8593b5c95a3409ba57ab65df292",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HexproofAbility.java",
+      "sha256": "dd6ceb5e1dac42ece34947ba678be1057bf0f4ecc5e5eb24fc1995763954259a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ProwessAbility.java",
+      "sha256": "4841a6c5a32b09d6a63e326d29c8ce04f2fdad3575e1897f202cae110718c8a4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9fdbe6b5-7f67-42f1-be8f-637c35417925",
+    "set": "uma",
+    "collector_number": "82",
+    "uri": "https://scryfall.com/card/uma/82/whirlwind-adept?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9fdbe6b5-7f67-42f1-be8f-637c35417925",
+    "type_line": "Creature — Djinn Monk",
+    "oracle_text_sha256": "30e7bd34ed943cac22d03c602082198dc2535f425f7babf6814214ca56f5dbc6",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::prowess_bodies_grow_only_for_our_noncreature_spells"
+}

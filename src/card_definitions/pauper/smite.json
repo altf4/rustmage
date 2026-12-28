@@ -1,0 +1,64 @@
+{
+  "name": "Smite",
+  "catalogue_id": 16900,
+  "oracle_id": "367379f2-e1e4-48e7-b2c0-1003de55adbe",
+  "facts_sha256": "488cb450d506b9d2a496efffb38428c4dd7e43d2ac834e8952b217c065257908",
+  "physical_metadata_sha256": "587b2f685c93b85894f735f42368e3e8395a54fba5611dccf7cfc79783715745",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/Smite.java",
+  "java_sha256": "4b23474e41f619de8cf219d9224adb9e7610a95d230478a54e7b3979bc58eca7",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/predicate/permanent/BlockedPredicate.java",
+      "sha256": "df5470b4365dee06e8b4f633f1abeebd3ee69205460f3808a115540af4e8e250"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b2286067-c964-4bed-bfb8-c6280f104b63",
+    "set": "tpr",
+    "collector_number": "28",
+    "uri": "https://scryfall.com/card/tpr/28/smite?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b2286067-c964-4bed-bfb8-c6280f104b63",
+    "type_line": "Instant",
+    "oracle_text_sha256": "5356eb70acf82cb05af707402c56f8348f599b2708675f2ec2fdbffcd688b11b",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/groups.rs::blockers_and_blocked_attackers_are_distinct_groups"
+}

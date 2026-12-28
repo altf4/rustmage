@@ -17,6 +17,10 @@ pub enum CastCostClause {
     /// One simultaneous group, distinct from the spell's printed additional cost.
     Escape(u16),
     OriginDiscard(Option<ObjectRef>),
+    OriginDiscardNamed {
+        name: &'static str,
+        selected: Option<ObjectRef>,
+    },
     OriginGraveyardExile {
         kinds: u8,
         selected: Option<ObjectRef>,
@@ -36,9 +40,29 @@ pub enum CastCostClause {
 }
 
 impl CastCostClause {
+    pub(super) fn activation_discard(kind: EffectChoiceKind) -> Option<Self> {
+        match kind {
+            EffectChoiceKind::SacrificeAndDiscardCard => Some(Self::OriginDiscard(None)),
+            EffectChoiceKind::SacrificePermanentsAndDiscardNamed { name, .. } => {
+                Some(Self::OriginDiscardNamed {
+                    name,
+                    selected: None,
+                })
+            }
+            _ => None,
+        }
+    }
+
     pub(super) fn origin_object_payment(self) -> Option<(AdditionalCost, Option<ObjectRef>)> {
         match self {
             Self::OriginDiscard(selected) => Some((equip_costs::discard_cost(), selected)),
+            Self::OriginDiscardNamed { name, selected } => Some((
+                AdditionalCost {
+                    kind: EffectChoiceKind::DiscardNamed(name),
+                    ..equip_costs::discard_cost()
+                },
+                selected,
+            )),
             Self::OriginSacrificeCreature(selected) => Some((ORIGIN_CREATURE_SACRIFICE, selected)),
             Self::OriginGraveyardExile { kinds, selected } => Some((
                 AdditionalCost {
@@ -57,6 +81,10 @@ impl CastCostClause {
     pub(super) fn with_origin_object(self, selected: ObjectRef) -> Self {
         match self {
             Self::OriginDiscard(_) => Self::OriginDiscard(Some(selected)),
+            Self::OriginDiscardNamed { name, .. } => Self::OriginDiscardNamed {
+                name,
+                selected: Some(selected),
+            },
             Self::OriginSacrificeCreature(_) => Self::OriginSacrificeCreature(Some(selected)),
             Self::OriginGraveyardExile { kinds, .. } => Self::OriginGraveyardExile {
                 kinds,
@@ -332,7 +360,7 @@ impl Announcement {
         }
         if self.nonmana_x()
             || self.cost_discount_count().is_some_and(|count| count != 0)
-            || self.printed_alternative_tap_cost().is_some()
+            || self.printed_alternative_payment().is_some()
         {
             self.add_cast_cost_clause(CastCostClause::Mana);
         }
@@ -411,11 +439,12 @@ impl Announcement {
             self.add_cast_cost_clause(clause);
         }
         if matches!(self.item.kind, StackKind::ActivatedAbility { .. })
-            && self
+            && let Some(discard) = self
                 .printed_additional_cost()
-                .is_some_and(|spec| spec.kind == EffectChoiceKind::SacrificeAndDiscardCard)
+                .and_then(|spec| CastCostClause::activation_discard(spec.kind))
         {
-            self.add_origin_discard_cost();
+            self.add_cast_cost_clause(CastCostClause::Mana);
+            self.add_cast_cost_clause(discard);
         }
         if self.ordered_craft() {
             self.add_cast_cost_clause(CastCostClause::Mana);
@@ -679,6 +708,7 @@ impl Game {
             }
             CastCostClause::Escape(_)
             | CastCostClause::OriginDiscard(_)
+            | CastCostClause::OriginDiscardNamed { .. }
             | CastCostClause::OriginSacrificeCreature(_)
             | CastCostClause::OriginGraveyardExile { .. } => {
                 self.state.pending = Pending::AdditionalCost {
@@ -741,7 +771,7 @@ impl Game {
         row.paid = true;
         row.clause = clause.with_origin_object(object);
         match clause {
-            CastCostClause::OriginDiscard(_) => {
+            CastCostClause::OriginDiscard(_) | CastCostClause::OriginDiscardNamed { .. } => {
                 self.discard_batch(&[object.card], None);
             }
             CastCostClause::OriginSacrificeCreature(_) => {

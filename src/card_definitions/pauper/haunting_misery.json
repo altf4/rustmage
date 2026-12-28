@@ -1,0 +1,64 @@
+{
+  "name": "Haunting Misery",
+  "catalogue_id": 17142,
+  "oracle_id": "8db6651b-c368-46fd-b9c2-69a4d6562246",
+  "facts_sha256": "23e3f6b17a27c64357598b6ff9c99913ad78cb9643b6fb49f0c312266976d017",
+  "physical_metadata_sha256": "9a067b7db421f0642f6fc0d4d68c2bf9916de466459bbf72c4a582ac2b8f777f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HauntingMisery.java",
+  "java_sha256": "039bbb95228c41bbd78005899e4f6b5e65eab570c3158f651ddee8f102863afc",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/ExileXFromYourGraveCost.java",
+      "sha256": "edc1df419657570d2142ea48c35cc10c1a8ea0dd2e2eda91c4c1575a80dde569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/GetXValue.java",
+      "sha256": "f89e88f92691f18be851d355a42fecc0dfa47cc55d5f67c1a7aee84426f98cc0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetPlayerOrPlaneswalker.java",
+      "sha256": "e05224f8b5bbf03407c6c708400df618075841bc7c2123b25b941540abb820d8"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "939b83ba-8ba8-4b98-8a13-a037ba7805e9",
+    "set": "wth",
+    "collector_number": "71",
+    "uri": "https://scryfall.com/card/wth/71/haunting-misery?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/939b83ba-8ba8-4b98-8a13-a037ba7805e9",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "979ecdf51054dc9b6858d49c6fc0e291693c38e851715a0a510b2de747e128ce",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered20.rs::graveyard_exile_declarations_check_quantity_type_and_destination"
+}

@@ -1,0 +1,59 @@
+{
+  "name": "Martial Glory",
+  "catalogue_id": 16266,
+  "oracle_id": "e8aa12f8-8922-41ed-8cdb-219c9e4b9e36",
+  "facts_sha256": "ce600ceb42baf7ab47e4290d54de02f33c894cae1109f132d7a221dfbe84c56b",
+  "physical_metadata_sha256": "1d3a4e082d6f7a6b6bcf50bdc7ef9fc3ec102a24c538082e86a2c8589b4e9a75",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MartialGlory.java",
+  "java_sha256": "5c8502ae7e109feee0bd22591c82341e26565564c59fb332501bab261fc3b0e7",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/targetpointer/SecondTargetPointer.java",
+      "sha256": "135cc53e0202fad251c5902855c6001ba5de1d05fb4dd4341c7f8a17ecec4ef2"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9bf662e7-e63f-40c2-b163-1ebce47d8696",
+    "set": "2x2",
+    "collector_number": "249",
+    "uri": "https://scryfall.com/card/2x2/249/martial-glory?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9bf662e7-e63f-40c2-b163-1ebce47d8696",
+    "type_line": "Instant",
+    "oracle_text_sha256": "83f0750487c117dba132de66084f86bbaea2ac9ebebc1fc6811da72d2aef804b",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/paired.rs::independent_target_groups_allow_or_require_different_objects"
+}

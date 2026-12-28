@@ -1,0 +1,64 @@
+{
+  "name": "Captain's Defense",
+  "catalogue_id": 16286,
+  "oracle_id": "c3f83115-398f-4738-9bf2-b37bd363e9f6",
+  "facts_sha256": "7cfcdf472af77a0855fe8a91a908ed00ed19f09b766edf2072fc47ef38fe5e53",
+  "physical_metadata_sha256": "8748f6b9a912f660df43c0e2f204739bb54f3dc32fdd839ee0fa479936ad4ee7",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/CaptainsDefense.java",
+  "java_sha256": "64bfc0d7ad1b3b0bb31cb12d4db61d59cb5a0241e7862d6b8138fe75d4106ce2",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterBlockingCreature.java",
+      "sha256": "8be1e1678564e5beb1df38c11f1bfbb97f71844f1bf7033302da0f85d8eb93e8"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "5d4bdbff-3284-4b5b-92b1-f24880269024",
+    "set": "msc",
+    "collector_number": "836",
+    "uri": "https://scryfall.com/card/msc/836/captains-defense?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5d4bdbff-3284-4b5b-92b1-f24880269024",
+    "type_line": "Instant",
+    "oracle_text_sha256": "3f8ac4d24a6bdf888a61d98912f9e2d5a70d6acc7831381e0bac4a4174838fa7",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/choices.rs::blockers_and_only_blockers_get_the_combat_bonus"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Despoil",
+  "catalogue_id": 14236,
+  "oracle_id": "77fa18fa-5dba-4e4c-9b24-9bfa9b68779f",
+  "facts_sha256": "6168241a5b166f7d20723d8aca486e4f75129f79045d9dd790afc2a61207bee8",
+  "physical_metadata_sha256": "19709a2b6c94f271d936693ff956f335021c6755b6882c534ce3aa43f513eaf5",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/Despoil.java",
+  "java_sha256": "aa8d0f9093658954f82606bcc7714fb1c500e8e5fde189aafa254d305a369754",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeTargetControllerEffect.java",
+      "sha256": "12bf0d00a38e53030af5341f700a3727cfe8dff85ad6a4e0f406b64fe9b1d745"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetLandPermanent.java",
+      "sha256": "c0beb7517ef08eb7d86e58f64cc0fa9faee438dc46405c3a48c61b2bb580f43b"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "06bb6ff7-2cd6-430e-a618-0b83d9c1d044",
+    "set": "pcy",
+    "collector_number": "62",
+    "uri": "https://scryfall.com/card/pcy/62/despoil?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/06bb6ff7-2cd6-430e-a618-0b83d9c1d044",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "548b9fdcfb52492dc91356dc8a7e29a04e0ab0e6deaec70da40efa33a16d0818",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

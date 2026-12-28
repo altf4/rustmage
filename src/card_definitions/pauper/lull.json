@@ -1,0 +1,59 @@
+{
+  "name": "Lull",
+  "catalogue_id": 16453,
+  "oracle_id": "d53f4c24-8deb-485a-b03a-945211fdf10d",
+  "facts_sha256": "10263e0acf89f629c1e8f41c3032609ebc6ec2484f0e3810c09aeb64e0d03350",
+  "physical_metadata_sha256": "74bed61696b7b8eedc9cde0833240f756c6a949e48ae8818caceced4483f5f77",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/l/Lull.java",
+  "java_sha256": "99a0940a6e55225879ab1d272609270730ccbc0f2f43280ce540c88bb09aa471",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventAllDamageByAllPermanentsEffect.java",
+      "sha256": "4210d61ead7f3f8c90eeb6c5a80d6f10bb50cd1744f5a6a502c9a21c2d9bf040"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CyclingAbility.java",
+      "sha256": "ef482a6a01ae60a29d658b669d218e5a0c73bc6ef618b2d0c93b287cf5fe753c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3d24540d-28e6-4e49-acd4-216b1ef27e7f",
+    "set": "dmr",
+    "collector_number": "169",
+    "uri": "https://scryfall.com/card/dmr/169/lull?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3d24540d-28e6-4e49-acd4-216b1ef27e7f",
+    "type_line": "Instant",
+    "oracle_text_sha256": "a996b35f1f393edd0a35e3193e851d2cc1ed529e6e3923d1979ef9eb6f1bfdac",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/bonus_spells.rs::cycling_a_fog_preserves_combat_damage"
+}

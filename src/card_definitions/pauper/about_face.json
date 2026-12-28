@@ -1,0 +1,54 @@
+{
+  "name": "About Face",
+  "catalogue_id": 15014,
+  "oracle_id": "8a810017-06ac-4824-bc2f-a7d303d58ad7",
+  "facts_sha256": "e0efc9b67916b8e6f45ae3382575d203962b73bdd64b29af46982a0b149c7c2d",
+  "physical_metadata_sha256": "a512414d79630d7b48077fcbcd4f13f8a3116999f3db3058e7bdfaeecbe16007",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/AboutFace.java",
+  "java_sha256": "1786277b79cc6f699befa3bf496465074cd46cb90cad149763f82c83b07b44ef",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/SwitchPowerToughnessTargetEffect.java",
+      "sha256": "8514962da35844115341182339437bdf024a6dc9b1de5d09e739ce99e874f56e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "85e71828-095b-4729-ab11-c6c39ba29aab",
+    "set": "ulg",
+    "collector_number": "73",
+    "uri": "https://scryfall.com/card/ulg/73/about-face?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/85e71828-095b-4729-ab11-c6c39ba29aab",
+    "type_line": "Instant",
+    "oracle_text_sha256": "6e52135956c37bcc74234d8e3b4801ecd36c4b3664a1fb6a3f1cc7650145828c",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/tricks.rs::temporary_changes_counters_and_combat_restrictions"
+}

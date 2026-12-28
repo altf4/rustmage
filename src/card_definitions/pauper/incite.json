@@ -1,0 +1,64 @@
+{
+  "name": "Incite",
+  "catalogue_id": 16886,
+  "oracle_id": "304da0e0-9852-4ba5-a896-3c6bd703a64c",
+  "facts_sha256": "88d5ee1aa5d63885020bf3a759b93662115d405308deeb783f735686d428964f",
+  "physical_metadata_sha256": "f1d5d0f0e0529634856b2477fa082f3d3f9432bdddc7d47a5822cc05d5adadda",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/i/Incite.java",
+  "java_sha256": "406449a5f675189f7147cbd0292da980a0cd84627f90995a0edaadb05f6b9ccb",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/ObjectColor.java",
+      "sha256": "4007f6c67ee8bc5323a9df1ab068a9877564922ef0e16e0cee636b010f79c7b7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/AttacksIfAbleTargetEffect.java",
+      "sha256": "cbeb390017cf463b4246fc1852db39be1dafa655db8496cdb23a6555c441da7f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BecomesColorTargetEffect.java",
+      "sha256": "71a87b25c5432fc134cffb00338015bddbe869598bf42528243789758f3bfe43"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "6ba4dcc6-05a5-43e9-b445-bae83180aa79",
+    "set": "m11",
+    "collector_number": "145",
+    "uri": "https://scryfall.com/card/m11/145/incite?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6ba4dcc6-05a5-43e9-b445-bae83180aa79",
+    "type_line": "Instant",
+    "oracle_text_sha256": "9c288faa24e2f52d19efc43a8bb8171574bf55ee7103a288b7ffc31c9af94fd7",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/groups.rs::combat_restrictions_track_turn_and_late_entrants"
+}

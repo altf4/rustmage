@@ -1,0 +1,59 @@
+{
+  "name": "Gift of the Viper",
+  "catalogue_id": 16490,
+  "oracle_id": "7b1a59db-0ffc-490b-a881-c8192f3747db",
+  "facts_sha256": "38190a4fe57a6f453b2ccc38deb85ded0b45f4491a97b741e217cbf018bad30b",
+  "physical_metadata_sha256": "4b75c7ebea1e99ad28a84e8dcfe0f68c4f146a136c708ce4876569073b2fdd13",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GiftOfTheViper.java",
+  "java_sha256": "9e5b9e706f9a231042fe2d44d2e812a3c1bab7502d2dc6a644a9e1e2f665a8e9",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/UntapTargetEffect.java",
+      "sha256": "69bec57593db2620ef750768e381badf6843aefaf7584c796037dcdf87f1b973"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCountersTargetEffect.java",
+      "sha256": "18b3e30b6245d685aa6e3915025590aa64647ce760831f93bffaa5129181c8a0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/counters/CounterType.java",
+      "sha256": "d64dd5cd9a6f3818e7f21ef2d09bc1917b61352ce8650b37e69c2a1a37456753"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "17fa0b62-d474-4dc7-9631-9d0a9d99e5e2",
+    "set": "mh3",
+    "collector_number": "156",
+    "uri": "https://scryfall.com/card/mh3/156/gift-of-the-viper?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/17fa0b62-d474-4dc7-9631-9d0a9d99e5e2",
+    "type_line": "Instant",
+    "oracle_text_sha256": "d69701498f1aef99a6822943c18835b8626a77b30e664896a7efe56627c550e2",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/motion.rs::counters_and_optional_targets_survive_the_untap"
+}

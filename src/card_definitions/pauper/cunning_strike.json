@@ -1,0 +1,59 @@
+{
+  "name": "Cunning Strike",
+  "catalogue_id": 16258,
+  "oracle_id": "a01491b7-89c8-4d6e-a516-431440ff3e88",
+  "facts_sha256": "86814e92756539048ece19154502f5281f74291b58faeb4e095e2a742b5715b6",
+  "physical_metadata_sha256": "a255fb421b56a90a1bcf2f41b2e8f8f49d5703ed0ea733bbeb30bf6c553c3014",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/CunningStrike.java",
+  "java_sha256": "dec51f41ddb255c3ce30f7f8087d37163a472b4cfdd782cedf1b32fb50697ee6",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetAndTargetEffect.java",
+      "sha256": "23bed77af2f847ef446bbb6c293ae9d3c1f8b38a50fb37eb828b628a34a6f27e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetPlayerOrPlaneswalker.java",
+      "sha256": "e05224f8b5bbf03407c6c708400df618075841bc7c2123b25b941540abb820d8"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "e4991f81-3190-4d33-bf09-9d5387cbec11",
+    "set": "frf",
+    "collector_number": "150",
+    "uri": "https://scryfall.com/card/frf/150/cunning-strike?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e4991f81-3190-4d33-bf09-9d5387cbec11",
+    "type_line": "Instant",
+    "oracle_text_sha256": "412e02c90bb511a619ca36a8a222f49280dcf7da386945c90085d0d84d4ae5fe",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/paired.rs::simultaneous_damage_separates_the_player_and_creature_amounts"
+}

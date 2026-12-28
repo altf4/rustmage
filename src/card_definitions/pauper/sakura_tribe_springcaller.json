@@ -1,0 +1,64 @@
+{
+  "name": "Sakura-Tribe Springcaller",
+  "catalogue_id": 16650,
+  "oracle_id": "675a0eff-4da0-45cd-9371-fca96c313f4c",
+  "facts_sha256": "22771b58d8d6818960b3f05bee5fee8ca34adc4e14bcaa16d43ce611a01fd445",
+  "physical_metadata_sha256": "1d5f991e93d9787e87b4e5667e7db1f3c8a8d78da89db18bb764e199f1f3567f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SakuraTribeSpringcaller.java",
+  "java_sha256": "7a60adf82c4106fa60dc65177a54b9b6a0b0b478d9ee10068ab4dff9261eb8de",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/Mana.java",
+      "sha256": "9f730490ab8fc4ff699235287db1ad8ffee0329950f283d6df7fa0224b00d8ef"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/mana/UntilEndOfTurnManaEffect.java",
+      "sha256": "f56a0fca61a7d8a095d421213a59692e2ee9aaafe8138837ec632bbe3239e779"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfUpkeepTriggeredAbility.java",
+      "sha256": "19d54f1b78cb52ba734fba0b70e19280b8b342d8bfa9a8e49aaeb96edccd8732"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b2ca7687-ba90-4479-8c6e-ece3f29fff12",
+    "set": "bok",
+    "collector_number": "142",
+    "uri": "https://scryfall.com/card/bok/142/sakura-tribe-springcaller?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b2ca7687-ba90-4479-8c6e-ece3f29fff12",
+    "type_line": "Creature — Snake Shaman",
+    "oracle_text_sha256": "441b32e32d170889ab1d7423cb403437fdb2067f0cd2f030eb4d995e3b7e4efd",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered10.rs::springcaller_mana_survives_main_phase_and_combat"
+}

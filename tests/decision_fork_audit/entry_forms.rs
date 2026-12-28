@@ -14,6 +14,14 @@ const NONBASIC: CardRules = CardRules {
     },
     ..CardRules::EMPTY
 };
+const EXCLUDE_GREEN: CardRules = CardRules {
+    effect: Effect::Land,
+    extras: &CardExtras {
+        entry_choice: Some(E::ColorExcept(ChoiceColor::Green)),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
 const LAND: CardRules = CardRules {
     extras: &CardExtras {
         entry_choice: Some(E::LandCardName),
@@ -60,6 +68,7 @@ entry_cases! {
     ManaValueParity() => "Lavabrink Venturer",
     LandCardName() => "Hill Giant" with LAND,
     Color() => "Mirage Mesa",
+    ColorExcept(0) => "Shimmerdrift Vale" with EXCLUDE_GREEN,
     BasicLandType() => "Thran Portal",
     CreatureType() => "Adaptive Automaton",
     CreatureTypes(0) => "Dawn-Blessed Pennant",

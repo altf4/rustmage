@@ -428,3 +428,126 @@ fn reflected_mana_never_uses_hidden_or_departed_linked_exile_cards() {
     assert_ne!(game.object_ref(visible), mark);
     assert_eq!(outputs(&game, source), vec![colorless]);
 }
+
+const OPPOSING_COLORS: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[tap(
+        &[Instruction::AddMana(ManaProduction::LandManaColors {
+            opponent: true,
+        })],
+        ActivationGuard::Always,
+    )],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn reflected_colors_across_both_players_ignore_colorless_and_terminate_without_a_seed() {
+    let plaza = Card::from_name("Mobilized District").unwrap();
+    let gate = Card::from_name("Gateway Plaza").unwrap();
+    let _fixture = fixture_rules::activate(&[(plaza, &PLAZA), (gate, &OPPOSING_COLORS)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let reflected = spawn(&mut game, p, plaza, Zone::Battlefield);
+    let own = spawn(&mut game, p, gate, Zone::Battlefield);
+    let other = spawn(&mut game, p.other(), gate, Zone::Battlefield);
+    put(&mut game, p.other(), "Wastes", Zone::Battlefield);
+    for card in [own, reflected] {
+        assert_eq!(outputs(&game, card), vec![[0; 6]]);
+    }
+    let mine = put(&mut game, p, "Island", Zone::Battlefield);
+    let theirs = put(&mut game, p.other(), "Mountain", Zone::Battlefield);
+    game.state.objects[mine as usize].tapped = true;
+    game.state.objects[theirs as usize].tapped = true;
+    let red = [0, 0, 0, 1, 0, 0];
+    let blue = [0, 1, 0, 0, 0, 0];
+    for card in [own, reflected] {
+        assert_eq!(outputs(&game, card), vec![red, blue]);
+    }
+    let checkpoint = game.snapshot();
+    game.move_object(other, Zone::Graveyard);
+    assert_eq!(outputs(&game, reflected), vec![red]);
+    game.move_object(theirs, Zone::Graveyard);
+    assert_eq!(outputs(&game, reflected), vec![[0; 6]]);
+    game.restore(&checkpoint).unwrap();
+    assert_eq!(outputs(&game, reflected), vec![red, blue]);
+}
+
+#[test]
+fn reflected_colors_can_fund_a_spell_from_a_tapped_opposing_land_but_not_a_land_you_control() {
+    const EXPLORER: CardRules = CardRules {
+        effect: Effect::Creature(1, 1),
+        ..OPPOSING_COLORS
+    };
+    let explorer = Card::from_name("Paradise Druid").unwrap();
+    let _fixture = fixture_rules::activate(&[(explorer, &EXPLORER)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let source = spawn(&mut game, p, explorer, Zone::Battlefield);
+    game.state.players[p.index()].mana = [0; 6];
+    let land = put(&mut game, p, "Mountain", Zone::Battlefield);
+    game.state.objects[land as usize].tapped = true;
+    let shock = put(&mut game, p, "Shock", Zone::Hand);
+    let start = Action::AnnounceCast { card: shock };
+    reject(&mut game, start.clone());
+    game.record_control(game.object_ref(land), p.other(), None);
+    act(&mut game, start);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    let red = [0, 0, 0, 1, 0, 0];
+    let mana = Action::ActivateMana {
+        card: source,
+        ability: 0,
+        payment: [0; 6],
+        counter_payment: Counters::default(),
+        production: red,
+    };
+    let slot = game
+        .legal_actions()
+        .iter()
+        .position(|a| *a == mana)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(p, game.revision(), slot).unwrap();
+    act(&mut game, mana);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.object_view(source).tapped);
+    assert_eq!(game.state.players[p.other().index()].life, 18);
+}
+
+#[test]
+fn basic_land_color_reflection_ignores_other_lands_and_closes_gate_dependencies() {
+    const BASIC_COLORS: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[tap(
+            &[Instruction::AddMana(ManaProduction::BasicLandManaColors)],
+            ActivationGuard::Always,
+        )],
+        ..CardRules::EMPTY
+    };
+    let plaza = Card::from_name("Mobilized District").unwrap();
+    let gate = Card::from_name("Gateway Plaza").unwrap();
+    let _fixture = fixture_rules::activate(&[(plaza, &PLAZA), (gate, &BASIC_COLORS)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let reflected = spawn(&mut game, p, plaza, Zone::Battlefield);
+    let basic_colors = spawn(&mut game, p, gate, Zone::Battlefield);
+    put(&mut game, p.other(), "Island", Zone::Battlefield);
+    put(&mut game, p, "Breeding Pool", Zone::Battlefield);
+    put(&mut game, p, "Wastes", Zone::Battlefield);
+    for card in [reflected, basic_colors] {
+        assert_eq!(outputs(&game, card), vec![[0; 6]]);
+    }
+    let land = put(&mut game, p, "Mountain", Zone::Battlefield);
+    game.state.objects[land as usize].tapped = true;
+    for card in [reflected, basic_colors] {
+        assert_eq!(outputs(&game, card), vec![[0, 0, 0, 1, 0, 0]]);
+    }
+    game.move_object(land, Zone::Exile);
+    assert_eq!(outputs(&game, reflected), vec![[0; 6]]);
+}

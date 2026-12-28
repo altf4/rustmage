@@ -1,0 +1,59 @@
+{
+  "name": "Gather the Townsfolk",
+  "catalogue_id": 16330,
+  "oracle_id": "ff45677d-977e-4ef5-859c-52393ed71a6c",
+  "facts_sha256": "5ad6013a010140c9f93fe4ae1f0208755e6d830473ed8b99e0ed921b24778fe4",
+  "physical_metadata_sha256": "8f84e8fe3eeedf6f55055d747cc6a0f038258628c9718912b1bcca765cf2f95f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GatherTheTownsfolk.java",
+  "java_sha256": "d5d8725cedfaceab02707c4978715cca4729eedcce799dae1aded1ad61ad08ff",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/FatefulHourCondition.java",
+      "sha256": "aa3e49d66c0e9c1d4d32d010f6a470de835cee9e9bd0a47e66294983a482c443"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalOneShotEffect.java",
+      "sha256": "f2c65781fd6b4afa9420ae66cad6d37dfa52e0bcfd6fb0ae6ad91ae6f3929c7c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/HumanToken.java",
+      "sha256": "4ff29e9dd1a6f48978a2106131baac20f4c46790a17d78c77416dd11b379b63d"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "81bd1cd0-fa8c-4e93-aebe-dfde70ac002b",
+    "set": "inr",
+    "collector_number": "23",
+    "uri": "https://scryfall.com/card/inr/23/gather-the-townsfolk?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/81bd1cd0-fa8c-4e93-aebe-dfde70ac002b",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "7455d1429bc2ea05f037187446328b551a1b504b71fe3451f5a2028f64047ff4",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/conditional.rs::conditional_spells_change_outcome_at_the_printed_threshold"
+}

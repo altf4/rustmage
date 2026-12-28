@@ -1,0 +1,69 @@
+{
+  "name": "Molder",
+  "catalogue_id": 16921,
+  "oracle_id": "86b98c3e-f568-4bfc-977f-d1be270936e5",
+  "facts_sha256": "d7277c646ab41a3d27e93e5ad1bd1cf5c1e659e57af19505bbdd8f4b26123f62",
+  "physical_metadata_sha256": "7079d36869a5d40bddaf46c8b6744c0a7f4fbd361cf0c0951164cedb33594785",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/Molder.java",
+  "java_sha256": "93ceaab8578d5cb988bd3378d47a962e60766712ff5c3b6e299c573f7bdeeb46",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/GetXValue.java",
+      "sha256": "f89e88f92691f18be851d355a42fecc0dfa47cc55d5f67c1a7aee84426f98cc0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/targetadjustment/XManaValueTargetAdjuster.java",
+      "sha256": "241eabf96a448f77958abd814d89b97268d0996edfc443cdb176b1b24b80161f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "8c0eb32c-89b1-40be-a77c-62c114a73ccc",
+    "set": "tsp",
+    "collector_number": "206",
+    "uri": "https://scryfall.com/card/tsp/206/molder?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8c0eb32c-89b1-40be-a77c-62c114a73ccc",
+    "type_line": "Instant",
+    "oracle_text_sha256": "eb7a3195f9d23602fb813157cf9e56c7baee4d8b40cbd50b0f603217648a75bb",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/no_regeneration.rs::molder_checks_exact_mana_value_and_gains_life_even_for_indestructible"
+}

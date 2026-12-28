@@ -1,0 +1,59 @@
+{
+  "name": "Halimar Depths",
+  "catalogue_id": 16619,
+  "oracle_id": "42d121a2-5266-483a-ab16-e0a8073cd6a3",
+  "facts_sha256": "94dd424bca3f7a83b869bbaf0069599284a663b77b71c0f6d680c816f46099f6",
+  "physical_metadata_sha256": "0d03cfe2529909e9ae31e517ca3345286ab8aff7db3289b4439c660cf9ba674b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HalimarDepths.java",
+  "java_sha256": "cb84fc9e9193b5777ff7f139e57148712f9b124d3c788675613fdd616fb9a85c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryControllerEffect.java",
+      "sha256": "cc0bb76bbe72170384f1183391f2f0eb0195335400d7ab0e5c7c374a0cffe5f7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlueManaAbility.java",
+      "sha256": "8b0ffaec3d6002607e0a62e142031604a31556313e44830d9ad44026872cdf1f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "63eb18e0-c723-4de4-8498-c5362c75b2b4",
+    "set": "dsc",
+    "collector_number": "282",
+    "uri": "https://scryfall.com/card/dsc/282/halimar-depths?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/63eb18e0-c723-4de4-8498-c5362c75b2b4",
+    "type_line": "Land",
+    "oracle_text_sha256": "ad58a06986d2337f3ff20b84378bc57a374614398b991a07f8011d0dc5e3e477",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/lands2.rs::the_depths_order_three_cards_privately_before_tapping_for_blue"
+}

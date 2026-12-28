@@ -1,0 +1,14 @@
+{
+  "name": "@token/pauper-warrior",
+  "catalogue_id": 15994,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "0b9fae3f39d6a42e026a37d9e8da46671728a2c321aec7c3ab169568f385422b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/WarriorToken.java",
+  "java_sha256": "1e8c08ceaf78fbaac737189ebb0ddbb55a000fb95314f6dad82f47ba1a900db5",
+  "xmage_dependencies": [],
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered8.rs::tapped_creature_raid_and_gate_checks_create_different_tokens"
+}

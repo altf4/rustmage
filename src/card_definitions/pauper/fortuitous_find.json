@@ -1,0 +1,59 @@
+{
+  "name": "Fortuitous Find",
+  "catalogue_id": 15766,
+  "oracle_id": "8cd3815d-92a6-4336-9da7-b18b1afd5460",
+  "facts_sha256": "4db8e2aba167a064ac74f836ef369fb5699575092488d07839f7a204d2164245",
+  "physical_metadata_sha256": "fd86b1e35e946d5bf912f6c3d4055123b50118ae7ad1ce1ae0f969a25528ca66",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FortuitousFind.java",
+  "java_sha256": "a86327b7fe0c4457d7f0007029bd6a6e9435a942208169f0f5b537b6c079a447",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/Mode.java",
+      "sha256": "cc76afebfd09b423d561e7d4b02efc38e7cd2f90ee24aee1d450075b961853cc"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardToHandTargetEffect.java",
+      "sha256": "cf61cc4b2968d71da7451ff35e5f796d948ffa287bd8ef70dd35b00ff0858e63"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "7706bbb1-c94a-4169-9f12-a54cfcc3a7ad",
+    "set": "kld",
+    "collector_number": "81",
+    "uri": "https://scryfall.com/card/kld/81/fortuitous-find?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7706bbb1-c94a-4169-9f12-a54cfcc3a7ad",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "e37fd282c346835a8f930ee0894e941eedae5cbfb9ddca17b9ea9b87f0b33d4c",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/modal.rs::each_mode_and_legal_combination_resolves_its_own_targets"
+}

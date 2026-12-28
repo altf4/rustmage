@@ -1,0 +1,13 @@
+{
+  "name": "@token/pauper-shapeshifter",
+  "catalogue_id": 15993,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "31e9a7107097b12411261c4ee95a3cd0721d84128f4ac54587f4e60096cb8350",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/ShapeshifterToken.java",
+  "java_sha256": "6b826065f91f3b61a4a79e934f5a3ac843253748aa6749a6ee08c1c0e9fb20d6",
+  "xmage_dependencies": [],
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered8.rs::entry_and_death_leave_the_expected_permanent"
+}

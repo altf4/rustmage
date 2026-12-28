@@ -1,0 +1,74 @@
+{
+  "name": "Sunspire Gatekeepers",
+  "catalogue_id": 16153,
+  "oracle_id": "df2cc4ba-70b8-4875-8f84-9c268ab8d5f6",
+  "facts_sha256": "40e78a65a6f3bfb080e9d41913261ae3a604b1e43faab16a7b6e1bce08a9a259",
+  "physical_metadata_sha256": "f9ee3fe4bc0b3478d64f2a8e340ca83e2706d8fd48b1703c3fa69bd9edfe83ad",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SunspireGatekeepers.java",
+  "java_sha256": "78f16985b3aea6f5a5beeeeff4d0d15b8499a22daf927a98a5b4392296394013",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/YouControlTwoOrMoreGatesCondition.java",
+      "sha256": "65e4c72a5449f89c4d273320fa38d3332ecaa150d78af1aed23d61b31afd2688"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/GatesYouControlHint.java",
+      "sha256": "f1488f11f13fb28e2418d3a88699e614cdd3b198ce3fc664dea7adcb8a35a849"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/KnightToken.java",
+      "sha256": "eabedaf281de48b7cf2444ff3d93ef89085ed74a6dd2f4f269834a6f97502062"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "0a3bc6b9-475b-4257-a3bc-1a0b70d45f79",
+    "set": "dgm",
+    "collector_number": "9",
+    "uri": "https://scryfall.com/card/dgm/9/sunspire-gatekeepers?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0a3bc6b9-475b-4257-a3bc-1a0b70d45f79",
+    "type_line": "Creature — Human Soldier",
+    "oracle_text_sha256": "7c6291f72c7c8650be5caaf2856d148b2ab75a7a61f0315474eea8c048dd2114",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered8.rs::tapped_creature_raid_and_gate_checks_create_different_tokens"
+}

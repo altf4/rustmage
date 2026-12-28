@@ -1,0 +1,59 @@
+{
+  "name": "Gather Courage",
+  "catalogue_id": 13760,
+  "oracle_id": "ae033eb6-47ec-4b9e-9cdb-6d023aca07d1",
+  "facts_sha256": "6394e26b90230f2111d3ad55a92e9e4f01ac10a042ba7f02bd8baabb0978fae4",
+  "physical_metadata_sha256": "f3f43699998d67ad594251a003560b06a594d348f8a262ee7e309b65d69d0f9e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GatherCourage.java",
+  "java_sha256": "2e4dc13e6fbaeec50b9e6c54ca9d4d736926505935c2f2a64e4926e3c94bc3b4",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ConvokeAbility.java",
+      "sha256": "6fc895e50f70dc47cf8e159c6a59ea474a14241decc9fd2e2c995465d3162220"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "bf059c8d-6e61-41ca-ac79-3bf82fa2d4b3",
+    "set": "rvr",
+    "collector_number": "143",
+    "uri": "https://scryfall.com/card/rvr/143/gather-courage?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/bf059c8d-6e61-41ca-ac79-3bf82fa2d4b3",
+    "type_line": "Instant",
+    "oracle_text_sha256": "b0c747399cadaed489d5ae3114951bf8831b6858f1477ca2f987808c2be1f9ea",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/combat_spells.rs::targeted_changes_expire_and_respect_secondary_effects"
+}

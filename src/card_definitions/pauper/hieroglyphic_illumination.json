@@ -1,0 +1,54 @@
+{
+  "name": "Hieroglyphic Illumination",
+  "catalogue_id": 14980,
+  "oracle_id": "60e358ec-eb11-4a16-a0ae-b7c064a8ea6c",
+  "facts_sha256": "9461a766bfd6e99ef28d97d75b424c8fe1a216ea88b7840cb943e09b9f6afc50",
+  "physical_metadata_sha256": "5a58dddc1cffbb1cea18ffcc1f1bb530f603545cdc109ff5aca59ca8f1a7f8ad",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HieroglyphicIllumination.java",
+  "java_sha256": "d36a6e7f2271265f50fa4848641168429ccb635be3a612053235988ec811bb70",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CyclingAbility.java",
+      "sha256": "ef482a6a01ae60a29d658b669d218e5a0c73bc6ef618b2d0c93b287cf5fe753c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "0bd05638-d621-4967-b7e3-63121c88f18b",
+    "set": "c20",
+    "collector_number": "112",
+    "uri": "https://scryfall.com/card/c20/112/hieroglyphic-illumination?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0bd05638-d621-4967-b7e3-63121c88f18b",
+    "type_line": "Instant",
+    "oracle_text_sha256": "3adf96f9768abd24f8043ce73c7898108cc0e844b79b5a36f44d503d4108174d",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

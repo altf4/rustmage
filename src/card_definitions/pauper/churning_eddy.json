@@ -1,0 +1,59 @@
+{
+  "name": "Churning Eddy",
+  "catalogue_id": 16255,
+  "oracle_id": "774e53b2-5aec-43e1-b4fe-8812b8430401",
+  "facts_sha256": "bf3ee18e872420273a24d2e3ec08299d94640ea83d3a2ff835261bb265b22b2a",
+  "physical_metadata_sha256": "be0ce9b919bf8fc1b3ed657623ec6076f09618500ce15bc07313ad4b01299a2d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/ChurningEddy.java",
+  "java_sha256": "0c31af30db01451905a66ad83882e84ca594c0ab60120d9ecea95a81a13698d6",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetLandPermanent.java",
+      "sha256": "c0beb7517ef08eb7d86e58f64cc0fa9faee438dc46405c3a48c61b2bb580f43b"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/targetpointer/EachTargetPointer.java",
+      "sha256": "4e6f03d1cba1b3fe8471bdc3e33a4678c12ba95f6549d8ab940a0ff45c7978f0"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "bd28bc8e-842f-4788-92a0-3019e3c2385f",
+    "set": "tor",
+    "collector_number": "32",
+    "uri": "https://scryfall.com/card/tor/32/churning-eddy?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/bd28bc8e-842f-4788-92a0-3019e3c2385f",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "7d74848fca832f32f12a78084cc2073cc4341cf129d67e1b8eb6df3552522a5d",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/paired.rs::paired_targets_keep_their_own_zone_and_controller_restrictions"
+}

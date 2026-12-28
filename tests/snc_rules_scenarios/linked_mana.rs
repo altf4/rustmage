@@ -137,3 +137,62 @@ fn linked_land_grant_survives_uncast_departure_but_not_recipient_blink() {
             .contains(&Action::TapMana { card: land })
     );
 }
+
+#[test]
+fn temporary_land_grants_lock_membership_and_fund_off_color_spells() {
+    const CONVERT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::GrantControlledLandManaUntilCleanup { colors: 31 }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(opt, &CONVERT)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let forest = put(&mut g, p, "Forest", Zone::Battlefield);
+    let land = put(&mut g, p, "Plains", Zone::Battlefield);
+    let source = spawn(&mut g, p, opt, Zone::Hand);
+    cast(&mut g, source, None);
+    let spell = g.object_ref(source);
+    settle(&mut g);
+    let late = put(&mut g, p, "Forest", Zone::Battlefield);
+    reject(&mut g, granted_action(late, spell, RED));
+    let red = granted_action(forest, spell, RED);
+    assert!(g.legal_actions().contains(&red));
+    let mut expired = g.clone();
+    expired.state.step = Step::End;
+    for _ in 0..3 {
+        act(&mut expired, Action::Pass);
+    }
+    reject(&mut expired, red.clone());
+    let mut blink = g.clone();
+    blink.move_object(forest, Zone::Exile);
+    blink.move_object(forest, Zone::Battlefield);
+    reject(&mut blink, red.clone());
+    g.state.players[0].mana = [0; 6];
+    let shock = put(&mut g, p, "Shock", Zone::Hand);
+    act(&mut g, Action::AnnounceCast { card: shock });
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    let index = g.legal_actions().iter().position(|a| a == &red).unwrap();
+    let before = g.snapshot();
+    let mut other = g.clone();
+    other.apply_index(p, other.revision(), index).unwrap();
+    act(&mut g, red.clone());
+    assert_eq!(other.snapshot(), g.snapshot());
+    g.restore(&before).unwrap();
+    act(&mut g, red);
+    pay(&mut g);
+    settle(&mut g);
+    assert_eq!(g.state.players[1].life, 18);
+    assert!(
+        g.legal_actions()
+            .contains(&granted_action(land, spell, RED))
+    );
+}

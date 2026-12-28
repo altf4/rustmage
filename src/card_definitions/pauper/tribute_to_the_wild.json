@@ -1,0 +1,54 @@
+{
+  "name": "Tribute to the Wild",
+  "catalogue_id": 15665,
+  "oracle_id": "ba0fc2ca-7084-454a-9d4e-5cbca945a7ca",
+  "facts_sha256": "1c232478ebf93550d505c3f8f8cdf72ec759e0577d07bf80448fe0ce35201b9d",
+  "physical_metadata_sha256": "76e0f2178e03f9133e22212270570e13b3348a9467af2ac61aad1935dd599a28",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TributeToTheWild.java",
+  "java_sha256": "d9dee4618d229c9b0c905882c272df814662af6c572a8683382bf731098a4c64",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeOpponentsEffect.java",
+      "sha256": "87271d2cfbecbfa5595745bae8136f2a9d23002b394f5583e5bec3c24842d759"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/predicate/Predicates.java",
+      "sha256": "c5c8eea6d0ee1fb4d563abdf5045dce2dc779f9170cb8a476e07e0abdd9b8f98"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "54945049-b5ae-444a-bec0-0bdeb9d075a1",
+    "set": "c20",
+    "collector_number": "193",
+    "uri": "https://scryfall.com/card/c20/193/tribute-to-the-wild?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/54945049-b5ae-444a-bec0-0bdeb9d075a1",
+    "type_line": "Instant",
+    "oracle_text_sha256": "f38832d869aaa607aea3dbca3f824a76648e6da45047eb7bec07892c99b9cb53",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/sacrifices.rs::sacrifice_effects_offer_the_correct_permanents_to_each_player"
+}

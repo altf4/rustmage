@@ -1,0 +1,69 @@
+{
+  "name": "Aviary Mechanic",
+  "catalogue_id": 15438,
+  "oracle_id": "b47d37ee-2bb2-4ca8-b245-94d2cc4b6684",
+  "facts_sha256": "331cbb525fdc4e4348d811c42369e4c4ad2193b71302ebfea086c45b35892929",
+  "physical_metadata_sha256": "41e4d29a5e1eb989114c86ecab308709ecba286251862f0e27c4bcf014aa40c2",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/AviaryMechanic.java",
+  "java_sha256": "2664a1917da99270a3f08e5aac6a6eb2cc9be27871f054e7c4eed84eba482928",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandChosenControlledPermanentEffect.java",
+      "sha256": "cd5116fb484980f9f071850ceebac76fb441d1c4ff4c991107cc60f42c8e628d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterControlledPermanent.java",
+      "sha256": "c92e4575c58b761ac506eb2bac05cdf956faa0bd4ab56c812dc1fe3f09a431af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/AnotherPredicate.java",
+      "sha256": "08af228d7593501bbdabbbab0dd9659f100b53611006951ad0c4dea3a70f2742"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b97b0767-4308-4e5d-bc12-6cf8d8724797",
+    "set": "kld",
+    "collector_number": "6",
+    "uri": "https://scryfall.com/card/kld/6/aviary-mechanic?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b97b0767-4308-4e5d-bc12-6cf8d8724797",
+    "type_line": "Creature — Dwarf Artificer",
+    "oracle_text_sha256": "f66ea0267cb9456a225cf129f61bf17501a85131bf7e211ee4853065d4dd290a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered5.rs::returning_a_permanent_is_a_choice_at_resolution"
+}

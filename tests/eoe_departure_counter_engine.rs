@@ -366,3 +366,34 @@ fn nontoken_artifact_entry_filters_apply_to_the_source_and_other_entrants() {
     assert_eq!(packets(&copied, token).count(), 0);
     assert_eq!(packets(&copied, observer).count(), 0);
 }
+
+#[test]
+fn token_departure_observer_reads_pre_move_control_even_during_a_sweep() {
+    const WATCHER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                relation: CastRelation::You,
+                subject: DepartureSubject::Token,
+                ..DepartureRule::ANY
+            }),
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &WATCHER)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    game.create_tokens(p.other(), Card::from_catalogue_id(5241), 1, false);
+    game.create_tokens(p, Card::from_catalogue_id(5241), 1, false);
+    let wrath = put(&mut game, p, "Day of Judgment", Zone::Hand);
+    cast(&mut game, wrath, None);
+    resolve_top(&mut game);
+    assert_eq!(packets(&game, source).count(), 1);
+    assert!(!game.on_battlefield(source));
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 21);
+}

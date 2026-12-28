@@ -1,0 +1,59 @@
+{
+  "name": "Mortician Beetle",
+  "catalogue_id": 15227,
+  "oracle_id": "dc5c4a38-a415-466a-a7ea-dc04eee7f691",
+  "facts_sha256": "d24e4ed456ae4bd254afd63c2f9fe0bcbae7e3e6767f42fced83fe9d7ea12d3f",
+  "physical_metadata_sha256": "25479679a955716009df4d366e98d6971f695ec8a7a0c0eb58e8d77c2040c163",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MorticianBeetle.java",
+  "java_sha256": "6214d5734c178850493382a620fbb05e8da4676a88a79238f9460d03d2916930",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SacrificePermanentTriggeredAbility.java",
+      "sha256": "fa6f6ae71009e45d59ba6080503c75b1c96b730ea7e0b5a075d5dc26a230efe8"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCountersSourceEffect.java",
+      "sha256": "8424f9f855d38b7fa402b6c7ebd681ef7a95d867fc2d2126bfc7c450bd44dc53"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/counters/CounterType.java",
+      "sha256": "d64dd5cd9a6f3818e7f21ef2d09bc1917b61352ce8650b37e69c2a1a37456753"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "978f2a31-1c89-43cb-92f2-195026c9311a",
+    "set": "mm3",
+    "collector_number": "78",
+    "uri": "https://scryfall.com/card/mm3/78/mortician-beetle?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/978f2a31-1c89-43cb-92f2-195026c9311a",
+    "type_line": "Creature — Insect",
+    "oracle_text_sha256": "2fa39375c7bb3e2e3299eece210cb6fc39c7ce1fab34e589b636a03057ac3314",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered4.rs::sacrifice_triggers_do_not_require_a_death"
+}

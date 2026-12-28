@@ -360,11 +360,29 @@ impl Game {
         let Some(source) = packet.source else {
             return false;
         };
-        if !self.packet_boast_available(packet, ability, source) {
+        if !self.packet_turn_limit_available(packet, ability, source) {
             return false;
         }
         let mut proposal =
             self.payment_announcement(packet.clone(), counter_payment.clone(), None, None);
+        if let Some((kind, base)) = source.card.activation(ability).counter_target_ceiling() {
+            let Some(amount) = self.counter_target_minimum(packet, base) else {
+                return false;
+            };
+            if amount > self.counter_count(source.id, kind) {
+                return false;
+            }
+            proposal.counter_payment = Counters::of(kind, amount);
+            proposal.item.source_counter_payment = Some(SourceCounterPaymentView {
+                kind,
+                amount,
+                paid: false,
+            });
+            proposal.plan = self.target_spec(&proposal.item);
+            return proposal
+                .cost_options()
+                .any(|cost| self.announcement_cost_fundable(&proposal, cost));
+        }
         if let Some(base) = source.card.activation(ability).loyalty_target_value_base() {
             return !self.loyalty_target_amounts(&proposal, base).is_empty();
         }
@@ -433,6 +451,7 @@ impl Game {
         };
         let ability = definition.activation(*index);
         if ability.loyalty_target_value_base().is_some()
+            || ability.counter_target_ceiling().is_some()
             || ability.has_phyrexian_activation_cost()
             || self.active_equipment_activation_target_reduction(*source, ability)
         {

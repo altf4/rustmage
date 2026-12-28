@@ -1,0 +1,59 @@
+{
+  "name": "Vampiric Touch",
+  "catalogue_id": 15636,
+  "oracle_id": "b701378f-681b-4840-bd11-1a97c2a675f2",
+  "facts_sha256": "eec234a90177f5080dd5093d32a5547c687e4ab9bba21443b3b25bada463800d",
+  "physical_metadata_sha256": "532f0e6e8b2e69a908fb5771ee6f3f1cb377d6338ba2a9cf792cad1f7cbb9bd4",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/v/VampiricTouch.java",
+  "java_sha256": "03e227263e1f124a7c7c44c6a72e05ba0a2e7a8aa6ddf8986adb54c22e8612b6",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetOpponentOrPlaneswalker.java",
+      "sha256": "e38cd34460f5f6d0637cf4eba3647834aedf1cecd1568924608d0dc51359b003"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "231f7598-8c47-4828-8240-e2a545a7ac5b",
+    "set": "por",
+    "collector_number": "115",
+    "uri": "https://scryfall.com/card/por/115/vampiric-touch?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/231f7598-8c47-4828-8240-e2a545a7ac5b",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "544e3c5cd2ab083501b4d339b683797835acdcdb3876e2ab36021a13081608f0",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/damage.rs::direct_damage_reaches_only_the_intended_recipients"
+}

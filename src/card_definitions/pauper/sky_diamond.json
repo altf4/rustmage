@@ -1,0 +1,49 @@
+{
+  "name": "Sky Diamond",
+  "catalogue_id": 13693,
+  "oracle_id": "2224b6e0-c5ff-45d0-84e3-83758c5fc99f",
+  "facts_sha256": "e6da5d69892295795b8b0c2d42d8925d49eb390c1053357bca0d0db9586502fc",
+  "physical_metadata_sha256": "c5d68d48980e713ce935fc99b15d4fa93f5eba2f464cc6e4b9e52743457008d8",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SkyDiamond.java",
+  "java_sha256": "ad4b9a74c3b4bc17b9ad29a7952af9c9f7039f7768df0355beb3ac2b923197df",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlueManaAbility.java",
+      "sha256": "8b0ffaec3d6002607e0a62e142031604a31556313e44830d9ad44026872cdf1f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d47abfb2-9bcf-485c-9bd4-2c09b714eb32",
+    "set": "clb",
+    "collector_number": "337",
+    "uri": "https://scryfall.com/card/clb/337/sky-diamond?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d47abfb2-9bcf-485c-9bd4-2c09b714eb32",
+    "type_line": "Artifact",
+    "oracle_text_sha256": "41d5e5ca38db6b70895be1d98602e2979a91f6e61ad7ab509685c4336b916a6a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/permanents.rs::artifact_mana_filters_costs_and_color_choices"
+}

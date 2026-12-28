@@ -1,0 +1,49 @@
+{
+  "name": "Yawning Fissure",
+  "catalogue_id": 15667,
+  "oracle_id": "634ec9d3-24c9-4090-a087-2624b6d5bf5b",
+  "facts_sha256": "3fd23f0de6e45d78de54766936ca2256c005b7651cfa0a83ac85d802b1232e50",
+  "physical_metadata_sha256": "fb37ff8c93873630e835829a5b02bf8cc56a65ce2230d90d04da929badc95840",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/y/YawningFissure.java",
+  "java_sha256": "c49cca15fce047870bfb544ca63cd4d991971c31663f2967c877803879f6fd7c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeOpponentsEffect.java",
+      "sha256": "87271d2cfbecbfa5595745bae8136f2a9d23002b394f5583e5bec3c24842d759"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterControlledLandPermanent.java",
+      "sha256": "849ad46e024ce53b361821cabf62476783a69b3295eb16ea66d165d18c243ac7"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "fa364a1c-14e4-4dda-aa1f-edb879a64a2d",
+    "set": "m10",
+    "collector_number": "164",
+    "uri": "https://scryfall.com/card/m10/164/yawning-fissure?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fa364a1c-14e4-4dda-aa1f-edb879a64a2d",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "9347579b9892ca0c9255fab6d64fca7d3d0e337a8da1d3cb9d866b7b720f7a56",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/sacrifices.rs::sacrifice_effects_offer_the_correct_permanents_to_each_player"
+}

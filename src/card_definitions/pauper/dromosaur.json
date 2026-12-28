@@ -1,0 +1,64 @@
+{
+  "name": "Dromosaur",
+  "catalogue_id": 16161,
+  "oracle_id": "4576cc5b-7b3a-41a7-9b84-acadf2d4adf5",
+  "facts_sha256": "184e8af11dd0a6c62e82c303f54a3e392e005c4c3c3fdbbab6deae4af1a19fe4",
+  "physical_metadata_sha256": "ca1f934a2799282d1a27385181282b3cdf0177748e93ddebf40e4c3e06772253",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/Dromosaur.java",
+  "java_sha256": "178368e7cad123bf1ec8fc42d91531f04a145174be43cca5d035dd083fa9e885",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/BlocksOrBlockedSourceTriggeredAbility.java",
+      "sha256": "752a30eac0afa142d122622a60db140c7109e63dd676bf12ead3778fc91bca22"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostSourceEffect.java",
+      "sha256": "f70c5d44d10fe7ecc2e640530cdbf486b741ea8f559b5d5aad2c0324776ea950"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "65de0b43-64df-44dc-850c-25f48d6ab53b",
+    "set": "usg",
+    "collector_number": "182",
+    "uri": "https://scryfall.com/card/usg/182/dromosaur?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/65de0b43-64df-44dc-850c-25f48d6ab53b",
+    "type_line": "Creature — Dinosaur",
+    "oracle_text_sha256": "80c612497afd899bb0bd1fc7373b6a39643b9e17f9e4abc397835c8eaf7883e1",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered9.rs::blocking_and_becoming_blocked_each_trigger_once"
+}

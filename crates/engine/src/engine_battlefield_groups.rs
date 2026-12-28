@@ -472,11 +472,12 @@ impl Game {
     ) -> bool {
         filter_matches_in_world(self, filter, actor, id)
     }
-    pub(super) fn colored_creature_group(
+    pub(super) fn creature_group_by_color(
         &self,
         item: &SpellView,
         filter: CreatureFilter,
         color: crate::cards::ChoiceColor,
+        required: bool,
     ) -> Vec<CardId> {
         let source = item
             .source
@@ -488,7 +489,7 @@ impl Game {
             .map(|id| id as CardId)
             .filter(|&id| {
                 query.creature_matches(filter, item.controller, source, id)
-                    && CharacteristicWorld::colors(&query, id) & color_mask != 0
+                    && (CharacteristicWorld::colors(&query, id) & color_mask != 0) == required
             })
             .collect()
     }
@@ -761,14 +762,19 @@ impl Game {
             .source
             .or_rollback("damage instruction requires a source");
         let mut facts = source.facts;
-        let exile_damaged_if_dies_this_turn = item
-            .program()
-            .is_some_and(|(_, program)| program.contains(&Instruction::ExileDamagedIfDiesThisTurn));
+        let exile_damaged_creatures_only = item.program().is_some_and(|(_, program)| {
+            program.contains(&Instruction::ExileDamagedCreatureIfDiesThisTurn)
+        });
+        let exile_damaged_if_dies_this_turn = exile_damaged_creatures_only
+            || item.program().is_some_and(|(_, program)| {
+                program.contains(&Instruction::ExileDamagedIfDiesThisTurn)
+            });
         if self.object_ref(source.id) == source.object
             && self.state.objects[source.id as usize].zone != Zone::PhasedOut
         {
             let mut dealer = self.damage_source(source.id);
             dealer.exile_damaged_if_dies_this_turn = exile_damaged_if_dies_this_turn;
+            dealer.exile_damaged_creatures_only = exile_damaged_creatures_only;
             if item.kind == StackKind::Spell {
                 dealer.facts.source_mana_value = item.mana_value();
                 dealer.facts.odd_mana_value = ManaValueParity::Odd.matches(item.mana_value());
@@ -786,6 +792,7 @@ impl Game {
         }
         DamageSource {
             exile_damaged_if_dies_this_turn,
+            exile_damaged_creatures_only,
             facts,
             object: source.id,
             reference: source.object,
@@ -856,6 +863,62 @@ impl Game {
             })
             .collect();
         self.apply_damage_batch(&events);
+    }
+
+    pub(super) fn affect_battlefield_group(
+        &mut self,
+        item: &SpellView,
+        filters: &[BattlefieldFilter],
+        predicate: &'static crate::cards::TargetPredicate,
+        effect: crate::cards::BattlefieldGroupEffect,
+    ) {
+        use crate::cards::BattlefieldGroupEffect::*;
+        let mut ids = self.battlefield_group(item, filters);
+        self.filter_permanent_group(item, &mut ids, predicate);
+        match effect {
+            Grow { power, toughness } => {
+                let stats = Stats {
+                    power: power.into(),
+                    toughness: toughness.into(),
+                };
+                for id in ids {
+                    self.state.objects[id as usize].growth += stats;
+                }
+            }
+            Grant(keywords) => self.grant_keyword_effects(
+                &ids,
+                item.source.or_rollback("group source").object,
+                keywords,
+            ),
+            Tap => self.tap_objects_as(item.controller, &ids),
+            Damage(amount) | DamageAndPlayers { amount, .. } => {
+                let players = match effect {
+                    DamageAndPlayers { players, .. } => Some(players),
+                    _ => None,
+                };
+                let group = ids.into_iter().map(Target::Card).chain(
+                    players
+                        .into_iter()
+                        .flat_map(|set| self.program_players(set, item).map(Target::Player)),
+                );
+                let events = Self::group_damage_events(
+                    self.program_damage_source(item),
+                    group,
+                    i128::from(amount),
+                    std::iter::empty(),
+                    0,
+                );
+                self.apply_damage_batch(&events);
+            }
+            AddCounter(kind) => {
+                let changes = ids
+                    .into_iter()
+                    .map(|id| (self.object_ref(id), Counters::of(kind, 1)))
+                    .collect();
+                self.effect_counters(changes, replacements::ResumeMode::Program);
+            }
+            Destroy => self.move_battlefield_ids(ids, false),
+        }
     }
 
     pub(super) fn damage_battlefield_group(

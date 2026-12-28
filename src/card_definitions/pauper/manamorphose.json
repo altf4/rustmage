@@ -1,0 +1,49 @@
+{
+  "name": "Manamorphose",
+  "catalogue_id": 16307,
+  "oracle_id": "89c83a6d-f6c8-4984-a888-0db62dfb93b1",
+  "facts_sha256": "67492f090139bb0b40567f161221571b8a886d53f4303a5f30e097dffbcb5233",
+  "physical_metadata_sha256": "5d6b008cd171b7665d27eb6301bdd2b5009b1f09812887d6a7e76450a3ee3586",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/Manamorphose.java",
+  "java_sha256": "0edf5f7b4a1ed0afcbd1c5ab82fa61da1ec4fc0bfb987add31851e8cbee27565",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/mana/AddManaInAnyCombinationEffect.java",
+      "sha256": "fb802b6605624db7d5995595779e3a8a882077a9a8b91124ebbf9013d19a440e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "faf9070e-14be-4ce5-a19a-6addc79359c1",
+    "set": "2xm",
+    "collector_number": "208",
+    "uri": "https://scryfall.com/card/2xm/208/manamorphose?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/faf9070e-14be-4ce5-a19a-6addc79359c1",
+    "type_line": "Instant",
+    "oracle_text_sha256": "a277364a1c209d447283b4b41220a1d7b543a65c1b7b87d3a1a2e5f095941b30",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/choices.rs::mana_uses_the_current_hand_or_the_chosen_color_combination"
+}

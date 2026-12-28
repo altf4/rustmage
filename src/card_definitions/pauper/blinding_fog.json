@@ -1,0 +1,64 @@
+{
+  "name": "Blinding Fog",
+  "catalogue_id": 16700,
+  "oracle_id": "50555471-a03c-4735-a6ce-6ae96e27d7c0",
+  "facts_sha256": "3318c513b5bfc1b0e37e2206d4a2e786ba124ad0df22c59612d67c8ac1992d09",
+  "physical_metadata_sha256": "3f1504f402fdcb50cbb70dcef61b73b5c7cc64bd871e8f964abfb1ddcee2c249",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BlindingFog.java",
+  "java_sha256": "aec11db364e79f8850cbe0a77b1b86e783c932cba9be1a8ca342c609cbb864b9",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventAllDamageToAllEffect.java",
+      "sha256": "a1f5430c82b64c3358c7961f03ded85b2526b86d45c7bef1db07b99a3fd6bf14"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainAbilityControlledEffect.java",
+      "sha256": "4d0179305bf4650cd782fa4f3c2df12c5966416ecebe5a9fd239a9e32e649e59"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HexproofAbility.java",
+      "sha256": "dd6ceb5e1dac42ece34947ba678be1057bf0f4ecc5e5eb24fc1995763954259a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "bae7d501-72a1-43c2-9f72-d768ac5e9320",
+    "set": "xln",
+    "collector_number": "177",
+    "uri": "https://scryfall.com/card/xln/177/blinding-fog?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/bae7d501-72a1-43c2-9f72-d768ac5e9320",
+    "type_line": "Instant",
+    "oracle_text_sha256": "a28366ee7b25c091b9cb651b427735f810ab54a4f6d1224a82993289eeb710b3",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/prevention.rs::damage_filters_distinguish_creatures_from_players_and_sources"
+}

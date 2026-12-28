@@ -1,0 +1,54 @@
+{
+  "name": "Repulse",
+  "catalogue_id": 14293,
+  "oracle_id": "6f7ef1d1-c441-41ba-b7d6-6b7727ffcf04",
+  "facts_sha256": "9ae92e686b98ed575683984c265698482122d74feb3f558a4f7fb738a9360561",
+  "physical_metadata_sha256": "d5d732e688a91ff5e2f3b367a169a50c1d32277eff2b7c55e244a81d82b6afef",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/Repulse.java",
+  "java_sha256": "2fbde995571c0e7e5679ddbbdc397314084e331f5d19eb772fd60ca71e1b6fd7",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "4dc7777b-6e9e-4889-91da-fb5283340fa1",
+    "set": "cn2",
+    "collector_number": "119",
+    "uri": "https://scryfall.com/card/cn2/119/repulse?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4dc7777b-6e9e-4889-91da-fb5283340fa1",
+    "type_line": "Instant",
+    "oracle_text_sha256": "f0d49a015a3832bcd77609f6ef5536d08014f06f25a7048a67478f439bbff568",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

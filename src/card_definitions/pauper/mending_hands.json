@@ -1,0 +1,54 @@
+{
+  "name": "Mending Hands",
+  "catalogue_id": 16721,
+  "oracle_id": "a612f30d-cd55-438b-a7de-8c80509183aa",
+  "facts_sha256": "231dd90ad64d570f94499d8ab3a8ebbf0959ee41b813975a91e3ade91e67d8fa",
+  "physical_metadata_sha256": "e77d75490ffc8533f82cfa957d190f767c23bbec257fc2610e450e3cf530a6ad",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MendingHands.java",
+  "java_sha256": "dbc6aa02421b27c6ef06da86b17f46366fdfe1e149192c746721324fbfbc2af7",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventDamageToTargetEffect.java",
+      "sha256": "26543ea6d43812062dc3980d021300f29a1eec9f847b130a8a0d3ae000f95847"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "53709642-9d61-425f-9bcf-0c579404b521",
+    "set": "9ed",
+    "collector_number": "29",
+    "uri": "https://scryfall.com/card/9ed/29/mending-hands?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/53709642-9d61-425f-9bcf-0c579404b521",
+    "type_line": "Instant",
+    "oracle_text_sha256": "fa75102d53e79d0c068cb9ee04b5b8ad27fcb99c71a285080e769d84d3674204",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/prevention.rs::limited_shields_work_for_both_players_and_permanents"
+}

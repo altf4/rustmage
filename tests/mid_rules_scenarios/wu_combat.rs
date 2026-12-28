@@ -178,3 +178,58 @@ fn private_top_reveal_transforms_only_if_a_qualifying_card_is_actually_revealed(
         assert_eq!(g.object_view(top).zone, Zone::Library);
     }
 }
+
+#[test]
+fn attachment_prevention_handles_both_damage_directions_and_unpreventable_events() {
+    const FROM: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::PreventDamageByAttached],
+        }],
+        ..CardRules::EMPTY
+    };
+    const TO: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::PreventDamageToAttached],
+        }],
+        ..FROM
+    };
+    let gear = Card::from_name("Goldvein Pick").unwrap();
+    let p = Player::P0;
+    for (rules, outgoing) in [(&FROM, true), (&TO, false)] {
+        let _rules = fixture_rules::activate(&[(gear, rules)]);
+        let mut g = scenario(p);
+        let source = spawn(&mut g, p, gear, Zone::Battlefield);
+        let bearer = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        let other = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+        assert!(g.attach_equipment(g.object_ref(source), g.object_ref(bearer)));
+        let (dealer, target) = if outgoing {
+            (bearer, other)
+        } else {
+            (other, bearer)
+        };
+        let mut hit = DamageEvent {
+            source: g.damage_source(dealer),
+            target: Target::Card(target),
+            amount: 1,
+            combat: false,
+            preventable: true,
+        };
+        g.apply_damage_batch(&[hit, hit]);
+        assert_eq!(g.object_view(target).damage, 0);
+        hit.combat = true;
+        g.apply_damage_batch(&[hit]);
+        assert_eq!(g.object_view(target).damage, 0);
+        hit.preventable = false;
+        g.apply_damage_batch(&[hit]);
+        assert_eq!(g.object_view(target).damage, 1);
+        hit.preventable = true;
+        g.move_object(source, Zone::Graveyard);
+        g.apply_damage_batch(&[hit]);
+        assert_eq!(g.object_view(target).damage, 2);
+    }
+}

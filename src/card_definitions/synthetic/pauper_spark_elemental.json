@@ -1,0 +1,13 @@
+{
+  "name": "@token/pauper-spark-elemental",
+  "catalogue_id": 16010,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "f42a54d0f2b875e3119076a150b338b31ad4bedc48d79e207cd6fb878f52c347",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/SparkElementalToken.java",
+  "java_sha256": "b3f832e7e79aa157b3f9bd51d5cb92532e71dc6885ad14645079e4ad4263d9f5",
+  "xmage_dependencies": [],
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/activated11.rs::tokens_have_their_exact_names_colors_kinds_and_abilities"
+}

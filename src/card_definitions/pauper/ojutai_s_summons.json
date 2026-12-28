@@ -1,0 +1,54 @@
+{
+  "name": "Ojutai's Summons",
+  "catalogue_id": 15537,
+  "oracle_id": "def45f3a-dba0-4d08-b086-5236d6e0edb1",
+  "facts_sha256": "112df6372c020dd2e3f1f56f402faa107046928fb2fb045f2f2b81cc15a962da",
+  "physical_metadata_sha256": "d0f4ea886c4df79653494ed571c150aebbdcc28cf70034092946d5a60cc70df4",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/o/OjutaisSummons.java",
+  "java_sha256": "a9eababcf839fc761fa946a182207642891df4cc8891f199cc3cf277601735d0",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReboundAbility.java",
+      "sha256": "0e5f5b09d23a723572534e6d8a7ad06a505fed5f14692f5ecc7f542bc85cc386"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/DjinnMonkToken.java",
+      "sha256": "499463e2f10d8e06af9102268883f69bfeed2042dc24b51b63b1eb96ae70b632"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "6769341a-1331-456d-a2bb-cd7fffe7b51d",
+    "set": "dtk",
+    "collector_number": "68",
+    "uri": "https://scryfall.com/card/dtk/68/ojutais-summons?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6769341a-1331-456d-a2bb-cd7fffe7b51d",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "862b3e2896b42eedb53b14602ca74db70a5095c89c5bd8b618ef792b8875ca93",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/creation.rs::tokens_and_secondary_effects_resolve"
+}

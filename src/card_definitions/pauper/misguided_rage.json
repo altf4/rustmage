@@ -1,0 +1,54 @@
+{
+  "name": "Misguided Rage",
+  "catalogue_id": 15657,
+  "oracle_id": "f5c77355-96dc-46af-a7de-f547a1368ff1",
+  "facts_sha256": "effa9e0ca4235f207d83c13d0358942654672e993b3acda532852a28c544d6e9",
+  "physical_metadata_sha256": "f8cf13041bc83cd0044675b459bb4f6b65332d9c680b560113c3f7761cbcf65a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MisguidedRage.java",
+  "java_sha256": "198ca2fcf860c83c05753883ea6dfb12dfffb33c11d666a974df78666cfe0ef7",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeEffect.java",
+      "sha256": "c6d6af5f7c0f53c978e092e82dd8123b8da86ae9d5c3ec21321b28ecea0cd967"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "74b5e00a-fef0-4711-9112-2fd067321890",
+    "set": "scg",
+    "collector_number": "99",
+    "uri": "https://scryfall.com/card/scg/99/misguided-rage?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/74b5e00a-fef0-4711-9112-2fd067321890",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "8e5ec985f056c0b628ad77444410c7479de6fceed12c34c1d4a78b2791f867a7",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/sacrifices.rs::sacrifice_effects_offer_the_correct_permanents_to_each_player"
+}

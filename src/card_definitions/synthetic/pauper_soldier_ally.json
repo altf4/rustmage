@@ -1,0 +1,14 @@
+{
+  "name": "@token/pauper-soldier-ally",
+  "catalogue_id": 15265,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "373d55001740f61bdc2990580e46822718db64bea6878578bb38e88521640bac",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/JoinTheRanksSoldierToken.java",
+  "java_sha256": "7668bf33d59e00b798f54be8175f071aa2f057663b8be7d8928cc5d498703a0f",
+  "xmage_dependencies": [],
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/creation.rs::tokens_and_secondary_effects_resolve"
+}

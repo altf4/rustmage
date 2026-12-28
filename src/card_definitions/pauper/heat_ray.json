@@ -1,0 +1,54 @@
+{
+  "name": "Heat Ray",
+  "catalogue_id": 15611,
+  "oracle_id": "76ec76b9-da0f-4b9d-ad0a-d734052a5f2b",
+  "facts_sha256": "7184c15a734dd371d767ca00bc3c55b2b30ff47e99fb805c9ed43bbad049c371",
+  "physical_metadata_sha256": "aa52f7f227b9588b31bc9592dcc926b464daba2b6b68a5224e2e2b65066fa478",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HeatRay.java",
+  "java_sha256": "2ab9cc9c3d9ae3e19e1e704c7b7c3c7256c5bd34df6400359fb9049e0c67fc31",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/GetXValue.java",
+      "sha256": "f89e88f92691f18be851d355a42fecc0dfa47cc55d5f67c1a7aee84426f98cc0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d59a9859-c50a-4dc5-aae2-56fcafb1792d",
+    "set": "ima",
+    "collector_number": "133",
+    "uri": "https://scryfall.com/card/ima/133/heat-ray?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d59a9859-c50a-4dc5-aae2-56fcafb1792d",
+    "type_line": "Instant",
+    "oracle_text_sha256": "8f92e022bec40fc7b599b0122cd07ff992c8114fa45dd3246a34719685bbfbc6",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/damage.rs::direct_damage_reaches_only_the_intended_recipients"
+}

@@ -2,7 +2,31 @@
 use super::ability_world::CharacteristicWorld;
 use super::zone_replacements::ZoneReplacementKind;
 use super::*;
-use crate::cards::StaticAbilityFragment;
+use crate::cards::{StaticAbilityFragment, Subject};
+
+/// A regeneration effect continues to apply after its source has left play.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct RegenerationShieldView {
+    pub recipient: ObjectRef,
+    pub source: Option<ObjectRef>,
+    pub controller: Player,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum DestructionCause {
+    LethalDamage,
+    Effect,
+    EffectWithoutRegeneration,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Default)]
+pub(super) struct DestructionReplacements {
+    pub(super) attachments: Vec<DestructionProtection>,
+    regenerations: Vec<RegenerationShieldView>,
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) struct DestructionProtection {
@@ -16,15 +40,33 @@ impl Game {
     pub(super) fn remove_shield(&mut self, id: CardId) {
         self.pay_counters(id, &Counters::of(CounterKind::Shield, 1));
     }
+    pub(super) fn grant_regeneration(&mut self, item: &SpellView, subject: Subject) {
+        for id in self.keyword_subjects(item, subject) {
+            if self.on_battlefield(id) {
+                let recipient = self.object_ref(id);
+                self.state
+                    .roles
+                    .get_or_insert_default()
+                    .regeneration_shields
+                    .push(RegenerationShieldView {
+                        recipient,
+                        source: item.source.map(|s| s.object),
+                        controller: item.controller,
+                    });
+            }
+        }
+    }
+
     pub(super) fn replace_destruction(
         &mut self,
         id: CardId,
-        by_effect: bool,
-        protections: &mut Vec<DestructionProtection>,
+        cause: DestructionCause,
+        replacements: &mut DestructionReplacements,
     ) -> bool {
         if !self.on_battlefield(id) || self.keywords(id).contains(Keywords::INDESTRUCTIBLE) {
             return true;
         }
+        let by_effect = cause != DestructionCause::LethalDamage;
         let mut choices = Vec::new();
         // Shield counters only replace effect-caused destruction, not lethal damage SBAs.
         if by_effect && self.counter_count(id, CounterKind::Shield) > 0 {
@@ -34,6 +76,22 @@ impl Game {
             choices.push(ZoneReplacementKind::DestructionHeal);
         }
         let host = self.object_ref(id);
+        if cause != DestructionCause::EffectWithoutRegeneration
+            && let Some(roles) = &self.state.roles
+        {
+            for shield in &roles.regeneration_shields {
+                if shield.recipient == host {
+                    let choice = ZoneReplacementKind::Regeneration {
+                        source: shield.source,
+                        controller: shield.controller,
+                    };
+                    // Repeated activations from the same source are interchangeable.
+                    if !choices.contains(&choice) {
+                        choices.push(choice);
+                    }
+                }
+            }
+        }
         for &source in &self.state.attachment_sources {
             let aura = &self.state.objects[source as usize];
             if aura.zone == Zone::Battlefield
@@ -64,6 +122,23 @@ impl Game {
         match replacement {
             ZoneReplacementKind::DestructionShield => self.remove_shield(id),
             ZoneReplacementKind::DestructionHeal => self.replace_destruction_with_healing(id),
+            ZoneReplacementKind::Regeneration { source, controller } => {
+                let shields = &mut self
+                    .state
+                    .roles
+                    .as_mut()
+                    .or_rollback("regeneration")
+                    .regeneration_shields;
+                let index = shields
+                    .iter()
+                    .position(|shield| {
+                        shield.recipient == host
+                            && shield.source == source
+                            && shield.controller == controller
+                    })
+                    .or_rollback("chosen regeneration shield");
+                replacements.regenerations.push(shields.remove(index));
+            }
             ZoneReplacementKind::SacrificeAttachment { source: aura } => {
                 // The replacement modifies the original destruction event.
                 // Lethal-damage SBAs have no spell or ability as their cause.
@@ -72,7 +147,7 @@ impl Game {
                     && (!by_effect
                         || !self.resolution_discard_or_sacrifice_prohibited(controller)))
                 .then(|| (controller, self.object_mana_value(aura.card)));
-                protections.push(DestructionProtection {
+                replacements.attachments.push(DestructionProtection {
                     aura,
                     host,
                     sacrifice,
@@ -87,8 +162,9 @@ impl Game {
     pub(super) fn move_destruction_batch(
         &mut self,
         mut deaths: Vec<CardId>,
-        protections: &[DestructionProtection],
+        replacements: &DestructionReplacements,
     ) -> Vec<ZoneChange> {
+        let protections = &replacements.attachments;
         for protection in protections {
             if protection.sacrifice.is_some() && !deaths.contains(&protection.aura.card) {
                 deaths.push(protection.aura.card);
@@ -117,7 +193,37 @@ impl Game {
         if !protections.is_empty() {
             self.record_own_sacrifices(&events);
         }
+        if !replacements.regenerations.is_empty() {
+            self.apply_regenerations(&replacements.regenerations);
+        }
         events
+    }
+
+    /// One simultaneous destruction produces one tap event. A different simultaneous
+    /// SBA (e.g. the legend rule) can still put the recipient in the graveyard.
+    fn apply_regenerations(&mut self, shields: &[RegenerationShieldView]) {
+        let mut taps = Vec::with_capacity(shields.len());
+        for &shield in shields {
+            let id = shield.recipient.card;
+            if !self.on_battlefield(id) || self.object_ref(id) != shield.recipient {
+                continue;
+            }
+            let object = &mut self.state.objects[id as usize];
+            object.damage = 0;
+            object.deathtouch_since_sba = false;
+            // Do not remove an attacked planeswalker or battle from combat.
+            if self
+                .state
+                .attackers
+                .iter()
+                .any(|attacker| attacker.card == id)
+                || self.state.blocking.contains(&id)
+            {
+                self.remove_from_combat(id, shield.recipient);
+            }
+            taps.push((shield.controller, id));
+        }
+        self.tap_objects_by(taps);
     }
 
     fn replace_destruction_with_healing(&mut self, id: CardId) {

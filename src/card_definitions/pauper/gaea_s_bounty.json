@@ -1,0 +1,59 @@
+{
+  "name": "Gaea's Bounty",
+  "catalogue_id": 16401,
+  "oracle_id": "c5a61e61-d5fe-41ef-afd6-ba5e0399b986",
+  "facts_sha256": "45971bef517e7ce960b3e50ceef2fb5f9491d6de9b27fa3eefc32ef826ea0c73",
+  "physical_metadata_sha256": "e5741fa1f9924a974673fc402d5047084d24135a07a0d4bb3384cbbcaa499c4a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GaeasBounty.java",
+  "java_sha256": "fe538f469fbe4eb42753a6a4f1ef80da5c7d0ab34c066a2098385ee7341616c2",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutInHandEffect.java",
+      "sha256": "d627ed22804c7861e4c4eba4a79711c429ab9a5ca2a975c26a0e174eca75a97a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterLandCard.java",
+      "sha256": "e9e31535856250c875e2036b551236be506dd0b4229c3e7a4f3f4f639ac257df"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "66b55e37-fcad-4d50-89d4-5d88269fee66",
+    "set": "usg",
+    "collector_number": "254",
+    "uri": "https://scryfall.com/card/usg/254/gaeas-bounty?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/66b55e37-fcad-4d50-89d4-5d88269fee66",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "fdd0ee2620f38007969faee2a01481c456198682708c9eacf8a5163264596bdd",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/library_spells.rs::searches_check_type_intersections_destination_and_limits"
+}

@@ -335,3 +335,65 @@ fn adding_a_zone_and_finding_one_card_owns_an_exact_branch() {
     );
     assert_eq!(game.object_view(hand).zone, Zone::Hand);
 }
+
+#[test]
+fn spell_count_includes_named_graveyard_abilities_without_renaming_cards() {
+    const ALIAS: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::GraveyardCountsAsForSpell(
+                "Divination",
+            )],
+        }],
+        ..CardRules::EMPTY
+    };
+    const DRAW: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::DrawScaled(
+                PlayerSet::Controller,
+                AmountValue::Stat(StatValue::GraveyardCopiesForSpell("Divination")),
+            )],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(fixture(), &DRAW), (Card::GrizzlyBears, &ALIAS)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let spell = put(&mut g, p, "Divination", Zone::Hand);
+    let bear = put(&mut g, p.other(), "Grizzly Bears", Zone::Graveyard);
+    let second = put(&mut g, p, "Grizzly Bears", Zone::Graveyard);
+    put(&mut g, p, "Divination", Zone::Graveyard);
+    put(&mut g, p.other(), "Divination", Zone::Graveyard);
+    put(&mut g, p, "Grizzly Bears", Zone::Exile);
+    put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let ordinary = StatValue::NamedCount {
+        name: "Divination",
+        filter: CountFilter {
+            zone: CountZone::Graveyard,
+            relation: -1,
+            kind: 0,
+            exclude: 0,
+            subtype: None,
+            other: false,
+            basic: false,
+            cards_only: true,
+        },
+    };
+    let source = g.object_ref(spell);
+    assert_eq!(g.stat_value(ordinary, source, p), 2);
+    assert_eq!(
+        g.stat_value(StatValue::GraveyardCopiesForSpell("Shock"), source, p),
+        0
+    );
+    assert_eq!(g.object_view(bear).name, "Grizzly Bears");
+    cast(&mut g, spell, None);
+    let mut exiled = g.clone();
+    exiled.move_object(second, Zone::Exile);
+    settle(&mut exiled);
+    assert_eq!(exiled.state.players[p.index()].cards_drawn_this_turn, 3);
+    settle(&mut g);
+    assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 4);
+}

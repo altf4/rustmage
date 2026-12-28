@@ -2808,6 +2808,8 @@ pub struct DamageSource {
     /// This exact damage-dealing packet installs a death replacement on actual recipients.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub exile_damaged_if_dies_this_turn: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub exile_damaged_creatures_only: bool,
     pub facts: DamageFacts,
     pub object: CardId,
     pub reference: ObjectRef,
@@ -4407,13 +4409,16 @@ pub struct SourceCounterPaymentView {
 pub struct SourceCounterChoiceView {
     pub source: ObjectRef,
     pub kind: CounterKind,
+    /// First payable quantity when a target's mana value sets a lower bound.
+    pub minimum: u64,
     pub maximum: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub values: Option<Vec<u64>>,
 }
 impl SourceCounterChoiceView {
     pub fn contains(&self, amount: u64) -> bool {
-        amount <= self.maximum
+        self.minimum <= amount
+            && amount <= self.maximum
             && self
                 .values
                 .as_ref()
@@ -4613,6 +4618,9 @@ pub struct Observation {
     pub dungeons: Option<[DungeonPlayerView; 2]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub dungeon_choice: Option<DungeonChoiceView>,
+    /// Extra attacks this exact permanent can block through cleanup. None is unlimited.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub extra_blocks: Vec<(ObjectRef, Option<u64>)>,
     pub must_be_blocked: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub all_blockers_required: Vec<ObjectRef>,
@@ -4654,6 +4662,12 @@ pub struct Observation {
     pub blocker_power_ceiling_by_controller_this_turn: Option<[Option<u128>; 2]>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub nonflying_cannot_block_this_turn: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub blocker_colors_prohibited_this_turn: Option<u8>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub monocolored_cannot_block_this_turn: bool,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub blocker_subtypes_prohibited_this_turn: Vec<&'static str>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub blocker_keywords_prohibited_this_turn: Option<Keywords>,
     pub combat_damaged_players: Vec<combat_allocations::CombatDamagePlayerView>,
@@ -4849,6 +4863,7 @@ pub struct Observation {
     pub exertions: Option<Vec<ExertionView>>,
     /// Exact permanents that will skip their current controller's next untap.
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    /// Sorted by permanent. One entry per remaining controller untap step.
     pub next_controller_untap_locks: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub next_players_untap_locks: Option<[Vec<ObjectRef>; 2]>,
@@ -4895,6 +4910,8 @@ pub struct Observation {
     pub chosen_source_shields: Option<Vec<ChosenSourceShieldView>>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub damage_life_floors: Vec<DamageLifeFloorView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub regeneration_shields: Vec<shield_harness::RegenerationShieldView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub player_damage_shields: Vec<return_links::PlayerDamageShieldView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -6496,6 +6513,7 @@ impl Game {
             | Action::AnnounceLinkedAlternative { object, .. }
             | Action::BeginRoomUnlock { object, .. }
             | Action::AnnounceForetell { object }
+            | Action::AnnounceSuspend { object }
             | Action::AnnounceDisturb { object, .. }
             | Action::AnnounceForetold { object, .. }
             | Action::AnnounceLibraryTopPlot { object, .. }
@@ -8694,6 +8712,33 @@ impl Game {
                     {
                         continue;
                     }
+                    // CR 702.62 checks whether the spell could begin to be cast.
+                    // Only restrictions and timing apply before targeting and costing.
+                    if obj.zone == Zone::Hand
+                        && obj.owner == actor
+                        && obj.is_card()
+                        && let Some(spec) = obj.card.suspend_cost()
+                        && self
+                            .spell_cast_timing(
+                                actor,
+                                self.object_ref(card),
+                                obj.card,
+                                sorcery,
+                                false,
+                                &[],
+                            )
+                            .available()
+                        && self.plot_payment_fundable(self.suspend_request(
+                            actor,
+                            self.object_ref(card),
+                            spec,
+                        ))
+                        && emit(Action::AnnounceSuspend {
+                            object: self.object_ref(card),
+                        })
+                    {
+                        return true;
+                    }
                     if obj.card.flash_surcharge().is_some()
                         && self.flash_surcharge_cast_fundable(actor, card, flashback)
                         && emit(Action::AnnounceFlashSurcharge { card })
@@ -8858,7 +8903,7 @@ impl Game {
                                 || self.copy_recipe(self.object_ref(card)).is_some()
                                 || convoke::potential(self, obj.card, obj.zone == Zone::Exile)
                                 || improvise::potential(self, obj.card)
-                                || delve::potential(self)
+                                || delve::potential(self, obj.card)
                                 || obj.card.additional_cost().is_some()
                             {
                                 return self.spell_can_fund(actor, card, cost);
@@ -9252,14 +9297,18 @@ impl Game {
                                 return true;
                             }
                         }
-                    } else if domain.maximum <= 64 {
-                        for amount in 0..=domain.maximum {
+                    } else if domain.maximum - domain.minimum <= 64 {
+                        for amount in domain.minimum..=domain.maximum {
                             if emit(Action::ChooseSourceCounterAmount { amount }) {
                                 return true;
                             }
                         }
                     } else {
-                        for amount in [0, domain.maximum / 2, domain.maximum] {
+                        for amount in [
+                            domain.minimum,
+                            domain.minimum + (domain.maximum - domain.minimum) / 2,
+                            domain.maximum,
+                        ] {
                             if emit(Action::ChooseSourceCounterAmount { amount }) {
                                 return true;
                             }
@@ -11379,9 +11428,10 @@ impl Game {
                 self.begin_library_top_plot(actor, object, cost, phyrexian_life, x_symbols);
             }
             Action::AnnounceForetell { object } => self.begin_foretell(actor, object),
-            Action::PayPlot { payment } | Action::PayForetell { payment } => {
-                self.finish_plot(payment)
-            }
+            Action::AnnounceSuspend { object } => self.begin_suspend(actor, object),
+            Action::PayPlot { payment }
+            | Action::PayForetell { payment }
+            | Action::PaySuspend { payment } => self.finish_plot(payment),
             Action::AnnounceForetold {
                 object,
                 face,
@@ -14460,6 +14510,9 @@ impl Game {
                 .harnessed
                 .retain(|reference| *reference != before.reference);
             state
+                .regeneration_shields
+                .retain(|shield| shield.recipient != before.reference);
+            state
                 .chosen_creature_links
                 .retain(|link| link.source != before.reference);
         }
@@ -15639,6 +15692,7 @@ impl Game {
             })
             .collect();
         if let Some(rules) = &mut self.state.combat_rules {
+            rules.extra_blocks.clear();
             rules.must_be_blocked.clear();
             rules.all_blockers_required.clear();
             rules.creature_requirements.clear();
@@ -15658,6 +15712,9 @@ impl Game {
             rules.cannot_block_this_turn = [false; 2];
             rules.blocker_power_ceiling_by_controller_this_turn = [None; 2];
             rules.nonflying_cannot_block_this_turn = false;
+            rules.blocker_colors_prohibited_this_turn = 0;
+            rules.monocolored_cannot_block_this_turn = false;
+            rules.blocker_subtypes_prohibited_this_turn.clear();
             rules.blocker_keywords_prohibited_this_turn = None;
         }
         self.state.casting_prohibited = false;
@@ -15734,6 +15791,7 @@ impl Game {
         self.expire_keyword_effects();
         if let Some(roles) = &mut self.state.roles {
             roles.toughness_combat_damage = [false; 2];
+            roles.regeneration_shields.clear();
             roles.land_entry_tap_sources = None;
             roles.uncast_creature_entry_exile = None;
             roles.next_enchantment_creature_entry_counters = [0; 2];
@@ -15824,6 +15882,7 @@ impl Game {
         facts.toxic = query.toxic_value(object);
         DamageSource {
             exile_damaged_if_dies_this_turn: false,
+            exile_damaged_creatures_only: false,
             facts,
             object,
             reference: self.object_ref(object),
@@ -15899,9 +15958,33 @@ impl Game {
         event.preventable && !self.damage_prevention_prohibited(Some(event))
     }
 
+    /// Prevention supplied by an attachment remains an ability of that
+    /// attachment, independent of the bearer’s own abilities.
+    fn attached_damage_preventions(
+        &self,
+        event: &DamageEvent,
+    ) -> impl Iterator<Item = CardId> + '_ {
+        use crate::cards::StaticAbilityFragment;
+        let recipient = match event.target {
+            Target::Card(id) => Some(self.object_ref(id)),
+            _ => None,
+        };
+        self.live_attachments_with(event.source.reference, |fragment| {
+            matches!(fragment, StaticAbilityFragment::PreventDamageByAttached)
+        })
+        .chain(recipient.into_iter().flat_map(move |recipient| {
+            self.live_attachments_with(recipient, |fragment| {
+                matches!(fragment, StaticAbilityFragment::PreventDamageToAttached)
+            })
+        }))
+    }
+
     fn damage_event_prevented(&self, event: &DamageEvent) -> bool {
         if !self.damage_prevention_allowed(event) {
             return false;
+        }
+        if self.attached_damage_preventions(event).next().is_some() {
+            return true;
         }
         if event.combat
             && (event.source.keywords.contains(Keywords::PREVENT_COMBAT_BY)
@@ -15939,12 +16022,19 @@ impl Game {
             )
             || ability_world::CharacteristicWorld::protection_exception(self, id)
                 .is_some_and(|allowed| allowed != event.source.facts.source_mana_value)
-            || ability_world::CharacteristicWorld::protected_from_source_subtype(
+            || ability_world::CharacteristicWorld::protections_from_source(
                 self,
                 id,
-                || event.source.facts.kinds & 1 != 0,
+                || {
+                    Some((
+                        event.source.facts.colors,
+                        event.source.facts.kinds,
+                        event.source.controller,
+                    ))
+                },
                 |subtype| event.source.facts.has_subtype(subtype),
             )
+            .any()
     }
 
     fn commit_damage_batch(
@@ -16532,7 +16622,7 @@ impl Game {
                 let shared_blocker = blockers.iter().any(|&blocker| {
                     attackers_by_blocker
                         .get(u128::from(blocker))
-                        .is_some_and(|attackers| attackers.len() == 2)
+                        .is_some_and(|attackers| attackers.len() > 1)
                 });
                 if shared_blocker && !trample && !as_unblocked_available && blockers.len() == 1 {
                     // This hit is compulsory and counts toward the other attacker's trample.
@@ -17300,6 +17390,21 @@ impl Game {
                     (ceilings != [None; 2]).then_some(ceilings)
                 },
             ),
+            blocker_colors_prohibited_this_turn: s
+                .combat_rules
+                .as_ref()
+                .map(|r| r.blocker_colors_prohibited_this_turn)
+                .filter(|&c| c != 0),
+            monocolored_cannot_block_this_turn: s
+                .combat_rules
+                .as_ref()
+                .is_some_and(|r| r.monocolored_cannot_block_this_turn),
+            blocker_subtypes_prohibited_this_turn: s
+                .combat_rules
+                .as_ref()
+                .map_or_else(Vec::new, |r| {
+                    r.blocker_subtypes_prohibited_this_turn.to_vec()
+                }),
             nonflying_cannot_block_this_turn: s
                 .combat_rules
                 .as_ref()
@@ -17308,6 +17413,13 @@ impl Game {
                 .combat_rules
                 .as_ref()
                 .and_then(|rules| rules.blocker_keywords_prohibited_this_turn),
+            extra_blocks: s.combat_rules.as_ref().map_or_else(Vec::new, |r| {
+                r.extra_blocks
+                    .iter()
+                    .copied()
+                    .filter(|(object, _)| self.object_ref(object.card) == *object)
+                    .collect()
+            }),
             must_be_blocked: s
                 .combat_rules
                 .as_ref()
@@ -17469,6 +17581,13 @@ impl Game {
                     if self.plot_payment().is_some_and(|request| request.foretell) =>
                 {
                     "foretell_payment"
+                }
+                Pending::PlotPayment { .. }
+                    if self
+                        .plot_payment()
+                        .is_some_and(|request| request.suspend_time.is_some()) =>
+                {
+                    "suspend_payment"
                 }
                 Pending::PlotPayment { .. } => "plot_payment",
                 Pending::FaceUpPayment { .. } => "face_up_payment",
@@ -18009,6 +18128,10 @@ impl Game {
                 Vec::new()
             },
             chosen_source_shields: self.chosen_source_shields(),
+            regeneration_shields: s
+                .roles
+                .as_ref()
+                .map_or_else(Vec::new, |roles| roles.regeneration_shields.to_vec()),
             damage_life_floors: s
                 .roles
                 .as_ref()

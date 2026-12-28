@@ -25,6 +25,7 @@ const SOURCE: CardRules = CardRules {
 
 pub(super) fn exercise(audit: &mut Audit) {
     source(audit);
+    bounded_source(audit);
     distribution(audit);
     distributed_removal(audit);
     recipient(audit);
@@ -267,4 +268,34 @@ fn player_recipient(audit: &mut Audit) {
             ..original
         }
     );
+}
+
+fn bounded_source(audit: &mut Audit) {
+    const BOUNDED: CardRules = CardRules {
+        activated: &[ActivatedAbility {
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueAtMost {
+                base: &TargetRule::Creature,
+                amount: AmountValue::PaidSourceCounterQuantity(CounterKind::PlusOne),
+                maximum: None,
+            })),
+            program: &[
+                SourceCounterCost {
+                    kind: CounterKind::PlusOne,
+                },
+                ReturnToHand,
+            ],
+            ..SOURCE.activated[0]
+        }],
+        ..SOURCE
+    };
+    let mut t = Deal::new(&["Grizzly Bears"])
+        .rules("Grizzly Bears", &BOUNDED)
+        .start(audit);
+    t.announce_ability("Grizzly Bears", 0);
+    let choose = |amount| Action::ChooseSourceCounterAmount { amount };
+    t.raw(choose(17), choose(1));
+    t.act(choose(2));
+    t.target_card("Grizzly Bears");
+    t.finish_payment();
+    t.pass();
 }

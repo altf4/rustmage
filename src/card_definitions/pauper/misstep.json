@@ -1,0 +1,54 @@
+{
+  "name": "Misstep",
+  "catalogue_id": 16496,
+  "oracle_id": "4ee994a1-fd3b-43cf-be3c-9c705e60754a",
+  "facts_sha256": "a4b8be6a16125211dfa0a3877017205ec707fee064b7299c45d05208778aab7c",
+  "physical_metadata_sha256": "a43a4abd73e9629b19a9653c697d7fbd9bcb47c99d07b83fde5f4dccefc171a4",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/Misstep.java",
+  "java_sha256": "dd80872ff6895d47c8d27b032c8881284a011273f84f67fd35f6a4924bd6b94f",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DontUntapInPlayersNextUntapStepAllEffect.java",
+      "sha256": "48cc8c493fbced025b69aa5df0f34f1ed51b217a64d1e9da65492c7d980288f6"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "8e23f5a1-bf3e-41e0-875f-fc2f8508e69f",
+    "set": "mmq",
+    "collector_number": "88",
+    "uri": "https://scryfall.com/card/mmq/88/misstep?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8e23f5a1-bf3e-41e0-875f-fc2f8508e69f",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "6624b914950911f4bbece6b244d4b084ccdba43a963f2ac7dfd7bc8ce1cfc2b7",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/motion.rs::next_untap_restrictions_are_consumed_once"
+}

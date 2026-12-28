@@ -1,0 +1,59 @@
+{
+  "name": "Thornglint Bridge",
+  "catalogue_id": 13518,
+  "oracle_id": "99720c65-be96-4220-8ed4-720660bf6928",
+  "facts_sha256": "72f5011835eccf753c1ce313b38d08c7e13a9495114f0262db5e590acbad57df",
+  "physical_metadata_sha256": "b809047465f5b6d36340cac719f1f5f879709ba4dc927d09109ec09d6ddcb389",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/ThornglintBridge.java",
+  "java_sha256": "099b090f746d975d9b18ff94c7c84f2711564715256bc046c467f8ee4f1d17ba",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/IndestructibleAbility.java",
+      "sha256": "a15d29ac3de3ff567bc597760c30e431b7f039f605ce7e462ede4e9f55790400"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/GreenManaAbility.java",
+      "sha256": "77cae7fc213823ee0bdb2f8447f60c1323776dae061b5062edacc26fd304808c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/WhiteManaAbility.java",
+      "sha256": "36c9c240bb0e9509d304d9300d0a157085253b4ab5d9a52cbdf1d051a43221b6"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9d483643-6a11-47f7-a0aa-190e0179525f",
+    "set": "mh2",
+    "collector_number": "258",
+    "uri": "https://scryfall.com/card/mh2/258/thornglint-bridge?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9d483643-6a11-47f7-a0aa-190e0179525f",
+    "type_line": "Artifact Land",
+    "oracle_text_sha256": "0a239720e951c819ec63eccc338eacd2b4ee7eb7431dddcda12936c1ff6c2436",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/lands.rs::artifact_lands_have_their_printed_entry_mana_and_indestructibility"
+}

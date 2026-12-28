@@ -1,0 +1,54 @@
+{
+  "name": "Memory Lapse",
+  "catalogue_id": 17084,
+  "oracle_id": "bbfb3e4a-b389-4391-8141-13b68c0ef2e0",
+  "facts_sha256": "13480ce49c7c43d663d6493d144b7cc7d6494f6afe7e93039e6df85c439d0c3c",
+  "physical_metadata_sha256": "f9ebd40f7b7aed1a4fa2508946b3df33127af321aeea0e74152dc4904534afa8",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MemoryLapse.java",
+  "java_sha256": "8d630c07366e28ef3a805fd8b1f606ed5c6cf6ebb98432402bc8ed47fe1197e1",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetWithReplacementEffect.java",
+      "sha256": "8a8b01606e6b2af82070ecc7b743a5ff9f8b7470cff6b1e04f520701b6dee011"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "30202613-d05f-4f47-af97-d0b75ccac293",
+    "set": "ema",
+    "collector_number": "60",
+    "uri": "https://scryfall.com/card/ema/60/memory-lapse?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/30202613-d05f-4f47-af97-d0b75ccac293",
+    "type_line": "Instant",
+    "oracle_text_sha256": "98692f43b331fadfd49f56d898b68857f421570e3bae2d75c327f215f40f10a6",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/answers.rs::counters_use_current_types_spell_targets_and_the_correct_destination"
+}

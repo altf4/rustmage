@@ -1,0 +1,14 @@
+{
+  "name": "@token/pauper-merfolk-wizard",
+  "catalogue_id": 16000,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "06d377e0a004bc0864161432d275466f7bcbf87f2088e20ae3fde5fbc2fe3c2f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/MerfolkWizardToken.java",
+  "java_sha256": "9ae564799972c9363a7c1eb205c27f6c64590076da1c6441a9e3248f7cfc8c8e",
+  "xmage_dependencies": [],
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered8.rs::schoolmaster_makes_a_wizard_on_tap"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Frostwalla",
+  "catalogue_id": 15403,
+  "oracle_id": "90772e8f-9b39-4cdd-864f-5e2c917f645e",
+  "facts_sha256": "2d40735cec8093bd85172880a5226c0ba988463a2c9cc9aa62cc99f5c522557f",
+  "physical_metadata_sha256": "70b6fce32cf40339676f36c07f4da4bc86906e47a7a69bd30fc1d8fe126b0573",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/Frostwalla.java",
+  "java_sha256": "a0e6af9b78b935e7a5759c394e8e62b61b90a30a574a6a39db78c44560ca193a",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/LimitedTimesPerTurnActivatedAbility.java",
+      "sha256": "11b6039cca03fb60836b3339e38e2b2dccfb7a47bfa599964d14ebf12696cdf7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostSourceEffect.java",
+      "sha256": "f70c5d44d10fe7ecc2e640530cdbf486b741ea8f559b5d5aad2c0324776ea950"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "fad4fc18-6f2c-45e4-a2c7-c2068b4f1a92",
+    "set": "mh1",
+    "collector_number": "165",
+    "uri": "https://scryfall.com/card/mh1/165/frostwalla?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fad4fc18-6f2c-45e4-a2c7-c2068b4f1a92",
+    "type_line": "Snow Creature — Lizard",
+    "oracle_text_sha256": "b5ba2f4fff7beba59a753517f05ad44dd3ebe828b6fa51a14d35edd79f8c51f9",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/activated6.rs::snow_activations_require_mana_from_snow_sources"
+}

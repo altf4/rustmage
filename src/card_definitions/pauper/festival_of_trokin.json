@@ -1,0 +1,59 @@
+{
+  "name": "Festival of Trokin",
+  "catalogue_id": 15561,
+  "oracle_id": "a5a3cd2c-20ae-49a8-88fa-e8e3e7cc50db",
+  "facts_sha256": "5ae063b7b3dc5965653ebe3213dcd427ccf4712c6fa5222bbab78af1402a72de",
+  "physical_metadata_sha256": "689975a2be667a073fb67a9de1d0f26041adc33d2dd8bcea173d69859b5f0b4d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FestivalOfTrokin.java",
+  "java_sha256": "6d5f33cd10dc30695a10c99c2df00612b68d78ec1f542f0789ff46b5bc4bfe49",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/DynamicValue.java",
+      "sha256": "41710c2c824a913c1f9b2bf48d5e9e8c8beb40e1d4f16aee077621445b300ab6"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/PermanentsOnBattlefieldCount.java",
+      "sha256": "5379ebfc3d684f5e1b4209f1423d842a38604fff48bf0805da46842d6bb54f5d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterControlledCreaturePermanent.java",
+      "sha256": "a7080c3d66028863773c7646519f418f7003235cfe1b86cd64fd27f0d6f87ede"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f5bd783b-d4cd-4a53-8fec-a5ead7c14738",
+    "set": "p02",
+    "collector_number": "16",
+    "uri": "https://scryfall.com/card/p02/16/festival-of-trokin?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f5bd783b-d4cd-4a53-8fec-a5ead7c14738",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "88ff08beadaa63a429d2ebec82960f4f12de30507dafcc2fd86506cd06972d57",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/scaling.rs::counted_effects_look_at_live_objects_in_the_right_zone"
+}

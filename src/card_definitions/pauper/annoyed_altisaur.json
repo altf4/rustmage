@@ -1,0 +1,64 @@
+{
+  "name": "Annoyed Altisaur",
+  "catalogue_id": 13278,
+  "oracle_id": "a8135179-51ef-454e-98ff-69137440339f",
+  "facts_sha256": "86ca5379e95d7559112f3d0585211b3cf91401062bbd8cf0efe5c6cd5a100677",
+  "physical_metadata_sha256": "0dc12acb3ba4d957ffa619eb23a95065b92fcfa2b543f9c87efb59d25b5c753a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/AnnoyedAltisaur.java",
+  "java_sha256": "3864850eb0b216afe69d5bcdb355f14426df48b5a5cb7a05bb3a70c5c994832e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CascadeAbility.java",
+      "sha256": "f75f7e7c31b2ab909c9cf2ce385ee4b55473295bf9eb67c0b62554861646f1c3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReachAbility.java",
+      "sha256": "99cf1067899dff68c26a4d403159b7f70653df59b029831c5b4979f4e2afc559"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "4aa9354d-3496-47f4-81c9-aead15efb8bb",
+    "set": "mh3",
+    "collector_number": "284",
+    "uri": "https://scryfall.com/card/mh3/284/annoyed-altisaur?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4aa9354d-3496-47f4-81c9-aead15efb8bb",
+    "type_line": "Creature — Dinosaur",
+    "oracle_text_sha256": "c3a3a3c5506e8e94edb361c8d11fb2d5caaa8147f4181ac561293d16cdaad2bc",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::cascade_offers_a_cheaper_spell_before_the_creature_resolves"
+}

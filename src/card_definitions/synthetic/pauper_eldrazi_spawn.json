@@ -1,0 +1,13 @@
+{
+  "name": "@token/pauper-eldrazi-spawn",
+  "catalogue_id": 13274,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "d6b8660b8341b622e010aa9a1f310edd1aa3e53dc134adba7dc45f13559450a2",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/EldraziSpawnToken.java",
+  "java_sha256": "dac7a80eaa600e116f4bd0b13553173bd79d7014249bc6f6037c5c88cd5be2fc",
+  "xmage_dependencies": [],
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::spawn_on_cast_or_cycle_can_pay_for_mana_immediately"
+}

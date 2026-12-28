@@ -1,0 +1,49 @@
+{
+  "name": "Breath of Fire",
+  "catalogue_id": 13818,
+  "oracle_id": "046923d6-2d58-42ce-afb8-886f4932e76c",
+  "facts_sha256": "8fa23f14383bb408b8a582e9596532dadde4c208647ec77a475e86caeea1f992",
+  "physical_metadata_sha256": "da971889a5b443aa6ed5b569b5a46578a2cf2cef5d047fc98f3ddbd79365061f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BreathOfFire.java",
+  "java_sha256": "1e7570e74efa43a6fff8e33b8446457c1dc618534b033b77360d2d19794c6f42",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "41f2874a-2417-41cb-9cec-551eea78473c",
+    "set": "gs1",
+    "collector_number": "33",
+    "uri": "https://scryfall.com/card/gs1/33/breath-of-fire?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/41f2874a-2417-41cb-9cec-551eea78473c",
+    "type_line": "Instant",
+    "oracle_text_sha256": "d8cab65688a697c88ce0f3225028b5de00f2d13f0849b9481363a92486430d11",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/life_and_mana.rs::burn_damage_and_bonus_effects_resolve"
+}

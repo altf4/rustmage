@@ -1,0 +1,44 @@
+{
+  "name": "Nourish",
+  "catalogue_id": 13839,
+  "oracle_id": "9d5e82d3-79ac-4dbe-80e8-1db6dd6c8767",
+  "facts_sha256": "d307ff3781bfd0e92311abcbeea7469cf5f5f56e082be66a7c740bc413009dbb",
+  "physical_metadata_sha256": "c99df1922823675e46111e4241e48c42b3bcfc7d50f03744b88b4792a51432ad",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/n/Nourish.java",
+  "java_sha256": "b63d38dad586d1ae143ec65549a564cc3923a07a5b05a8426f01c0677a9d33c8",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "0597dd97-fe6f-4e74-88e5-35528ada0140",
+    "set": "dst",
+    "collector_number": "78",
+    "uri": "https://scryfall.com/card/dst/78/nourish?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0597dd97-fe6f-4e74-88e5-35528ada0140",
+    "type_line": "Instant",
+    "oracle_text_sha256": "f60206e2ef6fe470cdfcafa62ef4b4c2ce478d7761f955000807df08542bc756",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/life_and_mana.rs::life_and_draw_amounts_are_independent"
+}

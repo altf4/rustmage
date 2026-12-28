@@ -1,0 +1,13 @@
+{
+  "name": "@token/pauper-djinn-monk",
+  "catalogue_id": 15267,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "5bf478a7050f4ee8bc682ba00a17aec2ccf7f77ea04d5c05ffb7d49bb4c47033",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/DjinnMonkToken.java",
+  "java_sha256": "499463e2f10d8e06af9102268883f69bfeed2042dc24b51b63b1eb96ae70b632",
+  "xmage_dependencies": [],
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/creation.rs::tokens_and_secondary_effects_resolve"
+}

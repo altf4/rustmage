@@ -1,0 +1,59 @@
+{
+  "name": "Spaceshift",
+  "catalogue_id": 16507,
+  "oracle_id": "5c63a244-75d7-4372-baf4-7a3526f240c8",
+  "facts_sha256": "1b146d7a4f84536ce6ad80b74b630c64cf1778791d3c84624740275c87dd6f4a",
+  "physical_metadata_sha256": "e1d8356ef12f5bcbe1216a0a46840005e00e6d0535f1fce5f2b9f9c4a5b9170b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/Spaceshift.java",
+  "java_sha256": "9f511e1ba90df946f292a4348e63c50c41eaa3d445dc2e87f2855468b73aea32",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileThenReturnTargetEffect.java",
+      "sha256": "4217e01de7184be471a8a30f82298a81946260b08b239d049ab3b6700d034418"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/counters/CounterType.java",
+      "sha256": "d64dd5cd9a6f3818e7f21ef2d09bc1917b61352ce8650b37e69c2a1a37456753"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "5c618451-5cf5-4cdc-b957-733960e6001e",
+    "set": "msc",
+    "collector_number": "640",
+    "uri": "https://scryfall.com/card/msc/640/spaceshift?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5c618451-5cf5-4cdc-b957-733960e6001e",
+    "type_line": "Instant",
+    "oracle_text_sha256": "fdfb87419050aa6ba00f407b58f57932e92d6f60d751769a9b690d7a830b76bd",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/motion.rs::blink_returns_a_new_object_and_keeps_its_printed_extras"
+}

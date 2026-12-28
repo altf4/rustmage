@@ -1,0 +1,49 @@
+{
+  "name": "Simplify",
+  "catalogue_id": 15662,
+  "oracle_id": "853cac98-34dc-471f-af87-1a94b0022b67",
+  "facts_sha256": "af4f6a6274540941a9ef7c72cc8c6135a5e4863ffb173f0a4cad01645304c130",
+  "physical_metadata_sha256": "314cf06d95a140e4866677d374b894061b657666de7d0dfea6909266c5e0b627",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/Simplify.java",
+  "java_sha256": "f7eaf3d9b94f07fdc84627cacc4c4a88139dc5331a6696caf7e0659d2b23ab3f",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeAllEffect.java",
+      "sha256": "edfea847c85bbbee218fd9e81bc9c2d310ce3bc2221d31eef237e9c66accfc62"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterControlledEnchantmentPermanent.java",
+      "sha256": "7c82e5e9cac55a6da46fb948f0af18baab5c2fa3a6d513d062328471b78d7670"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "7a43fd3e-1e08-400c-b22b-e22da82bcdee",
+    "set": "ody",
+    "collector_number": "269",
+    "uri": "https://scryfall.com/card/ody/269/simplify?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7a43fd3e-1e08-400c-b22b-e22da82bcdee",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "05b51a0a75c0929cc7aeafb24d02a80b54f35adfbf3208d0e3a2cb81244dd424",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/sacrifices.rs::sacrifice_effects_offer_the_correct_permanents_to_each_player"
+}

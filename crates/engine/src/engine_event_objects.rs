@@ -565,6 +565,7 @@ fn uses_event_subtype(program: &[Instruction]) -> bool {
 fn actor(view: &ObjectView) -> DamageSource {
     DamageSource {
         exile_damaged_if_dies_this_turn: false,
+        exile_damaged_creatures_only: false,
         facts: DamageFacts::from_view(view),
         object: view.id,
         reference: view.reference,
@@ -938,10 +939,12 @@ impl Game {
                     | EventObjectFacts::CountersRemoved { .. }
                     | EventObjectFacts::ChosenCostCreaturePower(_)
                     | EventObjectFacts::LinkedExileCost(_)
-                    | EventObjectFacts::Controller(_)
                     | EventObjectFacts::BattlefieldName(_)
                     | EventObjectFacts::RevealedCostCreature { .. } => {
                         continue;
+                    }
+                    EventObjectFacts::Controller(_) => {
+                        EventObjectFacts::Controller(damage.controller)
                     }
                     EventObjectFacts::BattlefieldManaValue(old) => {
                         EventObjectFacts::BattlefieldManaValue(mana_value.unwrap_or(old))
@@ -1245,23 +1248,30 @@ impl Game {
         let sources = self.state.tap_sources.clone();
         for id in sources {
             if !self.has_trigger(id, |a| {
-                a.condition.event() == TriggerCondition::AttachedCreatureBecomesTapped
+                matches!(
+                    a.condition.event(),
+                    TriggerCondition::AttachedCreatureBecomesTapped
+                        | TriggerCondition::AttachedPermanentBecomesTapped
+                )
             }) {
                 continue;
             }
             let Some(recipient) = self.attachment_recipient(id) else {
                 continue;
             };
-            if !changed.iter().any(|&(_, id)| id == recipient.card)
-                || !self.is_creature(recipient.card)
-            {
+            if !changed.iter().any(|&(_, id)| id == recipient.card) {
                 continue;
             }
             let source = self.object_view(id);
             for (index, ability) in source.trigger_templates() {
-                if ability.condition.event() == TriggerCondition::AttachedCreatureBecomesTapped
-                    && self.queue_trigger(&source, index)
-                {
+                let matches = match ability.condition.event() {
+                    TriggerCondition::AttachedCreatureBecomesTapped => {
+                        self.is_creature(recipient.card)
+                    }
+                    TriggerCondition::AttachedPermanentBecomesTapped => true,
+                    _ => false,
+                };
+                if matches && self.queue_trigger(&source, index) {
                     let facts = EventObjectFacts::DamageActor(self.damage_source(recipient.card));
                     self.state
                         .pending_trigger_mut()
@@ -1289,22 +1299,15 @@ impl Game {
             });
     }
 
-    pub(super) fn put_counters_on_attack_bearer_and_shared_creature_types(
-        &mut self,
-        item: &SpellView,
-        kind: CounterKind,
-        amount: u64,
-    ) {
+    fn bearer_and_types(&self, item: &SpellView) -> Option<(ObjectRef, subtypes::CreatureTypeSet)> {
         use ability_world::CharacteristicWorld;
-        let Some(event) = item.event_object.as_ref() else {
-            return;
-        };
+        let event = item.event_object.as_ref()?;
         let EventObjectFacts::DamageActor(saved) = event.facts else {
-            return;
+            return None;
         };
         let query = self.characteristic_query();
         let bearer = event.object;
-        // The attack identifies the bearer. CR 608.2h supplies its last known
+        // CR 608.2h supplies the bearer’s last known
         // types if this exact object left before the ability resolved.
         let types = if self.on_battlefield(bearer.card) && self.object_ref(bearer.card) == bearer {
             query
@@ -1315,6 +1318,61 @@ impl Game {
                 .facts
                 .granted_subtypes
                 .creature_type_set(saved.facts.card)
+        };
+        Some((bearer, types))
+    }
+
+    pub(super) fn boost_bearer_and_shared_types(
+        &mut self,
+        item: &SpellView,
+        bonus: crate::cards::EquipmentSpec,
+    ) {
+        use ability_world::CharacteristicWorld;
+        let Some((bearer, types)) = self.bearer_and_types(item) else {
+            return;
+        };
+        let query = self.characteristic_query();
+        // Freeze the recipients before applying either the modifiers or the
+        // keywords. There is no controller restriction or targeting.
+        let recipients: Vec<_> = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(index, object)| {
+                if object.zone != Zone::Battlefield {
+                    return None;
+                }
+                let id = index as CardId;
+                (self.object_ref(id) == bearer
+                    || (!types.is_empty()
+                        && query.kinds(id) & 1 != 0
+                        && types.intersects(
+                            query.subtypes(id).creature_type_set(query.definition(id)),
+                        )))
+                .then_some(id)
+            })
+            .collect();
+        for &id in &recipients {
+            self.state.objects[id as usize].growth += bonus.stats;
+        }
+        if bonus.keywords != Keywords::NONE {
+            self.grant_keyword_effects(
+                &recipients,
+                item.source.or_rollback("sacrificed attachment").object,
+                bonus.keywords,
+            );
+        }
+    }
+
+    pub(super) fn put_counters_on_attack_bearer_and_shared_creature_types(
+        &mut self,
+        item: &SpellView,
+        kind: CounterKind,
+        amount: u64,
+    ) {
+        let Some((bearer, types)) = self.bearer_and_types(item) else {
+            return;
         };
         self.put_shared_type_counters(
             item.controller,

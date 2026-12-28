@@ -1,0 +1,59 @@
+{
+  "name": "Barkhide Mauler",
+  "catalogue_id": 13284,
+  "oracle_id": "84a18b1f-5f9f-4e2b-87cd-c437bdf4d278",
+  "facts_sha256": "66637e5787abced7c4e1e46563410cf15fd548d5294df6486e955f338e397cbd",
+  "physical_metadata_sha256": "34dc32f395316d678ac2bdaf58ad410767e858dabe23cfc3c4ad5be638cab615",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BarkhideMauler.java",
+  "java_sha256": "24731513e7ae8755b9ef6d266e83df1408b3e685763320f23d017e5e3c9d3584",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CyclingAbility.java",
+      "sha256": "ef482a6a01ae60a29d658b669d218e5a0c73bc6ef618b2d0c93b287cf5fe753c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b9196ce7-3ff4-4dda-a628-559ada11c9ba",
+    "set": "ons",
+    "collector_number": "246",
+    "uri": "https://scryfall.com/card/ons/246/barkhide-mauler?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b9196ce7-3ff4-4dda-a628-559ada11c9ba",
+    "type_line": "Creature — Beast",
+    "oracle_text_sha256": "321ed39cf03451f3c53f5bcec5c32012eacfa42bcf08c7915091de380d43663c",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::cycling_discards_for_each_printed_price_and_draws_one"
+}

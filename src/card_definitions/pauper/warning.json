@@ -1,0 +1,54 @@
+{
+  "name": "Warning",
+  "catalogue_id": 16737,
+  "oracle_id": "c5ba0f0f-65c5-4ffa-987a-f320b401ec8f",
+  "facts_sha256": "6a5d29a7464950e82c2fdcd2af58b1324fcf6cac3a47e5b373ed85c7f9a7ebd6",
+  "physical_metadata_sha256": "e90dcc530034033361dcc9ac406a1e724e0eb08476b45a9d02fe9a17cf30c032",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/Warning.java",
+  "java_sha256": "4d2d888e347049988d06a2f1f826101c70c58ecd17e9e6abfb3fe951445f47d0",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventDamageByTargetEffect.java",
+      "sha256": "4fd4e2ad8091b0d36b2ff4e5fbbe3b0e02f759791473786e02c1f26c9c80696e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAttackingCreature.java",
+      "sha256": "363350ad2acb98ab5c6c846d03056ec043afe46651ae395550f1c25d56314965"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "5cfbcb49-a640-4c0d-800f-482b813369a3",
+    "set": "me2",
+    "collector_number": "38",
+    "uri": "https://scryfall.com/card/me2/38/warning?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5cfbcb49-a640-4c0d-800f-482b813369a3",
+    "type_line": "Instant",
+    "oracle_text_sha256": "02be0677a9ec42c19e76b8a94ef72b086ae3410efa71929e0b62b2d838296505",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/prevention.rs::combat_shields_use_the_attackers_current_keywords_color_and_power"
+}

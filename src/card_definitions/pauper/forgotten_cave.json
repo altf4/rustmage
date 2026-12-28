@@ -1,0 +1,59 @@
+{
+  "name": "Forgotten Cave",
+  "catalogue_id": 13463,
+  "oracle_id": "394c6de5-7957-4a0b-a6b9-ee0c707cd022",
+  "facts_sha256": "12a1b94ea6c252f3dbc1978b434d64926ad7dd7cecd099e20f420c42abd6bed5",
+  "physical_metadata_sha256": "da73a1e2f2dccb12681ad07daf48a3a617ce4afce40c8149e8d43a0e40b59652",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/ForgottenCave.java",
+  "java_sha256": "2f6b42ef42276a6f8d96f9ca20408b463d6df5fa89f14f55cae6459be24cbc59",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CyclingAbility.java",
+      "sha256": "ef482a6a01ae60a29d658b669d218e5a0c73bc6ef618b2d0c93b287cf5fe753c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/RedManaAbility.java",
+      "sha256": "1648a5c546271d42dd7cb1e3b988d6be224431812867755b96dd633593a5b8ee"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "def316dd-0fed-4595-9c8d-23a0123d8d20",
+    "set": "j25",
+    "collector_number": "766",
+    "uri": "https://scryfall.com/card/j25/766/forgotten-cave?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/def316dd-0fed-4595-9c8d-23a0123d8d20",
+    "type_line": "Land",
+    "oracle_text_sha256": "fe933da042ae08d528e9efb4efa945522bea14fe77a5c56b2d971cdd6816e510",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/lands.rs::cycling_lands_can_be_played_or_discarded_for_the_exact_cost"
+}

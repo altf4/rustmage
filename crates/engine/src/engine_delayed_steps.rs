@@ -61,6 +61,19 @@ impl Game {
         self.push_delayed_step(packet, step, relation, expires_turn);
     }
 
+    pub(super) fn schedule_step_for_target_player(
+        &mut self,
+        item: &SpellView,
+        step: TriggerStep,
+        ability: u16,
+    ) {
+        if let Some(player) = self.program_players(PlayerSet::Targeted, item).next() {
+            let mut packet = self.delayed_step_packet(item, ability, None);
+            packet.event_player = Some(player);
+            self.push_delayed_step(packet, step, CastRelation::Any, None);
+        }
+    }
+
     pub(super) fn schedule_delayed_event_equipment(
         &mut self,
         item: &SpellView,
@@ -208,6 +221,13 @@ impl Game {
             .count()
     }
 
+    pub(super) fn destroy_delayed_battlefield_objects(&mut self, item: &SpellView) {
+        let objects: Vec<_> = self
+            .delayed_objects_in_zone(item, Zone::Battlefield)
+            .map(|id| self.object_ref(id))
+            .collect();
+        self.destroy_objects_outcome(objects);
+    }
     pub(super) fn exile_delayed_battlefield_objects(&mut self, item: &SpellView) {
         let ids = self
             .delayed_objects_in_zone(item, Zone::Battlefield)

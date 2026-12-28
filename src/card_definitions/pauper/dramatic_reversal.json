@@ -1,0 +1,54 @@
+{
+  "name": "Dramatic Reversal",
+  "catalogue_id": 15799,
+  "oracle_id": "da46904c-8fb8-44c2-b2ab-775a1cc12ec3",
+  "facts_sha256": "cde65f729411f0cfcba0c02f90e285f77bf671969de0c9e71e2b0ecfe970dbe6",
+  "physical_metadata_sha256": "6ab40cc36232b2da8d5815593d1bb4307f49fb762b460a42254082e25ada9505",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DramaticReversal.java",
+  "java_sha256": "34dc5ba2d35301b54a722dce82e874d6ef19f1757d1961c8b1518bd971423666",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/UntapAllControllerEffect.java",
+      "sha256": "664d70dc64894ba9e46838bace1e88036662b3daee12d0914aa7d8e02c975cc4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterNonlandPermanent.java",
+      "sha256": "451cffb8d2af71777225c79e09772339e74603483d0f32ad2cc65c88e3a73cb9"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "2ad14406-4504-4951-83f0-82c298964d6c",
+    "set": "tle",
+    "collector_number": "158",
+    "uri": "https://scryfall.com/card/tle/158/dramatic-reversal?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2ad14406-4504-4951-83f0-82c298964d6c",
+    "type_line": "Instant",
+    "oracle_text_sha256": "bce28cc3be9b0b24dcf4d29928564c905cdcf371ac1ab8a0afa42c0eec97e054",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/teams.rs::team_spells_apply_to_the_right_creatures_and_expire"
+}

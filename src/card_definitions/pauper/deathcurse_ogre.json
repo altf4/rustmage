@@ -1,0 +1,59 @@
+{
+  "name": "Deathcurse Ogre",
+  "catalogue_id": 14139,
+  "oracle_id": "0d40bc98-28e7-4fa5-b848-1cbac5345c12",
+  "facts_sha256": "c580859c53868ba1eb45464451cfeb952551e8bb6160dcc46a4c23c794fe1b80",
+  "physical_metadata_sha256": "d29498859f8e4effda1469e5857e72dd5e7822e1f05fe7f90124871cc4b7feb0",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DeathcurseOgre.java",
+  "java_sha256": "4c9fb76d92767750c3bb30336ac0b108f1df821fc36cc4de39bb29057b2ff77d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeAllPlayersEffect.java",
+      "sha256": "8a6c60097cf05e798d15af38c93d29d53044b9aa7accfa79da31f82e3e12e4e4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "62bd3c73-fff4-40e8-b9db-80a010a4dd37",
+    "set": "chk",
+    "collector_number": "109",
+    "uri": "https://scryfall.com/card/chk/109/deathcurse-ogre?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/62bd3c73-fff4-40e8-b9db-80a010a4dd37",
+    "type_line": "Creature — Ogre Warrior",
+    "oracle_text_sha256": "e6cf5640a0b7f72a806551f42c393969f23d9040c7c2ea6599186de1dcff75cc",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered.rs::life_changes_use_the_correct_event_and_player"
+}

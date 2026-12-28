@@ -1,0 +1,64 @@
+{
+  "name": "School of Piranha",
+  "catalogue_id": 15863,
+  "oracle_id": "fad69c20-d6f4-4cf5-8e4c-bbda8d268edd",
+  "facts_sha256": "abbebb894c5f66090a6d9ed5bed5263c03dbd13cdc66bb441bbc9f8427c0c73f",
+  "physical_metadata_sha256": "12833f80c45d66a90fe9a2efdc2703ade60d814191ffb2fc44864670914b28d7",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SchoolOfPiranha.java",
+  "java_sha256": "34f982caadf9cee5b6043e90d9f0f353d96fec6f2059bbf209622cb46c954b62",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeSourceUnlessPaysEffect.java",
+      "sha256": "4b34b236fb3db078cb3c81925b1128df9e3c5a5e55d5f3e391b0efcddd332517"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfUpkeepTriggeredAbility.java",
+      "sha256": "19d54f1b78cb52ba734fba0b70e19280b8b342d8bfa9a8e49aaeb96edccd8732"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "71217af5-3538-4e42-9343-3949b5306671",
+    "set": "exo",
+    "collector_number": "45",
+    "uri": "https://scryfall.com/card/exo/45/school-of-piranha?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/71217af5-3538-4e42-9343-3949b5306671",
+    "type_line": "Creature — Fish",
+    "oracle_text_sha256": "40df20c725bd8e3be3480b36530706970ce420ef0540b7cf2c0e9943da403462",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered6.rs::upkeep_mana_costs_are_optional_but_not_free"
+}

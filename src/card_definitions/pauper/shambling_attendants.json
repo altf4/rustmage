@@ -1,0 +1,59 @@
+{
+  "name": "Shambling Attendants",
+  "catalogue_id": 13847,
+  "oracle_id": "cd17bd00-90b1-4b89-9368-2d8735159e47",
+  "facts_sha256": "62fc60966cffc264b9c6ebce27ddb09f56455d0f36305d737b2746a81e0a088e",
+  "physical_metadata_sha256": "4aec9e365b39f7352bdf1e0d0040c1cf10c9ef3df97f3a2c2c5620ec6bbf8aeb",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/ShamblingAttendants.java",
+  "java_sha256": "10fd7654ff9dfd8cd6548e2f64ebd72dae5da5a95a5b110a37a2da84d8f7c43b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DeathtouchAbility.java",
+      "sha256": "91bcdfd332027572587c22810e00d6b86f80e5a336abb17687586c3ffedbe902"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DelveAbility.java",
+      "sha256": "65db1e445065e9189ad47cd3de254056abca8e8e634c13ebb6b76ba105eedb3c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "459ca25c-775f-4110-8d70-59720692ab27",
+    "set": "ktk",
+    "collector_number": "89",
+    "uri": "https://scryfall.com/card/ktk/89/shambling-attendants?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/459ca25c-775f-4110-8d70-59720692ab27",
+    "type_line": "Creature — Zombie",
+    "oracle_text_sha256": "228a0437f3ace6215635d2eb3bdbacfa71f27cbd41eae22b9481d207a7530373",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/life_and_mana.rs::delve_creatures_pay_the_colored_symbol_and_exile_exact_fuel"
+}

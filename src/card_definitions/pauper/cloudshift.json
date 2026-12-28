@@ -1,0 +1,49 @@
+{
+  "name": "Cloudshift",
+  "catalogue_id": 16479,
+  "oracle_id": "6879f5ce-7a1b-4606-bad1-885779b0d456",
+  "facts_sha256": "567c6df171f30d281d0363045a2ca2bd75b463ce4995e35796d6ad4d91aba036",
+  "physical_metadata_sha256": "dee41834e9f711a57cf3584bdfc43b78bd93f3f823bf2c16140b6c60d26038a3",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/Cloudshift.java",
+  "java_sha256": "f76439089881e576faeb444ba948e5b75d8ba0c1af6bb461b9ddf148a7d0f247",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileThenReturnTargetEffect.java",
+      "sha256": "4217e01de7184be471a8a30f82298a81946260b08b239d049ab3b6700d034418"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetControlledCreaturePermanent.java",
+      "sha256": "7e4049282d7c129ce96024a1b6dc9a5b9eb0c79192307b3f53e791dc90fb719e"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "6dc0c976-26d2-40c9-a571-c370e9139d1d",
+    "set": "tle",
+    "collector_number": "152",
+    "uri": "https://scryfall.com/card/tle/152/cloudshift?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6dc0c976-26d2-40c9-a571-c370e9139d1d",
+    "type_line": "Instant",
+    "oracle_text_sha256": "ee5a66500a755dd86039a417fe325ffe44f9e019979bb1647ff170bc40cbe6de",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/motion.rs::blink_returns_a_new_object_and_keeps_its_printed_extras"
+}

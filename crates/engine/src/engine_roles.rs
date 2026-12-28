@@ -90,6 +90,7 @@ pub(super) struct RoleState {
     /// Exact source durations indexed by the permanent or player that cannot receive counters.
     pub counter_prohibitions: Option<std::sync::Arc<source_linked_effects::CounterProhibitions>>,
     pub phase_in_holds: Option<SharedVec<phasing::PhaseInHold>>,
+    /// Sorted by object, with one entry per remaining untap step.
     pub next_controller_untap_locks: legality_work::Rows<ObjectRef>,
     /// Seat of the next actual untap step, then card slot of the exact locked permanent.
     pub next_players_untap_locks: [legality_work::Rows<Option<ObjectRef>>; 2],
@@ -106,6 +107,7 @@ pub(super) struct RoleState {
     pub merge_activations: Option<SharedVec<SharedVec<Card>>>,
     pub meld_departure_orders: legality_work::Rows<MeldDepartureOrder>,
     pub harnessed: legality_work::Rows<ObjectRef>,
+    pub regeneration_shields: legality_work::Rows<shield_harness::RegenerationShieldView>,
     pub source_prevention: Option<Box<source_prevention::SourcePreventionState>>,
     pub damage_life_floors: legality_work::Rows<life_loss::DamageLifeFloorView>,
     pub player_damage_shields: legality_work::Rows<return_links::PlayerDamageShieldView>,
@@ -254,6 +256,8 @@ impl RoleState {
             + mutate::activation_bytes(&self.merge_activations)
             + self.meld_departure_orders.len() * std::mem::size_of::<MeldDepartureOrder>()
             + self.harnessed.len() * std::mem::size_of::<ObjectRef>()
+            + self.regeneration_shields.len()
+                * std::mem::size_of::<shield_harness::RegenerationShieldView>()
             + self
                 .source_prevention
                 .as_ref()

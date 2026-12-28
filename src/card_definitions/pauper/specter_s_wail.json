@@ -1,0 +1,49 @@
+{
+  "name": "Specter's Wail",
+  "catalogue_id": 15001,
+  "oracle_id": "af32ce11-c026-4135-b1e3-10c6aa15c72c",
+  "facts_sha256": "588a984683dcbad9b958332d997aeba03c4612fc9b65f99f8e5ffcdf709e6938",
+  "physical_metadata_sha256": "f7dbd07a462e421dfc874b427f54e075e11ee657b40a6e31f27b4160f2166df1",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SpectersWail.java",
+  "java_sha256": "3342392d58b110312b1f266a590c61fe9b37af9d18020639ffd3dd96a6d9bb7b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardTargetEffect.java",
+      "sha256": "1011f870b5768153b7d9d7d194431db724bfc61844195b66efc06e759dae57a3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d1637b62-e364-4250-aad5-841c6a47a11e",
+    "set": "mmq",
+    "collector_number": "164",
+    "uri": "https://scryfall.com/card/mmq/164/specters-wail?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d1637b62-e364-4250-aad5-841c6a47a11e",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "48a903e52c7c9df2dc148d349de84d427ce5aed0ed764a5cf09d7ba4659e86d8",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

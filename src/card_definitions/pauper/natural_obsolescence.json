@@ -1,0 +1,49 @@
+{
+  "name": "Natural Obsolescence",
+  "catalogue_id": 14274,
+  "oracle_id": "fbafbe3a-3980-4457-a77b-3f72df7b3329",
+  "facts_sha256": "19aa86b309b9a9c3c4950475b1d40c6e6499236414a81f4fc97728895111faf1",
+  "physical_metadata_sha256": "1676a2a5af0fdd11b2cde6de521b1d26a43d95c7d4f3ab6ad5e77e06158507c7",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/n/NaturalObsolescence.java",
+  "java_sha256": "488e75c11dc08067375b326bdea22d5d45012a3a484fc0659f3c45d9487d1c52",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PutOnLibraryTargetEffect.java",
+      "sha256": "951bc60cfe514018c30547444de577c478547e2baba34025f149064a25c04a7f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetArtifactPermanent.java",
+      "sha256": "7cbfb4763fc203a4f36b4b779bad8102d058066579a47e323b1ba1dc02153d53"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "ff693e03-4cc6-4903-8fc4-388d23c2f92f",
+    "set": "aer",
+    "collector_number": "118",
+    "uri": "https://scryfall.com/card/aer/118/natural-obsolescence?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ff693e03-4cc6-4903-8fc4-388d23c2f92f",
+    "type_line": "Instant",
+    "oracle_text_sha256": "6ea732114731b07a9029c94a25f3a32a71c9dccaeb4a6a802e530649654c0141",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

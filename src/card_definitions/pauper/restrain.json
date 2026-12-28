@@ -1,0 +1,64 @@
+{
+  "name": "Restrain",
+  "catalogue_id": 16725,
+  "oracle_id": "5aa66cb0-86b9-4e85-9a17-df78416d682d",
+  "facts_sha256": "c0180a474b0a828748dc01094cbdc21ed3a05bb82ec8ac0d9b35159cf7adbf5c",
+  "physical_metadata_sha256": "2b86dc4b976e181281175d1849a0c37d71758c1deba06ef5de8981689d0a991c",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/Restrain.java",
+  "java_sha256": "a916faf1dcafa0cdcb85f9d2db227eee27ace77949f787eee6b9ee3a48f5189e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventDamageByTargetEffect.java",
+      "sha256": "4fd4e2ad8091b0d36b2ff4e5fbbe3b0e02f759791473786e02c1f26c9c80696e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAttackingCreature.java",
+      "sha256": "363350ad2acb98ab5c6c846d03056ec043afe46651ae395550f1c25d56314965"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f6b5c765-619c-4db9-b509-91892fb65e8f",
+    "set": "inv",
+    "collector_number": "30",
+    "uri": "https://scryfall.com/card/inv/30/restrain?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f6b5c765-619c-4db9-b509-91892fb65e8f",
+    "type_line": "Instant",
+    "oracle_text_sha256": "3853d8d800252c9cc1d249792700d1cd11c9bc7fdb45556cd4a33be6e43d4e37",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/prevention.rs::combat_shields_use_the_attackers_current_keywords_color_and_power"
+}

@@ -245,7 +245,9 @@ impl Game {
                 rules
                     .creature_requirements
                     .iter()
-                    .filter(|row| row.blocker == blocker && row.attacker.is_none())
+                    .filter(|row| {
+                        row.require_block && row.blocker == blocker && row.attacker.is_none()
+                    })
                     .count()
             })
     }
@@ -263,7 +265,11 @@ impl Game {
                 rules
                     .creature_requirements
                     .iter()
-                    .filter(|row| row.blocker == blocker && row.attacker == Some(attacker))
+                    .filter(|row| {
+                        row.require_block
+                            && row.blocker == blocker
+                            && row.attacker == Some(attacker)
+                    })
                     .count()
                     + rules
                         .all_blockers_required
@@ -420,6 +426,44 @@ impl Game {
                 })
                 .collect();
             next.copy_from_slice(&current); // Declining any additional block.
+            if capacity > 2 && eligible.len() > 2 {
+                // Track how many different attackers this blocker has covered.
+                // Visit each attacker once, preserving the original declaration
+                // score until the blocker's first assignment (including taxes).
+                let slots = capacity.min(eligible.len());
+                legality_work::charge(rows * eligible.len() * slots);
+                let mut layers = legality_work::table([None; 4], rows * (slots + 1));
+                layers[..rows].copy_from_slice(&current);
+                for (index, &(target, weight)) in eligible.iter().enumerate() {
+                    for n in (0..=index.min(slots - 1)).rev() {
+                        for row in 0..rows {
+                            let Some((to, first)) = target.advance(row) else {
+                                continue;
+                            };
+                            let from = layers[n * rows + row];
+                            let out = &mut layers[(n + 1) * rows + to];
+                            let bonus = if n == 0 { blocker_weight } else { 0 };
+                            add_block(
+                                from,
+                                out,
+                                used != 0 || n != 0,
+                                company,
+                                weight + first + bonus,
+                            );
+                        }
+                    }
+                }
+                for layer in layers[rows..].chunks_exact(rows) {
+                    for (to, from) in next.iter_mut().zip(layer) {
+                        for (slot, &score) in to.iter_mut().zip(from) {
+                            *slot = (*slot).max(score);
+                        }
+                    }
+                }
+                std::mem::swap(&mut next, &mut current);
+                continue;
+            }
+            let capacity = capacity.min(eligible.len());
             if capacity == 2 {
                 legality_work::charge(rows * eligible.len() * eligible.len());
             }
@@ -538,7 +582,8 @@ impl Game {
                 score += blocks(attacker);
             }
             for row in &rules.creature_requirements {
-                if self.object_ref(row.blocker.card) == row.blocker
+                if row.require_block
+                    && self.object_ref(row.blocker.card) == row.blocker
                     && row.attacker.map_or_else(
                         || selections.used(row.blocker.card) != 0,
                         |required| {

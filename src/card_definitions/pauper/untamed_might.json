@@ -1,0 +1,59 @@
+{
+  "name": "Untamed Might",
+  "catalogue_id": 15072,
+  "oracle_id": "4b6dd710-f7f2-4fc8-9b66-b48c7737b135",
+  "facts_sha256": "8473b9d4cc5f55281b11fcb742b16086759129ebb45556e50de48043ecdf7ec2",
+  "physical_metadata_sha256": "1b5b3346e0593b0e2ac31ad74e4c29e47eb1ca65d2913a3c2366582763002300",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/u/UntamedMight.java",
+  "java_sha256": "e3f07ad819e90c683e7a68faa147d60919e23fe4ae8110f6a71015a4453dfdf0",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/GetXValue.java",
+      "sha256": "f89e88f92691f18be851d355a42fecc0dfa47cc55d5f67c1a7aee84426f98cc0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "17979f0e-bd39-449f-b4ed-9156c229223b",
+    "set": "som",
+    "collector_number": "131",
+    "uri": "https://scryfall.com/card/som/131/untamed-might?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/17979f0e-bd39-449f-b4ed-9156c229223b",
+    "type_line": "Instant",
+    "oracle_text_sha256": "ab1ae0d968eb49c4a07d48f5df8a40e5b66503836a858b6381c04610a687d7a6",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/tricks.rs::temporary_changes_counters_and_combat_restrictions"
+}

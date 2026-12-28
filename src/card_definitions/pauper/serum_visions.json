@@ -1,0 +1,49 @@
+{
+  "name": "Serum Visions",
+  "catalogue_id": 14999,
+  "oracle_id": "56956afd-db53-4542-816b-490c8b0bbcf7",
+  "facts_sha256": "50c4303faf3c9ebc7f18bc16652f788ab332974efb1d4ade56620b95037425e6",
+  "physical_metadata_sha256": "29adaad01742b49d7168f6a22419b140cfada19f824f73b458addaf652e2c339",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SerumVisions.java",
+  "java_sha256": "ec877124632834e7aeaa3983e1b7beda2ccbbc09882c6f5eadf302620b6dc30d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "5b75eb6b-d76c-4b92-b042-13493f9ef164",
+    "set": "otc",
+    "collector_number": "112",
+    "uri": "https://scryfall.com/card/otc/112/serum-visions?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5b75eb6b-d76c-4b92-b042-13493f9ef164",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "640070591a43fd74e1ec681e68fef868e8dc9912002d4516056ca2076aae79eb",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

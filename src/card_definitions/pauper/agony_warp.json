@@ -1,0 +1,59 @@
+{
+  "name": "Agony Warp",
+  "catalogue_id": 16254,
+  "oracle_id": "377c217b-ddad-4e1a-9122-f347113d3dfa",
+  "facts_sha256": "7756ad06c13071b962539fcda094db54afbbb460800436d5ace28f9cf07cb0f9",
+  "physical_metadata_sha256": "7be7411f9bad98e25e049c196ef4862bdc9579d37aede06f74b698a08e816129",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/AgonyWarp.java",
+  "java_sha256": "2a3f26ed56c6c638f0f3008af81a792d5dc5888070a038ef33919b641a196750",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/targetpointer/SecondTargetPointer.java",
+      "sha256": "135cc53e0202fad251c5902855c6001ba5de1d05fb4dd4341c7f8a17ecec4ef2"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "5890a23e-1da0-432b-8dc8-85b92dee9ba1",
+    "set": "2x2",
+    "collector_number": "168",
+    "uri": "https://scryfall.com/card/2x2/168/agony-warp?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5890a23e-1da0-432b-8dc8-85b92dee9ba1",
+    "type_line": "Instant",
+    "oracle_text_sha256": "1456637001852a3b2aa44db8b74a2c73b3c9c48ff1cbe43abb4abe223d340acf",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/paired.rs::independent_target_groups_allow_or_require_different_objects"
+}

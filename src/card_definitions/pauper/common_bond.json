@@ -1,0 +1,59 @@
+{
+  "name": "Common Bond",
+  "catalogue_id": 16256,
+  "oracle_id": "d52e9255-62e7-479f-8def-e92b96efdb89",
+  "facts_sha256": "fc3815e708d12e4f654840d7a07981fad8bade75f73c9ea13ffdc32d1eed740e",
+  "physical_metadata_sha256": "a0f5773b9304628189031889b2af21e2a302c99d2cdf97203f7e3c60fd1f80d2",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/CommonBond.java",
+  "java_sha256": "9327f05dc1590dadb32cedfee94e6d31f686aaca3921ff84a6a85ca84bd7a500",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCountersTargetEffect.java",
+      "sha256": "18b3e30b6245d685aa6e3915025590aa64647ce760831f93bffaa5129181c8a0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/counters/CounterType.java",
+      "sha256": "d64dd5cd9a6f3818e7f21ef2d09bc1917b61352ce8650b37e69c2a1a37456753"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/targetpointer/SecondTargetPointer.java",
+      "sha256": "135cc53e0202fad251c5902855c6001ba5de1d05fb4dd4341c7f8a17ecec4ef2"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "59965953-1522-4103-9a6c-5534205d34d9",
+    "set": "rtr",
+    "collector_number": "151",
+    "uri": "https://scryfall.com/card/rtr/151/common-bond?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/59965953-1522-4103-9a6c-5534205d34d9",
+    "type_line": "Instant",
+    "oracle_text_sha256": "537b69d9565deb4897a02f7a7bf363835a3c730c722edb4d4ba272d01cf515bb",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/paired.rs::independent_target_groups_allow_or_require_different_objects"
+}

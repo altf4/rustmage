@@ -1,0 +1,69 @@
+{
+  "name": "Undercellar Myconid",
+  "catalogue_id": 15917,
+  "oracle_id": "127f5b7e-79bc-4fe0-b9d4-1a267a6a4d46",
+  "facts_sha256": "181b875b4d67c38ef4c90450aeb6a1fb471c6b284f886081a625a1a17abe105d",
+  "physical_metadata_sha256": "f08a5a5761e3f0e2688cba98f9369e070fc1dc84da5a7c85afc53068d9a36fe9",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/u/UndercellarMyconid.java",
+  "java_sha256": "0dc7041e7490accad376e1abb987c281b917598f6e1125b2693cc184b4ab81eb",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldOrDiesSourceTriggeredAbility.java",
+      "sha256": "cc63649c52975b7de190b2f45fda8f94e462716367c82fa8064cd51314ce08c0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/AnyColorManaAbility.java",
+      "sha256": "00c9d147d7ae5aea30cf0213451ea9b3e4e78819226fe14ed5569c25549a8a11"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/SaprolingToken.java",
+      "sha256": "964cee4ec38d919252e3eae39cf2ae36a339cafef3ecf2671cc7d2ead9234d47"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "fbd215e0-0de9-4382-9d8f-9b8d1ec5449d",
+    "set": "j25",
+    "collector_number": "150",
+    "uri": "https://scryfall.com/card/j25/150/undercellar-myconid?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fbd215e0-0de9-4382-9d8f-9b8d1ec5449d",
+    "type_line": "Creature — Fungus",
+    "oracle_text_sha256": "1c99408ed9c53c6ef67a986cc753381634ddba7fba4b673e1e52c9ea0d4ae3e7",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/activated8.rs::enter_and_death_effects_pair_with_mana_and_creature_activations"
+}

@@ -126,6 +126,13 @@ pub enum StaticAbilityFragment {
     },
     /// This spell may be cast for the specified fixed alternative mana cost.
     SelfAlternativeManaCost(ManaCost),
+    /// An intrinsic alternative price, checked when declaring the spell.
+    /// The nonmana payment is additional to taxes and other cost modifiers.
+    SelfAlternativeWithPayment {
+        mana: ManaCost,
+        guard: &'static StepGuard,
+        payment: &'static AdditionalCost,
+    },
     /// This fixed base also requires tapping the specified group of untapped permanents.
     SelfAlternativeManaAndTapPermanents {
         mana: ManaCost,
@@ -201,6 +208,11 @@ pub enum StaticAbilityFragment {
     CrewVehiclesWithToughness,
     /// A layer-six activated-ability template granted to this source at max speed.
     SourceMaxSpeedActivation(u16),
+    /// Give this permanent an activation while a condition on the provider holds.
+    SourceConditionalActivation {
+        condition: StatValue,
+        ability: u16,
+    },
     /// Generic increase for activations whose actual source has this chosen name.
     NamedActivationGenericIncrease(u32),
     /// Increase loyalty activation costs on opposing planeswalkers.
@@ -343,6 +355,10 @@ pub enum StaticAbilityFragment {
     OpponentNoncreatureSpellManaValueLimitedByLands,
     /// This permanent's controller cannot cast noncreature spells.
     ControllerCannotCastNoncreatureSpells,
+
+    /// Only effects of a spell with this name count this graveyard card
+    /// as another copy. It keeps its actual name for every other purpose.
+    GraveyardCountsAsForSpell(&'static str),
 
     /// Cast this exact owned graveyard card normally while the live predicate holds.
     /// This grants neither land plays nor flashback's alternative cost/destination.
@@ -512,6 +528,8 @@ pub enum StaticAbilityFragment {
     BlockTaxWhileAttacking(u32),
     /// This creature may be declared blocking two distinct attackers.
     CanBlockTwoAttackers,
+    /// An unlimited permission has no numerical bonus.
+    BlockAdditionalAttackers(Option<u16>),
     AdditionalTriggers {
         scope: AdditionalTriggerScope,
         condition: StatValue,
@@ -823,6 +841,8 @@ pub enum StaticAbilityFragment {
         keywords: Keywords,
     },
     OtherControlledLegendaryCreatureKeywords(Keywords),
+    /// Continuous layer-six grant using each recipient's current colors.
+    ControlledMulticoloredCreatureKeywords(Keywords),
     /// Live grant to other tapped legendary creatures while the provider qualifies.
     ControlledOtherTappedLegendaryCreatureKeywords {
         condition: StatValue,
@@ -908,6 +928,8 @@ pub enum StaticAbilityFragment {
     ProtectionFromSubtype(&'static str),
     /// The source must also be a creature at the relevant rules event.
     ProtectionFromCreatureSubtype(&'static str),
+    /// Protection against the source's effective characteristics at each rules event.
+    ProtectionFrom(ProtectionQuality),
     /// Grant a separate instance to the exact enchanted or equipped permanent.
     AttachmentProtectionFromSubtype(&'static str),
     /// Other controlled permanents of this subtype have protection from the source subtype.
@@ -1006,6 +1028,11 @@ pub enum StaticAbilityFragment {
     NoMaximumHandSize,
     PlayersNoMaximumHandSize,
     MaximumHandSize(u16),
+    /// Increase or reduce the live maximum, following its current controller.
+    AdjustMaximumHandSize {
+        opponent: bool,
+        amount: i16,
+    },
     /// While the controller has at least this many card types in their graveyard,
     /// the opponent's maximum is the base minus the live count, floored at zero.
     OpponentMaximumHandSizeByGraveyardTypes {
@@ -1169,6 +1196,8 @@ pub enum StaticAbilityFragment {
     AttachedCreatureUnblockableWhileAttackingAlone,
     /// No creature can block the equipped attacker while its current power is at most this amount.
     AttachedCreatureUnblockableWithPowerAtMost(i128),
+    /// The bearer can't be blocked by creatures matching all these characteristics.
+    AttachedForbiddenBlocker(&'static [TargetPredicate]),
     AttachmentRule(Keywords),
     /// Choose the grant by the attachment controller's turn.
     AttachmentTurnChoiceKeywords {
@@ -1185,6 +1214,11 @@ pub enum StaticAbilityFragment {
     },
     /// The attached permanent's controller may privately view their library top.
     AttachmentLookAtLibraryTop,
+    /// The recipient's owner must control the source. The recipient's
+    /// controller, including an opponent, controls the granted trigger.
+    OwnedCommanderCreatureTrigger {
+        ability: u16,
+    },
     /// Each matching creature owns the indexed granted trigger template.
     /// Scope is evaluated in layer six. Cast triggers sample the committed
     /// battlefield; departure triggers retain the pre-move instance.
@@ -1249,6 +1283,13 @@ pub enum StaticAbilityFragment {
         ability: u16,
         tap_attachment: bool,
     },
+    /// Grant this activation only while the attachment satisfies the condition.
+    AttachmentConditionalActivation {
+        ability: u16,
+        condition: StatValue,
+    },
+    /// Give each other enchantment the indexed step trigger.
+    OtherEnchantmentStepTrigger(u16),
     /// Grant the exact attached permanent an indexed tap mana ability with its printed costs.
     AttachmentManaActivation(u16),
     /// Grants an independent tap mana ability to the attached permanent.
@@ -1355,6 +1396,15 @@ pub enum StaticAbilityFragment {
     /// Layer six gives each controlled permanent of this subtype an indexed activation.
     ControlledSubtypeActivation {
         subtype: &'static str,
+        ability: u16,
+    },
+    /// Grant an activation to matching permanents on one or both sides. Evaluate
+    /// the condition on the provider and the type restrictions on the recipient.
+    SubtypeActivation {
+        subtype: &'static str,
+        creatures_only: bool,
+        controlled_only: bool,
+        condition: StatValue,
         ability: u16,
     },
     /// In layer six, grant this indexed nonmana activation to controlled nontoken creatures.
@@ -1492,6 +1542,10 @@ pub enum StaticAbilityFragment {
     CantBlockAlone,
     /// Source attacks every combat when independently able to attack.
     AttacksEachCombat,
+    /// Source must attack unless the live controller condition holds.
+    AttacksEachCombatUnless(StatValue),
+    /// Controlled creatures lacking the specified subtype cannot attack.
+    ControlledAttacksRequireSubtype(&'static str),
     BlocksEachCombat,
     /// Each creature able to block this source has a separate requirement to do so.
     MustBeBlockedByAll,
@@ -1535,9 +1589,15 @@ pub enum StaticAbilityFragment {
     AttachedCannotBeBlockedByPowerAtLeast(i128),
     /// This attachment prevents all combat damage dealt by its bearer.
     PreventAttachedCombatDamage,
+    /// Prevent all preventable damage dealt by the attached permanent.
+    PreventDamageByAttached,
+    /// Prevent all preventable damage dealt to the attached permanent.
+    PreventDamageToAttached,
     CannotBeBlockedByCreaturesWithKeyword(Keywords),
     CannotBeBlockedByCreaturesOfColor(u8),
     OnlyBlockedByCreaturesOfSubtype(&'static str),
+    /// This attacker can't be blocked by creatures matching all these characteristics.
+    ForbiddenBlocker(&'static [TargetPredicate]),
     /// This permanent can block only attacking creatures with flying.
     CanBlockOnlyFlying,
     /// Controlled creatures meeting either live stat bound cannot be blocked.
@@ -1577,8 +1637,9 @@ impl StaticAbilityFragment {
                 Some((subtype, ability))
             }
             Self::ControlledSubtypeActivation { subtype, ability }
-                if provider.activation(ability).mana_production().is_some() =>
-            {
+            | Self::SubtypeActivation {
+                subtype, ability, ..
+            } if provider.activation(ability).mana_production().is_some() => {
                 Some((subtype, ability))
             }
             _ => None,

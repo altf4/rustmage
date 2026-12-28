@@ -1,0 +1,59 @@
+{
+  "name": "Rift Bolt",
+  "catalogue_id": 16928,
+  "oracle_id": "2b8afa9f-4236-4c02-a8d5-3c145caecfd6",
+  "facts_sha256": "c000859889c9411a2fd583797d71c6bb1dcbd76db9543ebcd6b8ef96c76e0605",
+  "physical_metadata_sha256": "41a75faff1425a02e44ac22f2a16215a8af069b63f1abd3abcf7f3a81db3738f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/RiftBolt.java",
+  "java_sha256": "edc7f4077a59842b0edfd0a64f80b0d7c03cc897d110c372efd0ca01eb0ef65e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/SuspendAbility.java",
+      "sha256": "a274a7e7a0b7e2f5509691be21be5b47e04c69992c38e22a6de1081c4ba58abf"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "4ccd0ada-92b2-48f3-b5ae-96346fc138b6",
+    "set": "2x2",
+    "collector_number": "122",
+    "uri": "https://scryfall.com/card/2x2/122/rift-bolt?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4ccd0ada-92b2-48f3-b5ae-96346fc138b6",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "dc4c924e893b74a9bbc90f5a361a174acbe571065efb55f46064467d08fce2ce",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/suspend_spells.rs::noncreature_suspend_matches_normal_casting_and_defers_targets"
+}

@@ -1,0 +1,59 @@
+{
+  "name": "Riot Piker",
+  "catalogue_id": 14710,
+  "oracle_id": "864c81e4-d612-4939-b4df-4b125cb8cdf2",
+  "facts_sha256": "3f49afc320743b2105aef012943b1a340315b11352b0b07d47c198829e9a905f",
+  "physical_metadata_sha256": "02e3519bd98df4aa29123f2eb2d4985e5c56365abb7bda59f6814f9483d40dab",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/RiotPiker.java",
+  "java_sha256": "87e86348d1e863425bf0ffc29b8bedd5da8d36bf7c56e0897796e6305fadcd44",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksEachCombatStaticAbility.java",
+      "sha256": "85243fdf02d35648e569259e01a901a2b356807971b1db74bb8d27153c6ae40d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FirstStrikeAbility.java",
+      "sha256": "997831ae93b8f148ce96ac211e3e2a86e2df46403677fe1106d7c20554678235"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "4daaccd2-733c-4b3b-aa3f-cc825bcc3e53",
+    "set": "dgm",
+    "collector_number": "37",
+    "uri": "https://scryfall.com/card/dgm/37/riot-piker?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4daaccd2-733c-4b3b-aa3f-cc825bcc3e53",
+    "type_line": "Creature — Goblin Berserker",
+    "oracle_text_sha256": "63b0cbf1f1c03615200fc474e5b55eff2d50f618d2346a6ef5da01fbae7e747c",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics.rs::extra_blockers_and_combat_requirements_use_the_current_declaration"
+}

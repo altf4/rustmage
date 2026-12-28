@@ -1,0 +1,59 @@
+{
+  "name": "Sundering Vitae",
+  "catalogue_id": 14318,
+  "oracle_id": "132c8a62-00bc-4b89-b775-099d8909f200",
+  "facts_sha256": "44d8fed8eaac692ae010ad2023fb7a0f3f96899eb6239fc3595eb2f161dc640f",
+  "physical_metadata_sha256": "1cad5017927540edb425ebe5f8816e859e828808b903be1e097f248b0a15c4cf",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SunderingVitae.java",
+  "java_sha256": "83d86074aa26bcb2c6739115c96fa92e56fcf0d81dcc631c2694cb85a9ccbdc0",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ConvokeAbility.java",
+      "sha256": "6fc895e50f70dc47cf8e159c6a59ea474a14241decc9fd2e2c995465d3162220"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "a491b58f-3c54-41ea-b93b-c32fdc1e5917",
+    "set": "mm2",
+    "collector_number": "163",
+    "uri": "https://scryfall.com/card/mm2/163/sundering-vitae?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a491b58f-3c54-41ea-b93b-c32fdc1e5917",
+    "type_line": "Instant",
+    "oracle_text_sha256": "89750becea164fa1e6311a8d44bd19bfb5b62b64f8c82b6cefb6f3e465a0985a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

@@ -1,0 +1,59 @@
+{
+  "name": "Winter Soldier, Bucky Barnes",
+  "catalogue_id": 14780,
+  "oracle_id": "874bbeb2-aa15-41e8-afad-122ab9b555fd",
+  "facts_sha256": "ae10baf03f72fd2ded5688c806c8b99175272a9bedc66904b842cb11846ef7a9",
+  "physical_metadata_sha256": "77b11fe61fddb3494f93af0e5930b1b59c7f6aec9d0f177b7238291cfde0346b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WinterSoldierBuckyBarnes.java",
+  "java_sha256": "bea521ed078102e5b2dbfd53f3863e743123b5e734f991fd9ac475c7b23f5254",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SuperType.java",
+      "sha256": "4ec4cf97e8c73dee7d1d0e4be9f4b90eb980dcdcd26698fcb610aed30da9e6cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "539be75b-3c86-449c-adaa-68a7af612ea5",
+    "set": "msc",
+    "collector_number": "845",
+    "uri": "https://scryfall.com/card/msc/845/winter-soldier-bucky-barnes?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/539be75b-3c86-449c-adaa-68a7af612ea5",
+    "type_line": "Legendary Creature — Human Soldier Hero",
+    "oracle_text_sha256": "0d1ae43fbc719b563c4cbb515a17541726966310149020d34c74f322112f8d57",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics.rs::tapped_creatures_and_sacrificing_a_clue"
+}

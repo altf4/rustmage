@@ -87,6 +87,26 @@ pub(super) fn controlled_exile_group_candidate<W: ability_world::CharacteristicW
         }
 }
 
+/// A prefix can choose either card first. A completed pair must contain
+/// the required subtype, regardless of the order in which it was chosen.
+pub(super) fn discard_group_matches<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    kind: EffectChoiceKind,
+    chosen: &[ObjectRef],
+) -> bool {
+    match kind {
+        EffectChoiceKind::DiscardTwoIncludingSubtype(subtype) => {
+            chosen.len() < 2
+                || chosen.iter().any(|object| {
+                    world
+                        .subtypes(object.card)
+                        .has(world.definition(object.card), subtype)
+                })
+        }
+        _ => true,
+    }
+}
+
 /// Match the reserved permanents to distinct required names. This also accepts a
 /// legal incomplete choice while another component of the activation is paid.
 pub(super) fn named_exile_group_matches<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -321,14 +341,18 @@ pub(super) fn land_return_candidate<W: ability_world::CharacteristicWorld + ?Siz
     world: &W,
     actor: Player,
     object: ObjectRef,
-    require_snow: bool,
+    land_filter: crate::cards::LandReturnFilter,
 ) -> bool {
     let live = world.object(object.card);
     world.reference(object.card) == object
         && live.zone == Zone::Battlefield
         && live.controller == actor
         && world.kinds(object.card) & 2 != 0
-        && (!require_snow || world.snow(object.card))
+        && match land_filter {
+            crate::cards::LandReturnFilter::Any => true,
+            crate::cards::LandReturnFilter::Snow => world.snow(object.card),
+            crate::cards::LandReturnFilter::Basic => world.definition(object.card).is_basic_land(),
+        }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -430,8 +454,8 @@ impl Game {
         if spec.kind.chooses_cost_creature() {
             return chosen_cost_creature_matches(world, actor, object, spec.kind);
         }
-        if let Some((_, require_snow)) = spec.kind.return_land_group() {
-            return land_return_candidate(world, actor, object, require_snow);
+        if let Some((_, land_filter)) = spec.kind.return_land_group() {
+            return land_return_candidate(world, actor, object, land_filter);
         }
         if matches!(
             spec.kind.payment_kind(),
@@ -576,6 +600,7 @@ impl Game {
             || world.colors(object.card),
             || world.legendary(object.card),
             || world.suspected(object.card),
+            || world.snow(object.card),
         ) && (!matches!(spec.kind, EffectChoiceKind::UntapCreatures(_))
             || Self::continuous_untap_allowed(world, object.card, UntapCause::Effect))
     }
@@ -596,8 +621,12 @@ impl Game {
         colors: impl Fn() -> u8,
         legendary: impl Fn() -> bool,
         suspected: impl Fn() -> bool,
+        snow: impl Fn() -> bool,
     ) -> bool {
         let spec = spec.in_zone(o.zone);
+        if spec.kind == EffectChoiceKind::SacrificeSnowLand && (kinds & 2 == 0 || !snow()) {
+            return false;
+        }
         if let EffectChoiceKind::SacrificeManaValue { value } = spec.kind
             && value != Some(mana_value)
         {
@@ -926,6 +955,7 @@ impl Game {
                 | EffectChoiceKind::ExileGraveyardSymbols { .. }
                 | EffectChoiceKind::SacrificePermanents(_)
                 | EffectChoiceKind::ReturnSnowLands(_)
+                | EffectChoiceKind::ReturnBasicLands(_)
                 | EffectChoiceKind::ReturnLands(_)
         ) {
             return self.group_cost_fundable(base, purpose, spec, self.object_ref(card), &[]);
@@ -996,7 +1026,10 @@ impl Game {
         ) {
             return self.can_fund_symbol_cost_group(goal, purpose, spec, source, chosen);
         }
-        if matches!(spec.kind.payment_kind(), EffectChoiceKind::ReturnLands(_)) {
+        if matches!(
+            spec.kind.payment_kind(),
+            EffectChoiceKind::ReturnLands(_) | EffectChoiceKind::ReturnBasicLands(_)
+        ) {
             // A mana ability may spend an unselected land. Only the player's
             // chosen prefix is reserved until the cost choices are complete.
             return self.can_fund_cost_group(goal, purpose, spec, chosen);
@@ -1013,13 +1046,17 @@ impl Game {
             EffectChoiceKind::TapPermanents(n)
             | EffectChoiceKind::SacrificePermanents(n)
             | EffectChoiceKind::ReturnSnowLands(n)
+            | EffectChoiceKind::ReturnBasicLands(n)
             | EffectChoiceKind::ReturnLands(n)
             | EffectChoiceKind::ExileHandCardsOfColor { count: n, .. } => n as usize,
             _ => unreachable!("group cost"),
         };
         // One current-state witness. Only the player may try other material
         // choices. Never permute a mandatory prefix.
-        if chosen.len() > amount || !named_exile_group_matches(self, spec.kind, chosen) {
+        if chosen.len() > amount
+            || !named_exile_group_matches(self, spec.kind, chosen)
+            || !discard_group_matches(self, spec.kind, chosen)
+        {
             return false;
         }
         let mut group = chosen.to_vec();
@@ -1044,7 +1081,9 @@ impl Game {
                 continue;
             }
             group.push(r);
-            if !named_exile_group_matches(self, spec.kind, &group) {
+            if !named_exile_group_matches(self, spec.kind, &group)
+                || !discard_group_matches(self, spec.kind, &group)
+            {
                 group.pop();
             }
         }
@@ -1110,6 +1149,7 @@ impl Game {
         if matches!(
             spec.kind,
             EffectChoiceKind::SacrificeAndDiscardCard
+                | EffectChoiceKind::SacrificePermanentsAndDiscardNamed { .. }
                 | EffectChoiceKind::ReturnTappedCreature
                 | EffectChoiceKind::UntapCreatures(_)
         ) || spec.kind.additional_life_payment().is_some()
@@ -1191,6 +1231,7 @@ impl Game {
                 | EffectChoiceKind::ExileGraveyardSymbols { .. }
                 | EffectChoiceKind::SacrificePermanents(_)
                 | EffectChoiceKind::ReturnSnowLands(_)
+                | EffectChoiceKind::ReturnBasicLands(_)
                 | EffectChoiceKind::ReturnLands(_)
         ) {
             let purpose = self.funding_purpose(&goal);
@@ -1273,6 +1314,7 @@ impl Game {
                         | EffectChoiceKind::SacrificeDifferentNames(_)
                         | EffectChoiceKind::SacrificePermanents(_)
                         | EffectChoiceKind::ReturnSnowLands(_)
+                        | EffectChoiceKind::ReturnBasicLands(_)
                         | EffectChoiceKind::ReturnLands(_)
                 )
             {
@@ -1342,6 +1384,7 @@ impl Game {
                 | EffectChoiceKind::ExileGraveyardSymbols { .. }
                 | EffectChoiceKind::SacrificePermanents(_)
                 | EffectChoiceKind::ReturnSnowLands(_)
+                | EffectChoiceKind::ReturnBasicLands(_)
                 | EffectChoiceKind::ReturnLands(_)
         ) {
             let mut selected = a
@@ -1491,6 +1534,7 @@ impl Game {
             EffectChoiceKind::SacrificePermanents(n)
             | EffectChoiceKind::TapPermanents(n)
             | EffectChoiceKind::ReturnSnowLands(n)
+            | EffectChoiceKind::ReturnBasicLands(n)
             | EffectChoiceKind::ReturnLands(n)
             | EffectChoiceKind::ExileHandCardsOfColor { count: n, .. } => Some(n as usize),
             _ => None,
@@ -1548,7 +1592,18 @@ impl Game {
                 !group[..index].contains(&object)
                     && self.additional_candidate(spec, a.item.controller, source, object)
             }));
+            assert!(discard_group_matches(self, spec.kind, group));
             let cards = group.iter().map(|object| object.card).collect::<Vec<_>>();
+            a.item.paid_additional_cost = Some(Box::new(self.discard_cost_batch(&cards)));
+            a.additional_paid = true;
+            return;
+        }
+        if spec.kind == EffectChoiceKind::DiscardRandomCard {
+            let mut cards = Vec::with_capacity(1);
+            self.select_random_hand_cards(a.item.controller, 1, &mut cards);
+            cards
+                .first()
+                .or_rollback("random discard requires a card in hand");
             a.item.paid_additional_cost = Some(Box::new(self.discard_cost_batch(&cards)));
             a.additional_paid = true;
             return;
@@ -1721,7 +1776,7 @@ impl Game {
             a.additional_paid = true;
             return;
         }
-        if let Some((amount, require_snow)) = spec.kind.return_land_group() {
+        if let Some((amount, land_filter)) = spec.kind.return_land_group() {
             let group = a
                 .additional_group
                 .as_deref()
@@ -1729,7 +1784,7 @@ impl Game {
             assert_eq!(group.len(), amount as usize);
             assert!(group.iter().enumerate().all(|(i, &object)| {
                 !group[..i].contains(&object)
-                    && land_return_candidate(self, a.item.controller, object, require_snow)
+                    && land_return_candidate(self, a.item.controller, object, land_filter)
             }));
             let ids: Vec<_> = group.iter().map(|object| object.card).collect();
             let events = self.move_objects_raw(&ids, Zone::Hand);
@@ -1771,7 +1826,10 @@ impl Game {
                     )
                     .or_rollback("legal sacrifice group");
                 a.item.paid_additional_cost = Some(Box::new(paid));
-            } else if matches!(spec.kind, EffectChoiceKind::SacrificePermanents(_)) {
+            } else if matches!(
+                spec.kind.payment_kind(),
+                EffectChoiceKind::SacrificePermanents(_)
+            ) {
                 assert!(
                     self.sacrifice_cost_batch_events_caused_by(&sacrifices, from_white_spell)
                         .is_some(),
@@ -2007,6 +2065,7 @@ impl Game {
             | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
             | EffectChoiceKind::KeepOneOfKindsThenSacrificeOthers(_)
             | EffectChoiceKind::SacrificeDeclaredCombatants
+            | EffectChoiceKind::SacrificeCurrentCombatant
             | EffectChoiceKind::KeepNonlandTypesThenSacrifice { .. }
             | EffectChoiceKind::KeepNonlandThenReturnOthers
             | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
@@ -2054,6 +2113,7 @@ impl Game {
             | EffectChoiceKind::ExileGraveyardAsCostMatching(_)
             | EffectChoiceKind::SacrificeManaValue { .. }
             | EffectChoiceKind::DiscardHand
+            | EffectChoiceKind::DiscardRandomCard
             | EffectChoiceKind::DiscardCards(_)
             | EffectChoiceKind::DiscardXCards(Some(_))
             | EffectChoiceKind::DiscardOneMatchingOr { .. }
@@ -2106,12 +2166,14 @@ impl Game {
             | EffectChoiceKind::SacrificeDifferentNames(_)
             | EffectChoiceKind::SacrificePermanents(_)
             | EffectChoiceKind::ReturnSnowLands(_)
+            | EffectChoiceKind::ReturnBasicLands(_)
             | EffectChoiceKind::ReturnLands(_)
             | EffectChoiceKind::SacrificeForGenericReduction
             | EffectChoiceKind::SacrificeForGenericReductionBy(_)
             | EffectChoiceKind::TapForGenericReduction
             | EffectChoiceKind::ExileHandForGenericReduction(_)
             | EffectChoiceKind::ExileHandCardsOfColor { .. }
+            | EffectChoiceKind::SacrificeSnowLand
             | EffectChoiceKind::SacrificeCreaturesExceptSubtype(_)
             | EffectChoiceKind::SacrificeRange { .. }
             | EffectChoiceKind::RemoveCreatureCounters(_)
@@ -2125,6 +2187,8 @@ impl Game {
             | EffectChoiceKind::TapAnyUntappedPermanents
             | EffectChoiceKind::ExileGraveyardLinkedPositiveX(_)
             | EffectChoiceKind::DiscardXCards(None)
+            | EffectChoiceKind::DiscardTwoIncludingSubtype(_)
+            | EffectChoiceKind::ExileXGraveyardCards
             | EffectChoiceKind::TapXPermanents
             | EffectChoiceKind::UntapLands { .. }
             | EffectChoiceKind::HandExileCopy
@@ -2144,6 +2208,7 @@ impl Game {
             | EffectChoiceKind::CloakFromHand
             | EffectChoiceKind::TurnControlledCreatureFaceUp
             | EffectChoiceKind::SacrificeAndDiscardCard
+            | EffectChoiceKind::SacrificePermanentsAndDiscardNamed { .. }
             | EffectChoiceKind::TransformPermanent(_)
             | EffectChoiceKind::AttemptTransformPermanent(_)
             | EffectChoiceKind::ReturnCombatDamageContributor
@@ -2315,6 +2380,7 @@ impl Game {
                             Instruction::DamageScaled(amount)
                             | Instruction::DamageAllTargetsScaled(amount)
                             | Instruction::GainLifeScaled(_, amount)
+                            | Instruction::AddManaSplitScaled { amount, .. }
                             | Instruction::ExileTopPlayScaled { amount, .. } => {
                                 amount.any_leaf(|leaf| {
                                     matches!(leaf, AmountValue::SacrificeCostManaValueWithBonus(_))

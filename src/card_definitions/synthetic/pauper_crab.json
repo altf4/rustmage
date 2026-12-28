@@ -1,0 +1,14 @@
+{
+  "name": "@token/pauper-crab",
+  "catalogue_id": 15264,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "11127fb47c55c6da22c8bfaf2696febdfb655083709126d9b51e260189a74e44",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/CrabToken.java",
+  "java_sha256": "64dc9169ccd5553b5d42801ac3d1499b3b8604fdc27694ee4e69746aa43a218b",
+  "xmage_dependencies": [],
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/creation.rs::tokens_and_secondary_effects_resolve"
+}

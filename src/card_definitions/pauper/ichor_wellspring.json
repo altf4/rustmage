@@ -1,0 +1,49 @@
+{
+  "name": "Ichor Wellspring",
+  "catalogue_id": 15317,
+  "oracle_id": "5b5ef43b-13fd-4461-8d2d-18be65e9a790",
+  "facts_sha256": "2f421d9811b36e5a0f2d182a1c41c764fa27148fbc6feeb731f2ee2a8a82ae08",
+  "physical_metadata_sha256": "eed0443b912a7c9a44f39a88a94907ec7c7f8ad6fd657886de4a6c3a30659127",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/i/IchorWellspring.java",
+  "java_sha256": "a9bdbf8e4701d98d38d02ebdbf3676216783ffd8bf80a19967ba9b64c4040a70",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldOrDiesSourceTriggeredAbility.java",
+      "sha256": "cc63649c52975b7de190b2f45fda8f94e462716367c82fa8064cd51314ce08c0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "1ccdb407-ac8f-4736-89d3-ab0d086096ea",
+    "set": "c21",
+    "collector_number": "245",
+    "uri": "https://scryfall.com/card/c21/245/ichor-wellspring?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1ccdb407-ac8f-4736-89d3-ab0d086096ea",
+    "type_line": "Artifact",
+    "oracle_text_sha256": "e4bf9909a8a6ea954ed19c53f23563407e79bb95939937099bb2d7e68ddb6cdf",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/permanents2.rs::life_and_draw_abilities_distinguish_payments_entry_and_graveyard_triggers"
+}

@@ -1,0 +1,59 @@
+{
+  "name": "Drossforge Bridge",
+  "catalogue_id": 13460,
+  "oracle_id": "44b83535-fdbf-4307-bf53-ca20470a768d",
+  "facts_sha256": "9b139fe30402583f7217e999426475958e3ccacf271ee37b5f1fd0c70bc4d1d7",
+  "physical_metadata_sha256": "17f6828160dca9a30e01d19fa8f26687122306a6bbc367a22c75edac996075fb",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DrossforgeBridge.java",
+  "java_sha256": "110b4442b03a9f02d0dc037fec0d35b4a4c7c989d5e61069abe1afa010a2d165",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/IndestructibleAbility.java",
+      "sha256": "a15d29ac3de3ff567bc597760c30e431b7f039f605ce7e462ede4e9f55790400"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlackManaAbility.java",
+      "sha256": "c7c69b99a3cc42aa1be3926c5f631440e6a34cb0156dd5065ab32204e954d28f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/RedManaAbility.java",
+      "sha256": "1648a5c546271d42dd7cb1e3b988d6be224431812867755b96dd633593a5b8ee"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "5b46b8d8-723a-4752-b97d-29ef83bd294c",
+    "set": "mh2",
+    "collector_number": "246",
+    "uri": "https://scryfall.com/card/mh2/246/drossforge-bridge?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5b46b8d8-723a-4752-b97d-29ef83bd294c",
+    "type_line": "Artifact Land",
+    "oracle_text_sha256": "b8580244d632a6d924239a09918df750e0f0d8c8ccbb2cda5d82b35bd595b5cf",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/lands.rs::artifact_lands_have_their_printed_entry_mana_and_indestructibility"
+}

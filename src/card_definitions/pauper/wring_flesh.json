@@ -1,0 +1,54 @@
+{
+  "name": "Wring Flesh",
+  "catalogue_id": 13815,
+  "oracle_id": "45bb536c-c173-4b6e-a5a8-354c74fd93a1",
+  "facts_sha256": "4199125378faf6d3bc632772cae971898ef67afbea411e3241e9de2a2991ed2e",
+  "physical_metadata_sha256": "ee08f78c8a0f10ba7b59b518b537e7d02a89cdd69d6321f837a7b4ccf06c59b4",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WringFlesh.java",
+  "java_sha256": "21656d9cb473931faeb5f9d5b951a97388bcdfeaa57b45d7987a636e178d74ca",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d6b77692-08aa-40b6-b21b-c29a2dc87709",
+    "set": "m14",
+    "collector_number": "122",
+    "uri": "https://scryfall.com/card/m14/122/wring-flesh?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d6b77692-08aa-40b6-b21b-c29a2dc87709",
+    "type_line": "Instant",
+    "oracle_text_sha256": "be85b9ff28b5df27d4512a6f4cf4dae340ab00af6f4cff13df902834fa2f73ca",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/combat_spells.rs::targeted_changes_expire_and_respect_secondary_effects"
+}

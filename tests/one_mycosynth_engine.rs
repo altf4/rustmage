@@ -454,3 +454,48 @@ fn reciprocal_artifact_and_land_effects_follow_source_timestamps() {
         assert_eq!(game.object_view(creature).kinds & 2 != 0, !older_toph);
     }
 }
+
+#[test]
+fn spell_types_match_kinds_or_subtypes_and_counter_to_the_owner_library() {
+    const ANSWER: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(TargetRule::SpellTypes {
+                kinds: 1,
+                subtypes: &["Aura"],
+                excluded_subtypes: &["Dragon"],
+                targets_controlled_permanent: false,
+            }),
+            &[Instruction::CounterToLibraryTop],
+        ),
+        ..CardRules::EMPTY
+    };
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(opt, &ANSWER)]);
+    let p = Player::P0;
+    let q = Player::P1;
+    for (name, legal) in [
+        ("Pacifism", true),
+        ("Grizzly Bears", true),
+        ("Shivan Dragon", false),
+        ("Shock", false),
+    ] {
+        let mut g = scenario(p);
+        let body = put(&mut g, q, "Hill Giant", Zone::Battlefield);
+        let victim = put(&mut g, p, name, Zone::Hand);
+        let answer = spawn(&mut g, q, opt, Zone::Hand);
+        cast(
+            &mut g,
+            victim,
+            matches!(name, "Pacifism" | "Shock").then_some(Target::Card(body)),
+        );
+        act(&mut g, Action::Pass);
+        if legal {
+            cast(&mut g, answer, Some(Target::Spell(victim)));
+            settle(&mut g);
+            assert_eq!(g.top_library_card(p), Some(victim));
+            assert_eq!(g.object_view(answer).zone, Zone::Graveyard);
+        } else {
+            reject(&mut g, Action::AnnounceCast { card: answer });
+        }
+    }
+}

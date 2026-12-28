@@ -1,0 +1,54 @@
+{
+  "name": "Vapor Snag",
+  "catalogue_id": 14332,
+  "oracle_id": "a1408bae-ed5f-4837-a1a7-438dc30a2786",
+  "facts_sha256": "3ab352de5f1ac1dffc00c9ae41a5846a919c99e256e222b3bcf33e9e62064622",
+  "physical_metadata_sha256": "5d4ee0e44c6b5c12a18b715b83eaf33912c1f0bff8067eece064528bc1092046",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/v/VaporSnag.java",
+  "java_sha256": "6424e36b8ff3b0209b20ece3d9fa8ca77c4b749bb6639d4fbb9036935b8fc1cc",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeTargetControllerEffect.java",
+      "sha256": "12bf0d00a38e53030af5341f700a3727cfe8dff85ad6a4e0f406b64fe9b1d745"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "59f26d0a-e9f3-442f-b5c6-8016cf736432",
+    "set": "mm2",
+    "collector_number": "66",
+    "uri": "https://scryfall.com/card/mm2/66/vapor-snag?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/59f26d0a-e9f3-442f-b5c6-8016cf736432",
+    "type_line": "Instant",
+    "oracle_text_sha256": "634eb6b41e5bf077b20c1f3e2b7005d53cf2cec7f2d112806ca2bd7061fbeb7b",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

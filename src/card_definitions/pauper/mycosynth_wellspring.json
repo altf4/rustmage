@@ -1,0 +1,59 @@
+{
+  "name": "Mycosynth Wellspring",
+  "catalogue_id": 15336,
+  "oracle_id": "9ec43ec6-b625-4be8-8f79-3679e6657dbc",
+  "facts_sha256": "3c9b49d8f2b8598e63c0e04ed940aed1ccbe1b7be1bc2491885bda2d7cd6a114",
+  "physical_metadata_sha256": "494c042f147c5c0bb2270f6ffd2afabc5231b76371633cd4b8e21d98ad3284eb",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MycosynthWellspring.java",
+  "java_sha256": "bec8310599e2bb16b8f3a401bab651566523ae42c22488c6584dfd77fd8bd856",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldOrDiesSourceTriggeredAbility.java",
+      "sha256": "cc63649c52975b7de190b2f45fda8f94e462716367c82fa8064cd51314ce08c0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutInHandEffect.java",
+      "sha256": "d627ed22804c7861e4c4eba4a79711c429ab9a5ca2a975c26a0e174eca75a97a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c11c16ff-1786-4426-86b0-d7beb7a71798",
+    "set": "c21",
+    "collector_number": "252",
+    "uri": "https://scryfall.com/card/c21/252/mycosynth-wellspring?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c11c16ff-1786-4426-86b0-d7beb7a71798",
+    "type_line": "Artifact",
+    "oracle_text_sha256": "de4d970b876ac100e48552b6a3526ebeb363c0e749fa28bc6e30ec13a097c7f8",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/permanents2.rs::tutors_restrict_the_search_and_honor_the_destination"
+}

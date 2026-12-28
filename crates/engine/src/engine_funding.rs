@@ -804,12 +804,12 @@ fn reserve_obligations<W: CharacteristicWorld + ?Sized>(
                     world, goal.actor, reference, spec.kind,
                 );
         }
-        if let Some((_, require_snow)) = spec.kind.return_land_group() {
+        if let Some((_, land_filter)) = spec.kind.return_land_group() {
             return additional_costs::land_return_candidate(
                 world,
                 goal.actor,
                 reference,
-                require_snow,
+                land_filter,
             );
         }
         object.is_some_and(|o| {
@@ -847,6 +847,7 @@ fn reserve_obligations<W: CharacteristicWorld + ?Sized>(
                     || world.colors(reference.card),
                     || world.legendary(reference.card),
                     || world.suspected(reference.card),
+                    || world.snow(reference.card),
                 )
         })
     })
@@ -1120,6 +1121,8 @@ impl<'g> FundingState<'g> {
             }
             ManaProduction::DistinctCreaturePowers => ManaProduction::any_color(u32::MAX),
             ManaProduction::LinkedExileCardColor
+            | ManaProduction::LandManaColors { .. }
+            | ManaProduction::BasicLandManaColors
             | ManaProduction::SourceColorsWithOtherActivation
             | ManaProduction::SourceColors
             | ManaProduction::CommanderIdentity
@@ -1182,8 +1185,7 @@ impl<'g> FundingState<'g> {
         let needs_convoke_resources = matches!(purpose, mana_lots::Purpose::Spell(spell) if convoke::potential(self, spell.card, spell.cast_from_exile));
         self.convoke |= needs_convoke_resources;
         let needs_improvise_resources = matches!(purpose, mana_lots::Purpose::Spell(spell) if improvise::potential(self, spell.card));
-        let needs_delve_resources =
-            matches!(purpose, mana_lots::Purpose::Spell(_)) && delve::potential(self);
+        let needs_delve_resources = matches!(purpose, mana_lots::Purpose::Spell(spell) if delve::potential(self, spell.card));
         if self.activation_tap_payment.is_none()
             && !needs_convoke_resources
             && !needs_improvise_resources
@@ -1513,6 +1515,7 @@ impl<'g> FundingState<'g> {
                             | EffectChoiceKind::SacrificeRange { .. }
                             | EffectChoiceKind::SacrificePermanents(_)
                             | EffectChoiceKind::ReturnSnowLands(_)
+                            | EffectChoiceKind::ReturnBasicLands(_)
                             | EffectChoiceKind::ReturnLands(_)
                             | EffectChoiceKind::ExileGraveyardRange { .. }
                             | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
@@ -1675,6 +1678,9 @@ impl<'g> FundingState<'g> {
             .and_then(|(r, _)| self.resources.iter().find(|s| s.id == r.card));
         (self.cast_costs.is_some()
             || self.cost_group.as_ref().is_none_or(|(spec, group)| {
+                if !additional_costs::discard_group_matches(self, spec.kind, group) {
+                    return false;
+                }
                 if matches!(
                     spec.kind.payment_kind(),
                     EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
@@ -1697,20 +1703,20 @@ impl<'g> FundingState<'g> {
                         })
                     });
                 }
-                if let Some((amount, require_snow)) = spec.kind.return_land_group() {
+                if let Some((amount, land_filter)) = spec.kind.return_land_group() {
                     let eligible = |object| {
                         additional_costs::land_return_candidate(
                             self,
                             goal.actor,
                             object,
-                            require_snow,
+                            land_filter,
                         )
                     };
                     if !group.iter().copied().all(eligible) {
                         return false;
                     }
                     let amount = amount as usize;
-                    return require_snow
+                    return land_filter == crate::cards::LandReturnFilter::Snow
                         || group.len() == amount
                         || (group.len() < amount
                             && self
@@ -1750,6 +1756,7 @@ impl<'g> FundingState<'g> {
                             || ability_world::CharacteristicWorld::colors(self, r.card),
                             || ability_world::CharacteristicWorld::legendary(self, r.card),
                             || ability_world::CharacteristicWorld::suspected(self, r.card),
+                            || ability_world::CharacteristicWorld::snow(self, r.card),
                         )
                 })
             }))
@@ -1978,6 +1985,10 @@ impl<'g> FundingState<'g> {
                                 if ability_world::CharacteristicWorld::other_controlled_legendary_creature(self, self.reference(source.id), target.id) => {
                                     keywords = keywords.union(grant);
                                 }
+                            StaticAbilityFragment::ControlledMulticoloredCreatureKeywords(grant)
+                                if ability_world::CharacteristicWorld::controlled_multicolored_creature(self, self.reference(source.id), target.id) => {
+                                    keywords = keywords.union(grant);
+                                }
                             StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords {
                                 condition,
                                 keywords: grant,
@@ -2131,6 +2142,12 @@ impl<'g> FundingState<'g> {
             ActivationGuard::SourceAttackedThisTurn | ActivationGuard::Boast => {
                 ability_evaluation::attacked(self.game, self.reference(source))
             }
+            ActivationGuard::ControlTotalCreaturePowerAtLeast(minimum) => {
+                activations::controlled_total_creature_power(self, actor) >= i128::from(minimum)
+            }
+            ActivationGuard::DiscardedThisTurn => {
+                self.game.state.players[actor.index()].cards_discarded_this_turn > 0
+            }
             ActivationGuard::ControlCreatureToughnessAtLeast(minimum) => {
                 activations::controls_tough_creature(self, actor, minimum)
             }
@@ -2169,6 +2186,10 @@ impl<'g> FundingState<'g> {
                 }) >= STARTING_LIFE + i128::from(extra)
             }
             ActivationGuard::OwnTurn => self.active == actor,
+            ActivationGuard::OwnUpkeep => {
+                self.active == actor && self.game.state.step == Step::Upkeep
+            }
+            ActivationGuard::EndCombat => self.game.state.step == Step::EndCombat,
             ActivationGuard::OwnTurnAfterOpponentLifeLoss => {
                 self.active == actor && self.life_lost[actor.other().index()] > 0
             }
@@ -2542,13 +2563,12 @@ impl<'g> FundingState<'g> {
                     None,
                 );
             }
-            if tap_ready
-                && proposed.is_none_or(|a| matches!(a, Action::AnnounceGrantedManaTemplate { .. }))
-            {
+            if proposed.is_none_or(|a| matches!(a, Action::AnnounceGrantedManaTemplate { .. })) {
                 for (grant, index) in query.mana_templates(id).take(sources::MAX_GRANTS) {
                     let giver = grant.granting_card;
                     let ability = giver.activation(index);
                     if !ordinary_mana::activation(giver,index,ability)
+          || ability.cost.tap && !tap_ready
           || ability.cost.sacrifice && self.sacrifice_payment_prohibited(id)
           || ability.cost.life!=0 && !simple_life
           || i128::from(ability.cost.life)+i128::from(extra_life)>self.life.max(0)
@@ -3265,6 +3285,17 @@ impl<'g> FundingState<'g> {
             Some((_, ManaFollowup::GainLifeIfControlsAny { filters, amount }, _)) => {
                 if self.controls_any_permanent_matching(self.actor, filters) {
                     self.visit_projected_life_gains(&[(self.actor, u16::from(amount))], emit)
+                } else {
+                    emit(&self)
+                }
+            }
+            Some((source, ManaFollowup::SacrificeWithoutCounter(kind), _)) => {
+                if self.reference(source.card) == source
+                    && self.object(source.card).controller == self.actor
+                    && self.counter_count(source.card, kind) == 0
+                    && !self.sacrifice_prohibited(source.card)
+                {
+                    self.cost_departures(&[source], Zone::Graveyard, emit)
                 } else {
                     emit(&self)
                 }
@@ -4162,6 +4193,7 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::CannotBeBlockedBySubtype(_)
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesOfColor(_)
                         | StaticAbilityFragment::OnlyBlockedByCreaturesOfSubtype(_)
+                        | StaticAbilityFragment::ForbiddenBlocker(_)
                         | StaticAbilityFragment::AttachedCreatureUnblockable
                         | StaticAbilityFragment::CanOnlyBlockOrBeBlockedBySubtype(_)
                         | StaticAbilityFragment::CanBlockOnlyFlying
@@ -4421,6 +4453,8 @@ impl<'g> FundingState<'g> {
                 let fixed = match recipe {
                     ManaProduction::ColorsAmongControlledPermanents
                     | ManaProduction::ControlledLandManaTypes { .. }
+                    | ManaProduction::LandManaColors { .. }
+                    | ManaProduction::BasicLandManaColors
                     | ManaProduction::ChosenColor
                     | ManaProduction::ChosenColorAmount(_)
                     | ManaProduction::CommanderIdentity
@@ -4761,6 +4795,7 @@ impl<'g> FundingState<'g> {
                                     ability.mana_followup(),
                                     Some(
                                         ManaFollowup::Place { amount: 1.., .. }
+                                            | ManaFollowup::SacrificeWithoutCounter(_)
                                             | ManaFollowup::DamageController(_)
                                             | ManaFollowup::GainLife(_)
                                             | ManaFollowup::GainLifeIfControlsAny { .. }
@@ -4772,7 +4807,8 @@ impl<'g> FundingState<'g> {
         }
         // A later mana sacrifice may both add graveyard payment resources and
         // change whether delve is granted. Battlefield mana alone is no bound.
-        if matches!(self.purpose, mana_lots::Purpose::Spell(_)) && delve::potential(self) {
+        if matches!(self.purpose, mana_lots::Purpose::Spell(spell) if delve::potential(self, spell.card))
+        {
             return true;
         }
         if self.resources.iter().any(|r| {
@@ -5147,6 +5183,7 @@ impl<'g> FundingState<'g> {
                 | Action::PayRoomUnlock { payment }
                 | Action::PayPlot { payment }
                 | Action::PayForetell { payment }
+                | Action::PaySuspend { payment }
                 | Action::PayCompanion { payment }
                 | Action::PayResolutionMana { payment }
                 | Action::PayAttackCost { payment }
@@ -5905,7 +5942,7 @@ impl Game {
         let mut proposal = a.clone();
         proposal.harmonizer = Some(object);
         proposal.total_cost = Some(total);
-        if delve::potential(self) {
+        if delve::item_potential(self, &a.item) {
             proposal.add_cast_cost_clause(CastCostClause::Mana);
         }
         if let Some(reference) = object {
@@ -6446,6 +6483,21 @@ impl Game {
             else {
                 return false;
             };
+            if let EffectChoiceKind::PayLife(amount) = spec.kind {
+                let life = i128::from(amount);
+                if self.state.players[a.item.controller.index()].life < life
+                    || !life_loss::cost_payment_allowed(
+                        self,
+                        life_loss::CostKind::item(&a.item),
+                        life,
+                    )
+                {
+                    return false;
+                }
+                let mut proposal = a.clone();
+                proposal.total_cost = Some(cost);
+                return self.additional_life_route_fundable(&proposal);
+            }
             let goal = FundingGoal {
                 actor: a.item.controller,
                 required: cost.colored,
@@ -6457,7 +6509,9 @@ impl Game {
             if matches!(
                 spec.kind.payment_kind(),
                 EffectChoiceKind::TapPermanents(_)
+                    | EffectChoiceKind::SacrificePermanents(_)
                     | EffectChoiceKind::ReturnSnowLands(_)
+                    | EffectChoiceKind::ReturnBasicLands(_)
                     | EffectChoiceKind::ReturnLands(_)
                     | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
                     | EffectChoiceKind::ExileGraveyardCards(_)
@@ -7086,6 +7140,12 @@ impl Game {
         if self.state.announcing.is_some() || self.state.mana_announcement_stack.is_some() {
             return false;
         }
+        if let (StackKind::ActivatedAbility { ability }, Some(source)) =
+            (packet.kind, packet.source)
+            && !self.packet_turn_limit_available(packet, ability, source)
+        {
+            return false;
+        }
         let candidate = self.payment_announcement(packet.clone(), counters, Some(production), None);
         self.mana_cost_routes_fundable(candidate)
     }
@@ -7179,7 +7239,7 @@ impl Game {
                         .source
                         .is_some_and(|s| improvise::potential(self, s.card))));
         if (deferred_grant
-            || delve::potential(self)
+            || delve::item_potential(self, &announcement.item)
             || announcement
                 .conspire
                 .as_deref()
@@ -7209,7 +7269,7 @@ impl Game {
                 .additional_cost()
                 .is_some_and(|s| matches!(s.kind.payment_kind(), EffectChoiceKind::BlightCost(_)))
             || announcement.has_compound_sneak_cost()
-            || announcement.printed_alternative_tap_cost().is_some()
+            || announcement.printed_alternative_payment().is_some()
             || announcement.item.cast.is_some_and(|cast| {
                 matches!(
                     cast.method,
@@ -7458,6 +7518,8 @@ impl Game {
                 let payment = concrete_payment(payment);
                 emit(if request.foretell {
                     Action::PayForetell { payment }
+                } else if request.suspend_time.is_some() {
+                    Action::PaySuspend { payment }
                 } else {
                     Action::PayPlot { payment }
                 })
@@ -8245,6 +8307,7 @@ impl FundingState<'_> {
                                 let lki = matches!(followup, ManaFollowup::DamageController(_))
                                     .then_some(DamageSource {
                                         exile_damaged_if_dies_this_turn: false,
+                                        exile_damaged_creatures_only: false,
                                         reference: source.object,
                                         object: source.id,
                                         controller: source.facts.controller,

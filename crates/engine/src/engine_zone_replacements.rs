@@ -12,6 +12,14 @@ pub(super) fn affected_player(before: &ObjectView) -> Player {
     }
 }
 
+// Both payment previews and actual discards must account for the initial
+// exile. The madness trigger resolves after costs have been paid.
+pub(super) fn discard_with_madness(card: Card) -> bool {
+    legality_work::rows(card.triggers())
+        .iter()
+        .any(|trigger| trigger.condition.event() == TriggerCondition::Madness)
+}
+
 /// Check resolved replacements and granted abilities in the live or projected pre-move world.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn exile_on_battlefield_exit<W: CharacteristicWorld + ?Sized>(
@@ -1071,11 +1079,7 @@ impl Game {
         cause: Option<Player>,
     ) -> FrozenRules {
         let mut rules = self.freeze_zone_rules(before, Zone::Graveyard, cause);
-        rules.madness = before
-            .card
-            .triggers()
-            .iter()
-            .any(|trigger| trigger.condition.event() == TriggerCondition::Madness);
+        rules.madness = discard_with_madness(before.card);
         rules
     }
 
@@ -1553,6 +1557,7 @@ impl Game {
                 ZoneReplacementKind::Battlefield => Zone::Battlefield,
                 ZoneReplacementKind::DestructionShield
                 | ZoneReplacementKind::DestructionHeal
+                | ZoneReplacementKind::Regeneration { .. }
                 | ZoneReplacementKind::SacrificeAttachment { .. } => {
                     unreachable!("destruction replacement is not a zone-move plan")
                 }

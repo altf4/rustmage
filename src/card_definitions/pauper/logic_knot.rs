@@ -1,0 +1,15 @@
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Spell),
+        &[Instruction::CounterUnlessPayScaled {
+            amount: AmountValue::ChosenX,
+            exile: false,
+        }],
+    ),
+    extras: &CardExtras {
+        has_delve: true,
+        x_symbols: 1,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};

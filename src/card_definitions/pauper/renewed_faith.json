@@ -1,0 +1,59 @@
+{
+  "name": "Renewed Faith",
+  "catalogue_id": 16458,
+  "oracle_id": "aa4ecefa-808e-4706-af16-4ea5af9743fc",
+  "facts_sha256": "c0002bdee37c75440d6c676c87808ca9081d134f5bfb6cbc29bc57cabefe8e1d",
+  "physical_metadata_sha256": "64402abe8293f8b88f3ad7ab7dfdd07088124e25f668d437ff2c6cb1c20e3306",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/RenewedFaith.java",
+  "java_sha256": "90c5a8230761ff47c10068adf6d822756df78daaacaf081d302e57aa06ae60ce",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/CycleTriggeredAbility.java",
+      "sha256": "a320abe58d7fe90bdd908a013cc2064ac619ccb4e2815f7748e6b54f67fc5c40"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CyclingAbility.java",
+      "sha256": "ef482a6a01ae60a29d658b669d218e5a0c73bc6ef618b2d0c93b287cf5fe753c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "a7d66dd3-330f-4b12-81f6-52d7a31013a9",
+    "set": "dmr",
+    "collector_number": "23",
+    "uri": "https://scryfall.com/card/dmr/23/renewed-faith?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a7d66dd3-330f-4b12-81f6-52d7a31013a9",
+    "type_line": "Instant",
+    "oracle_text_sha256": "42022b5d1b323acb1200c6d7413ae7effe8a1eb591c312e08e20c1b512d9236e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/bonus_spells.rs::a_cycled_spell_targets_on_its_trigger_and_resolves_before_the_draw"
+}

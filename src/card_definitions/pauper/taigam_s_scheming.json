@@ -1,0 +1,44 @@
+{
+  "name": "Taigam's Scheming",
+  "catalogue_id": 15004,
+  "oracle_id": "d9c57520-9827-4b8b-8f81-43cca4227c60",
+  "facts_sha256": "128e2ef622f2ccfa0b3f1f7bde7cc5bc3ada600df7ff1b0233cee9d926c901e1",
+  "physical_metadata_sha256": "882e71dd068b0a2d274a29218ed66c44135834f0364edb50fba053c98b7b1696",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TaigamsScheming.java",
+  "java_sha256": "54cd74cce47d546c4114921280b247b899af14379a4168db83a67645ba2f7897",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/SurveilEffect.java",
+      "sha256": "9c03dc52b3cdc9493a32c2ecf56f4ecf48e1a6299bac040305e5277d60cdd7d1"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "87f4b533-7113-4b36-9c7a-e4cf798c88a9",
+    "set": "ktk",
+    "collector_number": "57",
+    "uri": "https://scryfall.com/card/ktk/57/taigams-scheming?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/87f4b533-7113-4b36-9c7a-e4cf798c88a9",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "49f87435571c9014975b108231e59de90398f04b580492be6b82acf7bfb35455",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

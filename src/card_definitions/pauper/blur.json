@@ -1,0 +1,54 @@
+{
+  "name": "Blur",
+  "catalogue_id": 16474,
+  "oracle_id": "00b36996-43c6-42a5-892c-c7c8864cf973",
+  "facts_sha256": "2cf6bff0e56c4f88ba26e947cec1052f1eb5bb2d3bc76b54528def0cc2ffe0d8",
+  "physical_metadata_sha256": "b7ea3a9c8b3e920eb69f59b2d1037b2ae9f100760920ad6b8e6190e961f1ef6c",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/Blur.java",
+  "java_sha256": "1f79925db807e34238eac0e44b75d734bcf7e8b514b9bf4751728e7a98212f6b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileThenReturnTargetEffect.java",
+      "sha256": "4217e01de7184be471a8a30f82298a81946260b08b239d049ab3b6700d034418"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetControlledCreaturePermanent.java",
+      "sha256": "7e4049282d7c129ce96024a1b6dc9a5b9eb0c79192307b3f53e791dc90fb719e"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "77a43413-3ab0-4ef6-83de-192a11d48f00",
+    "set": "clb",
+    "collector_number": "58",
+    "uri": "https://scryfall.com/card/clb/58/blur?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/77a43413-3ab0-4ef6-83de-192a11d48f00",
+    "type_line": "Instant",
+    "oracle_text_sha256": "a9e191243c8fab70297e4fdc8963c01ecc294ab6b4f185980a552a5ef3183fc3",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/motion.rs::blink_returns_a_new_object_and_keeps_its_printed_extras"
+}

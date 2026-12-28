@@ -1,0 +1,59 @@
+{
+  "name": "Rishadan Cutpurse",
+  "catalogue_id": 16648,
+  "oracle_id": "147e0e74-f76b-4f0a-951f-d39afdd72c02",
+  "facts_sha256": "67d58c6e20704b18d95a54be8585081919117e313f736cd51ba1806af7e31933",
+  "physical_metadata_sha256": "c0ce35f9ec22072263d34ff5a77885a9ab2cad9f68b2397e2a28a955765bc6ca",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/RishadanCutpurse.java",
+  "java_sha256": "4693bfb21c21751f85a63aee7e1510454d10ed4ed030b905f65ed3deba60359c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeOpponentsUnlessPayEffect.java",
+      "sha256": "192827a622d43fdbe7056b02a98f7e5817d54008d468f8a2fbe43a1838d204ef"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "947fc270-11e3-46cd-9086-e880a5845c79",
+    "set": "mmq",
+    "collector_number": "93",
+    "uri": "https://scryfall.com/card/mmq/93/rishadan-cutpurse?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/947fc270-11e3-46cd-9086-e880a5845c79",
+    "type_line": "Creature — Human Pirate",
+    "oracle_text_sha256": "081bf0ee78cf5d71f0994145bd9588317ca82ed271c77ec3959af6dfc7be2554",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered10.rs::cutpurse_lets_the_opponent_keep_a_permanent_for_one_mana"
+}

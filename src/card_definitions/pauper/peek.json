@@ -1,0 +1,54 @@
+{
+  "name": "Peek",
+  "catalogue_id": 16308,
+  "oracle_id": "873abbf4-c9b5-4b8f-8cd0-613cf3b9b1d5",
+  "facts_sha256": "6a90af28c391f5f890b5823abf4e95d64fb032eaf76f9f8fdd4a86bb00a9d06c",
+  "physical_metadata_sha256": "7b379bf7743118e9c297975455838a2f1bc85ce2a0642e70fb373738169e6500",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/Peek.java",
+  "java_sha256": "ca8336970a4639224146c8bd8ae23776857f9fb2b4ea9525f29b41ae2257c303",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookAtTargetPlayerHandEffect.java",
+      "sha256": "8a01bac4009188c9713f159867321fc18841797f9d3ba8fca6e89922f05d6003"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "869a6c06-eae5-418e-9a5c-26598a929416",
+    "set": "10e",
+    "collector_number": "94",
+    "uri": "https://scryfall.com/card/10e/94/peek?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/869a6c06-eae5-418e-9a5c-26598a929416",
+    "type_line": "Instant",
+    "oracle_text_sha256": "b9b6ebee42d17e858cbf4e3d4652229427c76fe30a2e69ece43fd277fed53d6e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/choices.rs::private_hand_inspection_precedes_the_draw"
+}

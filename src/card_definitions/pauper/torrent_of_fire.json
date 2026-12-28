@@ -1,0 +1,54 @@
+{
+  "name": "Torrent of Fire",
+  "catalogue_id": 15586,
+  "oracle_id": "00181784-9213-492a-ba8c-2028969b049e",
+  "facts_sha256": "a915d1a6f19793cdb9f1a519e374e18f3b2575a445e789b35d03eb68d3ee9b7f",
+  "physical_metadata_sha256": "5db1b7e83ae8da6feff0ff75cbe9655cb632cda4e5da0a8c69fb1124de43de68",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TorrentOfFire.java",
+  "java_sha256": "49190b4b6e70c8e14831016839db51b883a97a3ca0f0778d8cef2e3b7e3bc87e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/GreatestAmongPermanentsValue.java",
+      "sha256": "1fb2bb2baf97bbbf6aa1cf4669139b3d10d3fc3beb40a6f2c76fc403393fb299"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "feeee859-f64a-4cd8-be0b-ad60cff8812e",
+    "set": "scg",
+    "collector_number": "107",
+    "uri": "https://scryfall.com/card/scg/107/torrent-of-fire?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/feeee859-f64a-4cd8-be0b-ad60cff8812e",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "b1a6ae719a314af24fb392c0da2dea1ef68aef0f90d4137b08963a38bc524034",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/scaling.rs::counted_effects_look_at_live_objects_in_the_right_zone"
+}

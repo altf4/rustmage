@@ -1,0 +1,54 @@
+{
+  "name": "Serene Heart",
+  "catalogue_id": 16313,
+  "oracle_id": "f38b03dd-a200-48a6-ab65-fb2ac47456df",
+  "facts_sha256": "5fe5b6659c1535a9b1e54cea10bfb728456dd367c9da31e018abf4751953653f",
+  "physical_metadata_sha256": "e354573e753841f7fcbe237b3bd6e549bc8652e7e4f3aa40d06972f987c26f37",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SereneHeart.java",
+  "java_sha256": "0cfa3d14f4c6ba91c07ec1612017f7e8df5a4060cf6df0943dd8b200ca61f5dd",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyAllEffect.java",
+      "sha256": "ff52578966339bd976dc24cb1505f5862e3ee9b7b1abf41d2d8fac78cb43b48d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "aff19d9d-8069-4f8d-a81b-e2fcd94c13b3",
+    "set": "mir",
+    "collector_number": "242",
+    "uri": "https://scryfall.com/card/mir/242/serene-heart?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/aff19d9d-8069-4f8d-a81b-e2fcd94c13b3",
+    "type_line": "Instant",
+    "oracle_text_sha256": "379bfbddf3b40be80ed099a6b61e827ce360fe35212876ce010fb24a2ecc85aa",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/choices.rs::mass_enchantment_removal_distinguishes_auras"
+}

@@ -1,0 +1,59 @@
+{
+  "name": "Nagging Thoughts",
+  "catalogue_id": 16418,
+  "oracle_id": "e74c70be-2b70-4b04-9909-161d6f41a156",
+  "facts_sha256": "41f056b8211704c120368178076799483f27c018dac7d5031fd362bdd9eccd7a",
+  "physical_metadata_sha256": "e943c02c8d328a5cc87df6a9226363aee0ad0709eb37715d26b9c46cc912fc33",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/n/NaggingThoughts.java",
+  "java_sha256": "39f8c0b9106a219ceb30eada4a5b5fd7727667c84ef1ba398b1a4298b5f6ca93",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryAndPickControllerEffect.java",
+      "sha256": "04b0d04b69bfadc479e5237de62f058d4350086f1bba5bf577a7efc39735421e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MadnessAbility.java",
+      "sha256": "90553f9d8b2cb7814ea28f51b7a474daa06c23cbee50f3e34c82669de49efc54"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "a8a6d6e4-e91f-444f-9eed-88fceaf1a4b8",
+    "set": "soi",
+    "collector_number": "74",
+    "uri": "https://scryfall.com/card/soi/74/nagging-thoughts?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a8a6d6e4-e91f-444f-9eed-88fceaf1a4b8",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "6a37fd38b617eddfa62283604b3ac2ed3474bc5bb435c83cafe88050b870b97a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/library_spells.rs::private_selections_choose_cards_and_order_the_unseen_remainder"
+}

@@ -1,0 +1,64 @@
+{
+  "name": "Pit Scorpion",
+  "catalogue_id": 16177,
+  "oracle_id": "4804fc42-588c-487a-8ff7-bcc16749fc1f",
+  "facts_sha256": "b1c9c3e985c6e431f646c5910d2bddfcac290eaaa37bf6f111cb8a6bf08041ba",
+  "physical_metadata_sha256": "4a6b026fda9edc77d2ddae86213dc526e7942c54b9d2135ae31b17b7fd0fce19",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/PitScorpion.java",
+  "java_sha256": "f00ce89b7949a8d6bd5f05776eec9b8c8e4aadbd84bae926e44f4afb711ae97b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DealsDamageToAPlayerTriggeredAbility.java",
+      "sha256": "8ce1388ec527e9b620617b20d29ec57d57526b51037a12349a8cb9103adc8d57"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddPoisonCounterTargetEffect.java",
+      "sha256": "72b3c24c0e4c3f7f71a97e3a4990d066939f05be911fec8517f3bd2b073301d5"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "fe106ff1-cdc6-44cc-adb7-131203a05292",
+    "set": "5ed",
+    "collector_number": "187",
+    "uri": "https://scryfall.com/card/5ed/187/pit-scorpion?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fe106ff1-cdc6-44cc-adb7-131203a05292",
+    "type_line": "Creature — Scorpion",
+    "oracle_text_sha256": "eb690a450bae0164a488f011ba6f81e98611254f52e77b5fffdc1b0713f7b368",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered9.rs::poison_tracks_the_damaged_player"
+}

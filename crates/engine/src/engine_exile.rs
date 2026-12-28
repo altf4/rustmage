@@ -530,8 +530,15 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
 
-    pub(super) fn return_random_graveyard_card_to_hand(&mut self, player: Player) {
-        if let Some(id) = self.random_graveyard_cards(player, 1, |_| true).pop() {
+    pub(super) fn return_random_graveyard_card_to_hand(
+        &mut self,
+        player: Player,
+        filter: crate::cards::CastFilter,
+    ) {
+        if let Some(id) = self
+            .random_graveyard_cards(player, 1, |card| filter.matches(card))
+            .pop()
+        {
             self.move_object(id, Zone::Hand);
         }
     }

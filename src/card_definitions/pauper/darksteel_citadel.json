@@ -1,0 +1,49 @@
+{
+  "name": "Darksteel Citadel",
+  "catalogue_id": 13451,
+  "oracle_id": "8dc067bf-f78f-4ac4-b6e7-b305c42cf0bc",
+  "facts_sha256": "dbfc9c64496c44bba943a40026b117799df0320a655efd2c922c4643f3806db7",
+  "physical_metadata_sha256": "e07ce1f1307b840082507e8bfce6027ec4ca649f8f1ce6b4bebb8cdd18298547",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DarksteelCitadel.java",
+  "java_sha256": "1d1685ea1f59464a406b7f243373f1ecda0be66c8776123ab368de7a33828175",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/IndestructibleAbility.java",
+      "sha256": "a15d29ac3de3ff567bc597760c30e431b7f039f605ce7e462ede4e9f55790400"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/ColorlessManaAbility.java",
+      "sha256": "4987cb71ee89f496075de0f3a30824281e53300d701d9c7442230e7a7ec2e03a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "2ba7597d-6d76-45b8-b172-342999e401bd",
+    "set": "c21",
+    "collector_number": "285",
+    "uri": "https://scryfall.com/card/c21/285/darksteel-citadel?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2ba7597d-6d76-45b8-b172-342999e401bd",
+    "type_line": "Artifact Land",
+    "oracle_text_sha256": "a6e88629d3bd5c60842c9cc1c5bee971a3647bc4b69a5b4217150846071ced7c",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/lands.rs::artifact_lands_have_their_printed_entry_mana_and_indestructibility"
+}

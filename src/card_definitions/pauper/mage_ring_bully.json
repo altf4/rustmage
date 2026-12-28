@@ -1,0 +1,59 @@
+{
+  "name": "Mage-Ring Bully",
+  "catalogue_id": 14665,
+  "oracle_id": "a0b4fa95-4c61-40ff-b645-a1dbe8825750",
+  "facts_sha256": "9081fb2524decd16c40759b9cf3c890bd579f4c78a3d8c81b4298853e0e4db55",
+  "physical_metadata_sha256": "c06a4ccb23b1a43a4c92877ba960450bc8a8c30487e2db5d0671d576d5ec4806",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MageRingBully.java",
+  "java_sha256": "61d92d9cacf828981338eb634d6247691228785e08c3b77e921e37f9c5cd8114",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksEachCombatStaticAbility.java",
+      "sha256": "85243fdf02d35648e569259e01a901a2b356807971b1db74bb8d27153c6ae40d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ProwessAbility.java",
+      "sha256": "4841a6c5a32b09d6a63e326d29c8ce04f2fdad3575e1897f202cae110718c8a4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "1a129f22-dd7e-4b2c-a514-a2ac55bb5661",
+    "set": "ori",
+    "collector_number": "154",
+    "uri": "https://scryfall.com/card/ori/154/mage-ring-bully?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1a129f22-dd7e-4b2c-a514-a2ac55bb5661",
+    "type_line": "Creature — Human Warrior",
+    "oracle_text_sha256": "6d824a5007fa9e30b65e8ef43ea638ce5465ce60e5912341e0d4d027d9e97952",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics.rs::extra_blockers_and_combat_requirements_use_the_current_declaration"
+}

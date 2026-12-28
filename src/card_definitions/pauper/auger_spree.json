@@ -1,0 +1,54 @@
+{
+  "name": "Auger Spree",
+  "catalogue_id": 13734,
+  "oracle_id": "c0c96c7a-02d8-40cb-a08b-4a2a3b631eef",
+  "facts_sha256": "7310092e057ebb1f0c5552a74b5a8de8e07597cf181c521a666576e879749c8d",
+  "physical_metadata_sha256": "5640da8b7d75d4c251e3479aa58882060bc187e7ab839542a2dc12891e3bb85d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/AugerSpree.java",
+  "java_sha256": "13422974ffbee7ed3ed1f651e215430fce0f837fcb1578235ff8def13a765298",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f0d7413b-2ad3-4e8f-8728-5649f938d06e",
+    "set": "2x2",
+    "collector_number": "178",
+    "uri": "https://scryfall.com/card/2x2/178/auger-spree?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f0d7413b-2ad3-4e8f-8728-5649f938d06e",
+    "type_line": "Instant",
+    "oracle_text_sha256": "c8159337ea684d9050a352740bf408f2277a2cd2237579b023c6dd43f6a88ff5",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/combat_spells.rs::targeted_changes_expire_and_respect_secondary_effects"
+}

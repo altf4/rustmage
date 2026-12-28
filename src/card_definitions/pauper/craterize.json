@@ -1,0 +1,49 @@
+{
+  "name": "Craterize",
+  "catalogue_id": 14225,
+  "oracle_id": "2825f7b0-21a9-44e2-b81f-542686981107",
+  "facts_sha256": "d00c47616038fe2eb091cce451d02c8d880bb9aff4f533a1737923b2adace753",
+  "physical_metadata_sha256": "19ac6f14ae615a66a5de1614d39aeffdf58a57f71a1db50819c094ec28739919",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/Craterize.java",
+  "java_sha256": "0b545407d0e4c816f5c60b0b760bcbb4a3182c7af1ff5ed3759b15553309311a",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetLandPermanent.java",
+      "sha256": "c0beb7517ef08eb7d86e58f64cc0fa9faee438dc46405c3a48c61b2bb580f43b"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "e5459409-5103-4a97-a6fb-3e3ab896eb66",
+    "set": "m13",
+    "collector_number": "126",
+    "uri": "https://scryfall.com/card/m13/126/craterize?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e5459409-5103-4a97-a6fb-3e3ab896eb66",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "20d68ff49f253d20ede1c56ab0e8b8d718f94108b791fde0e30922bab4e2c070",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

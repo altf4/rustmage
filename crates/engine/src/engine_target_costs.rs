@@ -444,11 +444,9 @@ impl Game {
         if let Some((_, base)) = plan.chosen_x_exact_mana_value() {
             // A target of value v qualifies only at X = v. An optional target can
             // therefore change the price at v while leaving both neighbors unchanged.
-            self.visit_item_targets(&a.item, *base, |target| {
-                if let Target::Card(id) = target {
-                    let value = self.object_mana_value(id);
-                    cuts.extend([value, value.saturating_add(1)]);
-                }
+            // Use stack characteristics for spells, including the chosen X and copies.
+            self.visit_item_target_mana_values(&a.item, *base, |value| {
+                cuts.extend([value, value.saturating_add(1)]);
                 false
             });
         }

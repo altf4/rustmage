@@ -1,0 +1,59 @@
+{
+  "name": "Sudden Storm",
+  "catalogue_id": 16435,
+  "oracle_id": "32e915fb-3836-4bed-93b1-61c9c3951ad1",
+  "facts_sha256": "a497d7f333e0bb2ffdd06c69503583b1bedf8a0ace41b8965c22da3d4ca9060f",
+  "physical_metadata_sha256": "6a19847471f6e3e500a9e13959dbea335cdfebdff79de2e80a1a2ae4570ebfa7",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SuddenStorm.java",
+  "java_sha256": "cb4210baff4282ffa13bcb51a07eb9302af5aeef12abefdd3ac127189f78aa0c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DontUntapInControllersNextUntapStepTargetEffect.java",
+      "sha256": "4ebd8c13806fff20310cd47acca0f17f61e01d26e86cfda09675d7b17243cd23"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TapTargetEffect.java",
+      "sha256": "b5034a8802be9867ee395d5222aa4d7574fd79e9a2746ae746eb94cbc77139bb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "6beffc33-58fd-4364-b87b-d4573ecaf4bd",
+    "set": "bng",
+    "collector_number": "53",
+    "uri": "https://scryfall.com/card/bng/53/sudden-storm?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6beffc33-58fd-4364-b87b-d4573ecaf4bd",
+    "type_line": "Instant",
+    "oracle_text_sha256": "c0e7aaa82d36af35a5e71af3d72d4e032d8ebe774ccccce99e021c10951e5c52",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/library_spells.rs::sudden_storm_freezes_the_exact_targets_before_scrying"
+}

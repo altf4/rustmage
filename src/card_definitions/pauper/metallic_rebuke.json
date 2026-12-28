@@ -1,0 +1,59 @@
+{
+  "name": "Metallic Rebuke",
+  "catalogue_id": 14361,
+  "oracle_id": "c4920e95-a6fc-4373-a0d6-244f51851364",
+  "facts_sha256": "986664b911a5efa067b154e5bf040c230fce2a7caf49ab3c16f29a4b9e1af01d",
+  "physical_metadata_sha256": "172c60d4b6c98fc204ecb409c72f6b63aa4aadc0cd7f2d1a84ca253c2e00db63",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MetallicRebuke.java",
+  "java_sha256": "5c759b541beb42c22ed1507e463cd98435577be83da56049ffea6b3666ae52a3",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/GenericManaCost.java",
+      "sha256": "aa33b85567960c3a5eba6e72ee50b1ca29b7d26281235e3e1d4d5403f94029b5"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterUnlessPaysEffect.java",
+      "sha256": "5ffa921304ee0b483a705a1348d308bcfcbfd5f6093ab59e679b0d8f858a34e4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ImproviseAbility.java",
+      "sha256": "20dee13f2f560f33ef1f444aeb4b0796dc772b491e976ff6a71dfef8d9b8a996"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "34785944-7b51-48a9-855c-3e656cd78251",
+    "set": "2xm",
+    "collector_number": "59",
+    "uri": "https://scryfall.com/card/2xm/59/metallic-rebuke?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/34785944-7b51-48a9-855c-3e656cd78251",
+    "type_line": "Instant",
+    "oracle_text_sha256": "a66df473d6f116c41bb2ac2e99bd9e78341d167a139fcf82b56b68d8127abf8c",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counterspells.rs::counterspells_respect_spell_type_payment_and_secondary_effects"
+}

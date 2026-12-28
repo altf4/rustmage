@@ -1,0 +1,44 @@
+{
+  "name": "Tolarian Winds",
+  "catalogue_id": 16514,
+  "oracle_id": "686cce6e-18ec-45b0-8d2e-74fa353a905e",
+  "facts_sha256": "20c0fd5815faed294a965393755b298fcf0c6360187d4e43fdbb7ad13a3e7b92",
+  "physical_metadata_sha256": "e693fde69ab232286c21df78a6d57bdcad7ecfa1f81af241b220d63ae8d1cd5c",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TolarianWinds.java",
+  "java_sha256": "840acb1b2affddb633a0ccc7184da986be2c5bc362d6d09cdb666e4ab4837508",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardHandDrawSameNumberSourceEffect.java",
+      "sha256": "3e833459914e3843d5568e937e0d14e718211e0beef9de60ff7e85ab4b8275bd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3fdd9981-bb5e-450d-90c3-4405a7097939",
+    "set": "7ed",
+    "collector_number": "105",
+    "uri": "https://scryfall.com/card/7ed/105/tolarian-winds?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3fdd9981-bb5e-450d-90c3-4405a7097939",
+    "type_line": "Instant",
+    "oracle_text_sha256": "e09775ffe5f57177069ae50308b29f7fd75f2a8b7ee6a54510a7e9c9a58059a5",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/motion.rs::hand_and_graveyard_counts_follow_zone_changes"
+}

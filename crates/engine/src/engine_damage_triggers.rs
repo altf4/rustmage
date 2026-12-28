@@ -205,6 +205,7 @@ impl Game {
                 || matches!(
                     condition,
                     TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
+                        | TriggerCondition::SourceDealtDamageToCreature { .. }
                         | TriggerCondition::SourceDealtDamageToPlaneswalker
                         | TriggerCondition::SourceDealtDamageToOpponent
                 )
@@ -231,17 +232,17 @@ impl Game {
                 || self.has_trigger(reference.card, |ability| {
                     ability.condition.minimum_dealt_damage().is_some()
                 });
-            let wants_creatures = grants.clone().any(|condition| {
+            let creature_event = |condition| {
                 matches!(
                     condition,
                     TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
+                        | TriggerCondition::SourceDealtDamageToCreature { .. }
                 )
-            }) || self.has_trigger(reference.card, |ability| {
-                matches!(
-                    ability.condition.event(),
-                    TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
-                )
-            });
+            };
+            let wants_creatures = grants.clone().any(creature_event)
+                || self.has_trigger(reference.card, |ability| {
+                    creature_event(ability.condition.event())
+                });
             let walker = TriggerCondition::SourceDealtDamageToPlaneswalker;
             let wants_planeswalkers = grants.clone().any(|condition| condition == walker)
                 || self.has_trigger(reference.card, |ability| {
@@ -309,9 +310,20 @@ impl Game {
                 );
             for (index, ability, grant) in templates {
                 match ability.condition.event() {
-                    TriggerCondition::SourceDealtDamageToCreatureSubtype(subtype) => {
+                    condition @ (TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
+                    | TriggerCondition::SourceDealtDamageToCreature { .. }) => {
+                        let types: &[&str] = match &condition {
+                            TriggerCondition::SourceDealtDamageToCreatureSubtype(subtype) => {
+                                std::slice::from_ref(subtype)
+                            }
+                            TriggerCondition::SourceDealtDamageToCreature { any_subtype } => {
+                                any_subtype
+                            }
+                            _ => unreachable!(),
+                        };
                         for &recipient in &hit.creatures {
-                            if self.has_subtype(recipient.card, subtype)
+                            if (types.is_empty()
+                                || types.iter().any(|t| self.has_subtype(recipient.card, t)))
                                 && self.queue_trigger_from(&source, index, grant.map(Box::new))
                             {
                                 self.state.pending_trigger_mut().refer_objects([recipient]);
@@ -1239,6 +1251,7 @@ impl Game {
             matches!(
                 instruction,
                 Instruction::EventObjectDamageReceivedPlayers(_)
+                    | Instruction::DamagePlayersScaled(PlayerSet::EventObjectController, _)
             )
         }) {
             self.bind_trigger_damage_actor(recipient);

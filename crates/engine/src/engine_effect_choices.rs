@@ -708,6 +708,12 @@ impl Game {
         {
             return false;
         }
+        if choice.kind == EffectChoiceKind::SacrificeCurrentCombatant
+            && ability_evaluation::attacker(self, object.card).is_none()
+            && !ability_evaluation::blocking(self, object.card)
+        {
+            return false;
+        }
         if choice.kind == EffectChoiceKind::SacrificeCombatDamageDealer
             && self.live_combat_damage_dealer(
                 &match self.state.resolving.as_ref() {
@@ -2117,15 +2123,13 @@ impl Game {
         maximum: u64,
         skip: usize,
         follow_up: HandEntryFollowUp,
+        tapped: bool,
     ) -> bool {
         // HandPermanent always retains its private optional phase even when empty.
         // Eligibility never changes the public phase or mandatory choice quota.
         let pending = self.start_effect_choice_inner(
             item,
-            EffectChoiceKind::HandPermanent {
-                maximum,
-                tapped: false,
-            },
+            EffectChoiceKind::HandPermanent { maximum, tapped },
             PlayerSet::Controller,
             evidence::cost(0).filter,
             1,
@@ -6223,7 +6227,11 @@ impl Game {
             kind: match choice.kind {
                 // Existing public candidates show the available sacrifices.
                 EffectChoiceKind::SacrificeMatchingCardTypes(_) => EffectChoiceKind::Sacrifice,
-                EffectChoiceKind::ReturnTappedPermanentToHand => EffectChoiceKind::ReturnToHand,
+                EffectChoiceKind::ReturnTappedPermanentToHand
+                | EffectChoiceKind::FilteredCost {
+                    action: crate::cards::CostAction::ReturnToHand,
+                    ..
+                } => EffectChoiceKind::ReturnToHand,
                 EffectChoiceKind::ReturnGraveyardToHandExcept { kinds, .. } => {
                     EffectChoiceKind::ReturnGraveyardToHand { kinds }
                 }

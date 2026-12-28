@@ -1,0 +1,59 @@
+{
+  "name": "Lair Delve",
+  "catalogue_id": 16410,
+  "oracle_id": "8d7ce7b5-2e56-4060-9406-f700ce1fbb7d",
+  "facts_sha256": "2c554a54f1079e45cfc305c51bbff66f176263816b686df9d83c13564063635e",
+  "physical_metadata_sha256": "c15f05f5a25f83ab8133e8a98f92eab78b213579f88ac3e439843be46a219021",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/l/LairDelve.java",
+  "java_sha256": "a2d60ae58fbbe1cc92d4a25fb0bdedfb6ddd3fe6468cc843679c1d50e22f167b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/RevealLibraryPutIntoHandEffect.java",
+      "sha256": "55b908219b48ad0a758cd2661116d7963d26205a7f063bfca03059701d52366b"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/predicate/Predicates.java",
+      "sha256": "c5c8eea6d0ee1fb4d563abdf5045dce2dc779f9170cb8a476e07e0abdd9b8f98"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "604948d8-6224-45ca-9ebb-d716644bbfd0",
+    "set": "avr",
+    "collector_number": "184",
+    "uri": "https://scryfall.com/card/avr/184/lair-delve?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/604948d8-6224-45ca-9ebb-d716644bbfd0",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "2437d07c2f2264f88f0a33c1320a21419ddb823364645e99ac8a7f26fe8f072d",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/library_spells.rs::public_selections_reveal_the_pool_and_move_the_remainder"
+}

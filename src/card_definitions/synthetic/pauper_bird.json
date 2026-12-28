@@ -1,0 +1,13 @@
+{
+  "name": "@token/pauper-bird",
+  "catalogue_id": 15268,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "dd150a0c599d40b081d447f9b7cdff4d068bd0202280244b66f0e891e7051036",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/EnchantmentBirdToken.java",
+  "java_sha256": "08492a5e2e3590ab11a07b9c0b672d5792412174ccdb86796ba160f3c67d3a7b",
+  "xmage_dependencies": [],
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/creation.rs::tokens_and_secondary_effects_resolve"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Prized Statue",
+  "catalogue_id": 15348,
+  "oracle_id": "681fc668-cb26-4ba4-a915-48ddfa2b9520",
+  "facts_sha256": "9cf52fa8f4a8a83a152ff5b196b5ce3580c78011e76673b6278e1bc40541f045",
+  "physical_metadata_sha256": "10b0e5f5bdc1fdd725d3702eef2606a2c57693602a071b1acf53f19ad0a7ec2a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/PrizedStatue.java",
+  "java_sha256": "2301e2044e8568dce3a09e07150ed5b47208a2d4a54f37e4993f2398c090df07",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldOrDiesSourceTriggeredAbility.java",
+      "sha256": "cc63649c52975b7de190b2f45fda8f94e462716367c82fa8064cd51314ce08c0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TreasureToken.java",
+      "sha256": "76bcec2847fbc47566c41b561b5bf8890073a94cc1da9cda19b369ff69782d2e"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "58a49829-c354-4823-8cc1-a159fc46c0d7",
+    "set": "clb",
+    "collector_number": "334",
+    "uri": "https://scryfall.com/card/clb/334/prized-statue?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/58a49829-c354-4823-8cc1-a159fc46c0d7",
+    "type_line": "Artifact",
+    "oracle_text_sha256": "bab068ebd614658de45021f8af112df4c42f9ef2028ae6b4ea0db77c876f8a75",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/permanents2.rs::entry_and_departure_token_triggers_make_the_expected_objects"
+}

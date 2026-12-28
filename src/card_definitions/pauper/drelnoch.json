@@ -1,0 +1,59 @@
+{
+  "name": "Drelnoch",
+  "catalogue_id": 15826,
+  "oracle_id": "c25465a9-a0f3-48be-8bdf-4aa861da7d3e",
+  "facts_sha256": "a0f897bb817e2c2fa653d81f878378ba0feb61da13373684aac57ca1fc6fb016",
+  "physical_metadata_sha256": "15cd24473d6bcb8f2ee2ba82ffa9ff484e5a6ab1cc78fba41302b7386174519a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/Drelnoch.java",
+  "java_sha256": "01334ed96328d5fc761ae169faffa92f49d34596d8e3859032980169cbfa7d5c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesBlockedSourceTriggeredAbility.java",
+      "sha256": "a6fd68a591f2a8b99d5d1d6fc52adfaee6ba12683b2a23aafece837c68f4c4fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "954a1e9c-ed2f-4774-b2b7-166052a5c59a",
+    "set": "csp",
+    "collector_number": "32",
+    "uri": "https://scryfall.com/card/csp/32/drelnoch?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/954a1e9c-ed2f-4774-b2b7-166052a5c59a",
+    "type_line": "Creature — Yeti Mutant",
+    "oracle_text_sha256": "1167786b2fce6bf6d88986f75ad78488d9ddee6242b8ac3fe1c9230a460a2ade",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered6.rs::combat_triggers_modify_the_attack_or_block"
+}

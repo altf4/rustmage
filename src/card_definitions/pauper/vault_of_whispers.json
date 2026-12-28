@@ -1,0 +1,44 @@
+{
+  "name": "Vault of Whispers",
+  "catalogue_id": 13530,
+  "oracle_id": "09496421-74e4-466a-9546-56f2a0c8eef4",
+  "facts_sha256": "09ba37878dd44312422b329e6ece257476dc46cf744b19d22a6acc605fd22e0c",
+  "physical_metadata_sha256": "5d7661984966989eed68bb290267a6178f05c94670c9ddb7093f0fabc4f19166",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/v/VaultOfWhispers.java",
+  "java_sha256": "f96a4b30f42a6b60a176e99a32f4e5ec939c047ff0f9331a3aae0b6a371ff969",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlackManaAbility.java",
+      "sha256": "c7c69b99a3cc42aa1be3926c5f631440e6a34cb0156dd5065ab32204e954d28f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "62d35729-de2c-44d8-b274-3eb2394563f3",
+    "set": "j25",
+    "collector_number": "780",
+    "uri": "https://scryfall.com/card/j25/780/vault-of-whispers?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/62d35729-de2c-44d8-b274-3eb2394563f3",
+    "type_line": "Artifact Land",
+    "oracle_text_sha256": "e3446c7d22984e1351857f3f0ab45968e28560005151f755d78cd03cd7234fdd",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/lands.rs::artifact_lands_have_their_printed_entry_mana_and_indestructibility"
+}

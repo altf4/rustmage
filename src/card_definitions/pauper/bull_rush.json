@@ -1,0 +1,54 @@
+{
+  "name": "Bull Rush",
+  "catalogue_id": 13741,
+  "oracle_id": "0140cf53-71ef-4d37-9197-48aab35ca4a2",
+  "facts_sha256": "bdfac63aea75ebcf2d1f482d3845d8e44ad2ed9d5b42956cfa1e1148aa031815",
+  "physical_metadata_sha256": "c3e72837e4b44c734de06947aadae0a5b1ee55a05197e05b9397419d55d11c66",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BullRush.java",
+  "java_sha256": "220933fc80ca7344ac62c53ec73be425c8502c76fa0db4beb7c7e499ad5358a6",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9ed55a4d-d99c-44ae-a5b9-fd9d1b8477f9",
+    "set": "wwk",
+    "collector_number": "73",
+    "uri": "https://scryfall.com/card/wwk/73/bull-rush?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9ed55a4d-d99c-44ae-a5b9-fd9d1b8477f9",
+    "type_line": "Instant",
+    "oracle_text_sha256": "1ddb19eafbfcdbe4094369f958832f53bdfbb4efda4812730d791bfe0011b182",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/combat_spells.rs::targeted_changes_expire_and_respect_secondary_effects"
+}

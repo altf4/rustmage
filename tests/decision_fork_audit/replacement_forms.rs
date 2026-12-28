@@ -58,6 +58,7 @@ fn choose_second(t: &mut Trial<'_>, kind: &str) {
 pub(super) fn exercise(audit: &mut Audit) {
     dom_black_red::exercise_replacements(audit);
     counters(audit);
+    regeneration(audit);
     entrant_counters(audit);
     player_counters(audit);
     proliferate(audit);
@@ -65,6 +66,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     tokens(audit);
     optional_tokens(audit);
     combat_damage(audit);
+    split_damage_prevention(audit);
 }
 
 fn counters(audit: &mut Audit) {
@@ -81,6 +83,56 @@ fn counters(audit: &mut Audit) {
     t.pass();
     choose_second(&mut t, "Counters");
     assert_eq!(t.game().counter_count(id, CounterKind::PlusOne), 4);
+}
+
+fn regeneration(audit: &mut Audit) {
+    const BEAR: CardRules = CardRules {
+        activated: &[ability(&[Regenerate(Subject::Source)])],
+        ..opener(2, 2)
+    };
+    const SHIELD: CardRules = on_creature(&[PutCounters {
+        subject: Subject::Targets,
+        kind: CounterKind::Shield,
+        amount: 1,
+    }]);
+    const DESTROY: CardRules = on_creature(&[Destroy]);
+    let mut t = Deal::new(&["Grizzly Bears", "Opt", "Shock", "Unsummon"])
+        .rules("Grizzly Bears", &BEAR)
+        .rules("Opt", &SHIELD)
+        .rules("Shock", &DESTROY)
+        .rules("Unsummon", &DESTROY)
+        .start(audit);
+    let id = t.id("Grizzly Bears");
+    let exact = t.game().object_ref(id);
+    for _ in 0..2 {
+        t.activate("Grizzly Bears", 0);
+        t.pass();
+    }
+    t.cast("Opt", Some(Target::Card(id)));
+    t.pass();
+    let regen = ZoneReplacementKind::Regeneration {
+        source: Some(exact),
+        controller: P0,
+    };
+    for (name, effect) in [
+        ("Shock", regen),
+        ("Unsummon", ZoneReplacementKind::DestructionShield),
+    ] {
+        t.cast(name, Some(Target::Card(id)));
+        t.pass();
+        assert_eq!(t.kind(), K::ZoneReplacement);
+        let view = t.game().observe(P0).zone_replacement_choice.unwrap();
+        assert_eq!(
+            view.choices,
+            [ZoneReplacementKind::DestructionShield, regen]
+        );
+        assert!(t.game().observe(P1).zone_replacement_choice.is_none());
+        t.act(Action::ChooseZoneReplacement { effect });
+        assert_eq!(t.game().object_ref(id), exact);
+        assert!(t.game().object_view(id).tapped);
+        assert_eq!(t.game().observe(P1).regeneration_shields.len(), 1);
+    }
+    assert_eq!(t.game().counter_count(id, CounterKind::Shield), 0);
 }
 
 fn entrant_counters(audit: &mut Audit) {
@@ -267,4 +319,63 @@ fn combat_damage(audit: &mut Audit) {
     });
     assert_eq!(t.game().counter_count(attacker, CounterKind::Shield), 0);
     assert_eq!(t.game().object_view(attacker).damage, 0);
+}
+
+// A two-point shield can stop either hit or one point of each.
+fn split_damage_prevention(audit: &mut Audit) {
+    const ATTACKER: CardRules = opener(2, 6);
+    const BLOCKER: CardRules = opener(2, 4);
+    const SHIELD: CardRules = on_creature(&[PreventNextDamageToTarget {
+        amount: AmountValue::Fixed(2),
+    }]);
+    let mut t = Deal::new(&["Grizzly Bears", "Opt"])
+        .other(&["Hill Giant", "Bear Cub"])
+        .rules("Grizzly Bears", &ATTACKER)
+        .rules("Hill Giant", &BLOCKER)
+        .rules("Bear Cub", &BLOCKER)
+        .rules("Opt", &SHIELD)
+        .start(audit);
+    let attacker = t.id("Grizzly Bears");
+    t.cast("Opt", Some(Target::Card(attacker)));
+    t.pass();
+    t.until(K::Attackers);
+    t.act(Action::Attack { card: attacker });
+    t.act(Action::FinishAttackers);
+    t.until(K::Blockers);
+    for name in ["Hill Giant", "Bear Cub"] {
+        t.act(Action::Block {
+            blocker: t.id(name),
+            attacker,
+        });
+    }
+    t.act(Action::FinishBlockers);
+    t.until(K::Damage);
+    t.first(K::Damage);
+    let order = view(&t, "DamageEvent").damage_event_order;
+    assert_eq!(order.len(), 2);
+    t.act(Action::ChooseDamageEvent {
+        index: order[0].index,
+    });
+    let shields = view(&t, "Damage").damage_preventions;
+    assert_eq!(shields.len(), 2);
+    let split = shields
+        .iter()
+        .find(|v| {
+            matches!(
+                v.kind,
+                DamagePreventionKind::RecipientThisTurn { amount: 1, .. }
+            )
+        })
+        .unwrap();
+    let action = Action::ChooseDamagePrevention {
+        source: split.source,
+        prevention: split.kind,
+    };
+    assert_eq!(
+        serde_json::from_value::<Action>(serde_json::to_value(&action).unwrap()).unwrap(),
+        action
+    );
+    t.act(action);
+    assert_eq!(t.game().object_view(attacker).damage, 2);
+    assert!(t.game().observe(P0).creature_damage_shields.is_empty());
 }

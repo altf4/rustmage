@@ -11,36 +11,32 @@ const PAIR_PROBES: usize = 192;
 /// declaration remains the original ordered pair list.
 #[derive(Default)]
 pub(super) struct BlockSelections {
-    targets: linear::IdMap<[Option<CardId>; 2]>,
+    counts: linear::IdMap<usize>,
+    pairs: linear::IdSet,
 }
 impl BlockSelections {
+    fn pair(blocker: CardId, attacker: CardId) -> u128 {
+        (u128::from(blocker) << CardId::BITS) | u128::from(attacker)
+    }
     pub(super) fn from_pairs(pairs: &[(CardId, CardId)]) -> Self {
         let mut selection = Self::default();
         for &(blocker, attacker) in pairs {
-            let targets = selection.targets.entry(u128::from(blocker));
-            let free = targets
-                .iter_mut()
-                .find(|target| target.is_none())
-                .or_rollback("blocker capacity");
-            *free = Some(attacker);
+            *selection.counts.entry(u128::from(blocker)) += 1;
+            selection.pairs.insert(Self::pair(blocker, attacker));
         }
         selection
     }
-
     pub(super) fn distinct_count(&self) -> usize {
-        self.targets.values().len()
+        self.counts.values().len()
     }
-
     pub(super) fn used(&self, blocker: CardId) -> usize {
-        self.targets
+        self.counts
             .get(u128::from(blocker))
-            .map_or(0, |targets| 1 + usize::from(targets[1].is_some()))
+            .copied()
+            .unwrap_or_default()
     }
-
     pub(super) fn contains(&self, blocker: CardId, attacker: CardId) -> bool {
-        self.targets
-            .get(u128::from(blocker))
-            .is_some_and(|targets| targets.contains(&Some(attacker)))
+        self.pairs.contains(Self::pair(blocker, attacker))
     }
 }
 
@@ -52,14 +48,19 @@ struct BlockCandidate {
 }
 
 /// Match the open menace slots using a fixed table. A creature may fill
-/// at most one slot for any single attacker. Its extra slot can cover a
+/// at most one slot for any single attacker. Each extra slot can cover a
 /// different attacker, without charging twice for that creature.
 fn cover_block_slots(
     slots: &[CardId],
     available: &[BlockCandidate],
     can_block: impl Fn(CardId, CardId) -> bool,
 ) -> Option<usize> {
-    if slots.len() > OPEN_SLOTS || slots.len() > available.iter().map(|b| b.capacity).sum::<usize>()
+    if slots.len() > OPEN_SLOTS
+        || slots.len()
+            > available
+                .iter()
+                .map(|b| b.capacity.min(slots.len()))
+                .sum::<usize>()
     {
         return None;
     }
@@ -95,37 +96,50 @@ fn cover_block_slots(
     let size = 1usize << slots.len();
     let mut best = [usize::MAX; 1 << OPEN_SLOTS];
     best[0] = 0;
+    // Which slots share an attacker is independent of the blocker. Build
+    // this table once, after the six-slot bound above.
+    let mut conflicts = [0usize; OPEN_SLOTS];
+    for (i, &attacker) in slots.iter().enumerate() {
+        for (j, &other) in legality_work::rows(&slots[..i]).iter().enumerate() {
+            if attacker == other {
+                conflicts[i] |= 1 << j;
+            }
+        }
+    }
     for candidate in &available[..n] {
-        let eligible: Vec<_> = slots
-            .iter()
-            .enumerate()
-            .filter_map(|(slot, &attacker)| can_block(candidate.id, attacker).then_some(slot))
-            .collect();
-        if eligible.is_empty() {
+        let mut eligible = 0usize;
+        for (i, &attacker) in slots.iter().enumerate() {
+            if can_block(candidate.id, attacker) {
+                eligible |= 1 << i;
+            }
+        }
+        if eligible == 0 {
             continue;
         }
-        legality_work::charge(size * eligible.len());
+        // Only the open slots participate (at most six). Each choice spends
+        // this blocker once and covers at most one slot of each attacker.
+        let mut choices = [0usize; 1 << OPEN_SLOTS];
+        let mut count = 0;
+        let mut mask = eligible;
+        while mask != 0 {
+            if mask.count_ones() as usize <= candidate.capacity
+                && (0..slots.len()).all(|i| mask & (1 << i) == 0 || mask & conflicts[i] == 0)
+            {
+                choices[count] = mask;
+                count += 1;
+            }
+            mask = (mask - 1) & eligible;
+        }
+        legality_work::charge(size * count);
         for occupied in (0..size).rev() {
             if best[occupied] == usize::MAX {
                 continue;
             }
             let cost = best[occupied] + candidate.cost;
-            for (i, &first) in eligible.iter().enumerate() {
-                let first_mask = 1 << first;
-                if occupied & first_mask != 0 {
-                    continue;
-                }
-                let one = occupied | first_mask;
-                best[one] = best[one].min(cost);
-                if candidate.capacity != 2 {
-                    continue;
-                }
-                for &second in &eligible[i + 1..] {
-                    let second_mask = 1 << second;
-                    if slots[first] != slots[second] && occupied & second_mask == 0 {
-                        let two = one | second_mask;
-                        best[two] = best[two].min(cost);
-                    }
+            for &choice in &choices[..count] {
+                if occupied & choice == 0 {
+                    let next = occupied | choice;
+                    best[next] = best[next].min(cost);
                 }
             }
         }
@@ -194,6 +208,9 @@ impl Game {
                             && ability_world::CharacteristicWorld::colors(self, blocker) & colors
                                 != 0
                     }
+                    StaticAbilityFragment::ForbiddenBlocker(predicates) => {
+                        active() && self.forbidden_blocker_matches(attacker, blocker, predicates)
+                    }
                     StaticAbilityFragment::OnlyBlockedByCreaturesOfSubtype(subtype) => {
                         active() && !self.has_subtype(blocker, subtype)
                     }
@@ -252,10 +269,13 @@ impl Game {
         })
     }
 
-    fn attachment_forbids_block(&self, attacker: CardId) -> bool {
+    fn attachment_forbids_block(&self, attacker: CardId, blocker: CardId) -> bool {
         let alone = matches!(self.state.attackers.as_slice(), [only] if only.card == attacker);
         let power = std::cell::OnceCell::new();
         self.live_attachments_with(self.object_ref(attacker), |fragment| match *fragment {
+            StaticAbilityFragment::AttachedForbiddenBlocker(predicates) => {
+                self.forbidden_blocker_matches(attacker, blocker, predicates)
+            }
             StaticAbilityFragment::AttachedCreatureUnblockable => true,
             StaticAbilityFragment::AttachedCreatureUnblockableWhileAttackingAlone => alone,
             StaticAbilityFragment::AttachedCreatureUnblockableWithPowerAtMost(maximum) => {
@@ -267,10 +287,66 @@ impl Game {
         .is_some()
     }
 
+    pub(super) fn allow_additional_blocks(
+        &mut self,
+        item: &SpellView,
+        subject: Subject,
+        additional: Option<u16>,
+    ) {
+        for id in self.keyword_subjects(item, subject) {
+            if !self.on_battlefield(id) {
+                continue;
+            }
+            let recipient = self.object_ref(id);
+            let rows = &mut self
+                .state
+                .combat_rules
+                .get_or_insert_with(Default::default)
+                .extra_blocks;
+            let extra = additional.map(u64::from);
+            match rows.binary_search_by_key(&recipient, |row| row.0) {
+                Ok(index) => {
+                    rows[index].1 = rows[index].1.zip(extra).map(|(a, b)| a.saturating_add(b));
+                }
+                Err(index) => rows.insert(index, (recipient, extra)),
+            }
+        }
+    }
     pub(super) fn blocker_capacity(&self, blocker: CardId) -> usize {
-        1 + usize::from(self.active_rule_fragment(blocker, |fragment| {
-            matches!(fragment, StaticAbilityFragment::CanBlockTwoAttackers)
-        }))
+        let object = self.object_ref(blocker);
+        let limit = usize::MAX;
+        let mut slots = 1usize;
+        if let Some(rules) = &self.state.combat_rules
+            && let Ok(i) = rules
+                .extra_blocks
+                .binary_search_by_key(&object, |row| row.0)
+        {
+            let Some(add) = rules.extra_blocks[i].1 else {
+                return limit;
+            };
+            slots = slots.saturating_add(usize::try_from(add).unwrap_or(limit));
+        }
+        for group in ability_world::CharacteristicWorld::recipe(self, blocker)
+            .definition
+            .static_ability_groups()
+        {
+            for fragment in group.fragments {
+                let extra = match fragment {
+                    StaticAbilityFragment::CanBlockTwoAttackers => Some(1),
+                    StaticAbilityFragment::BlockAdditionalAttackers(n) => *n,
+                    _ => continue,
+                };
+                if self
+                    .continuous_fragment_available(blocker, |active| std::ptr::eq(active, fragment))
+                {
+                    let Some(extra) = extra else {
+                        return limit;
+                    };
+                    slots = slots.saturating_add(usize::from(extra));
+                }
+            }
+        }
+        slots
     }
 
     pub(super) fn can_be_blocker(&self, id: CardId) -> bool {
@@ -280,6 +356,18 @@ impl Game {
                 && b.controller == self.state.active.other()
                 && !rules.is_some_and(|rules| {
                     rules.cannot_block_this_turn[b.controller.index()]
+                        || ((rules.blocker_colors_prohibited_this_turn != 0
+                            || rules.monocolored_cannot_block_this_turn)
+                            && {
+                                let colors = ability_world::CharacteristicWorld::colors(self, id);
+                                colors & rules.blocker_colors_prohibited_this_turn != 0
+                                    || (rules.monocolored_cannot_block_this_turn
+                                        && colors.count_ones() == 1)
+                            })
+                        || rules
+                            .blocker_subtypes_prohibited_this_turn
+                            .iter()
+                            .any(|subtype| self.has_subtype(id, subtype))
                         || ability_evaluation::cannot_block(self, id)
                 })
                 && self.is_creature(id)
@@ -347,7 +435,7 @@ impl Game {
             || self.static_creature_block_forbidden(attacker, blocker)
             || self.blocker_subtype_excluded(attacker, blocker)
             || self.live_static_forbids_block(blocker, attacker)
-            || self.attachment_forbids_block(attacker)
+            || self.attachment_forbids_block(attacker, blocker)
             || self.blocker_power_forbidden(attacker, blocker)
             || self.blocker_color_forbidden(attacker, blocker)
             || self.state.combat_rules.as_ref().is_some_and(|rules| {
@@ -357,7 +445,12 @@ impl Game {
                     .and_then(|row| *row)
                     .is_some_and(|row| {
                         row.attacker == self.object_ref(attacker)
-                            && !self.keywords(blocker).contains(row.keywords)
+                            && (!self.keywords(blocker).contains(row.keywords)
+                                || row.nonartifact_colors != 0
+                                    && self.current_kinds(blocker) & 16 == 0
+                                    && ability_world::CharacteristicWorld::colors(self, blocker)
+                                        & row.nonartifact_colors
+                                        != row.nonartifact_colors)
                     })
             })
             || keywords.contains(Keywords::CANT_BE_BLOCKED)
@@ -371,12 +464,19 @@ impl Game {
             )
             || ability_world::CharacteristicWorld::protection_exception(self, attacker)
                 .is_some_and(|allowed| allowed != self.object_mana_value(blocker))
-            || ability_world::CharacteristicWorld::protected_from_source_subtype(
+            || ability_world::CharacteristicWorld::protections_from_source(
                 self,
                 attacker,
-                || self.current_kinds(blocker) & 1 != 0,
+                || {
+                    Some((
+                        ability_world::CharacteristicWorld::colors(self, blocker),
+                        self.current_kinds(blocker),
+                        b.controller,
+                    ))
+                },
                 |subtype| self.has_subtype(blocker, subtype),
             )
+            .any()
             || keywords.contains(Keywords::NO_HUMAN_BLOCKERS) && self.has_subtype(blocker, "Human")
             || keywords.contains(Keywords::NO_TOKEN_BLOCKERS) && b.is_token()
             || keywords.intersects(Keywords::FLYING.union(Keywords::ONLY_FLYING_OR_REACH_BLOCKERS))

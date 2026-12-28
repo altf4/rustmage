@@ -1,0 +1,54 @@
+{
+  "name": "Perilous Research",
+  "catalogue_id": 15658,
+  "oracle_id": "9243b539-5f9e-4bb3-9973-3d48366aa7cc",
+  "facts_sha256": "c65d56510b575c9b3cfd74c14ccac7c7d3918724d9c0e3ec50442d175513999e",
+  "physical_metadata_sha256": "d12c27197c17a0435aabf8b88904be33d36900d7450c9094e1dfd46622389db9",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/PerilousResearch.java",
+  "java_sha256": "8535459844d4b80b75280b6d4cc6a853e3cd86d6a1eb4dc657b2bc4f4428a18b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeControllerEffect.java",
+      "sha256": "b03022e9797a5ce31581f0dcfb692e5b13237e23b39d6079b38249e5deec1788"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f425b017-8c4d-457f-919a-f2686d71bcac",
+    "set": "mma",
+    "collector_number": "58",
+    "uri": "https://scryfall.com/card/mma/58/perilous-research?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f425b017-8c4d-457f-919a-f2686d71bcac",
+    "type_line": "Instant",
+    "oracle_text_sha256": "f5ae8e46019eb1284e3b3abaec568c26b67fc7bc32f6ca0cbcc10ba730d380dd",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/sacrifices.rs::sacrifice_effects_offer_the_correct_permanents_to_each_player"
+}

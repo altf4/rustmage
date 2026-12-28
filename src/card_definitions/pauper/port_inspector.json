@@ -1,0 +1,59 @@
+{
+  "name": "Port Inspector",
+  "catalogue_id": 17039,
+  "oracle_id": "25450b06-3065-4b4f-975e-586d045e5815",
+  "facts_sha256": "92ce5afbfa269d23b8739b2cab3b9a71a4874c8c6fa6f07e4afcbd0fee83cef8",
+  "physical_metadata_sha256": "706e84efdcd5969b31731b2df0127998bdcd54efc7f8828b9df3509035b9bc3b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/PortInspector.java",
+  "java_sha256": "bd7690bf215f65e0dddd4d02d38c3fdeebb30108bdc42c1f019f633a2eebc3d0",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesBlockedSourceTriggeredAbility.java",
+      "sha256": "a6fd68a591f2a8b99d5d1d6fc52adfaee6ba12683b2a23aafece837c68f4c4fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookAtTargetPlayerHandEffect.java",
+      "sha256": "8a01bac4009188c9713f159867321fc18841797f9d3ba8fca6e89922f05d6003"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "ef25d969-68d9-4580-bb29-f72bd5646a3d",
+    "set": "mmq",
+    "collector_number": "90",
+    "uri": "https://scryfall.com/card/mmq/90/port-inspector?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ef25d969-68d9-4580-bb29-f72bd5646a3d",
+    "type_line": "Creature — Human",
+    "oracle_text_sha256": "7d1782b4f7438bef615433142616f00799fa4a6ed8e7bac8122131b82cece2a5",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered18.rs::inspector_can_decline_or_privately_inspect_the_defending_hand"
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Meditation Puzzle",
+  "catalogue_id": 13838,
+  "oracle_id": "724c29a2-1783-401e-887c-2189afd5a944",
+  "facts_sha256": "0c67c3f15e39de89b8d6aa6f58c6482f43e7c6cc28ad6aabcf78346221142c6e",
+  "physical_metadata_sha256": "9f97f45f5cebc45c4d7d2de997529cbed10fcfdd5c83d33ac04f224a3d6de015",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MeditationPuzzle.java",
+  "java_sha256": "c5cbeb48a0610f0e6a7da6e7a6388f21d7c352e2a458403b523028631e02ab0d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ConvokeAbility.java",
+      "sha256": "6fc895e50f70dc47cf8e159c6a59ea474a14241decc9fd2e2c995465d3162220"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f31f5c19-9650-4fdc-a316-866eddd29c1a",
+    "set": "m15",
+    "collector_number": "19",
+    "uri": "https://scryfall.com/card/m15/19/meditation-puzzle?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f31f5c19-9650-4fdc-a316-866eddd29c1a",
+    "type_line": "Instant",
+    "oracle_text_sha256": "2a816adb98b734654c979569228de201785e7392b408a586d9f21397216012f3",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/life_and_mana.rs::life_and_draw_amounts_are_independent"
+}

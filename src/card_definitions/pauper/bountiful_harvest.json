@@ -1,0 +1,54 @@
+{
+  "name": "Bountiful Harvest",
+  "catalogue_id": 15552,
+  "oracle_id": "2dc94a25-4e35-4277-8eba-b8d0b293ff7b",
+  "facts_sha256": "cf52c943bcbb40cf0be54dea5724e9a47609b54b5a0e701016d1e1ef2e1e646c",
+  "physical_metadata_sha256": "e4f0f602022fe70151b6a25585147a25c9cf7fd0b46dcc4c0b33a5b8dcbeaf56",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BountifulHarvest.java",
+  "java_sha256": "f919842adff6b06711fcd0a0327ace0ceede9a8391e982c5979120e771c64cfe",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/LandsYouControlCount.java",
+      "sha256": "5d39300c382c862538f44ba6be1565cb60cfed952c2a95515f3d4b9daee3483e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/LandsYouControlHint.java",
+      "sha256": "0d426836c0b651641885b7eda5ea89a55a831428ea003df44497a81ae2f608d0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "8d7a4494-2ced-4405-9204-d2617961a1d6",
+    "set": "m13",
+    "collector_number": "163",
+    "uri": "https://scryfall.com/card/m13/163/bountiful-harvest?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8d7a4494-2ced-4405-9204-d2617961a1d6",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "a56fdb54bfd1c9c57ff97332d80541b083f95febaf1807105825da1c82cbe25f",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/scaling.rs::counted_effects_look_at_live_objects_in_the_right_zone"
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Early Frost",
+  "catalogue_id": 16260,
+  "oracle_id": "9f9cdbc2-d2f2-4390-8506-350fabf3f89a",
+  "facts_sha256": "e29c96cb78f88ed03f29c826b84082aff88a855478ed3577f58afc617e0c0b3d",
+  "physical_metadata_sha256": "aaf3c7127e6fa66fe9dd5835a1da47645e521c0f573023e08f323cb431b22513",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/e/EarlyFrost.java",
+  "java_sha256": "b31d19da2ddc499b972caad8e3b5d876cf6df6204fef63a494383b2a35d00d5a",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TapTargetEffect.java",
+      "sha256": "b5034a8802be9867ee395d5222aa4d7574fd79e9a2746ae746eb94cbc77139bb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetLandPermanent.java",
+      "sha256": "c0beb7517ef08eb7d86e58f64cc0fa9faee438dc46405c3a48c61b2bb580f43b"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "5989d4c4-bfa4-4b07-ab64-65a3aee6144e",
+    "set": "5dn",
+    "collector_number": "29",
+    "uri": "https://scryfall.com/card/5dn/29/early-frost?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5989d4c4-bfa4-4b07-ab64-65a3aee6144e",
+    "type_line": "Instant",
+    "oracle_text_sha256": "f56e7007a58e4ad7d1d3c1c52714a5f03bab1feaf5814fd716b34abf961c4bdf",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/paired.rs::paired_targets_keep_their_own_zone_and_controller_restrictions"
+}

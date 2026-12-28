@@ -1,0 +1,54 @@
+{
+  "name": "Piety",
+  "catalogue_id": 16890,
+  "oracle_id": "0c017406-7fc3-4701-93ec-ddb02044c12a",
+  "facts_sha256": "1c2161581646bb4e93920c4def14b73919be961c68532be16dee9ccfcfa6552d",
+  "physical_metadata_sha256": "e4f9df5609d1f8ed8738ccf910a54affd66045c489f99956654b901b9da7ff0e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/Piety.java",
+  "java_sha256": "7c5f6f6b47e5bc049ed910cf98c55ebdfeca09117a796b2649102857f00653c4",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostAllEffect.java",
+      "sha256": "207759bf847022c212e713d520d0899243c37ef89c90c19473082c0ddd03099e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterBlockingCreature.java",
+      "sha256": "8be1e1678564e5beb1df38c11f1bfbb97f71844f1bf7033302da0f85d8eb93e8"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d4942a9f-6b8f-438b-a2ea-366228038ed8",
+    "set": "4ed",
+    "collector_number": "41",
+    "uri": "https://scryfall.com/card/4ed/41/piety?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d4942a9f-6b8f-438b-a2ea-366228038ed8",
+    "type_line": "Instant",
+    "oracle_text_sha256": "471d450926adf08b43346000baeeb2cbd2bfa0ffab2d77bf57e4523f917e2b26",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/groups.rs::blockers_and_blocked_attackers_are_distinct_groups"
+}

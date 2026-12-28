@@ -1,0 +1,59 @@
+{
+  "name": "Naga Oracle",
+  "catalogue_id": 15473,
+  "oracle_id": "249e18a4-12c5-4836-a172-cb4e9b9cb7d7",
+  "facts_sha256": "b0fdb4a57e2893f4b9f9356242b8f89df5c7182b748498c3d2a8f68255d08351",
+  "physical_metadata_sha256": "99dbab7d069bf59fe81326a11df833009275514f1314cc62d8ddeabaac48bd6b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/n/NagaOracle.java",
+  "java_sha256": "dfb48cd5cb109a9403d6271776e3e1c989f5c7a7cd8e9c67ad1834d581f9f1bb",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/SurveilEffect.java",
+      "sha256": "9c03dc52b3cdc9493a32c2ecf56f4ecf48e1a6299bac040305e5277d60cdd7d1"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9060b7b5-3ef1-443e-8f8a-450cc42c43a6",
+    "set": "akh",
+    "collector_number": "62",
+    "uri": "https://scryfall.com/card/akh/62/naga-oracle?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9060b7b5-3ef1-443e-8f8a-450cc42c43a6",
+    "type_line": "Creature — Snake Cleric",
+    "oracle_text_sha256": "542b14e9d34bc618b88b72d44acc8992a1bef546cce078a7896d2d15c6f5161f",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered5.rs::scry_and_surveil_expose_the_printed_number_of_cards"
+}

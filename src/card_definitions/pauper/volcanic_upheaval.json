@@ -1,0 +1,49 @@
+{
+  "name": "Volcanic Upheaval",
+  "catalogue_id": 14338,
+  "oracle_id": "4d628f52-183a-4a89-b05f-50463a82513d",
+  "facts_sha256": "2d6465774af154a931d223165663026ba87c1c6ff6cd9adc4625cd98d355add9",
+  "physical_metadata_sha256": "0993c3ce1da88b09f6e15c2455f48bf7e5d87820e142745aa3a7cba95eebf226",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/v/VolcanicUpheaval.java",
+  "java_sha256": "3a3a191dd6a7054167d9feb8dc1c01532073c8efd757066754ce9ac193671a23",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetLandPermanent.java",
+      "sha256": "c0beb7517ef08eb7d86e58f64cc0fa9faee438dc46405c3a48c61b2bb580f43b"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "8d90bd68-0521-4db3-b590-a4e007da9f2e",
+    "set": "bfz",
+    "collector_number": "161",
+    "uri": "https://scryfall.com/card/bfz/161/volcanic-upheaval?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8d90bd68-0521-4db3-b590-a4e007da9f2e",
+    "type_line": "Instant",
+    "oracle_text_sha256": "20d68ff49f253d20ede1c56ab0e8b8d718f94108b791fde0e30922bab4e2c070",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

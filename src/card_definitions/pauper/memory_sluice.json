@@ -1,0 +1,54 @@
+{
+  "name": "Memory Sluice",
+  "catalogue_id": 14983,
+  "oracle_id": "a30b659e-ae2b-4736-9b4f-a9805905bf75",
+  "facts_sha256": "f347d701d2d2bc3888cbfc46843135bd56b1679d1b8f7ad5f8cfd3f5112ee261",
+  "physical_metadata_sha256": "5fe7056374c6aad32e327d7ef8a866029930baed9c5c8145f4119465519ed617",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MemorySluice.java",
+  "java_sha256": "417b7a60b8b0bf5947ee251c3ce0cdbbac6af31de850516599cafebecd32affa",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/MillCardsTargetEffect.java",
+      "sha256": "5a01d741ed0a7d1449d5d4591025205bc130e7e5eb5f861d2761b1fd64557365"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ConspireAbility.java",
+      "sha256": "821788a45aa9f4496ab0aca6a406110be9be5416452d81d9fc20e070667aa0fb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "5fd93980-55f6-43a0-87db-5fa1203aa7b6",
+    "set": "shm",
+    "collector_number": "170",
+    "uri": "https://scryfall.com/card/shm/170/memory-sluice?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5fd93980-55f6-43a0-87db-5fa1203aa7b6",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "cd0af652438696d50c62b3cac241d8d4c1bf37ebdbfa32f7924ef1b029e11b71",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

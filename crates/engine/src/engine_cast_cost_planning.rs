@@ -532,7 +532,10 @@ impl FundingState<'_> {
                 .filter(|row| !row.paid)
                 .find_map(|row| match row.clause {
                     CastCostClause::Additional => c.additional,
-                    CastCostClause::OriginDiscard(_) if c.additional.is_none() => {
+                    CastCostClause::OriginDiscard(_)
+                    | CastCostClause::OriginDiscardNamed { .. }
+                        if c.additional.is_none() =>
+                    {
                         row.clause.origin_object_payment().map(|(cost, _)| cost)
                     }
                     _ => None,
@@ -560,6 +563,7 @@ impl FundingState<'_> {
                 | CastCostClause::OriginForage
                 | CastCostClause::OriginEvidence(_)
                 | CastCostClause::OriginDiscard(_)
+                | CastCostClause::OriginDiscardNamed { .. }
                 | CastCostClause::OriginSacrificeCreature(_)
                 | CastCostClause::OriginGraveyardExile { .. }
                 | CastCostClause::Escape(_)
@@ -654,6 +658,7 @@ impl FundingState<'_> {
             }
             EffectChoiceKind::TapPermanents(n)
             | EffectChoiceKind::ReturnSnowLands(n)
+            | EffectChoiceKind::ReturnBasicLands(n)
             | EffectChoiceKind::ReturnLands(n) => battlefield >= n as usize,
             EffectChoiceKind::UntapCreatures(n) => battlefield >= usize::from(n.get()),
             EffectChoiceKind::ExileGraveyard => potential_graveyard > 0,
@@ -1115,8 +1120,8 @@ impl FundingState<'_> {
         if spec.kind.chooses_cost_creature() {
             return additional_costs::chosen_cost_creature_matches(self, self.actor, r, spec.kind);
         }
-        if let Some((_, require_snow)) = spec.kind.return_land_group() {
-            return additional_costs::land_return_candidate(self, self.actor, r, require_snow);
+        if let Some((_, land_filter)) = spec.kind.return_land_group() {
+            return additional_costs::land_return_candidate(self, self.actor, r, land_filter);
         }
         if evidence::threshold(spec).is_some() {
             return r != source
@@ -1202,6 +1207,7 @@ impl FundingState<'_> {
                 || self.colors(r.card),
                 || self.legendary(r.card),
                 || self.suspected(r.card),
+                || self.snow(r.card),
             )
             && (!spec.kind.sacrifices_permanent_as_cost()
                 || !self.sacrifice_payment_prohibited_with_query(r.card, query))
@@ -1975,7 +1981,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
         };
         let mut convoke = uncertain || spell.card.has_convoke();
         let mut improvise = spell.card.has_improvise() || self.activation_tap_payment.is_some();
-        let mut delve = uncertain;
+        let mut delve = uncertain || spell.card.has_delve();
         let mut flexible = uncertain
             || spell.spend_any_mana
             || spell.spend_any_color
@@ -2398,6 +2404,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                 }
             }
             CastCostClause::OriginDiscard(_)
+            | CastCostClause::OriginDiscardNamed { .. }
             | CastCostClause::OriginSacrificeCreature(_)
             | CastCostClause::OriginGraveyardExile { .. } => {
                 let (cost, selected) = clause
@@ -2613,6 +2620,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                                 | crate::cards::StaticAbilityFragment::NoMaximumHandSize
                                 | crate::cards::StaticAbilityFragment::PlayersNoMaximumHandSize
                                 | crate::cards::StaticAbilityFragment::MaximumHandSize(_)
+                                | crate::cards::StaticAbilityFragment::AdjustMaximumHandSize { .. }
                                 | crate::cards::StaticAbilityFragment::SpendAnyManaForCreatures
                                 | crate::cards::StaticAbilityFragment::SpendAnyColorForSpellSubtype(_)
                         )
@@ -2881,6 +2889,54 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                 .count()
                 == amount;
         }
+        if spec.kind == EffectChoiceKind::DiscardRandomCard {
+            // Check one guaranteed contribution without choosing a card or
+            // sampling the RNG. Escape and delve need a card in the graveyard,
+            // and evidence can use at most the lowest guaranteed mana value.
+            let mut hand = self.resources.iter().filter(|r| {
+                r.object.zone == Zone::Hand
+                    && r.object.owner == c.actor
+                    && r.object.is_card()
+                    && self.reference(r.id) != c.source
+            });
+            if remaining.is_empty() {
+                return hand.next().is_some();
+            }
+            // Check the type-specific replacement once for the entire hand.
+            // Owner-wide replacements affect every candidate equally and
+            // are applied by cost_departures to the single projected discard.
+            let exile_spells = self.static_sources().iter().any(|&id| {
+                let source = self.object(id);
+                source.zone == Zone::Battlefield
+                    && source.card.zone_replacement()
+                        == Some(ZoneReplacementRule::ExileInstantSorceryCards)
+                    && self.printed_abilities_available(id)
+            });
+            let Some(discard) = hand.min_by_key(|r| {
+                let card = r.object.card;
+                let replaced = matches!(
+                    card.zone_replacement(),
+                    Some(
+                        ZoneReplacementRule::RevealShuffleSelf
+                            | ZoneReplacementRule::ExileSelfInsteadOfGraveyard
+                    )
+                ) || (exile_spells && card.kind_mask() & 12 != 0)
+                    || zone_replacements::discard_with_madness(card);
+                (!replaced, card.fixed_mana_value())
+            }) else {
+                return false;
+            };
+            let destination = if zone_replacements::discard_with_madness(discard.object.card) {
+                Zone::Exile
+            } else {
+                Zone::Graveyard
+            };
+            return self.cost_departures(
+                &[self.reference(discard.id)],
+                destination,
+                &mut |world| accept(world, later, remaining),
+            );
+        }
         if spec.kind == EffectChoiceKind::DiscardHand {
             // The last clause always discards the current hand as one batch.
             // No later cost observes a projected world. In particular there
@@ -3026,7 +3082,9 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
             EffectChoiceKind::ReturnUnblockedAttacker | EffectChoiceKind::ReturnToHand => {
                 destination = Zone::Hand
             }
-            EffectChoiceKind::ReturnSnowLands(count) | EffectChoiceKind::ReturnLands(count) => {
+            EffectChoiceKind::ReturnSnowLands(count)
+            | EffectChoiceKind::ReturnBasicLands(count)
+            | EffectChoiceKind::ReturnLands(count) => {
                 destination = Zone::Hand;
                 amount = count as usize;
             }
@@ -3221,6 +3279,18 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
         if counted_group && candidates.len() < amount {
             return false;
         }
+        if matches!(spec.kind, EffectChoiceKind::DiscardTwoIncludingSubtype(_)) {
+            // A complete choice is constrained to its own cards. Otherwise
+            // the unset slot can still use any eligible subtype witness.
+            let possible: &[ObjectRef] = if c.exact || c.selected.len() >= amount {
+                &c.selected
+            } else {
+                &candidates
+            };
+            if !additional_costs::discard_group_matches(self, spec.kind, possible) {
+                return false;
+            }
+        }
         // An unrestricted pool already covering the locked total makes an
         // independent discard group a count check, even for a very large X.
         let only_paid_mana = spec.kind.discard_group_size().is_some()
@@ -3324,6 +3394,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                 }
                 selected.push(r);
                 if !additional_costs::named_exile_group_matches(self, spec.kind, selected)
+                    || !additional_costs::discard_group_matches(self, spec.kind, selected)
                     || craft_materials.is_some_and(|m| {
                         matches!(m, crate::cards::CraftMaterials::DistinctSubtypes(_))
                             && !craft::material_group_matches(self, m, selected)
@@ -3500,7 +3571,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                 && self.activation_tap_payment.is_none()
                 && !self.convoke
                 && !matches!(self.purpose, mana_lots::Purpose::Spell(spell)
-                    if convoke::cost_potential(self, spell.card, spell.cast_from_exile) || delve::potential(self))
+                    if convoke::cost_potential(self, spell.card, spell.cast_from_exile) || delve::potential(self, spell.card))
             {
                 return false;
             }
@@ -3538,10 +3609,7 @@ impl Game {
             source_counter_reservation: Counters::default(),
             clauses: std::iter::once(CastCostClause::Mana)
                 .chain(craft.then_some(CastCostClause::CraftSource))
-                .chain(
-                    (spec.kind == EffectChoiceKind::SacrificeAndDiscardCard)
-                        .then_some(CastCostClause::OriginDiscard(None)),
-                )
+                .chain(CastCostClause::activation_discard(spec.kind))
                 .chain(std::iter::once(CastCostClause::Additional))
                 .map(|clause| CastCostRow {
                     clause,
@@ -4276,7 +4344,7 @@ impl Game {
                     | EffectChoiceKind::ChooseControlledOrRevealCreature
                     | EffectChoiceKind::RevealCreatureCard
             )
-        }) || delve::potential(self)
+        }) || delve::potential(self, spell.card)
             || additional.is_some_and(|a| {
                 a.kind.additional_life_payment().is_some()
                     || matches!(a.kind.payment_kind(), EffectChoiceKind::BlightCost(_))
@@ -4284,7 +4352,7 @@ impl Game {
             || additional.is_some()
                 && (convoke::potential(self, spell.card, spell.cast_from_exile)
                     || improvise::potential(self, spell.card)
-                    || delve::potential(self));
+                    || delve::potential(self, spell.card));
         if !ordered_additional
             && extra.is_empty()
             && current.is_none_or(|a| {
@@ -4385,7 +4453,7 @@ impl Game {
                     )
                 }) || convoke::potential(self, spell.card, spell.cast_from_exile)
                     || improvise::potential(self, spell.card)
-                    || delve::potential(self)
+                    || delve::potential(self, spell.card)
                 {
                     clauses.push(CastCostRow {
                         clause: CastCostClause::Mana,
@@ -4433,7 +4501,7 @@ impl Game {
                         })
                         || convoke::potential(self, spell.card, spell.cast_from_exile)
                         || improvise::potential(self, spell.card)
-                        || delve::potential(self))
+                        || delve::potential(self, spell.card))
                     .then_some(ManaCost {
                         colored: attempt.required,
                         generic: attempt.generic,

@@ -1,0 +1,14 @@
+{
+  "name": "@token/pauper-elemental",
+  "catalogue_id": 13275,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "78330e5bdf7eb8cbf6625a24f726a6510b8c94340f7583c1a1f5b0e033e1c657",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/Elemental44GreenToken.java",
+  "java_sha256": "6bf1435b8baf648a7b78697e1fe17b6357e5b7a2b2bce59243e961d0ae8be4cc",
+  "xmage_dependencies": [],
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::evoke_sacrifices_after_entry_and_preserves_the_other_trigger"
+}

@@ -172,3 +172,60 @@ fn affected_player_can_order_prevention_and_the_rule_expires_before_cleanup_prio
     assert_eq!(game.state.turn, turn);
     assert_eq!(game.object_view(target).damage, 2);
 }
+
+#[test]
+fn next_source_event_shields_cover_all_simultaneous_recipients_only_once() {
+    const SPELL: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::PreventNextSourceDamageToAll {
+                color: ChoiceColor::Red,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(opt, &SPELL)]);
+    let p = Player::P0;
+    let q = p.other();
+    let mut g = scenario(p);
+    let a = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let b = put(&mut g, q, "Grizzly Bears", Zone::Battlefield);
+    let s = spawn(&mut g, p, opt, Zone::Hand);
+    cast(&mut g, s, None);
+    for _ in 0..2 {
+        act(&mut g, Action::Pass);
+    }
+    let choice = g.observe(p).damage_source_choice.unwrap();
+    assert!(choice.all_recipients);
+    assert_eq!(choice.candidates, [g.object_ref(a)]);
+    let source = g.object_ref(a);
+    act(&mut g, Action::ChooseDamageSource { source });
+    let hit = |id, target, preventable| DamageEvent {
+        source: g.damage_source(id),
+        target,
+        amount: 1,
+        preventable,
+        combat: false,
+    };
+    let simultaneous = [
+        hit(a, Target::Player(q), true),
+        hit(b, Target::Player(p), true),
+        hit(a, Target::Card(b), true),
+        hit(a, Target::Player(p), false),
+    ];
+    let before = g.snapshot();
+    g.apply_damage_batch(&simultaneous);
+    g.advance_replacements(true);
+    assert_eq!(g.state.players[1].life, 20);
+    assert_eq!(g.state.players[0].life, 18);
+    assert_eq!(g.object_view(b).damage, 0);
+    let protected = g.snapshot();
+    g.apply_damage_batch(&simultaneous[..1]);
+    g.advance_replacements(true);
+    assert_eq!(g.state.players[1].life, 19);
+    g.restore(&before).unwrap();
+    g.apply_damage_batch(&simultaneous);
+    g.advance_replacements(true);
+    assert_eq!(g.snapshot(), protected);
+}

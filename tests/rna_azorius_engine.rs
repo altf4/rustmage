@@ -2218,3 +2218,196 @@ fn a_planeswalker_blocker_counts_forced_damage_from_an_unblocked_attacker() {
     );
     assert_eq!(game.state.players[defender.index()].life, 16);
 }
+
+#[test]
+fn many_blocks_meet_independent_requirements_and_assign_only_one_power_budget() {
+    const UNLIMITED: CardRules = CardRules {
+        effect: Effect::Creature(3, 10),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::BlockAdditionalAttackers(None)],
+        }],
+        ..CardRules::EMPTY
+    };
+    let p = Player::P0;
+    let q = Player::P1;
+    let attacker = named("Hill Giant");
+    let defender = named("Grizzly Bears");
+    let _rules = fixture_rules::activate(&[(attacker, &MUST_BE_BLOCKED), (defender, &UNLIMITED)]);
+    let mut g = scenario(p);
+    let attackers = [(); 4].map(|_| spawn(&mut g, p, attacker, Zone::Battlefield));
+    let blocker = spawn(&mut g, q, defender, Zone::Battlefield);
+    attack_all(&mut g, &attackers);
+    for attacker in attackers {
+        reject(&mut g, Action::FinishBlockers);
+        let pair = Action::Block { blocker, attacker };
+        act(&mut g, pair.clone());
+        reject(&mut g, pair);
+    }
+    assert_eq!(g.observe(q).blocks.len(), 4);
+    assert!(g.observe(p).blocks.is_empty());
+    act(&mut g, Action::FinishBlockers);
+    assert_eq!(g.state.blocking.as_slice(), [blocker]);
+    pass_pair(&mut g);
+    for (i, amount) in [1, 1, 0].into_iter().enumerate() {
+        let range = g.damage_assignment_range().unwrap();
+        assert_eq!(range.target, Target::Card(attackers[i]));
+        assert_eq!(range.maximum, 3 - i as i128);
+        act(
+            &mut g,
+            Action::AssignDamage {
+                target: range.target,
+                amount,
+            },
+        );
+    }
+    if let Some(last) = g.damage_assignment_range() {
+        assert_eq!(last.target, Target::Card(attackers[3]));
+        act(
+            &mut g,
+            Action::AssignDamage {
+                target: last.target,
+                amount: 1,
+            },
+        );
+    }
+    assert_eq!(g.object_view(blocker).damage, 8);
+    for (id, damage) in attackers.into_iter().zip([1, 1, 0, 1]) {
+        assert_eq!(g.object_view(id).damage, damage);
+    }
+}
+#[test]
+fn filling_three_menace_pairs_requires_two_distinct_defenders() {
+    const MENACE: CardRules = CardRules {
+        effect: Effect::Creature(1, 1),
+        keywords: Keywords::MENACE,
+        ..CardRules::EMPTY
+    };
+    const EXTRA: CardRules = CardRules {
+        effect: Effect::Creature(2, 5),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::BlockAdditionalAttackers(Some(2))],
+        }],
+        ..CardRules::EMPTY
+    };
+    let p = Player::P0;
+    let q = Player::P1;
+    let attacker = named("Hill Giant");
+    let defender = named("Grizzly Bears");
+    let _rules = fixture_rules::activate(&[(attacker, &MENACE), (defender, &EXTRA)]);
+    let mut g = scenario(p);
+    let attackers = [(); 3].map(|_| spawn(&mut g, p, attacker, Zone::Battlefield));
+    let a = spawn(&mut g, q, defender, Zone::Battlefield);
+    let mut alone = g.clone();
+    attack_all(&mut alone, &attackers);
+    reject(
+        &mut alone,
+        Action::Block {
+            blocker: a,
+            attacker: attackers[0],
+        },
+    );
+    let b = spawn(&mut g, q, defender, Zone::Battlefield);
+    attack_all(&mut g, &attackers);
+    for blocker in [a, b] {
+        for attacker in attackers {
+            act(&mut g, Action::Block { blocker, attacker });
+        }
+        if blocker == a {
+            reject(&mut g, Action::FinishBlockers);
+        }
+    }
+    act(&mut g, Action::FinishBlockers);
+    assert_eq!(g.state.blocks.len(), 6);
+}
+
+#[test]
+fn temporary_block_conditions_require_artifact_or_live_color_and_expire() {
+    const REQUIRE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            &[Instruction::RequireArtifactOrColorBlockersThisTurn {
+                subject: Subject::Targets,
+                color: ChoiceColor::Red,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let card = named("Giant Growth");
+    let _rules = fixture_rules::activate(&[(card, &REQUIRE)]);
+    let p = Player::P0;
+    let q = p.other();
+    let mut g = scenario(p);
+    let a = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let legal = [
+        put(&mut g, q, "Ornithopter", Zone::Battlefield),
+        put(&mut g, q, "Goblin Piker", Zone::Battlefield),
+    ];
+    let b = put(&mut g, q, "Grizzly Bears", Zone::Battlefield);
+    let spell = spawn(&mut g, p, card, Zone::Hand);
+    cast(&mut g, spell, Some(Target::Card(a)));
+    settle(&mut g);
+    let mut expired = g.clone();
+    expired.begin_step(Step::Cleanup);
+    expired.finish_cleanup();
+    assert!(expired.observe(p).blocker_keyword_requirements.is_empty());
+    attack_all(&mut g, &[a]);
+    reject(
+        &mut g,
+        Action::Block {
+            blocker: b,
+            attacker: a,
+        },
+    );
+    for blocker in legal {
+        act(
+            &mut g,
+            Action::Block {
+                blocker,
+                attacker: a,
+            },
+        );
+    }
+}
+
+#[test]
+fn a_lock_tied_to_your_untap_expires_even_under_different_control() {
+    const LOCK: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            &[
+                Instruction::Tap,
+                Instruction::PreventUntapInYourNextStep(Subject::Targets),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let card = named("Giant Growth");
+    let _rules = fixture_rules::activate(&[(card, &LOCK)]);
+    let p = Player::P0;
+    let q = p.other();
+    let mut g = scenario(p);
+    let a = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let spell = spawn(&mut g, p, card, Zone::Hand);
+    cast(&mut g, spell, Some(Target::Card(a)));
+    settle(&mut g);
+    assert!(g.object_view(a).tapped);
+    let mut kept = g.clone();
+    kept.untap_active_player();
+    assert!(kept.object_view(a).tapped);
+    kept.untap_active_player();
+    assert!(!kept.object_view(a).tapped);
+    g.state.objects[a as usize].controller = q;
+    g.state.active = q;
+    g.untap_active_player();
+    assert!(!g.object_view(a).tapped);
+    g.tap_objects_as(q, &[a]);
+    g.state.active = p;
+    g.untap_active_player();
+    g.state.objects[a as usize].controller = p;
+    g.untap_active_player();
+    assert!(!g.object_view(a).tapped);
+}

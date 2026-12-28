@@ -1,0 +1,54 @@
+{
+  "name": "Inner Fire",
+  "catalogue_id": 16300,
+  "oracle_id": "27348fe5-21d4-40f7-9feb-bba2c2321008",
+  "facts_sha256": "8d50aee8f66052f41e12d9680d400bbe66369d155af18f05223dc4685ef3d3a6",
+  "physical_metadata_sha256": "7364f557de24d28b3b3d7f28361c814a56a330368901c08610c6ff064e3de273",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/i/InnerFire.java",
+  "java_sha256": "561130227b47c6599808c930c741a4ec4b22aff86f1217dcf9f4647dfff855e8",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/Mana.java",
+      "sha256": "9f730490ab8fc4ff699235287db1ad8ffee0329950f283d6df7fa0224b00d8ef"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/CardsInControllerHandCount.java",
+      "sha256": "765c3acced450b7a4f5b4f9659d478415f7b18f09e385a4dc10a78437d71b811"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/mana/DynamicManaEffect.java",
+      "sha256": "e2767b7e03907de0266b757f49728816804d3a1376c423024119380c5797ce27"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b1d886a2-ae83-4d95-9ec0-582c563181e6",
+    "set": "sok",
+    "collector_number": "105",
+    "uri": "https://scryfall.com/card/sok/105/inner-fire?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b1d886a2-ae83-4d95-9ec0-582c563181e6",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "cc2b16023238668f9fb07734238ef059fa0a6676401905c9e5194049de8f6f74",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/choices.rs::mana_uses_the_current_hand_or_the_chosen_color_combination"
+}

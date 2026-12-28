@@ -1,0 +1,54 @@
+{
+  "name": "Narrow Escape",
+  "catalogue_id": 14273,
+  "oracle_id": "c96803dc-b69b-4fc3-a39b-1aad6d800e86",
+  "facts_sha256": "e9df67b14afef3c1da22cb40fae6a80ff7c2e69415f76ea7d9dd2e8489978bce",
+  "physical_metadata_sha256": "13f3ee94470fd274828b34f5e30253900a3546abe05cd95ec064ccebefaca495",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/n/NarrowEscape.java",
+  "java_sha256": "00a1076c3ca0f02b46ce2a83a13b3c18d4121095ff84d0e8e8610e06fbf9fe8c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetControlledPermanent.java",
+      "sha256": "a3c23d23924140312c07b798cd975b7c1bd3b5fad30eed623d5b75f375b923e9"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c730b0c4-e8cf-4c6f-b65c-faebf508fc3c",
+    "set": "dde",
+    "collector_number": "55",
+    "uri": "https://scryfall.com/card/dde/55/narrow-escape?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c730b0c4-e8cf-4c6f-b65c-faebf508fc3c",
+    "type_line": "Instant",
+    "oracle_text_sha256": "3d5b2ea49c923add76267fa224fbbf256cd1d5f98b7e42032db0fb1d7ce33f91",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

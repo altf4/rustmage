@@ -1,0 +1,54 @@
+{
+  "name": "Soul Parry",
+  "catalogue_id": 16730,
+  "oracle_id": "8b36335b-119b-4f90-a5d7-b77d8f47f55f",
+  "facts_sha256": "21d8af8809a6e832a026184dd00675c5d801c1b0d1e8994eff12aee7f48e1a65",
+  "physical_metadata_sha256": "5854cdcd0820863b68537d1e10eee88c285df2cc91ece7f008f4a52421b7ce3d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SoulParry.java",
+  "java_sha256": "f336ef6b81986e8578a0c2ef1b9e87fc0badc60940431ba499376ff3b5de0ee1",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventDamageByTargetEffect.java",
+      "sha256": "4fd4e2ad8091b0d36b2ff4e5fbbe3b0e02f759791473786e02c1f26c9c80696e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "0cc10941-25b4-43cb-8689-c96659bd471d",
+    "set": "ddo",
+    "collector_number": "24",
+    "uri": "https://scryfall.com/card/ddo/24/soul-parry?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0cc10941-25b4-43cb-8689-c96659bd471d",
+    "type_line": "Instant",
+    "oracle_text_sha256": "b91f99628eb82fe43041acd748092886f8ea3c2ce0603199519cf263a2c42232",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/prevention.rs::damage_filters_distinguish_creatures_from_players_and_sources"
+}

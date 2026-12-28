@@ -1,0 +1,64 @@
+{
+  "name": "Combo Attack",
+  "catalogue_id": 16764,
+  "oracle_id": "037eccdb-21c3-4048-af4f-b25dcbe99134",
+  "facts_sha256": "2fd6fcce94947555c51da7832b66726213da9e7d9b51f22d7f6e6aab7285b707",
+  "physical_metadata_sha256": "89bd66d9a648f00910eba325c49805b3b7401c5d946c0cdc9630b3f2ecd3be0a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/ComboAttack.java",
+  "java_sha256": "ad659f47913c88cbb966e9eaaf643e8e5738ef664656114db88c547b9f33e260",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TargetsDamageTargetsEffect.java",
+      "sha256": "9ef40a905c680d20d0f46e9d7d5e1e6e3176e7684bddd45d0d63fe0a5d3d3f4f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterTeamCreaturePermanent.java",
+      "sha256": "42a8ac70e91e728bd582979cd7a183b51015c6ea1f17c03a93a47e87262bcf82"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d7703507-e7f1-47fd-97f3-ef6319b807a8",
+    "set": "bbd",
+    "collector_number": "67",
+    "uri": "https://scryfall.com/card/bbd/67/combo-attack?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d7703507-e7f1-47fd-97f3-ef6319b807a8",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "8e2bd8656f40e8b1b1107c8f2608d39a46cde0bf4d37bd77113aeea4dcccd377",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/utility_spells.rs::damage_from_power_keeps_the_source_and_its_controller"
+}

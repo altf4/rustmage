@@ -1,0 +1,49 @@
+{
+  "name": "Elven Rite",
+  "catalogue_id": 15785,
+  "oracle_id": "755dbf29-7484-444f-b5df-29ec4b4bbc82",
+  "facts_sha256": "7ae7e58ab763ebfbfeab5ef5f8e58087b6ed0ca16e951d1f342989522f4d5a5a",
+  "physical_metadata_sha256": "f5aa104105fecf082b0bd5b86fe70b0c2459ce164f270a158c2012f71b7c0075",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/e/ElvenRite.java",
+  "java_sha256": "05d0783ad5ec8923ae70cd082736e3dca3222632e391f2bcb4e77cd0c4662976",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/DistributeCountersEffect.java",
+      "sha256": "745e7d5d527b57c5dd4a8b5e477a62c2d856ae9731d1d575ec29891351978e62"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanentAmount.java",
+      "sha256": "39059e7727fb6a2d73dd37bf6e148419181fa315f60da40642d94c49adff7fb0"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "74165827-f9fc-4994-b396-c6633536ed0c",
+    "set": "tpr",
+    "collector_number": "169",
+    "uri": "https://scryfall.com/card/tpr/169/elven-rite?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/74165827-f9fc-4994-b396-c6633536ed0c",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "ff69ff860b148a18a329bc9a047a65c249cdb39f13137ebb1acd3247d899ddd1",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/variable.rs::damage_and_counters_are_divided_before_resolution"
+}

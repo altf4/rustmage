@@ -1,0 +1,44 @@
+{
+  "name": "Brilliant Plan",
+  "catalogue_id": 14966,
+  "oracle_id": "d83e1a42-11d1-412a-b66c-850c7a528777",
+  "facts_sha256": "0e4eba23d1c0d133af64a8881e0595f8b8ce166ae86078210a2a8ab475551f9c",
+  "physical_metadata_sha256": "6b43a30498a06d846e81a6516a70753a4e558bc41bee5e42846b8254a1a7b37a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BrilliantPlan.java",
+  "java_sha256": "be559ba36a8a550e26b8f24444dbe6f891ebb4f28157bf1312efeffce5ed5f17",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "115a5d53-8638-44a9-a889-f2d73a02e672",
+    "set": "gs1",
+    "collector_number": "17",
+    "uri": "https://scryfall.com/card/gs1/17/brilliant-plan?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/115a5d53-8638-44a9-a889-f2d73a02e672",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "6ea8f033e803a4e83921c0924330565fabee293907e460719cb3ceb48c217552",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

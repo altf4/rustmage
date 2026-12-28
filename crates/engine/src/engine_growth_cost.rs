@@ -2,6 +2,16 @@
 use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::StaticAbilityFragment;
+
+// A fixed removal on a granted ability is paid by its recipient, even
+// though the grantor supplies the printed ability and its cost.
+fn granted_counter_payment(ability: &ActivatedAbility) -> Counters {
+    match ability.cost.remove {
+        Some((Some(kind), count)) => Counters::of(kind, u64::from(count)),
+        _ => Counters::default(),
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn visit_source_grants(
@@ -23,6 +33,7 @@ impl Game {
                     matches!(
                         fragment,
                         StaticAbilityFragment::SourceMaxSpeedActivation(_)
+                            | StaticAbilityFragment::SourceConditionalActivation { .. }
                             | StaticAbilityFragment::SourceEntryModeActivation { .. }
                             | StaticAbilityFragment::SourceCelebrationCreatureForm { .. }
                     )
@@ -48,7 +59,7 @@ impl Game {
             let readiness = self.activation_readiness(actor, ability);
             if activations::pure_loyalty_placement_prohibited(self, actor, source, &readiness)
                 || !self.activation_guard_available(ability.guard, card, actor)
-                || !self.printed_boast_available(actor, source, object.card, index, ability)
+                || !self.printed_turn_limit_available(actor, source, object.card, index, ability)
                 || !Self::object_activation_available_with_kinds(
                     self,
                     card,
@@ -109,6 +120,9 @@ impl Game {
                     && giver.card.static_ability_groups().iter().any(|group| {
                         group.fragments.iter().any(|fragment| match fragment {
                             StaticAbilityFragment::OtherCreaturesFood(_) => true,
+                            StaticAbilityFragment::SubtypeActivation {
+                                controlled_only, ..
+                            } => !controlled_only || giver.controller == actor,
                             StaticAbilityFragment::ControlledPlaneswalkerActivation(_)
                             | StaticAbilityFragment::ControlledArtifactFood(_)
                             | StaticAbilityFragment::ControlledArtifactActivation(_)
@@ -243,9 +257,21 @@ impl Game {
                     StaticAbilityFragment::ControlledSubtypeActivation {
                         subtype,
                         ability: index,
-                    } if giver.controller == actor
-                        && giver.card.activation(index).mana_production().is_none()
-                        && self.has_subtype(card, subtype) =>
+                    }
+                    | StaticAbilityFragment::SubtypeActivation {
+                        subtype,
+                        ability: index,
+                        ..
+                    } if giver.card.activation(index).mana_production().is_none()
+                        && self.has_subtype(card, subtype)
+                        && (giver.controller == actor
+                            || matches!(
+                                fragment,
+                                StaticAbilityFragment::SubtypeActivation {
+                                    controlled_only: false,
+                                    ..
+                                }
+                            )) =>
                     {
                         (
                             index,
@@ -312,13 +338,14 @@ impl Game {
                     || matches!(
                         fragment,
                         StaticAbilityFragment::ControlledSubtypeActivation { .. }
+                            | StaticAbilityFragment::SubtypeActivation { .. }
                     );
                 if (needs_visible_grant && recipient.abilities.is_none())
                     || activations::pure_loyalty_placement_prohibited(
                         self, actor, source, &readiness,
                     )
                     || !recipient.grant_available(grantor, giver.card, index, None)
-                    || !self.granted_boast_available(actor, source, grantor, giver.card, index)
+                    || !self.granted_turn_limit_available(actor, source, grantor, giver.card, index)
                     || !self.activation_guard_available(ability.guard, card, actor)
                     || !Self::object_activation_available_with_kinds(
                         self,
@@ -346,7 +373,7 @@ impl Game {
                                     source: Some((
                                         source,
                                         index,
-                                        Counters::default(),
+                                        granted_counter_payment(ability),
                                         giver.card,
                                         None,
                                         ActivationCostRoute::Printed,
@@ -384,7 +411,11 @@ impl Game {
         };
         let mut item = self.activation_item(actor, source.card, ability);
         self.bind_static_activation(&mut item, source, grantor, giver, ability);
-        self.open_payment_announcement(item, Counters::default(), None);
+        self.open_payment_announcement(
+            item,
+            granted_counter_payment(giver.activation(ability)),
+            None,
+        );
     }
     pub(super) fn evolve_source(
         &mut self,
@@ -497,7 +528,7 @@ impl Game {
                 actor,
                 recipient.card,
             ) || !source.grant_available(grantor, definition, slot, acquired_at)
-                || !self.granted_boast_available(actor, recipient, grantor, definition, slot)
+                || !self.granted_turn_limit_available(actor, recipient, grantor, definition, slot)
                 || (ability.mana_production().is_none()
                     && (self.nonmana_actions_prohibited()
                         || self.named_activation_prohibited(recipient.card)

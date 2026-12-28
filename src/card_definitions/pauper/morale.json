@@ -1,0 +1,54 @@
+{
+  "name": "Morale",
+  "catalogue_id": 15806,
+  "oracle_id": "8af9d623-efa3-4cbc-a903-aaec32d78b0a",
+  "facts_sha256": "57250d06bc64b1f81e0f23f5575db69a30653d9bb3c5fb0e4e5bbafaf02a2700",
+  "physical_metadata_sha256": "dc711160f6ba4b0045d522fe869d561f350303b1ada74999eccd08653ae39324",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/Morale.java",
+  "java_sha256": "3b2b7155d7cfecac69dccad1872af13dcc1194a034f6084408d1ab68a76f8fe7",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostAllEffect.java",
+      "sha256": "207759bf847022c212e713d520d0899243c37ef89c90c19473082c0ddd03099e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b52cdfe3-fca1-420c-b5c0-2366ea58345b",
+    "set": "4ed",
+    "collector_number": "36",
+    "uri": "https://scryfall.com/card/4ed/36/morale?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b52cdfe3-fca1-420c-b5c0-2366ea58345b",
+    "type_line": "Instant",
+    "oracle_text_sha256": "46b16ea187b883c187a2c18a4473329221308f253a7d2966647da77c08539f94",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/teams.rs::attackers_receive_the_bonus_and_bystanders_do_not"
+}

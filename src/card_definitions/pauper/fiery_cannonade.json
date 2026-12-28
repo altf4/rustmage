@@ -1,0 +1,59 @@
+{
+  "name": "Fiery Cannonade",
+  "catalogue_id": 16295,
+  "oracle_id": "7e108b31-2ea3-4129-b324-a2d31c78bbe6",
+  "facts_sha256": "5db6f926030879fa51d2498034d5bdc10654ef70733cbeb58628759ab271f3c0",
+  "physical_metadata_sha256": "07264f0d27e964af6559cf73f6edc04f5e8a75d85b3863d5f3a4bd3e88407d85",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FieryCannonade.java",
+  "java_sha256": "2805e6d7eb23cfa741b06cf00526167c2b77ec3e082d91f32c9059045fd16e66",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageAllEffect.java",
+      "sha256": "0b4150468bb32f733a8cbc6485ae511b5141e87a1efc8b744911d62a7648c313"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/predicate/Predicates.java",
+      "sha256": "c5c8eea6d0ee1fb4d563abdf5045dce2dc779f9170cb8a476e07e0abdd9b8f98"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "396f1cdf-712b-4518-a0e8-0039303dccdc",
+    "set": "cmr",
+    "collector_number": "178",
+    "uri": "https://scryfall.com/card/cmr/178/fiery-cannonade?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/396f1cdf-712b-4518-a0e8-0039303dccdc",
+    "type_line": "Instant",
+    "oracle_text_sha256": "8d2f5871e45ab3625001dd6afcbd40ef3f6c23715ff6d6da939b6c293b21fdad",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/choices.rs::damage_skips_the_exempt_creatures_on_both_sides"
+}

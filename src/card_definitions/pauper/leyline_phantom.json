@@ -1,0 +1,59 @@
+{
+  "name": "Leyline Phantom",
+  "catalogue_id": 14929,
+  "oracle_id": "af642b8d-a085-4a07-8a1d-ca385d4700f7",
+  "facts_sha256": "c6ac26a8cf90a140906fc5773bee7f7c92717ab38c9afdd4ae4cd70c95cfa088",
+  "physical_metadata_sha256": "10af60cfe0c6f66aa87b176ea720c15147862437a023a89bf56c57af21e3d89f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/l/LeylinePhantom.java",
+  "java_sha256": "af01f1e4022ad35991fa9f1176febe6dbf5db8062bb9fdb06dbc3bb67e9ca369",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DealsCombatDamageTriggeredAbility.java",
+      "sha256": "d30b6abf50c3f65b95a75fbfc15f86a6110bbbdadafabe271d802e13d459f9a0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandSourceEffect.java",
+      "sha256": "3af51f033e9d30c6f946feca7948ce7ee423fdd1314a715820d3ae9d98ca7935"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "2bb3035b-3f13-4c1c-83a1-44c2750455ec",
+    "set": "ddm",
+    "collector_number": "16",
+    "uri": "https://scryfall.com/card/ddm/16/leyline-phantom?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2bb3035b-3f13-4c1c-83a1-44c2750455ec",
+    "type_line": "Creature — Illusion",
+    "oracle_text_sha256": "641d3032e2bf090e8e97806501cde06351d13137e8a81215aa74539d3cef781f",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered3.rs::combat_damage_pays_out_after_the_hit"
+}

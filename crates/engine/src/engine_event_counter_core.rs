@@ -669,6 +669,20 @@ impl Game {
         let sources = self.state.damage_sources.clone();
         for id in sources {
             let source = self.object_view(id);
+            // One occurrence per source per simultaneous batch, regardless of
+            // how many players or permanents actually received combat damage.
+            for (index, ability) in source.trigger_templates() {
+                if ability.condition.event() == TriggerCondition::SourceDealtCombatDamage
+                    && !ability.condition.is_granted()
+                    && events.iter().any(|event| {
+                        event.combat
+                            && event.amount > 0
+                            && event.source.reference == source.reference
+                    })
+                {
+                    self.queue_trigger(&source, index);
+                }
+            }
             let Some(recipient) = source.attached_to else {
                 continue;
             };

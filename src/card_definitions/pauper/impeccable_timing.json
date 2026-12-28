@@ -1,0 +1,49 @@
+{
+  "name": "Impeccable Timing",
+  "catalogue_id": 15613,
+  "oracle_id": "102bbedf-9f84-433a-bd01-e1a4c05fbedb",
+  "facts_sha256": "db0b6fea00742d076d5dffa867ea4e33a43652b1d24bf670fd22cd31813c8d3f",
+  "physical_metadata_sha256": "8164693d896425976f2bffed99f730cfbab6eb366027ab12f7e73cce123bd7f0",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/i/ImpeccableTiming.java",
+  "java_sha256": "7c4ab5e9e142664618182fe768f49c90d72c3ea1fff35c37c7da03703126f86d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAttackingOrBlockingCreature.java",
+      "sha256": "9189ffcb3f50a8a262aa70b884d39333a1b1681897b0957724c77eb0bb163f09"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9936d3a7-ac28-40c3-a01a-fd07ae958e7a",
+    "set": "j25",
+    "collector_number": "209",
+    "uri": "https://scryfall.com/card/j25/209/impeccable-timing?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9936d3a7-ac28-40c3-a01a-fd07ae958e7a",
+    "type_line": "Instant",
+    "oracle_text_sha256": "32524b058e0894143f3130539e6a8aaaea10e313b16d2b4696f2a6130a581a33",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/damage.rs::instant_removal_and_combat_damage_require_a_live_attacker"
+}

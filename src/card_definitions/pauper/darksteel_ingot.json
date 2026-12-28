@@ -1,0 +1,49 @@
+{
+  "name": "Darksteel Ingot",
+  "catalogue_id": 13578,
+  "oracle_id": "a2529491-7389-4cfa-92d2-145eda779603",
+  "facts_sha256": "584f62f68abe179f47d41acf94c6dce615570a849aa01c877f7f2fc0ab67e990",
+  "physical_metadata_sha256": "e0c41a7e592e560ec4805b755f25ec35dd374b61c2ca3bb0c903645e6c3d86f8",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DarksteelIngot.java",
+  "java_sha256": "d6e97e4b56adeecd362eea8bb382c8a49f1642f6b2095a08b247e5cae0a29279",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/IndestructibleAbility.java",
+      "sha256": "a15d29ac3de3ff567bc597760c30e431b7f039f605ce7e462ede4e9f55790400"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/AnyColorManaAbility.java",
+      "sha256": "00c9d147d7ae5aea30cf0213451ea9b3e4e78819226fe14ed5569c25549a8a11"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f279fcf1-e4f5-4873-9d73-8d62e0343b81",
+    "set": "otc",
+    "collector_number": "256",
+    "uri": "https://scryfall.com/card/otc/256/darksteel-ingot?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f279fcf1-e4f5-4873-9d73-8d62e0343b81",
+    "type_line": "Artifact",
+    "oracle_text_sha256": "88df9def48eb6c712a6bc92f6681adb1529a004dfa915b0063a881a39f8d42a3",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/permanents.rs::artifact_mana_filters_costs_and_color_choices"
+}

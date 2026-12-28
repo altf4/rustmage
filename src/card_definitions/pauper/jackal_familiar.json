@@ -1,0 +1,54 @@
+{
+  "name": "Jackal Familiar",
+  "catalogue_id": 14642,
+  "oracle_id": "e4d5d666-fd55-4c1a-89c8-2348288f6b30",
+  "facts_sha256": "6338387d7cb93d6a3576c9b15a23cf20bd58ccad6447dd1df50bbd14ff525a68",
+  "physical_metadata_sha256": "73e5b049ca0772c5b9aa9eeeb5ec8e0257bda7bd8502b2d81153b57a70928765",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/j/JackalFamiliar.java",
+  "java_sha256": "836ec126332f22bec21b9205fb223c6745983d2bd748fa5cd68eff42812edb0f",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CantAttackOrBlockAloneAbility.java",
+      "sha256": "9d73113c8c96eca700e357ac6f1ecb99e35ade652dc0ec07f57a8ccf7ffe5e64"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "0a47a2dc-f7f2-4103-9ebe-8cd8b83915ae",
+    "set": "m10",
+    "collector_number": "143",
+    "uri": "https://scryfall.com/card/m10/143/jackal-familiar?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0a47a2dc-f7f2-4103-9ebe-8cd8b83915ae",
+    "type_line": "Creature — Jackal",
+    "oracle_text_sha256": "b35aff9e37c7d2987b9315c8bbb166c77a5692ed601a6f5fa640b45176ea2d2e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics.rs::extra_blockers_and_combat_requirements_use_the_current_declaration"
+}

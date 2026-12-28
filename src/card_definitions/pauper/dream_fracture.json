@@ -1,0 +1,59 @@
+{
+  "name": "Dream Fracture",
+  "catalogue_id": 14352,
+  "oracle_id": "c5843d13-855f-41dd-ac13-3c7f7e18bb39",
+  "facts_sha256": "aab52508723a45f4c0940bd96ed3e244baba8a6a8dfd4c5cdfd782d54da94753",
+  "physical_metadata_sha256": "c4461e17b1f46fffab1681cd50362fd917fe87f2db2a5b8029cf2932dbc03f32",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DreamFracture.java",
+  "java_sha256": "b3c54ebc75e8a0153e7c8b116ea702e8315f6ecf022f64099e94b1412f49809d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetEffect.java",
+      "sha256": "49282767e8f8d631bb38ae1d35bc91a29ab2ae8173030e3a89d3da495c1cf233"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardTargetControllerEffect.java",
+      "sha256": "126d91b2b70a45daae18a40987a425e1d275f1a95d8aae0167c1ebae83c6049e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "daca6a57-38b7-4547-9174-a7f548ea1258",
+    "set": "clb",
+    "collector_number": "66",
+    "uri": "https://scryfall.com/card/clb/66/dream-fracture?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/daca6a57-38b7-4547-9174-a7f548ea1258",
+    "type_line": "Instant",
+    "oracle_text_sha256": "911829011689a647a5b150a39eb07162c80c5ce709df85add58e06b1638cc0b9",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counterspells.rs::counterspells_respect_spell_type_payment_and_secondary_effects"
+}

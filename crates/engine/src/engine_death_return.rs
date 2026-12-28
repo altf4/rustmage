@@ -37,7 +37,15 @@ impl Game {
             );
             let trigger = instance.granting_card.triggers()[index];
             debug_assert!(trigger.condition.is_granted());
-            debug_assert_eq!(trigger.condition.event(), TriggerCondition::SelfDies);
+            let return_filter = match trigger.condition.event() {
+                TriggerCondition::SelfDies => None,
+                TriggerCondition::ReturnDeath(filter)
+                    if self.return_death_matches(filter, source, event) =>
+                {
+                    Some(filter)
+                }
+                _ => continue,
+            };
             let grant = Box::new(AttachmentTriggerView {
                 grantor: instance.grantor,
                 granting_card: instance.granting_card,
@@ -48,7 +56,11 @@ impl Game {
                 origin: source.copied_grant_origin(),
             });
             if self.queue_zone_trigger_from(source, index, event, Some(grant)) {
-                self.capture_token_entry_departure_facts(event, trigger.program);
+                if let Some(filter) = return_filter {
+                    self.capture_return_death(event, filter);
+                } else {
+                    self.capture_token_entry_departure_facts(event, trigger.program);
+                }
             }
         }
     }

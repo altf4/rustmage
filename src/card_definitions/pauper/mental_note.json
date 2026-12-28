@@ -1,0 +1,49 @@
+{
+  "name": "Mental Note",
+  "catalogue_id": 14985,
+  "oracle_id": "e8d5f31c-7abf-4fbb-977e-8353a97daf7a",
+  "facts_sha256": "c312b47ee6caca7c677681f048c4ccd14bd25ae09dae0947620b5c744260cb33",
+  "physical_metadata_sha256": "9e35802611d3547ecd19c0e8f99460cca6ef006a70a90146352ce1214bcefa89",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MentalNote.java",
+  "java_sha256": "309124b3cb32c29868fd5907bf5222251fd555d30c173cf837b1ab7936f5ad01",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/MillCardsControllerEffect.java",
+      "sha256": "bdd3021a353e7fd6e0f5c2b829c2d9483ee6b2fa684d7e74f5b18d457c9abc9c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "1f343724-6ecd-494f-8bfc-93676af4e173",
+    "set": "jud",
+    "collector_number": "46",
+    "uri": "https://scryfall.com/card/jud/46/mental-note?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1f343724-6ecd-494f-8bfc-93676af4e173",
+    "type_line": "Instant",
+    "oracle_text_sha256": "570ef935bf749ea434e971f0df89d0444a568a2b4904e7f421a9a664fa5ae1e3",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@token/pauper-orc-army",
+  "catalogue_id": 15270,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "723eb038347bd1818a0619b3a715ef1fc67f1a1c558d49b6b71b2ff6c82063f3",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/OrcArmyToken.java",
+  "java_sha256": "19290d78e13dd63c6f1b6ad90d1bd214a8d6993170224c252c812c5007acc592",
+  "xmage_dependencies": [],
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/creation.rs::amass_uses_the_existing_army_when_possible"
+}

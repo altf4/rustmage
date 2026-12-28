@@ -1,0 +1,54 @@
+{
+  "name": "Quicksilver Geyser",
+  "catalogue_id": 14279,
+  "oracle_id": "6ee7b00b-b875-48e2-92f2-889c154b0f82",
+  "facts_sha256": "21ef893e574996f8d6831e7c8d2d6926b2821463c623d16a244e17997317a104",
+  "physical_metadata_sha256": "7823b07dfbbba4aed68d483759aec3dc91a6e75d5a0ff7e47ada80ba0af36170",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/q/QuicksilverGeyser.java",
+  "java_sha256": "bceb21652829f6eb3a7c4703d62fcff351954aaf090fc39dcf1a841926060e03",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "fb209cf5-ac7b-4521-b488-ef72451e3a25",
+    "set": "mbs",
+    "collector_number": "30",
+    "uri": "https://scryfall.com/card/mbs/30/quicksilver-geyser?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fb209cf5-ac7b-4521-b488-ef72451e3a25",
+    "type_line": "Instant",
+    "oracle_text_sha256": "2d22671d30e8a2ba063f1f687085b8a1aa3feb95a565ac6d6d14f8cec4f900b9",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

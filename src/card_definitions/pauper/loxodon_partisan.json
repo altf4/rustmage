@@ -1,0 +1,54 @@
+{
+  "name": "Loxodon Partisan",
+  "catalogue_id": 13344,
+  "oracle_id": "9d2bfbb2-84df-4d7c-9989-7f5577f90d97",
+  "facts_sha256": "f4c8b7bed161dafda439b16f4196daaa96d2b8c79832eb58f9eabe0067ea7d55",
+  "physical_metadata_sha256": "2a2ceada6020b58c42c47640267f50e8a64c286a61e697d89181f74c88b3c363",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/l/LoxodonPartisan.java",
+  "java_sha256": "8d24d32527ac0727658b75f520d51bbbfbb89177ce67f21ccfbde4b7e77ea984",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/BattleCryAbility.java",
+      "sha256": "38e126c75f0881bc260196c790afebdeabdb9402d038ffe08e89d5465b3d14ec"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9fc32454-fc44-454e-ba25-7bd0687cf99d",
+    "set": "ddo",
+    "collector_number": "17",
+    "uri": "https://scryfall.com/card/ddo/17/loxodon-partisan?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9fc32454-fc44-454e-ba25-7bd0687cf99d",
+    "type_line": "Creature — Elephant Soldier",
+    "oracle_text_sha256": "77abaff7c9ae487b4665831b039b513a7cb50ba96e860165cdd7a9cbdeb34619",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::battle_cry_pumps_only_other_attackers"
+}

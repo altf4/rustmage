@@ -1,0 +1,54 @@
+{
+  "name": "Leave in the Dust",
+  "catalogue_id": 14266,
+  "oracle_id": "7bb843b6-c55b-4796-b1a7-2fff7b05c276",
+  "facts_sha256": "5a5d0412af2bd60e59318e7c4a4ec227d7f68e6b96e56ed80f8c9bb735ba1126",
+  "physical_metadata_sha256": "ae7f5c667bff52c67050b9f86562010f0e05fa04cce9a7746b1c76937b601476",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/l/LeaveInTheDust.java",
+  "java_sha256": "75f1ec1a62ae7fdcbae2bb1c45e91004efe36f404061d186d09e2bc7fc069f1d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetNonlandPermanent.java",
+      "sha256": "6e4720e1386bdaa8f84eaf97cc8d6646845307f0be8697190c25cd1285ba598a"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "049955c6-63f5-4f80-8c60-34c890f3c71a",
+    "set": "jmp",
+    "collector_number": "156",
+    "uri": "https://scryfall.com/card/jmp/156/leave-in-the-dust?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/049955c6-63f5-4f80-8c60-34c890f3c71a",
+    "type_line": "Instant",
+    "oracle_text_sha256": "4c7bdd32249a8bf7bb4f33a0841b1973d2939be7274f5833caf9e56197b37835",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

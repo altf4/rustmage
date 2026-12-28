@@ -1,0 +1,59 @@
+{
+  "name": "Reality Ripple",
+  "catalogue_id": 16310,
+  "oracle_id": "504d5c29-7c37-4c31-8549-2a49eeef74c8",
+  "facts_sha256": "9783199717450b6ff4e06dd6c94356315145ff39149e15c07eb73d8c940357b6",
+  "physical_metadata_sha256": "2059e0fc090e7638a65be62c481930955b678696d898480c45bc57a3a94cf4ac",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/RealityRipple.java",
+  "java_sha256": "d827a2ce8bf295fabcc3d7c2aed50e13b0194e0a268128eb0e7581602be50abf",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PhaseOutTargetEffect.java",
+      "sha256": "ffce85b1fad57fb6cb6769fcffabdd81512d13a126389ab279e3337e1d7684a3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/predicate/Predicates.java",
+      "sha256": "c5c8eea6d0ee1fb4d563abdf5045dce2dc779f9170cb8a476e07e0abdd9b8f98"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c5b94eed-2a45-4a6b-a06b-a2021b174bc5",
+    "set": "mir",
+    "collector_number": "87",
+    "uri": "https://scryfall.com/card/mir/87/reality-ripple?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c5b94eed-2a45-4a6b-a06b-a2021b174bc5",
+    "type_line": "Instant",
+    "oracle_text_sha256": "f177a4f45c3e4470d7bdd1b06acca9f5d3488478402786e9ebc45895931c39f4",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/choices.rs::optional_tapping_phasing_and_color_choices"
+}

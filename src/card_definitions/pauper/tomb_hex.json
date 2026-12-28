@@ -1,0 +1,74 @@
+{
+  "name": "Tomb Hex",
+  "catalogue_id": 16350,
+  "oracle_id": "4b3bc59c-5439-4ec8-b25e-7493fa1cd3fd",
+  "facts_sha256": "72829bf889eb88e6d066bdb3512e44a40962f13a2af2dc7afb413fea97dff1b2",
+  "physical_metadata_sha256": "e05eda492be9f433661ec277bd1653e2a5cbd0df04f3793584904db560b4cc03",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TombHex.java",
+  "java_sha256": "ba79822175967c93592792f023a018c1cef7e394ccb87099e7166195c627644d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/condition/LockedInCondition.java",
+      "sha256": "0ee9555fdc17f52e40cdad4e5a3745b9419a0f1f48186278fecdba7068e98a9d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/LandfallCondition.java",
+      "sha256": "a499d6ae0cc3318908880a9441fd98a36585bdf561174f1470c664f4fca1f22a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalContinuousEffect.java",
+      "sha256": "2de3c487481a015d0c657215a34d675e5c74d6acf25594afa66f92df53d4b578"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/watchers/common/LandfallWatcher.java",
+      "sha256": "3aaafb0fb8b3f3b7517d893185ea0fd03656ee6e43a7f0b5258fe5deffb4dc5c"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9beaaa66-0dae-4631-895d-06570834ba7c",
+    "set": "wwk",
+    "collector_number": "69",
+    "uri": "https://scryfall.com/card/wwk/69/tomb-hex?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9beaaa66-0dae-4631-895d-06570834ba7c",
+    "type_line": "Instant",
+    "oracle_text_sha256": "96de0c07ca791efef0179d80ee11668ed6ea67e2bd779be1d4738b807cad30d0",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/conditional.rs::conditional_spells_change_outcome_at_the_printed_threshold"
+}

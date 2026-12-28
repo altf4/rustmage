@@ -1,0 +1,59 @@
+{
+  "name": "Tranquil Thicket",
+  "catalogue_id": 13527,
+  "oracle_id": "9f8fe514-77ed-41b4-a6f3-c6f095bb97be",
+  "facts_sha256": "789ed6731ea18cd35e5d2849d4c8ddeb7409c7622b252026eb8adc842a1d98f0",
+  "physical_metadata_sha256": "c7a9a6fec198c53f5e4e2bfda15567133b8332a12814885b48894d0970315b42",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TranquilThicket.java",
+  "java_sha256": "894af80fb7481b96b594eba0e3831917048c5b4ecfd1e27961c39a18929f027a",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CyclingAbility.java",
+      "sha256": "ef482a6a01ae60a29d658b669d218e5a0c73bc6ef618b2d0c93b287cf5fe753c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/GreenManaAbility.java",
+      "sha256": "77cae7fc213823ee0bdb2f8447f60c1323776dae061b5062edacc26fd304808c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "7aed7d9d-d796-493e-98fd-c5b1a26621ed",
+    "set": "dsc",
+    "collector_number": "318",
+    "uri": "https://scryfall.com/card/dsc/318/tranquil-thicket?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7aed7d9d-d796-493e-98fd-c5b1a26621ed",
+    "type_line": "Land",
+    "oracle_text_sha256": "9c162b529d102c32d4832f796888c772552832c3828ebe6220e4ac10b16a9759",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/lands.rs::cycling_lands_can_be_played_or_discarded_for_the_exact_cost"
+}

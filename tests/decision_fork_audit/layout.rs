@@ -15,7 +15,8 @@ macro_rules! check_record {
     };
 }
 
-// Resolving the earlier effect reconstructs combat_rules, including frozen power
+// Resolving the earlier effect reconstructs combat_rules, including extra_blocks
+// (exact incarnation and cumulative permission through cleanup), frozen power
 // ceilings, exact blocker restrictions and player-wide unblockability. CastInfo's chosen creature
 // type is reconstructed by the corresponding declaration, including on spell copies.
 check_record!(
@@ -132,7 +133,7 @@ check_record!(
     switch [],
     replay [
         id, actor, kind, artifact_activation, production, tap_bonus, tap_bonus_lots, recolor,
-        time_removal, damage, quality, spent_lots, counter_costs, counter_effect, entries,
+        time_removal, sacrifice_followup, damage, quality, spent_lots, counter_costs, counter_effect, entries,
         life_payments, life_gains, gain_followup, shuffles, moves, allocations, triggers,
         delayed_stack_triggers, irreversible
     ]
@@ -331,7 +332,7 @@ check_record!(
         next_controller_untap_locks, next_players_untap_locks, next_untap_kind_locks, exile_grant_cast_history,
         resolved_ability_modifications, ability_removal_sources, characteristic_sources,
         control_change_sources, melded_permanents, merge_departure_orders, merged,
-        merge_activations, meld_departure_orders, harnessed, source_prevention, damage_life_floors,
+        merge_activations, meld_departure_orders, harnessed, regeneration_shields, source_prevention, damage_life_floors,
         player_damage_shields, creature_damage_shields, damage_doublers,
         creature_damage_redirections, token_doublers, token_redirections, noncombat_damage_increases,
         color_damage_increases,
@@ -545,14 +546,20 @@ check_record!(
 check_record!(
     DamageSource,
     switch [],
-    replay [exile_damaged_if_dies_this_turn, facts, object, reference, controller, keywords]
+    replay [exile_damaged_if_dies_this_turn, exile_damaged_creatures_only, facts, object, reference, controller, keywords]
+);
+
+check_record!(
+    replacements::DamageHistory,
+    switch [],
+    replay [index, used, preventions]
 );
 
 check_record!(
     replacements::DamageBatch,
     switch [],
-    replay [events, remembering, heals, damage_counters, damage_mills, prevention_triggers,
-        prevented_for_tokens, used_preventions, chosen_player_redirection, order, next, used, from_white_spell]
+    replay [paused, events, remembering, heals, damage_counters, damage_mills, prevention_triggers,
+        prevented_for_tokens, whole_event_shields, used_preventions, chosen_player_redirection, order, next, used, from_white_spell]
 );
 
 check_record!(
@@ -591,13 +598,13 @@ check_record!(
 check_record!(
     DamageSourceChoiceView,
     switch [],
-    replay [player, candidates, stack_objects, limit]
+    replay [player, candidates, stack_objects, limit, required_color, all_recipients]
 );
 
 check_record!(
     ChosenSourceShieldView,
     switch [],
-    replay [id, source, controller, chosen, permanent, turn, combat_token, limit]
+    replay [id, source, controller, chosen, permanent, turn, combat_token, limit, required_color, all_recipients]
 );
 
 check_record!(

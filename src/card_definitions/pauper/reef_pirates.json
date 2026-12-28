@@ -1,0 +1,59 @@
+{
+  "name": "Reef Pirates",
+  "catalogue_id": 14939,
+  "oracle_id": "13fb5413-0057-4022-84da-2c90ce065ed1",
+  "facts_sha256": "3099dbb3f9d0108c28c80acea49582b4474c76378ce7beada09b0a0a0f55ceab",
+  "physical_metadata_sha256": "5dfa8ac60e193f085e9b4a388cd8b8d3de9fa1334b36a81b568c5b7a4adfd56e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/ReefPirates.java",
+  "java_sha256": "e3e685b04e23870411ce3757a6aa5ab0ef2fb528e47a6f5bfb7506783e8da42c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DealsDamageToOpponentTriggeredAbility.java",
+      "sha256": "e67524334cee9f522e30fd08c89da9c13b107aacb68922cb8b47279a76eb1195"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/MillCardsTargetEffect.java",
+      "sha256": "5a01d741ed0a7d1449d5d4591025205bc130e7e5eb5f861d2761b1fd64557365"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "2d712139-bf12-4f7b-bb9b-34d15fac56df",
+    "set": "5ed",
+    "collector_number": "116",
+    "uri": "https://scryfall.com/card/5ed/116/reef-pirates?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2d712139-bf12-4f7b-bb9b-34d15fac56df",
+    "type_line": "Creature — Zombie Pirate",
+    "oracle_text_sha256": "bb8750e1ceb7548df3543fb028c65e9eb3c33fd07d4c2e3464cc26ef04fcd14a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered3.rs::combat_damage_pays_out_after_the_hit"
+}

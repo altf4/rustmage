@@ -442,7 +442,18 @@ impl Game {
                 return true;
             };
             if !event.death_triggers_suppressed() {
-                triggered.push(death.source.clone());
+                let mut packet = death.source.clone();
+                if let StackKind::TriggeredAbility { ability } = packet.kind {
+                    packet.event_player = Some(event.before.controller);
+                    if let Some(trigger) = packet
+                        .trigger_definition()
+                        .triggers()
+                        .get(usize::from(ability))
+                    {
+                        packet.capture_event_return(event, trigger.program);
+                    }
+                }
+                triggered.push(packet);
             }
             false
         });
@@ -890,6 +901,7 @@ impl Game {
                     TriggerCondition::SelfOrControlledCreatureTurnedFaceUp => {
                         source.reference == object || (creature && source.controller == controller)
                     }
+                    TriggerCondition::AnyPermanentTurnedFaceUp => true,
                     TriggerCondition::PermanentYouControlTurnedFaceUp
                     | TriggerCondition::FaceDownPermanentEntersOrTurnsUpYou => {
                         source.controller == controller

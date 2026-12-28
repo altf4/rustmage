@@ -5,6 +5,7 @@
 compile_error!("rustmage requires panic=unwind for atomic recoverable capacity errors");
 #[doc(hidden)]
 pub use rustmage_card_types::{capacity, card_names, cards, permanent_type};
+pub mod draft;
 #[doc(hidden)]
 pub mod shared_vec;
 pub use capacity::CapacityExceeded;

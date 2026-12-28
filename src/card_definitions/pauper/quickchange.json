@@ -1,0 +1,59 @@
+{
+  "name": "Quickchange",
+  "catalogue_id": 16309,
+  "oracle_id": "77f34281-6f93-4043-a13d-8d83014e7620",
+  "facts_sha256": "7907eb21a835d81785feec636f06d69cd3ebde1c5cb30f4235dacf4604bb2c9d",
+  "physical_metadata_sha256": "0aa8d05f147d619f66399c6b11a996b9a3f8ccdc3ec1cd85c6dd7480846c0029",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/q/Quickchange.java",
+  "java_sha256": "ffaaa187d16947f5f058ad02738f7db2f48f841868c18eaa24413906c75c8cfb",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BecomesColorOrColorsTargetEffect.java",
+      "sha256": "dce42ff044e3ea6bac69323dd551937350d367d8bd282f829745fcb587c16bb4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3f90c1a1-679d-45c5-a1d4-53dad05e45fa",
+    "set": "rav",
+    "collector_number": "62",
+    "uri": "https://scryfall.com/card/rav/62/quickchange?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3f90c1a1-679d-45c5-a1d4-53dad05e45fa",
+    "type_line": "Instant",
+    "oracle_text_sha256": "2c344b5032347e01faf174c9bbe8d7a2546bb80ab49a18bf6c9f9eef763fac0c",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/choices.rs::optional_tapping_phasing_and_color_choices"
+}

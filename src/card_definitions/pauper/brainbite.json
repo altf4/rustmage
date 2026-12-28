@@ -1,0 +1,54 @@
+{
+  "name": "Brainbite",
+  "catalogue_id": 16676,
+  "oracle_id": "fef94125-aa8d-4147-a609-1e990961bde2",
+  "facts_sha256": "2d34f877b0fdcf242c48a0b71a01703405184caf7939a2d86dd15ee1c383ccfc",
+  "physical_metadata_sha256": "7f4a40603c9e56f196a265ab0bd025a1a8220b4a53fb078c8a7aa70a6de71e59",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/Brainbite.java",
+  "java_sha256": "220dc6e340e16ade4c24461ab06071ece6a0e25723718404a70a699a5be28824",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardCardYouChooseTargetEffect.java",
+      "sha256": "ee3872ce6e44f3605b5b71fa77669461c11e8312bd1fbb0a486c5730c463de3d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetOpponent.java",
+      "sha256": "7adc313a31365110b54db2054eba79059f3af8a5145f34591bb0272d9f1e304a"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "925c08bd-120d-49a5-a258-bda3859c1d4c",
+    "set": "arb",
+    "collector_number": "18",
+    "uri": "https://scryfall.com/card/arb/18/brainbite?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/925c08bd-120d-49a5-a258-bda3859c1d4c",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "04e079f120f7bc1449278ecade7358e438f77a9b8936565cc24bc800aeabb51a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_spells.rs::reveal_the_whole_hand_then_discard_only_an_eligible_card"
+}

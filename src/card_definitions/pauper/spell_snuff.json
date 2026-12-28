@@ -1,0 +1,64 @@
+{
+  "name": "Spell Snuff",
+  "catalogue_id": 16344,
+  "oracle_id": "19f3ec61-f334-4708-ad93-04ebe15c1798",
+  "facts_sha256": "e5d199b41ef49e755e13835428d75e09cce07e30403a70f273aee3a662d21133",
+  "physical_metadata_sha256": "0ec548df2fb137b9c41f35f616704c26233419c0c6dd3a8816f06f4b0a566f92",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SpellSnuff.java",
+  "java_sha256": "211b05d32b5f385041196fc627adc4f4eea91ce38ddd31e12f477d93b9a2fa76",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/FatefulHourCondition.java",
+      "sha256": "aa3e49d66c0e9c1d4d32d010f6a470de835cee9e9bd0a47e66294983a482c443"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalOneShotEffect.java",
+      "sha256": "f2c65781fd6b4afa9420ae66cad6d37dfa52e0bcfd6fb0ae6ad91ae6f3929c7c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetEffect.java",
+      "sha256": "49282767e8f8d631bb38ae1d35bc91a29ab2ae8173030e3a89d3da495c1cf233"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "efadce19-07f4-47af-abc0-a436bafcdd65",
+    "set": "mh1",
+    "collector_number": "70",
+    "uri": "https://scryfall.com/card/mh1/70/spell-snuff?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/efadce19-07f4-47af-abc0-a436bafcdd65",
+    "type_line": "Instant",
+    "oracle_text_sha256": "b15b59288895cfc68e480f2c5cfd1af8a40cb8de37dc2eea9c8f737cb611c46c",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/conditional.rs::low_life_adds_a_draw_to_the_counterspell"
+}

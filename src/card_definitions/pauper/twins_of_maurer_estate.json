@@ -1,0 +1,59 @@
+{
+  "name": "Twins of Maurer Estate",
+  "catalogue_id": 13403,
+  "oracle_id": "378110e9-62d6-4dcf-a2e3-813081c82ec4",
+  "facts_sha256": "8825f86a5bba355a92e4abedab65065f968e6e29a68fe499649703cc146eed9c",
+  "physical_metadata_sha256": "1c263a76bd24a59cc0b3fcdc80daaa0c301c51515e99ab89d3434613a66be3d9",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TwinsOfMaurerEstate.java",
+  "java_sha256": "428500b027813792bf355c54f05ff0495936335e089b67c84129d302bbdeec35",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MadnessAbility.java",
+      "sha256": "90553f9d8b2cb7814ea28f51b7a474daa06c23cbee50f3e34c82669de49efc54"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f689e20a-2c24-44a3-9e1b-7717df3d1948",
+    "set": "uma",
+    "collector_number": "118",
+    "uri": "https://scryfall.com/card/uma/118/twins-of-maurer-estate?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f689e20a-2c24-44a3-9e1b-7717df3d1948",
+    "type_line": "Creature — Vampire",
+    "oracle_text_sha256": "bfb2ae328e28fde79086bfb62ad40ec3b89be44b9d715c156593235ed9d41025",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::madness_replaces_discard_and_offers_its_cost"
+}

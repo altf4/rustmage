@@ -1,0 +1,54 @@
+{
+  "name": "Uproot",
+  "catalogue_id": 14329,
+  "oracle_id": "891d5c5e-3d4d-4183-b9fd-ab694639d1c3",
+  "facts_sha256": "453c94a268d58d02be70c374f3dad9cee11551f3cd8f6082d6cb5e4add55b860",
+  "physical_metadata_sha256": "86662f3390e67cbe00815749e077a3a7dd21576db088f1fed920e77cf5078d55",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/u/Uproot.java",
+  "java_sha256": "594ef0497dbe55c7f8fcc2adbbd8df06008b731c419ec8ad676c5fdcf11c5735",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PutOnLibraryTargetEffect.java",
+      "sha256": "951bc60cfe514018c30547444de577c478547e2baba34025f149064a25c04a7f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetLandPermanent.java",
+      "sha256": "c0beb7517ef08eb7d86e58f64cc0fa9faee438dc46405c3a48c61b2bb580f43b"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "88357572-0edd-4115-93c3-49f6f5a191b4",
+    "set": "bok",
+    "collector_number": "149",
+    "uri": "https://scryfall.com/card/bok/149/uproot?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/88357572-0edd-4115-93c3-49f6f5a191b4",
+    "type_line": "Sorcery — Arcane",
+    "oracle_text_sha256": "cfc2e057d6aebca96097be6ae7fcc4981aa898cd22ec7a840409ff7fc489a4aa",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

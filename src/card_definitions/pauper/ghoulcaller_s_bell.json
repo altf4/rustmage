@@ -1,0 +1,59 @@
+{
+  "name": "Ghoulcaller's Bell",
+  "catalogue_id": 15313,
+  "oracle_id": "36e1485d-3b8c-4c23-9d12-6937fd216b25",
+  "facts_sha256": "0613b1db133611ac5ebcd0da332959bdcfd6b28ce22a596827e1c47a2ff27671",
+  "physical_metadata_sha256": "55f0477c540f0f4bb1170574427e65b8ceeb61b9d4b79b12ff0543035a8e80d2",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GhoulcallersBell.java",
+  "java_sha256": "9a827aeed184bb51139dbe37f8741fc43013227b707da3d1bbae6747d1ef7210",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleActivatedAbility.java",
+      "sha256": "db94fb83e343cb87799b0b9f07f487e017d17a8d0b4252abadf57d4cbefbff89"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/TapSourceCost.java",
+      "sha256": "41b33f6e584b5116680537101b6fb839541ff884bab7d029e570f076ba77d93b"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/MillCardsEachPlayerEffect.java",
+      "sha256": "7ec575d98b3fbe73cbd601b00756ee1c1abaf6520534f657d6fd617949f105aa"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "863e7c2a-698c-4dce-a10b-ca58e4affa57",
+    "set": "isd",
+    "collector_number": "224",
+    "uri": "https://scryfall.com/card/isd/224/ghoulcallers-bell?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/863e7c2a-698c-4dce-a10b-ca58e4affa57",
+    "type_line": "Artifact",
+    "oracle_text_sha256": "3f4f7da25320dcde75cb1056e6b6fb89c4a4e749cbb3ef221cff3eb78d614ed0",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/permanents2.rs::mill_and_draw_effects_use_the_specified_players"
+}

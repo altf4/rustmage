@@ -1,0 +1,54 @@
+{
+  "name": "Spark Jolt",
+  "catalogue_id": 13848,
+  "oracle_id": "f24634f3-49aa-4362-8faa-93598b9324d9",
+  "facts_sha256": "bec332a4aa4abaf053ad956a4909175d3948ac1850f093e2f7799fae8d1f18b0",
+  "physical_metadata_sha256": "376166c94f9a8adad4e6fb9fa335541e400b63cc996ae3daa7026dcefff7929d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SparkJolt.java",
+  "java_sha256": "44c7139fc8168aa12c6fa22045d08079e79905195a9e9419e574df1dbbc18847",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "6ee479c2-a115-450b-bc2e-b03d23b82f2d",
+    "set": "ths",
+    "collector_number": "140",
+    "uri": "https://scryfall.com/card/ths/140/spark-jolt?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6ee479c2-a115-450b-bc2e-b03d23b82f2d",
+    "type_line": "Instant",
+    "oracle_text_sha256": "7a75b9720eda3f7bcb6f7beb82e2560d2da987c02fbc1ca70de3529f305b0439",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/life_and_mana.rs::burn_damage_and_bonus_effects_resolve"
+}

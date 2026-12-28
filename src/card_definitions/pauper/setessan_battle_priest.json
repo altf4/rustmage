@@ -1,0 +1,59 @@
+{
+  "name": "Setessan Battle Priest",
+  "catalogue_id": 14718,
+  "oracle_id": "e2886098-0309-4da5-b2e5-a06af5cfe5b8",
+  "facts_sha256": "64f397061b97249d8bb59f66e7df5ed0283da5a0f00bceef53bbf3084329caf9",
+  "physical_metadata_sha256": "93e35f839ea0bb967205da76a6f25dfa6c5d3317414d503281f3a00507181ee9",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SetessanBattlePriest.java",
+  "java_sha256": "44467803b7a17b011fbf08c6ca1a79bd8ec2ff46e00119f3b565f57353e5c1a6",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HeroicAbility.java",
+      "sha256": "e17d2b03eeac54ebe933ea21365b02dfa0b9af3f86abc630427f65bd90c9b518"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9c9cfa33-dcec-4b34-9218-c08ad932d27b",
+    "set": "ths",
+    "collector_number": "29",
+    "uri": "https://scryfall.com/card/ths/29/setessan-battle-priest?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9c9cfa33-dcec-4b34-9218-c08ad932d27b",
+    "type_line": "Creature — Human Cleric",
+    "oracle_text_sha256": "a98c97ebdf273951f04f27cc829b470fb283bc3a8948f38013929496f7a88106",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics.rs::heroic_watches_the_cast_target_and_keeps_permanent_counters"
+}

@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardRules, one};
+use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const BOAST: ActivatedAbility = ActivatedAbility {
@@ -526,4 +526,162 @@ fn an_attacking_only_activation_ends_with_combat() {
     assert_eq!(game.state.step, Step::Main2);
     assert!(!game.legal_actions().contains(&action));
     reject(&mut game, action);
+}
+
+#[test]
+fn fixed_turn_limits_count_paid_activations_even_if_countered_or_under_new_control() {
+    const LIMITED: CardRules = CardRules {
+        activated: &[NORMAL, NORMAL],
+        extras: &CardExtras {
+            activation_turn_limits: &[(0, 2), (1, 3)],
+            ..CardExtras::EMPTY
+        },
+        ..FIGHTER
+    };
+    let p = Player::P0;
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &LIMITED),
+        (Card::Shock, &COUNTER),
+        (opt, &STEAL),
+    ]);
+    let mut game = scenario(p);
+    let fighter = spawn(&mut game, p, Card::GrizzlyBears, Zone::Battlefield);
+    let counter = spawn(&mut game, p, Card::Shock, Zone::Hand);
+    let steal = spawn(&mut game, p.other(), opt, Zone::Hand);
+    game.state.players[p.index()].mana = RED;
+    game.state.players[p.other().index()].mana = [0, 1, 0, 0, 0, 0];
+    let use_first = activation(fighter, 0);
+    act(&mut game, use_first.clone());
+    assert!(game.observe(p).activation_ordinals.is_empty());
+    pay(&mut game);
+    let original = game.state.stack[0].id;
+    cast(&mut game, counter, Some(Target::Stack(original)));
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 20);
+    start(&mut game, use_first.clone());
+    reject(&mut game, use_first.clone());
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 23);
+    priority(&mut game, p.other());
+    cast(&mut game, steal, Some(Target::Card(fighter)));
+    settle(&mut game);
+    priority(&mut game, p.other());
+    reject(&mut game, use_first.clone());
+    for _ in 0..3 {
+        start(&mut game, activation(fighter, 1));
+    }
+    reject(&mut game, activation(fighter, 1));
+    settle(&mut game);
+    assert_eq!(game.state.players[p.other().index()].life, 29);
+    let turn = game.state.turn;
+    for _ in 0..96 {
+        if game.state.turn > turn && game.state.pending == Pending::Priority {
+            break;
+        }
+        advance(&mut game);
+    }
+    assert!(game.state.turn > turn);
+    assert!(game.observe(p).activation_ordinals.is_empty());
+    priority(&mut game, p);
+    start(&mut game, use_first);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 26);
+}
+
+#[test]
+fn fixed_turn_limits_are_independent_for_identical_static_grants() {
+    const GRANTS: CardRules = CardRules {
+        activated: &[NORMAL],
+        extras: &CardExtras {
+            activation_turn_limits: &[(0, 2)],
+            ..CardExtras::EMPTY
+        },
+        ..GIVE
+    };
+    let p = Player::P1;
+    let provider = Card::from_name("Short Bow").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &GRANTS)]);
+    let mut game = scenario(p);
+    let fighter = spawn(&mut game, p, Card::GrizzlyBears, Zone::Battlefield);
+    let giver = spawn(&mut game, p, provider, Zone::Battlefield);
+    let action = Action::AnnounceCreatureGrant {
+        source: game.object_ref(fighter),
+        grantor: game.object_ref(giver),
+        ability: 0,
+    };
+    for _ in 0..4 {
+        start(&mut game, action.clone());
+        settle(&mut game);
+    }
+    reject(&mut game, action);
+    assert_eq!(game.state.players[p.index()].life, 32);
+    let uses = game.observe(p).activation_ordinals;
+    assert_eq!(
+        uses.iter().map(|row| row.ordinal).collect::<Vec<_>>(),
+        [1, 2, 1, 2]
+    );
+    assert_ne!(uses[0].boast_grant, uses[2].boast_grant);
+}
+
+#[test]
+fn fixed_turn_limits_include_immediate_mana_and_survive_indexed_replay() {
+    const LIMITED: CardRules = CardRules {
+        activated: &[ActivatedAbility {
+            program: &[Instruction::AddMana(ManaProduction::Fixed(RED))],
+            ..NORMAL
+        }],
+        extras: &CardExtras {
+            activation_turn_limits: &[(0, 3)],
+            ..CardExtras::EMPTY
+        },
+        ..FIGHTER
+    };
+    let p = Player::P0;
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &LIMITED)]);
+    let mut game = scenario(p);
+    let fighter = spawn(&mut game, p, Card::GrizzlyBears, Zone::Battlefield);
+    game.state.players[p.index()].mana = [0; 6];
+    let action = Action::ActivateMana {
+        card: fighter,
+        ability: 0,
+        payment: [0; 6],
+        counter_payment: Counters::default(),
+        production: RED,
+    };
+    let announce = Action::AnnounceMana {
+        card: fighter,
+        ability: 0,
+        counter_payment: Counters::default(),
+        production: RED,
+    };
+    act(&mut game, action.clone());
+    start(&mut game, announce.clone());
+    let checkpoint = game.snapshot();
+    let view = game.observe(p);
+    let slot = view.actions.iter().position(|a| a == &action).unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(p, view.revision, slot).unwrap();
+    act(&mut game, action.clone());
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert!(game.state.stack.is_empty());
+    assert_eq!(game.state.players[p.index()].mana, [0, 0, 0, 3, 0, 0]);
+    assert_eq!(game.observe(p).activation_ordinals.len(), 3);
+    reject(&mut game, action.clone());
+    reject(&mut game, announce);
+    indexed.restore(&checkpoint).unwrap();
+    assert_eq!(
+        indexed.apply_index(p, view.revision, slot),
+        Err(Error::StaleRevision)
+    );
+    act(&mut indexed, action.clone());
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    game.move_object(fighter, Zone::Exile);
+    game.move_object(fighter, Zone::Battlefield);
+    act(&mut game, action);
+    assert_eq!(game.state.players[p.index()].mana, [0, 0, 0, 4, 0, 0]);
+    assert_eq!(
+        game.observe(p).activation_ordinals.last().unwrap().ordinal,
+        1
+    );
 }

@@ -1,0 +1,64 @@
+{
+  "name": "Essence Flux",
+  "catalogue_id": 16768,
+  "oracle_id": "64824ae5-efab-4b55-9d3c-b9c690bad857",
+  "facts_sha256": "7992da92d722cf333c78c89ad1e6b48a98f52e984021bea22220efa8160a5b30",
+  "physical_metadata_sha256": "dc377bb57d5af0f07d4f5bbba78f1140a68865439392de336a98ca35de699e5a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/e/EssenceFlux.java",
+  "java_sha256": "1c92f103b7d8432696d71d729f5fe166c6cdaa42e548cdbe9577f88ffe6629a3",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/TargetHasSubtypeCondition.java",
+      "sha256": "8f2b5c35b36e949dde467dd40cc88ac8858056cc3df5bb1e8ade08e0ef0d0d25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalOneShotEffect.java",
+      "sha256": "f2c65781fd6b4afa9420ae66cad6d37dfa52e0bcfd6fb0ae6ad91ae6f3929c7c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileThenReturnTargetEffect.java",
+      "sha256": "4217e01de7184be471a8a30f82298a81946260b08b239d049ab3b6700d034418"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCountersTargetEffect.java",
+      "sha256": "18b3e30b6245d685aa6e3915025590aa64647ce760831f93bffaa5129181c8a0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/counters/CounterType.java",
+      "sha256": "d64dd5cd9a6f3818e7f21ef2d09bc1917b61352ce8650b37e69c2a1a37456753"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetControlledCreaturePermanent.java",
+      "sha256": "7e4049282d7c129ce96024a1b6dc9a5b9eb0c79192307b3f53e791dc90fb719e"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c94b37df-aaa5-4981-be3b-c934a7971123",
+    "set": "inr",
+    "collector_number": "64",
+    "uri": "https://scryfall.com/card/inr/64/essence-flux?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c94b37df-aaa5-4981-be3b-c934a7971123",
+    "type_line": "Instant",
+    "oracle_text_sha256": "6f4c9ac1a49ecd07923ba082a687cde138fcdb9433f5374debc543fa4fd8e49a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/utility_spells.rs::blink_effects_check_the_returned_permanent_and_drop_old_counters"
+}

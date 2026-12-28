@@ -180,6 +180,26 @@ pub(super) fn graveyard_count_at_least<W: ability_world::CharacteristicWorld + ?
         .count()
         >= minimum
 }
+/// Include negative powers, even after reaching the threshold in a partial sum.
+pub(super) fn controlled_total_creature_power<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    actor: Player,
+) -> i128 {
+    let query = characteristic_query::CharacteristicQuery::in_world(world);
+    let n = world.game().state.objects.len();
+    legality_work::charge(n);
+    (0..n)
+        .map(|index| index as CardId)
+        .filter(|&id| {
+            let object = world.object(id);
+            object.zone == Zone::Battlefield
+                && object.controller == actor
+                && world.kinds(id) & 1 != 0
+        })
+        .map(|id| query.stats(id).power)
+        .try_fold(0i128, i128::checked_add)
+        .capacity("aggregate creature power exhausted")
+}
 /// Starting guard: a payment may later remove the witness without invalidating activation.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn controls_tough_creature<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -428,6 +448,12 @@ impl Game {
             ActivationGuard::SourceAttackedThisTurn | ActivationGuard::Boast => {
                 ability_evaluation::attacked(self, self.object_ref(source))
             }
+            ActivationGuard::ControlTotalCreaturePowerAtLeast(minimum) => {
+                activations::controlled_total_creature_power(self, actor) >= i128::from(minimum)
+            }
+            ActivationGuard::DiscardedThisTurn => {
+                self.state.players[actor.index()].cards_discarded_this_turn > 0
+            }
             ActivationGuard::ControlCreatureToughnessAtLeast(minimum) => {
                 activations::controls_tough_creature(self, actor, minimum)
             }
@@ -448,6 +474,10 @@ impl Game {
                 self.state.players[actor.index()].life >= STARTING_LIFE + i128::from(extra)
             }
             ActivationGuard::OwnTurn => self.state.active == actor,
+            ActivationGuard::OwnUpkeep => {
+                self.state.active == actor && self.state.step == Step::Upkeep
+            }
+            ActivationGuard::EndCombat => self.state.step == Step::EndCombat,
             ActivationGuard::OwnTurnAfterOpponentLifeLoss => {
                 self.state.active == actor
                     && self.state.players[actor.other().index()].life_lost_this_turn > 0
@@ -580,7 +610,7 @@ impl Game {
                         self, card,
                     )))
             && self.activation_guard_available(ability.guard, card, actor)
-            && self.printed_boast_available(
+            && self.printed_turn_limit_available(
                 actor,
                 self.object_ref(card),
                 self.state.objects[card as usize].card,
@@ -785,28 +815,30 @@ impl Game {
         if ability_world::CharacteristicWorld::activation_prohibited(self, actor, card)
             || object.zone != Zone::Battlefield
             || object.controller != actor
-            || object.tapped
-            || (self.is_creature(card)
-                && object.summoning_sick
-                && !ability_world::CharacteristicWorld::activation_keywords(self, card)
-                    .contains(Keywords::HASTE))
         {
             return false;
         }
-        for grant in ability_world::CharacteristicWorld::granted_mana(self, card) {
-            let requires_payment =
-                ability_world::CharacteristicWorld::named_activation_generic_increase(self, card)
-                    != 0
-                    || ability_world::CharacteristicWorld::mana_activation_life_increase(
+        let can_tap = !object.tapped
+            && !(self.is_creature(card)
+                && object.summoning_sick
+                && !ability_world::CharacteristicWorld::activation_keywords(self, card)
+                    .contains(Keywords::HASTE));
+        if can_tap {
+            for grant in ability_world::CharacteristicWorld::granted_mana(self, card) {
+                let requires_payment =
+                    ability_world::CharacteristicWorld::named_activation_generic_increase(
                         self, card,
-                    ) != 0;
-            if grant.production.visit_at_start_with_fixed_choice(
-                self,
-                card,
-                grant.sacrifice || requires_payment,
-                |production| {
-                    if !requires_payment {
-                        (!grant.sacrifice
+                    ) != 0
+                        || ability_world::CharacteristicWorld::mana_activation_life_increase(
+                            self, card,
+                        ) != 0;
+                if grant.production.visit_at_start_with_fixed_choice(
+                    self,
+                    card,
+                    grant.sacrifice || requires_payment,
+                    |production| {
+                        if !requires_payment {
+                            (!grant.sacrifice
                             || !ability_world::CharacteristicWorld::sacrifice_payment_prohibited(
                                 self, card,
                             ))
@@ -815,27 +847,32 @@ impl Game {
                                 grantor: grant.source,
                                 production,
                             })
-                    } else {
-                        let packet = self
-                            .granted_mana_packet(actor, card, grant.source, production)
-                            .or_rollback("live grant");
-                        self.mana_packet_fundable(&packet, Counters::default(), production)
-                            && emit(Action::AnnounceGrantedMana {
-                                card,
-                                grantor: grant.source,
-                                production,
-                            })
-                    }
-                },
-            ) {
-                return true;
+                        } else {
+                            let packet = self
+                                .granted_mana_packet(actor, card, grant.source, production)
+                                .or_rollback("live grant");
+                            self.mana_packet_fundable(&packet, Counters::default(), production)
+                                && emit(Action::AnnounceGrantedMana {
+                                    card,
+                                    grantor: grant.source,
+                                    production,
+                                })
+                        }
+                    },
+                ) {
+                    return true;
+                }
             }
         }
         for (grant, ability) in
             ability_world::CharacteristicWorld::granted_mana_templates(self, card)
         {
             let rules = grant.granting_card.activation(ability);
-            if self.state.players[actor.index()].life < i128::from(rules.cost.life) {
+            if (rules.cost.tap && !can_tap)
+                || self.state.players[actor.index()].life < i128::from(rules.cost.life)
+                || (rules.cost.sacrifice
+                    && ability_world::CharacteristicWorld::sacrifice_payment_prohibited(self, card))
+            {
                 continue;
             }
             let source = self.object_ref(card);
@@ -1583,6 +1620,13 @@ impl Game {
             return;
         };
         let definition = source.card.activation(ability);
+        // Mana abilities bypass stack insertion. Include retained mana receipts
+        // when replaying the costs of a rolled-back announcement.
+        if definition.mana_production().is_some()
+            && source.card.activation_turn_limit(ability).is_some()
+        {
+            self.record_activation_ordinal(item);
+        }
         if let Some(mode) = item.mode
             && let Some(key) = modal_history::key(item)
         {
@@ -1613,6 +1657,7 @@ impl Game {
                         | crate::cards::StaticAbilityFragment::ControlledCreatureActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledCreatureKeywordActivation { ability: index, .. }
                         | crate::cards::StaticAbilityFragment::ControlledSubtypeActivation { ability: index, .. }
+                        | crate::cards::StaticAbilityFragment::SubtypeActivation { ability: index, .. }
                         | crate::cards::StaticAbilityFragment::ControlledNontokenCreatureActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledFaceDownCreatureActivation(index)
                         | crate::cards::StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { ability: index, .. }
@@ -1760,6 +1805,22 @@ impl Game {
                 self.discard_batch(&[source.id], None);
             }
         } else if cost.sacrifice {
+            if let Some(bearer) = item.source_attachment
+                && definition
+                    .program
+                    .iter()
+                    .any(|op| matches!(op, Instruction::BoostBearerAndSharedTypes(_)))
+            {
+                // Retain a live object link. The event-object departure path
+                // refreshes its types if it also leaves before resolution.
+                item.set_event_object(EventObjectView {
+                    object: bearer,
+                    facts: EventObjectFacts::DamageActor(self.damage_source(bearer.card)),
+                    semantic_objects: None,
+                    conniver_creature: None,
+                    subtype_lki: None,
+                });
+            }
             self.sacrifice_payment_batch(&[(item.controller, source.id)]);
         }
         self.pay_attachment_departure_cost(item, definition);

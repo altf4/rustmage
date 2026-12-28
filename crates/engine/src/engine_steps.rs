@@ -411,6 +411,10 @@ impl Game {
             StepGuard::AttachedCreatureHasToxic => {
                 attached_creature_has_toxic(self, source, attachment_lki)
             }
+            StepGuard::AttachedCreaturePowerAtLeast(minimum) => {
+                attached_creature(self, source, attachment_lki)
+                    .is_some_and(|id| self.stats(id).power >= i128::from(minimum))
+            }
             StepGuard::AttachedCreatureHasGreatestPower => {
                 attached_creature_has_greatest_power(self, source, attachment_lki)
             }
@@ -903,6 +907,10 @@ impl Game {
             }
             StepGuard::AttachedCreatureHasToxic => {
                 return attached_creature_has_toxic(world, source, None);
+            }
+            StepGuard::AttachedCreaturePowerAtLeast(minimum) => {
+                return attached_creature(world, source, None)
+                    .is_some_and(|id| stats(id).power >= i128::from(minimum));
             }
             StepGuard::AttachedCreatureHasGreatestPower => {
                 return attached_creature_has_greatest_power(world, source, None);

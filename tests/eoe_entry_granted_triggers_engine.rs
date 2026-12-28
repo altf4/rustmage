@@ -157,3 +157,62 @@ fn artifact_grant_uses_the_live_controller_on_their_later_end_step() {
     settle(&mut game);
     assert_eq!(game.object_view(survivor).damage, 2);
 }
+
+#[test]
+fn private_filtered_placement_taps_the_basic_and_checks_its_snow_supertype() {
+    const BASIC: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::PutHandFilteredTapped {
+                filter: SearchFilter::BasicLand,
+                skip: 0,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    const WATCHER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::Snow),
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Divination").unwrap(), &BASIC),
+        (Card::GrizzlyBears, &WATCHER),
+    ]);
+    let p = Player::P1;
+    for (land, life) in [("Forest", 20), ("Snow-Covered Forest", 21)] {
+        let mut game = scenario(p);
+        put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+        put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+        let excluded = put(&mut game, p, "Evolving Wilds", Zone::Hand);
+        let mut empty = game.clone();
+        start_placement(&mut empty, p);
+        assert_eq!(
+            empty.legal_actions(),
+            [Action::Concede, Action::DeclineHandEntry]
+        );
+        let basic = put(&mut game, p, land, Zone::Hand);
+        start_placement(&mut game, p);
+        assert_eq!(game.state.pending, empty.state.pending);
+        assert!(game.observe(p.other()).effect_choice.is_none());
+        assert!(empty.observe(p.other()).effect_choice.is_none());
+        let object = game.object_ref(excluded);
+        reject(&mut game, Action::PutHandPermanent { object });
+        let object = game.object_ref(basic);
+        assert_eq!(game.observe(p).effect_choice.unwrap().candidates, [object]);
+        let branch = game.snapshot();
+        act(&mut game, Action::DeclineHandEntry);
+        assert_eq!(game.object_view(basic).zone, Zone::Hand);
+        game.restore(&branch).unwrap();
+        act(&mut game, Action::PutHandPermanent { object });
+        settle(&mut game);
+        assert!(game.on_battlefield(basic));
+        assert!(game.object_view(basic).tapped);
+        assert_eq!(game.state.players[p.index()].life, life);
+        assert_eq!(game.state.players[p.other().index()].life, 20);
+    }
+}

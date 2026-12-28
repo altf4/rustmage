@@ -26,6 +26,9 @@ pub enum SourceLinkedEffectKind {
     GrantKeywordsWhileSourceControlled(Keywords),
     /// Independent land grant, ending when the captured exile incarnation is cast.
     GrantTwoColorlessUntilSourceCast,
+    GrantLandManaUntilCleanup {
+        colors: u8,
+    },
     /// Independent choice of one mana, ending on the same exact exile cast.
     GrantManaChoiceUntilSourceCast {
         colors: u8,
@@ -61,6 +64,8 @@ pub enum SourceLinkedEffectKind {
     AttackLockUntilNextTurn,
     /// The exact recipient cannot block until cleanup, independent of the source.
     BlockLockUntilCleanup,
+    CombatLockUntilCleanup,
+    AttackLockUntilCleanup,
     /// Exact player-qualified attack requirement until the captured controller's next turn.
     AttackPlayerUntilNextTurn,
 }
@@ -97,7 +102,8 @@ impl SourceLinkedEffectKind {
             Self::GrantTwoColorlessUntilSourceCast => {
                 Some(ManaProduction::Fixed([0, 0, 0, 0, 0, 2]))
             }
-            Self::GrantManaChoiceUntilSourceCast { colors } => Some(ManaProduction::Choice {
+            Self::GrantLandManaUntilCleanup { colors }
+            | Self::GrantManaChoiceUntilSourceCast { colors } => Some(ManaProduction::Choice {
                 mask: colors,
                 amount: 1,
             }),
@@ -151,6 +157,7 @@ impl SourceLinkedEffectKind {
                 | Self::RemoveAbilitiesUntilEndOfTurn
                 | Self::RemoveAbilitiesUntilNextTurn
                 | Self::BlankLandWhileBlighted
+                | Self::GrantLandManaUntilCleanup { .. }
                 | Self::GrantTwoColorlessUntilSourceCast
                 | Self::GrantManaChoiceUntilSourceCast { .. }
                 | Self::PreventActivationsUntilUntapped
@@ -158,6 +165,8 @@ impl SourceLinkedEffectKind {
                 | Self::PreventActivationsUntilCleanup
                 | Self::CombatLockUntilNextTurn
                 | Self::AttackLockUntilNextTurn
+                | Self::CombatLockUntilCleanup
+                | Self::AttackLockUntilCleanup
                 | Self::BlockLockUntilCleanup
                 | Self::AttackPlayerUntilNextTurn
         )
@@ -504,6 +513,30 @@ impl Game {
             self.refresh_copy_grant_availability();
         }
     }
+    pub(super) fn grant_land_mana_until_cleanup(&mut self, item: &SpellView, colors: u8) {
+        let Some(source) = item.source else {
+            return;
+        };
+        let query = self.characteristic_query();
+        let recipients = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter(|(id, o)| {
+                o.zone == Zone::Battlefield
+                    && o.controller == item.controller
+                    && query.kinds(*id as CardId) & 2 != 0
+            })
+            .map(|(id, _)| self.object_ref(id as CardId))
+            .collect();
+        self.install_source_linked_effects(
+            source.object,
+            item.controller,
+            SourceLinkedEffectKind::GrantLandManaUntilCleanup { colors },
+            recipients,
+        );
+    }
     pub(super) fn grant_land_mana_until_paid_source_cast(
         &mut self,
         item: &SpellView,
@@ -737,11 +770,14 @@ impl Game {
         let changed = if let Some(roles) = &mut self.state.roles {
             let mut abilities_changed = false;
             roles.source_linked_effects.retain(|row| match row.kind {
-                SourceLinkedEffectKind::RemoveAbilitiesUntilEndOfTurn => {
+                SourceLinkedEffectKind::GrantLandManaUntilCleanup { .. }
+                | SourceLinkedEffectKind::RemoveAbilitiesUntilEndOfTurn => {
                     abilities_changed = true;
                     false
                 }
-                SourceLinkedEffectKind::BlockLockUntilCleanup
+                SourceLinkedEffectKind::CombatLockUntilCleanup
+                | SourceLinkedEffectKind::AttackLockUntilCleanup
+                | SourceLinkedEffectKind::BlockLockUntilCleanup
                 | SourceLinkedEffectKind::PreventActivationsUntilCleanup => false,
                 _ => true,
             });

@@ -135,3 +135,86 @@ fn entry_can_exclude_or_include_the_source_independently_of_the_reveal() {
     turn_up(&mut game, hidden);
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
 }
+
+#[test]
+fn either_players_permanent_can_trigger_the_turn_up_observer() {
+    const WATCHER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::AnyPermanentTurnedFaceUp,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        }],
+        ..CardRules::EMPTY
+    };
+    let observer = named("Authority of the Consuls");
+    let _rules = fixture_rules::activate(&[(observer, &WATCHER)]);
+    let p = Player::P0;
+    for controller in [p, p.other()] {
+        let mut game = scenario(p);
+        spawn(&mut game, controller, observer, Zone::Battlefield);
+        let hidden = cloak(&mut game, p, named("Bear Cub"));
+        assert!(game.state.pending_triggers.is_empty());
+        turn_up(&mut game, hidden);
+        assert_eq!(game.state.players[controller.index()].life, 21);
+        assert_eq!(game.state.players[controller.other().index()].life, 20);
+    }
+}
+
+#[test]
+fn manifest_top_keeps_the_card_private_without_a_dread_event_or_a_second_card() {
+    const SPELL: CardRules = CardRules {
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::ManifestLibraryTop]),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(named("Opt"), &SPELL)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let top = put(&mut game, p, "Bear Cub", Zone::Library);
+    let card = put(&mut game, p, "Opt", Zone::Hand);
+    cast(&mut game, card, None);
+    settle(&mut game);
+    let view = game.observe(p.other());
+    assert_eq!(view.face_down_permanents[0].cause, FaceDownCause::Manifest);
+    assert!(view.face_down_permanents[0].underlying.is_none());
+    assert!(view.last_manifest_dread.is_none());
+    assert_eq!(game.state.players[p.index()].library.len(), 8);
+    let object = game.object_ref(top);
+    assert!(game.is_face_down(object));
+    turn_up(&mut game, object);
+    assert_eq!(game.object_view(top).name, "Bear Cub");
+}
+
+#[test]
+fn entering_and_gaining_life_share_one_limit_per_turn() {
+    const WATCHER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::OncePerTurn(&TriggerCondition::SelfEntersOrYouGainLife),
+            targets: TargetPlan::NONE,
+            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &WATCHER)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let source = put(&mut game, p, "Grizzly Bears", Zone::Hand);
+    cast(&mut game, source, None);
+    settle(&mut game);
+    assert_eq!(game.hand_count(p), 1);
+    game.gain_life(p, 1);
+    assert!(game.state.pending_triggers.is_empty());
+    game.state.step = Step::End;
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.active, p.other());
+    game.gain_life(p.other(), 1);
+    assert!(game.state.pending_triggers.is_empty());
+    game.gain_life(p, 1);
+    game.gain_life(p, 1);
+    assert_eq!(game.state.pending_triggers.len(), 1);
+    game.prepare_triggers();
+    settle(&mut game);
+    assert_eq!(game.hand_count(p), 2);
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Weather the Storm",
+  "catalogue_id": 15752,
+  "oracle_id": "3a091f7b-efc9-4aaa-9da8-157ef8099a36",
+  "facts_sha256": "35460ee6f84decba416d2122979a348f00880e4f60d9abfa215d4a2008aa8b70",
+  "physical_metadata_sha256": "1460835edf74bc622b072da66773bd02a0902de77bb7abaf26ce4cf7439343ee",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WeatherTheStorm.java",
+  "java_sha256": "9e33ceae207043d070acd61680beac24e911908e548f9ba26cece7c1c7d3ecbd",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/StormAbility.java",
+      "sha256": "50780a61df4fcc4f08d1055021373554d896532c977990f209edf1dd3606c1fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f6a9fa51-78c3-42e6-8c2e-39658f59ed87",
+    "set": "mh1",
+    "collector_number": "191",
+    "uri": "https://scryfall.com/card/mh1/191/weather-the-storm?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f6a9fa51-78c3-42e6-8c2e-39658f59ed87",
+    "type_line": "Instant",
+    "oracle_text_sha256": "e71e33d70dcdb6897806fbf6c5dcdec97bd36855bd7e10d5cfa42d7612729d64",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/storm.rs::storm_reuses_the_cast_snapshot_and_allows_new_targets"
+}

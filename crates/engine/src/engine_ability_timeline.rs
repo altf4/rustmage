@@ -163,8 +163,10 @@ impl CardLayers for Card {
                             | StaticAbilityFragment::ControlledTappedKeywords { .. } | StaticAbilityFragment::ControlledUntappedCreatureKeywords { .. }
                             | StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
                             | StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(_)
+                            | StaticAbilityFragment::ControlledMulticoloredCreatureKeywords(_)
                             | StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
                             | StaticAbilityFragment::SourceMaxSpeedActivation(..)
+                            | StaticAbilityFragment::SourceConditionalActivation {..}
                             | StaticAbilityFragment::SourceEntryModeActivation { .. }
                             | StaticAbilityFragment::ChosenPlaneswalkerHexproof
                             | StaticAbilityFragment::ControlledPlaneswalkerActivation(..)
@@ -179,6 +181,7 @@ impl CardLayers for Card {
                         | StaticAbilityFragment::ControlledCreatureKeywordGrant { .. }
                         | StaticAbilityFragment::OtherControlledCreatureKeywordGrant { .. }
                             | StaticAbilityFragment::ControlledSubtypeActivation { .. }
+                            | StaticAbilityFragment::SubtypeActivation { .. }
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                             | StaticAbilityFragment::ControlledPermanentTargetTax { .. }
@@ -217,13 +220,16 @@ impl CardLayers for Card {
                             | StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
                             | StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
                             | StaticAbilityFragment::ControlledCreatureTrigger { .. }
+                            | StaticAbilityFragment::OwnedCommanderCreatureTrigger { .. }
                             | StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
+                            | StaticAbilityFragment::OtherEnchantmentStepTrigger(_)
                             | StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
                             | StaticAbilityFragment::ControlledSubtypeCastTrigger { .. }
                             | StaticAbilityFragment::AttachmentTrigger(..)
                             | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
                             | StaticAbilityFragment::AttachmentLookAtLibraryTop
                             | StaticAbilityFragment::AttachmentActivation { .. }
+                            | StaticAbilityFragment::AttachmentConditionalActivation { .. }
                             | StaticAbilityFragment::AttachmentManaActivation(_)
                             | StaticAbilityFragment::AttachmentMana(..)
                             | StaticAbilityFragment::AttachmentCreatureMana(..)

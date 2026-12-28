@@ -1,0 +1,54 @@
+{
+  "name": "Myr Enforcer",
+  "catalogue_id": 13352,
+  "oracle_id": "2d8e1054-654f-42e8-8c29-12c3cf13a3eb",
+  "facts_sha256": "a38b2524178c3cb9cd7b14ad63cf5ca3ee3d8b8128a74a9e73ef0373902c2515",
+  "physical_metadata_sha256": "45e359c1bc24336aba511d5dd32e1331f49c93ff2b4fcd0efd09b6f62570180f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MyrEnforcer.java",
+  "java_sha256": "9ddeb3a7007fe1e264e4d530499672c4fcaf88092c01b750f3bc693aa4ec657f",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AffinityForArtifactsAbility.java",
+      "sha256": "5a56fb3667271af8fb5c5ac996d502bf9f3aa7e870415ed1a232b4da05388aa6"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "78a6ec6a-b59d-4c39-a0fa-7e1d2a8a0df3",
+    "set": "j25",
+    "collector_number": "756",
+    "uri": "https://scryfall.com/card/j25/756/myr-enforcer?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/78a6ec6a-b59d-4c39-a0fa-7e1d2a8a0df3",
+    "type_line": "Artifact Creature — Myr",
+    "oracle_text_sha256": "c04f9ed785603392c21c2afdf6c1857f209533560d6a5575c228cab6c4795e8a",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::affinity_counts_only_the_correct_permanents_we_control"
+}

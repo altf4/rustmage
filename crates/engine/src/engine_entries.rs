@@ -2143,6 +2143,7 @@ impl Game {
         let mut equipment_on_entry = Vec::new();
         let mut equipment_results = Vec::new();
         let mut keyword_results = Vec::new();
+        let mut kicked_keywords = Vec::new();
         let mut riot_haste = Vec::new();
         let mut ability_results = Vec::new();
         let mut return_ability_results = Vec::new();
@@ -2401,6 +2402,12 @@ impl Game {
             event.x = movement.x;
             event.evidence_collected = movement.evidence_collected;
             if event.moved {
+                if event.destination == Zone::Battlefield && event.kicked {
+                    let keywords = event.before.card.kicked_entry_keywords();
+                    if keywords != Keywords::NONE {
+                        kicked_keywords.push((event.after, keywords));
+                    }
+                }
                 if event.destination == Zone::Battlefield && chosen_riot_haste {
                     riot_haste.push(event.after);
                 }
@@ -2662,6 +2669,11 @@ impl Game {
                     );
                 }
             }
+        }
+        // Entry-time keywords are in force for the entry event, independent
+        // of whether the accompanying counter placement was replaced.
+        for (recipient, keywords) in kicked_keywords {
+            self.grant_keyword_effects_for_incarnation(&[recipient.card], recipient, keywords);
         }
         // Riot haste exists on arrival and has its own timestamp and exact recipient.
         for recipient in riot_haste {

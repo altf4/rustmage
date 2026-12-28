@@ -351,6 +351,87 @@ fn source_departure_and_new_control_do_not_change_the_original_mana_controller()
 }
 
 #[test]
+fn the_last_counter_triggers_a_sacrifice_after_production_and_replays_the_actual_zone_plan() {
+    const SOURCE: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                tap: true,
+                remove: Some((Some(CounterKind::Depletion), 1)),
+                ..ActivationCost::ZERO
+            },
+            program: &[
+                Instruction::AddMana(ManaProduction::Fixed(TWO)),
+                Instruction::SacrificeSourceWithoutCounter(CounterKind::Depletion),
+            ],
+            ..BASE
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(named("Short Bow"), &SOURCE)]);
+    let p = Player::P0;
+    for (initial, protected, finality) in [
+        (2, false, false),
+        (1, false, false),
+        (1, true, false),
+        (1, false, true),
+    ] {
+        let mut game = scenario(p);
+        let card = put(&mut game, p, "Short Bow", Zone::Battlefield);
+        game.state.players[0].mana = [0; 6];
+        game.add_counter(card, CounterKind::Depletion, initial);
+        if protected {
+            game.state.objects[card as usize].gained_keywords = Keywords::CANT_BE_SACRIFICED;
+        }
+        if finality {
+            game.add_counter(card, CounterKind::Finality, 1);
+        }
+        let action = Action::ActivateMana {
+            card,
+            ability: 0,
+            payment: [0; 6],
+            counter_payment: Counters::of(CounterKind::Depletion, 1),
+            production: TWO,
+        };
+        game.begin_combat_rollback(p);
+        record_mana_receipt(&mut game, action);
+        game.finish_cast_rollback(false);
+        for keep in [false, true] {
+            let mut branch = game.clone();
+            let choice = Action::ChooseManaRollback { keep };
+            let mut by_index = game.clone();
+            indexed(&mut by_index, choice.clone());
+            act(&mut branch, choice);
+            assert_eq!(branch.snapshot(), by_index.snapshot());
+            let sacrificed = keep && initial == 1 && !protected;
+            assert_eq!(
+                branch.state.players[0].mana,
+                if keep { TWO } else { [0; 6] }
+            );
+            assert_eq!(
+                branch.state.players[0].permanents_sacrificed_this_turn,
+                u64::from(sacrificed)
+            );
+            if sacrificed {
+                let expected = if finality {
+                    Zone::Exile
+                } else {
+                    Zone::Graveyard
+                };
+                assert_eq!(branch.object_view(card).zone, expected);
+            } else {
+                assert!(branch.on_battlefield(card));
+                assert_eq!(branch.object_view(card).tapped, keep);
+                assert_eq!(
+                    branch.counter_count(card, CounterKind::Depletion),
+                    initial - u64::from(keep)
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn a_fixed_combination_can_be_chosen_late_without_losing_its_exact_allocation() {
     const SOURCE: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
@@ -601,6 +682,77 @@ fn a_retained_late_choice_replays_its_concrete_output_and_quality_exactly_once()
         g.state.players[0].mana, [0; 6],
         "turn retention still expires at cleanup"
     );
+}
+
+#[test]
+fn nonstandard_stat_counters_survive_cancellation_and_modify_only_their_axes() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let id = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let mut counters = Counters::of(CounterKind::PlusOnePlusTwo, 2);
+    counters.add(CounterKind::ZeroMinusOne, 3);
+    counters.add(CounterKind::PlusOne, 1);
+    counters.add(CounterKind::MinusOne, 1);
+    g.set_counters(id, counters);
+    act(&mut g, Action::Pass);
+    assert_eq!(g.counter_count(id, CounterKind::PlusOne), 0);
+    assert_eq!(g.counter_count(id, CounterKind::MinusOne), 0);
+    assert_eq!(g.counter_count(id, CounterKind::PlusOnePlusTwo), 2);
+    assert_eq!(g.counter_count(id, CounterKind::ZeroMinusOne), 3);
+    assert_eq!(
+        g.stats(id),
+        Stats {
+            power: 4,
+            toughness: 3
+        }
+    );
+    g.add_counter(id, CounterKind::Arrowhead, 3);
+    g.add_counter(id, CounterKind::ZeroMinusTwo, 1);
+    assert_eq!(
+        g.stats(id),
+        Stats {
+            power: 4,
+            toughness: 1
+        }
+    );
+    g.pay_counters(id, &Counters::of(CounterKind::ZeroMinusTwo, 1));
+    g.pay_counters(id, &Counters::of(CounterKind::ZeroMinusOne, 1));
+    assert_eq!(
+        g.stats(id),
+        Stats {
+            power: 4,
+            toughness: 4
+        }
+    );
+}
+
+#[test]
+fn lethal_source_counter_payment_still_produces_mana_before_state_based_actions() {
+    const GREEN: Mana = [0, 0, 0, 0, 1, 0];
+    const SOURCE: CardRules = CardRules {
+        effect: Effect::Creature(1, 1),
+        activated: &[ActivatedAbility {
+            program: &[Instruction::AddMana(ManaProduction::Fixed(GREEN))],
+            once_per_turn: true,
+            ..BASE
+        }],
+        extras: &CardExtras {
+            activation_put_counters: &[(0, CounterKind::ZeroMinusOne, 1)],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOURCE)]);
+    let mut g = scenario(Player::P0);
+    let source = put(&mut g, Player::P0, "Grizzly Bears", Zone::Battlefield);
+    g.state.players[0].mana = [0; 6];
+    let action = direct(source, GREEN);
+    let mut branch = g.clone();
+    indexed(&mut branch, action.clone());
+    act(&mut g, action);
+    assert_eq!(g.snapshot(), branch.snapshot());
+    assert_eq!(g.state.players[0].mana, GREEN);
+    assert_eq!(g.object_view(source).zone, Zone::Graveyard);
 }
 
 #[test]

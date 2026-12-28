@@ -1,0 +1,59 @@
+{
+  "name": "Natural Reclamation",
+  "catalogue_id": 15164,
+  "oracle_id": "98266582-12fd-4a7b-a9bb-e9cc4370ed28",
+  "facts_sha256": "ef8798f325b71f4f5e5bb5850bda44a4462be4fe33dd4cee2f8f0db9e5e076ff",
+  "physical_metadata_sha256": "6bf7be478625c206d8b2762d9fa92b65bfbbc886f2dababe38eaa28925d3c2d2",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/n/NaturalReclamation.java",
+  "java_sha256": "7ddfa1252256bedd8f4855e9a91882fc93a9cae4c23cf965eefb448a049af901",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CascadeAbility.java",
+      "sha256": "f75f7e7c31b2ab909c9cf2ce385ee4b55473295bf9eb67c0b62554861646f1c3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "70c4fc42-e5c6-438b-a4b7-1f77e818597f",
+    "set": "clb",
+    "collector_number": "829",
+    "uri": "https://scryfall.com/card/clb/829/natural-reclamation?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/70c4fc42-e5c6-438b-a4b7-1f77e818597f",
+    "type_line": "Instant",
+    "oracle_text_sha256": "008a3af301ab084ef7d8f4690d064f64465a0952e2106523f14d29f575664d0d",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/cascade_madness.rs::cascade_resolves_the_free_spell_before_the_original"
+}

@@ -1,0 +1,59 @@
+{
+  "name": "Sultai Emissary",
+  "catalogue_id": 17042,
+  "oracle_id": "0274f286-46a1-4028-878a-88c2146a895c",
+  "facts_sha256": "5dbb618cfb4512d97b388bcc0ea1ac0f4a70dc139d3c4f9581c1bdb9b78375c8",
+  "physical_metadata_sha256": "c1d3e5e796218753169c536c7a19f1479e21957dfe3deb7955bcd2e0df5eb508",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SultaiEmissary.java",
+  "java_sha256": "53fd77aeb5859ccf5fbc1a8d9db62db69d9c4974754f266b019a8ffbbd9a58f0",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ManifestEffect.java",
+      "sha256": "3e10e9e875387a4e22f4a16410900548e2925071fb537a86a83ec8aef6a5b80e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "12421e1c-5144-4391-abf2-a2fb864920e9",
+    "set": "frf",
+    "collector_number": "85",
+    "uri": "https://scryfall.com/card/frf/85/sultai-emissary?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/12421e1c-5144-4391-abf2-a2fb864920e9",
+    "type_line": "Creature — Zombie Warrior",
+    "oracle_text_sha256": "49b241343278f1b070db5373f0f4fa883036837a89e3877389c4aa3bed381edd",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered18.rs::manifest_uses_one_private_entry_per_card_without_manifest_dread"
+}

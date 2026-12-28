@@ -259,8 +259,14 @@ pub enum DamagePreventionKind {
     ProtectionOpponents,
     ProtectionColor(crate::cards::ChoiceColor),
     ProtectionSubtype,
+    ProtectionFrom(crate::cards::ProtectionQuality),
     SourceLinkedDamage,
     ChosenSource(u64),
+    /// The recipient allocates a limited shield across simultaneous damage sources.
+    RecipientThisTurn {
+        id: u64,
+        amount: u64,
+    },
     CombatSourceForTokens(u64),
     UntilNextTurn,
     ThisTurn,
@@ -451,6 +457,11 @@ pub enum ZoneReplacementKind {
     DestructionShield,
     /// Remove +1/+1 counters and heal damage instead of destruction.
     DestructionHeal,
+    /// Consume one regeneration shield from this effect instead of destroying the permanent.
+    Regeneration {
+        source: Option<ObjectRef>,
+        controller: Player,
+    },
     /// Sacrifice this exact attached permanent and grant its host indestructible.
     SacrificeAttachment {
         source: ObjectRef,
@@ -973,6 +984,8 @@ define_actions! {
     AnnouncePlot { card: CardId },
     AnnounceForetell { object: ObjectRef },
     PayForetell { payment: Mana },
+    AnnounceSuspend { object: ObjectRef },
+    PaySuspend { payment: Mana },
     AnnounceDisturb { object: ObjectRef, flash_surcharge: bool },
     AnnounceForetold { object: ObjectRef, face: CastFace, flash_surcharge: bool },
     AnnounceLibraryTopPlot {

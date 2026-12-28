@@ -1,0 +1,59 @@
+{
+  "name": "Etherium Abomination",
+  "catalogue_id": 13309,
+  "oracle_id": "e1135564-ca93-4c5b-8686-cafdbaf0205e",
+  "facts_sha256": "2d0534b15bf91a1ed2df9e11c3bdfb3748f214a589cd39992212d6a6ba1ac0f2",
+  "physical_metadata_sha256": "7ccfbe2e87b7565f76c6384ebf78882b32bf2d005d9e9a2d663d275d662f8292",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/e/EtheriumAbomination.java",
+  "java_sha256": "f572f2e3d56064824aac3b90c279c7a571a1335d43b82c85b6512658e2ec3503",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "267057ca96704aa4a0fc9b6a8b563b1e08a58385633779fd5923292c8a159ff7"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/UnearthAbility.java",
+      "sha256": "719fe0f77604348f3ec81d3d935bf78d83aa25f2deb3f85d5b4d1272f14dbac6"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "312bbd63-d6ff-4da5-868f-ed68cbc12d43",
+    "set": "arb",
+    "collector_number": "20",
+    "uri": "https://scryfall.com/card/arb/20/etherium-abomination?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/312bbd63-d6ff-4da5-868f-ed68cbc12d43",
+    "type_line": "Artifact Creature — Horror",
+    "oracle_text_sha256": "2e683dd45ad521fa5728a869e951ac6d33876e1641a85a42ff7e8a87b875fd13",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::unearth_returns_each_creature_for_one_turn"
+}

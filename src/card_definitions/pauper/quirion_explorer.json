@@ -1,0 +1,59 @@
+{
+  "name": "Quirion Explorer",
+  "catalogue_id": 17026,
+  "oracle_id": "766c8a68-9c51-44ea-903c-1f5cb30941d1",
+  "facts_sha256": "3a63f05b89da9560255ca74640be1a8a5a4b4704faa7ef348099b0dd90ba0ce9",
+  "physical_metadata_sha256": "22e23744f6603893dc31f005f7f4c68161160f8588384a5c30cc18371db47938",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/q/QuirionExplorer.java",
+  "java_sha256": "7cda727e8dc9b29f624bb184a87259330627f94085056d48ceddcbb1204ff070",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/AnyColorLandsProduceManaAbility.java",
+      "sha256": "7be11908e01eeb2bfce03dee1f3fb25866b46d4b54c348be69ae9533128b88a2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d56bae65-1811-4428-93f4-60c36ceee715",
+    "set": "c16",
+    "collector_number": "160",
+    "uri": "https://scryfall.com/card/c16/160/quirion-explorer?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d56bae65-1811-4428-93f4-60c36ceee715",
+    "type_line": "Creature — Elf Druid Scout",
+    "oracle_text_sha256": "549742fb78860080282130357bb19756f462d853a1d648cbbe8b6ec256244b62",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/activated20.rs::reflect_only_colors_of_lands_controlled_by_the_specified_player"
+}

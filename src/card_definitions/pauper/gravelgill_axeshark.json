@@ -1,0 +1,54 @@
+{
+  "name": "Gravelgill Axeshark",
+  "catalogue_id": 13324,
+  "oracle_id": "2141b48d-5a04-40dd-a76b-457ac06b56c2",
+  "facts_sha256": "c7ef49ccb3570c182cf6cca71767c79d5e4d9fe1d2530956ce8325e8f4d13896",
+  "physical_metadata_sha256": "8241b09cc95974e759cbb38683237b7b6c148742390b20d8ca581c17e8804c75",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GravelgillAxeshark.java",
+  "java_sha256": "d40c527deff3dc93168d7bcd3cde381b817b2199d6ed718eb80f9b24e1a44cf3",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/PersistAbility.java",
+      "sha256": "561bf6e0b101ed89b464d8beab31f06cf2d1c30334d8b306e0a001c060e045ef"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "5efc174a-f710-4602-aace-c2165473f6c2",
+    "set": "shm",
+    "collector_number": "164",
+    "uri": "https://scryfall.com/card/shm/164/gravelgill-axeshark?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5efc174a-f710-4602-aace-c2165473f6c2",
+    "type_line": "Creature — Merfolk Soldier",
+    "oracle_text_sha256": "74d0487704ae66325466d4e8ac8503e7d6f5412601ffa5bc3f9d6835d76af1d9",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::persist_returns_exactly_once_with_a_minus_counter"
+}

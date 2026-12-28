@@ -1,0 +1,69 @@
+{
+  "name": "Break Open",
+  "catalogue_id": 16763,
+  "oracle_id": "1fcec3b2-47ba-4c56-9ce1-a4807e8ad262",
+  "facts_sha256": "47a882f6d6b958ed5efc3043adf1e6cd39d6aa8a1c65c26ffdb7ba75e95e8d42",
+  "physical_metadata_sha256": "5545fba68b470ec1315234f8de618280c1e0adb3a140abf4be50a9db4d8b5111",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BreakOpen.java",
+  "java_sha256": "cda3aa74a192ea20229f014e8880532938abf6e60c61784e1b21d56ff8c247b8",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TurnFaceUpTargetEffect.java",
+      "sha256": "158908ccb9c23c8f9f54b99d44bfcd37ef26a39ad6fef9224fa7af64f524293c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/predicate/card/FaceDownPredicate.java",
+      "sha256": "1ed4d75b04c70e1f92cdb846ebc0f61c59fc7d37eea5ac919e3de5afb0ede588"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "a5ae8050-b644-41db-b1e9-d9bad2173485",
+    "set": "ons",
+    "collector_number": "190",
+    "uri": "https://scryfall.com/card/ons/190/break-open?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a5ae8050-b644-41db-b1e9-d9bad2173485",
+    "type_line": "Instant",
+    "oracle_text_sha256": "2510eccd3c3f1e8c050b87560009bb2875426e09cee7431b3c3728b576f13600",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/utility_spells.rs::face_up_instruction_preserves_the_disguised_permanents_identity"
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Reach Through Mists",
+  "catalogue_id": 14995,
+  "oracle_id": "c81ca8ff-92f3-481e-82f7-0673b6c74ea0",
+  "facts_sha256": "e8385d0caa6af810e6786f7d1aa9b613a73bc34e756e555c1a48e38560a9d6c0",
+  "physical_metadata_sha256": "4127a698218c14334e372b392eb754e430b8404169af6c1cbd7b1ef74bea9a5e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/ReachThroughMists.java",
+  "java_sha256": "05bf84b8cc645ce087ee13820a6a7f33b187dc5a703160f95674a8e89831c646",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "0b6d5d29-4f38-4229-ac50-c4fa97fcc536",
+    "set": "dds",
+    "collector_number": "7",
+    "uri": "https://scryfall.com/card/dds/7/reach-through-mists?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0b6d5d29-4f38-4229-ac50-c4fa97fcc536",
+    "type_line": "Instant — Arcane",
+    "oracle_text_sha256": "d401a9f9c403b4cb8a137097388ce735cef7c3bac714baab5a15bdd67d24c1d3",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

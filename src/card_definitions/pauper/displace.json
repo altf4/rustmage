@@ -1,0 +1,49 @@
+{
+  "name": "Displace",
+  "catalogue_id": 16259,
+  "oracle_id": "334e2147-5944-4558-b2bc-2f2bfb96dfa5",
+  "facts_sha256": "a17411c8809079963c21f9a5d6a873f92097a52ae5f00eaa95b73a635ce5f95e",
+  "physical_metadata_sha256": "5c405206480daf36fb43fe183967e52486520a27a2cb1e455e165f48be88de00",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/Displace.java",
+  "java_sha256": "99702b4bab44d6f2e310ad6d56999b4eb284a007dde86eb62d7adc435d13a877",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileThenReturnTargetEffect.java",
+      "sha256": "4217e01de7184be471a8a30f82298a81946260b08b239d049ab3b6700d034418"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetControlledCreaturePermanent.java",
+      "sha256": "7e4049282d7c129ce96024a1b6dc9a5b9eb0c79192307b3f53e791dc90fb719e"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "8ab850c5-6f5e-41b7-ab52-094579caca12",
+    "set": "emn",
+    "collector_number": "55",
+    "uri": "https://scryfall.com/card/emn/55/displace?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8ab850c5-6f5e-41b7-ab52-094579caca12",
+    "type_line": "Instant",
+    "oracle_text_sha256": "a1ce26dcf3f37d337aa6661c2f777120f303654919f813f71d26d9b296c1808e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/paired.rs::paired_targets_keep_their_own_zone_and_controller_restrictions"
+}

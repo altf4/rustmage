@@ -1,0 +1,59 @@
+{
+  "name": "Commune with the Gods",
+  "catalogue_id": 16389,
+  "oracle_id": "6042a806-6e6a-4f1d-9563-5932a17f32f9",
+  "facts_sha256": "b55698508d31b9e046789e5611883dbdc5d629cf9741ba382ffa576cc1d717b8",
+  "physical_metadata_sha256": "05a74e921b5a10b6e1ac4cb6078fad313d854c282d8dbc804d00bb056342544c",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/CommuneWithTheGods.java",
+  "java_sha256": "93daeb307d29b9ae92054f62ee0e10c268b0a8dce813080c50ec689bdf4a0878",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/RevealLibraryPickControllerEffect.java",
+      "sha256": "4b3e2720f6b9a640fb1749edb19c4dab583cdf0d602f86fa32dff827571d52a4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/predicate/Predicates.java",
+      "sha256": "c5c8eea6d0ee1fb4d563abdf5045dce2dc779f9170cb8a476e07e0abdd9b8f98"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "67d95f6f-3ff0-483d-b98f-ccb4fb5715f4",
+    "set": "ema",
+    "collector_number": "162",
+    "uri": "https://scryfall.com/card/ema/162/commune-with-the-gods?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/67d95f6f-3ff0-483d-b98f-ccb4fb5715f4",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "d1a9b1fb8370ff511e46987b29d5392210677d296ae932d290a234f783dbc430",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/library_spells.rs::public_selections_reveal_the_pool_and_move_the_remainder"
+}

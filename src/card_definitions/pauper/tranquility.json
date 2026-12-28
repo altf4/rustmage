@@ -1,0 +1,49 @@
+{
+  "name": "Tranquility",
+  "catalogue_id": 16317,
+  "oracle_id": "f671e3c3-cd59-4d06-a1af-5d04892cf74d",
+  "facts_sha256": "18b13ab92c622440b669bf7cff93c34b4a53a151d11aac10fb8a762b206cb38c",
+  "physical_metadata_sha256": "5bee112d0817999c13711e3fa59daf4cff40ea22cabd395ecc25798e82753f58",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/Tranquility.java",
+  "java_sha256": "c5823a713b5b2c40344ae10272dcac974f8080d6dbca1b2176e1cf478c558cdb",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyAllEffect.java",
+      "sha256": "ff52578966339bd976dc24cb1505f5862e3ee9b7b1abf41d2d8fac78cb43b48d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterEnchantmentPermanent.java",
+      "sha256": "ce5cc589b786134d7741060b5f31a5c19f8455b19f76fa8e81e88ae8908d32c4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "cdf5c7f6-1b7f-49e2-ac01-040e529383a3",
+    "set": "tpr",
+    "collector_number": "201",
+    "uri": "https://scryfall.com/card/tpr/201/tranquility?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cdf5c7f6-1b7f-49e2-ac01-040e529383a3",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "5a435bceca180db029117ea8bfc53e8acdfd411ff5905e0668b2ab1942bf1f29",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/choices.rs::mass_enchantment_removal_distinguishes_auras"
+}

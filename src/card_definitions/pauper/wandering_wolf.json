@@ -1,0 +1,64 @@
+{
+  "name": "Wandering Wolf",
+  "catalogue_id": 14768,
+  "oracle_id": "1750cf0a-0709-4f02-90ea-572ff88a37a5",
+  "facts_sha256": "56e49591042dcfffb03859a521e2192441980cf1322cb90e35b359425a438f5c",
+  "physical_metadata_sha256": "51424be03aeb07c2a54374d810a448a6ac3eb3f9438f774d1c4e3b56e9a9838a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WanderingWolf.java",
+  "java_sha256": "8151a5811ccde8278fe9ea166042ba1eaf49fbd5d91d0d251b43bfe8fb1912fb",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CantBeBlockedByCreaturesWithLessPowerEffect.java",
+      "sha256": "caf997e33d3fcce83ac63fd8c7c993035ce4b65e217ec12aa0076d80c425596c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "96d4361f-a889-4031-8b95-27dbef3922f3",
+    "set": "bbd",
+    "collector_number": "216",
+    "uri": "https://scryfall.com/card/bbd/216/wandering-wolf?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/96d4361f-a889-4031-8b95-27dbef3922f3",
+    "type_line": "Creature — Wolf",
+    "oracle_text_sha256": "9590d4c33aea482c4d81d160d004fa7e402fbfdaac1af86ee991d3794a7bdcb9",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics.rs::evasion_uses_the_blockers_actual_power_color_type_and_abilities"
+}

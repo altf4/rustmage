@@ -3,6 +3,35 @@ use Instruction::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
     opponent_selects_revealed_hand_card(audit);
+    {
+        const LOOK: CardRules = CardRules {
+            effect: Effect::Spell(
+                TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+                    opponent_only: false,
+                })),
+                &[LookAtTargetLibraryTop(3)],
+            ),
+            ..CardRules::EMPTY
+        };
+        let mut t = Deal::new(&["Opt"])
+            .rules("Opt", &LOOK)
+            .top(&["Island", "Plains", "Bear Cub"])
+            .start(audit);
+        t.cast("Opt", Some(Target::Player(P0)));
+        t.pass();
+        assert_eq!(t.kind(), K::EffectLibrarySelection);
+        assert_eq!(
+            t.game()
+                .observe(P0)
+                .library_selection
+                .unwrap()
+                .remaining
+                .len(),
+            3
+        );
+        assert!(t.game().observe(P1).library_selection.is_none());
+        t.act(Action::FinishLibrarySelection);
+    }
     super::grn_guilds::exercise(audit);
     replace_draw(audit);
     replace_empty_draw(audit);

@@ -1,0 +1,54 @@
+{
+  "name": "Smash",
+  "catalogue_id": 14313,
+  "oracle_id": "1602f8c7-fe00-4bc9-b4fc-b26b7223ac75",
+  "facts_sha256": "3ddebf00cad49d9c23e9d44d41b7b8b9259ba9967349266082e9dd377ac4fe84",
+  "physical_metadata_sha256": "2a1bf322d8a5e4835ec8983c2a44c9b2084a8f06e589704980146ef663a81a95",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/Smash.java",
+  "java_sha256": "96304f8c7aff787fe06c4c33037ba065eab2b04be276f1c5a215ffec1abb4794",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetArtifactPermanent.java",
+      "sha256": "7cbfb4763fc203a4f36b4b779bad8102d058066579a47e323b1ba1dc02153d53"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "40c39852-efd3-4a25-b33b-3c13dad96e7d",
+    "set": "10e",
+    "collector_number": "235",
+    "uri": "https://scryfall.com/card/10e/235/smash?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/40c39852-efd3-4a25-b33b-3c13dad96e7d",
+    "type_line": "Instant",
+    "oracle_text_sha256": "2e91a7da40b0eb66cbb19d44aaec2c197a506fd96f343d8aac8fad1e01fa9224",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/zone_changes.rs::targeted_spells_move_the_right_objects_and_pay_out_secondary_effects"
+}

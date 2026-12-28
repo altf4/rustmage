@@ -1,0 +1,54 @@
+{
+  "name": "Unhinge",
+  "catalogue_id": 15010,
+  "oracle_id": "cb1ae4f2-4fec-4cac-8992-616af82e0ade",
+  "facts_sha256": "b1397fb7ec342e34df9751d70af8ca6edf72942cba63630fc1b9b8b42d32af2f",
+  "physical_metadata_sha256": "e22891045bf54ba3461ad6de52cb81579b1c5def75df24547fa490b296368d25",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/u/Unhinge.java",
+  "java_sha256": "1b2ee7c6a77e86ff8dc48029d5fede95de14ec8abd8b7678b1a838bb7e17c0e8",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardTargetEffect.java",
+      "sha256": "1011f870b5768153b7d9d7d194431db724bfc61844195b66efc06e759dae57a3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b89deafd-cb7c-4da7-ab9b-8f795554a705",
+    "set": "tor",
+    "collector_number": "87",
+    "uri": "https://scryfall.com/card/tor/87/unhinge?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b89deafd-cb7c-4da7-ab9b-8f795554a705",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "b2f5408215474862b11067049b918af4b3035e6a27a37b5b0fcda6e0330670a5",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

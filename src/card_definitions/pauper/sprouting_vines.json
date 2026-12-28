@@ -1,0 +1,59 @@
+{
+  "name": "Sprouting Vines",
+  "catalogue_id": 15751,
+  "oracle_id": "a38ad1aa-fc12-49be-b9f7-fe287597a5ca",
+  "facts_sha256": "50358a643759b81be8726fa855b919654380c61a971b58eb8a5c6d24e6485547",
+  "physical_metadata_sha256": "aec22b4c5bbb603499ddbbcdc27095ef5758dacd9d11407d2fc228bcb12f9588",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SproutingVines.java",
+  "java_sha256": "cd01c7df650c34c3936a1d7b3e2e8e6b14311a789ccf41a2e0a760b4a05621f0",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutInHandEffect.java",
+      "sha256": "d627ed22804c7861e4c4eba4a79711c429ab9a5ca2a975c26a0e174eca75a97a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/StormAbility.java",
+      "sha256": "50780a61df4fcc4f08d1055021373554d896532c977990f209edf1dd3606c1fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b16ba7be-47e6-4c64-918d-bec60abccaa3",
+    "set": "c13",
+    "collector_number": "173",
+    "uri": "https://scryfall.com/card/c13/173/sprouting-vines?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b16ba7be-47e6-4c64-918d-bec60abccaa3",
+    "type_line": "Instant",
+    "oracle_text_sha256": "4973c94929a865232c27e036b6a7e913ea9a4ff0b65316f03862d611280818cb",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/storm.rs::storm_reuses_the_cast_snapshot_and_allows_new_targets"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Disembowel",
+  "catalogue_id": 15596,
+  "oracle_id": "6fa90258-3c9f-4723-880f-31871c0772e0",
+  "facts_sha256": "aad507a2b05d441e61a124ccc8c8dfc7b2e64923e2a4aed6b49f8d8caa49d318",
+  "physical_metadata_sha256": "ebe84528218de8404e6901ddd10fbba443af3897f5240ee5530fd195ff37c445",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/Disembowel.java",
+  "java_sha256": "aaecbe1c04d227744a07f724531423b982746afb7619f3b2a9a2a138aed990ed",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/targetadjustment/XManaValueTargetAdjuster.java",
+      "sha256": "241eabf96a448f77958abd814d89b97268d0996edfc443cdb176b1b24b80161f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "149576b0-d571-4f70-a58b-847ae4fb0173",
+    "set": "rvr",
+    "collector_number": "74",
+    "uri": "https://scryfall.com/card/rvr/74/disembowel?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/149576b0-d571-4f70-a58b-847ae4fb0173",
+    "type_line": "Instant",
+    "oracle_text_sha256": "aed208b57e324a3122743a0e97addf7dad1739893d71477b0942fb79f33b5756",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/damage.rs::target_legality_and_alternate_costs_depend_on_the_current_object"
+}

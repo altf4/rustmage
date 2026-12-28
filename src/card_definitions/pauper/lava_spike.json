@@ -1,0 +1,54 @@
+{
+  "name": "Lava Spike",
+  "catalogue_id": 13834,
+  "oracle_id": "2837888c-bfa8-4955-9334-0605ad409f7e",
+  "facts_sha256": "6d5c518ca27242e37133d8748808d9fb2532013ddc4ee1eb5269b5328b2cce5c",
+  "physical_metadata_sha256": "e5265373aaf532a2883da41a29320e2d539f3ac327978af1f4e7c18d89fbc1ad",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/l/LavaSpike.java",
+  "java_sha256": "59f176a6cb11b26d3862c5f8698eb646ce41cc99b2c235b3b491b2032be89adf",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetPlayerOrPlaneswalker.java",
+      "sha256": "e05224f8b5bbf03407c6c708400df618075841bc7c2123b25b941540abb820d8"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "79c21c1f-eaa4-454d-a1c7-b41466d0a428",
+    "set": "uma",
+    "collector_number": "136",
+    "uri": "https://scryfall.com/card/uma/136/lava-spike?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/79c21c1f-eaa4-454d-a1c7-b41466d0a428",
+    "type_line": "Sorcery — Arcane",
+    "oracle_text_sha256": "bdcedd2233ac5327b573283b29142e746e7ccbf0ca49db8ef13f1158beefab6f",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/life_and_mana.rs::burn_damage_and_bonus_effects_resolve"
+}

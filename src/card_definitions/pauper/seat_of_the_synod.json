@@ -1,0 +1,44 @@
+{
+  "name": "Seat of the Synod",
+  "catalogue_id": 13496,
+  "oracle_id": "39451b4d-cd7a-40da-b457-cb51b609173f",
+  "facts_sha256": "67f4ed70db1ea1458af36dc5c2af18ec777dfc304ca69338deed7da610c9ee5a",
+  "physical_metadata_sha256": "b47b6b6357ca48c3e252b735f25909673956c0bab9b1a4306165706756254a8c",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SeatOfTheSynod.java",
+  "java_sha256": "0664b50a31d4a68e738824b20b1c3d92064e9c059b4fe572c20bf538bd6b326c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlueManaAbility.java",
+      "sha256": "8b0ffaec3d6002607e0a62e142031604a31556313e44830d9ad44026872cdf1f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "57a194b3-2899-4dee-977a-c77df0b94dfe",
+    "set": "eoc",
+    "collector_number": "176",
+    "uri": "https://scryfall.com/card/eoc/176/seat-of-the-synod?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/57a194b3-2899-4dee-977a-c77df0b94dfe",
+    "type_line": "Artifact Land",
+    "oracle_text_sha256": "8ae83cb569a9767af532f8e24af5b92d5c063f57ec5d535b52b8f4a890c504ed",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/lands.rs::artifact_lands_have_their_printed_entry_mana_and_indestructibility"
+}

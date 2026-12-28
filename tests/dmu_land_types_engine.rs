@@ -297,3 +297,39 @@ fn a_phased_land_retains_the_effect_but_a_new_incarnation_does_not() {
     assert!(game.has_subtype(land, "Island"));
     assert!(!game.has_subtype(land, "Swamp"));
 }
+
+#[test]
+fn a_fixed_basic_type_uses_the_same_replacement_timeline_without_a_choice() {
+    const FIXED: CardRules = CardRules {
+        activated: &[ActivatedAbility {
+            program: &[Instruction::SetFixedBasicLandTypeUntilCleanup(
+                BasicLandType::Island,
+            )],
+            ..TYPE_SETTER.activated[0]
+        }],
+        ..TYPE_SETTER
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &FIXED)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = spawn(&mut game, p, Card::GrizzlyBears, Zone::Battlefield);
+    let cave = put(&mut game, p, "Hidden Courtyard", Zone::Battlefield);
+    activate(&mut game, source);
+    act(&mut game, target(cave));
+    pay(&mut game);
+    let mut blinked = game.clone();
+    blinked.move_object(cave, Zone::Exile);
+    blinked.move_object(cave, Zone::Battlefield);
+    settle(&mut blinked);
+    assert!(!blinked.has_subtype(cave, "Island"));
+    game.move_object(source, Zone::Graveyard);
+    settle(&mut game);
+    assert!(game.has_subtype(cave, "Island"));
+    assert!(!game.has_subtype(cave, "Cave"));
+    assert!(!game.printed_abilities_available(cave));
+    game.begin_step(Step::Cleanup);
+    game.finish_cleanup();
+    assert!(!game.has_subtype(cave, "Island"));
+    assert!(game.has_subtype(cave, "Cave"));
+    assert!(game.printed_abilities_available(cave));
+}

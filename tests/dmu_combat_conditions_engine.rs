@@ -232,3 +232,47 @@ fn attack_trigger_uses_live_attackers_and_colors_then_keeps_its_exact_grants() {
     assert_eq!(stats(&game, red), (2, 2));
     assert!(!game.keywords(red).contains(Keywords::TRAMPLE));
 }
+
+#[test]
+fn each_tap_group_uses_effective_color_and_the_targeted_players_current_lands() {
+    const TAP: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+                opponent_only: false,
+            })),
+            &[
+                Instruction::TapPlayerLands(PlayerSet::Targeted),
+                Instruction::TapCreaturesWithoutColor {
+                    filter: CreatureFilter {
+                        relation: -1,
+                        other: false,
+                        attacking: false,
+                        ..OTHERS_ATTACKING
+                    },
+                    color: ChoiceColor::White,
+                },
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &TAP)]);
+    let p = Player::P0;
+    for target in [p, p.other()] {
+        let mut g = scenario(p);
+        let spell = put(&mut g, p, "Opt", Zone::Hand);
+        let first = put(&mut g, p, "Island", Zone::Battlefield);
+        let second = put(&mut g, p.other(), "Forest", Zone::Battlefield);
+        let white = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+        let green = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+        let colorless = put(&mut g, p.other(), "Gingerbrute", Zone::Battlefield);
+        cast(&mut g, spell, Some(Target::Player(target)));
+        g.set_color_effects(&[white], WHITE | RED, AnimationDuration::Permanent);
+        let late = put(&mut g, target, "Swamp", Zone::Battlefield);
+        settle(&mut g);
+        assert_eq!(g.object_view(first).tapped, target == p);
+        assert_eq!(g.object_view(second).tapped, target != p);
+        assert!(g.object_view(late).tapped);
+        assert!(g.object_view(green).tapped && g.object_view(colorless).tapped);
+        assert!(!g.object_view(white).tapped);
+    }
+}

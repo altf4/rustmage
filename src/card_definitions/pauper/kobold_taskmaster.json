@@ -1,0 +1,54 @@
+{
+  "name": "Kobold Taskmaster",
+  "catalogue_id": 14653,
+  "oracle_id": "372f2534-25dc-4ff3-9891-31ee42b33345",
+  "facts_sha256": "58bc6e28481639c74664b1fba0586e68ba942f466e4ec0836fc61a321792c290",
+  "physical_metadata_sha256": "cfa9e30e4abbef5c84d49e3e8ac1372ac9114c05e21289d48a62b2e7ae80c2f8",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/k/KoboldTaskmaster.java",
+  "java_sha256": "36c83e4d3046d41835bd171aee62dd6ad392d20848e4177f2bbc08f98bd85df7",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostAllEffect.java",
+      "sha256": "207759bf847022c212e713d520d0899243c37ef89c90c19473082c0ddd03099e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "8619e6be-ae9c-4045-aa19-419be35ab6f6",
+    "set": "me3",
+    "collector_number": "106",
+    "uri": "https://scryfall.com/card/me3/106/kobold-taskmaster?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8619e6be-ae9c-4045-aa19-419be35ab6f6",
+    "type_line": "Creature — Kobold",
+    "oracle_text_sha256": "ca9969b811aa89514cc5398a4028e406fab94585c31b5e9189459bb35ef40d52",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/statics.rs::stat_lords_qualify_both_controller_and_creature_type"
+}

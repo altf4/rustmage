@@ -1,0 +1,54 @@
+{
+  "name": "Fuel for the Cause",
+  "catalogue_id": 14357,
+  "oracle_id": "667cffdd-8951-4223-8895-fa46e9f14b96",
+  "facts_sha256": "ebd6f9bba9b84ec5b4ee1c63a9e25829d715993f2d33b85d888dbcf0afbd3713",
+  "physical_metadata_sha256": "e7e7ee78de9d957e7da9d0c109bc9779867fdcb657a288f16a48d8af02885145",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FuelForTheCause.java",
+  "java_sha256": "996e518194aa31df4c1618ac9869da741fdf1f2373aab3b4090ab163b9c1a8a4",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetEffect.java",
+      "sha256": "49282767e8f8d631bb38ae1d35bc91a29ab2ae8173030e3a89d3da495c1cf233"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/ProliferateEffect.java",
+      "sha256": "b6f4e1da90b6a0ed7ff2a0bcb76f05eac05bd3f87c62bda4b543740c48469b9f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "4126e0e5-9b23-496f-8a09-7a35499f9a09",
+    "set": "mbs",
+    "collector_number": "25",
+    "uri": "https://scryfall.com/card/mbs/25/fuel-for-the-cause?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4126e0e5-9b23-496f-8a09-7a35499f9a09",
+    "type_line": "Instant",
+    "oracle_text_sha256": "eb2b6fb7645f9b15b4b235d98cf9211f84111dfb56b4dfab604fd970259f99cb",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/counterspells.rs::counterspells_respect_spell_type_payment_and_secondary_effects"
+}

@@ -1,0 +1,69 @@
+{
+  "name": "Plague Spores",
+  "catalogue_id": 16892,
+  "oracle_id": "f79f5cb7-d238-41ab-85f0-eb21cc6bf561",
+  "facts_sha256": "c3c02b19484c6b16803b93bbf65df40f010544bab1a68261a8899322e98a807a",
+  "physical_metadata_sha256": "0d3295178f16b96b12d37eed8badfc632323ff6d066106aef91b0b103d7e9bc6",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/PlagueSpores.java",
+  "java_sha256": "a013ed71dd04f20679207fa3de611eef364deab89b4f174c21f02efc98f50be0",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetLandPermanent.java",
+      "sha256": "c0beb7517ef08eb7d86e58f64cc0fa9faee438dc46405c3a48c61b2bb580f43b"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/targetpointer/EachTargetPointer.java",
+      "sha256": "4e6f03d1cba1b3fe8471bdc3e33a4678c12ba95f6549d8ab940a0ff45c7978f0"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "0d106d56-a688-49cc-8d5d-0279a5a7c0a7",
+    "set": "inv",
+    "collector_number": "260",
+    "uri": "https://scryfall.com/card/inv/260/plague-spores?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0d106d56-a688-49cc-8d5d-0279a5a7c0a7",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "e394c76ea15afc2b3c32d6eee43bb6a4bc883a8c99dfdcb3a8dfb4347a9ada07",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/groups.rs::destruction_ignores_only_regeneration_and_keeps_noncreature_filters"
+}

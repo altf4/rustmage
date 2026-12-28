@@ -552,6 +552,7 @@ impl Game {
                 same || subtypes.iter().any(|typ| entered.has_subtype(typ))
             }
             EntryPredicate::Token => entered.is_token(),
+            EntryPredicate::CreatureToken => entered.is_token() && entered.is_creature(),
             EntryPredicate::FaceDown => self.is_face_down(entered.reference),
             EntryPredicate::NontokenArtifact => !entered.is_token() && entered.kinds & 16 != 0,
             EntryPredicate::NontokenCreature => !entered.is_token() && entered.is_creature(),
@@ -561,6 +562,7 @@ impl Game {
             EntryPredicate::NontokenEquipment => {
                 !entered.is_token() && entered.kinds & 16 != 0 && entered.has_subtype("Equipment")
             }
+            EntryPredicate::Snow => entered.snow,
             EntryPredicate::LegendaryCreature => entered.is_creature() && entered.is_legendary(),
             EntryPredicate::LegendarySubtype(subtype) => {
                 entered.is_legendary() && entered.has_subtype(subtype)

@@ -1,0 +1,54 @@
+{
+  "name": "Ember Shot",
+  "catalogue_id": 13827,
+  "oracle_id": "1f300320-ad98-4812-b34b-54885a86aee9",
+  "facts_sha256": "ef70df78800413e5799868ea16196aaf307e0ccabe597f813e82677a2c147eb2",
+  "physical_metadata_sha256": "847ee7c883409797c59307d93e046ea003e1579c7fb2ae7a7af2492fc3772437",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/e/EmberShot.java",
+  "java_sha256": "1f1377743ba1266778170b992f4cd76986b0a46dbdc8d87c2f474b18f4d5dde7",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "6a9eb72b-9ae2-4b64-bbb9-187446b5fd2f",
+    "set": "jud",
+    "collector_number": "87",
+    "uri": "https://scryfall.com/card/jud/87/ember-shot?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6a9eb72b-9ae2-4b64-bbb9-187446b5fd2f",
+    "type_line": "Instant",
+    "oracle_text_sha256": "46ccaa819479b7daeed048c6928017b4168d9c86f2b7a80999c53158fca6c569",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/life_and_mana.rs::burn_damage_and_bonus_effects_resolve"
+}

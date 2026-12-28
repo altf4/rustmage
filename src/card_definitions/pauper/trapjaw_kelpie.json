@@ -1,0 +1,59 @@
+{
+  "name": "Trapjaw Kelpie",
+  "catalogue_id": 13401,
+  "oracle_id": "0d6fccd5-ec14-4da6-972e-b2f5502818a4",
+  "facts_sha256": "4b26fa9dcbc8ab7e29d1b316d5c849e13deeb53b98123800f4e10d3385c8e0f4",
+  "physical_metadata_sha256": "bf6350925faff5e5dbf57f0cc9def4fad71fe737c1932d918a909d8484b4f6aa",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TrapjawKelpie.java",
+  "java_sha256": "a3adbd2b2a0f271faa5613dd51f52794f86ac51f4dfd6f67fa1c417d80311c62",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlashAbility.java",
+      "sha256": "f5bbe5b3d23af9bc03709718cf2fc47ca00dd9413b5d19a68adbd0fe48a53549"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/PersistAbility.java",
+      "sha256": "561bf6e0b101ed89b464d8beab31f06cf2d1c30334d8b306e0a001c060e045ef"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "62615f86-0431-4709-b41c-af43f7793fdb",
+    "set": "eve",
+    "collector_number": "164",
+    "uri": "https://scryfall.com/card/eve/164/trapjaw-kelpie?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/62615f86-0431-4709-b41c-af43f7793fdb",
+    "type_line": "Creature — Beast",
+    "oracle_text_sha256": "249d1f0bc4ca1cd977d4fc54d5f02fb4b7d9827d1ace45f4d0ab6eb5bc7a7383",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::persist_returns_exactly_once_with_a_minus_counter"
+}

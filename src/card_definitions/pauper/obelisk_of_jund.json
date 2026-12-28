@@ -1,0 +1,54 @@
+{
+  "name": "Obelisk of Jund",
+  "catalogue_id": 13660,
+  "oracle_id": "eb0be178-55f9-4743-8128-34bc86f134ec",
+  "facts_sha256": "d80126f136c2829acc294d6d6dedd3c91b9af59cc994a21da958e8a021376ea2",
+  "physical_metadata_sha256": "543ccc46ee1cb5ee2eed9e8d9f5eaf86c7950a0bc67853ad0cdac4e79906f5e9",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/o/ObeliskOfJund.java",
+  "java_sha256": "482d087397f7b0a53b3422fcbd17b6f7bba84cfd4d1d10fcbf9e5858508bedfa",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlackManaAbility.java",
+      "sha256": "c7c69b99a3cc42aa1be3926c5f631440e6a34cb0156dd5065ab32204e954d28f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/GreenManaAbility.java",
+      "sha256": "77cae7fc213823ee0bdb2f8447f60c1323776dae061b5062edacc26fd304808c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/RedManaAbility.java",
+      "sha256": "1648a5c546271d42dd7cb1e3b988d6be224431812867755b96dd633593a5b8ee"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "1fe43306-f48f-4812-8d40-1903cc6f19d2",
+    "set": "c13",
+    "collector_number": "252",
+    "uri": "https://scryfall.com/card/c13/252/obelisk-of-jund?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1fe43306-f48f-4812-8d40-1903cc6f19d2",
+    "type_line": "Artifact",
+    "oracle_text_sha256": "1e266cfa528539b29b24b71087c83d368c7abfac736a3f9ce30e48d596b599e8",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/permanents.rs::artifact_mana_filters_costs_and_color_choices"
+}

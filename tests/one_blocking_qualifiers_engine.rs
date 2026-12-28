@@ -166,3 +166,76 @@ fn exact_block_lock_survives_blanking_and_source_departure_until_cleanup() {
         assert!(!game.can_block_pair(blocker, attacker));
     }
 }
+
+#[test]
+fn flying_only_blockers_check_live_keywords_and_ignore_hexproof() {
+    const RULES: CardRules = CardRules {
+        effect: Effect::Creature(1, 1),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::ForbiddenBlocker(&[
+                TargetPredicate::WithoutKeyword(Keywords::FLYING),
+            ])],
+        }],
+        ..CardRules::EMPTY
+    };
+    let source = Card::from_name("Gingerbrute").unwrap();
+    let _rules = fixture_rules::activate(&[(source, &RULES)]);
+    let mut game = scenario(Player::P0);
+    let attacker = spawn(&mut game, Player::P0, source, Zone::Battlefield);
+    let reach = put(&mut game, Player::P1, "Giant Spider", Zone::Battlefield);
+    let flyer = put(&mut game, Player::P1, "Serra Angel", Zone::Battlefield);
+    let proof = put(
+        &mut game,
+        Player::P1,
+        "Wardscale Crocodile",
+        Zone::Battlefield,
+    );
+    assert!(!game.can_block_pair(proof, attacker));
+    assert!(!game.can_block_pair(reach, attacker));
+    assert!(game.can_block_pair(flyer, attacker));
+    let saved = game.snapshot();
+    let blank = put(&mut game, Player::P0, "Witness Protection", Zone::Hand);
+    cast(&mut game, blank, Some(Target::Card(flyer)));
+    settle(&mut game);
+    assert!(!game.can_block_pair(flyer, attacker));
+    game.restore(&saved).unwrap();
+    assert!(game.can_block_pair(flyer, attacker));
+}
+
+#[test]
+fn multicolored_keyword_grant_tracks_live_color_control_and_ability_loss() {
+    const RULES: CardRules = CardRules {
+        effect: Effect::Creature(1, 1),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[
+                StaticAbilityFragment::ControlledMulticoloredCreatureKeywords(Keywords::FLYING),
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let source = Card::from_name("Gingerbrute").unwrap();
+    let _rules = fixture_rules::activate(&[(source, &RULES)]);
+    let mut game = scenario(Player::P0);
+    let provider = spawn(&mut game, Player::P0, source, Zone::Battlefield);
+    let ally = put(&mut game, Player::P0, "Bear Cub", Zone::Battlefield);
+    let foe = put(&mut game, Player::P1, "Hill Giant", Zone::Battlefield);
+    assert!(!game.keywords(ally).contains(Keywords::FLYING));
+    game.set_color_effects(&[ally, foe], 3, AnimationDuration::Permanent);
+    assert!(game.keywords(ally).contains(Keywords::FLYING));
+    assert!(!game.keywords(foe).contains(Keywords::FLYING));
+    assert!(!game.can_block_pair(foe, ally));
+    let saved = game.snapshot();
+    game.record_control(game.object_ref(provider), Player::P1, None);
+    assert!(!game.keywords(ally).contains(Keywords::FLYING));
+    assert!(game.keywords(foe).contains(Keywords::FLYING));
+    game.restore(&saved).unwrap();
+    let blank = put(&mut game, Player::P0, "Witness Protection", Zone::Hand);
+    cast(&mut game, blank, Some(Target::Card(provider)));
+    settle(&mut game);
+    assert!(!game.keywords(ally).contains(Keywords::FLYING));
+    assert!(game.can_block_pair(foe, ally));
+}

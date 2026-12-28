@@ -1,0 +1,49 @@
+{
+  "name": "Metal Fatigue",
+  "catalogue_id": 15804,
+  "oracle_id": "f817352a-908a-4cb5-8e10-feeb770540fc",
+  "facts_sha256": "ea8d255fa433baf20214b86b2026d7d810c4c3f988293234acc02d9a6693a669",
+  "physical_metadata_sha256": "bce9977323a2e3f16bc5d11c2c66db8e8ccb38b9cac37ea9cc29fe8027f82368",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MetalFatigue.java",
+  "java_sha256": "ce692bd88243671d8f23da087ffc11a29e90d26f3424b026bb000c74c4edbfc4",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TapAllEffect.java",
+      "sha256": "49b1b1bee9bd9c7ab3caec7952fdb64cb3f37ab7ebaad2a5968d207b4bcb08d0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterArtifactPermanent.java",
+      "sha256": "383890ec8ba4f63dcca307476653c815d5e4b37d36d5b04e0e47cced88501ada"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9fa32494-24bc-44c7-81d4-7285bd1fe3c8",
+    "set": "dst",
+    "collector_number": "8",
+    "uri": "https://scryfall.com/card/dst/8/metal-fatigue?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9fa32494-24bc-44c7-81d4-7285bd1fe3c8",
+    "type_line": "Instant",
+    "oracle_text_sha256": "b3efd9c7114ec27e24374520cd1866f237138c962175d2b873b51c2fdafabed7",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/teams.rs::team_spells_apply_to_the_right_creatures_and_expire"
+}

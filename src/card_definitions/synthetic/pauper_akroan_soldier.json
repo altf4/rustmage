@@ -1,0 +1,13 @@
+{
+  "name": "@token/pauper-akroan-soldier",
+  "catalogue_id": 16003,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "0af36873997f37f7f6e02e88d02a169ed12ad486d5d13ce30d0078b1bb798cab",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/AkroanSoldierToken.java",
+  "java_sha256": "8c5a5cfa7167a6e6f019ffa993eb8a555c3d03db8f078fcce99009e04410d87b",
+  "xmage_dependencies": [],
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/permanents4.rs::token_creators_assign_haste_vigilance_and_automatic_attachment"
+}

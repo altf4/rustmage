@@ -1,0 +1,64 @@
+{
+  "name": "Telekinesis",
+  "catalogue_id": 17013,
+  "oracle_id": "1b9dd2b6-d14d-4c1e-9885-00ab2c0bf8da",
+  "facts_sha256": "f971697596fd721f8aae985b8d95ed965c6d9d72acd7464f2b34caad053493bc",
+  "physical_metadata_sha256": "5ff6e4b80f4668e892b78b70a49e73a9b098db253c6adfe52b159207d01a3fb1",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/Telekinesis.java",
+  "java_sha256": "de99c1247aac89b56d8b5b1964fc3a3e3a00f6edec2ef6d4821ddcd1d8c6b77c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DontUntapInControllersNextUntapStepTargetEffect.java",
+      "sha256": "4ebd8c13806fff20310cd47acca0f17f61e01d26e86cfda09675d7b17243cd23"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventCombatDamageBySourceEffect.java",
+      "sha256": "18b306fdb999af1a5ee7c4403dbf743dc94e090af32c69bef92f419661c3d536"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TapTargetEffect.java",
+      "sha256": "b5034a8802be9867ee395d5222aa4d7574fd79e9a2746ae746eb94cbc77139bb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d63f7944-5738-4a13-8f84-6813c188ac3a",
+    "set": "me1",
+    "collector_number": "52",
+    "uri": "https://scryfall.com/card/me1/52/telekinesis?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d63f7944-5738-4a13-8f84-6813c188ac3a",
+    "type_line": "Instant",
+    "oracle_text_sha256": "007f2ec8912305bfcb2c5754111fc5bc48b82fd23d137c4e1c0206c5c26ae72b",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/late.rs::two_untap_steps_are_skipped_but_only_combat_damage_is_prevented"
+}

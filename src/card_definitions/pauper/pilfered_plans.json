@@ -1,0 +1,54 @@
+{
+  "name": "Pilfered Plans",
+  "catalogue_id": 14991,
+  "oracle_id": "b734cfd9-afef-41f1-8377-68c885fb3a69",
+  "facts_sha256": "0e2b4932770bb849007c6a493214be8576b31aefee0d052899e3af75ca93e014",
+  "physical_metadata_sha256": "40019e3396f52d56de958eadff59bc70772178e0077b7551bf0086808c5c617c",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/PilferedPlans.java",
+  "java_sha256": "b3ff132b93d820e1faadcbaba9524896729d435a02c2e138e061b32e9346c672",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/MillCardsTargetEffect.java",
+      "sha256": "5a01d741ed0a7d1449d5d4591025205bc130e7e5eb5f861d2761b1fd64557365"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c4628454-65f0-4cf7-82b5-3c33e0b3a705",
+    "set": "mm3",
+    "collector_number": "178",
+    "uri": "https://scryfall.com/card/mm3/178/pilfered-plans?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c4628454-65f0-4cf7-82b5-3c33e0b3a705",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "e61b8351890e2b2d54490027637acb747347e073372253374d46482bde40d003",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/hand_library.rs::hand_library_and_life_effects_reach_the_correct_players"
+}

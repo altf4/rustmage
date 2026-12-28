@@ -340,3 +340,143 @@ fn free_casting_from_adventure_exile_preserves_the_ordinary_face_permission() {
         },
     );
 }
+
+#[test]
+fn filtered_returns_match_current_creature_colors_and_count_each_creature_once() {
+    const BOUNCE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::GainLifeScaled(
+                    PlayerSet::Controller,
+                    AmountValue::Stat(StatValue::CountWithColors {
+                        filter: CountFilter {
+                            zone: CountZone::Battlefield,
+                            relation: 0,
+                            kind: 1,
+                            exclude: 0,
+                            subtype: None,
+                            basic: false,
+                            other: false,
+                            cards_only: false,
+                        },
+                        mask: 8 | 16,
+                    }),
+                ),
+                Instruction::ChooseObjects {
+                    kind: EffectChoiceKind::FilteredCost {
+                        action: CostAction::ReturnToHand,
+                        any: &[
+                            CostMatch::Color(ChoiceColor::Red),
+                            CostMatch::Color(ChoiceColor::Green),
+                        ],
+                    },
+                    players: PlayerSet::Controller,
+                    filter: SacrificeFilter {
+                        keywords: Keywords::NONE,
+                        source_only: false,
+                        kinds: 1,
+                        nonland: false,
+                        other: false,
+                        tokens: None,
+                        artifact_enchantment_or_token: false,
+                        subtype: None,
+                    },
+                    amount: 1,
+                    optional_skip: None,
+                },
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &BOUNCE)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let spell = put(&mut game, p, "Opt", Zone::Hand);
+    let enemy = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    let wrong = put(&mut game, p, "Serra Angel", Zone::Battlefield);
+    let noncreature = put(&mut game, p, "Impact Tremors", Zone::Battlefield);
+    let mut empty = game.clone();
+    cast(&mut empty, spell, None);
+    settle(&mut empty);
+    assert_eq!(empty.state.players[p.index()].life, 20);
+
+    let borrowed = put(
+        &mut game,
+        p.other(),
+        "Brushfire Elemental",
+        Zone::Battlefield,
+    );
+    game.record_control(game.object_ref(borrowed), p, None);
+    let own = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    cast(&mut game, spell, None);
+    resolve_top(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 22);
+    for viewer in [p, p.other()] {
+        let choice = game.observe(viewer).effect_choice.unwrap();
+        assert_eq!(choice.kind, EffectChoiceKind::ReturnToHand);
+        assert!(!choice.optional);
+        assert_eq!(choice.candidates.len(), 2);
+        assert!(choice.candidates.contains(&game.object_ref(borrowed)));
+        assert!(choice.candidates.contains(&game.object_ref(own)));
+    }
+    for id in [enemy, wrong, noncreature] {
+        let object = game.object_ref(id);
+        reject(&mut game, Action::ChooseEffectObject { object });
+    }
+    let object = game.object_ref(borrowed);
+    act(&mut game, Action::ChooseEffectObject { object });
+    assert_eq!(game.object_view(borrowed).zone, Zone::Hand);
+    assert_eq!(game.object_view(borrowed).controller, p.other());
+}
+
+#[test]
+fn random_graveyard_return_samples_only_matching_owned_cards_and_replays_by_index() {
+    const RETURN: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::ReturnRandomMatchingGraveyardCardToHand(
+                CastFilter::Creature,
+            )],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &RETURN)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let wrong = put(&mut game, p, "Island", Zone::Graveyard);
+    let enemy = put(&mut game, p.other(), "Grizzly Bears", Zone::Graveyard);
+    let spell = put(&mut game, p, "Opt", Zone::Hand);
+    let mut empty = game.clone();
+    cast(&mut empty, spell, None);
+    settle(&mut empty);
+    assert_eq!(empty.hand_count(p), 0);
+
+    let eligible =
+        ["Hill Giant", "Grizzly Bears"].map(|name| put(&mut game, p, name, Zone::Graveyard));
+    cast(&mut game, spell, None);
+    act(&mut game, Action::Pass);
+    let actor = game.actor().unwrap();
+    let before = game.snapshot();
+    let i = game
+        .legal_actions()
+        .iter()
+        .position(|a| *a == Action::Pass)
+        .unwrap();
+    act(&mut game, Action::Pass);
+    assert_eq!(game.hand_count(p), 1);
+    assert_eq!(
+        eligible
+            .into_iter()
+            .filter(|&id| game.object_view(id).zone == Zone::Hand)
+            .count(),
+        1
+    );
+    for grave in [wrong, enemy, spell] {
+        assert_eq!(game.object_view(grave).zone, Zone::Graveyard);
+    }
+    let expected = game.snapshot();
+    game.restore(&before).unwrap();
+    game.apply_index(actor, game.revision(), i).unwrap();
+    assert_eq!(game.snapshot(), expected);
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Triplicate Spirits",
+  "catalogue_id": 15546,
+  "oracle_id": "48090c64-f41a-447b-ad7a-54e3194f759b",
+  "facts_sha256": "ed6d7c3c51f84462a12db233a2487cec422ce74b43afc4428867d8709501c44f",
+  "physical_metadata_sha256": "1aa980098b72c4bb6ce1ca41c539e1449ea8606edbef4ab167f19026f1d2bc03",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TriplicateSpirits.java",
+  "java_sha256": "5991f3f661cffed5542e9da14cf4b42b54b26ba93004926cf244e2031e4848fe",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ConvokeAbility.java",
+      "sha256": "6fc895e50f70dc47cf8e159c6a59ea474a14241decc9fd2e2c995465d3162220"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/game/permanent/token/SpiritWhiteToken.java",
+      "sha256": "62860ebf24a5371c06d5bf6ddf53409b578b42d776c660bdf6330deaa2234708"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3c83a6e2-2c4e-40fb-b954-f78cd1553687",
+    "set": "j25",
+    "collector_number": "273",
+    "uri": "https://scryfall.com/card/j25/273/triplicate-spirits?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3c83a6e2-2c4e-40fb-b954-f78cd1553687",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "cbdc209e9645a56af29810d9799becf9f3c90200bcf87b638b24f5ba4f0039bc",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/creation.rs::tokens_and_secondary_effects_resolve"
+}

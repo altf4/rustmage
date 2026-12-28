@@ -1247,3 +1247,175 @@ fn one_obliterator_keeps_the_exact_damage_dealing_spell_after_it_leaves_the_stac
         assert_eq!(game.object_view(foreign).zone, Zone::Battlefield);
     }
 }
+
+#[test]
+fn independent_shields_use_live_artifact_creatures_and_an_exact_combat_exception() {
+    const SHIELDS: CardRules = CardRules {
+        effect: Effect::Creature(2, 3),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::PreventDamageToArtifactCreaturesThisTurn,
+                Instruction::PreventCombatDamageFromOtherCreaturesThisTurn,
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SHIELDS)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let first = put(&mut game, p, "Grizzly Bears", Zone::Hand);
+    cast(&mut game, first, None);
+    settle(&mut game);
+    let second = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let artifact = put(&mut game, p.other(), "Ornithopter", Zone::Battlefield);
+    let events = [
+        (first, Target::Player(p.other()), true),
+        (second, Target::Player(p.other()), true),
+        (second, Target::Player(p.other()), false),
+        (first, Target::Card(artifact), false),
+    ]
+    .map(|(id, target, combat)| DamageEvent {
+        source: game.damage_source(id),
+        target,
+        combat,
+        amount: 1,
+        preventable: true,
+    });
+    for event in events {
+        damage(&mut game, &[event]);
+    }
+    assert_eq!(game.state.players[p.other().index()].life, 18);
+    assert_eq!(game.object_view(artifact).damage, 0);
+    game.state.step = Step::End;
+    pass_pair(&mut game);
+    let event = DamageEvent {
+        source: game.damage_source(first),
+        target: Target::Card(artifact),
+        amount: 1,
+        combat: false,
+        preventable: true,
+    };
+    damage(&mut game, &[event]);
+    assert_eq!(game.object_view(artifact).damage, 1);
+}
+
+#[test]
+fn self_target_acquisition_binds_the_controlled_creature_of_the_required_subtype() {
+    const WATCHER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::ControlledCreatureSubtypeTargeted("Bear"),
+            targets: TargetPlan::NONE,
+            program: &[Instruction::Grow {
+                subject: Subject::Entering,
+                power: 0,
+                toughness: 2,
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &WATCHER)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let watcher = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let bear = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let card = put(&mut game, p, "Shock", Zone::Hand);
+    cast(&mut game, card, Some(Target::Card(bear)));
+    assert_eq!(game.state.stack.len(), 2);
+    settle(&mut game);
+    assert_eq!(stats(&game, bear), (2, 4));
+    assert_eq!(stats(&game, watcher), (2, 2));
+    assert_eq!(game.object_view(bear).damage, 2);
+}
+
+#[test]
+fn a_permanent_land_type_replacement_survives_cleanup_but_not_blink() {
+    const SPELL: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+                zone: TargetZone::Battlefield,
+                kinds: 2,
+                relation: -1,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            })),
+            &[Instruction::SetFixedBasicLandType(BasicLandType::Swamp)],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(named("Opt"), &SPELL)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let land = put(&mut game, p, "Island", Zone::Battlefield);
+    let card = put(&mut game, p, "Opt", Zone::Hand);
+    cast(&mut game, card, Some(Target::Card(land)));
+    settle(&mut game);
+    game.state.step = Step::End;
+    pass_pair(&mut game);
+    assert!(game.has_subtype(land, "Swamp"));
+    assert!(!game.has_subtype(land, "Island"));
+    game.move_object(land, Zone::Hand);
+    game.move_object(land, Zone::Battlefield);
+    assert!(game.has_subtype(land, "Island"));
+    assert!(!game.has_subtype(land, "Swamp"));
+}
+
+#[test]
+fn madness_payment_receipt_triggers_on_entry_only_for_the_alternate_cast() {
+    const WATCHER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[
+            TriggeredAbility {
+                condition: TriggerCondition::Madness,
+                targets: TargetPlan::NONE,
+                program: &[Instruction::OfferMadnessCast(ManaCost {
+                    generic: 0,
+                    colored: RED,
+                })],
+            },
+            TriggeredAbility {
+                condition: TriggerCondition::SelfEntersMadnessPaid,
+                targets: TargetPlan::NONE,
+                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            },
+        ],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &WATCHER)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let creature = put(&mut game, p, "Grizzly Bears", Zone::Hand);
+    let mut ordinary = game.clone();
+    cast(&mut ordinary, creature, None);
+    settle(&mut ordinary);
+    assert_eq!(ordinary.state.players[p.index()].life, 20);
+    let card = put(&mut game, p, "Seize the Spoils", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card });
+    let object = game.object_ref(creature);
+    act(&mut game, Action::ChooseAdditionalCost { object });
+    pay(&mut game);
+    pass_pair(&mut game);
+    let object = game.object_ref(creature);
+    act(
+        &mut game,
+        Action::CastExiledDuringResolution {
+            object,
+            face: CastFace::Normal,
+        },
+    );
+    act(&mut game, Action::PayCosts { payment: RED });
+    if game
+        .legal_actions()
+        .contains(&Action::FinishResolutionCasts)
+    {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    settle(&mut game);
+    assert!(game.on_battlefield(creature));
+    assert_eq!(game.state.players[p.index()].life, 21);
+}

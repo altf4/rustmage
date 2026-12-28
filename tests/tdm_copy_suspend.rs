@@ -1,7 +1,7 @@
 //! Shared spell-copy policy and suspend lifecycle; no TDM card admissions.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -643,6 +643,155 @@ fn counter_kind(g: &mut Game, kind: StackKind) {
     let card = put(g, caster, "Opt", Zone::Hand);
     cast(g, card, Some(Target::Stack(id)));
     drain(g);
+}
+
+const PRINTED_SUSPEND: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    extras: &CardExtras {
+        suspend: Some(SuspendCost {
+            time: 2,
+            cost: ManaCost {
+                colored: [0, 0, 0, 1, 0, 0],
+                generic: 0,
+            },
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn printed_suspend_is_a_special_action_then_an_optional_free_cast_with_haste() {
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &PRINTED_SUSPEND)]);
+    for p in [Player::P0, Player::P1] {
+        let mut g = scenario(p);
+        let card = put(&mut g, p, "Hill Giant", Zone::Hand);
+        let object = g.object_ref(card);
+        let payment = [0, 0, 0, 1, 0, 0];
+        g.state.players[p.index()].mana = payment;
+        reject(&mut g, Action::AnnounceCast { card });
+        act(&mut g, Action::AnnounceSuspend { object });
+        assert_eq!(g.observe(p).plot_payment.unwrap().suspend_time, Some(2));
+        assert!(g.observe(p.other()).plot_payment.is_none());
+        act(&mut g, Action::PaySuspend { payment });
+        assert_eq!(g.state.priority, p);
+        assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+        assert_eq!(g.state.players[p.index()].spells_cast_this_turn, 0);
+        assert!(g.state.stack.is_empty());
+        assert_eq!(
+            g.observe(p.other()).suspend_cards.unwrap(),
+            [g.object_ref(card)]
+        );
+        assert_eq!(g.counter_count(card, CounterKind::Time), 2);
+        g.begin_step(Step::Upkeep);
+        g.give_priority();
+        drain(&mut g);
+        assert_eq!(g.counter_count(card, CounterKind::Time), 1);
+        g.begin_step(Step::Upkeep);
+        g.give_priority();
+        offer(&mut g);
+        let mut decline = g.clone();
+        act(&mut decline, Action::FinishResolutionCasts);
+        drain(&mut decline);
+        assert_eq!(decline.object_view(card).zone, Zone::Exile);
+        assert_eq!(decline.counter_count(card, CounterKind::Time), 0);
+        take_suspend_cast(&mut g, card);
+        drain(&mut g);
+        assert!(g.on_battlefield(card) && g.keywords(card).contains(Keywords::HASTE));
+        g.move_object(card, Zone::Hand);
+        g.begin_step(Step::Main1);
+        g.give_priority();
+        g.state.players[p.index()].mana = payment;
+        reject(&mut g, Action::AnnounceSuspend { object });
+        assert!(g.legal_actions().contains(&Action::AnnounceSuspend {
+            object: g.object_ref(card)
+        }));
+    }
+}
+
+#[test]
+fn printed_suspend_checks_cast_timing_and_restrictions_but_defers_targets() {
+    let p = Player::P0;
+    const TARGETED: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            &[Instruction::ReturnToHand],
+        ),
+        ..PRINTED_SUSPEND
+    };
+    let _scope = fixture_rules::activate(&[
+        (Card::HillGiant, &PRINTED_SUSPEND),
+        (Card::from_name("Opt").unwrap(), &TARGETED),
+    ]);
+    let mut g = scenario(p.other());
+    let card = put(&mut g, p, "Hill Giant", Zone::Hand);
+    let object = g.object_ref(card);
+    let spell = put(&mut g, p, "Opt", Zone::Hand);
+    act(&mut g, Action::Pass);
+    reject(&mut g, Action::AnnounceSuspend { object });
+    assert!(g.legal_actions().contains(&Action::AnnounceSuspend {
+        object: g.object_ref(spell)
+    }));
+    put(&mut g, p, "Leyline of Anticipation", Zone::Battlefield);
+    assert!(
+        g.legal_actions()
+            .contains(&Action::AnnounceSuspend { object })
+    );
+    put(&mut g, p.other(), "Teferi, Time Raveler", Zone::Battlefield);
+    reject(&mut g, Action::AnnounceSuspend { object });
+}
+
+#[test]
+fn a_time_counter_can_suspend_an_independently_exiled_printed_card() {
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &PRINTED_SUSPEND)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let card = put(&mut g, p, "Hill Giant", Zone::Exile);
+    let plain = put(&mut g, p, "Bear Cub", Zone::Exile);
+    for id in [card, plain] {
+        g.add_counter(id, CounterKind::Time, 1);
+    }
+    assert_eq!(g.observe(p).suspend_cards.unwrap(), [g.object_ref(card)]);
+    g.begin_step(Step::Upkeep);
+    g.give_priority();
+    offer(&mut g);
+    assert_eq!(g.counter_count(plain, CounterKind::Time), 1);
+    take_suspend_cast(&mut g, card);
+    drain(&mut g);
+    assert!(g.on_battlefield(card) && g.keywords(card).contains(Keywords::HASTE));
+}
+
+#[test]
+fn linear_suspend_view_keeps_grant_order_and_excludes_hidden_and_duplicate_cards() {
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &PRINTED_SUSPEND)]);
+    let p = Player::P0;
+    for n in [2, 128] {
+        let mut g = scenario(p);
+        let mut grants = Vec::new();
+        let mut printed = Vec::new();
+        for _ in 0..n {
+            let independent = put(&mut g, p, "Hill Giant", Zone::Exile);
+            let granted = put(&mut g, p, "Bear Cub", Zone::Exile);
+            let both = put(&mut g, p, "Hill Giant", Zone::Exile);
+            let hidden = put(&mut g, p, "Hill Giant", Zone::Exile);
+            for id in [independent, granted, both, hidden] {
+                g.add_counter(id, CounterKind::Time, 1);
+            }
+            g.remember_face_down_exile(g.object_ref(hidden), 0, None);
+            printed.push(g.object_ref(independent));
+            for id in [both, granted] {
+                let object = g.object_ref(id);
+                grants.push(object);
+                g.state.suspend.get_or_insert_default().cards.push(object);
+            }
+        }
+        grants.extend(printed);
+        Game::limit_next_legality_check(32 * g.state.objects.len());
+        let views = g
+            .check_work(|| g.suspend_views())
+            .expect("linear lookup budget");
+        assert_eq!(views, Some(grants));
+    }
 }
 
 #[test]

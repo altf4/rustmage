@@ -1,0 +1,54 @@
+{
+  "name": "Obelisk of Bant",
+  "catalogue_id": 13657,
+  "oracle_id": "3f96dfd3-975a-4595-95c1-d2f04a86cb37",
+  "facts_sha256": "82bb330bc6eb5677092494bc6565e4ed4653bf91d494066b0475f6cffe78e805",
+  "physical_metadata_sha256": "8ae36b023defda59bdb4080518d75b4e63a7005500539b835b921b13e1e3fa98",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/o/ObeliskOfBant.java",
+  "java_sha256": "10ef7df7dd32e111c25e65e747da34445cc93fc7203af3958e71148a43338ba6",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlueManaAbility.java",
+      "sha256": "8b0ffaec3d6002607e0a62e142031604a31556313e44830d9ad44026872cdf1f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/GreenManaAbility.java",
+      "sha256": "77cae7fc213823ee0bdb2f8447f60c1323776dae061b5062edacc26fd304808c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/WhiteManaAbility.java",
+      "sha256": "36c9c240bb0e9509d304d9300d0a157085253b4ab5d9a52cbdf1d051a43221b6"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "0cefe6ab-c018-4b87-8948-295a28f63cb1",
+    "set": "ala",
+    "collector_number": "212",
+    "uri": "https://scryfall.com/card/ala/212/obelisk-of-bant?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0cefe6ab-c018-4b87-8948-295a28f63cb1",
+    "type_line": "Artifact",
+    "oracle_text_sha256": "0d7ddf034d0304267eaedb1202a7e74d8986aad1c8f14ae855d4696bcac49d3c",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/permanents.rs::artifact_mana_filters_costs_and_color_choices"
+}

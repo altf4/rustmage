@@ -69,6 +69,7 @@ impl Game {
             tap_bonus_lots: Default::default(),
             recolor: None,
             time_removal: None,
+            sacrifice_followup: false,
             damage: None,
             quality: None,
             spent_lots: Default::default(),
@@ -257,6 +258,16 @@ impl Game {
             && let ManaEventKind::Activated { item, .. } = &mut capture.event.kind
         {
             item.source_counter_payment = Some(paid);
+        }
+    }
+    pub(super) fn record_cast_mana_sacrifice(&mut self) {
+        if let Some(capture) = self
+            .state
+            .cast_rollback
+            .as_mut()
+            .and_then(|rollback| rollback.capture.as_mut())
+        {
+            capture.event.sacrifice_followup = true;
         }
     }
     pub(super) fn record_cast_mana_time_removal(&mut self, source: ObjectRef) {

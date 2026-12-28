@@ -1,0 +1,59 @@
+{
+  "name": "Tangle Golem",
+  "catalogue_id": 13398,
+  "oracle_id": "733c6e30-3c0c-41f0-b1e9-4c2eb76f7b82",
+  "facts_sha256": "80c9c19c78919b624fb47b44d9d323eaa4eed5d92957e85e29295be1f582b8d0",
+  "physical_metadata_sha256": "5ca485af3be85dcd538d626d12d217848ecaf39fc134902fc865ae8da2b7c9e1",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TangleGolem.java",
+  "java_sha256": "41e85f53620bbeb85949edde43f0648620dafa8959839ce7a4ded68edefc07cc",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AffinityAbility.java",
+      "sha256": "b1b523671266f687df90eb3003d186bb0f68f9ca99ccaffe675f25ed11f40547"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/AffinityType.java",
+      "sha256": "e678bf004ef84495e7d52cff95bf65ea414081e709ba4114713ab7675d7e1f80"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "e9915977-bd6b-477a-a495-f7ddbbeb82eb",
+    "set": "dst",
+    "collector_number": "151",
+    "uri": "https://scryfall.com/card/dst/151/tangle-golem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e9915977-bd6b-477a-a495-f7ddbbeb82eb",
+    "type_line": "Artifact Creature — Golem",
+    "oracle_text_sha256": "1798d4392e85a794d047ce7a94f757a5111af9795961ea3605ce8689b0249a50",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/keywords.rs::affinity_counts_only_the_correct_permanents_we_control"
+}

@@ -20,6 +20,7 @@ fn check_choices(game: &Game, expected: ManaPaymentAction) {
                     | Action::PayRoomUnlock { .. }
                     | Action::PayPlot { .. }
                     | Action::PayForetell { .. }
+                    | Action::PaySuspend { .. }
                     | Action::PayResolutionMana { .. }
                     | Action::PayCompanion { .. }
             )
@@ -66,6 +67,56 @@ fn plot_and_foretell_only_expose_current_allocations_to_the_payer() {
         game.state.players[p.index()].mana = [0, 2, 0, 1, 0, 0];
         act(&mut game, Action::AnnounceForetell { object });
         check_choices(&game, ManaPaymentAction::PayForetell);
+        assert_eq!(game.observe(p).special_mana_payments.len(), 2);
+    }
+}
+
+#[test]
+fn suspend_payment_is_private_and_funds_the_exact_special_action() {
+    use rustmage_core::cards::{
+        Effect, ManaCost, SuspendCost,
+        authored::{CardExtras, CardRules},
+        fixture_rules,
+    };
+    const PRINTED: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        extras: &CardExtras {
+            suspend: Some(SuspendCost {
+                time: 2,
+                cost: ManaCost {
+                    colored: [0, 0, 0, 1, 0, 0],
+                    generic: 1,
+                },
+            }),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &PRINTED)]);
+    for p in [Player::P0, Player::P1] {
+        let mut game = scenario(p);
+        let card = put(&mut game, p, "Hill Giant", Zone::Hand);
+        let object = game.object_ref(card);
+        game.state.players[p.index()].mana = [1, 1, 0, 0, 0, 0];
+        reject(&mut game, Action::AnnounceSuspend { object });
+        let mountain = put(&mut game, p, "Mountain", Zone::Battlefield);
+        act(&mut game, Action::AnnounceSuspend { object });
+        assert!(game.observe(p).special_mana_payments.is_empty());
+        assert!(game.observe(p.other()).plot_payment.is_none());
+        reject(
+            &mut game,
+            Action::PaySuspend {
+                payment: [1, 1, 0, 0, 0, 0],
+            },
+        );
+        act(&mut game, Action::TapMana { card: mountain });
+        reject(
+            &mut game,
+            Action::PayPlot {
+                payment: [1, 0, 0, 1, 0, 0],
+            },
+        );
+        check_choices(&game, ManaPaymentAction::PaySuspend);
         assert_eq!(game.observe(p).special_mana_payments.len(), 2);
     }
 }

@@ -1,0 +1,64 @@
+{
+  "name": "Burnt Offering",
+  "catalogue_id": 16743,
+  "oracle_id": "86eb30a0-0beb-42db-9ddf-cf8be6c99dd3",
+  "facts_sha256": "f6f56cb946f23d5210572f688ca7f22d5a885198f2a701c9a0cbbc8fbdea8db3",
+  "physical_metadata_sha256": "0931f057917c5594cfed3abd1d85a2c9644b36fe4e662719cb5aec5d939b95ac",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BurntOffering.java",
+  "java_sha256": "598879638b30ae917532ac27078047254f5e55f18fa3f7bcd56ffd4737b261e1",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/SacrificeTargetCost.java",
+      "sha256": "4fd1acbd8ec238f778f4d2863fd170e9bba51cf22364caff12efdcd2a7bc0f04"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/SacrificeCostManaValue.java",
+      "sha256": "de84cd2a3ce24b91fa762b3e800792f3d0c23e5cbc6dec1fb6bcbf5c83a796ed"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/mana/AddManaInAnyCombinationEffect.java",
+      "sha256": "fb802b6605624db7d5995595779e3a8a882077a9a8b91124ebbf9013d19a440e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/ColoredManaSymbol.java",
+      "sha256": "985f250903ee7c0a37c9809833d1b93d66ebafab3debe98d1a74be9bb2a973c8"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "1dae52a2-3af7-4b97-9d2e-2448b7c413fb",
+    "set": "ice",
+    "collector_number": "116",
+    "uri": "https://scryfall.com/card/ice/116/burnt-offering?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1dae52a2-3af7-4b97-9d2e-2448b7c413fb",
+    "type_line": "Instant",
+    "oracle_text_sha256": "dba70bed87d7cfee85df4375b0827114f1a70117a3ea65b5b3c28215ef5257b2",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/payment_spells.rs::burnt_offering_uses_sacrificed_mana_value_for_a_black_red_split"
+}

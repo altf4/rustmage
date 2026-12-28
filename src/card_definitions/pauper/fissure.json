@@ -1,0 +1,59 @@
+{
+  "name": "Fissure",
+  "catalogue_id": 16882,
+  "oracle_id": "c8b1e9f3-b014-4e57-b278-6d84a7e88b23",
+  "facts_sha256": "c00153feb63fcd4259757c96d9b9bb5c4e8004ddc6865ce824550338d2d5e8f8",
+  "physical_metadata_sha256": "a72c8ce176426040bac2a705352c8666f25a2021cf5d78d9665fcdb4f02a2263",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/Fissure.java",
+  "java_sha256": "a94eaa1298ce934267a4c11cb083e02d7131e66bf81e0ddf31c5a3cef134730b",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/Target.java",
+      "sha256": "8fe748ebe237cba00197bfa7bd7991e8f9a08f707b49b6e14e3513977a400e5b"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "0478aeca-98e9-41eb-a120-7575fc4e12ab",
+    "set": "me1",
+    "collector_number": "93",
+    "uri": "https://scryfall.com/card/me1/93/fissure?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0478aeca-98e9-41eb-a120-7575fc4e12ab",
+    "type_line": "Instant",
+    "oracle_text_sha256": "e96b931d3a660a60840b691823a647603bb8e9c3c8e41aaf7c3dc3ee75d829a0",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/groups.rs::destruction_ignores_only_regeneration_and_keeps_noncreature_filters"
+}

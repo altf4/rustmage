@@ -1,4 +1,4 @@
-//! Plot and foretell are paid special actions with independent later casts.
+//! Plot, foretell and suspend are paid special actions with independent later casts.
 use super::*;
 use crate::cards::StaticAbilityFragment;
 use ability_world::CharacteristicWorld;
@@ -31,6 +31,9 @@ pub struct PlotPaymentView {
     pub from_library: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub foretell: bool,
+    /// Some for a printed suspend payment made from the hand.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub suspend_time: Option<u16>,
     /// Hand-wide grant at the start of the private choice, including when the
     /// selected card itself used intrinsic foretell.
     #[serde(skip)]
@@ -218,6 +221,34 @@ impl Game {
             source: None,
         })
     }
+    pub(super) fn suspend_request(
+        &self,
+        actor: Player,
+        object: ObjectRef,
+        spec: crate::cards::SuspendCost,
+    ) -> PlotPaymentView {
+        PlotPaymentView {
+            object,
+            source_card: self.state.objects[object.card as usize].card,
+            controller: actor,
+            cost: spec.cost,
+            phyrexian_life: None,
+            from_library: false,
+            foretell: false,
+            suspend_time: Some(spec.time),
+            hand_foretell_grant: None,
+            x_symbols: None,
+        }
+    }
+
+    pub(super) fn begin_suspend(&mut self, actor: Player, object: ObjectRef) {
+        let spec = self.state.objects[object.card as usize]
+            .card
+            .suspend_cost()
+            .or_rollback("printed suspend cost");
+        self.start_plot_payment(self.suspend_request(actor, object, spec));
+    }
+
     pub(super) fn begin_plot(&mut self, actor: Player, card: CardId) {
         self.start_plot_payment(PlotPaymentView {
             object: self.object_ref(card),
@@ -233,6 +264,7 @@ impl Game {
             phyrexian_life: None,
             from_library: false,
             foretell: false,
+            suspend_time: None,
             hand_foretell_grant: None,
             x_symbols: None,
         });
@@ -273,6 +305,7 @@ impl Game {
                 phyrexian_life,
                 from_library: true,
                 foretell: false,
+                suspend_time: None,
                 hand_foretell_grant: None,
                 x_symbols,
             }) && emit(Action::AnnounceLibraryTopPlot {
@@ -338,6 +371,7 @@ impl Game {
             phyrexian_life,
             from_library: true,
             foretell: false,
+            suspend_time: None,
             hand_foretell_grant: None,
             x_symbols,
         });
@@ -402,6 +436,16 @@ impl Game {
             .take()
             .or_rollback("payment");
         self.spend_mana_for(pending.controller, payment, pending.purpose());
+        if let Some(time) = pending.suspend_time {
+            // A counter replacement may pause with a choice. Restore the
+            // priority continuation before staging the initial placement.
+            self.clear_empty_plot_state();
+            self.state.pending = Pending::Priority;
+            self.state.priority = pending.controller;
+            self.state.passes = 0;
+            self.exile_with_suspend(pending.object.card, time, replacements::ResumeMode::Pending);
+            return;
+        }
         if pending.foretell {
             self.foretell(pending);
         } else {
@@ -550,6 +594,7 @@ impl Game {
             phyrexian_life: None,
             from_library: false,
             foretell: true,
+            suspend_time: None,
             hand_foretell_grant: permissions.grant,
             x_symbols: None,
         }

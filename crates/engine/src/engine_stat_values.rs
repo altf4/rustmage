@@ -306,7 +306,8 @@ impl Game {
         I: Iterator<Item = (CardId, &'a Object)>,
         W: CharacteristicWorld + ?Sized,
     {
-        linear::stat(value, |value| match value {
+        linear::stat(value, |value| {
+            match value {
             StatValue::Devotion(color) => {
                 i128::from(devotion_in_world(world, owner, 1 << color.index()))
             }
@@ -379,6 +380,27 @@ impl Game {
                         world.attachment_link(source, recipient) && legendary(recipient.card)
                     }),
             ),
+            StatValue::AttachedPermanentOfKinds(mask) => i128::from(
+                world
+                    .object(source.card)
+                    .attached_to
+                    .is_some_and(|recipient| {
+                        world.attachment_link(source, recipient)
+                            && kinds(recipient.card, world.object(recipient.card)) & mask != 0
+                    }),
+            ),
+            StatValue::ControlsCommanderOfKinds(mask) => i128::from(objects().any(|(id, o)| {
+                o.zone == Zone::Battlefield
+                    && o.controller == owner
+                    && kinds(id, o) & mask != 0
+                    && self.is_commander(o.owner, world.reference(id))
+            })),
+            StatValue::ControlsCreatureNamed(name) => i128::from(objects().any(|(id, o)| {
+                o.zone == Zone::Battlefield
+                    && o.controller == owner
+                    && kinds(id, o) & 1 != 0
+                    && crate::card_names::same_name(names(id), name)
+            })),
             StatValue::AttachedPermanentIsCreature => i128::from(
                 world
                     .object(source.card)
@@ -512,6 +534,15 @@ impl Game {
                     }
                 }
                 i128::from(found & required == required)
+            }
+            StatValue::ControlsSnowLandSubtype(subtype) => {
+                i128::from(objects().any(|(id, object)| {
+                    object.zone == Zone::Battlefield
+                        && object.controller == owner
+                        && kinds(id, object) & 2 != 0
+                        && world.snow(id)
+                        && subtypes(id).has(world.definition(id), subtype)
+                }))
             }
             StatValue::ControlledSnow(allowed) | StatValue::OtherControlledSnow(allowed) => {
                 objects()
@@ -720,6 +751,9 @@ impl Game {
                             && kinds(blocker.card, object) & 1 != 0
                     })
                     .count() as i128
+            }
+            StatValue::SourceEnchanted => {
+                i128::from(case::is_live(world, source) && world.enchanted(source.card))
             }
             StatValue::SourceEquipmentCount | StatValue::SourceAuraOrEquipmentCount => {
                 if source.card as usize >= world.game().state.objects.len()
@@ -1259,6 +1293,12 @@ impl Game {
             StatValue::ControllerLifeBelowStarting => {
                 STARTING_LIFE.saturating_sub(world.life(owner)).max(0)
             }
+            StatValue::CountWithColors { filter, mask } => objects()
+                .filter(|&(id, o)| {
+                    Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
+                        && colors(id) & mask != 0
+                })
+                .count() as i128,
             StatValue::HasColor { filter, color } => i128::from(objects().any(|(id, o)| {
                 Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
                     && colors(id) & (1u8 << color.index()) != 0
@@ -1276,6 +1316,14 @@ impl Game {
                 })
                 .count_ones()
                 as i128,
+            StatValue::GraveyardCopiesForSpell(name) => objects()
+                .filter(|&(id, object)| {
+                    object.zone==Zone::Graveyard && object.is_card()
+                        && (crate::card_names::same_name(names(id),name) ||
+                            (world.definition(id).static_ability_groups().iter().flat_map(|group| group.fragments)
+                                .any(|fragment| matches!(fragment,crate::cards::StaticAbilityFragment::GraveyardCountsAsForSpell(spell) if crate::card_names::same_name(spell,name)))
+                                && world.printed_abilities_available(id)))
+                }).count() as i128,
             StatValue::NamedCount { filter, name } => {
                 let count = || {
                     objects()
@@ -1523,6 +1571,7 @@ impl Game {
             | StatValue::AtLeast { .. }
             | StatValue::GroupsOf { .. }
             | StatValue::Sum(_) => unreachable!(),
+        }
         })
     }
     pub(super) fn nonbasic_land_count(&self, controller: Player) -> usize {

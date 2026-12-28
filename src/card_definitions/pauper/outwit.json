@@ -1,0 +1,64 @@
+{
+  "name": "Outwit",
+  "catalogue_id": 15619,
+  "oracle_id": "eac02e36-15c8-4b6d-b9b4-da549a722336",
+  "facts_sha256": "225dea2ccdf8e53687c0ff26f53b5a534d36c03bd4ca926a6c572fa18be4e207",
+  "physical_metadata_sha256": "2964ae97a0d62b87c1c4ef9afd68bef9687d243e2f8d953b4b885e3543c8c316",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/o/Outwit.java",
+  "java_sha256": "42feb3ce20621a7983d43c0f446ffbff9aa92820b085f90d6240ec0cf84a58af",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetEffect.java",
+      "sha256": "49282767e8f8d631bb38ae1d35bc91a29ab2ae8173030e3a89d3da495c1cf233"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterPlayer.java",
+      "sha256": "f531a6fb8bfa0286f878356a95ad5636734a0de844643691303058fa7c5ecf8f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/FilterSpell.java",
+      "sha256": "50fd3169b7ed9ae7f81bce450a44155f4326c657186c1ba6713e2d0f8c3e3a6c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/TargetsPlayerPredicate.java",
+      "sha256": "c4c7620b634bd14e77bc0ccb1fbce3be0de3b0c1afacb7817d42113bda14202a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "429f7cf0-579a-4003-b5cf-4baf5d420796",
+    "set": "avr",
+    "collector_number": "70",
+    "uri": "https://scryfall.com/card/avr/70/outwit?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/429f7cf0-579a-4003-b5cf-4baf5d420796",
+    "type_line": "Instant",
+    "oracle_text_sha256": "d0d38e672377906dcb709171c2a620bb13be81a370d7c92bea07e49ee6294c06",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/damage.rs::targeting_counterspells_distinguish_creatures_and_players"
+}

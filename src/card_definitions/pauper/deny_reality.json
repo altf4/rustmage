@@ -1,0 +1,54 @@
+{
+  "name": "Deny Reality",
+  "catalogue_id": 15156,
+  "oracle_id": "f9e31993-bfe1-46fb-8a32-418e97f9cfe1",
+  "facts_sha256": "eb82b0de13bf2446c6eee7ea451b3be92da9256fe5d839af747ee82dbcf9c42d",
+  "physical_metadata_sha256": "250f9809269ada881bf794586b175271b74e4a94d7088d5f4723ba589e434a59",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DenyReality.java",
+  "java_sha256": "14e559f43870ff9b34d2b2f0a2793f7ba7f7a18705333398b2583b815502ff3c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CascadeAbility.java",
+      "sha256": "f75f7e7c31b2ab909c9cf2ce385ee4b55473295bf9eb67c0b62554861646f1c3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f9baa387-5855-4e13-b99f-7ce0af9895bc",
+    "set": "pca",
+    "collector_number": "85",
+    "uri": "https://scryfall.com/card/pca/85/deny-reality?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f9baa387-5855-4e13-b99f-7ce0af9895bc",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "f4087563bfccfb7229ba00f2d426b2c3fd520842b6c4a67542a6b3d8344477d8",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/cascade_madness.rs::cascade_resolves_the_free_spell_before_the_original"
+}

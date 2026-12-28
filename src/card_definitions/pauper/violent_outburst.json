@@ -1,0 +1,54 @@
+{
+  "name": "Violent Outburst",
+  "catalogue_id": 15167,
+  "oracle_id": "c0f69063-9079-4e7a-98dc-c29da8171d33",
+  "facts_sha256": "8bac13d23d12db7c8f9814058c362646ad3d0e38c749eb678db63e564e98432b",
+  "physical_metadata_sha256": "6c75f450dfd3dc26fa511671651116d5eaaa6212c0c8cb3daf155604bdab3ee6",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/v/ViolentOutburst.java",
+  "java_sha256": "f6dfa67abcb3872e9c9adb617a6d6fde553e323c2e0cbe7b88d136f6e2ed0842",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CascadeAbility.java",
+      "sha256": "f75f7e7c31b2ab909c9cf2ce385ee4b55473295bf9eb67c0b62554861646f1c3"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "ca8f4e83-78d1-42d5-ae1d-89a0de955e51",
+    "set": "j25",
+    "collector_number": "746",
+    "uri": "https://scryfall.com/card/j25/746/violent-outburst?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ca8f4e83-78d1-42d5-ae1d-89a0de955e51",
+    "type_line": "Instant",
+    "oracle_text_sha256": "9d172644ac539c35270c97bc11480bf82f439f1e1a6b749693f0600c961ff81e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/cascade_madness.rs::cascade_resolves_the_free_spell_before_the_original"
+}
