@@ -1,0 +1,61 @@
+{
+  "name": "Bloodrage Brawler",
+  "catalogue_id": 17605,
+  "oracle_id": "8603e2d4-93f3-491a-91e7-a187fc6db599",
+  "facts_sha256": "fad23138c92e5fae8580b349c36dc13492796e9d7d6440bb43131c672846c5a1",
+  "physical_metadata_sha256": "9fd0aea3e3d6c40eeaee377b946f0f6c7c034cf41396e4026a0af86cb45379e6",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BloodrageBrawler.java",
+  "java_sha256": "256d28ff24d92bdf7ae155bcf798de10552573f7e4c0924a0417e7ce2ad663df",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardControllerEffect.java",
+      "sha256": "48291599ed7d9537f89672284579f8c07f14b4ac974a3f482efa6ef593837717"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/amonkhet-release-notes-2017-04-14",
+  "scryfall_reference": {
+    "scryfall_id": "e6080f9e-2415-4e05-97a1-0fe4ad4fdf3b",
+    "set": "akh",
+    "collector_number": "121",
+    "uri": "https://scryfall.com/card/akh/121/bloodrage-brawler?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e6080f9e-2415-4e05-97a1-0fe4ad4fdf3b",
+    "type_line": "Creature — Minotaur Warrior",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aakh+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
+    "oracle_text_sha256": "3577555464be25e6adba00dff181860fa603f71e1085ca6180ab41bdc44e632f"
+  },
+  "complete": false,
+  "rules_tests": "tests/akh_black_red_cards.rs::bloodrage_brawler_discards_while_grim_strider_recalculates"
+}

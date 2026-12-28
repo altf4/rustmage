@@ -589,3 +589,475 @@ fn hazorets_favor_only_sacrifices_the_accepted_combat_recipient() {
     reach(&mut decline, |game| game.state.step == Step::End);
     assert!(decline.on_battlefield(chosen));
 }
+
+fn order_triggers(game: &mut Game) {
+    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(game, |action| matches!(action, Action::PutTrigger { .. }));
+    }
+}
+
+fn verify_cycling_payment(game: &mut Game, card: CardId, generic: u32, colored: [u32; 6]) {
+    let announce = Action::AnnounceActivate {
+        card,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    act(game, announce);
+    let costs = game.observe(game.actor().unwrap()).payment_request.unwrap();
+    assert_eq!(costs.generic, generic);
+    assert_eq!(costs.required, colored);
+    pay(game);
+    assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+}
+
+#[test]
+fn red_black_discard_observers_trigger_once_for_each_actual_discard() {
+    for (name, base, after_cycle, after_three) in [
+        ("Archfiend of Ifnir", (5, 4), (5, 4), (5, 4)),
+        ("Flameblade Adept", (1, 2), (2, 2), (4, 2)),
+        ("Horror of the Broken Lands", (4, 4), (6, 5), (10, 7)),
+        ("Pitiless Vizier", (4, 2), (4, 2), (4, 2)),
+    ] {
+        let mut game = scenario(P);
+        let watcher = put(&mut game, P, name, Zone::Battlefield);
+        let enemy = put(&mut game, Q, "Colossal Dreadmaw", Zone::Battlefield);
+        let ally = put(&mut game, P, "Colossal Dreadmaw", Zone::Battlefield);
+        let cycle = put(&mut game, P, "Unburden", Zone::Hand);
+        let draw = put(&mut game, P, "Forest", Zone::Library);
+        assert_eq!(stats(&game, watcher), base);
+        activate(&mut game, cycle, 0, None);
+        order_triggers(&mut game);
+        settle(&mut game);
+        assert_eq!(stats(&game, watcher), after_cycle);
+        assert_eq!(game.object_view(draw).zone, Zone::Hand);
+        let second = put(&mut game, P, "Mountain", Zone::Hand);
+        let spell = put(&mut game, P, "Unburden", Zone::Hand);
+        cast(&mut game, spell, Some(Target::Player(P)));
+        pass_pair(&mut game);
+        choose_effect_object(&mut game, draw);
+        choose_effect_object(&mut game, second);
+        order_triggers(&mut game);
+        settle(&mut game);
+        assert_eq!(stats(&game, watcher), after_three);
+        assert_eq!(stats(&game, ally), (6, 6));
+        if name == "Archfiend of Ifnir" {
+            assert_eq!(stats(&game, enemy), (3, 3));
+            assert!(
+                game.object_view(watcher)
+                    .keywords
+                    .contains(Keywords::FLYING)
+            );
+        }
+        if name == "Pitiless Vizier" {
+            assert!(
+                game.object_view(watcher)
+                    .keywords
+                    .contains(Keywords::INDESTRUCTIBLE)
+            );
+        }
+        reach(&mut game, |game| game.state.active == Q);
+        assert_eq!(stats(&game, watcher), base);
+        assert!(
+            !game
+                .object_view(watcher)
+                .keywords
+                .contains(Keywords::INDESTRUCTIBLE)
+        );
+    }
+    for (name, generic, mana) in [
+        ("Archfiend of Ifnir", 2, [0; 6]),
+        ("Horror of the Broken Lands", 0, [0, 0, 1, 0, 0, 0]),
+    ] {
+        let mut game = scenario(P);
+        let card = put(&mut game, P, name, Zone::Hand);
+        let opposing = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+        verify_cycling_payment(&mut game, card, generic, mana);
+        settle(&mut game);
+        assert_eq!(stats(&game, opposing), (2, 2));
+    }
+}
+
+#[test]
+fn faith_and_sniper_use_independent_payments_after_their_trigger_choices() {
+    for name in ["Faith of the Devoted", "Ruthless Sniper"] {
+        let mut game = scenario(P);
+        put(&mut game, P, name, Zone::Battlefield);
+        let target = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+        let cycle = put(&mut game, P, "Desert Cerodon", Zone::Hand);
+        let before = (life(&game, P), life(&game, Q));
+        activate(&mut game, cycle, 0, None);
+        if name == "Ruthless Sniper" {
+            select_target(&mut game, Target::Card(target));
+        }
+        pass_pair(&mut game);
+        let mut decline = game.clone();
+        act(&mut decline, Action::DeclineEffectPayment);
+        settle(&mut decline);
+        assert_eq!((life(&decline, P), life(&decline, Q)), before);
+        assert_eq!(stats(&decline, target), (2, 2));
+        assert_eq!(game.observe(P).resolution_payment.unwrap().cost.generic, 1);
+        act(
+            &mut game,
+            Action::PayResolutionMana {
+                payment: [0, 0, 0, 0, 0, 1],
+            },
+        );
+        settle(&mut game);
+        if name == "Faith of the Devoted" {
+            assert_eq!(
+                (life(&game, P), life(&game, Q)),
+                (before.0 + 2, before.1 - 2)
+            );
+        } else {
+            assert_eq!(stats(&game, target), (1, 1));
+        }
+    }
+}
+
+#[test]
+fn black_entry_counters_target_your_creatures_and_report_actual_placement() {
+    for (name, amount) in [("Baleful Ammit", 1), ("Plague Belcher", 2)] {
+        for prohibited in [false, true] {
+            let mut game = scenario(P);
+            put(&mut game, P, "Nest of Scarabs", Zone::Battlefield);
+            if prohibited {
+                put(&mut game, Q, "Solemnity", Zone::Battlefield);
+            }
+            let body = put(&mut game, P, name, Zone::Hand);
+            let zombie = spawn(
+                &mut game,
+                P,
+                Card::from_catalogue_id(5258),
+                Zone::Battlefield,
+            );
+            let enemy = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+            let before = life(&game, Q);
+            cast(&mut game, body, None);
+            pass_pair(&mut game);
+            reject(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Card(enemy),
+                },
+            );
+            assert!(game.legal_actions().contains(&Action::ChooseTarget {
+                target: Target::Card(body)
+            }));
+            select_target(&mut game, Target::Card(zombie));
+            pass_pair(&mut game);
+            order_triggers(&mut game);
+            settle(&mut game);
+            let tokens: Vec<_> = game.controlled_token_ids(P).collect();
+            assert_eq!(tokens.len(), if prohibited { 0 } else { amount });
+            for token in tokens {
+                assert!(game.object_view(token).has_subtype("Insect"));
+                assert_eq!(stats(&game, token), (1, 1));
+            }
+            assert_eq!(
+                life(&game, Q),
+                before - i128::from(name == "Plague Belcher" && !prohibited)
+            );
+            assert_eq!(
+                game.object_view(zombie).zone,
+                if name == "Plague Belcher" && !prohibited {
+                    Zone::Graveyard
+                } else {
+                    Zone::Battlefield
+                }
+            );
+            if name == "Baleful Ammit" {
+                assert!(game.object_view(body).keywords.contains(Keywords::LIFELINK));
+            } else {
+                assert!(game.object_view(body).keywords.contains(Keywords::MENACE));
+            }
+        }
+    }
+}
+
+#[test]
+fn bloodrage_brawler_discards_while_grim_strider_recalculates() {
+    let mut game = scenario(P);
+    let strider = put(&mut game, P, "Grim Strider", Zone::Battlefield);
+    let brawler = put(&mut game, P, "Bloodrage Brawler", Zone::Hand);
+    let discard = put(&mut game, P, "Forest", Zone::Hand);
+    assert_eq!(stats(&game, strider), (4, 4));
+    cast(&mut game, brawler, None);
+    pass_pair(&mut game);
+    assert_eq!(stats(&game, strider), (5, 5));
+    pass_pair(&mut game);
+    choose_effect_object(&mut game, discard);
+    settle(&mut game);
+    assert_eq!(stats(&game, brawler), (4, 3));
+    assert_eq!(stats(&game, strider), (6, 6));
+    assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
+}
+
+#[test]
+fn deem_and_stir_cycling_triggers_resolve_before_the_cycling_draw() {
+    for (name, color) in [
+        ("Deem Worthy", [0, 0, 0, 1, 0, 0]),
+        ("Stir the Sands", [0, 0, 1, 0, 0, 0]),
+    ] {
+        let mut game = scenario(P);
+        let card = put(&mut game, P, name, Zone::Hand);
+        let victim = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+        let draw = put(&mut game, P, "Mountain", Zone::Library);
+        let mut normal = game.clone();
+        cast(
+            &mut normal,
+            card,
+            (name == "Deem Worthy").then_some(Target::Card(victim)),
+        );
+        settle(&mut normal);
+        if name == "Deem Worthy" {
+            assert_eq!(normal.object_view(victim).zone, Zone::Graveyard);
+        } else {
+            assert_eq!(normal.controlled_token_ids(P).count(), 3);
+        }
+        verify_cycling_payment(&mut game, card, 3, color);
+        if name == "Deem Worthy" {
+            select_target(&mut game, Target::Card(victim));
+        }
+        pass_pair(&mut game);
+        assert_eq!(game.object_view(draw).zone, Zone::Library);
+        if name == "Deem Worthy" {
+            let mut decline = game.clone();
+            act(&mut decline, Action::ChooseOptional { accept: false });
+            assert!(decline.on_battlefield(victim));
+            act(&mut game, Action::ChooseOptional { accept: true });
+            assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
+        } else {
+            let token = game.controlled_token_ids(P).next().unwrap();
+            assert!(game.object_view(token).has_subtype("Zombie"));
+            assert_eq!(stats(&game, token), (2, 2));
+        }
+        settle(&mut game);
+        assert_eq!(game.object_view(draw).zone, Zone::Hand);
+    }
+}
+
+#[test]
+fn sweltering_suns_sweeps_both_creature_cohorts_and_can_cycle() {
+    let mut game = scenario(P);
+    let card = put(&mut game, P, "Sweltering Suns", Zone::Hand);
+    let ally = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let enemy = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let land = put(&mut game, P, "Forest", Zone::Battlefield);
+    let draw = put(&mut game, P, "Mountain", Zone::Library);
+    let mut cycle = game.clone();
+    verify_cycling_payment(&mut cycle, card, 3, [0; 6]);
+    settle(&mut cycle);
+    assert_eq!(cycle.object_view(draw).zone, Zone::Hand);
+    assert!(cycle.on_battlefield(ally));
+    cast(&mut game, card, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(ally).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(enemy).zone, Zone::Graveyard);
+    assert!(game.on_battlefield(land));
+}
+
+#[test]
+fn naga_requires_your_liliana_and_targets_an_opponent() {
+    let mut game = scenario(P);
+    let naga = put(&mut game, P, "Desiccated Naga", Zone::Battlefield);
+    let route = Action::AnnounceActivate {
+        card: naga,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    put(
+        &mut game,
+        Q,
+        "Liliana, Dreadhorde General",
+        Zone::Battlefield,
+    );
+    reject(&mut game, route.clone());
+    let liliana = put(
+        &mut game,
+        P,
+        "Liliana, Dreadhorde General",
+        Zone::Battlefield,
+    );
+    game.state.objects[liliana as usize].counters.loyalty = 6;
+    let before = (life(&game, P), life(&game, Q));
+    act(&mut game, route);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(P),
+        },
+    );
+    select_target(&mut game, Target::Player(Q));
+    pay(&mut game);
+    game.move_object(liliana, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(
+        (life(&game, P), life(&game, Q)),
+        (before.0 + 2, before.1 - 2)
+    );
+}
+
+#[test]
+fn dread_wanderer_returns_tapped_only_at_the_live_hand_threshold() {
+    let mut game = scenario(P);
+    let card = put(&mut game, P, "Dread Wanderer", Zone::Hand);
+    cast(&mut game, card, None);
+    settle(&mut game);
+    assert!(game.object_view(card).tapped);
+    game.move_object(card, Zone::Graveyard);
+    let discard = put(&mut game, P, "Forest", Zone::Hand);
+    put(&mut game, P, "Island", Zone::Hand);
+    let route = Action::AnnounceActivate {
+        card,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    reject(&mut game, route.clone());
+    game.move_object(discard, Zone::Graveyard);
+    act(&mut game, route);
+    pay(&mut game);
+    put(&mut game, P, "Swamp", Zone::Hand);
+    settle(&mut game);
+    assert!(game.on_battlefield(card));
+    assert!(game.object_view(card).tapped);
+}
+
+#[test]
+fn manticore_chooses_sacrifice_before_target_and_embalms_the_exact_card() {
+    let mut game = scenario(P);
+    let source = put(&mut game, P, "Heart-Piercer Manticore", Zone::Hand);
+    let fuel = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    game.state.objects[fuel as usize].growth.power = 2;
+    let before = life(&game, Q);
+    cast(&mut game, source, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(Q),
+        },
+    );
+    let mut decline = game.clone();
+    act(&mut decline, Action::FinishEffectChoice);
+    assert!(decline.on_battlefield(fuel));
+    choose_effect_object(&mut game, fuel);
+    assert_eq!(game.object_view(fuel).zone, Zone::Graveyard);
+    select_target(&mut game, Target::Player(Q));
+    settle(&mut game);
+    assert_eq!(life(&game, Q), before - 4);
+    game.move_object(source, Zone::Graveyard);
+    activate(&mut game, source, 0, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(source).zone, Zone::Exile);
+    let token = game.controlled_token_ids(P).next().unwrap();
+    assert_eq!(stats(&game, token), (4, 3));
+    assert_eq!(game.object_mana_value(token), 0);
+    assert!(game.object_view(token).has_subtype("Zombie"));
+    assert!(game.object_view(token).has_subtype("Manticore"));
+}
+
+#[test]
+fn javelineer_restricts_blocking_even_with_solemnity() {
+    let mut game = scenario(P);
+    let source = put(&mut game, P, "Merciless Javelineer", Zone::Battlefield);
+    let fuel = put(&mut game, P, "Forest", Zone::Hand);
+    let attacker = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let victim = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    put(&mut game, Q, "Solemnity", Zone::Battlefield);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    select_target(&mut game, Target::Card(victim));
+    choose_additional_object(&mut game, fuel);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(stats(&game, victim), (2, 2));
+    assert_eq!(game.object_view(fuel).zone, Zone::Graveyard);
+    declaration(&mut game, attacker);
+    reach(&mut game, |game| game.state.pending == Pending::Blockers);
+    reject(
+        &mut game,
+        Action::Block {
+            blocker: victim,
+            attacker,
+        },
+    );
+}
+
+#[test]
+fn neheb_grants_minotaur_first_strike_and_discard_after_player_damage() {
+    let mut game = scenario(P);
+    let neheb = put(&mut game, P, "Neheb, the Worthy", Zone::Battlefield);
+    let ally = put(&mut game, P, "Glint-Horn Buccaneer", Zone::Battlefield);
+    let enemy = put(&mut game, Q, "Glint-Horn Buccaneer", Zone::Battlefield);
+    let first = put(&mut game, P, "Forest", Zone::Hand);
+    let own = put(&mut game, P, "Island", Zone::Hand);
+    let opposing = put(&mut game, Q, "Mountain", Zone::Hand);
+    let before = life(&game, Q);
+    assert_eq!(stats(&game, neheb), (2, 2));
+    assert_eq!(stats(&game, ally), (2, 4));
+    assert!(
+        game.object_view(ally)
+            .keywords
+            .contains(Keywords::FIRST_STRIKE)
+    );
+    assert!(
+        !game
+            .object_view(enemy)
+            .keywords
+            .contains(Keywords::FIRST_STRIKE)
+    );
+    game.move_object(first, Zone::Graveyard);
+    assert_eq!(stats(&game, neheb), (4, 2));
+    assert_eq!(stats(&game, ally), (4, 4));
+    declaration(&mut game, neheb);
+    reach(&mut game, |game| {
+        game.legal_actions()
+            .iter()
+            .any(|action| matches!(action, Action::ChooseEffectObject { .. }))
+    });
+    assert_eq!(life(&game, Q), before - 4);
+    assert_eq!(game.actor(), Some(P));
+    choose_effect_object(&mut game, own);
+    assert_eq!(game.actor(), Some(Q));
+    choose_effect_object(&mut game, opposing);
+    order_triggers(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(own).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(opposing).zone, Zone::Graveyard);
+}
+
+#[test]
+fn warfire_counts_only_your_live_instant_and_sorcery_cards() {
+    let mut game = scenario(P);
+    let source = put(&mut game, P, "Warfire Javelineer", Zone::Hand);
+    let foe = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let ally = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    put(&mut game, Q, "Unburden", Zone::Graveyard);
+    put(&mut game, P, "Shock", Zone::Graveyard);
+    put(&mut game, P, "Cut // Ribbons", Zone::Graveyard);
+    put(&mut game, P, "Forest", Zone::Graveyard);
+    let late = put(&mut game, P, "Unburden", Zone::Hand);
+    cast(&mut game, source, None);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(ally),
+        },
+    );
+    select_target(&mut game, Target::Card(foe));
+    let mut branch = game.clone();
+    settle(&mut branch);
+    assert!(branch.on_battlefield(foe));
+    assert_eq!(branch.state.objects[foe as usize].damage, 2);
+    game.move_object(late, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(game.object_view(foe).zone, Zone::Graveyard);
+}
