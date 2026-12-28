@@ -144,3 +144,81 @@ fn divided_x_loyalty_damage_locks_only_creatures_actually_damaged() {
         attacker: attack
     }));
 }
+
+#[test]
+fn wide_divided_loyalty_checks_exact_membership_once_per_target_and_hit() {
+    let definition = Card::from_name("Sorin, Vampire Lord").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &HUATLI)]);
+    let player = Player::P0;
+    for width in [8, 64] {
+        let mut game = scenario(player);
+        let walker = spawn(&mut game, player, definition, Zone::Hand);
+        cast(&mut game, walker, None);
+        settle(&mut game);
+        game.add_counter(walker, CounterKind::Loyalty, (width - 3) as u64);
+        let targets: Vec<_> = (0..width)
+            .map(|_| put(&mut game, player.other(), "Hill Giant", Zone::Battlefield))
+            .collect();
+        let untouched = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+        let source = game.object_ref(walker);
+
+        announce(&mut game, walker);
+        act(
+            &mut game,
+            Action::ChooseSourceCounterAmount {
+                amount: width as u64,
+            },
+        );
+        for &card in targets.iter().rev() {
+            act(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Card(card),
+                },
+            );
+        }
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        for _ in 0..width {
+            act(&mut game, Action::AllocateTargetAmount { amount: 1 });
+        }
+        pay_if_due(&mut game);
+        let declared: Vec<_> = game
+            .state
+            .stack
+            .last()
+            .unwrap()
+            .target_allocations
+            .as_ref()
+            .unwrap()
+            .iter()
+            .map(|row| row.target.object.unwrap())
+            .collect();
+        assert_eq!(declared.len(), width);
+        Game::take_damage_membership_rows();
+        settle(&mut game);
+        let work = Game::take_damage_membership_rows();
+        assert_eq!(game.object_view(walker).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(untouched).damage, 0);
+        for &card in &targets {
+            assert_eq!(game.object_view(card).damage, 1);
+        }
+        let locked: Vec<_> = game
+            .observe(player)
+            .source_linked_effects
+            .unwrap()
+            .into_iter()
+            .filter(|row| {
+                row.source == source && row.kind == SourceLinkedEffectKind::BlockLockUntilCleanup
+            })
+            .map(|row| row.recipient)
+            .collect();
+        assert_eq!(locked, declared);
+        assert_eq!(
+            work,
+            (width * 2, width),
+            "bounded membership work at width {width}"
+        );
+    }
+}

@@ -16274,9 +16274,12 @@ impl Game {
                             && let Some(permanent) = permanent
                             && (!receipt.creatures_only || permanent.was_creature)
                             && self.state.objects[id as usize].zone == Zone::Battlefield
-                            && !permanents.contains(&permanent.recipient)
                         {
-                            permanents.push(permanent.recipient);
+                            #[cfg(feature = "test-support")]
+                            target_allocations::record_damage_membership_rows(0, permanents.len());
+                            if !permanents.contains(&permanent.recipient) {
+                                permanents.push(permanent.recipient);
+                            }
                         }
                     }
                     _ => {}

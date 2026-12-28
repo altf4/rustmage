@@ -1,6 +1,24 @@
 //! Declared target shares stay attached to their exact occurrence through resolution.
 use super::*;
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static DAMAGE_MEMBERSHIP_ROWS: std::cell::Cell<(usize, usize)> = const { std::cell::Cell::new((0, 0)) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_damage_membership_rows() -> (usize, usize) {
+        DAMAGE_MEMBERSHIP_ROWS.replace((0, 0))
+    }
+}
+
+#[cfg(feature = "test-support")]
+pub(super) fn record_damage_membership_rows(targets: usize, permanents: usize) {
+    let (old_targets, old_permanents) = DAMAGE_MEMBERSHIP_ROWS.get();
+    DAMAGE_MEMBERSHIP_ROWS.set((old_targets + targets, old_permanents + permanents));
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct TargetAllocation {
@@ -206,7 +224,11 @@ impl Game {
             .as_ref()
             .into_iter()
             .flat_map(|rows| rows.iter())
-            .filter(|row| item.targets.contains(&row.target) && self.same_target_object(row.target))
+            .filter(|row| {
+                #[cfg(feature = "test-support")]
+                record_damage_membership_rows(item.targets.len(), 0);
+                item.targets.contains(&row.target) && self.same_target_object(row.target)
+            })
             .map(|row| DamageEvent {
                 source,
                 target: row.target.target,
