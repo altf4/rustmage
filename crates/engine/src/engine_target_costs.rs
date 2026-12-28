@@ -699,8 +699,8 @@ impl Game {
         bundles: &[TargetBundle],
     ) -> bool {
         assert!(bundles.len() <= SINGLETON_BUNDLE_TYPES);
-        let full = (1 << groups.len()) - 1;
-        let bundle_bit = |index| 1 << (groups.len() + index);
+        let full = (1usize << groups.len()) - 1;
+        let bundle_bit = |index: usize| 1usize << (groups.len() + index);
         let mut covered = 0usize;
         let mut already_bound = linear::IdSet::default();
         let bundle_bits = |id| {
