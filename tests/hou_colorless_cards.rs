@@ -215,12 +215,12 @@ fn hostile_desert_exiles_an_own_land_and_retains_its_land_type_and_abilities() {
 
 #[test]
 fn the_five_colored_deserts_offer_independent_colorless_life_and_sacrifice_costs() {
-    for (name, color) in [
-        ("Shefet Dunes", 0),
-        ("Ipnu Rivulet", 1),
-        ("Ifnir Deadlands", 2),
-        ("Ramunap Ruins", 3),
-        ("Hashep Oasis", 4),
+    for (name, color, generic, colored) in [
+        ("Shefet Dunes", 0, 2, 2),
+        ("Ipnu Rivulet", 1, 1, 1),
+        ("Ifnir Deadlands", 2, 2, 2),
+        ("Ramunap Ruins", 3, 2, 2),
+        ("Hashep Oasis", 4, 1, 2),
     ] {
         let mut game = scenario(PLAYER);
         let desert = put(&mut game, PLAYER, name, Zone::Battlefield);
@@ -257,8 +257,13 @@ fn the_five_colored_deserts_offer_independent_colorless_life_and_sacrifice_costs
         } else {
             act(&mut at_instant, announce_ability(desert, 2));
         }
+        let mut exact_mana = [0; 6];
+        exact_mana[color] = colored;
+        exact_mana[5] = generic;
+        game.state.players[PLAYER.index()].mana = exact_mana;
         activate(&mut game, desert, 2, target, Some(desert));
         assert_eq!(game.object_view(desert).zone, Zone::Graveyard);
+        assert_eq!(game.state.players[PLAYER.index()].mana, [0; 6]);
         settle(&mut game);
         match name {
             "Hashep Oasis" => assert_eq!(stats(&game, friendly), (5, 5)),

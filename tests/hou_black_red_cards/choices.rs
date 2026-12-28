@@ -41,6 +41,32 @@ fn banewhip_separates_optional_entry_counters_from_its_sacrifice_cost() {
 }
 
 #[test]
+fn banewhip_can_target_under_solemnity_without_offering_to_place_a_counter() {
+    let mut game = scenario(P);
+    let source = put(&mut game, P, "Banewhip Punisher", Zone::Hand);
+    let target = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    put(&mut game, Q, "Solemnity", Zone::Battlefield);
+
+    cast(&mut game, source, None);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(target),
+        },
+    );
+    pass_pair(&mut game);
+
+    assert!(
+        !matches!(game.state.pending, Pending::EffectOptional { .. }),
+        "a counter prohibition must skip the optional placement"
+    );
+    reject(&mut game, Action::ChooseOptional { accept: true });
+    assert!(game.on_battlefield(target));
+    assert_eq!(game.counter_count(target, CounterKind::MinusOne), 0);
+}
+
+#[test]
 fn inferno_jet_hits_a_planeswalker_or_enemy_and_cycles_independently() {
     let mut game = scenario(P);
     let spell = put(&mut game, P, "Inferno Jet", Zone::Hand);
