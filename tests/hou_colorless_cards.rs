@@ -367,7 +367,20 @@ fn sunset_pyramid_enters_with_brick_counters_and_scry_needs_none() {
     reject(&mut game, draw);
     activate(&mut game, pyramid, 1, None, None);
     resolve_pair(&mut game);
-    choose(&mut game, |action| matches!(action, Action::Bottom { .. }));
+    assert_eq!(
+        game.observe(PLAYER).library_choice.unwrap().remaining.len(),
+        1
+    );
+    assert!(game.observe(OPPONENT).library_choice.is_none());
+    choose(&mut game, |action| {
+        matches!(
+            action,
+            Action::ArrangeLibrary {
+                destination: LibraryDestination::Bottom,
+                ..
+            }
+        )
+    });
     settle(&mut game);
     assert_eq!(game.counter_count(pyramid, CounterKind::Brick), 0);
 }
