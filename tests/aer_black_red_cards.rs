@@ -866,3 +866,332 @@ fn yahenni_grows_from_opposing_deaths_and_sacrifices_another_creature_to_survive
     game.finish_cleanup();
     assert!(!game.keywords(source).contains(Keywords::INDESTRUCTIBLE));
 }
+
+fn free_cast(game: &Game, card: CardId) -> Action {
+    Action::CastFreeDuringResolution {
+        object: game.object_ref(card),
+        face: CastFace::Normal,
+    }
+}
+
+fn finish_free_cast(game: &mut Game) {
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(game);
+    }
+    if game
+        .legal_actions()
+        .contains(&Action::FinishResolutionCasts)
+    {
+        act(game, Action::FinishResolutionCasts);
+    }
+}
+
+#[test]
+fn indomitable_creativity_counts_actual_destructions_and_batches_entries() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "Indomitable Creativity", Zone::Hand);
+    let one = put(&mut game, P, "Short Bow", Zone::Battlefield);
+    let two = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let protected = put(&mut game, Q, "Darksteel Ingot", Zone::Battlefield);
+    put(&mut game, P, "Rest in Peace", Zone::Battlefield);
+    let own_entry = put(&mut game, P, "Essence Warden", Zone::Library);
+    let own_decoy = put(&mut game, P, "Island", Zone::Library);
+    let next_opposing = put(&mut game, Q, "Walking Corpse", Zone::Library);
+    let opposing_entry = put(&mut game, Q, "Grizzly Bears", Zone::Library);
+
+    let mut zero = game.clone();
+    let rng = zero.state.rng;
+    cast_with_x(&mut zero, spell, &[]);
+    settle(&mut zero);
+    assert_eq!(zero.state.rng, rng);
+    assert!(zero.observe(P).zone_reveals.is_empty());
+
+    cast_with_x(&mut game, spell, &[one, two, protected]);
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(one).zone, Zone::Exile);
+    assert_eq!(game.object_view(two).zone, Zone::Exile);
+    assert!(game.on_battlefield(protected));
+    assert_eq!(game.object_view(own_decoy).zone, Zone::Library);
+    assert_eq!(game.object_view(next_opposing).zone, Zone::Library);
+    assert!(game.on_battlefield(own_entry));
+    assert!(game.on_battlefield(opposing_entry));
+    assert_eq!(game.observe(Q).zone_reveals.len(), 3);
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 21);
+}
+
+#[test]
+fn kari_zevs_expertise_steals_and_untaps_a_vehicle_before_the_free_cast() {
+    let mut game = scenario(P);
+    let expertise = put(&mut game, P, "Kari Zev's Expertise", Zone::Hand);
+    let vehicle = put(&mut game, Q, "Cultivator's Caravan", Zone::Battlefield);
+    game.state.objects[vehicle as usize].tapped = true;
+    let free = put(&mut game, P, "Mind Stone", Zone::Hand);
+    let expensive = put(&mut game, P, "Divination", Zone::Hand);
+    let land = put(&mut game, P, "Island", Zone::Hand);
+    cast(&mut game, expertise, Some(Target::Card(vehicle)));
+    pass_pair(&mut game);
+    assert!(matches!(
+        game.state.pending,
+        Pending::ResolutionCasts { .. }
+    ));
+    assert_eq!(game.object_view(vehicle).controller, P);
+    assert!(!game.object_view(vehicle).tapped);
+    assert!(game.keywords(vehicle).contains(Keywords::HASTE));
+    assert!(game.observe(Q).resolution_free_casts.is_none());
+
+    for card in [land, expensive] {
+        let action = free_cast(&game, card);
+        reject(&mut game, action);
+    }
+    let mut decline = game.clone();
+    act(&mut decline, Action::FinishResolutionCasts);
+    assert_eq!(decline.object_view(free).zone, Zone::Hand);
+    assert_eq!(decline.object_view(vehicle).controller, P);
+
+    let action = free_cast(&game, free);
+    act(&mut game, action);
+    finish_free_cast(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(free).zone, Zone::Battlefield);
+    game.finish_cleanup();
+    assert_eq!(game.object_view(vehicle).controller, Q);
+}
+
+#[test]
+fn kari_zev_creates_an_attacking_ragavan_and_exiles_it_this_combat() {
+    let mut game = scenario(P);
+    let kari = put(&mut game, P, "Kari Zev, Skyship Raider", Zone::Battlefield);
+    let island = put(&mut game, P, "Island", Zone::Battlefield);
+    let bounce = put(&mut game, P, "Unsummon", Zone::Hand);
+    let gideon = put(&mut game, Q, "Gideon of the Trials", Zone::Battlefield);
+    game.add_counter(gideon, CounterKind::Loyalty, 5);
+    assert!(
+        game.keywords(kari)
+            .contains(Keywords::FIRST_STRIKE.union(Keywords::MENACE))
+    );
+    start_attack(&mut game, &[kari]);
+    pass_pair(&mut game);
+    let defender = CombatDefender::Planeswalker(game.object_ref(gideon));
+    act(&mut game, Action::ChooseEntryAttackingDefender { defender });
+    let token = game.controlled_token_ids(P).next().unwrap();
+    let view = game.object_view(token);
+    assert_eq!(view.card, Card::from_catalogue_id(17719));
+    assert!(view.is_legendary() && view.tapped);
+    assert_eq!(stats(&game, token), (2, 1));
+    assert_eq!(game.declared_attackers_this_turn(P), 1);
+    assert!(
+        game.state
+            .attackers
+            .iter()
+            .any(|row| row.card == token && row.defender == Some(defender))
+    );
+    act(&mut game, Action::TapMana { card: island });
+    cast(&mut game, bounce, Some(Target::Card(kari)));
+    settle(&mut game);
+    assert_eq!(game.object_view(kari).zone, Zone::Hand);
+    reach(&mut game, |game| {
+        game.state.step == Step::EndCombat && !game.state.stack.is_empty()
+    });
+    assert_eq!(game.counter_count(gideon, CounterKind::Loyalty), 3);
+    assert!(game.on_battlefield(token));
+    settle(&mut game);
+    assert!(!game.on_battlefield(token));
+}
+
+#[test]
+fn perilous_predicament_collects_both_choices_before_one_sacrifice() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "Perilous Predicament", Zone::Hand);
+    let artifact = put(&mut game, Q, "Gingerbrute", Zone::Battlefield);
+    let plain = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let wrong = put(&mut game, Q, "Mind Stone", Zone::Battlefield);
+    let spare = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let own = put(&mut game, P, "Gingerbrute", Zone::Battlefield);
+    cast(&mut game, spell, None);
+    pass_pair(&mut game);
+    assert_eq!(game.actor(), Some(Q));
+    for card in [wrong, own] {
+        let action = sacrifice(&game, card);
+        reject(&mut game, action);
+    }
+    let first = sacrifice(&game, artifact);
+    let second = sacrifice(&game, plain);
+    let mut opposite_order = game.clone();
+    act(&mut game, first.clone());
+    assert!(game.on_battlefield(artifact) && game.on_battlefield(plain));
+    act(&mut game, second.clone());
+    act(&mut opposite_order, second);
+    assert!(opposite_order.on_battlefield(artifact) && opposite_order.on_battlefield(plain));
+    act(&mut opposite_order, first);
+    for branch in [&game, &opposite_order] {
+        assert_eq!(branch.object_view(artifact).zone, Zone::Graveyard);
+        assert_eq!(branch.object_view(plain).zone, Zone::Graveyard);
+        assert!(branch.on_battlefield(wrong) && branch.on_battlefield(spare));
+    }
+}
+
+#[test]
+fn pias_revolution_uses_the_actual_graveyard_owner_and_opponents_choice() {
+    let mut game = scenario(P);
+    let pia = put(&mut game, P, "Pia's Revolution", Zone::Battlefield);
+    let own = put(&mut game, P, "Gingerbrute", Zone::Battlefield);
+    let opposite = put(&mut game, Q, "Gingerbrute", Zone::Battlefield);
+    let decoy = put(&mut game, P, "Gingerbrute", Zone::Graveyard);
+    let swap = put(&mut game, P, "Switcheroo", Zone::Hand);
+    let sweep = put(&mut game, P, "Cleansing Nova", Zone::Hand);
+    announce(
+        &mut game,
+        swap,
+        &[Target::Card(own), Target::Card(opposite)],
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(own).controller, Q);
+    assert_eq!(game.object_view(opposite).controller, P);
+    sweep_artifacts(&mut game, sweep);
+    let p = Action::ChooseTarget {
+        target: Target::Player(P),
+    };
+    reject(&mut game, p);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(Q),
+        },
+    );
+    assert_eq!(game.state.stack.len(), 1);
+    assert_eq!(game.object_view(pia).zone, Zone::Graveyard);
+    pass_pair(&mut game);
+    assert_eq!(game.actor(), Some(Q));
+
+    let mut damage = game.clone();
+    act(&mut damage, Action::ChooseOptional { accept: true });
+    assert_eq!(damage.state.players[Q.index()].life, 17);
+    assert_eq!(damage.object_view(own).zone, Zone::Graveyard);
+    act(&mut game, Action::ChooseOptional { accept: false });
+    assert_eq!(game.state.players[Q.index()].life, 20);
+    assert_eq!(game.object_view(own).zone, Zone::Hand);
+    assert_eq!(game.object_view(decoy).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(opposite).zone, Zone::Graveyard);
+}
+
+#[test]
+fn quicksmith_rebel_grants_the_artifact_its_own_damage_ability() {
+    let mut game = scenario(P);
+    let rebel = put(&mut game, P, "Quicksmith Rebel", Zone::Hand);
+    let recipient = put(&mut game, P, "Short Bow", Zone::Battlefield);
+    let foreign = put(&mut game, Q, "Short Bow", Zone::Battlefield);
+    let bounce = put(&mut game, P, "Unsummon", Zone::Hand);
+    cast(&mut game, rebel, None);
+    pass_pair(&mut game);
+    reject(&mut game, target(foreign));
+    act(&mut game, target(recipient));
+    pass_pair(&mut game);
+    let object = game.object_ref(recipient);
+    let activate = game.legal_actions().into_iter().find(|action| {
+        matches!(*action, Action::AnnounceSelfGrantedAbility { source, .. } if source == object)
+    }).unwrap();
+    let mut vanished = game.clone();
+    cast(&mut vanished, bounce, Some(Target::Card(rebel)));
+    settle(&mut vanished);
+    reject(&mut vanished, activate.clone());
+
+    act(&mut game, activate);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(Q),
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    assert!(game.object_view(recipient).tapped);
+    assert_eq!(
+        game.state.stack.last().unwrap().source.unwrap().object,
+        object
+    );
+    cast(&mut game, bounce, Some(Target::Card(rebel)));
+    settle(&mut game);
+    assert_eq!(game.object_view(rebel).zone, Zone::Hand);
+    assert_eq!(game.state.players[Q.index()].life, 18);
+}
+
+#[test]
+fn secret_salvage_exiles_then_reveals_any_number_only_from_own_library() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "Secret Salvage", Zone::Hand);
+    let source = put(&mut game, P, "Gingerbrute", Zone::Graveyard);
+    let others = [(); 5].map(|_| put(&mut game, P, "Gingerbrute", Zone::Library));
+    let other_name = put(&mut game, P, "Grizzly Bears", Zone::Library);
+    let hand = put(&mut game, P, "Gingerbrute", Zone::Hand);
+    let foreign = put(&mut game, Q, "Gingerbrute", Zone::Library);
+    let foreign_grave = put(&mut game, Q, "Gingerbrute", Zone::Graveyard);
+    let land = put(&mut game, P, "Forest", Zone::Graveyard);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(&mut game, target(foreign_grave));
+    reject(&mut game, target(land));
+    act(&mut game, target(source));
+    pay(&mut game);
+    let rng = game.state.rng;
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(source).zone, Zone::Exile);
+    assert!(game.observe(Q).search_choice.is_none());
+    for card in [other_name, hand, foreign] {
+        reject(&mut game, Action::ChooseSearch { card });
+    }
+    let mut none = game.clone();
+    act(&mut none, Action::FinishSearch);
+    assert_ne!(none.state.rng, rng);
+    assert!(none.observe(Q).zone_reveals.is_empty());
+    for card in others {
+        act(&mut game, Action::ChooseSearch { card });
+        assert_eq!(game.object_view(card).zone, Zone::Library);
+    }
+    assert!(game.observe(Q).zone_reveals.is_empty());
+    act(&mut game, Action::FinishSearch);
+    let view = game.observe(Q);
+    assert_eq!(view.zone_reveals.len(), 5);
+    for card in others {
+        assert_eq!(game.object_view(card).zone, Zone::Hand);
+        assert!(view.known_hand.contains(&game.object_ref(card)));
+    }
+    assert_eq!(game.object_view(foreign).zone, Zone::Library);
+    assert!(!view.known_hand.contains(&game.object_ref(hand)));
+}
+
+#[test]
+fn yahennis_expertise_shrinks_the_board_before_its_nested_cast_and_sbas() {
+    let mut game = scenario(P);
+    let expertise = put(&mut game, P, "Yahenni's Expertise", Zone::Hand);
+    let own = put(&mut game, P, "Llanowar Elves", Zone::Battlefield);
+    let opposing = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let surviving = put(&mut game, Q, "Serra Angel", Zone::Battlefield);
+    let free = put(&mut game, P, "Village Rites", Zone::Hand);
+    let over_limit = put(&mut game, P, "Hill Giant", Zone::Hand);
+    cast(&mut game, expertise, None);
+    pass_pair(&mut game);
+    assert!(matches!(
+        game.state.pending,
+        Pending::ResolutionCasts { .. }
+    ));
+    assert!(game.on_battlefield(own) && game.on_battlefield(opposing));
+    assert_eq!(stats(&game, surviving), (1, 1));
+    let bad = free_cast(&game, over_limit);
+    reject(&mut game, bad);
+
+    let mut decline = game.clone();
+    act(&mut decline, Action::FinishResolutionCasts);
+    assert_eq!(decline.object_view(own).zone, Zone::Graveyard);
+    assert_eq!(decline.object_view(free).zone, Zone::Hand);
+
+    let action = free_cast(&game, free);
+    act(&mut game, action);
+    let object = game.object_ref(own);
+    act(&mut game, Action::ChooseAdditionalCost { object });
+    finish_free_cast(&mut game);
+    assert_eq!(game.object_view(own).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(opposing).zone, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 2);
+}
