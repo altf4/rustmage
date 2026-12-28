@@ -35,16 +35,7 @@ const TAP_GROW: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::TapAnyUntappedPermanents,
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::CREATURE,
                 amount: 0,
                 optional_skip: None,
             },

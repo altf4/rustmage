@@ -4,16 +4,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const ANY: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ANY: SacrificeFilter = SacrificeFilter::ANY;
 const KEEP_LANDS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,

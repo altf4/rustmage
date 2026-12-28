@@ -16,16 +16,7 @@ const FILTERED_ACTIVATION: CardRules = CardRules {
                     action: CostAction::Discard,
                     any: &[CostMatch::Kinds(2), CostMatch::Subtype("Shrine")],
                 },
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ANY,
             }),
             ..ActivationCost::ZERO
         },

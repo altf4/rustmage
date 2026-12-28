@@ -510,14 +510,8 @@ fn acquired_target_discount_and_additional_tap_cost_share_one_projected_payment_
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::TapPermanents(1),
                     filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
                         kinds: 16,
-                        nonland: false,
-                        other: true,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
+                        ..SacrificeFilter::OTHER_CREATURE
                     },
                 }),
                 ..ActivationCost::ZERO

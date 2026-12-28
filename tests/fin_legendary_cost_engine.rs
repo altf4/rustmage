@@ -24,16 +24,7 @@ const COUNTER: CardRules = CardRules {
                 action: CostAction::Sacrifice,
                 any: &[CostMatch::Legendary],
             },
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::CREATURE,
         }),
         additional_mana_alternative: Some(ManaCost {
             generic: 2,

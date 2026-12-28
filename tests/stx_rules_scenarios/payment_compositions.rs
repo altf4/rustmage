@@ -3,16 +3,7 @@ use rustmage::AdditionalCostRoute;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const ANY: SacrificeFilter = SacrificeFilter {
-    kinds: 0,
-    keywords: Keywords::NONE,
-    source_only: false,
-    nonland: false,
-    other: false,
-    tokens: None,
-    subtype: None,
-    artifact_enchantment_or_token: false,
-};
+const ANY: SacrificeFilter = SacrificeFilter::ANY;
 const CREATURE_FEE: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     extras: &CardExtras {

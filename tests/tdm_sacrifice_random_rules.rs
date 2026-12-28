@@ -8,16 +8,7 @@ use rustmage_core::engine::*;
 
 const SAC: AdditionalCost = AdditionalCost {
     kind: EffectChoiceKind::SacrificeManaValue { value: None },
-    filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 1,
-        nonland: false,
-        other: true,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
+    filter: SacrificeFilter::OTHER_CREATURE,
 };
 const GY_CREATURE: TargetRule = TargetRule::Object {
     zone: TargetZone::Graveyard,

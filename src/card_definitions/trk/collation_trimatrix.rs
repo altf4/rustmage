@@ -9,16 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     action: CostAction::TapPermanents(3),
                     any: &[CostMatch::AllKinds(1 | 16)],
                 },
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ANY,
             }),
             ..ActivationCost::ZERO
         },

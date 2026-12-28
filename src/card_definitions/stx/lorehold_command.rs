@@ -16,16 +16,7 @@ const LIFE: Instruction = Instruction::GainLife(PlayerSet::Targeted, 3);
 const SACRIFICE: Instruction = Instruction::ChooseObjects {
     kind: EffectChoiceKind::Sacrifice,
     players: PlayerSet::Controller,
-    filter: SacrificeFilter {
-        kinds: 0,
-        nonland: false,
-        other: false,
-        source_only: false,
-        artifact_enchantment_or_token: false,
-        tokens: None,
-        subtype: None,
-        keywords: Keywords::NONE,
-    },
+    filter: SacrificeFilter::ANY,
     amount: 1,
     optional_skip: None,
 };

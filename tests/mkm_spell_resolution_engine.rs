@@ -1040,16 +1040,7 @@ fn private_hand_bottom_counts_actual_moves_before_the_draw() {
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::BottomHandRememberCount,
                     players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::ANY,
                     amount: 0,
                     optional_skip: None,
                 },

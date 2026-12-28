@@ -425,26 +425,28 @@ fn oathsworn_vampire_recasts_tapped_after_gross_life_gain() {
 
 #[test]
 fn pirates_pillage_pays_for_an_exact_discard_and_makes_two_treasures() {
-    let mut game = scenario(P);
-    let spell = put(&mut game, P, "Pirate's Pillage", Zone::Hand);
-    reject(&mut game, Action::AnnounceCast { card: spell });
-    let discard = put(&mut game, P, "Forest", Zone::Hand);
-    act(&mut game, Action::AnnounceCast { card: spell });
-    choose_paid_discard(&mut game, discard);
-    assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
-    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 0);
-    settle(&mut game);
-    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 2);
-    assert_eq!(
-        game.state
-            .objects
-            .iter()
-            .filter(|object| {
-                object.card == Card::from_catalogue_id(5302) && object.zone == Zone::Battlefield
-            })
-            .count(),
-        2
-    );
+    for name in ["Pirate's Pillage", "Big Score", "Unexpected Windfall"] {
+        let mut game = scenario(P);
+        let spell = put(&mut game, P, name, Zone::Hand);
+        reject(&mut game, Action::AnnounceCast { card: spell });
+        let discard = put(&mut game, P, "Forest", Zone::Hand);
+        act(&mut game, Action::AnnounceCast { card: spell });
+        choose_paid_discard(&mut game, discard);
+        assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
+        assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 0);
+        settle(&mut game);
+        assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 2);
+        assert_eq!(
+            game.state
+                .objects
+                .iter()
+                .filter(|object| {
+                    object.card == Card::from_catalogue_id(5302) && object.zone == Zone::Battlefield
+                })
+                .count(),
+            2
+        );
+    }
 }
 
 #[test]
@@ -452,6 +454,14 @@ fn tomb_robber_discards_then_explores_into_its_library() {
     let mut game = scenario(P);
     let robber = cast_named(&mut game, "Tomb Robber", None);
     settle(&mut game);
+    reject(
+        &mut game,
+        Action::AnnounceActivate {
+            card: robber,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
     let discarded = put(&mut game, P, "Forest", Zone::Hand);
     let revealed = put(&mut game, P, "Bear Cub", Zone::Library);
     activate(&mut game, robber);

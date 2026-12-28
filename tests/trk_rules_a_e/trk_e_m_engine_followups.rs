@@ -6,16 +6,7 @@ use rustmage::CardName;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
-const SACRIFICE_CREATURE: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: true,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const SACRIFICE_CREATURE: SacrificeFilter = SacrificeFilter::OTHER_CREATURE;
 const GOWRON_CONDITION: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     activated: &[ActivatedAbility {
@@ -740,16 +731,7 @@ fn life_total_doubling_handles_positive_and_negative_totals() {
     }
 }
 
-const OWN_LAND: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 2,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const OWN_LAND: SacrificeFilter = SacrificeFilter::LAND;
 const ERICA_LAND_RETURN: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[

@@ -1144,14 +1144,8 @@ fn each_land_mana_provider_chooses_one_actual_type_without_the_base_restriction(
 const SACRIFICE_OR_LIFE: AdditionalCost = AdditionalCost {
     kind: EffectChoiceKind::SacrificeOrLife(5),
     filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
         kinds: 1 | 32,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
+        ..SacrificeFilter::ANY
     },
 };
 

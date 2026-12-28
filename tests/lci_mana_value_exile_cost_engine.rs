@@ -40,14 +40,8 @@ const RETURN: ActivatedAbility = ActivatedAbility {
         additional: Some(AdditionalCost {
             kind: EffectChoiceKind::ExilePermanentsForTargetManaValue { minimum: None },
             filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
                 kinds: 16,
-                nonland: false,
-                other: true,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
+                ..SacrificeFilter::OTHER_CREATURE
             },
         }),
         ..ActivationCost::ZERO

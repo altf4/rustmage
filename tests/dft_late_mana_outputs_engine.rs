@@ -601,16 +601,7 @@ fn abort_only_reverses_taps_made_inside_the_attack_payment() {
                 tap: true,
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::ExileGraveyard,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 2,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::LAND,
                 }),
                 ..ActivationCost::ZERO
             },

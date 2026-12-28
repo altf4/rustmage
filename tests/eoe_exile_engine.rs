@@ -9,16 +9,7 @@ use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
 const TAX: NonZeroU32 = NonZeroU32::new(1).unwrap();
-const ANY_CARD: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ANY_CARD: SacrificeFilter = SacrificeFilter::ANY;
 const TAXED_CHOICE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {

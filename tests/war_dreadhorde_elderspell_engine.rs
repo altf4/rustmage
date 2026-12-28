@@ -51,13 +51,7 @@ const ELDER: CardRules = CardRules {
             Instruction::ChooseControlledPermanentForCounters {
                 filter: SacrificeFilter {
                     kinds: WALKER,
-                    nonland: false,
-                    other: false,
-                    source_only: false,
-                    keywords: Keywords::NONE,
-                    tokens: None,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::ANY
                 },
                 kind: CounterKind::Loyalty,
                 amount: AmountValue::Multiple {

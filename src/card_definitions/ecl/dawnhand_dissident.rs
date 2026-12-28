@@ -12,16 +12,7 @@ const fn blight_tap(amount: u32) -> ActivationCost {
         mana_component: false,
         additional: Some(AdditionalCost {
             kind: EffectChoiceKind::BlightCost(amount),
-            filter: SacrificeFilter {
-                kinds: 1,
-                keywords: Keywords::NONE,
-                source_only: false,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::CREATURE,
         }),
         tap: true,
         sacrifice: false,

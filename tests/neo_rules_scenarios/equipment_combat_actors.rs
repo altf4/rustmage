@@ -15,16 +15,7 @@ const SACRIFICE_DEALER: TriggeredAbility = TriggeredAbility {
         Instruction::ChooseObjects {
             kind: EffectChoiceKind::SacrificeCombatDamageDealer,
             players: PlayerSet::Controller,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                other: false,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                subtype: None,
-                artifact_enchantment_or_token: false,
-                tokens: None,
-            },
+            filter: SacrificeFilter::ANY,
             amount: 1,
             optional_skip: Some(2),
         },

@@ -8,16 +8,7 @@ const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Sacrificed {
             own_turn: false,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::CREATURE,
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
             base: &TargetRule::Object {

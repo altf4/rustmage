@@ -8,16 +8,7 @@ const fn form(generic: u32, evidence: u64, program: &'static [Instruction]) -> A
             generic,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::CollectEvidence(evidence),
-                filter: SacrificeFilter {
-                    artifact_enchantment_or_token: false,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ANY,
             }),
             mana_component: true,
             ..ActivationCost::ZERO

@@ -3,16 +3,7 @@ use rustmage_core::{cards::*, engine::*};
 
 use crate::support::*;
 
-const ARTIFACT: SacrificeFilter = SacrificeFilter {
-    kinds: 16,
-    keywords: Keywords::NONE,
-    nonland: false,
-    source_only: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ARTIFACT: SacrificeFilter = SacrificeFilter::ARTIFACT;
 const SAGA: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[

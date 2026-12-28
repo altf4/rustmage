@@ -8,22 +8,11 @@ const fn band(minimum: i64, maximum: i64) -> Instruction {
     }
 }
 
-const ANY_PERMANENT: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    other: false,
-    nonland: false,
-    source_only: false,
-    kinds: 0,
-    tokens: None,
-    subtype: None,
-    artifact_enchantment_or_token: false,
-};
-
 const fn sacrifice(players: PlayerSet, amount: u16) -> Instruction {
     Instruction::ChooseObjects {
         kind: EffectChoiceKind::Sacrifice,
         players,
-        filter: ANY_PERMANENT,
+        filter: SacrificeFilter::ANY,
         amount,
         optional_skip: None,
     }

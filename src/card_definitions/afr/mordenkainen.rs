@@ -13,16 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::Draw(PlayerSet::Controller, 2),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::BottomHand,
-                    filter: SacrificeFilter {
-                        kinds: 0,
-                        other: false,
-                        subtype: None,
-                        source_only: false,
-                        nonland: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        keywords: Keywords::NONE,
-                    },
+                    filter: SacrificeFilter::ANY,
                     players: PlayerSet::Controller,
                     amount: 1,
                     optional_skip: None,

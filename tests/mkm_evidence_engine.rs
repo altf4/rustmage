@@ -6,16 +6,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const RED: Mana = [0, 0, 0, 1, 0, 0];
-const NO_FILTER: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const NO_FILTER: SacrificeFilter = SacrificeFilter::ANY;
 const fn up_to_one(kinds: u8) -> TargetSpec {
     TargetSpec {
         rule: TargetRule::Object {

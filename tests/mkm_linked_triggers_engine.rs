@@ -67,14 +67,8 @@ const SACRIFICE_OBSERVER: CardRules = CardRules {
             event: &TriggerCondition::Sacrificed {
                 own_turn: false,
                 filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
                     subtype: Some("Equipment"),
+                    ..SacrificeFilter::ANY
                 },
             },
         },

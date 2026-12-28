@@ -19,16 +19,7 @@ const EXILE_COPY: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileCardFromAnyGraveyardRemember,
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ANY,
                 amount: 1,
                 optional_skip: Some(0),
             },

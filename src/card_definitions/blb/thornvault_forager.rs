@@ -23,16 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cost: ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::Forage,
-                    filter: SacrificeFilter {
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        source_only: false,
-                        tokens: None,
-                        subtype: None,
-                        keywords: Keywords::NONE,
-                        artifact_enchantment_or_token: false,
-                    },
+                    filter: SacrificeFilter::ANY,
                 }),
                 ..TAP_ABILITY.cost
             },

@@ -21,14 +21,9 @@ const END_STEP_RETURN: CardRules = CardRules {
                         cost: AdditionalCost {
                             kind: EffectChoiceKind::Sacrifice,
                             filter: SacrificeFilter {
-                                keywords: Keywords::NONE,
-                                source_only: false,
-                                kinds: 0,
                                 nonland: true,
                                 other: true,
-                                tokens: None,
-                                artifact_enchantment_or_token: false,
-                                subtype: None,
+                                ..SacrificeFilter::ANY
                             },
                         },
                         count: 3,

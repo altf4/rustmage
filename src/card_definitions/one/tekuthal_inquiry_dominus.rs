@@ -26,14 +26,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     bearer_kinds: 1 | 16 | 64,
                 },
                 filter: SacrificeFilter {
-                    source_only: false,
-                    other: true,
-                    nonland: false,
-                    tokens: None,
-                    subtype: None,
                     kinds: 1 | 16 | 64,
-                    keywords: Keywords::NONE,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::OTHER_CREATURE
                 },
             }),
             ..ActivationCost::ZERO

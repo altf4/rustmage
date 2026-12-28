@@ -23,14 +23,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 1,
                 optional_skip: Some(2),
                 filter: SacrificeFilter {
-                    kinds: 1 | 16,
-                    other: true,
-                    keywords: Keywords::NONE,
-                    nonland: false,
-                    source_only: false,
-                    tokens: None,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
+                    kinds: 17,
+                    ..SacrificeFilter::OTHER_CREATURE
                 },
             },
             Instruction::PutCounters {

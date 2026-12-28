@@ -77,16 +77,7 @@ const SHUFFLE_EACH_GRAVEYARD: CardRules = CardRules {
         &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::ShuffleFromEachGraveyard,
             players: PlayerSet::Controller,
-            filter: SacrificeFilter {
-                kinds: 0,
-                keywords: Keywords::NONE,
-                other: false,
-                source_only: false,
-                nonland: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::ANY,
             amount: 3,
             optional_skip: None,
         }],

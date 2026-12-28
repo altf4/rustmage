@@ -1,13 +1,3 @@
-const ANY_PERMANENT: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
 const LEVEL_TWO: ActivatedAbility = ActivatedAbility {
     exhaust: false,
     guard: ActivationGuard::ClassLevelExactly(1),
@@ -39,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(2),
                 event: &TriggerCondition::Sacrificed {
-                    filter: ANY_PERMANENT,
+                    filter: SacrificeFilter::ANY,
                     own_turn: false,
                 },
             },
@@ -62,14 +52,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::MayPayCosts {
                     costs: &[ResolutionCost {
                         objects: Some(ResolutionObjectCost {
-                            cost: AdditionalCost {
-                                kind: EffectChoiceKind::Sacrifice,
-                                filter: SacrificeFilter {
-                                    nonland: true,
-                                    other: true,
-                                    ..ANY_PERMANENT
-                                },
-                            },
+                            cost: AdditionalCost::sacrifice(SacrificeFilter {
+                                nonland: true,
+                                other: true,
+                                ..SacrificeFilter::ANY
+                            }),
                             count: 3,
                         }),
                         ..ResolutionCost::FREE

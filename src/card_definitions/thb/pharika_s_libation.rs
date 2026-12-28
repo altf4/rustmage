@@ -8,13 +8,7 @@ const fn sacrifice(kinds: u8) -> Instruction {
         players: PlayerSet::Targeted,
         filter: SacrificeFilter {
             kinds,
-            keywords: Keywords::NONE,
-            source_only: false,
-            other: false,
-            nonland: false,
-            subtype: None,
-            tokens: None,
-            artifact_enchantment_or_token: false,
+            ..SacrificeFilter::ANY
         },
         amount: 1,
         optional_skip: None,

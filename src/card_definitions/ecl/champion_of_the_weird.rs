@@ -12,16 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             alternatives: &[],
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::BlightCost(2),
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::CREATURE,
             }),
             mana_component: false,
             tap: false,
@@ -38,16 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::Blight(2),
             players: PlayerSet::Targeted,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::CREATURE,
             amount: 1,
             optional_skip: None,
         }],
@@ -64,14 +46,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::BeholdAndExile,
             filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
                 other: true,
-                tokens: None,
-                artifact_enchantment_or_token: false,
                 subtype: Some("Goblin"),
+                ..SacrificeFilter::ANY
             },
         }),
         ..CardExtras::EMPTY

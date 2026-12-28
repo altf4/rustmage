@@ -942,16 +942,7 @@ fn suspend_free_cast_still_pays_mandatory_additional_cost_and_cannot_bypass_cast
         extras: &rustmage_core::cards::authored::CardExtras {
             additional_cost: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificeRange { minimum: 1 },
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::CREATURE,
             }),
             ..rustmage_core::cards::authored::CardExtras::EMPTY
         },

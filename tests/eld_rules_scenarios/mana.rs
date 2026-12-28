@@ -131,13 +131,7 @@ fn a_live_food_subtype_can_pay_for_mana_before_another_payment() {
                     kind: EffectChoiceKind::Sacrifice,
                     filter: SacrificeFilter {
                         subtype: Some("Food"),
-                        kinds: 0,
-                        tokens: None,
-                        other: false,
-                        source_only: false,
-                        nonland: false,
-                        artifact_enchantment_or_token: false,
-                        keywords: Keywords::NONE,
+                        ..SacrificeFilter::ANY
                     },
                 }),
                 ..TAP.cost

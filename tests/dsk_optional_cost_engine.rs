@@ -15,19 +15,7 @@ const RUMMAGE: CardRules = CardRules {
             Instruction::MayPayCosts {
                 costs: &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
-                        cost: AdditionalCost {
-                            kind: EffectChoiceKind::Discard,
-                            filter: SacrificeFilter {
-                                keywords: Keywords::NONE,
-                                source_only: false,
-                                kinds: 0,
-                                nonland: false,
-                                other: false,
-                                tokens: None,
-                                artifact_enchantment_or_token: false,
-                                subtype: None,
-                            },
-                        },
+                        cost: AdditionalCost::DISCARD,
                         count: 1,
                     }),
                     ..ResolutionCost::FREE

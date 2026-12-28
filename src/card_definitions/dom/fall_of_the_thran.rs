@@ -1,16 +1,7 @@
 const RETURN_LANDS: &[Instruction] = &[Instruction::ChooseObjects {
     kind: EffectChoiceKind::ReturnOwnGraveyardLands,
     players: PlayerSet::Each,
-    filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 2,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
+    filter: SacrificeFilter::LAND,
     amount: 2,
     optional_skip: None,
 }];

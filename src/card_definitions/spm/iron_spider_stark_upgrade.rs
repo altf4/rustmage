@@ -37,16 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         kind: CounterKind::PlusOne,
                         bearer_kinds: 16,
                     },
-                    filter: SacrificeFilter {
-                        kinds: 0,
-                        source_only: false,
-                        other: false,
-                        nonland: false,
-                        tokens: None,
-                        subtype: None,
-                        keywords: Keywords::NONE,
-                        artifact_enchantment_or_token: false,
-                    },
+                    filter: SacrificeFilter::ANY,
                 }),
                 ..ActivationCost::ZERO
             },

@@ -757,16 +757,7 @@ fn copied_static_provider_switches_between_overflow_and_holodeck_permissions() {
     assert_eq!(game.counter_count(card, CounterKind::Finality), 1);
 }
 
-const ANY_CARD: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ANY_CARD: SacrificeFilter = SacrificeFilter::ANY;
 const Q_ACTIVATION: ActivatedAbility = ActivatedAbility {
     exhaust: false,
     guard: ActivationGuard::Always,

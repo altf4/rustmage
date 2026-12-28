@@ -983,16 +983,7 @@ const COUNTER_LINK: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const FILTER: SacrificeFilter = SacrificeFilter {
-    kinds: 1,
-    keywords: Keywords::NONE,
-    source_only: false,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const FILTER: SacrificeFilter = SacrificeFilter::CREATURE;
 const EXTRA: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     extras: &CardExtras {

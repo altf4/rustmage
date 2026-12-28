@@ -63,19 +63,7 @@ const X_WITH_ADDITIONAL_COST: CardRules = CardRules {
     ),
     extras: &CardExtras {
         x_symbols: 1,
-        additional_cost: Some(AdditionalCost {
-            kind: EffectChoiceKind::Discard,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-        }),
+        additional_cost: Some(AdditionalCost::DISCARD),
         additional_mana_alternative: Some(ManaCost {
             generic: 2,
             ..ManaCost::ZERO

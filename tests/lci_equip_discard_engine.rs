@@ -324,14 +324,8 @@ const DOUBLE_PHYREXIAN_ACTIVATION: CardRules = CardRules {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificePermanents(2),
                 filter: SacrificeFilter {
-                    kinds: 1 | 16,
-                    other: true,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    kinds: 17,
+                    ..SacrificeFilter::OTHER_CREATURE
                 },
             }),
             ..PHYREXIAN_ACTIVATION.activated[0].cost

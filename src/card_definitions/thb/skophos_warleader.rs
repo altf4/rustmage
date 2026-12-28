@@ -13,13 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 filter: SacrificeFilter {
                     kinds: 1 | 32,
-                    keywords: Keywords::NONE,
-                    other: false,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::ANY
                 },
             }),
             ..ActivationCost::ZERO

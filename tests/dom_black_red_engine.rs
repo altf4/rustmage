@@ -341,16 +341,7 @@ const BOMBARDMENT_ENTRY: &[Instruction] = &[
     Instruction::ChooseObjects {
         kind: EffectChoiceKind::RememberOpposingPermanentsWithoutKinds(32),
         players: PlayerSet::Controller,
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 0,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
+        filter: SacrificeFilter::ANY,
         amount: 4,
         optional_skip: None,
     },
@@ -501,14 +492,8 @@ const MOUNTAIN_SACRIFICE: Instruction = Instruction::ChooseObjects {
     kind: EffectChoiceKind::SacrificeAndCount,
     players: PlayerSet::Controller,
     filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 0,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
         subtype: Some("Mountain"),
+        ..SacrificeFilter::ANY
     },
     amount: 1,
     optional_skip: None,
@@ -613,16 +598,7 @@ fn mandatory_other_creature_sacrifice_uses_the_unable_branch_only_when_it_fails(
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::SacrificeAndCount,
                     players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1,
-                        nonland: false,
-                        other: true,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::OTHER_CREATURE,
                     amount: 1,
                     optional_skip: None,
                 },
@@ -808,16 +784,7 @@ fn a_sacrificed_creature_subtype_is_captured_when_its_cost_is_paid() {
                 mana_component: true,
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::SacrificePermanents(1),
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1,
-                        nonland: false,
-                        other: true,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::OTHER_CREATURE,
                 }),
                 ..ActivationCost::ZERO
             },
@@ -1711,14 +1678,8 @@ pub(super) const GOBLIN_MANA: CardRules = CardRules {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::Sacrifice,
                 filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
                     subtype: Some("Goblin"),
+                    ..SacrificeFilter::ANY
                 },
             }),
             ..ActivationCost::ZERO

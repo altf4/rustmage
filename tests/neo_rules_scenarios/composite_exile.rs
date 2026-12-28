@@ -19,14 +19,8 @@ const CORE: CardRules = CardRules {
                     or_subtype: "Vehicle",
                 },
                 filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
                     other: true,
-                    nonland: false,
-                    tokens: None,
-                    subtype: None,
-                    source_only: false,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::ANY
                 },
             }),
             ..ActivationCost::ZERO

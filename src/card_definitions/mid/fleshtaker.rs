@@ -2,16 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Sacrificed {
-            filter: SacrificeFilter {
-                kinds: 1,
-                keywords: Keywords::NONE,
-                source_only: false,
-                nonland: false,
-                other: true,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::OTHER_CREATURE,
             own_turn: false,
         },
         targets: TargetPlan::NONE,
@@ -25,19 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             generic: 1,
             colored: [0, 0, 0, 0, 0, 0],
             mana_component: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
+            additional: Some(AdditionalCost::sacrifice(SacrificeFilter::OTHER_CREATURE)),
             ..ActivationCost::ZERO
         },
         origin: ActivationOrigin::Battlefield,

@@ -11,16 +11,7 @@ const DESTROY: CardRules = CardRules {
         &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::DestroyNonbasicLandsForEachPlayer,
             players: PlayerSet::Controller,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 2,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::LAND,
             amount: 0,
             optional_skip: None,
         }],

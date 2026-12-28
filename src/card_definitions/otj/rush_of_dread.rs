@@ -2,25 +2,18 @@
 const OPPONENT: TargetSpec = TargetSpec::one(TargetRule::Player {
     opponent_only: true,
 });
-const ALL: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
 const SACRIFICE: Instruction = Instruction::ChooseHalfRoundedUp {
     players: PlayerSet::Targeted,
     kind: EffectChoiceKind::Sacrifice,
-    filter: SacrificeFilter { kinds: 1, ..ALL },
+    filter: SacrificeFilter {
+        kinds: 1,
+        ..SacrificeFilter::ANY
+    },
 };
 const DISCARD: Instruction = Instruction::ChooseHalfRoundedUp {
     players: PlayerSet::Targeted,
     kind: EffectChoiceKind::Discard,
-    filter: ALL,
+    filter: SacrificeFilter::ANY,
 };
 const LOSE_LIFE: Instruction = Instruction::LoseHalfLifeRoundedUp(PlayerSet::Targeted);
 

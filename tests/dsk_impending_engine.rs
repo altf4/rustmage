@@ -370,19 +370,7 @@ fn impending_keeps_mandatory_additional_costs_and_cannot_combine_with_free_casts
     const DISCARD: CardRules = CardRules {
         extras: &CardExtras {
             impending: Some(IMPENDING),
-            additional_cost: Some(AdditionalCost {
-                kind: EffectChoiceKind::Discard,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
+            additional_cost: Some(AdditionalCost::DISCARD),
             ..CardExtras::EMPTY
         },
         ..RULES

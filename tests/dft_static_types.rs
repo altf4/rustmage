@@ -354,16 +354,7 @@ fn retain(mut goal: FundingGoal, object: ObjectRef) -> FundingGoal {
         object,
         AdditionalCost {
             kind: EffectChoiceKind::Sacrifice,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::ANY,
         },
     ));
     goal

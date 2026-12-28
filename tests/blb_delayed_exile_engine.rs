@@ -19,14 +19,8 @@ const CHOOSE_THEN_RETURN: CardRules = CardRules {
                     kind: EffectChoiceKind::ExileControlledPermanentsRemember,
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1 | 16,
-                        nonland: false,
-                        other: false,
                         tokens: Some(false),
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
+                        ..SacrificeFilter::ARTIFACT_OR_CREATURE
                     },
                     amount: 0,
                     optional_skip: None,

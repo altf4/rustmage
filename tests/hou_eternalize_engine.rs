@@ -352,16 +352,7 @@ const GIFT: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileGraveyardCreatureForZombieCopy,
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    source_only: false,
-                    keywords: Keywords::NONE,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ANY,
                 amount: 1,
                 optional_skip: Some(1),
             },
@@ -542,19 +533,7 @@ fn eternalize_pays_one_private_hand_card_and_keeps_both_costs_paid_if_countered(
     const PAID_COPY: CardRules = CardRules {
         activated: &[ActivatedAbility {
             cost: ActivationCost {
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::Discard,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                }),
+                additional: Some(AdditionalCost::DISCARD),
                 ..GRAVEYARD_ACTIVATION.cost
             },
             ..GRAVEYARD_ACTIVATION

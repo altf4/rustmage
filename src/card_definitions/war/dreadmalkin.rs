@@ -7,19 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             generic: 2,
             mana_component: true,
             colored: [0, 0, 1, 0, 0, 0],
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1 | PLANESWALKER_KIND as u8,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
+            additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
+                kinds: 1 | PLANESWALKER_KIND as u8,
+                ..SacrificeFilter::OTHER_CREATURE
+            })),
             ..ActivationCost::ZERO
         },
         origin: ActivationOrigin::Battlefield,

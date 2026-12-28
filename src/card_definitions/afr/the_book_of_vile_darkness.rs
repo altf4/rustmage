@@ -9,14 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     "Hand of Vecna",
                 ]),
                 filter: SacrificeFilter {
-                    other: true,
                     kinds: 16,
-                    keywords: Keywords::NONE,
-                    nonland: false,
-                    tokens: None,
-                    subtype: None,
-                    source_only: false,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::OTHER_CREATURE
                 },
             }),
             ..ActivationCost::ZERO

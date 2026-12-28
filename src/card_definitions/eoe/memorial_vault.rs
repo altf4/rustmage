@@ -8,19 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cycling: false,
         cost: ActivationCost {
             tap: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    kinds: 16,
-                    other: true,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
+            additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
+                kinds: 16,
+                ..SacrificeFilter::OTHER_CREATURE
+            })),
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,

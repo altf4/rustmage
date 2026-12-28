@@ -10,16 +10,7 @@ const WEB_COST: ManaCost = ManaCost {
     colored: GREEN,
     generic: 0,
 };
-const CREATURE_COST: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const CREATURE_COST: SacrificeFilter = SacrificeFilter::CREATURE;
 const WEB_CREATURE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     extras: &CardExtras {

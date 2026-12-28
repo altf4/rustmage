@@ -1,14 +1,3 @@
-const DISCARD: SacrificeFilter = SacrificeFilter {
-    kinds: 0,
-    keywords: Keywords::NONE,
-    source_only: false,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::MENACE,
@@ -16,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cost: ActivationCost {
             generic: 1,
             mana_component: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::DiscardCards(printed_nonzero!(1)),
-                filter: DISCARD,
-            }),
+            additional: Some(AdditionalCost::DISCARD),
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,

@@ -95,16 +95,7 @@ fn repeated_target_counter_choices_resolve_separately_on_the_surviving_targets()
             amount: 1,
         },
         players: PlayerSet::Controller,
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 0,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
+        filter: SacrificeFilter::ANY,
         amount: 1,
         optional_skip: None,
     };

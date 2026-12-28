@@ -3789,6 +3789,37 @@ pub struct SacrificeFilter {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SacrificeFilter {
+    pub const ANY: Self = Self {
+        keywords: Keywords::NONE,
+        source_only: false,
+        kinds: 0,
+        nonland: false,
+        other: false,
+        tokens: None,
+        artifact_enchantment_or_token: false,
+        subtype: None,
+    };
+    pub const CREATURE: Self = Self {
+        kinds: 1,
+        ..Self::ANY
+    };
+    pub const OTHER_CREATURE: Self = Self {
+        other: true,
+        ..Self::CREATURE
+    };
+    pub const LAND: Self = Self {
+        kinds: 2,
+        ..Self::ANY
+    };
+    pub const ARTIFACT: Self = Self {
+        kinds: 16,
+        ..Self::ANY
+    };
+    pub const ARTIFACT_OR_CREATURE: Self = Self {
+        kinds: 16 | 1,
+        ..Self::ANY
+    };
+
     #[doc(hidden)]
     pub fn matches_kinds_and_token(self, kinds: u16, token: bool) -> bool {
         (!self.artifact_enchantment_or_token || kinds & (16 | 32) != 0 || token)
@@ -3816,34 +3847,28 @@ pub struct AdditionalCost {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl AdditionalCost {
+    pub const DISCARD: Self = Self {
+        kind: EffectChoiceKind::Discard,
+        filter: SacrificeFilter::ANY,
+    };
+
+    pub const fn sacrifice(filter: SacrificeFilter) -> Self {
+        Self {
+            kind: EffectChoiceKind::Sacrifice,
+            filter,
+        }
+    }
+
     #[doc(hidden)]
     pub const DISCARD_RANDOM_CARD: Self = Self {
         kind: EffectChoiceKind::DiscardRandomCard,
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 0,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
+        filter: SacrificeFilter::ANY,
     };
 
     #[doc(hidden)]
     pub const RETURN_UNBLOCKED_ATTACKER: Self = Self {
         kind: EffectChoiceKind::ReturnUnblockedAttacker,
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 1,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
+        filter: SacrificeFilter::CREATURE,
     };
 
     /// A union cost selects exactly one route using the selected object's zone.
@@ -3874,14 +3899,8 @@ impl AdditionalCost {
                 Zone::Hand => {
                     self.kind = EffectChoiceKind::Discard;
                     self.filter = SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
                         nonland,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
+                        ..SacrificeFilter::ANY
                     };
                 }
                 Zone::Battlefield => self.kind = EffectChoiceKind::Sacrifice,
@@ -18699,16 +18718,7 @@ pub mod composite_loyalty_fixture {
                 alternatives: &[],
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::RemoveCreatureCounters(amount),
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::CREATURE,
                 }),
                 mana_component,
                 tap: false,

@@ -14,14 +14,8 @@ const KEEP: CardRules = CardRules {
                 kind: EffectChoiceKind::RememberAnyPermanents,
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
                     kinds: ELIGIBLE,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    ..SacrificeFilter::ANY
                 },
                 amount: 1,
                 optional_skip: None,

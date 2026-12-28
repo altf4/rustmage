@@ -170,16 +170,7 @@ const TOGGLE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const RETURN_FILTER: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const RETURN_FILTER: SacrificeFilter = SacrificeFilter::ANY;
 
 const RETURN_ENCHANTMENT: Instruction = Instruction::ChooseObjects {
     kind: EffectChoiceKind::ReturnGraveyardToHand { kinds: 32 },

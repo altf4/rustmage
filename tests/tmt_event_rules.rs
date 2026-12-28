@@ -18,14 +18,8 @@ const THREE_RATS: CardRules = CardRules {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificePermanents(3),
                 filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
                     subtype: Some("Rat"),
+                    ..SacrificeFilter::ANY
                 },
             }),
             ..ActivationCost::ZERO
@@ -50,16 +44,7 @@ const REMOVE_ONE: CardRules = CardRules {
             mana_component: true,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::RemoveCreatureCounter(CounterKind::PlusOne),
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::CREATURE,
             }),
             ..ActivationCost::ZERO
         },

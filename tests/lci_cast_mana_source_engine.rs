@@ -923,14 +923,9 @@ fn a_pending_public_copy_can_preserve_its_producers_mana_for_the_copied_ability(
                         },
                         players: PlayerSet::Controller,
                         filter: SacrificeFilter {
-                            keywords: Keywords::NONE,
-                            source_only: false,
-                            kinds: 0,
                             nonland: true,
                             other: true,
-                            tokens: None,
-                            artifact_enchantment_or_token: false,
-                            subtype: None,
+                            ..SacrificeFilter::ANY
                         },
                         amount: 1,
                         optional_skip: Some(1),

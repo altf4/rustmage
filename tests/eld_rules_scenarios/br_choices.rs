@@ -8,16 +8,7 @@ use rustmage_core::{
     engine::*,
 };
 
-const CREATURE: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    kinds: 1,
-    source_only: false,
-    other: false,
-    nonland: false,
-    tokens: None,
-    subtype: None,
-    artifact_enchantment_or_token: false,
-};
+const CREATURE: SacrificeFilter = SacrificeFilter::CREATURE;
 const TARGET: TargetPlan = one(TargetRule::Player {
     opponent_only: true,
 });

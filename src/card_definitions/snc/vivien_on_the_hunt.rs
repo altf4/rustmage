@@ -26,16 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             2,
             &[
                 Instruction::MaySacrificeForManaValue {
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::CREATURE,
                     skip: 1,
                 },
                 Instruction::SearchSacrificedManaValue {

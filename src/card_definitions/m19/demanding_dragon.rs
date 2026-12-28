@@ -12,19 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 players: PlayerSet::Targeted,
                 costs: &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
-                        cost: AdditionalCost {
-                            kind: EffectChoiceKind::Sacrifice,
-                            filter: SacrificeFilter {
-                                keywords: Keywords::NONE,
-                                source_only: false,
-                                kinds: 1,
-                                nonland: false,
-                                other: false,
-                                tokens: None,
-                                artifact_enchantment_or_token: false,
-                                subtype: None,
-                            },
-                        },
+                        cost: AdditionalCost::sacrifice(SacrificeFilter::CREATURE),
                         count: 1,
                     }),
                     ..ResolutionCost::FREE

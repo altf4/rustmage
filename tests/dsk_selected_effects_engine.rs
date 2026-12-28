@@ -7,16 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 const P: Player = Player::P0;
 const ENEMY: Player = Player::P1;
 
-const CREATURE_FILTER: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const CREATURE_FILTER: SacrificeFilter = SacrificeFilter::CREATURE;
 const DAMAGE_CHOICE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {

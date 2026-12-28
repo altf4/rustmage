@@ -175,16 +175,7 @@ fn departure_mana_value_limits_a_mandatory_choice_after_milling() {
     assert_eq!(g.object_view(old).zone, Zone::Graveyard);
 }
 
-const FREE: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const FREE: SacrificeFilter = SacrificeFilter::ANY;
 const DIFFERENT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,

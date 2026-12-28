@@ -23,14 +23,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::ReturnToHand,
                 players: PlayerSet::Opponent,
                 filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
-                    source_only: false,
                     nonland: true,
-                    other: false,
-                    tokens: None,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::ANY
                 },
                 amount: 2,
                 optional_skip: None,
@@ -40,14 +34,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::ReturnToHand,
                 players: PlayerSet::Opponent,
                 filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
-                    source_only: false,
                     nonland: true,
-                    other: false,
-                    tokens: None,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::ANY
                 },
                 amount: 1,
                 optional_skip: None,

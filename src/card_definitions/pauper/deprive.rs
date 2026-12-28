@@ -3,16 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::ReturnToHand,
-            filter: SacrificeFilter {
-                kinds: 2,
-                keywords: Keywords::NONE,
-                source_only: false,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::LAND,
         }),
 
         ..CardExtras::EMPTY

@@ -13,16 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cost: ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::ExileFromHand,
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    other: false,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ANY,
             }),
             ..ActivationCost::ZERO
         },

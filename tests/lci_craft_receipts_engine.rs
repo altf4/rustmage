@@ -60,14 +60,8 @@ const CRAFT_TWO: CardRules = CardRules {
                     maximum: Some(2),
                 }),
                 filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
                     other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    ..SacrificeFilter::ANY
                 },
             }),
             ..ActivationCost::ZERO
@@ -279,14 +273,8 @@ fn exact_materials_supply_live_mana_value_and_one_mana_per_color() {
 #[test]
 fn crafted_creature_returns_tapped_against_a_separately_chosen_defender() {
     const NONLAND: SacrificeFilter = SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 0,
         nonland: true,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
+        ..SacrificeFilter::ANY
     };
     const CAPTAIN: CardRules = CardRules {
         effect: Effect::Creature(7, 7),

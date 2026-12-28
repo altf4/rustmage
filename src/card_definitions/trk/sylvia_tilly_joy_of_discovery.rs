@@ -24,16 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         objects: Some(ResolutionObjectCost {
                             cost: AdditionalCost {
                                 kind: EffectChoiceKind::ExileGraveyard,
-                                filter: SacrificeFilter {
-                                    kinds: 0,
-                                    other: false,
-                                    keywords: Keywords::NONE,
-                                    source_only: false,
-                                    nonland: false,
-                                    tokens: None,
-                                    artifact_enchantment_or_token: false,
-                                    subtype: None,
-                                },
+                                filter: SacrificeFilter::ANY,
                             },
                             count: 1,
                         }),

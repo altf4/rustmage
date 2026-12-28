@@ -13,19 +13,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::MayPayCosts {
                 costs: &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
-                        cost: AdditionalCost {
-                            kind: EffectChoiceKind::Sacrifice,
-                            filter: SacrificeFilter {
-                                keywords: Keywords::NONE,
-                                source_only: false,
-                                kinds: 0,
-                                nonland: false,
-                                other: false,
-                                tokens: None,
-                                artifact_enchantment_or_token: true,
-                                subtype: None,
-                            },
-                        },
+                        cost: AdditionalCost::sacrifice(SacrificeFilter {
+                            artifact_enchantment_or_token: true,
+                            ..SacrificeFilter::ANY
+                        }),
                         count: 1,
                     }),
                     ..ResolutionCost::FREE

@@ -83,13 +83,7 @@ const CREATURE: CardRules = CardRules {
                     kind: EffectChoiceKind::Sacrifice,
                     filter: SacrificeFilter {
                         source_only: true,
-                        kinds: 1,
-                        keywords: Keywords::NONE,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
+                        ..SacrificeFilter::CREATURE
                     },
                 }),
                 ..PAID.cost

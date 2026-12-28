@@ -8,16 +8,7 @@ use rustmage_core::engine::*;
 const OPPONENT: TargetSpec = TargetSpec::one(TargetRule::Player {
     opponent_only: true,
 });
-const ALL: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ALL: SacrificeFilter = SacrificeFilter::ANY;
 const SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[OPPONENT, OPPONENT, OPPONENT]),

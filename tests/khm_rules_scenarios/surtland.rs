@@ -13,16 +13,7 @@ const FLINGER: CardRules = CardRules {
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::Sacrifice,
                     players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        kinds: 1,
-                        keywords: Keywords::NONE,
-                        other: true,
-                        source_only: false,
-                        nonland: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::OTHER_CREATURE,
                     amount: 1,
                     optional_skip: Some(1),
                 },

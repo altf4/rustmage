@@ -3,16 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Sacrificed {
-            filter: SacrificeFilter {
-                artifact_enchantment_or_token: false,
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 16,
-                nonland: false,
-                other: false,
-                tokens: None,
-                subtype: None,
-            },
+            filter: SacrificeFilter::ARTIFACT,
             own_turn: false,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),

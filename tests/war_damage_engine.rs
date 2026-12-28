@@ -263,14 +263,8 @@ const SACRIFICE: CardRules = CardRules {
                 },
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter {
-                    source_only: false,
                     kinds: 1 | PLANESWALKER_KIND as u8,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                    keywords: Keywords::NONE,
+                    ..SacrificeFilter::ANY
                 },
                 amount: 1,
                 optional_skip: None,

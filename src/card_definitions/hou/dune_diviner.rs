@@ -12,14 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::TapPermanents(1),
                 filter: SacrificeFilter {
-                    kinds: 2,
                     subtype: Some("Desert"),
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::LAND
                 },
             }),
             ..ActivationCost::ZERO

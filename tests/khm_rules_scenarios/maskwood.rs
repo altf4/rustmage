@@ -74,13 +74,7 @@ const FUEL: CardRules = CardRules {
                 kind: EffectChoiceKind::Sacrifice,
                 filter: SacrificeFilter {
                     kinds: 32,
-                    subtype: None,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    other: true,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::OTHER_CREATURE
                 },
             }),
             ..ActivationCost::ZERO

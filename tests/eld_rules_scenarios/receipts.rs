@@ -18,16 +18,7 @@ fn threshold_remembers_live_toughness_at_payment_even_after_the_object_returns()
                 tap: true,
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::Sacrifice,
-                    filter: SacrificeFilter {
-                        kinds: 1,
-                        other: false,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        nonland: false,
-                        tokens: None,
-                        subtype: None,
-                        artifact_enchantment_or_token: false,
-                    },
+                    filter: SacrificeFilter::CREATURE,
                 }),
                 ..ActivationCost::ZERO
             },

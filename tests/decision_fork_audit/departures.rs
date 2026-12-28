@@ -121,16 +121,7 @@ fn sneak(audit: &mut Audit) {
             }),
             additional_cost: Some(AdditionalCost {
                 kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    artifact_enchantment_or_token: false,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::CREATURE,
             }),
             ..CardExtras::EMPTY
         },
@@ -216,16 +207,7 @@ fn optional_sacrifice(audit: &mut Audit) {
         ChooseObjects {
             kind: EffectChoiceKind::SacrificeAsCost,
             players: PlayerSet::Controller,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 16,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::ARTIFACT,
             amount: 2,
             optional_skip: Some(1),
         },
@@ -451,16 +433,7 @@ fn targeted_player_exiles_from_their_own_graveyard(audit: &mut Audit) {
             &[ChooseObjects {
                 kind: EffectChoiceKind::ExileGraveyard,
                 players: PlayerSet::Targeted,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ANY,
                 amount: 1,
                 optional_skip: None,
             }],

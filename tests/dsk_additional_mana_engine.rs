@@ -20,14 +20,8 @@ const ADDITIONAL: CardExtras = CardExtras {
     additional_cost: Some(AdditionalCost {
         kind: EffectChoiceKind::Sacrifice,
         filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
             kinds: 1 | 32,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
+            ..SacrificeFilter::ANY
         },
     }),
     additional_mana_alternative: Some(FEE),
@@ -479,16 +473,7 @@ const COUNT_PAYMENT: CardRules = CardRules {
         additional_mana_alternative: Some(ManaCost::ZERO),
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::Sacrifice,
-            filter: SacrificeFilter {
-                kinds: 16,
-                keywords: Keywords::NONE,
-                source_only: false,
-                other: false,
-                nonland: false,
-                tokens: None,
-                subtype: None,
-                artifact_enchantment_or_token: false,
-            },
+            filter: SacrificeFilter::ARTIFACT,
         }),
         ..CardExtras::EMPTY
     },

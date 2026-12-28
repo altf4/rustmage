@@ -1,16 +1,7 @@
 const CHOOSE_CREATURE: Instruction = Instruction::ChooseObjects {
     kind: EffectChoiceKind::RememberAnyPermanents,
     players: PlayerSet::Controller,
-    filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 1,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
+    filter: SacrificeFilter::CREATURE,
     amount: 1,
     optional_skip: Some(2),
 };
@@ -23,16 +14,7 @@ const DESTROY: Instruction = Instruction::DestroyCreaturesWithPowerAtMost(2);
 const RECOVER: Instruction = Instruction::ChooseObjects {
     kind: EffectChoiceKind::ReturnUpToGraveyardToHand { kinds: 1 },
     players: PlayerSet::Controller,
-    filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 1,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
+    filter: SacrificeFilter::CREATURE,
     amount: 2,
     optional_skip: Some(0),
 };

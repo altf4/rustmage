@@ -28,16 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: true,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::CollectEvidence(3),
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ANY,
             }),
             ..ActivationCost::ZERO
         },
@@ -46,16 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeOrDiscard { nonland: false },
                 players: PlayerSet::Opponent,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::CREATURE,
                 amount: 1,
                 optional_skip: Some(1),
             },

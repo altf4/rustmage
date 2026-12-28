@@ -11,16 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::ExileGraveyard,
-                    filter: SacrificeFilter {
-                        kinds: 1,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        other: false,
-                        nonland: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::CREATURE,
                 }),
                 ..ActivationCost::ZERO
             },
@@ -38,14 +29,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::SacrificePermanents(2),
                     filter: SacrificeFilter {
-                        kinds: 0,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        other: false,
-                        nonland: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
                         subtype: Some("Saproling"),
+                        ..SacrificeFilter::ANY
                     },
                 }),
                 ..ActivationCost::ZERO

@@ -233,16 +233,7 @@ fn multiple_destructions_reveal_only_first_matches_and_shuffle_an_empty_result()
     assert_eq!(game.state.rng, rng);
 }
 
-const CREATURES_TO_SACRIFICE: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const CREATURES_TO_SACRIFICE: SacrificeFilter = SacrificeFilter::CREATURE;
 
 const CHOOSE_SACRIFICES: CardRules = CardRules {
     effect: Effect::Spell(

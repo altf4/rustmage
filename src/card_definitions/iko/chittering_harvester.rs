@@ -19,16 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             players: PlayerSet::Opponent,
             amount: 1,
             optional_skip: None,
-            filter: SacrificeFilter {
-                kinds: 1,
-                keywords: Keywords::NONE,
-                source_only: false,
-                nonland: false,
-                other: false,
-                tokens: None,
-                subtype: None,
-                artifact_enchantment_or_token: false,
-            },
+            filter: SacrificeFilter::CREATURE,
         }],
     }],
     ..CardRules::EMPTY

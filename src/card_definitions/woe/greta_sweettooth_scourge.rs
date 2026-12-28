@@ -1,17 +1,8 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const SACRIFICE_FOOD: AdditionalCost = AdditionalCost {
-    kind: EffectChoiceKind::Sacrifice,
-    filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 0,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: Some("Food"),
-    },
-};
+const SACRIFICE_FOOD: AdditionalCost = AdditionalCost::sacrifice(SacrificeFilter {
+    subtype: Some("Food"),
+    ..SacrificeFilter::ANY
+});
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),

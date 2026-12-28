@@ -16,16 +16,7 @@ const MATCHING_PAIR: CardRules = CardRules {
         &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::SacrificeAmongTargetGroup(0),
             players: PlayerSet::TargetController,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::ANY,
             amount: 1,
             optional_skip: None,
         }],

@@ -7,19 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     extras: &CardExtras {
-        additional_cost: Some(AdditionalCost {
-            kind: EffectChoiceKind::Discard,
-            filter: SacrificeFilter {
-                kinds: 0,
-                other: false,
-                subtype: None,
-                source_only: false,
-                nonland: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                keywords: Keywords::NONE,
-            },
-        }),
+        additional_cost: Some(AdditionalCost::DISCARD),
         ..CardExtras::EMPTY
     },
 

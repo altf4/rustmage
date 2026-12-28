@@ -27,16 +27,7 @@ const fn untap_ability(
             mana_component: true,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::UntapCreatures(NonZeroU16::new(amount).unwrap()),
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::CREATURE,
             }),
             ..ActivationCost::ZERO
         },

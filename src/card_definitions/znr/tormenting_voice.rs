@@ -4,19 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::Draw(PlayerSet::Controller, 2)],
     ),
     extras: &CardExtras {
-        additional_cost: Some(AdditionalCost {
-            kind: EffectChoiceKind::Discard,
-            filter: SacrificeFilter {
-                kinds: 0,
-                keywords: Keywords::NONE,
-                other: false,
-                source_only: false,
-                nonland: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-        }),
+        additional_cost: Some(AdditionalCost::DISCARD),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

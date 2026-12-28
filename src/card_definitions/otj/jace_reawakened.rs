@@ -5,16 +5,6 @@ const fn loyalty(amount: i32) -> ActivationCost {
         ..ActivationCost::ZERO
     }
 }
-const NO_FILTER: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -45,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::Discard,
                     players: PlayerSet::Controller,
-                    filter: NO_FILTER,
+                    filter: SacrificeFilter::ANY,
                     amount: 1,
                     optional_skip: None,
                 },
@@ -63,7 +53,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::ChooseObjects {
                 kind: EffectChoiceKind::HandPlot { maximum: 3 },
                 players: PlayerSet::Controller,
-                filter: NO_FILTER,
+                filter: SacrificeFilter::ANY,
                 amount: 1,
                 optional_skip: Some(0),
             }],

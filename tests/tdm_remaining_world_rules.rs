@@ -146,16 +146,7 @@ const KISHLA: CardRules = CardRules {
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ExileGraveyard,
                     players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::CREATURE,
                     amount: 1,
                     optional_skip: Some(1),
                 },
@@ -956,16 +947,7 @@ fn departed_entry_history_is_exact_owned_and_expires_at_the_next_turn() {
     }
 }
 
-const ANY_FILTER: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ANY_FILTER: SacrificeFilter = SacrificeFilter::ANY;
 const REVERB: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {

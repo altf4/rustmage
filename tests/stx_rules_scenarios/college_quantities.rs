@@ -30,16 +30,7 @@ const DISCOUNT: CardRules = CardRules {
 };
 const COST: AdditionalCost = AdditionalCost {
     kind: EffectChoiceKind::Sacrifice,
-    filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        kinds: 1,
-        other: false,
-        source_only: false,
-        nonland: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
+    filter: SacrificeFilter::CREATURE,
 };
 const TOKEN_COST: CardRules = CardRules {
     effect: Effect::Spell(

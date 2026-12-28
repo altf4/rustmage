@@ -1,14 +1,4 @@
 // Oracle and official Star Trek release notes; pinned XMage class is absent.
-const OWN_LAND: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 2,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::HASTE,
@@ -37,7 +27,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::ChooseControlledPermanentToHand(OWN_LAND)],
+            program: &[Instruction::ChooseControlledPermanentToHand(
+                SacrificeFilter::LAND,
+            )],
         },
     ],
     ..CardRules::EMPTY

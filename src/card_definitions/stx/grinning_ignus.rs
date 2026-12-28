@@ -16,13 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::ReturnToHand,
                 filter: SacrificeFilter {
                     source_only: true,
-                    other: false,
-                    kinds: 1,
-                    tokens: None,
-                    nonland: false,
-                    keywords: Keywords::NONE,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::CREATURE
                 },
             }),
             ..ActivationCost::ZERO

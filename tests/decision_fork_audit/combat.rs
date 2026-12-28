@@ -110,16 +110,7 @@ fn sacrifice_exact_declared_combatants(audit: &mut Audit) {
         Instruction::ChooseObjects {
             kind,
             players: PlayerSet::Targeted,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::CREATURE,
             amount: 1,
             optional_skip: None,
         }

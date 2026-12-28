@@ -28,16 +28,7 @@ const SOURCE: CardRules = CardRules {
             tap: true,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::ExileGraveyardRange { minimum: 0 },
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 16,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ARTIFACT,
             }),
             ..ActivationCost::ZERO
         },

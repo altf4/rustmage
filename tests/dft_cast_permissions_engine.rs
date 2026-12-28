@@ -34,16 +34,7 @@ const SCRY: CardRules = CardRules {
 };
 const COST: AdditionalCost = AdditionalCost {
     kind: EffectChoiceKind::Sacrifice,
-    filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 17,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
+    filter: SacrificeFilter::ARTIFACT_OR_CREATURE,
 };
 const ROUTE_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,

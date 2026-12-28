@@ -6,16 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 action: CostAction::TapPermanents(3),
                 any: &[CostMatch::Color(ChoiceColor::White)],
             },
-            filter: SacrificeFilter {
-                kinds: 1,
-                keywords: Keywords::NONE,
-                source_only: false,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::CREATURE,
         }),
         flashback_cost: Some(ManaCost {
             generic: 5,

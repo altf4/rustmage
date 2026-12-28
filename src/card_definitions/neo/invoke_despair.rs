@@ -9,16 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 players: PlayerSet::Targeted,
                 amount: 1,
                 optional_skip: None,
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    other: false,
-                    keywords: Keywords::NONE,
-                    nonland: false,
-                    source_only: false,
-                    tokens: None,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
-                },
+                filter: SacrificeFilter::CREATURE,
             },
             Instruction::IfAmountAtLeast {
                 value: AmountValue::MovedCount,
@@ -35,13 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 optional_skip: None,
                 filter: SacrificeFilter {
                     kinds: 32,
-                    other: false,
-                    keywords: Keywords::NONE,
-                    nonland: false,
-                    source_only: false,
-                    tokens: None,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::ANY
                 },
             },
             Instruction::IfAmountAtLeast {
@@ -59,13 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 optional_skip: None,
                 filter: SacrificeFilter {
                     kinds: 64,
-                    other: false,
-                    keywords: Keywords::NONE,
-                    nonland: false,
-                    source_only: false,
-                    tokens: None,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::ANY
                 },
             },
             Instruction::IfAmountAtLeast {

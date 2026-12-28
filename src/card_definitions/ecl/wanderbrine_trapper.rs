@@ -12,16 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             alternatives: &[],
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::TapPermanents(1),
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::OTHER_CREATURE,
             }),
             mana_component: true,
             tap: true,

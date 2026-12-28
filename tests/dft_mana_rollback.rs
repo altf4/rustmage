@@ -6,14 +6,8 @@ use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
 const ARTIFACT: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
     kinds: 16,
-    nonland: false,
-    other: true,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
+    ..SacrificeFilter::OTHER_CREATURE
 };
 const COST: AdditionalCost = AdditionalCost {
     kind: EffectChoiceKind::Sacrifice,

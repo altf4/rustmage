@@ -53,16 +53,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::Discard,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 2,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::LAND,
             }),
             mana_component: true,
             tap: true,

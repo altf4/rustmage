@@ -6,16 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MaySacrificeAnyNumber(SacrificeFilter {
-                kinds: 1,
-                other: true,
-                keywords: Keywords::NONE,
-                source_only: false,
-                nonland: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            }),
+            Instruction::MaySacrificeAnyNumber(SacrificeFilter::OTHER_CREATURE),
             Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     }],

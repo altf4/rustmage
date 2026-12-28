@@ -47,16 +47,7 @@ fn aer_grouped_sacrifice_replays_the_first_pick_before_a_shared_move() {
             &[Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeArtifactAndNonartifactCreatures,
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::CREATURE,
                 amount: 2,
                 optional_skip: None,
             }],

@@ -21,19 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: false,
         cost: ActivationCost {
             tap: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Discard,
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
-                    other: false,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
+            additional: Some(AdditionalCost::DISCARD),
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,

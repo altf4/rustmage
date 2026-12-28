@@ -21,16 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: true,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificeManaValue { value: None },
-                filter: SacrificeFilter {
-                    kinds: 16,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    other: false,
-                    nonland: false,
-                    subtype: None,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                },
+                filter: SacrificeFilter::ARTIFACT,
             }),
             ..ActivationCost::ZERO
         },

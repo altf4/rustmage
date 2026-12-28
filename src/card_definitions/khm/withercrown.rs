@@ -23,14 +23,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             players: PlayerSet::Controller,
             life: 1,
             filter: SacrificeFilter {
-                kinds: 0,
-                keywords: Keywords::NONE,
                 source_only: true,
-                nonland: false,
-                other: false,
-                tokens: None,
-                subtype: None,
-                artifact_enchantment_or_token: false,
+                ..SacrificeFilter::ANY
             },
         }],
     }],

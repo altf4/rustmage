@@ -13,14 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::ExileFromHandLinkedFaceDownLook,
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
                     tokens: Some(false),
-                    other: false,
-                    subtype: None,
-                    nonland: false,
-                    source_only: false,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::ANY
                 },
                 amount: 1,
                 optional_skip: None,

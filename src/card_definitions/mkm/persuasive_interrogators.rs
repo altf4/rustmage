@@ -10,14 +10,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Sacrificed {
                 filter: SacrificeFilter {
-                    artifact_enchantment_or_token: false,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 16,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
                     subtype: Some("Clue"),
+                    ..SacrificeFilter::ARTIFACT
                 },
                 own_turn: false,
             },

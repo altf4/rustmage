@@ -487,16 +487,7 @@ fn hand_exile_keeps_apnap_selections_private_until_the_simultaneous_move() {
             &[Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileFromHand,
                 players: PlayerSet::Each,
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ANY,
                 amount: 1,
                 optional_skip: None,
             }],

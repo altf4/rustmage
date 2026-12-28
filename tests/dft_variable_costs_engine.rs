@@ -5,16 +5,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const ANY: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ANY: SacrificeFilter = SacrificeFilter::ANY;
 const ARTIFACTS: SacrificeFilter = SacrificeFilter { kinds: 16, ..ANY };
 const PLAYER: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
     opponent_only: false,

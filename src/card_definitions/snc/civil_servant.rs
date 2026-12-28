@@ -3,14 +3,9 @@ const TAP_CITIZEN: ResolutionCost = ResolutionCost {
         cost: AdditionalCost {
             kind: EffectChoiceKind::TapPermanents(1),
             filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
                 other: true,
-                tokens: None,
-                artifact_enchantment_or_token: false,
                 subtype: Some("Citizen"),
+                ..SacrificeFilter::ANY
             },
         },
         count: 1,

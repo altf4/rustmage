@@ -2,16 +2,7 @@ use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const CREATURE: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const CREATURE: SacrificeFilter = SacrificeFilter::CREATURE;
 const END: TriggerCondition = TriggerCondition::AtStep {
     step: TriggerStep::End,
     relation: CastRelation::You,

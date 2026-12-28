@@ -10,16 +10,7 @@ const GROW_AND_DESTROY: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::RememberAnyPermanents,
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    kinds: 1,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::CREATURE,
                 amount: 1,
                 optional_skip: Some(2),
             },

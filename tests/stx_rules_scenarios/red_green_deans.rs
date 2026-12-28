@@ -59,16 +59,7 @@ const MODIFIER: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const ALL: SacrificeFilter = SacrificeFilter {
-    kinds: 0,
-    source_only: false,
-    other: false,
-    tokens: None,
-    nonland: false,
-    keywords: Keywords::NONE,
-    subtype: None,
-    artifact_enchantment_or_token: false,
-};
+const ALL: SacrificeFilter = SacrificeFilter::ANY;
 const BOUNCE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,

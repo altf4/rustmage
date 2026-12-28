@@ -14,14 +14,8 @@ const fn saprolings(amount: u32) -> AdditionalCost {
     AdditionalCost {
         kind: EffectChoiceKind::SacrificePermanents(amount),
         filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 0,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
             subtype: Some("Saproling"),
+            ..SacrificeFilter::ANY
         },
     }
 }

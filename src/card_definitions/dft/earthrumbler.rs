@@ -18,16 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cost: ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::ExileGraveyard,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 17,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::ARTIFACT_OR_CREATURE,
                 }),
                 ..ActivationCost::ZERO
             },

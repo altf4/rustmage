@@ -330,16 +330,7 @@ fn projected_cost_departures_respect_the_same_life_gain_prohibition() {
                 victim,
                 AdditionalCost {
                     kind: EffectChoiceKind::Sacrifice,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::CREATURE,
                 },
             )),
             source: None,
@@ -544,14 +535,8 @@ fn noncast_player_aura_chooses_through_hexproof_and_keeps_exact_owned_attachment
                 AdditionalCost {
                     kind: EffectChoiceKind::Sacrifice,
                     filter: SacrificeFilter {
-                        kinds: 0,
                         nonland: true,
-                        source_only: false,
-                        other: false,
-                        tokens: None,
-                        subtype: None,
-                        artifact_enchantment_or_token: false,
-                        keywords: Keywords::NONE,
+                        ..SacrificeFilter::ANY
                     },
                 },
             )),

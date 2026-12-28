@@ -42,16 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         kind: CounterKind::Oil,
                         bearer_kinds: 0,
                     },
-                    filter: SacrificeFilter {
-                        kinds: 0,
-                        source_only: false,
-                        other: false,
-                        nonland: false,
-                        tokens: None,
-                        subtype: None,
-                        keywords: Keywords::NONE,
-                        artifact_enchantment_or_token: false,
-                    },
+                    filter: SacrificeFilter::ANY,
                 }),
                 ..TAP.cost
             },

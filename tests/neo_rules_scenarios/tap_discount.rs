@@ -11,16 +11,7 @@ const TAP_DISCOUNT: CardRules = CardRules {
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::TapForGenericReduction,
-            filter: SacrificeFilter {
-                kinds: 1,
-                nonland: false,
-                other: false,
-                source_only: false,
-                tokens: None,
-                subtype: None,
-                keywords: Keywords::NONE,
-                artifact_enchantment_or_token: false,
-            },
+            filter: SacrificeFilter::CREATURE,
         }),
         ..CardExtras::EMPTY
     },

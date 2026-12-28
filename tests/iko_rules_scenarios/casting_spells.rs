@@ -257,16 +257,7 @@ const CONDITIONAL: CardRules = CardRules {
         self_cast_timing: Some(SelfCastTiming::FlashWhileControlKeyword(Keywords::FLASH)),
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::Sacrifice,
-            filter: SacrificeFilter {
-                kinds: 1,
-                source_only: false,
-                nonland: false,
-                other: false,
-                keywords: Keywords::NONE,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::CREATURE,
         }),
         ..CardExtras::EMPTY
     },

@@ -16,16 +16,7 @@ fn exact_land_return_payment(audit: &mut Audit) {
                 mana_component: true,
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::ReturnLands(2),
-                    filter: SacrificeFilter {
-                        kinds: 2,
-                        other: false,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        nonland: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::LAND,
                 }),
                 ..ActivationCost::ZERO
             },

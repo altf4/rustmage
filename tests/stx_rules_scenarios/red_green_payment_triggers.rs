@@ -46,13 +46,7 @@ const RETURN_MANA: CardRules = CardRules {
                 kind: EffectChoiceKind::ReturnToHand,
                 filter: SacrificeFilter {
                     source_only: true,
-                    other: false,
-                    kinds: 1,
-                    tokens: None,
-                    nonland: false,
-                    keywords: Keywords::NONE,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::CREATURE
                 },
             }),
             ..ActivationCost::ZERO
@@ -207,16 +201,7 @@ fn mixed_deaths_match_projected_costs_and_only_the_chosen_physical_replacement_c
             creature,
             AdditionalCost {
                 kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    source_only: false,
-                    other: false,
-                    kinds: 1,
-                    tokens: None,
-                    nonland: false,
-                    keywords: Keywords::NONE,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
-                },
+                filter: SacrificeFilter::CREATURE,
             },
         )),
     };

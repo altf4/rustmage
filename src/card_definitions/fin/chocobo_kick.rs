@@ -28,16 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         kicker_cost: Some(ManaCost::ZERO),
         kicker_additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::ReturnToHand,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 2,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::LAND,
         }),
         ..CardExtras::EMPTY
     },

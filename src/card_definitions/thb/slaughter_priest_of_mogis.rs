@@ -1,18 +1,8 @@
-const PERMANENT: SacrificeFilter = SacrificeFilter {
-    kinds: 0,
-    keywords: Keywords::NONE,
-    other: false,
-    nonland: false,
-    source_only: false,
-    subtype: None,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Sacrificed {
-            filter: PERMANENT,
+            filter: SacrificeFilter::ANY,
             own_turn: false,
         },
         targets: TargetPlan::NONE,
@@ -35,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 filter: SacrificeFilter {
                     kinds: 1 | 32,
-                    ..PERMANENT
+                    ..SacrificeFilter::ANY
                 },
             }),
             ..ActivationCost::ZERO

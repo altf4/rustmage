@@ -5,16 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const ARTIFACT: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 16,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ARTIFACT: SacrificeFilter = SacrificeFilter::ARTIFACT;
 const COUNTERS: Instruction = Instruction::PutCounters {
     subject: Subject::Source,
     kind: CounterKind::PlusOne,

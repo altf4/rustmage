@@ -65,19 +65,7 @@ const DEARER: CardRules = CardRules {
 const ADDITIONAL: CardRules = CardRules {
     extras: &CardExtras {
         spectacle_cost: Some(LOW_COST),
-        additional_cost: Some(AdditionalCost {
-            kind: EffectChoiceKind::Discard,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-        }),
+        additional_cost: Some(AdditionalCost::DISCARD),
         ..CardExtras::EMPTY
     },
     ..RULES

@@ -38,16 +38,7 @@ const PROVIDER: CardRules = CardRules {
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ExileCardFromAnyGraveyardRemember,
                     players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        kinds: 0,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::ANY,
                     amount: 1,
                     optional_skip: None,
                 },
@@ -154,14 +145,8 @@ const OTHER_GRAVE: CardRules = CardRules {
                     kind: EffectChoiceKind::ExileCardFromAnyGraveyardRemember,
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter {
-                        kinds: 0,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        nonland: false,
                         other: true,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
+                        ..SacrificeFilter::ANY
                     },
                     amount: 1,
                     optional_skip: None,

@@ -10,16 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 players: PlayerSet::Targeted,
                 amount: 1,
                 optional_skip: None,
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    other: false,
-                    keywords: Keywords::NONE,
-                    nonland: false,
-                    source_only: false,
-                    tokens: None,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
-                },
+                filter: SacrificeFilter::CREATURE,
             }],
         },
         SpellMode {

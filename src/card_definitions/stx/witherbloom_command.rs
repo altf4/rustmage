@@ -24,16 +24,7 @@ const MILL: Instruction = Instruction::Mill(PlayerSet::Targeted, MillAmount::Fix
 const RECOVER: Instruction = Instruction::ChooseObjects {
     kind: EffectChoiceKind::ReturnGraveyardToHand { kinds: 2 },
     players: PlayerSet::Controller,
-    filter: SacrificeFilter {
-        kinds: 2,
-        keywords: Keywords::NONE,
-        source_only: false,
-        nonland: false,
-        other: false,
-        tokens: None,
-        subtype: None,
-        artifact_enchantment_or_token: false,
-    },
+    filter: SacrificeFilter::LAND,
     amount: 1,
     optional_skip: None,
 };

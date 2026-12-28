@@ -2,16 +2,7 @@ const STATION: ActivatedAbility = ActivatedAbility {
     cost: ActivationCost {
         additional: Some(AdditionalCost {
             kind: EffectChoiceKind::TapPermanents(1),
-            filter: SacrificeFilter {
-                kinds: 1,
-                other: true,
-                keywords: Keywords::NONE,
-                source_only: false,
-                nonland: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::OTHER_CREATURE,
         }),
         ..ActivationCost::ZERO
     },

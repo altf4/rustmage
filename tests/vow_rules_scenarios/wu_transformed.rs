@@ -155,14 +155,8 @@ const EGG: CardRules = CardRules {
             condition: TriggerCondition::Sacrificed {
                 own_turn: false,
                 filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
                     source_only: true,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    ..SacrificeFilter::ANY
                 },
             },
             targets: TargetPlan::NONE,

@@ -16,14 +16,8 @@ const ACTIVATE: ActivatedAbility = ActivatedAbility {
     exhaust: false,
 };
 const LINKED_HAND: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
     tokens: Some(false),
-    artifact_enchantment_or_token: false,
-    subtype: None,
+    ..SacrificeFilter::ANY
 };
 const GATEWAY: CardRules = CardRules {
     effect: Effect::Permanent,

@@ -5,16 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const OTHER_CREATURE: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: true,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const OTHER_CREATURE: SacrificeFilter = SacrificeFilter::OTHER_CREATURE;
 
 const ATTACK: CardRules = CardRules {
     effect: Effect::Creature(4, 4),

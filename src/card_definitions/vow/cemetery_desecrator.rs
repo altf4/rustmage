@@ -10,14 +10,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: EffectChoiceKind::ExileCardFromAnyGraveyardRemember,
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter {
-                        kinds: 0,
-                        keywords: Keywords::NONE,
-                        nonland: false,
-                        source_only: false,
                         other: true,
-                        subtype: None,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
+                        ..SacrificeFilter::ANY
                     },
                     amount: 1,
                     optional_skip: None,

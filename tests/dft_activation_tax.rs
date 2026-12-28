@@ -881,14 +881,8 @@ fn a_copied_vehicle_leaving_before_tax_payment_keeps_its_exact_departure_subtype
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::Sacrifice,
                     filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
                         kinds: 16,
-                        nonland: false,
-                        other: true,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
+                        ..SacrificeFilter::OTHER_CREATURE
                     },
                 }),
                 ..ActivationCost::ZERO

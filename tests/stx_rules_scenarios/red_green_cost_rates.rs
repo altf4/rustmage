@@ -9,16 +9,7 @@ const SACRIFICE: CardRules = CardRules {
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::SacrificeForGenericReductionBy(2),
-            filter: SacrificeFilter {
-                kinds: 1,
-                source_only: false,
-                other: false,
-                tokens: None,
-                nonland: false,
-                keywords: Keywords::NONE,
-                subtype: None,
-                artifact_enchantment_or_token: false,
-            },
+            filter: SacrificeFilter::CREATURE,
         }),
         ..CardExtras::EMPTY
     },

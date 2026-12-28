@@ -18,14 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::CopyDifferentNamedPermanents,
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter {
-                    source_only: false,
-                    kinds: 1 | 16,
-                    nonland: false,
-                    other: false,
                     tokens: Some(true),
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                    keywords: Keywords::NONE,
+                    ..SacrificeFilter::ARTIFACT_OR_CREATURE
                 },
                 amount: 0,
                 optional_skip: None,

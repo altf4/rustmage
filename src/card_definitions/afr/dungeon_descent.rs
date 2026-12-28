@@ -30,16 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         action: CostAction::TapPermanents(1),
                         any: &[CostMatch::Legendary],
                     },
-                    filter: SacrificeFilter {
-                        kinds: 1,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::CREATURE,
                 }),
                 ..ActivationCost::ZERO
             },

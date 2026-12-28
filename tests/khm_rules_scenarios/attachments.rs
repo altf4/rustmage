@@ -483,13 +483,7 @@ const UPKEEP_AURA: CardRules = CardRules {
             life: 1,
             filter: SacrificeFilter {
                 source_only: true,
-                keywords: Keywords::NONE,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
+                ..SacrificeFilter::ANY
             },
         }],
     }],

@@ -1721,16 +1721,7 @@ fn free_cost_retains_taxes_mandatory_additional_costs_and_zero_printed_x() {
     };
     const SAC: AdditionalCost = AdditionalCost {
         kind: EffectChoiceKind::Sacrifice,
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 1,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
+        filter: SacrificeFilter::CREATURE,
     };
     const X: CardRules = CardRules {
         effect: Effect::Spell(
@@ -1781,16 +1772,7 @@ fn free_cost_retains_taxes_mandatory_additional_costs_and_zero_printed_x() {
 fn filtered_free_graveyard_route_preserves_its_life_and_sacrifice_costs_independently() {
     const SAC: AdditionalCost = AdditionalCost {
         kind: EffectChoiceKind::Sacrifice,
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 16,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
+        filter: SacrificeFilter::ARTIFACT,
     };
     const ORIGIN_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
         fragments: &[

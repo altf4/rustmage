@@ -8,14 +8,8 @@ const fn additional(kind: EffectChoiceKind, kinds: u8) -> AdditionalCost {
     AdditionalCost {
         kind,
         filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
             kinds,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
+            ..SacrificeFilter::ANY
         },
     }
 }

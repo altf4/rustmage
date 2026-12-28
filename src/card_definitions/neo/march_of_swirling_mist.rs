@@ -12,16 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets_up_to_x: true,
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::ExileHandForGenericReduction(ChoiceColor::Blue),
-            filter: SacrificeFilter {
-                kinds: 0,
-                nonland: false,
-                other: false,
-                source_only: false,
-                tokens: None,
-                subtype: None,
-                keywords: Keywords::NONE,
-                artifact_enchantment_or_token: false,
-            },
+            filter: SacrificeFilter::ANY,
         }),
         ..CardExtras::EMPTY
     },

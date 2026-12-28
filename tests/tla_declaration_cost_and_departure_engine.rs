@@ -4,16 +4,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::engine::characteristic_layers::AnimationTypeMode;
 use rustmage_core::{cards::*, engine::*};
 
-const ANY_OBJECT: SacrificeFilter = SacrificeFilter {
-    artifact_enchantment_or_token: false,
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    subtype: None,
-};
+const ANY_OBJECT: SacrificeFilter = SacrificeFilter::ANY;
 const LIMIT: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: &[StaticAbilityGroup {

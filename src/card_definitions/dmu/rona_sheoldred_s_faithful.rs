@@ -1,14 +1,3 @@
-const ANY_CARD: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
-
 const DISCARD_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
@@ -17,7 +6,7 @@ const DISCARD_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
             life: 0,
             additional: AdditionalCost {
                 kind: EffectChoiceKind::DiscardCards(printed_nonzero!(2)),
-                filter: ANY_CARD,
+                filter: SacrificeFilter::ANY,
             },
         },
     ],

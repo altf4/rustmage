@@ -38,16 +38,7 @@ const RELIC: CardRules = CardRules {
                         action: CostAction::TapPermanents(1),
                         any: &[CostMatch::Legendary],
                     },
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::CREATURE,
                 }),
                 ..ActivationCost::ZERO
             },

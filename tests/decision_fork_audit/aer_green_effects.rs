@@ -20,16 +20,7 @@ fn combat_prevention(audit: &mut Audit) {
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::RememberAnyPermanents,
                     players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        kinds: 1,
-                        artifact_enchantment_or_token: false,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::CREATURE,
                     amount: 1,
                     optional_skip: None,
                 },

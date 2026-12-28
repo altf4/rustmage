@@ -23,14 +23,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::ExileControlled,
                 players: PlayerSet::Targeted,
                 filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
                     kinds: 32,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    ..SacrificeFilter::ANY
                 },
                 amount: 1,
                 optional_skip: None,

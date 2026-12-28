@@ -1,12 +1,6 @@
 const OTHER_ARTIFACT_OR_CREATURE: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1 | 16,
-    nonland: false,
-    other: true,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
+    kinds: 17,
+    ..SacrificeFilter::OTHER_CREATURE
 };
 
 const TAP: ActivatedAbility = ActivatedAbility {
@@ -29,10 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility {
             cost: ActivationCost {
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::Sacrifice,
-                    filter: OTHER_ARTIFACT_OR_CREATURE,
-                }),
+                additional: Some(AdditionalCost::sacrifice(OTHER_ARTIFACT_OR_CREATURE)),
                 ..TAP.cost
             },
             program: &[Instruction::Draw(PlayerSet::Controller, 1)],

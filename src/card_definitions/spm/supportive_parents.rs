@@ -10,16 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cost: ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::TapPermanents(2),
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    source_only: false,
-                    other: false,
-                    nonland: false,
-                    tokens: None,
-                    subtype: None,
-                    keywords: Keywords::NONE,
-                    artifact_enchantment_or_token: false,
-                },
+                filter: SacrificeFilter::CREATURE,
             }),
             ..ActivationCost::ZERO
         },

@@ -2,14 +2,8 @@ const fn sacrifice_land(subtype: &'static str) -> AdditionalCost {
     AdditionalCost {
         kind: EffectChoiceKind::Sacrifice,
         filter: SacrificeFilter {
-            kinds: 2,
-            keywords: Keywords::NONE,
-            nonland: false,
-            source_only: false,
-            other: false,
             subtype: Some(subtype),
-            tokens: None,
-            artifact_enchantment_or_token: false,
+            ..SacrificeFilter::LAND
         },
     }
 }

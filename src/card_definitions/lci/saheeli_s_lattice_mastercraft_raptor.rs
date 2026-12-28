@@ -1,14 +1,4 @@
 // Direct typed behavior from the paired Oracle and XMage sources.
-const ANY_CARD: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
@@ -18,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::Discard,
                 players: PlayerSet::Controller,
-                filter: ANY_CARD,
+                filter: SacrificeFilter::ANY,
                 amount: 1,
                 optional_skip: Some(1),
             },
@@ -43,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 filter: SacrificeFilter {
                     other: true,
                     subtype: Some("Dinosaur"),
-                    ..ANY_CARD
+                    ..SacrificeFilter::ANY
                 },
             }),
             ..ActivationCost::ZERO

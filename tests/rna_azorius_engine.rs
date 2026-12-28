@@ -1743,14 +1743,8 @@ const EXILE_OWN_SUBSET: CardRules = CardRules {
             },
             players: PlayerSet::Controller,
             filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: true,
                 tokens: Some(false),
-                artifact_enchantment_or_token: false,
-                subtype: None,
+                ..SacrificeFilter::OTHER_CREATURE
             },
             amount: 0,
             optional_skip: None,

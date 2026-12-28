@@ -6,16 +6,7 @@ use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 use std::num::NonZeroU16;
 
-const ANY: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ANY: SacrificeFilter = SacrificeFilter::ANY;
 
 const EXILE_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,

@@ -2,16 +2,7 @@ const fn combatant_sacrifice(amount: u16) -> Instruction {
     Instruction::ChooseObjects {
         kind: EffectChoiceKind::SacrificeDeclaredCombatants,
         players: PlayerSet::Targeted,
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 1,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
+        filter: SacrificeFilter::CREATURE,
         amount,
         optional_skip: None,
     }

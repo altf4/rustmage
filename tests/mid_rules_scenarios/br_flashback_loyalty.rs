@@ -22,13 +22,7 @@ const FIRE: CardRules = CardRules {
             },
             filter: SacrificeFilter {
                 kinds: 64,
-                keywords: Keywords::NONE,
-                source_only: false,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
+                ..SacrificeFilter::ANY
             },
         }),
         ..CardExtras::EMPTY
@@ -214,16 +208,7 @@ const TWO_LOYALTY: CardRules = CardRules {
                 kind: CounterKind::Loyalty,
                 bearer_kinds: 0,
             },
-            filter: SacrificeFilter {
-                kinds: 0,
-                keywords: Keywords::NONE,
-                source_only: false,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::ANY,
         }),
         ..CardExtras::EMPTY
     },

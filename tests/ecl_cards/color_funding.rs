@@ -439,14 +439,8 @@ fn ecl_green_behold_many_provisional_reserves_are_owned_and_distinguish_intercha
         let spec = AdditionalCost {
             kind: EffectChoiceKind::BeholdMany(2),
             filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: true,
-                tokens: None,
-                artifact_enchantment_or_token: false,
                 subtype: Some("Elf"),
+                ..SacrificeFilter::OTHER_CREATURE
             },
         };
         let mut world = FundingState::from_game(&g, &goal);

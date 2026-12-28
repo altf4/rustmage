@@ -55,16 +55,7 @@ const HYBRID_WITH_FEE: CardRules = CardRules {
         }),
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::Sacrifice,
-            filter: SacrificeFilter {
-                kinds: 1,
-                other: true,
-                keywords: Keywords::NONE,
-                source_only: false,
-                nonland: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::OTHER_CREATURE,
         }),
         additional_mana_alternative: Some(ManaCost {
             generic: 2,

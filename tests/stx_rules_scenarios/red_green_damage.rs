@@ -31,13 +31,7 @@ const SWEEP: CardRules = CardRules {
             kind: EffectChoiceKind::ExileGraveyardRememberManaValue,
             filter: SacrificeFilter {
                 kinds: 4 | 8,
-                source_only: false,
-                other: false,
-                tokens: None,
-                nonland: false,
-                keywords: Keywords::NONE,
-                subtype: None,
-                artifact_enchantment_or_token: false,
+                ..SacrificeFilter::ANY
             },
         }),
         ..CardExtras::EMPTY

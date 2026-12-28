@@ -1,13 +1,7 @@
 // Oracle and official Star Trek release notes; no pinned XMage class exists.
 const HAND_CARD: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
     tokens: Some(false),
-    artifact_enchantment_or_token: false,
-    subtype: None,
+    ..SacrificeFilter::ANY
 };
 const DRAW_AND_LINK: &[Instruction] = &[
     Instruction::Draw(PlayerSet::Controller, 2),

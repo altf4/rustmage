@@ -17,19 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             colored: [0, 0, 0, 1, 0, 0],
             generic: 1,
             mana_component: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: Some("Goblin"),
-                },
-            }),
+            additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
+                subtype: Some("Goblin"),
+                ..SacrificeFilter::ANY
+            })),
             ..ActivationCost::ZERO
         },
         program: &[Instruction::Damage(2)],

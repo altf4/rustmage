@@ -4,13 +4,8 @@ const fn sacrifice(kinds: u8, tokens: Option<bool>) -> Instruction {
         players: PlayerSet::Opponent,
         filter: SacrificeFilter {
             kinds,
-            nonland: false,
-            other: false,
-            keywords: Keywords::NONE,
-            source_only: false,
             tokens,
-            artifact_enchantment_or_token: false,
-            subtype: None,
+            ..SacrificeFilter::ANY
         },
         amount: 1,
         optional_skip: None,

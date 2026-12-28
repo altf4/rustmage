@@ -52,16 +52,7 @@ const SUSPECTED_TARGET: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const OTHER_CREATURE: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: true,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const OTHER_CREATURE: SacrificeFilter = SacrificeFilter::OTHER_CREATURE;
 const SACRIFICE: ActivatedAbility = ActivatedAbility {
     exhaust: false,
     guard: ActivationGuard::Always,

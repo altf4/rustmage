@@ -236,14 +236,8 @@ fn sacrifice_or_life(audit: &mut Audit) {
             additional_cost: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificeOrLife(5),
                 filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
                     kinds: 1 | 32,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    ..SacrificeFilter::ANY
                 },
             }),
             ..CardExtras::EMPTY

@@ -813,14 +813,8 @@ fn sacrificing_a_copy_provider_preserves_the_locked_exert_but_loses_its_linked_t
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::Sacrifice,
                     filter: SacrificeFilter {
-                        kinds: 16,
                         subtype: Some("Equipment"),
-                        other: false,
-                        source_only: false,
-                        nonland: false,
-                        tokens: None,
-                        keywords: Keywords::NONE,
-                        artifact_enchantment_or_token: false,
+                        ..SacrificeFilter::ARTIFACT
                     },
                 }),
                 ..ActivationCost::ZERO

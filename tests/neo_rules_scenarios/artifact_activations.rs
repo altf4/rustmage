@@ -221,14 +221,8 @@ const SACRIFICE_OTHER: ActivationCost = ActivationCost {
     additional: Some(AdditionalCost {
         kind: EffectChoiceKind::Sacrifice,
         filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
             kinds: 16 | 32,
-            nonland: false,
-            other: true,
-            tokens: None,
-            subtype: None,
-            artifact_enchantment_or_token: false,
+            ..SacrificeFilter::OTHER_CREATURE
         },
     }),
     ..ActivationCost::ZERO

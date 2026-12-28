@@ -95,14 +95,8 @@ const TAX: CardRules = CardRules {
                 amount: 1,
                 optional_skip: None,
                 filter: SacrificeFilter {
-                    kinds: 0,
                     nonland: true,
-                    other: false,
-                    source_only: false,
-                    subtype: None,
-                    tokens: None,
-                    keywords: Keywords::NONE,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::ANY
                 },
             },
             Instruction::LoseLife(PlayerSet::EventPlayer, 1),

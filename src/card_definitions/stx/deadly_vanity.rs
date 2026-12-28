@@ -9,13 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter {
                     kinds: CREATURE_OR_WALKER,
-                    nonland: false,
-                    other: false,
-                    source_only: false,
-                    subtype: None,
-                    tokens: None,
-                    keywords: Keywords::NONE,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::ANY
                 },
                 amount: 1,
                 optional_skip: None,

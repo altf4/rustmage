@@ -4,16 +4,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const ANY: SacrificeFilter = SacrificeFilter {
-    kinds: 0,
-    nonland: false,
-    other: false,
-    source_only: false,
-    tokens: None,
-    subtype: None,
-    keywords: Keywords::NONE,
-    artifact_enchantment_or_token: false,
-};
+const ANY: SacrificeFilter = SacrificeFilter::ANY;
 
 const BOTTOM: CardRules = CardRules {
     effect: Effect::Spell(

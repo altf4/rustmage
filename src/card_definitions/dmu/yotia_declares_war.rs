@@ -17,16 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::TapAnyUntappedPermanents,
                     players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        kinds: 16,
-                        keywords: Keywords::NONE,
-                        nonland: false,
-                        source_only: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::ARTIFACT,
                     amount: 0,
                     optional_skip: None,
                 },

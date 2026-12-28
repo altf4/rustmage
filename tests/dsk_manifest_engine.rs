@@ -448,16 +448,7 @@ fn manifest_observer_returns_only_a_card_from_its_own_graveyard_receipt() {
             program: &[Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnManifestGraveyardToHand,
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ANY,
                 amount: 1,
                 optional_skip: None,
             }],

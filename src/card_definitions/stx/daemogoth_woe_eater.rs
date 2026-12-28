@@ -1,13 +1,4 @@
-const CREATURE: SacrificeFilter = SacrificeFilter {
-    kinds: 1,
-    other: false,
-    source_only: false,
-    nonland: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-    keywords: Keywords::NONE,
-};
+const CREATURE: SacrificeFilter = SacrificeFilter::CREATURE;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 6),
     triggers: &[

@@ -74,16 +74,7 @@ fn return_tapped_permanent(audit: &mut Audit) {
     const RETURN: CardRules = spell(&[ChooseObjects {
         kind: EffectChoiceKind::ReturnTappedPermanentToHand,
         players: PlayerSet::Controller,
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 2,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
+        filter: SacrificeFilter::LAND,
         amount: 1,
         optional_skip: None,
     }]);
@@ -190,16 +181,7 @@ fn move_adventure_and_damage_ally(audit: &mut Audit) {
     const DAMAGE: CardRules = spell(&[ChooseObjects {
         kind: EffectChoiceKind::DamageChosenPermanent(2),
         players: PlayerSet::Controller,
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 1,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
+        filter: SacrificeFilter::CREATURE,
         amount: 1,
         optional_skip: Some(0),
     }]);
@@ -520,16 +502,7 @@ fn sacrifice_before_reflexive_target(audit: &mut Audit) {
                 condition: TriggerCondition::SelfEnters,
                 targets: TargetPlan::NONE,
                 program: &[MaySacrificeReflexive {
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1,
-                        nonland: false,
-                        other: true,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::OTHER_CREATURE,
                     ability: 1,
                 }],
             },
@@ -627,13 +600,7 @@ fn choose_a_walker_after_destruction(audit: &mut Audit) {
                 ChooseControlledPermanentForCounters {
                     filter: SacrificeFilter {
                         kinds: PLANESWALKER_KIND as u8,
-                        nonland: false,
-                        other: false,
-                        source_only: false,
-                        keywords: Keywords::NONE,
-                        tokens: None,
-                        subtype: None,
-                        artifact_enchantment_or_token: false,
+                        ..SacrificeFilter::ANY
                     },
                     kind: CounterKind::Loyalty,
                     amount: AmountValue::Multiple {
@@ -755,16 +722,7 @@ fn choose_announced_graveyard_targets_to_keep(audit: &mut Audit) {
                 ChooseObjects {
                     kind: EffectChoiceKind::ReturnUnchosenGraveyardTargetsToHand { group: 0 },
                     players: PlayerSet::Opponent,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::ANY,
                     amount: 2,
                     optional_skip: None,
                 },
@@ -815,16 +773,7 @@ fn choose_a_hand_card_or_permanent_to_exile(audit: &mut Audit) {
                 ChooseObjects {
                     kind: EffectChoiceKind::ExileFromHandOrControlledPermanent,
                     players: PlayerSet::Opponent,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::ANY,
                     amount: 1,
                     optional_skip: None,
                 },

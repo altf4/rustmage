@@ -216,14 +216,8 @@ const CRUEL: CardRules = CardRules {
         &[Instruction::SacrificeOrLoseLife {
             players: PlayerSet::Opponent,
             filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
                 kinds: 1 | 64,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
+                ..SacrificeFilter::ANY
             },
             life: 5,
         }],

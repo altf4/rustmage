@@ -35,16 +35,7 @@ const ELDER: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnToHandCounting,
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    nonland: false,
-                    other: true,
-                    source_only: false,
-                    tokens: None,
-                    subtype: None,
-                    keywords: Keywords::NONE,
-                    artifact_enchantment_or_token: false,
-                },
+                filter: SacrificeFilter::OTHER_CREATURE,
                 amount: 1,
                 optional_skip: None,
             },

@@ -96,16 +96,7 @@ fn either_players_actual_sacrifice_qualifies_even_when_the_cards_are_exiled() {
         effect: Effect::Creature(2, 2),
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SacrificedByAny {
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::OTHER_CREATURE,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::PutCounters {

@@ -102,16 +102,7 @@ fn negative_power_allows_zero_and_an_unaffordable_positive_cost_is_rejected() {
     assert_eq!(game.object_view(shock).zone, Zone::Stack);
 }
 
-const ANY_OBJECT: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ANY_OBJECT: SacrificeFilter = SacrificeFilter::ANY;
 
 const COMPOUND_COSTS: &[ResolutionCost] = &[
     ResolutionCost {

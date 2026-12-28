@@ -34,19 +34,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::Always,
             cost: ActivationCost {
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::Sacrifice,
-                    filter: SacrificeFilter {
-                        kinds: 0,
-                        subtype: Some("Saproling"),
-                        nonland: false,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                    },
-                }),
+                additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
+                    subtype: Some("Saproling"),
+                    ..SacrificeFilter::ANY
+                })),
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::Creature),

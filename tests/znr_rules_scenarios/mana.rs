@@ -122,16 +122,9 @@ const ROLE_HAND_ABILITY: CardRules = CardRules {
 const RESOLUTION_SACRIFICE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::MaySacrificeAnyNumber(SacrificeFilter {
-            kinds: 1,
-            keywords: Keywords::NONE,
-            other: false,
-            source_only: false,
-            nonland: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        })],
+        &[Instruction::MaySacrificeAnyNumber(
+            SacrificeFilter::CREATURE,
+        )],
     ),
     ..CardRules::EMPTY
 };

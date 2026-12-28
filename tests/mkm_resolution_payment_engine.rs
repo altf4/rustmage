@@ -9,16 +9,7 @@ const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player
     opponent_only: true,
 }));
 const SPIRIT: Card = Card::from_catalogue_id(5342);
-const OBJECT_FILTER: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const OBJECT_FILTER: SacrificeFilter = SacrificeFilter::ANY;
 const TWO_PERMANENTS: CardRules = CardRules {
     effect: Effect::Spell(
         TARGET,

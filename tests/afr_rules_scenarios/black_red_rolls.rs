@@ -36,16 +36,7 @@ const CHANNELER: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const ANY_PERMANENT: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    other: false,
-    nonland: false,
-    source_only: false,
-    kinds: 0,
-    tokens: None,
-    subtype: None,
-    artifact_enchantment_or_token: false,
-};
+const ANY_PERMANENT: SacrificeFilter = SacrificeFilter::ANY;
 const fn sacrifice(players: PlayerSet, amount: u16) -> Instruction {
     Instruction::ChooseObjects {
         kind: EffectChoiceKind::Sacrifice,

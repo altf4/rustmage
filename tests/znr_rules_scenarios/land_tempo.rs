@@ -6,16 +6,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::{cards::*, engine::*};
 
-const CONTROLLED_LANDS: SacrificeFilter = SacrificeFilter {
-    kinds: 2,
-    keywords: Keywords::NONE,
-    other: false,
-    source_only: false,
-    nonland: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const CONTROLLED_LANDS: SacrificeFilter = SacrificeFilter::LAND;
 const LITHOFORM: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,

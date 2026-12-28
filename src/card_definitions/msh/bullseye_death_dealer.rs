@@ -2,16 +2,7 @@
 // the activated ability pays its mandatory union cost during announcement.
 const PAYMENT: AdditionalCost = AdditionalCost {
     kind: EffectChoiceKind::SacrificeOrDiscard { nonland: true },
-    filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 16,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
+    filter: SacrificeFilter::ARTIFACT,
 };
 const TARGETS: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Any));
 pub(in crate::cards) const RULES: CardRules = CardRules {

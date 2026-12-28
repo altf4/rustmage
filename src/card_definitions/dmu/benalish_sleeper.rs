@@ -6,16 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::Sacrifice,
             players: PlayerSet::Each,
-            filter: SacrificeFilter {
-                kinds: 1,
-                keywords: Keywords::NONE,
-                nonland: false,
-                source_only: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::CREATURE,
             amount: 1,
             optional_skip: None,
         }],

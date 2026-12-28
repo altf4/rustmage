@@ -4,14 +4,8 @@ const SMALL_HAND: StepGuard = StepGuard::Expression {
     maximum: Some(1),
 };
 const NONLAND: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
     nonland: true,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
+    ..SacrificeFilter::ANY
 };
 const LEVEL_TWO: ActivatedAbility = ActivatedAbility {
     exhaust: false,

@@ -8,16 +8,7 @@ use rustmage_core::{cards::*, engine::*};
 const SACRIFICE: Instruction = Instruction::ChooseObjects {
     kind: EffectChoiceKind::Sacrifice,
     players: PlayerSet::Each,
-    filter: SacrificeFilter {
-        kinds: 1,
-        other: false,
-        keywords: Keywords::NONE,
-        source_only: false,
-        nonland: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
+    filter: SacrificeFilter::CREATURE,
     amount: 1,
     optional_skip: None,
 };

@@ -3,16 +3,7 @@ use crate::support::*;
 use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
-const FILTER: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const FILTER: SacrificeFilter = SacrificeFilter::CREATURE;
 const BODY: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     activated: &[ActivatedAbility {

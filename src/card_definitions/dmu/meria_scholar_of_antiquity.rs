@@ -14,14 +14,8 @@ const fn artifact_taps(amount: u32) -> AdditionalCost {
     AdditionalCost {
         kind: EffectChoiceKind::TapPermanents(amount),
         filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 16,
-            nonland: false,
-            other: false,
             tokens: Some(false),
-            artifact_enchantment_or_token: false,
-            subtype: None,
+            ..SacrificeFilter::ARTIFACT
         },
     }
 }

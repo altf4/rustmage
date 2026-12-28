@@ -12,19 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                             colored: [0; 6],
                         },
                         objects: Some(ResolutionObjectCost {
-                            cost: AdditionalCost {
-                                kind: EffectChoiceKind::Discard,
-                                filter: SacrificeFilter {
-                                    kinds: 0,
-                                    keywords: Keywords::NONE,
-                                    source_only: false,
-                                    nonland: false,
-                                    other: false,
-                                    tokens: None,
-                                    subtype: None,
-                                    artifact_enchantment_or_token: false,
-                                },
-                            },
+                            cost: AdditionalCost::DISCARD,
                             count: 1,
                         }),
                         ..ResolutionCost::FREE
@@ -43,16 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileDiscardBatchForCast,
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
-                },
+                filter: SacrificeFilter::ANY,
                 amount: 1,
                 optional_skip: Some(0),
             }],

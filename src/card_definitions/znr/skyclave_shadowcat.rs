@@ -7,19 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             colored: [0, 0, 1, 0, 0, 0],
             generic: 1,
             mana_component: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    source_only: false,
-                    other: true,
-                    nonland: false,
-                    tokens: None,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
-                    keywords: Keywords::NONE,
-                },
-            }),
+            additional: Some(AdditionalCost::sacrifice(SacrificeFilter::OTHER_CREATURE)),
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,

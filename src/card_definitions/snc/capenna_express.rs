@@ -6,19 +6,10 @@ const ANIMATE: ActivatedAbility = ActivatedAbility {
     once_per_turn: false,
     sorcery: false,
     cost: ActivationCost {
-        additional: Some(AdditionalCost {
-            kind: EffectChoiceKind::Sacrifice,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: Some("Treasure"),
-            },
-        }),
+        additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
+            subtype: Some("Treasure"),
+            ..SacrificeFilter::ANY
+        })),
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,

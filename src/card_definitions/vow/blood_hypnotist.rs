@@ -4,14 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OncePerTurn(&TriggerCondition::Sacrificed {
             filter: SacrificeFilter {
-                kinds: 0,
-                keywords: Keywords::NONE,
-                nonland: false,
-                source_only: false,
-                other: false,
                 subtype: Some("Blood"),
                 tokens: Some(true),
-                artifact_enchantment_or_token: false,
+                ..SacrificeFilter::ANY
             },
             own_turn: false,
         }),

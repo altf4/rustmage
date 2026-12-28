@@ -9,16 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::ExileGraveyardCards(3),
-                    filter: SacrificeFilter {
-                        kinds: 0,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::ANY,
                 }),
                 ..ActivationCost::ZERO
             },
@@ -36,19 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             origin: ActivationOrigin::Battlefield,
             cost: ActivationCost {
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::Discard,
-                    filter: SacrificeFilter {
-                        kinds: 0,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                }),
+                additional: Some(AdditionalCost::DISCARD),
                 ..ActivationCost::ZERO
             },
             guard: ActivationGuard::Always,

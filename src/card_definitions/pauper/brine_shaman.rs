@@ -6,19 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: ActivationGuard::Always,
             cost: ActivationCost {
                 tap: true,
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::Sacrifice,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                }),
+                additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::Creature),
@@ -39,19 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 generic: 1,
                 colored: [0, 2, 0, 0, 0, 0],
                 mana_component: true,
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::Sacrifice,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                }),
+                additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::SpellKinds {

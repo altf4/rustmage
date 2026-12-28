@@ -17,14 +17,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                     optional_skip: Some(1),
                     filter: SacrificeFilter {
-                        kinds: 0,
-                        keywords: Keywords::NONE,
-                        nonland: false,
-                        source_only: false,
-                        other: false,
                         subtype: Some("Blood"),
                         tokens: Some(true),
-                        artifact_enchantment_or_token: false,
+                        ..SacrificeFilter::ANY
                     },
                 },
                 Instruction::Grow {

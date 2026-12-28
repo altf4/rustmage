@@ -37,14 +37,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::Behold,
             filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
                 other: true,
-                tokens: None,
-                artifact_enchantment_or_token: false,
                 subtype: Some("Elemental"),
+                ..SacrificeFilter::ANY
             },
         }),
         cost_alternatives: &[ManaCost {

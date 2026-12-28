@@ -27,16 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MaySacrificeAnyNumber(SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 2,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            }),
+            Instruction::MaySacrificeAnyNumber(SacrificeFilter::LAND),
             Instruction::SearchScaled {
                 spec: ANY_LAND,
                 maximum: AmountValue::MovedCount,

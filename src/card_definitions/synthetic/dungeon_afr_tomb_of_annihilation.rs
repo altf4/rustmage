@@ -1,12 +1,6 @@
 const PERMANENTS: SacrificeFilter = SacrificeFilter {
     kinds: 1 | 2 | 16,
-    keywords: Keywords::NONE,
-    source_only: false,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
+    ..SacrificeFilter::ANY
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

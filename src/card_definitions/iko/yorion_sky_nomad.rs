@@ -10,14 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: EffectChoiceKind::ExileOwnedControlledPermanentsRemember,
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter {
-                        kinds: 0,
                         other: true,
                         nonland: true,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
+                        ..SacrificeFilter::ANY
                     },
                     amount: 0,
                     optional_skip: None,

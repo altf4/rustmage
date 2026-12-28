@@ -7,16 +7,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const ANOTHER_CREATURE: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: true,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ANOTHER_CREATURE: SacrificeFilter = SacrificeFilter::OTHER_CREATURE;
 const RECEIPT: AmountValue = AmountValue::ResolutionSacrificedManaValue;
 const ATTACKER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),

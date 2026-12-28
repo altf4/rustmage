@@ -12,14 +12,8 @@ const fn revive(n: u32, guard: ActivationGuard) -> ActivatedAbility {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificePermanents(n),
                 filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
-                    nonland: false,
-                    source_only: false,
-                    other: false,
                     subtype: Some("Food"),
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::ANY
                 },
             }),
             ..ActivationCost::ZERO

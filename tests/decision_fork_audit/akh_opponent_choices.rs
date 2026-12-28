@@ -1,15 +1,6 @@
 use super::*;
 
-const UNFILTERED: SacrificeFilter = SacrificeFilter {
-    artifact_enchantment_or_token: false,
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    subtype: None,
-};
+const UNFILTERED: SacrificeFilter = SacrificeFilter::ANY;
 
 pub(super) fn exercise(audit: &mut Audit) {
     {

@@ -3,14 +3,8 @@ const fn tap_tokens(amount: u32) -> ActivationCost {
         additional: Some(AdditionalCost {
             kind: EffectChoiceKind::TapPermanents(amount),
             filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
                 tokens: Some(true),
-                artifact_enchantment_or_token: false,
-                subtype: None,
+                ..SacrificeFilter::ANY
             },
         }),
         ..ActivationCost::ZERO

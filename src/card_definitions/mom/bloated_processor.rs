@@ -2,19 +2,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     activated: &[ActivatedAbility {
         cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: Some("Phyrexian"),
-                },
-            }),
+            additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
+                other: true,
+                subtype: Some("Phyrexian"),
+                ..SacrificeFilter::ANY
+            })),
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,

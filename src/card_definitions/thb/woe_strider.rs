@@ -17,16 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     action: CostAction::Sacrifice,
                     any: &[CostMatch::OtherKinds(1)],
                 },
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    kinds: 1,
-                    other: true,
-                    tokens: None,
-                    nonland: false,
-                    subtype: None,
-                    source_only: false,
-                    artifact_enchantment_or_token: false,
-                },
+                filter: SacrificeFilter::OTHER_CREATURE,
             }),
             ..ActivationCost::ZERO
         },

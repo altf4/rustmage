@@ -13,19 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     extras: &CardExtras {
-        additional_cost: Some(AdditionalCost {
-            kind: EffectChoiceKind::Sacrifice,
-            filter: SacrificeFilter {
-                kinds: 16,
-                other: false,
-                keywords: Keywords::NONE,
-                nonland: false,
-                source_only: false,
-                tokens: None,
-                subtype: None,
-                artifact_enchantment_or_token: false,
-            },
-        }),
+        additional_cost: Some(AdditionalCost::sacrifice(SacrificeFilter::ARTIFACT)),
         additional_mana_alternative: Some(generic(0)),
         ..CardExtras::EMPTY
     },

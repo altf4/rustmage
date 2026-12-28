@@ -5,16 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const COMBATANT: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const COMBATANT: SacrificeFilter = SacrificeFilter::CREATURE;
 const fn combatant_sacrifice(amount: u16) -> Instruction {
     Instruction::ChooseObjects {
         kind: EffectChoiceKind::SacrificeDeclaredCombatants,

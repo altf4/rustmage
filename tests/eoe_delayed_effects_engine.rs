@@ -346,13 +346,7 @@ const VAULT: CardRules = CardRules {
                 kind: EffectChoiceKind::Sacrifice,
                 filter: SacrificeFilter {
                     kinds: 16,
-                    other: true,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    ..SacrificeFilter::OTHER_CREATURE
                 },
             }),
             ..ActivationCost::ZERO

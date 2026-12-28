@@ -5,16 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const NO_FILTER: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const NO_FILTER: SacrificeFilter = SacrificeFilter::ANY;
 const ANIMATOR: CardRules = CardRules {
     effect: Effect::Creature(0, 3),
     static_groups: &[StaticAbilityGroup {

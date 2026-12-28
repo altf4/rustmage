@@ -4,14 +4,8 @@ use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const NONLAND: SacrificeFilter = SacrificeFilter {
-    artifact_enchantment_or_token: false,
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
     nonland: true,
-    other: false,
-    tokens: None,
-    subtype: None,
+    ..SacrificeFilter::ANY
 };
 const USURPER: CardRules = CardRules {
     effect: Effect::Creature(4, 4),

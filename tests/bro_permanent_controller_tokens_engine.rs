@@ -130,16 +130,7 @@ fn additional_sacrifice_freezes_power_for_target_and_player_damage() {
     use rustmage_core::cards::authored::CardExtras;
     const COST: AdditionalCost = AdditionalCost {
         kind: EffectChoiceKind::Sacrifice,
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 1,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
+        filter: SacrificeFilter::CREATURE,
     };
     const NESTED: AmountValue =
         AmountValue::Sum(&[AmountValue::Fixed(1), AmountValue::SacrificeCostPower]);

@@ -1,12 +1,6 @@
 const CAST_SACRIFICE: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
     kinds: 1 | 32,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
+    ..SacrificeFilter::ANY
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -41,10 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     extras: &CardExtras {
-        additional_cost: Some(AdditionalCost {
-            kind: EffectChoiceKind::Sacrifice,
-            filter: CAST_SACRIFICE,
-        }),
+        additional_cost: Some(AdditionalCost::sacrifice(CAST_SACRIFICE)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

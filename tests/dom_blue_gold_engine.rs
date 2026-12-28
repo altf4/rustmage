@@ -150,16 +150,7 @@ fn historic_library_filter_keeps_eligibility_private_and_accepts_legendary_land(
     }
 }
 
-const HISTORIC_HAND_FILTER: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const HISTORIC_HAND_FILTER: SacrificeFilter = SacrificeFilter::ANY;
 
 const HISTORIC_DISCARD: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

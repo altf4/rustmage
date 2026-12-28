@@ -288,16 +288,7 @@ fn a_targeted_copy_uses_its_own_controller_and_bottoms_every_exile_when_no_card_
     assert!(game.observe(copier).resolution_free_casts.is_none());
 }
 
-const GRAVE_CARDS: SacrificeFilter = SacrificeFilter {
-    kinds: 0,
-    keywords: Keywords::NONE,
-    source_only: false,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const GRAVE_CARDS: SacrificeFilter = SacrificeFilter::ANY;
 const CAST_CHAPTER: &[Instruction] = &[
     Instruction::RememberSourceLinkedExiles,
     Instruction::GrantExiledResultAnyColorCastTo(PlayerSet::Controller),

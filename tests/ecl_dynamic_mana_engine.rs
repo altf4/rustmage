@@ -81,16 +81,7 @@ const OTHERS: StatValue = StatValue::Count(CountFilter {
     other: true,
     cards_only: false,
 });
-const FILTER: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: true,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const FILTER: SacrificeFilter = SacrificeFilter::OTHER_CREATURE;
 fn direct(card: CardId, payment: Mana, production: Mana) -> Action {
     Action::ActivateMana {
         card,

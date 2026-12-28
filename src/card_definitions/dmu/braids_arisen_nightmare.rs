@@ -11,13 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::MaySacrificeRememberCardTypes {
                 filter: SacrificeFilter {
                     kinds: 1 | 2 | 16 | 32 | 64,
-                    keywords: Keywords::NONE,
-                    nonland: false,
-                    source_only: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    ..SacrificeFilter::ANY
                 },
                 skip: 3,
             },

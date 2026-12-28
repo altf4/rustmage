@@ -11,19 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             colored: [0, 0, 0, 0, 0, 0],
             generic: 1,
             alternatives: &[],
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    artifact_enchantment_or_token: false,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 16,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    subtype: Some("Food"),
-                },
-            }),
+            additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
+                subtype: Some("Food"),
+                ..SacrificeFilter::ARTIFACT
+            })),
             mana_component: true,
             tap: false,
             sacrifice: false,

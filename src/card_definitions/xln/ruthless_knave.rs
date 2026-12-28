@@ -18,22 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 colored: [0, 0, 1, 0, 0, 0],
                 generic: 2,
                 mana_component: true,
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::Sacrifice,
-                    filter: SacrificeFilter {
-                        kinds: 1,
-                        ..SacrificeFilter {
-                            keywords: Keywords::NONE,
-                            source_only: false,
-                            kinds: 0,
-                            nonland: false,
-                            other: false,
-                            tokens: None,
-                            artifact_enchantment_or_token: false,
-                            subtype: None,
-                        }
-                    },
-                }),
+                additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
                 ..ActivationCost::ZERO
             },
             program: &[Instruction::create_tokens(Card::from_catalogue_id(5302), 2)],
@@ -45,16 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: EffectChoiceKind::SacrificePermanents(3),
                     filter: SacrificeFilter {
                         subtype: Some("Treasure"),
-                        ..SacrificeFilter {
-                            keywords: Keywords::NONE,
-                            source_only: false,
-                            kinds: 0,
-                            nonland: false,
-                            other: false,
-                            tokens: None,
-                            artifact_enchantment_or_token: false,
-                            subtype: None,
-                        }
+                        ..SacrificeFilter::ANY
                     },
                 }),
                 ..ActivationCost::ZERO

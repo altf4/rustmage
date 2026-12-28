@@ -112,16 +112,7 @@ fn choose_opposing_permanents_for_counters(audit: &mut Audit) {
         Instruction::ChooseObjects {
             kind: EffectChoiceKind::RememberOpposingPermanentsWithoutKinds(32),
             players: PlayerSet::Controller,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::ANY,
             amount: 4,
             optional_skip: None,
         },
@@ -244,14 +235,8 @@ pub(super) fn exercise_nested_sacrifice_mana(audit: &mut Audit) {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::Sacrifice,
                     filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
                         subtype: Some("Goblin"),
+                        ..SacrificeFilter::ANY
                     },
                 }),
                 ..ActivationCost::ZERO

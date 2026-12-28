@@ -8,13 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 players: PlayerSet::Opponent,
                 filter: SacrificeFilter {
                     kinds: 1 | 64,
-                    artifact_enchantment_or_token: false,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    subtype: None,
+                    ..SacrificeFilter::ANY
                 },
                 amount: 1,
                 optional_skip: None,
@@ -23,16 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnGraveyardToHand { kinds: 1 | 64 },
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    artifact_enchantment_or_token: false,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ANY,
                 amount: 1,
                 optional_skip: None,
             },

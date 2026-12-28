@@ -1,12 +1,6 @@
 const SNAIL: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
     subtype: Some("Snail"),
+    ..SacrificeFilter::ANY
 };
 const SNAIL_PRESENT: StepGuard = StepGuard::Expression {
     value: StatValue::Count(CountFilter {
@@ -63,10 +57,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cost: ActivationCost {
             colored: [0, 1, 1, 1, 0, 0],
             mana_component: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SNAIL,
-            }),
+            additional: Some(AdditionalCost::sacrifice(SNAIL)),
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,

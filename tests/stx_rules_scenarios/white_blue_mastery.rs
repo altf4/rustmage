@@ -213,13 +213,7 @@ const GROUP_ALTERNATIVE: CardRules = CardRules {
             count: 4,
             filter: SacrificeFilter {
                 keywords: Keywords::FLYING,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
+                ..SacrificeFilter::CREATURE
             },
         }],
     }],
@@ -386,16 +380,7 @@ fn alternative_materials_still_require_the_guard_and_cost_modifiers() {
                 guard: &StepGuard::ControlsPermanentSubtypeAny(&["Swamp"]),
                 payment: &AdditionalCost {
                     kind: EffectChoiceKind::PayLife(4),
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::ANY,
                 },
             }],
         }],

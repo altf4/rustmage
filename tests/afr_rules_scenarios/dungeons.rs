@@ -379,14 +379,8 @@ mod room_effects {
         &[Instruction::PreventTargetAttackUntilNextTurn],
     )]);
     const ARTIFACT_CREATURE_LAND: SacrificeFilter = SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
         kinds: 16 | 1 | 2,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
+        ..SacrificeFilter::ANY
     };
     const GROUP_SACRIFICE: CardRules = chamber(&[room(
         TargetPlan::NONE,

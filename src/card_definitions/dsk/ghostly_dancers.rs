@@ -1,16 +1,5 @@
 use crate::engine::{RoomOperation, RoomSelection};
 
-const ENCHANTMENT_RETURN: SacrificeFilter = SacrificeFilter {
-    kinds: 0,
-    keywords: Keywords::NONE,
-    source_only: false,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 5),
     keywords: Keywords::FLYING,
@@ -27,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ReturnGraveyardToHand { kinds: 32 },
                     players: PlayerSet::Controller,
-                    filter: ENCHANTMENT_RETURN,
+                    filter: SacrificeFilter::ANY,
                     amount: 1,
                     optional_skip: Some(1),
                 },
@@ -40,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ReturnGraveyardToHand { kinds: 32 },
                     players: PlayerSet::Controller,
-                    filter: ENCHANTMENT_RETURN,
+                    filter: SacrificeFilter::ANY,
                     amount: 1,
                     optional_skip: None,
                 },

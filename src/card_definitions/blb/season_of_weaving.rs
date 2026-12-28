@@ -4,16 +4,7 @@ const CHOOSE: Instruction = Instruction::ChooseObjects {
         require_battlefield_source: false,
     },
     players: PlayerSet::Controller,
-    filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 1 | 16,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
+    filter: SacrificeFilter::ARTIFACT_OR_CREATURE,
     amount: 1,
     optional_skip: None,
 };

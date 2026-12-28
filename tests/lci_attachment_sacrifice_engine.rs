@@ -5,16 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
-const ANY_PERMANENT: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ANY_PERMANENT: SacrificeFilter = SacrificeFilter::ANY;
 const CREATURE: TargetRule = TargetRule::Object {
     zone: TargetZone::Battlefield,
     kinds: 1,

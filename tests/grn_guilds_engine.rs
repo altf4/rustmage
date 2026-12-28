@@ -344,16 +344,7 @@ const OWN_LAND_TO_TOP: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::PutOwnedGraveyardCardOnTop { kinds: 2 },
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
-                    other: false,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ANY,
                 amount: 1,
                 optional_skip: Some(0),
             },
@@ -739,16 +730,7 @@ fn either_seat_can_pay_to_remove_an_exact_sources_abilities_at_instant_speed() {
     }
 }
 
-const RETURN_MAXIMUM_FILTER: SacrificeFilter = SacrificeFilter {
-    kinds: 0,
-    keywords: Keywords::NONE,
-    other: false,
-    source_only: false,
-    nonland: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const RETURN_MAXIMUM_FILTER: SacrificeFilter = SacrificeFilter::ANY;
 
 const fn return_maximum_then_discard(players: PlayerSet) -> CardRules {
     let program = match players {

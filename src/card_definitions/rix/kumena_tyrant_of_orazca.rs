@@ -14,14 +14,9 @@ const fn merfolk(amount: u32, other: bool) -> AdditionalCost {
     AdditionalCost {
         kind: EffectChoiceKind::TapPermanents(amount),
         filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 0,
-            nonland: false,
             other,
-            tokens: None,
-            artifact_enchantment_or_token: false,
             subtype: Some("Merfolk"),
+            ..SacrificeFilter::ANY
         },
     }
 }

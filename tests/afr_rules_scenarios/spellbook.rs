@@ -648,14 +648,8 @@ const GRAVE_COST: &[StaticAbilityGroup] = &[
                 additional: AdditionalCost {
                     kind: EffectChoiceKind::ExileGraveyardCards(4),
                     filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
                         kinds: 12,
-                        nonland: false,
-                        other: true,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
+                        ..SacrificeFilter::OTHER_CREATURE
                     },
                 },
             },

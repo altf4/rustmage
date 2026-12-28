@@ -29,16 +29,7 @@ const LOSE: Instruction = Instruction::LoseLife(PlayerSet::Targeted, 1);
 const SACRIFICE: Instruction = Instruction::ChooseObjects {
     kind: EffectChoiceKind::Sacrifice,
     players: PlayerSet::Targeted,
-    filter: SacrificeFilter {
-        kinds: 1,
-        subtype: None,
-        keywords: Keywords::NONE,
-        other: false,
-        source_only: false,
-        nonland: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-    },
+    filter: SacrificeFilter::CREATURE,
     amount: 1,
     optional_skip: None,
 };

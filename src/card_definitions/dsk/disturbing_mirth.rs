@@ -1,13 +1,7 @@
 // Directly authored from the paired Oracle and pinned XMage sources.
 const OTHER_ENCHANTMENT_OR_CREATURE: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
     kinds: 1 | 32,
-    nonland: false,
-    other: true,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
+    ..SacrificeFilter::OTHER_CREATURE
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -20,10 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::MayPayCosts {
                     costs: &[ResolutionCost {
                         objects: Some(ResolutionObjectCost {
-                            cost: AdditionalCost {
-                                kind: EffectChoiceKind::Sacrifice,
-                                filter: OTHER_ENCHANTMENT_OR_CREATURE,
-                            },
+                            cost: AdditionalCost::sacrifice(OTHER_ENCHANTMENT_OR_CREATURE),
                             count: 1,
                         }),
                         ..ResolutionCost::FREE

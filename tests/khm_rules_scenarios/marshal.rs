@@ -3,16 +3,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const OTHER: SacrificeFilter = SacrificeFilter {
-    kinds: 1,
-    keywords: Keywords::NONE,
-    source_only: false,
-    nonland: false,
-    other: true,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const OTHER: SacrificeFilter = SacrificeFilter::OTHER_CREATURE;
 const MARSHAL: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::FLYING,

@@ -1,14 +1,5 @@
 // Complete typed behavior from the pinned Oracle and XMage implementation.
-const OTHER_CREATURE: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: true,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const OTHER_CREATURE: SacrificeFilter = SacrificeFilter::OTHER_CREATURE;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 5),
@@ -35,10 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         origin: ActivationOrigin::Battlefield,
         cycling: false,
         cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: OTHER_CREATURE,
-            }),
+            additional: Some(AdditionalCost::sacrifice(OTHER_CREATURE)),
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,

@@ -592,16 +592,7 @@ fn future_behold_witness_cannot_be_invented_by_a_free_zero_total_mana_child() {
 fn a_linked_sacrifice_witness_must_return_before_the_proposal_even_with_a_tax() {
     const COST: AdditionalCost = AdditionalCost {
         kind: EffectChoiceKind::SacrificeRange { minimum: 1 },
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 1,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
+        filter: SacrificeFilter::CREATURE,
     };
     const S: CardRules = CardRules {
         effect: Effect::Permanent,
@@ -825,16 +816,7 @@ fn symbol_group_replacement_context_keeps_the_already_closed_mana_window() {
             color: ChoiceColor::Green,
             minimum: 1,
         },
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 0,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
+        filter: SacrificeFilter::ANY,
     };
     assert!(!g.can_fund_symbol_cost_group(goal, purpose, cost, source, &[g.object_ref(material)]));
 }

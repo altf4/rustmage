@@ -51,12 +51,7 @@ const TROLL: CardRules = CardRules {
                 filter: SacrificeFilter {
                     kinds: 32,
                     subtype: Some("Aura"),
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::ANY
                 },
             }),
             ..ActivationCost::ZERO
