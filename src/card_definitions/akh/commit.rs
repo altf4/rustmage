@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetRule::Spell,
             TargetRule::Object {
                 zone: TargetZone::Battlefield,
-                kinds: PERMANENT_KINDS,
+                kinds: 0,
                 relation: -1,
                 other: false,
                 nonland: true,
@@ -15,5 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ])),
         &[Instruction::OwnerLibraryNthFromTop(2)],
     ),
+    extras: &CardExtras {
+        split_parent: Some(Card::from_catalogue_id(17557)),
+        ..CardExtras::EMPTY
+    },
     ..CardRules::EMPTY
 };

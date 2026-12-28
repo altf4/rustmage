@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Object {
             zone: TargetZone::Battlefield,
-            kinds: PERMANENT_KINDS,
+            kinds: 0,
             relation: 1,
             other: false,
             nonland: true,

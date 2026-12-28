@@ -4,6 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::ShuffleHandsAndGraveyardsThenDraw(7)],
     ),
     extras: &CardExtras {
+        split_parent: Some(Card::from_catalogue_id(17557)),
         aftermath: true,
         ..CardExtras::EMPTY
     },

@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     extras: &CardExtras {
-        entry_copy: Some(&EntryCopySpec {
+        entry_copy: Some(EntryCopySpec {
             filters: &[BattlefieldFilter {
                 kinds: 1,
                 relation: -1,
