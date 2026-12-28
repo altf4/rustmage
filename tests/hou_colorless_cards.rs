@@ -246,8 +246,12 @@ fn the_five_colored_deserts_offer_independent_colorless_life_and_sacrifice_costs
         let mut at_instant = game.clone();
         act(&mut at_instant, Action::Pass);
         act(&mut at_instant, Action::Pass);
+        assert_eq!(at_instant.state.step, Step::BeginCombat);
+        at_instant.state.players[PLAYER.index()].mana = [8; 6];
         if matches!(name, "Hashep Oasis" | "Ifnir Deadlands" | "Shefet Dunes") {
             reject(&mut at_instant, announce_ability(desert, 2));
+        } else {
+            act(&mut at_instant, announce_ability(desert, 2));
         }
         activate(&mut game, desert, 2, target, Some(desert));
         assert_eq!(game.object_view(desert).zone, Zone::Graveyard);
@@ -294,16 +298,26 @@ fn wall_uses_either_exact_desert_zone_and_excludes_creatures_and_battles_as_targ
             Zone::Battlefield,
         );
         game.state.objects[walker as usize].counters.loyalty = 4;
+        let battle = put(
+            &mut game,
+            OPPONENT,
+            "Invasion of Belenon",
+            Zone::Battlefield,
+        );
+        game.add_counter(battle, CounterKind::Defense, 5);
+        game.set_battle_protector(game.object_ref(battle), PLAYER);
         reject(&mut game, announce_ability(wall, 0));
         assert_eq!(game.object_view(their_desert).zone, zone);
         let desert = put(&mut game, PLAYER, "Scavenger Grounds", zone);
         act(&mut game, announce_ability(wall, 0));
-        reject(
-            &mut game,
-            Action::ChooseTarget {
-                target: Target::Card(other),
-            },
-        );
+        for illegal in [other, battle] {
+            reject(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Card(illegal),
+                },
+            );
+        }
         act(
             &mut game,
             Action::ChooseTarget {
