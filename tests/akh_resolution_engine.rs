@@ -327,3 +327,92 @@ fn scaled_positive_counter_placement_cannot_be_offered_under_solemnity() {
     assert_eq!(game.state.pending, Pending::Priority);
     assert_eq!(game.object_view(creature).counters.get(CounterKind::MinusOne), 0);
 }
+
+#[test]
+fn unrelated_token_copy_does_not_reapply_embalm_exceptions_to_a_new_donor() {
+    let _rules =
+        fixture_rules::activate(&[(Card::from_name("Mirror Image").unwrap(), &EMBALM_COPY)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let card = put(&mut game, player, "Mirror Image", Zone::Graveyard);
+    let donor = put(&mut game, player, "Gigantosaurus", Zone::Battlefield);
+    enter_embalm_copy(&mut game, card);
+    let initial = game.observe(player).entry_copy.unwrap();
+    assert!(initial.embalmed);
+    act(&mut game, Action::ChooseEntryCopy { object: None });
+    settle(&mut game);
+    let embalmed = game.controlled_token_ids(player).next().unwrap();
+    assert_eq!(game.object_mana_value(embalmed), 0);
+    assert!(game.object_view(embalmed).has_subtype("Zombie"));
+
+    let spell = put(&mut game, player, "Quasiduplicate", Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(embalmed)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let copied = game.observe(player).entry_copy.unwrap();
+    assert!(!copied.embalmed);
+    let object = Some(game.object_ref(donor));
+    act(&mut game, Action::ChooseEntryCopy { object });
+    settle(&mut game);
+    let token = game
+        .controlled_token_ids(player)
+        .find(|id| *id != embalmed)
+        .unwrap();
+    let view = game.object_view(token);
+    assert_eq!(view.colors, 1 << ChoiceColor::Green.index());
+    assert!(view.has_subtype("Dinosaur"));
+    assert!(!view.has_subtype("Zombie"));
+    assert_eq!(game.object_mana_value(token), 5);
+}
+
+#[test]
+fn doubled_embalm_entrants_each_keep_copiable_exceptions() {
+    let _rules =
+        fixture_rules::activate(&[(Card::from_name("Mirror Image").unwrap(), &EMBALM_COPY)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let card = put(&mut game, player, "Mirror Image", Zone::Graveyard);
+    let donor = put(&mut game, player, "Gigantosaurus", Zone::Battlefield);
+    put(&mut game, player, "Doubling Season", Zone::Battlefield);
+    enter_embalm_copy(&mut game, card);
+
+    let donor_ref = game.object_ref(donor);
+    let first = game.observe(player).entry_copy.unwrap();
+    assert!(first.embalmed);
+    act(
+        &mut game,
+        Action::ChooseEntryCopy {
+            object: Some(donor_ref),
+        },
+    );
+    let second = game.observe(player).entry_copy.unwrap();
+    assert_ne!(first.entrant, second.entrant);
+    assert!(second.embalmed);
+    assert!(
+        !second
+            .candidates
+            .iter()
+            .any(|candidate| candidate.card == first.entrant.card)
+    );
+    act(
+        &mut game,
+        Action::ChooseEntryCopy {
+            object: Some(donor_ref),
+        },
+    );
+    settle(&mut game);
+
+    let tokens: Vec<_> = game.controlled_token_ids(player).collect();
+    assert_eq!(tokens.len(), 2);
+    let spell = put(&mut game, player, "Quasiduplicate", Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(tokens[0])));
+    settle(&mut game);
+    assert_eq!(game.controlled_token_ids(player).count(), 4);
+    for token in game.controlled_token_ids(player) {
+        let view = game.object_view(token);
+        assert_eq!(view.colors, 1 << ChoiceColor::White.index());
+        assert!(view.has_subtype("Dinosaur"));
+        assert!(view.has_subtype("Zombie"));
+        assert_eq!(game.object_mana_value(token), 0);
+    }
+}
