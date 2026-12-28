@@ -8402,6 +8402,11 @@ pub enum Instruction {
         kind: CounterKind,
         amount: AmountValue,
     },
+    SacrificeOrLoseLife {
+        players: PlayerSet,
+        filter: SacrificeFilter,
+        life: u16,
+    },
     MaySacrificeOrLoseLife {
         players: PlayerSet,
         filter: SacrificeFilter,

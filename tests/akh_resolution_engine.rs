@@ -209,3 +209,48 @@ fn graveyard_recovery_uses_current_power_in_that_zone() {
     assert_eq!(game.object_view(goyf).zone, Zone::Graveyard);
     assert_eq!(game.object_view(bear).zone, Zone::Hand);
 }
+
+const CRUEL: CardRules = CardRules {
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::SacrificeOrLoseLife {
+        players: PlayerSet::Opponent,
+        filter: SacrificeFilter {
+            keywords: Keywords::NONE,
+            source_only: false,
+            kinds: 1 | 64,
+            nonland: false,
+            other: false,
+            tokens: None,
+            artifact_enchantment_or_token: false,
+            subtype: None,
+        },
+        life: 5,
+    }]),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn life_loss_fallback_cannot_be_chosen_over_a_legal_sacrifice() {
+    let spell = Card::from_name("Divination").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &CRUEL)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let cruelty = spawn(&mut game, player, spell, Zone::Hand);
+    let land = put(&mut game, opponent, "Forest", Zone::Battlefield);
+    cast(&mut game, cruelty, None);
+    let mut no_creature = game.clone();
+    settle(&mut no_creature);
+    assert_eq!(no_creature.state.players[opponent.index()].life, 15);
+
+    let bear = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.actor(), Some(opponent));
+    reject(&mut game, Action::DeclineEffectPayment);
+    let land = game.object_ref(land);
+    reject(&mut game, Action::ChooseEffectObject { object: land });
+    let object = game.object_ref(bear);
+    act(&mut game, Action::ChooseEffectObject { object });
+    assert_eq!(game.object_view(bear).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[opponent.index()].life, 20);
+}

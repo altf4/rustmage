@@ -14454,7 +14454,8 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::MaySacrificeOrLoseLife {
+                Instruction::SacrificeOrLoseLife { players, filter, life }
+                | Instruction::MaySacrificeOrLoseLife {
                     players,
                     filter,
                     life,
