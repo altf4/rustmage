@@ -5278,6 +5278,10 @@ pub enum Instruction {
     IfCastFromOwnHand {
         skip: usize,
     },
+    /// Require an actual cast from your own hand and another committed cast of Approach.
+    IfRepeatedApproachFromOwnHand {
+        skip: usize,
+    },
     /// Test whether the resolving spell was actually cast in its caster's own main phase.
     IfCastDuringYourMainPhase {
         skip: usize,
@@ -9945,6 +9949,8 @@ pub enum Instruction {
     OwnerLibraryNthFromTop(u16),
     /// Put the exact live source in its owner’s library below its top two cards.
     PutSourceThirdFromTop,
+    /// Put this exact stack card at the given one-based position or on the bottom.
+    PutStackSourceNthFromTop(u16),
     /// Put this exact graveyard source below the first card of its owner’s library.
     PutGraveyardSourceSecondFromTop,
     /// Move this same graveyard incarnation below the first n - 1 library cards.
@@ -14260,6 +14266,7 @@ pub enum TriggerCondition {
     Ward,
     /// The first spell or ability its controller has targeted this exact permanent with this turn.
     FirstTargetedByController,
+    FirstTargetedByEitherPlayer,
     SelfTargeted {
         relation: CastRelation,
         spells_only: bool,

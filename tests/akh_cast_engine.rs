@@ -106,3 +106,45 @@ fn graveyard_discount_pays_for_embalm_and_only_your_creature_activations() {
     assert_eq!(copy.colors, 1);
     assert!(copy.has_subtype("Zombie") && copy.keywords.contains(Keywords::FLYING));
 }
+
+
+const APPROACH: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::IfRepeatedApproachFromOwnHand { skip: 2 },
+            Instruction::WinGame,
+            Instruction::Skip(2),
+            Instruction::PutStackSourceNthFromTop(7),
+            Instruction::GainLife(PlayerSet::Controller, 7),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_countered_approach_still_enables_a_later_cast_from_hand() {
+    let player = Player::P0;
+    let spell = Card::from_name("Divination").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &APPROACH)]);
+    let mut game = scenario(player);
+    let first = spawn(&mut game, player, spell, Zone::Hand);
+    let second = spawn(&mut game, player, spell, Zone::Hand);
+    let counter = put(&mut game, player.other(), "Counterspell", Zone::Hand);
+    cast(&mut game, first, None);
+
+    let mut no_counter = game.clone();
+    settle(&mut no_counter);
+    assert_eq!(no_counter.outcome(), None);
+    assert_eq!(no_counter.state.players[player.index()].life, 27);
+    assert_eq!(no_counter.state.players[player.index()].library[2], first);
+
+    act(&mut game, Action::Pass);
+    cast(&mut game, counter, Some(Target::Spell(first)));
+    settle(&mut game);
+    assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[player.index()].life, 20);
+    cast(&mut game, second, None);
+    settle(&mut game);
+    assert_eq!(game.outcome(), Some(Outcome::Winner(player)));
+}

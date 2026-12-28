@@ -1845,6 +1845,7 @@ impl Game {
                     | TriggerCondition::Ward
                     | TriggerCondition::SelfTargeted { .. }
                     | TriggerCondition::FirstTargetedByController
+                    | TriggerCondition::FirstTargetedByEitherPlayer
                     | TriggerCondition::CardDrawn { .. }
                     | TriggerCondition::FirstCardDrawnInOwnDrawStep
                     | TriggerCondition::RevealedFirstDraw
@@ -9010,6 +9011,15 @@ impl Game {
                     Zone::Battlefield,
                     LibraryDestination::NthFromTop(3),
                 ),
+                Instruction::PutStackSourceNthFromTop(n) => {
+                    if !item.is_copy {
+                        self.put_source_at_library_position(
+                            &item,
+                            Zone::Stack,
+                            LibraryDestination::NthFromTop(n),
+                        );
+                    }
+                }
                 Instruction::PutGraveyardSourceNthFromTop(n) => self
                     .put_source_at_library_position(
                         &item,
@@ -10375,6 +10385,9 @@ impl Game {
                     {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
+                }
+                Instruction::IfRepeatedApproachFromOwnHand { skip } => {
+                    self.state.active_resolution_mut().pc += skip;
                 }
                 Instruction::IfCastDuringYourMainPhase { skip } => {
                     if item.is_copy

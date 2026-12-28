@@ -49,3 +49,39 @@ fn tapped_creature_loss_counts_at_resolution() {
     assert_eq!(game.state.players[player.index()].life, 20);
     assert_eq!(game.state.players[player.other().index()].life, 19);
 }
+
+
+const GLYPH: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::FirstTargetedByEitherPlayer,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::CounterRelated],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn first_targeting_from_either_seat_counters_only_that_stack_item() {
+    let player = Player::P0;
+    let creature = Card::from_name("Grizzly Bears").unwrap();
+    let _rules = fixture_rules::activate(&[(creature, &GLYPH)]);
+    for first_actor in [player, player.other()] {
+        let mut game = scenario(player);
+        let glyph = spawn(&mut game, player, creature, Zone::Battlefield);
+        let first = put(&mut game, first_actor, "Giant Growth", Zone::Hand);
+        let second = put(&mut game, first_actor.other(), "Giant Growth", Zone::Hand);
+        if first_actor != player {
+            act(&mut game, Action::Pass);
+        }
+        cast(&mut game, first, Some(Target::Card(glyph)));
+        settle(&mut game);
+        assert_eq!(game.object_view(glyph).stats.power, 2);
+        if game.actor() != Some(first_actor.other()) {
+            act(&mut game, Action::Pass);
+        }
+        cast(&mut game, second, Some(Target::Card(glyph)));
+        settle(&mut game);
+        assert_eq!(game.object_view(glyph).stats.power, 5);
+    }
+}
