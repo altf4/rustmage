@@ -119,6 +119,9 @@ pub enum StaticAbilityFragment {
     ExileCastForZeroOncePerTurn,
     /// Optional fixed mana base for spells the controller can already cast.
     SpellAlternativeManaCost(ManaCost),
+    /// Once per exact provider per turn, use zero for a spell whose mana value
+    /// is no greater than the provider's current number of these counters.
+    CounterLimitedZeroCast(CounterKind),
     /// Independently authorized spells of this subtype may use the fixed mana base.
     SubtypeSpellAlternativeManaCost {
         subtype: &'static str,

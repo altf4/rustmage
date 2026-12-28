@@ -152,3 +152,61 @@ fn a_countered_approach_still_enables_a_later_cast_from_hand() {
     settle(&mut game);
     assert_eq!(game.outcome(), Some(Outcome::Winner(player)));
 }
+
+
+const FORETOLD: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CounterLimitedZeroCast(CounterKind::Time)],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn counter_limited_cast_price_uses_the_exact_provider_once_per_turn() {
+    let player = Player::P0;
+    let foretold = Card::from_name("Mind Stone").unwrap();
+    let _rules = fixture_rules::activate(&[(foretold, &FORETOLD)]);
+    let mut game = scenario(player);
+    let first = spawn(&mut game, player, foretold, Zone::Battlefield);
+    let second = spawn(&mut game, player, foretold, Zone::Battlefield);
+    let first_spell = put(&mut game, player, "Opt", Zone::Hand);
+    let second_spell = put(&mut game, player, "Opt", Zone::Hand);
+    let too_large = put(&mut game, player, "Divination", Zone::Hand);
+    game.state.players[player.index()].mana = [0; 6];
+    game.add_counter(first, CounterKind::Time, 1);
+    game.add_counter(second, CounterKind::Time, 1);
+
+    let zero = |game: &Game, card, provider| Action::AnnounceCounterLimitedZeroCast {
+        object: game.object_ref(card),
+        provider: game.object_ref(provider),
+        face: CastFace::Normal,
+        flash_surcharge: false,
+        origin: PaidCastOrigin::Ordinary,
+    };
+    let too_large_action = zero(&game, too_large, first);
+    reject(&mut game, too_large_action);
+    let first_action = zero(&game, first_spell, first);
+    assert!(game.legal_actions().contains(&first_action));
+    act(&mut game, first_action);
+    if game.legal_actions().contains(&Action::PayCosts) {
+        pay(&mut game);
+    }
+    while game.outcome().is_none() && !game.state.stack.is_empty() {
+        if game.legal_actions().contains(&Action::Decline) {
+            act(&mut game, Action::Decline);
+        } else {
+            act(&mut game, Action::Pass);
+        }
+    }
+
+    let reused = zero(&game, second_spell, first);
+    reject(&mut game, reused);
+    let alternate = zero(&game, second_spell, second);
+    assert!(game.legal_actions().contains(&alternate));
+    game.begin_turn();
+    let fresh = zero(&game, second_spell, first);
+    assert!(game.legal_actions().contains(&fresh));
+}

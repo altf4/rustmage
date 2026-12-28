@@ -888,6 +888,13 @@ define_actions! {
     AnnounceExileForZero { object: ObjectRef, provider: ObjectRef, face: CastFace, flash_surcharge: bool, origin: ExileZeroOrigin },
     // A free alternative with a separate permission to cast from this zone.
     AnnounceFreeWithOrigin { object: ObjectRef, face: CastFace, flash_surcharge: bool, origin: PaidCastOrigin },
+    AnnounceCounterLimitedZeroCast {
+        object: ObjectRef,
+        provider: ObjectRef,
+        face: CastFace,
+        flash_surcharge: bool,
+        origin: PaidCastOrigin,
+    },
     AnnounceCastWithManaAlternative {
         object: ObjectRef,
         provider: ObjectRef,

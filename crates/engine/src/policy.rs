@@ -520,6 +520,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceAirbend { .. }
             | Action::AnnounceExileLife { .. }
             | Action::AnnounceExileForZero { .. }
+            | Action::AnnounceCounterLimitedZeroCast { .. }
             | Action::AnnounceCastWithManaAlternative { .. }
             | Action::AnnouncePrintedManaAndGraveyardExile { .. }
             | Action::AnnouncePrintedManaAlternative { .. }

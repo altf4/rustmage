@@ -6434,6 +6434,7 @@ impl Game {
             | Action::AnnounceCleave { origin, .. }
             | Action::AnnounceMutate { origin, .. }
             | Action::AnnounceWebSlinging { origin, .. }
+            | Action::AnnounceCounterLimitedZeroCast { origin, .. }
             | Action::AnnounceCastWithManaAlternative { origin, .. }
             | Action::AnnounceCastWithEvidenceAlternative { origin, .. }
             | Action::AnnouncePrintedManaAndGraveyardExile { origin, .. }
@@ -6562,6 +6563,7 @@ impl Game {
             | Action::PlayTaxedExileLand { object }
             | Action::AnnounceExileForZero { object, .. }
             | Action::AnnounceFreeWithOrigin { object, .. }
+            | Action::AnnounceCounterLimitedZeroCast { object, .. }
             | Action::AnnounceCastWithManaAlternative { object, .. }
             | Action::AnnouncePrintedManaAndGraveyardExile { object, .. }
             | Action::AnnouncePrintedManaAlternative { object, .. }
@@ -10320,6 +10322,7 @@ impl Game {
                 flash_surcharge,
                 origin,
             ),
+            Action::AnnounceCounterLimitedZeroCast { .. } => return Err(Error::IllegalAction),
             Action::AnnounceCastWithManaAlternative {
                 object,
                 provider,
