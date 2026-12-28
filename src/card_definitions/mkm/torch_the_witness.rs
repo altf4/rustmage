@@ -6,7 +6,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 AmountValue::ChosenX,
                 AmountValue::ChosenX,
             ])),
-            Instruction::IfNoExcessDamage { skip: 1 },
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::ExcessDamage,
+                minimum: 1,
+                skip: 1,
+            },
             Instruction::create_tokens(Card(5296), 1),
         ],
     ),

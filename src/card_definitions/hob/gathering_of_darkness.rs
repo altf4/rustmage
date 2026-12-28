@@ -16,8 +16,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::ReturnToHand,
-            Instruction::EnsureGoblinArmy,
-            Instruction::AmassGoblins(3),
+            Instruction::ensure_army(Card::GoblinArmyToken),
+            Instruction::amass(&["Goblin"], 3),
         ],
     ),
     ..CardRules::EMPTY

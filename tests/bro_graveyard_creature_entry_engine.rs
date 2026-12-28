@@ -10,7 +10,7 @@ const WATCHER: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::May { skip: 1 },
-            Instruction::AttachSourceToEntering,
+            Instruction::AttachSourceTo(AttachmentRecipient::Entering),
         ],
     }],
     ..CardRules::EMPTY

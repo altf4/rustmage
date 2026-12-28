@@ -8,7 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 one_or_more: true,
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::DamageDiscardAmount(PlayerSet::Opponent)],
+            program: &[Instruction::DamagePlayers(
+                PlayerSet::Opponent,
+                AmountValue::DiscardEventAmount,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfCycled,

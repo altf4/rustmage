@@ -5,9 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OtherCreatureEntersYou,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowResolved {
+        program: &[Instruction::Grow {
             subject: Subject::Source,
-            value: ResolvedStatValue::EnteringPower,
+            amount: AmountValue::EnteringPower,
             power: 1,
             toughness: 0,
         }],

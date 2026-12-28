@@ -18,9 +18,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowResolved {
+        program: &[Instruction::Grow {
             subject: Subject::Source,
-            value: ResolvedStatValue::Stat(StatValue::ControllerLife),
+            amount: AmountValue::Stat(StatValue::ControllerLife),
             power: 1,
             toughness: 1,
         }],

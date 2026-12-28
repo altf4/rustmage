@@ -4,7 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Creature),
         &[
             Instruction::DamageForExcess(AmountValue::ColorsSpent),
-            Instruction::ExileExcessPlay { next_turn: true },
+            Instruction::ExileTopPlay {
+                player: PlayerSet::Controller,
+                amount: AmountValue::ExcessDamage,
+                next_turn: true,
+            },
         ],
     ),
     ..CardRules::EMPTY

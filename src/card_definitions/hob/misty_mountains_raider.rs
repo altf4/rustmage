@@ -7,7 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::EnsureGoblinArmy, Instruction::AmassGoblins(2)],
+        program: &[
+            Instruction::ensure_army(Card::GoblinArmyToken),
+            Instruction::amass(&["Goblin"], 2),
+        ],
     }],
     ..CardRules::EMPTY
 };

@@ -10,7 +10,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ])),
         &[
             Instruction::DamageForExcess(AmountValue::Fixed(5)),
-            Instruction::RememberExcessDamage,
             Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
@@ -19,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     reveal: false,
                     remainder: LibraryRemainder::BottomRandom,
                 },
-                look: LibraryLook::Amount(AmountValue::RememberedCount),
+                look: LibraryLook::Amount(AmountValue::ExcessDamage),
                 destination: LibraryPickDestination::ExilePlayThisTurn,
                 public: false,
                 maximum_mana_value: None,

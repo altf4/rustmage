@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ManifestDread,
-            Instruction::AttachSourceToLastManifested,
+            Instruction::AttachSourceTo(AttachmentRecipient::LastManifested),
         ],
     }],
     activated: &[ActivatedAbility {

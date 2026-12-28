@@ -22,7 +22,7 @@ const KATANA: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::AttachSourceToEntering],
+            program: &[Instruction::AttachSourceTo(AttachmentRecipient::Entering)],
         },
     ],
     ..CardRules::EMPTY

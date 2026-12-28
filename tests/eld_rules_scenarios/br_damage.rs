@@ -112,7 +112,10 @@ fn recipient_color_checks_follow_redirection_and_only_positive_damage() {
         effect: Effect::Spell(
             one(TargetRule::Any),
             &[
-                Instruction::DamageRememberPermanents(4),
+                Instruction::DamageRemember {
+                    amount: AmountValue::Fixed(4),
+                    record: DamageRecord::Permanents,
+                },
                 Instruction::IfDealtDamageToPermanentWithoutColor {
                     color: ChoiceColor::Red,
                     skip: 1,

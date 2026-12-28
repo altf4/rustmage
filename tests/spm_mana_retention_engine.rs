@@ -345,7 +345,10 @@ const FIGHT: CardRules = CardRules {
                 source: 0,
                 recipient: 1,
             },
-            Instruction::AddExcessDamageMana(ChoiceColor::Red),
+            Instruction::AddManaScaled {
+                color: ChoiceColor::Red,
+                amount: AmountValue::ExcessDamage,
+            },
             Instruction::RetainManaColorThisTurn(ChoiceColor::Red),
         ],
     ),
@@ -407,7 +410,7 @@ fn excess_life_accounts_for_existing_marked_damage() {
             TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
             &[
                 Instruction::DamageForExcess(AmountValue::Fixed(4)),
-                Instruction::GainExcessDamageLife,
+                Instruction::GainLife(PlayerSet::Controller, AmountValue::ExcessDamage),
             ],
         ),
         ..CardRules::EMPTY

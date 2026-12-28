@@ -71,11 +71,10 @@ pub(super) struct OptionalWheel {
     pub shuffle: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct RememberedDamage {
     pub permanents: Option<legality_work::Rows<ObjectRef>>,
-    pub creatures_only: bool,
-    pub permanent_subtype: Option<&'static str>,
+    pub record: crate::cards::DamageRecord,
     /// Union of colors missing from at least one permanent that took damage.
     pub missing_colors: u8,
     pub players: u8,
@@ -97,6 +96,8 @@ pub(super) struct ResolutionFacts {
     pub targets: legality_work::Rows<TargetFacts>,
     pub copy_targets: legality_work::Rows<(ObjectRef, Option<CopyRecipe>)>,
     pub damage: Option<RememberedDamage>,
+    /// Exact source, recipient and lethal threshold for this resolution's tracked damage.
+    pub excess: Option<Box<combat_allocations::ExcessDamage>>,
     pub creature_destruction_power: Option<Box<CreatureDestructionPower>>,
     pub revealed_library_batch: Option<SharedVec<ObjectRef>>,
     pub revealed_library_life: Option<Box<library_life::RevealedLibraryLife>>,
@@ -6397,20 +6398,13 @@ impl Game {
         let reads_target_card = program.iter().any(|instruction| {
             matches!(
                 instruction,
-                Instruction::EnsureGoblinArmyFor(PlayerSet::TargetController)
-                    | Instruction::EnsureArmy {
-                        player: PlayerSet::TargetController,
-                        ..
-                    }
-                    | Instruction::Amass {
-                        player: PlayerSet::TargetController,
-                        ..
-                    }
-                    | Instruction::AmassGoblinsScaled {
-                        player: PlayerSet::TargetController,
-                        ..
-                    }
-                    | Instruction::DrawIfTargetController
+                Instruction::EnsureArmy {
+                    player: PlayerSet::TargetController,
+                    ..
+                } | Instruction::Amass {
+                    player: PlayerSet::TargetController,
+                    ..
+                } | Instruction::DrawIfTargetController
                     | Instruction::SacrificeDiscardOrLoseLifeFor {
                         player: PlayerSet::TargetController,
                         ..
@@ -6736,6 +6730,28 @@ impl Game {
                 .is_some_and(|player| {
                     self.library_search_prohibited(item.controller, player, player)
                 })
+    }
+
+    fn amassing_player(&self, set: PlayerSet, item: &SpellView) -> Option<Player> {
+        let mut recipients = self.program_players(set, item);
+        let player = recipients.next();
+        assert!(
+            recipients.next().is_none(),
+            "one amassing player per instruction"
+        );
+        player
+    }
+
+    pub(super) fn begin_damage_record(&mut self, record: crate::cards::DamageRecord) -> u64 {
+        let resolution = self.state.active_resolution_mut();
+        resolution.facts.get_or_insert_with(Default::default).damage = Some(RememberedDamage {
+            record,
+            permanents: (record != crate::cards::DamageRecord::Players).then(Default::default),
+            missing_colors: 0,
+            players: 0,
+            amount: 0,
+        });
+        resolution.item.id
     }
 
     pub(super) fn program_players(
@@ -9204,11 +9220,6 @@ impl Game {
                         trigger.reflexive_target_limit = Some(limit);
                     }
                 }
-                Instruction::ReflexiveForExcessDamage { ability } => {
-                    if self.take_tracked_excess_damage() != 0 {
-                        self.queue_reflexive(&item, ability, None);
-                    }
-                }
                 Instruction::ReflexiveSacrificedPower { ability }
                 | Instruction::ReflexiveSacrificedPowerWithSubtypeBonus { ability, .. } => {
                     if item.sacrificed_power.is_some() {
@@ -9305,18 +9316,6 @@ impl Game {
                         self.begin_manifest_dread(player, 1);
                     }
                 }
-                Instruction::AttachSourceToLastManifested => {
-                    if let Some(target) = resolution
-                        .manifest_sequence
-                        .as_ref()
-                        .and_then(|sequence| sequence.results.last().copied())
-                    {
-                        self.attach_equipment(
-                            item.source.ok_or("equipment trigger has a source")?.object,
-                            target,
-                        );
-                    }
-                }
                 Instruction::PutCountersOnManifested { kind, amount } => {
                     let amount = u64::try_from(self.item_amount(amount, &item))
                         .capacity("manifest counter amount exhausted");
@@ -9372,13 +9371,6 @@ impl Game {
                         None,
                     ) {
                         return Ok(());
-                    }
-                }
-                Instruction::AttachSourceToEntryResult => {
-                    if let (Some(source), Some(recipient)) =
-                        (item.source, self.captured_entry_result())
-                    {
-                        self.attach_equipment(source.object, recipient);
                     }
                 }
                 Instruction::RevealFaceDownTargetAndMayTurnUp => {
@@ -13825,10 +13817,22 @@ impl Game {
                         }
                     }
                 }
-                Instruction::AttachSourceToEntering => {
-                    if let Some(target) = item.entering_object {
-                        let source = item.source.ok_or("equipment ability has a source")?.object;
-                        self.attach_equipment(source, target);
+                Instruction::AttachSourceTo(recipient) => {
+                    use crate::cards::AttachmentRecipient;
+                    let target = match recipient {
+                        AttachmentRecipient::Entering => item.entering_object,
+                        AttachmentRecipient::LastManifested => resolution
+                            .manifest_sequence
+                            .as_ref()
+                            .and_then(|sequence| sequence.results.last().copied()),
+                        AttachmentRecipient::EntryResult => self.captured_entry_result(),
+                        AttachmentRecipient::Remembered => resolution
+                            .remembered_objects
+                            .as_ref()
+                            .and_then(|objects| objects.first().copied()),
+                    };
+                    if let (Some(source), Some(target)) = (item.source, target) {
+                        self.attach_equipment(source.object, target);
                     }
                 }
                 Instruction::AttachTargetEquipmentToEntering => {
@@ -13936,34 +13940,9 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::EnsureGoblinArmy
-                | Instruction::EnsureGoblinArmyFor(_)
-                | Instruction::EnsureArmy { .. } => {
-                    let (players, token) = match instruction {
-                        Instruction::EnsureArmy { player, token } => (player, token),
-                        Instruction::EnsureGoblinArmyFor(player) => (player, Card::GoblinArmyToken),
-                        _ => (PlayerSet::Controller, Card::GoblinArmyToken),
-                    };
-                    let recipients: Vec<_> = self.program_players(players, &item).collect();
-                    assert!(recipients.len() <= 1, "one amassing player per instruction");
-                    if let Some(player) = recipients.first().copied() {
+                Instruction::EnsureArmy { player, token } => {
+                    if let Some(player) = self.amassing_player(player, &item) {
                         self.ensure_army(player, token);
-                    }
-                }
-                Instruction::AmassGoblins(amount) | Instruction::AmassGoblinsThenAttach(amount) => {
-                    if self.amass_goblins_for(&item, item.controller, u64::from(amount)) {
-                        return Ok(());
-                    }
-                }
-                Instruction::AmassGoblinsScaled { player, amount } => {
-                    let amount = u64::try_from(self.item_amount(amount, &item))
-                        .capacity("amass counter amount exhausted");
-                    let recipients: Vec<_> = self.program_players(player, &item).collect();
-                    assert!(recipients.len() <= 1, "one amassing player per instruction");
-                    if let Some(player) = recipients.first().copied()
-                        && self.amass_goblins_for(&item, player, amount)
-                    {
-                        return Ok(());
                     }
                 }
                 Instruction::Amass {
@@ -13977,9 +13956,7 @@ impl Game {
                     }
                     let amount = u64::try_from(self.item_amount(amount, &item))
                         .capacity("amass counter amount exhausted");
-                    let recipients: Vec<_> = self.program_players(player, &item).collect();
-                    assert!(recipients.len() <= 1, "one amassing player per instruction");
-                    if let Some(player) = recipients.first().copied()
+                    if let Some(player) = self.amassing_player(player, &item)
                         && self.amass_army(
                             &item,
                             player,
@@ -15511,61 +15488,16 @@ impl Game {
                     self.damage_by_group(&item, damage, damage)
                 }
                 Instruction::DamageForExcess(amount) => self.damage_for_excess(&item, amount),
-                Instruction::RememberExcessDamage => {
-                    let excess = self.take_tracked_excess_damage();
-                    self.state
-                        .resolving
-                        .as_mut()
-                        .ok_or("active resolution")?
-                        .moved_count = Some(excess);
-                }
-                Instruction::GainExcessDamageLife => {
-                    let amount = self.take_tracked_excess_damage();
-                    self.gain_life(item.controller, i128::from(amount));
-                }
-                Instruction::AddExcessDamageMana(color) => {
-                    let amount = self.take_tracked_excess_damage();
-                    let mut mana = [0; 6];
-                    mana[color.index()] =
-                        u32::try_from(amount).capacity("mana representation exhausted");
-                    let quality = self.item_mana_quality(&item, ManaProduction::Fixed(mana));
-                    self.add_quality_mana(item.controller, mana, quality);
-                }
                 Instruction::RetainManaColorThisTurn(color) => {
                     self.retain_mana_color_until_cleanup(item.controller, color);
                 }
-                Instruction::IfNoExcessDamage { skip } => {
-                    if self.tracked_excess_damage() == 0 {
-                        self.clear_tracked_excess_damage();
-                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
+                Instruction::DestroyDamagedPermanents => {
+                    if let Some(recipients) = self.state.active_resolution_mut().facts.as_mut()
+                        .and_then(|facts| facts.damage.take()?.permanents)
+                        .filter(|rows| !rows.is_empty())
+                    {
+                        self.destroy_objects_outcome(recipients);
                     }
-                }
-                Instruction::AmassExcessDamage => {
-                    let amount = self.take_tracked_excess_damage();
-                    if self.amass_goblins_for(&item, item.controller, amount) {
-                        return Ok(());
-                    }
-                }
-                Instruction::EmpowerJaceExcessDamage => {
-                    let amount = self.take_tracked_excess_damage();
-                    if self.empower_jace(&item, amount) {
-                        return Ok(());
-                    }
-                }
-                Instruction::DamageForSubtypeDestruction { amount, subtype } => {
-                    self.damage_for_subtype_destruction(&item, amount, subtype);
-                }
-                Instruction::DestroyDamagedSubtype => self.destroy_damaged_subtype(&item),
-                Instruction::CreateExcessTokens(token)
-                | Instruction::CreateTappedExcessTokens(token) => {
-                    self.create_excess_tokens(
-                        &item,
-                        token,
-                        matches!(instruction, Instruction::CreateTappedExcessTokens(_)),
-                    );
-                }
-                Instruction::ExileExcessPlay { next_turn } => {
-                    self.exile_excess_play(&item, next_turn)
                 }
                 Instruction::CopyTargetSpell {
                     group,
@@ -21225,33 +21157,18 @@ impl Game {
                 }
                 Instruction::Damage(_)
                 | Instruction::DamageUnpreventable(_)
-                | Instruction::DamageRememberPlayers(_)
-                | Instruction::DamageRememberPermanents(_)
-                | Instruction::DamageRememberCreatures(_)
+                | Instruction::DamageRemember { .. }
                 | Instruction::DamageChosenX { .. }
-                | Instruction::DamageByEnteringPower
-                | Instruction::DamagePlayers(_, _)
-                | Instruction::DamageDiscardAmount(_) => {
+                | Instruction::DamagePlayers(_, _) => {
                     let amount = match instruction {
-                        Instruction::DamageUnpreventable(amount)
-                        | Instruction::DamageRememberPermanents(amount)
-                        | Instruction::DamageRememberCreatures(amount) => i128::from(amount),
+                        Instruction::DamageUnpreventable(amount) => i128::from(amount),
                         Instruction::Damage(value)
-                        | Instruction::DamageRememberPlayers(value)
+                        | Instruction::DamageRemember { amount: value, .. }
                         | Instruction::DamagePlayers(_, value) => {
                             i128::try_from(self.item_amount(value, &item))
                                 .capacity("damage amount representation exhausted")
                         }
                         Instruction::DamageChosenX { .. } => i128::from(item.x.unwrap_or(0)),
-                        Instruction::DamageByEnteringPower => self
-                            .resolved_stat_value(&item, ResolvedStatValue::EnteringPower)
-                            .unwrap_or(0)
-                            .max(0),
-                        Instruction::DamageDiscardAmount(_) => i128::from(
-                            item.discard_event
-                                .ok_or("discard-sized effect requires event")?
-                                .amount,
-                        ),
                         _ => unreachable!(),
                     };
                     let source = self.program_damage_source(&item);
@@ -21264,10 +21181,7 @@ impl Game {
                         amount,
                         combat: false,
                     };
-                    let events: Vec<_> = if let Instruction::DamagePlayers(players, _)
-                    | Instruction::DamageDiscardAmount(players) =
-                        instruction
-                    {
+                    let events: Vec<_> = if let Instruction::DamagePlayers(players, _) = instruction {
                         self.program_players(players, &item)
                             .map(|player| event(Target::Player(player)))
                             .collect()
@@ -21279,35 +21193,12 @@ impl Game {
                             .map(|bound| event(bound.target))
                             .collect()
                     };
-                    if matches!(
-                        instruction,
-                        Instruction::DamageRememberPlayers(_)
-                            | Instruction::DamageRememberPermanents(_)
-                            | Instruction::DamageRememberCreatures(_)
-                    ) {
-                        self.state
-                            .resolving
-                            .as_mut()
-                            .ok_or("active resolution")?
-                            .facts
-                            .get_or_insert_with(Default::default)
-                            .damage = Some(RememberedDamage {
-                            permanents: matches!(
-                                instruction,
-                                Instruction::DamageRememberPermanents(_)
-                                    | Instruction::DamageRememberCreatures(_)
-                            )
-                            .then(Default::default),
-                            creatures_only: matches!(
-                                instruction,
-                                Instruction::DamageRememberCreatures(_)
-                            ),
-                            ..RememberedDamage::default()
-                        });
-                        self.apply_damage_batch_recording(&events, Some(item.id));
+                    let remembering = if let Instruction::DamageRemember { record, .. } = instruction {
+                        Some(self.begin_damage_record(record))
                     } else {
-                        self.apply_damage_batch(&events);
-                    }
+                        None
+                    };
+                    self.apply_damage_batch_recording(&events, remembering);
                 }
                 Instruction::GrowRememberedDamagedCreatures { power, toughness } => {
                     let recipients = self
@@ -21316,7 +21207,7 @@ impl Game {
                         .as_mut()
                         .and_then(|resolution| resolution.facts.as_mut())
                         .and_then(|facts| facts.damage.as_mut())
-                        .filter(|damage| damage.creatures_only)
+                        .filter(|damage| damage.record == crate::cards::DamageRecord::Creatures)
                         .and_then(|damage| damage.permanents.take())
                         .unwrap_or_default();
                     let stats = Stats {
@@ -21368,33 +21259,12 @@ impl Game {
                 } => {
                     self.set_resolved_base_stats(&item, subject, power, toughness);
                 }
-                Instruction::Grow {
-                    subject,
-                    power,
-                    toughness,
-                    ..
-                }
-                | Instruction::GrowResolved {
-                    subject,
-                    power,
-                    toughness,
-                    ..
-                } => {
-                    let amount = match instruction {
-                        // Power and toughness modifiers preserve signed values.
-                        // Damage, drawing, and token counts still use item_amount.
-                        Instruction::Grow {
-                            amount: AmountValue::SacrificeCostPower,
-                            ..
-                        } => item.sacrificed_power.as_deref().copied().unwrap_or(0),
-                        Instruction::Grow { amount, .. } => {
-                            i128::try_from(self.item_amount(amount, &item))
-                                .capacity("growth amount representation exhausted")
-                        }
-                        Instruction::GrowResolved { value, .. } => {
-                            self.resolved_stat_value(&item, value).unwrap_or(0).max(0)
-                        }
-                        _ => unreachable!("growth amount"),
+                Instruction::Grow { subject, power, toughness, amount } => {
+                    // Unlike damage and draws, this modifier preserves the signed cost power.
+                    let amount = match amount {
+                        AmountValue::SacrificeCostPower => item.sacrificed_power.as_deref().copied().unwrap_or(0),
+                        value => i128::try_from(self.item_amount(value, &item))
+                            .capacity("growth amount representation exhausted"),
                     };
                     let stats = Stats {
                         power: i128::from(power)

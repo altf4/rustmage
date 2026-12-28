@@ -100,7 +100,6 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
                     [power, toughness].contains(&Some(ResolvedStatValue::SourceToughness));
             }
             Instruction::CreateSizedAttackingToken { size: value, .. }
-            | Instruction::GrowResolved { value, .. }
             | Instruction::IfResolvedStatAtLeast { value, .. }
             | Instruction::SetControllerLife(value)
             | Instruction::SetPlayersLife { value, .. } => {

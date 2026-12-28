@@ -5379,9 +5379,7 @@ impl Game {
                 matches!(choice.kind, EffectChoiceKind::Blight(_)),
                 replacements::ResumeMode::Program,
             );
-        } else if let kind @ (EffectChoiceKind::AmassGoblins(_)
-        | EffectChoiceKind::AmassArmy { .. }) = choice.kind.payment_kind()
-        {
+        } else if let kind @ EffectChoiceKind::AmassArmy { .. } = choice.kind.payment_kind() {
             let item = self.state.active_resolution().item.clone();
             // The owned selection seat is the amassing player. The resolving
             // ability retains its original controller, which can be another player.

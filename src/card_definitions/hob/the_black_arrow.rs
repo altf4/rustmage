@@ -6,11 +6,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Any),
         program: &[
-            Instruction::DamageForSubtypeDestruction {
-                amount: 1,
-                subtype: "Dragon",
+            Instruction::DamageRemember {
+                amount: AmountValue::Fixed(1),
+                record: DamageRecord::PermanentSubtype("Dragon"),
             },
-            Instruction::DestroyDamagedSubtype,
+            Instruction::DestroyDamagedPermanents,
         ],
     }],
     activated: &[ActivatedAbility {

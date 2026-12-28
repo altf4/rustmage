@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::DamageForExcess(AmountValue::Fixed(4)),
-            Instruction::GainExcessDamageLife,
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::ExcessDamage),
         ],
     ),
     ..CardRules::EMPTY

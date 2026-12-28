@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::May { skip: 1 },
-            Instruction::AttachSourceToEntering,
+            Instruction::AttachSourceTo(AttachmentRecipient::Entering),
         ],
     }],
     activated: &[ActivatedAbility {

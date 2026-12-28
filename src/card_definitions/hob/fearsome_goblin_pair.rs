@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::EnsureGoblinArmy, Instruction::AmassGoblins(4)],
+        program: &[
+            Instruction::ensure_army(Card::GoblinArmyToken),
+            Instruction::amass(&["Goblin"], 4),
+        ],
     }],
     extras: &CardExtras {
         cost_alternatives: &[ManaCost {

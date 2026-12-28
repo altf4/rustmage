@@ -1,21 +1,10 @@
-const CREATE_ARMY: Instruction = Instruction::EnsureArmy {
-    player: PlayerSet::Controller,
-    token: Card::from_catalogue_id(11159),
-};
-
-const fn amass(amount: AmountValue) -> Instruction {
-    Instruction::Amass {
-        player: PlayerSet::Controller,
-        amount,
-        subtype: &["Zombie"],
-        remember: false,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[CREATE_ARMY, amass(AmountValue::Fixed(3))],
+        &[
+            Instruction::ensure_army(Card::from_catalogue_id(11159)),
+            Instruction::amass(&["Zombie"], 3),
+        ],
     ),
     ..CardRules::EMPTY
 };

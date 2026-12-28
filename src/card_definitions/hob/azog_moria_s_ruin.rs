@@ -18,10 +18,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[
             Instruction::Destroy,
-            Instruction::EnsureGoblinArmyFor(PlayerSet::TargetController),
-            Instruction::AmassGoblinsScaled {
+            Instruction::EnsureArmy {
+                player: PlayerSet::TargetController,
+                token: Card::GoblinArmyToken,
+            },
+            Instruction::Amass {
                 player: PlayerSet::TargetController,
                 amount: AmountValue::TargetCreaturePower,
+                subtype: &["Goblin"],
+                remember: false,
             },
             Instruction::DrawIfTargetController,
         ],

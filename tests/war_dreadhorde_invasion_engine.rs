@@ -31,15 +31,7 @@ const INVASION: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const AMASS: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Amass {
-            player: PlayerSet::Controller,
-            subtype: &["Zombie"],
-            amount: AmountValue::Fixed(5),
-            remember: false,
-        }],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::amass(&["Zombie"], 5)]),
     ..CardRules::EMPTY
 };
 const CHANGE_TYPES: CardRules = CardRules {

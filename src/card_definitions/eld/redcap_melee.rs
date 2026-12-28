@@ -2,7 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(object(1 | 64)),
         &[
-            Instruction::DamageRememberPermanents(4),
+            Instruction::DamageRemember {
+                amount: AmountValue::Fixed(4),
+                record: DamageRecord::Permanents,
+            },
             Instruction::IfDealtDamageToPermanentWithoutColor {
                 color: ChoiceColor::Red,
                 skip: 1,

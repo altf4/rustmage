@@ -17,10 +17,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::EnsureGoblinArmy,
-                Instruction::AmassGoblinsScaled {
+                Instruction::ensure_army(Card::GoblinArmyToken),
+                Instruction::Amass {
                     player: PlayerSet::Controller,
                     amount: AmountValue::SourceLastKnownPower,
+                    subtype: &["Goblin"],
+                    remember: false,
                 },
             ],
         },

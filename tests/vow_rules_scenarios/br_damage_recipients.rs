@@ -6,7 +6,10 @@ const BALLISTA: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         &[
-            Instruction::DamageRememberPermanents(1),
+            Instruction::DamageRemember {
+                amount: AmountValue::Fixed(1),
+                record: DamageRecord::Permanents,
+            },
             Instruction::PreventDamagedCreaturesBlockingThisTurn,
         ],
     ),

@@ -2900,7 +2900,6 @@ pub enum EffectChoiceKind {
     /// Reveal an owned creature card in hand. This never permits a permanent.
     RevealCreatureCard,
     /// Non-targeted Army selection during amass.
-    AmassGoblins(u64),
     AmassArmy {
         amount: u64,
         subtype: &'static [&'static str; 1],
@@ -4254,6 +4253,15 @@ pub enum WaterbendAdditional {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DamageRecord {
+    Players,
+    Creatures,
+    Permanents,
+    PermanentSubtype(&'static str),
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CreaturePowerDamageRecipients {
     OtherCreatures,
     TargetGroup(u16),
@@ -4720,16 +4728,6 @@ pub enum Instruction {
     },
     /// The Army remembered by amass deals its power as damage to each non-Army creature.
     DamageNonArmiesFromAmassedArmy,
-    EnsureGoblinArmy,
-    /// Complete amass after token creation and its replacements.
-    AmassGoblins(u16),
-    /// Complete amass, then attach the exact source Equipment to that Army.
-    AmassGoblinsThenAttach(u16),
-    EnsureGoblinArmyFor(PlayerSet),
-    AmassGoblinsScaled {
-        player: PlayerSet,
-        amount: AmountValue,
-    },
     DrawIfTargetController,
     DrawChosenCreatureToxic,
     /// Draw for the target's controller if it was not attacking at resolution.
@@ -6668,31 +6666,9 @@ pub enum Instruction {
         other: i32,
     },
     DamageForExcess(AmountValue),
-    /// Save the preceding actual excess damage as the remembered resolution count.
-    RememberExcessDamage,
-    /// Consume actual excess damage from the preceding instruction.
-    GainExcessDamageLife,
-    AddExcessDamageMana(ChoiceColor),
     RetainManaColorThisTurn(ChoiceColor),
-    /// Skip the following instructions when no positive excess was dealt.
-    IfNoExcessDamage {
-        skip: usize,
-    },
-    /// Consume the tracked excess and amass it for the packet controller.
-    AmassExcessDamage,
-    /// Consume the tracked excess and empower Jace by that amount.
-    EmpowerJaceExcessDamage,
-    /// Track actual positive damage and the recipient's subtype at that event.
-    DamageForSubtypeDestruction {
-        amount: u16,
-        subtype: &'static str,
-    },
-    DestroyDamagedSubtype,
-    CreateExcessTokens(Card),
-    CreateTappedExcessTokens(Card),
-    ExileExcessPlay {
-        next_turn: bool,
-    },
+    /// Destroy only the exact permanents in the preceding damage record.
+    DestroyDamagedPermanents,
     DamageCannotBePreventedThisTurn,
     PlayersCannotGainLifeThisTurn,
     /// The selected players cannot gain life until this turn’s cleanup.
@@ -7074,10 +7050,6 @@ pub enum Instruction {
         ability: u16,
         limit: AmountValue,
     },
-    /// Consume the preceding exact damage receipt and queue on positive excess.
-    ReflexiveForExcessDamage {
-        ability: u16,
-    },
     /// Queue only after a successful sacrifice, carrying its frozen power.
     ReflexiveSacrificedPower {
         ability: u16,
@@ -7173,8 +7145,6 @@ pub enum Instruction {
     CounterAndManifestForController,
     /// Complete each manifest separately before proceeding to the next instruction.
     ManifestDreadRepeated(AmountValue),
-    /// Attach the resolving Equipment to the last successful manifest in this sequence.
-    AttachSourceToLastManifested,
     /// Put counters on each exact permanent created by this resolution's manifest sequence.
     PutCountersOnManifested {
         kind: CounterKind,
@@ -7223,8 +7193,6 @@ pub enum Instruction {
     CloakShuffledRememberedExile,
     /// The resolving player chooses a card from their own hand to cloak.
     CloakFromHand,
-    /// Attach this Equipment to the exact captured entry, if it succeeded.
-    AttachSourceToEntryResult,
     DestroyAndCreateForController {
         token: Card,
         amount: u16,
@@ -7828,7 +7796,6 @@ pub enum Instruction {
         library: u16,
     },
     PutDiscardCounters(CounterKind),
-    DamageDiscardAmount(PlayerSet),
     DiscardThenPutLand {
         players: PlayerSet,
         amount: u16,
@@ -8238,7 +8205,8 @@ pub enum Instruction {
     AttachSourceReflexive {
         ability: u16,
     },
-    AttachSourceToEntering,
+    /// Attach the resolving Equipment to an exact, previously determined permanent.
+    AttachSourceTo(AttachmentRecipient),
     AttachTargetEquipmentToEntering,
     UnattachEventObject,
     ExileAttached,
@@ -9114,8 +9082,6 @@ pub enum Instruction {
     },
     /// Sample the amount once per resolution. Each legal target occurrence contributes to its recipient’s single simultaneous damage event.
     DamageAllTargetsScaled(AmountValue),
-    /// The resolving ability's source deals damage equal to the entrant's current or last power.
-    DamageByEnteringPower,
     DamagePlayerCreatures {
         players: PlayerSet,
         amount: u16,
@@ -9198,12 +9164,11 @@ pub enum Instruction {
     DamageByTargetPower {
         power_group: u16,
     },
-    /// Remember actual positive player recipients of this one damage instruction.
-    DamageRememberPlayers(AmountValue),
-    /// Remember each exact permanent actually dealt damage after replacement and prevention.
-    DamageRememberPermanents(i32),
-    /// Remember only permanents that were creatures when they received the damage.
-    DamageRememberCreatures(i32),
+    /// Save the actual results after prevention and redirection for later instructions.
+    DamageRemember {
+        amount: AmountValue,
+        record: DamageRecord,
+    },
     GrowRememberedDamagedCreatures {
         power: i32,
         toughness: i32,
@@ -9393,13 +9358,6 @@ pub enum Instruction {
     },
     /// Count this exact activated ability's resolutions this turn, then give its bearer +X/+0.
     GrowAttachedByAbilityResolutions,
-    /// Apply a sampled expression as a nonnegative growth multiplier (CR107.1b).
-    GrowResolved {
-        subject: Subject,
-        value: ResolvedStatValue,
-        power: i32,
-        toughness: i32,
-    },
     /// Replace creature types until the affected permanent changes zones.
     #[allow(
         dead_code,
@@ -10731,6 +10689,23 @@ impl Instruction {
         }
     }
 
+    /// Keep creation separate so replacement choices finish before the Army is chosen.
+    pub const fn ensure_army(token: Card) -> Self {
+        Self::EnsureArmy {
+            player: PlayerSet::Controller,
+            token,
+        }
+    }
+
+    pub const fn amass(subtype: &'static [&'static str; 1], amount: u16) -> Self {
+        Self::Amass {
+            player: PlayerSet::Controller,
+            amount: AmountValue::Fixed(amount),
+            subtype,
+            remember: false,
+        }
+    }
+
     pub const fn create_tokens(token: Card, amount: u16) -> Self {
         Self::CreateTokens {
             players: PlayerSet::Controller,
@@ -10895,7 +10870,6 @@ impl Instruction {
             | Self::AdditionalLandPlays(value)
             | Self::AdditionalUpkeepsAfterCombat(value)
             | Self::Amass { amount: value, .. }
-            | Self::AmassGoblinsScaled { amount: value, .. }
             | Self::AnimateSearchResultWithCounters { amount: value, .. }
             | Self::AnimateSourceColoredWithBase { value, .. }
             | Self::AnimateTargetsScaled { size: value, .. }
@@ -10955,7 +10929,7 @@ impl Instruction {
             | Self::DamagePlayersAndPermanents { amount: value, .. }
             | Self::DamagePlayersAndTheirCreatures { amount: value, .. }
             | Self::DamagePlayers(_, value)
-            | Self::DamageRememberPlayers(value)
+            | Self::DamageRemember { amount: value, .. }
             | Self::Damage(value)
             | Self::DamageToEventObject { amount: value, .. }
             | Self::DamageWithController {
@@ -11362,6 +11336,10 @@ pub enum AmountValue {
         reason = "Core quantity is scenario-tested while its consumer cards remain gated"
     )]
     DamageEventAmount,
+    /// Nonnegative power of the exact entrant, including its departure value.
+    EnteringPower,
+    /// Actual excess from the preceding damage or fight in this resolution.
+    ExcessDamage,
     /// Damage in excess of lethal for the exact permanent in this event.
     ExcessDamageEventAmount,
     /// Damage actually prevented by the exact effect that produced this trigger.
@@ -12247,6 +12225,15 @@ impl AuraSpec {
         kinds: 2,
         relation: -1,
     };
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AttachmentRecipient {
+    Entering,
+    LastManifested,
+    EntryResult,
+    Remembered,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

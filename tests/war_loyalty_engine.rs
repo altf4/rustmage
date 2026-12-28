@@ -39,7 +39,7 @@ const fn loyalty(amount: i32) -> ActivatedAbility {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::gain_life(1)],
+        program: &[const { Instruction::gain_life(1) }],
         sorcery: true,
         once_per_turn: false,
     }

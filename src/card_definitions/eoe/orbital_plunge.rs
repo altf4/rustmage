@@ -4,7 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Creature),
         &[
             Instruction::DamageForExcess(AmountValue::Fixed(6)),
-            Instruction::IfNoExcessDamage { skip: 1 },
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::ExcessDamage,
+                minimum: 1,
+                skip: 1,
+            },
             Instruction::create_tokens(Card(5238), 1),
         ],
     ),

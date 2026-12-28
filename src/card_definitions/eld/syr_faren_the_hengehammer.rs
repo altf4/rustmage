@@ -15,9 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             predicate: &TargetPredicate::Attacking,
         }),
-        program: &[Instruction::GrowResolved {
+        program: &[Instruction::Grow {
             subject: Subject::Targets,
-            value: ResolvedStatValue::SourcePower,
+            amount: AmountValue::SourcePower,
             power: 1,
             toughness: 1,
         }],

@@ -11,7 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         program: &[
-            Instruction::DamageRememberPermanents(1),
+            Instruction::DamageRemember {
+                amount: AmountValue::Fixed(1),
+                record: DamageRecord::Permanents,
+            },
             Instruction::PreventDamagedCreaturesBlockingThisTurn,
         ],
         sorcery: false,

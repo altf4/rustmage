@@ -2119,7 +2119,6 @@ impl Game {
             | EffectChoiceKind::DiscardXCards(Some(_))
             | EffectChoiceKind::DiscardOneMatchingOr { .. }
             | EffectChoiceKind::TargetAttackingReturn { .. }
-            | EffectChoiceKind::AmassGoblins(_)
             | EffectChoiceKind::AmassArmy { .. }
             | EffectChoiceKind::EmpowerJace(_)
             | EffectChoiceKind::HandToTop

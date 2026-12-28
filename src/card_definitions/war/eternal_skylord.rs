@@ -1,17 +1,3 @@
-const CREATE_ARMY: Instruction = Instruction::EnsureArmy {
-    player: PlayerSet::Controller,
-    token: Card::from_catalogue_id(11159),
-};
-
-const fn amass(amount: AmountValue) -> Instruction {
-    Instruction::Amass {
-        player: PlayerSet::Controller,
-        amount,
-        subtype: &["Zombie"],
-        remember: false,
-    }
-}
-
 const ZOMBIE_TOKEN_FLIGHT: KeywordGrant = KeywordGrant {
     filter: CreatureFilter {
         subtype: Some("Zombie"),
@@ -30,7 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[CREATE_ARMY, amass(AmountValue::Fixed(2))],
+        program: &[
+            Instruction::ensure_army(Card::from_catalogue_id(11159)),
+            Instruction::amass(&["Zombie"], 2),
+        ],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 2,

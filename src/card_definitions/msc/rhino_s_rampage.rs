@@ -20,7 +20,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 source: 0,
                 recipient: 1,
             },
-            Instruction::ReflexiveForExcessDamage { ability: 0 },
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::ExcessDamage,
+                minimum: 1,
+                skip: 1,
+            },
+            Instruction::Reflexive { ability: 0 },
         ],
     ),
     triggers: &[TriggeredAbility {

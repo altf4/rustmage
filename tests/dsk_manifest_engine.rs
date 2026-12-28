@@ -29,7 +29,7 @@ const ATTACHMENT: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ManifestDread,
-            Instruction::AttachSourceToLastManifested,
+            Instruction::AttachSourceTo(AttachmentRecipient::LastManifested),
         ],
     }],
     ..CardRules::EMPTY

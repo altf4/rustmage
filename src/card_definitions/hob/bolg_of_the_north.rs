@@ -24,9 +24,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[
                 Instruction::DamageForExcess(AmountValue::ReflexiveSacrificedPower),
-                Instruction::IfNoExcessDamage { skip: 2 },
-                Instruction::EnsureGoblinArmy,
-                Instruction::AmassExcessDamage,
+                Instruction::IfAmountAtLeast {
+                    value: AmountValue::ExcessDamage,
+                    minimum: 1,
+                    skip: 2,
+                },
+                Instruction::ensure_army(Card::GoblinArmyToken),
+                Instruction::Amass {
+                    player: PlayerSet::Controller,
+                    amount: AmountValue::ExcessDamage,
+                    subtype: &["Goblin"],
+                    remember: false,
+                },
             ],
         },
     ],

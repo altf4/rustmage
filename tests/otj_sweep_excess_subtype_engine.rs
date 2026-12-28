@@ -66,7 +66,12 @@ const EXCESS: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
             Instruction::DamageForExcess(AmountValue::ChosenX),
-            Instruction::CreateTappedExcessTokens(TREASURE),
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
+                token: TREASURE,
+                amount: AmountValue::ExcessDamage,
+                tapped: true,
+            },
         ],
     ),
     extras: &CardExtras {

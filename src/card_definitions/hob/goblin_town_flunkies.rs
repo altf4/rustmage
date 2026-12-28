@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::EnsureGoblinArmy, Instruction::AmassGoblins(1)],
+        program: &[
+            Instruction::ensure_army(Card::GoblinArmyToken),
+            Instruction::amass(&["Goblin"], 1),
+        ],
     }],
     keywords: Keywords::HASTE,
     ..CardRules::EMPTY

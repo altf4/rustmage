@@ -38,7 +38,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::CreatureCardLeavesYourGraveyard,
             targets: TargetPlan::NONE,
-            program: &[Instruction::EnsureGoblinArmy, Instruction::AmassGoblins(1)],
+            program: &[
+                Instruction::ensure_army(Card::GoblinArmyToken),
+                Instruction::amass(&["Goblin"], 1),
+            ],
         },
     ],
     activated: &[ActivatedAbility {

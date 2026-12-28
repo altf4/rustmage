@@ -149,7 +149,10 @@ const SHRIEKER: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         program: &[
-            Instruction::DamageRememberPlayers(AmountValue::Fixed(2)),
+            Instruction::DamageRemember {
+                amount: AmountValue::Fixed(2),
+                record: DamageRecord::Players,
+            },
             Instruction::gain_life(2),
             Instruction::DiscardDamagedPlayers(1),
         ],

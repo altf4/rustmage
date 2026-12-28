@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::CaptureEntryResult,
             Instruction::CloakLibraryTop(PlayerSet::Controller),
-            Instruction::AttachSourceToEntryResult,
+            Instruction::AttachSourceTo(AttachmentRecipient::EntryResult),
         ],
     }],
     activated: &[ActivatedAbility {

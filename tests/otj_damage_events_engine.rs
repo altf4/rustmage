@@ -11,7 +11,7 @@ const POWER_DAMAGE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OtherCreatureEntersYou,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::DamageByEnteringPower],
+        program: &[Instruction::Damage(AmountValue::EnteringPower)],
     }],
     ..CardRules::EMPTY
 };

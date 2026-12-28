@@ -19,7 +19,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 source: 0,
                 recipient: 1,
             },
-            Instruction::AddExcessDamageMana(ChoiceColor::Red),
+            Instruction::AddManaScaled {
+                color: ChoiceColor::Red,
+                amount: AmountValue::ExcessDamage,
+            },
             Instruction::RetainManaColorThisTurn(ChoiceColor::Red),
         ],
     ),

@@ -7638,9 +7638,7 @@ impl Game {
                         EffectChoiceKind::Blight(_) | EffectChoiceKind::BlightCost(_) => {
                             Action::Blight { object }
                         }
-                        EffectChoiceKind::AmassGoblins(_) | EffectChoiceKind::AmassArmy { .. } => {
-                            Action::ChooseArmy { object }
-                        }
+                        EffectChoiceKind::AmassArmy { .. } => Action::ChooseArmy { object },
                         EffectChoiceKind::EmpowerJace(_) => Action::ChooseJace { object },
                         EffectChoiceKind::PowerDifferenceBoost => {
                             Action::ChoosePowerDifferenceCreature { object }
@@ -16404,9 +16402,11 @@ impl Game {
                     .facts
                     .as_ref()
                     .and_then(|facts| facts.damage.as_ref())
-                    .and_then(|receipt| receipt.permanent_subtype)
-                    .is_none_or(|subtype| {
-                        matches!(event.target, Target::Card(card) if self.has_subtype(card, subtype))
+                    .is_none_or(|receipt| match receipt.record {
+                        crate::cards::DamageRecord::PermanentSubtype(subtype) => {
+                            matches!(event.target, Target::Card(card) if self.has_subtype(card, subtype))
+                        }
+                        _ => true,
                     });
                 let resolution = self
                     .state
@@ -16433,7 +16433,8 @@ impl Game {
                         if matches_subtype
                             && let Some(permanents) = &mut receipt.permanents
                             && let Some(permanent) = permanent
-                            && (!receipt.creatures_only || permanent.was_creature)
+                            && (receipt.record != crate::cards::DamageRecord::Creatures
+                                || permanent.was_creature)
                             && self.state.objects[id as usize].zone == Zone::Battlefield
                         {
                             let seen = remembered_hits.get_or_insert_with(|| {
@@ -16536,7 +16537,6 @@ impl Game {
         permanent: Option<PermanentDamageResult>,
     ) {
         self.register_damage_death_exile(event);
-        self.qualify_damage_destruction(event);
         match (event.target, permanent) {
             (Target::Player(player), None) => {
                 let player = &mut self.state.players[player.index()];
@@ -19324,6 +19324,7 @@ impl Game {
                             .map_or(0, exiled_type_replacements::Replacements::bytes)
                         + resolution.facts.as_deref().map_or(0, |facts| {
                             std::mem::size_of_val(facts)
+                                + facts.excess.as_deref().map_or(0, std::mem::size_of_val)
                                 + std::mem::size_of_val(facts.targets.as_slice())
                                 + facts
                                     .creature_destruction_power

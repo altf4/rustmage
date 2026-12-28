@@ -13,10 +13,7 @@ const AMASS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::EnsureArmy {
-                player: PlayerSet::Controller,
-                token: Card::GoblinArmyToken,
-            },
+            Instruction::ensure_army(Card::GoblinArmyToken),
             Instruction::Amass {
                 player: PlayerSet::Controller,
                 amount: AmountValue::Fixed(2),
@@ -56,6 +53,22 @@ fn choose_army_actions(game: &Game) -> Vec<ObjectRef> {
         .collect()
 }
 
+fn assert_army_choice(game: &Game, amount: u64, subtype: &'static [&'static str; 1]) {
+    let candidates = choose_army_actions(game);
+    for viewer in [P, Q] {
+        let choice = game.observe(viewer).effect_choice.unwrap();
+        assert_eq!(
+            choice.kind,
+            EffectChoiceKind::AmassArmy {
+                amount,
+                subtype,
+                remember: true,
+            }
+        );
+        assert_eq!(choice.candidates, candidates);
+    }
+}
+
 fn begin_amass(game: &mut Game) {
     let spell = put(game, P, "Shock", Zone::Hand);
     cast(game, spell, None);
@@ -71,6 +84,7 @@ fn amass_waits_for_replaced_entry_and_counters_before_subtype_and_damage() {
     let victim = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
     begin_amass(&mut game);
 
+    assert_army_choice(&game, 2, &["Zombie"]);
     let [first, second]: [ObjectRef; 2] = choose_army_actions(&game).try_into().unwrap();
     for token in [first, second] {
         let token = game.object_view(token.card);
@@ -192,9 +206,23 @@ fn existing_goblin_amass_still_attaches_to_the_exact_selected_army_after_counter
     for _ in 0..4 {
         act(&mut game, Action::Pass);
     }
+    assert_army_choice(&game, 1, &["Goblin"]);
     let chosen = game.object_ref(second);
     assert_eq!(choose_army_actions(&game), [game.object_ref(first), chosen]);
-    act(&mut game, Action::ChooseArmy { object: chosen });
+    let checkpoint = game.snapshot();
+    let choice = Action::ChooseArmy { object: chosen };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == choice)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(P, indexed.revision(), index).unwrap();
+    act(&mut game, choice.clone());
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    indexed.restore(&checkpoint).unwrap();
+    act(&mut indexed, choice);
+    assert_eq!(indexed.snapshot(), game.snapshot());
     assert_eq!(game.object_view(equipment).attached_to, Some(chosen));
     assert_eq!(game.counter_count(second, CounterKind::PlusOne), 4);
     assert_eq!(game.counter_count(first, CounterKind::PlusOne), 1);

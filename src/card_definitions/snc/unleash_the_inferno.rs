@@ -12,11 +12,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::DamageForExcess(AmountValue::Fixed(7)),
-            Instruction::IfNoExcessDamage { skip: 2 },
-            Instruction::RememberExcessDamage,
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::ExcessDamage,
+                minimum: 1,
+                skip: 1,
+            },
             Instruction::ReflexiveWithTargetLimit {
                 ability: 0,
-                limit: AmountValue::MovedCount,
+                limit: AmountValue::ExcessDamage,
             },
         ],
     ),

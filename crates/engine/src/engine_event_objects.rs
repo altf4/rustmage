@@ -1727,17 +1727,7 @@ impl Game {
         remember_subtype: Option<&'static str>,
     ) {
         let remembering = remember_subtype.map(|subtype| {
-            let receipt = programs::RememberedDamage {
-                permanents: Some(Default::default()),
-                permanent_subtype: Some(subtype),
-                ..Default::default()
-            };
-            self.state
-                .active_resolution_mut()
-                .facts
-                .get_or_insert_with(Default::default)
-                .damage = Some(receipt);
-            item.id
+            self.begin_damage_record(crate::cards::DamageRecord::PermanentSubtype(subtype))
         });
         let Some(event) = item.event_object.as_ref() else {
             return;

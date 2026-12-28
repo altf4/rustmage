@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ManifestDread,
-            Instruction::AttachSourceToLastManifested,
+            Instruction::AttachSourceTo(AttachmentRecipient::LastManifested),
         ],
     }],
     static_groups: &[StaticAbilityGroup {

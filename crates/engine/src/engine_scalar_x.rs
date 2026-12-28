@@ -1453,6 +1453,17 @@ impl Game {
                 .map_or(0, |(source, player)| {
                     self.stat_value(value, source.object, player).max(0) as u128
                 }),
+            AmountValue::EnteringPower => self
+                .resolved_stat_value(item, ResolvedStatValue::EnteringPower)
+                .unwrap_or(0)
+                .max(0) as u128,
+            AmountValue::ExcessDamage => self
+                .state
+                .resolving
+                .as_ref()
+                .filter(|r| r.item.id == item.id)
+                .and_then(|r| r.facts.as_ref()?.excess.as_deref())
+                .map_or(0, combat_allocations::ExcessDamage::amount),
             AmountValue::ExcessDamageEventAmount => {
                 match item.event_object.as_deref().map(|event| &event.facts) {
                     Some(EventObjectFacts::ExcessDamage { amount }) => *amount,

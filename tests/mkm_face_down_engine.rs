@@ -35,7 +35,7 @@ const CLOAK_AND_ATTACH: CardRules = CardRules {
         program: &[
             Instruction::CaptureEntryResult,
             Instruction::CloakLibraryTop(PlayerSet::Controller),
-            Instruction::AttachSourceToEntryResult,
+            Instruction::AttachSourceTo(AttachmentRecipient::EntryResult),
         ],
     }],
     ..CardRules::EMPTY

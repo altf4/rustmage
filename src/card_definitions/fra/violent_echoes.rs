@@ -13,9 +13,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::DamageForExcess(AmountValue::Fixed(6)),
-            Instruction::IfNoExcessDamage { skip: 2 },
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::ExcessDamage,
+                minimum: 1,
+                skip: 2,
+            },
             Instruction::EnsureJaceToken,
-            Instruction::EmpowerJaceExcessDamage,
+            Instruction::EmpowerJace(AmountValue::ExcessDamage),
         ],
     ),
     ..CardRules::EMPTY

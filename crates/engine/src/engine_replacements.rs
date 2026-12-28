@@ -1246,7 +1246,6 @@ enum Work {
         source: ObjectRef,
         recipient: ObjectRef,
         subtype: &'static [&'static str; 1],
-        attach: bool,
     },
     CreatedGraveyardCounters {
         player: Player,
@@ -5830,12 +5829,8 @@ impl Game {
                         source,
                         recipient,
                         subtype,
-                        attach,
                     }) => {
                         self.grant_amass_subtype(source, recipient, subtype);
-                        if attach {
-                            self.attach_equipment(source, recipient);
-                        }
                         continue;
                     }
                     Some(Work::Proliferate(batch)) => {
@@ -7705,14 +7700,6 @@ impl Game {
             self.create_tokens(player, token, 1, false);
         }
     }
-    pub(super) fn amass_goblins_for(
-        &mut self,
-        item: &SpellView,
-        player: Player,
-        amount: u64,
-    ) -> bool {
-        self.amass_army(item, player, EffectChoiceKind::AmassGoblins(amount))
-    }
     pub(super) fn amass_army(
         &mut self,
         item: &SpellView,
@@ -7724,9 +7711,10 @@ impl Game {
             (armies.next(), armies.next().is_some())
         };
         if multiple {
-            let mut filter = evidence::cost(0).filter;
-            filter.subtype = Some("Army");
-            filter.kinds = 1;
+            let filter = SacrificeFilter {
+                subtype: Some("Army"),
+                ..SacrificeFilter::CREATURE
+            };
             let mut chooser = item.clone();
             chooser.controller = player;
             return self.start_effect_choice(
@@ -7750,14 +7738,13 @@ impl Game {
         recipient: ObjectRef,
         choice: EffectChoiceKind,
     ) {
-        let (amount, subtype, remember) = match choice {
-            EffectChoiceKind::AmassGoblins(amount) => (amount, &["Goblin"], false),
-            EffectChoiceKind::AmassArmy {
-                amount,
-                subtype,
-                remember,
-            } => (amount, subtype, remember),
-            _ => unreachable!("army choice"),
+        let EffectChoiceKind::AmassArmy {
+            amount,
+            subtype,
+            remember,
+        } = choice
+        else {
+            unreachable!("army choice");
         };
         let Some(source) = item.source else {
             return;
@@ -7765,17 +7752,6 @@ impl Game {
         if remember {
             self.state.active_resolution_mut().remembered_objects = Some(vec![recipient].into());
         }
-        // The paused program owns this immutable continuation. Army selection
-        // reuses the ordinary public amass choice without a global last result.
-        let attach = self.state.resolving.as_ref().is_some_and(|resolution| {
-            matches!(
-                resolution
-                    .pc
-                    .checked_sub(1)
-                    .and_then(|pc| resolution.program.get(pc)),
-                Some(Instruction::AmassGoblinsThenAttach(_))
-            )
-        });
         self.effect_counters_by(
             vec![(recipient, Counters::of(CounterKind::PlusOne, amount))],
             Some(player),
@@ -7789,13 +7765,9 @@ impl Game {
                 source: source.object,
                 recipient,
                 subtype,
-                attach,
             });
         } else {
             self.grant_amass_subtype(source.object, recipient, subtype);
-            if attach {
-                self.attach_equipment(source.object, recipient);
-            }
         }
     }
 }

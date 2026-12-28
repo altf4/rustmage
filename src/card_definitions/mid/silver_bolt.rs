@@ -10,11 +10,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::Creature),
         program: &[
-            Instruction::DamageForSubtypeDestruction {
-                amount: 3,
-                subtype: "Werewolf",
+            Instruction::DamageRemember {
+                amount: AmountValue::Fixed(3),
+                record: DamageRecord::PermanentSubtype("Werewolf"),
             },
-            Instruction::DestroyDamagedSubtype,
+            Instruction::DestroyDamagedPermanents,
         ],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

@@ -90,8 +90,6 @@ pub(super) struct CombatRulesState {
     pub blocker_keywords_prohibited_this_turn: Option<Keywords>,
     pub damaged_players: legality_work::Rows<CombatDamagePlayerView>,
     pub player_damage_this_turn: PlayerCombatDamageView,
-    excess: Option<ExcessDamage>,
-    subtype_damage: Option<Box<SubtypeDamage>>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct BlockerPowerLimitView {
@@ -130,18 +128,17 @@ pub struct BlockerRestrictionView {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
-struct ExcessDamage {
+pub(super) struct ExcessDamage {
     source: ObjectRef,
     target: ObjectRef,
     lethal: i128,
     dealt: i128,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Debug, PartialEq, Eq)]
-struct SubtypeDamage {
-    source: ObjectRef,
-    subtype: &'static str,
-    recipients: legality_work::Rows<ObjectRef>,
+impl ExcessDamage {
+    pub(super) fn amount(&self) -> u128 {
+        self.dealt.saturating_sub(self.lethal).max(0) as u128
+    }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CombatRulesState {
@@ -157,10 +154,6 @@ impl CombatRulesState {
     pub(super) fn owned_bytes(&self) -> usize {
         std::mem::size_of::<Self>()
             + self.blocker_subtypes_prohibited_this_turn.len() * std::mem::size_of::<&str>()
-            + self.subtype_damage.as_ref().map_or(0, |damage| {
-                std::mem::size_of::<SubtypeDamage>()
-                    + damage.recipients.len() * std::mem::size_of::<ObjectRef>()
-            })
             + self.after_combat.len() * std::mem::size_of::<AfterCombatPhaseView>()
             + self.inserted_phases.len() * std::mem::size_of::<Step>()
             + self.attack_without_defender.len() * std::mem::size_of::<ObjectRef>()
@@ -302,9 +295,6 @@ impl Game {
         }
         self.apply_damage_batch(&events);
     }
-    pub(super) fn damage_for_excess(&mut self, item: &SpellView, amount: AmountValue) {
-        self.damage_for_tracked_target(item, amount, None);
-    }
     pub(super) fn damage_target_excess_to_controller(&mut self, item: &SpellView, amount: u16) {
         let Some(target) = item
             .targets
@@ -348,20 +338,8 @@ impl Game {
             ),
         ]);
     }
-    pub(super) fn damage_for_subtype_destruction(
-        &mut self,
-        item: &SpellView,
-        amount: u16,
-        subtype: &'static str,
-    ) {
-        self.damage_for_tracked_target(item, AmountValue::Fixed(amount), Some(subtype));
-    }
-    fn damage_for_tracked_target(
-        &mut self,
-        item: &SpellView,
-        amount: AmountValue,
-        destroy_subtype: Option<&'static str>,
-    ) {
+    pub(super) fn damage_for_excess(&mut self, item: &SpellView, amount: AmountValue) {
+        self.clear_tracked_excess_damage();
         let source = self.program_damage_source(item);
         let Some(bound) = item
             .targets
@@ -370,18 +348,7 @@ impl Game {
         else {
             return;
         };
-        self.clear_tracked_excess_damage();
-        if let Some(subtype) = destroy_subtype {
-            // Replacements can redirect a hit from even a targeted player to a permanent.
-            self.state
-                .combat_rules
-                .get_or_insert_with(Default::default)
-                .subtype_damage = Some(Box::new(SubtypeDamage {
-                source: source.reference,
-                subtype,
-                recipients: Default::default(),
-            }));
-        } else if let Some(target) = bound.object {
+        if let Some(target) = bound.object {
             self.track_excess_damage(source, target);
         }
         let amount =
@@ -400,14 +367,15 @@ impl Game {
         let lethal = self
             .excess_damage_threshold(target.card, source.keywords.contains(Keywords::DEATHTOUCH));
         self.state
-            .combat_rules
+            .active_resolution_mut()
+            .facts
             .get_or_insert_with(Default::default)
-            .excess = Some(ExcessDamage {
+            .excess = Some(Box::new(ExcessDamage {
             source: source.reference,
             target,
             lethal,
             dealt: 0,
-        });
+        }));
     }
     fn excess_damage_threshold(&self, target: CardId, deathtouch: bool) -> i128 {
         self.excess_threshold_for_kinds(target, self.current_kinds(target), deathtouch, || {
@@ -440,9 +408,9 @@ impl Game {
     pub(super) fn refresh_excess_threshold(&mut self, events: &[DamageEvent]) {
         let tracked = self
             .state
-            .combat_rules
+            .resolving
             .as_ref()
-            .and_then(|rules| rules.excess.as_ref());
+            .and_then(|r| r.facts.as_ref()?.excess.as_deref());
         let Some(tracked) = tracked else { return };
         // Preserve the threshold once this tracked damage has begun; a later
         // split batch must not replace it after marking damage.
@@ -459,14 +427,7 @@ impl Game {
             tracked.target.card,
             event.source.keywords.contains(Keywords::DEATHTOUCH),
         );
-        self.state
-            .combat_rules
-            .as_mut()
-            .or_rollback("combat rules")
-            .excess
-            .as_mut()
-            .or_rollback("excess")
-            .lethal = lethal;
+        self.tracked_excess_mut().or_rollback("excess").lethal = lethal;
     }
 
     /// Freeze one threshold per recipient before this batch marks damage or removes counters.
@@ -585,53 +546,16 @@ impl Game {
         self.state.excess_damage_controllers & (1 << player.other().index()) != 0
     }
 
-    /// Qualify the permanent that actually took the damage, using its subtype at that time.
-    pub(super) fn qualify_damage_destruction(&mut self, event: &DamageEvent) {
-        let Target::Card(id) = event.target else {
-            return;
-        };
-        let Some(tracked) = self
-            .state
-            .combat_rules
-            .as_ref()
-            .and_then(|r| r.subtype_damage.as_ref())
-        else {
-            return;
-        };
-        if tracked.source != event.source.reference
-            || event.amount <= 0
-            || !self.has_subtype(id, tracked.subtype)
-        {
-            return;
-        }
-        let recipient = self.object_ref(id);
-        let recipients = &mut self
-            .state
-            .combat_rules
-            .as_mut()
-            .or_rollback("combat rules")
-            .subtype_damage
-            .as_mut()
-            .or_rollback("subtype damage")
-            .recipients;
-        if !recipients.contains(&recipient) {
-            recipients.push(recipient);
-        }
+    fn tracked_excess_mut(&mut self) -> Option<&mut ExcessDamage> {
+        self.state
+            .resolving
+            .as_mut()?
+            .facts
+            .as_mut()?
+            .excess
+            .as_deref_mut()
     }
 
-    pub(super) fn destroy_damaged_subtype(&mut self, item: &SpellView) {
-        let tracked = self
-            .state
-            .combat_rules
-            .as_mut()
-            .and_then(|r| r.subtype_damage.take());
-        if let Some(tracked) = tracked
-            && !tracked.recipients.is_empty()
-            && tracked.source == self.program_damage_source(item).reference
-        {
-            self.destroy_objects_outcome(tracked.recipients);
-        }
-    }
     pub(super) fn record_combat_and_excess_damage(&mut self, events: &[DamageEvent]) {
         for event in events.iter().filter(|e| e.amount > 0) {
             if event.combat
@@ -656,11 +580,7 @@ impl Game {
                 Target::Card(id) => Some(self.object_ref(id)),
                 _ => None,
             };
-            if let Some(excess) = self
-                .state
-                .combat_rules
-                .as_mut()
-                .and_then(|r| r.excess.as_mut())
+            if let Some(excess) = self.tracked_excess_mut()
                 && event.source.reference == excess.source
                 && target == Some(excess.target)
             {
@@ -694,64 +614,10 @@ impl Game {
         self.player_combat_damage_this_turn()
             .is_some_and(|history| history.by_legendary_creature[player.index()])
     }
-    pub(super) fn tracked_excess_damage(&self) -> u64 {
-        let amount = self
-            .state
-            .combat_rules
-            .as_ref()
-            .and_then(|r| r.excess.as_ref())
-            .map_or(0, |excess| {
-                excess.dealt.saturating_sub(excess.lethal).max(0)
-            });
-        u64::try_from(amount).capacity("excess amass counter amount exhausted")
-    }
     pub(super) fn clear_tracked_excess_damage(&mut self) {
-        if let Some(state) = self.state.combat_rules.as_mut() {
-            state.excess = None;
+        if let Some(facts) = self.state.active_resolution_mut().facts.as_mut() {
+            facts.excess = None;
         }
-    }
-    pub(super) fn take_tracked_excess_damage(&mut self) -> u64 {
-        let amount = self.tracked_excess_damage();
-        self.clear_tracked_excess_damage();
-        amount
-    }
-    pub(super) fn create_excess_tokens(&mut self, item: &SpellView, token: Card, tapped: bool) {
-        let excess = self
-            .state
-            .combat_rules
-            .as_mut()
-            .and_then(|r| r.excess.take());
-        if let Some(excess) = excess {
-            let amount = excess.dealt.saturating_sub(excess.lethal).max(0) as u128;
-            if amount > 0 {
-                self.create_tokens(item.controller, token, amount, tapped);
-            }
-        }
-    }
-    pub(super) fn exile_excess_play(&mut self, item: &SpellView, next_turn: bool) {
-        let excess = self
-            .state
-            .combat_rules
-            .as_mut()
-            .and_then(|r| r.excess.take());
-        let Some(excess) = excess else { return };
-        let amount = usize::try_from(excess.dealt.saturating_sub(excess.lethal).max(0))
-            .unwrap_or(usize::MAX);
-        let ids: Vec<_> = self.state.players[item.controller.index()]
-            .library
-            .iter()
-            .rev()
-            .filter(|&&id| self.state.objects[id as usize].is_card())
-            .take(amount)
-            .copied()
-            .collect();
-        let events = self.move_objects_raw(&ids, Zone::Exile);
-        for event in &events {
-            if event.moved && event.destination == Zone::Exile {
-                self.grant_exile_play_permission(item.controller, event.after, next_turn);
-            }
-        }
-        self.finish_zone_events(&events, &[]);
     }
     pub(super) fn require_blocks(&mut self, item: &SpellView, filter: CreatureFilter) {
         let recipients: Vec<_> = self

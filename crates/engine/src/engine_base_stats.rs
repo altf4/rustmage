@@ -130,7 +130,7 @@ impl Game {
         }
     }
     pub(super) fn bind_stat_subject(&mut self, object: ObjectRef, program: &[Instruction]) {
-        let reads_power = program.iter().any(|instruction| {
+        let reads_power = linear::instructions(program).any(|instruction| {
             matches!(
                 instruction,
                 Instruction::SetResolvedBaseStats {
@@ -145,9 +145,6 @@ impl Game {
                 } | Instruction::SetPermanentGroupBaseStats {
                     toughness: Some(ResolvedStatValue::EnteringPower),
                     ..
-                } | Instruction::GrowResolved {
-                    value: ResolvedStatValue::EnteringPower,
-                    ..
                 } | Instruction::IfResolvedStatAtLeast {
                     value: ResolvedStatValue::EnteringPower,
                     ..
@@ -157,8 +154,7 @@ impl Game {
                         ..
                     }
                     | Instruction::IfEnteringPowerGreaterThanSource { .. }
-                    | Instruction::DamageByEnteringPower
-            )
+            ) || instruction.reads_amount(|value| value == AmountValue::EnteringPower)
         });
         if !reads_power {
             return;

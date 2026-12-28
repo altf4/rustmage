@@ -15,7 +15,10 @@ const ENTER: CardRules = CardRules {
             }),
         ]),
         &[
-            Instruction::DamageRememberCreatures(4),
+            Instruction::DamageRemember {
+                amount: AmountValue::Fixed(4),
+                record: DamageRecord::Creatures,
+            },
             Instruction::GainLife(PlayerSet::Controller, AmountValue::DamageDealtThisWay),
             Instruction::SelectGroup(1),
             Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(4)),

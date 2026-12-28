@@ -11,16 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::lose_life(1),
-                Instruction::EnsureArmy {
-                    player: PlayerSet::Controller,
-                    token: Card::from_catalogue_id(11159),
-                },
-                Instruction::Amass {
-                    player: PlayerSet::Controller,
-                    amount: AmountValue::Fixed(1),
-                    subtype: &["Zombie"],
-                    remember: false,
-                },
+                Instruction::ensure_army(Card::from_catalogue_id(11159)),
+                Instruction::amass(&["Zombie"], 1),
             ],
         },
         TriggeredAbility {

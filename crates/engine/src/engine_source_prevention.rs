@@ -131,7 +131,6 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         | Instruction::SetBaseStatsFromSource { subject }
         | Instruction::SetResolvedBaseStats { subject, .. }
         | Instruction::Grow { subject, .. }
-        | Instruction::GrowResolved { subject, .. }
         | Instruction::AddCreatureTypes { subject, .. }
         | Instruction::AddLegendaryCreatureTypes { subject, .. }
         | Instruction::AddBasicLandType { subject, .. }

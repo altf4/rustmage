@@ -4,7 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
             Instruction::DamageForExcess(AmountValue::ChosenX),
-            Instruction::CreateExcessTokens(Card(5324)),
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
+                token: Card(5324),
+                amount: AmountValue::ExcessDamage,
+                tapped: false,
+            },
         ],
     ),
     extras: &CardExtras {

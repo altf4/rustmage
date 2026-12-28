@@ -242,18 +242,8 @@ impl Game {
                     })
                     .collect()
             });
-        let remembering = remember_creatures.then(|| {
-            self.state
-                .active_resolution_mut()
-                .facts
-                .get_or_insert_with(Default::default)
-                .damage = Some(programs::RememberedDamage {
-                permanents: Some(Default::default()),
-                creatures_only: true,
-                ..Default::default()
-            });
-            item.id
-        });
+        let remembering = remember_creatures
+            .then(|| self.begin_damage_record(crate::cards::DamageRecord::Creatures));
         self.apply_damage_batch_recording(&events, remembering);
     }
 }

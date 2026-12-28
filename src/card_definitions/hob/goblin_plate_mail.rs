@@ -4,8 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::EnsureGoblinArmy,
-            Instruction::AmassGoblinsThenAttach(1),
+            Instruction::ensure_army(Card::GoblinArmyToken),
+            Instruction::Amass {
+                player: PlayerSet::Controller,
+                amount: AmountValue::Fixed(1),
+                subtype: &["Goblin"],
+                remember: true,
+            },
+            Instruction::AttachSourceTo(AttachmentRecipient::Remembered),
         ],
     }],
     activated: &[ActivatedAbility {
