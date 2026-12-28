@@ -1,0 +1,61 @@
+{
+  "name": "Grind // Dust",
+  "catalogue_id": 17481,
+  "oracle_id": "ab5b697b-ab62-4ee7-a10e-cc937fef3095",
+  "facts_sha256": "427d73df6c4f6e078e3381aebd988d3d1dc546f2bdb34ca424b8dc49d44b23b0",
+  "physical_metadata_sha256": "47dc88d7b3c3fda745c114f642846d84b9126a3f921de7e6d0b21555639913b9",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GrindDust.java",
+  "java_sha256": "3d82c5cb8cacd4449064617bce35c511c345e6921b1d0d3524173cd154afc660",
+  "xmage_dependencies": [
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCountersTargetEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "18b3e30b6245d685aa6e3915025590aa64647ce760831f93bffaa5129181c8a0"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/keyword/AftermathAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "4f4dd743df718968452ba26b4bf107b04966d8ad27b7951e57b0f58598078a79"
+    },
+    {
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    },
+    {
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    },
+    {
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    },
+    {
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "0383401f-d453-4e8f-82d2-5c016acc2591",
+    "set": "hou",
+    "collector_number": "155",
+    "uri": "https://scryfall.com/card/hou/155/grind-dust?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0383401f-d453-4e8f-82d2-5c016acc2591",
+    "type_line": "Sorcery // Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "complete": false,
+  "rules_tests": "tests/hou_green_gold_cards.rs::grind_places_each_counter_and_dust_exiles_only_still_countered_creatures"
+}

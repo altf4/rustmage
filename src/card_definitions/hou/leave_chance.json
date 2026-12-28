@@ -1,0 +1,51 @@
+{
+  "name": "Leave // Chance",
+  "catalogue_id": 17486,
+  "oracle_id": "dff5d16f-3a41-4873-8188-076e77f18c75",
+  "facts_sha256": "532d0f845a06ed759775ec32c80b2d8e360909fef131c83be38d55b9003002b7",
+  "physical_metadata_sha256": "882327308eaf3550d0ff9ef3b9d41727ef9dde5014bf5461a9b629f51e3b0a3c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LeaveChance.java",
+  "java_sha256": "9d9a481352573671889d266da7f45cec2a2532806a4924a9f334ddebdcfe4479",
+  "xmage_dependencies": [
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardAndDrawThatManyEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "f188e2031a5963432940d75ad39ec5b881cdd84feed7c7e136bc404996e1f01d"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/keyword/AftermathAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "4f4dd743df718968452ba26b4bf107b04966d8ad27b7951e57b0f58598078a79"
+    },
+    {
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    },
+    {
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "f928e8e8-aa20-402c-85bd-59106e9b9cc7",
+    "set": "hou",
+    "collector_number": "153",
+    "uri": "https://scryfall.com/card/hou/153/leave-chance?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f928e8e8-aa20-402c-85bd-59106e9b9cc7",
+    "type_line": "Instant // Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "complete": false,
+  "rules_tests": "tests/hou_green_gold_cards.rs::leave_uses_ownership_and_chance_draws_the_actual_private_discard_count"
+}

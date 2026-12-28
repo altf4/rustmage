@@ -1,0 +1,51 @@
+{
+  "name": "Believe",
+  "catalogue_id": 17502,
+  "oracle_id": "e2b152ea-82d5-465e-8e13-3d62aacd6692",
+  "facts_sha256": "7154b930b1574a31b334ab0e96641f2f0f9c02f640e4dd46931fd621c62fc061",
+  "physical_metadata_sha256": "249c1b1f6b33b91ac23774874b412c141fef7087a39e1e13de4459d30f0766d5",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/ReasonBelieve.java",
+  "java_sha256": "d41798954cda19b5b45d34c5702e642b23953c14b4e2ffbe49fde300036432e0",
+  "xmage_dependencies": [
+    {
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/OneShotEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "9a6cf80e7a4e1469175b851daa10548a861b53cf7bb3b6d4658c983b82d63863"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/keyword/AftermathAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "4f4dd743df718968452ba26b4bf107b04966d8ad27b7951e57b0f58598078a79"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "1ca644e3-4fb3-4d38-b714-e3d7459bd8b9",
+    "set": "hou",
+    "collector_number": "154",
+    "uri": "https://scryfall.com/card/hou/154/reason-believe?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1ca644e3-4fb3-4d38-b714-e3d7459bd8b9",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "c1e62e24c57e5518103c06907734c6b537bea3595f77f9af2bb6fbc703354941"
+  },
+  "complete": false,
+  "oracle_face": {
+    "oracle_id": "e2b152ea-82d5-465e-8e13-3d62aacd6692",
+    "index": 1,
+    "sha256": "8a99c5ccbfa591b9300db2d818c9c9ff5637a9a4aa09a3cda18e8cbf8586ac31"
+  },
+  "rules_tests": "tests/hou_green_gold_cards.rs::reason_orders_three_and_believe_privately_enters_the_exact_top_creature"
+}
