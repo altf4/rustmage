@@ -2,7 +2,7 @@
   "schema": 1,
   "baseline_revision": "e287b66bab60272ac7c043510fc0051a87a6b68a",
   "source_catalogue_sha256": "fc523880211a2f576ec8f37f6eab5a392cb02bfc8ca2bb488ebb352922e26914",
-  "physical_count": 16035,
+  "physical_count": 16045,
   "token_base": 5236,
   "emblem_base": 5333,
   "colors": [
@@ -17197,7 +17197,17 @@
     0,
     0,
     2,
-    1
+    1,
+    2,
+    1,
+    8,
+    16,
+    8,
+    8,
+    8,
+    2,
+    4,
+    0
   ],
   "aliases": [
     [
@@ -22897,6 +22907,10 @@
       17089
     ],
     [
+      "Aura Flux",
+      17192
+    ],
+    [
       "Aura Fracture",
       15278
     ],
@@ -28497,6 +28511,10 @@
       683
     ],
     [
+      "Caught in the Brights",
+      17193
+    ],
+    [
       "Caught in the Crossfire",
       684
     ],
@@ -29479,6 +29497,10 @@
     [
       "Chromatic Orrery",
       9801
+    ],
+    [
+      "Chromatic Sphere",
+      17201
     ],
     [
       "Chromatic Star",
@@ -39409,6 +39431,10 @@
       15095
     ],
     [
+      "Fencer's Magemark",
+      17194
+    ],
+    [
       "Fencing Ace",
       10728
     ],
@@ -41845,6 +41871,10 @@
       12555
     ],
     [
+      "Gaea's Touch",
+      17195
+    ],
+    [
       "Gaelicat",
       1661
     ],
@@ -43791,6 +43821,10 @@
     [
       "Goblin Shortcutter",
       12868
+    ],
+    [
+      "Goblin Shrine",
+      17196
     ],
     [
       "Goblin Sky Raider",
@@ -48513,6 +48547,10 @@
       6521
     ],
     [
+      "Infectious Bloodlust",
+      17197
+    ],
+    [
       "Infectious Horror",
       11813
     ],
@@ -52827,6 +52865,10 @@
     [
       "Lavaleaper",
       2457
+    ],
+    [
+      "Lavamancer's Skill",
+      17198
     ],
     [
       "Lavaspur Boots",
@@ -76605,6 +76647,10 @@
       4242
     ],
     [
+      "Sunken City",
+      17199
+    ],
+    [
       "Sunlance",
       15634
     ],
@@ -85087,6 +85133,10 @@
     [
       "Voltaic Visionary // Volt-Charged Berserker",
       8015
+    ],
+    [
+      "Voltaic Whip",
+      17200
     ],
     [
       "Volunteer Militia",
@@ -584631,6 +584681,288 @@
         "Enchant"
       ],
       "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17192,
+      "module": "card_17192",
+      "path": "pauper/aura_flux.rs",
+      "set": "ulg",
+      "category": "physical",
+      "oracle_id": "128304af-4555-4276-bf26-638017beb3ff",
+      "facts_sha256": "f84bb4ccbe4d81ada6ef9539c2ebebae755e800ba41d83db99f760617f911ab4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Aura Flux",
+      "mana_cost": "{2}{U}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17193,
+      "module": "card_17193",
+      "path": "pauper/caught_in_the_brights.rs",
+      "set": "aer",
+      "category": "physical",
+      "oracle_id": "fa131186-d730-460b-b9e5-b97d89857e24",
+      "facts_sha256": "be9408849c424439b5d1b45ef9e56e002a5a45f94872c143849d686e3a80b083",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Caught in the Brights",
+      "mana_cost": "{2}{W}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17194,
+      "module": "card_17194",
+      "path": "pauper/fencer_s_magemark.rs",
+      "set": "gpt",
+      "category": "physical",
+      "oracle_id": "5f08f79e-bbbe-4af0-ade6-9ad006a5a0d3",
+      "facts_sha256": "024836fa4d83b2ea04d7dd97d8a52ecb0b42d174b022466ef9ccc807529abf28",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Fencer's Magemark",
+      "mana_cost": "{2}{R}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17195,
+      "module": "card_17195",
+      "path": "pauper/gaea_s_touch.rs",
+      "set": "me3",
+      "category": "physical",
+      "oracle_id": "ddd053ea-5b91-4def-a003-2e297a170d99",
+      "facts_sha256": "5aa77c22825523e776d61b58886601085211648e3afe01ed03799c32f81f521f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Gaea's Touch",
+      "mana_cost": "{G}{G}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17196,
+      "module": "card_17196",
+      "path": "pauper/goblin_shrine.rs",
+      "set": "me4",
+      "category": "physical",
+      "oracle_id": "5e35df8a-2404-4b3b-888a-25d663bd4383",
+      "facts_sha256": "dd0134da5af281aa6858aacceabed5b9d3ba0b08b236d071197c767d9664e8a9",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Goblin Shrine",
+      "mana_cost": "{1}{R}{R}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17197,
+      "module": "card_17197",
+      "path": "pauper/infectious_bloodlust.rs",
+      "set": "ori",
+      "category": "physical",
+      "oracle_id": "9cd8ca01-e8a9-47ea-8899-b016a2dcaea8",
+      "facts_sha256": "97114521caaf71d70ac43c9b194a27d659f1f16ec0a4117ca6a999be3018913f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Infectious Bloodlust",
+      "mana_cost": "{1}{R}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17198,
+      "module": "card_17198",
+      "path": "pauper/lavamancer_s_skill.rs",
+      "set": "ons",
+      "category": "physical",
+      "oracle_id": "e7819a6d-a518-4400-8e30-2a528878fd8a",
+      "facts_sha256": "2ac09312cfa1cb132498f7273b022a9e072d1daf5eaf82853cc70dd4828214a5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Lavamancer's Skill",
+      "mana_cost": "{1}{R}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17199,
+      "module": "card_17199",
+      "path": "pauper/sunken_city.rs",
+      "set": "me1",
+      "category": "physical",
+      "oracle_id": "17841133-c526-42a3-a1d2-a874e9bb7138",
+      "facts_sha256": "14fa0fe0a2fdcc15959dd17adc16309b1587f1d3bd523e95d4372cbb6a36c8e5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sunken City",
+      "mana_cost": "{U}{U}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17200,
+      "module": "card_17200",
+      "path": "pauper/voltaic_whip.rs",
+      "set": "msc",
+      "category": "physical",
+      "oracle_id": "c077f939-73a9-455f-8de5-385162121b94",
+      "facts_sha256": "e4346a7dac2c00c62ae503d56140888dc209caefe2f7f2324d6d1364c19c0a89",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Voltaic Whip",
+      "mana_cost": "{2}{B}",
+      "type_line": "Artifact — Equipment",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Equip"
+      ],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17201,
+      "module": "card_17201",
+      "path": "pauper/chromatic_sphere.rs",
+      "set": "jmp",
+      "category": "physical",
+      "oracle_id": "2e03e44a-9fff-4490-859f-b42e89e8563a",
+      "facts_sha256": "845c20fac07d7d85096bdc4972d8df30ed8848d9ac80eac5af37e11386dc9fbf",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Chromatic Sphere",
+      "mana_cost": "{1}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 16,
       "legendary": false,
       "basic": false
     }

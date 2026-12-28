@@ -1,0 +1,22 @@
+Card,Oracle ID,Remaining work,XMage source
+Artifact Ward,9bd3a4bb-cc12-4e5f-a33f-77ab0c7788db,"Restrict artifact blockers, damage and targeted abilities separately while keeping attached Equipment.",Mage.Sets/src/mage/cards/a/ArtifactWard.java
+Astrolabe,d19567ac-1f52-40eb-b2cf-4c791823ec92,Register a delayed draw during mana production and preserve it when the mana payment is retained.,Mage.Sets/src/mage/cards/a/Astrolabe.java
+Axebane Guardian,060e0378-e335-4b3d-82aa-ae36639339f6,Split mana equal to the current number of defenders among colors in any combination.,Mage.Sets/src/mage/cards/a/AxebaneGuardian.java
+Barbed Sextant,97ba11a1-16cd-47ee-a187-1e919c468e4e,Register a delayed draw during mana production and preserve it when the mana payment is retained.,Mage.Sets/src/mage/cards/b/BarbedSextant.java
+Black Tom Cassidy,c0d20e66-deb6-4a20-a2c1-8a79514e3792,"Check for another controlled Mutant when the mana ability resolves, excluding the source.",Mage.Sets/src/mage/cards/b/BlackTomCassidy.java
+Coral Reef,37a40a53-2668-4521-a786-c5747eedeeb2,Track polyp counters and convert them to +0/+1 counters on a chosen creature.,Mage.Sets/src/mage/cards/c/CoralReef.java
+Deranged Assistant,9e1b0034-bd2c-4412-8d81-db3306c8814f,Mill a card as the cost of an activation that uses the stack and produces mana.,Mage.Sets/src/mage/cards/d/DerangedAssistant.java
+Endless Scream,cde3e29c-31fd-4dce-a008-283bbe90bfc6,Use the chosen X to place scream counters and keep the attached power bonus in sync.,Mage.Sets/src/mage/cards/e/EndlessScream.java
+Errand of Duty,977f0d8d-4359-44ae-8f22-2103ea909c40,"Support banding for attack declarations, shared blocks and combat damage assignment.",Mage.Sets/src/mage/cards/e/ErrandOfDuty.java
+Fylgja,df0e5dd8-65e0-474c-ac32-6e0f6f16b8e6,Spend healing counters to prevent damage to the enchanted creature without targeting it.,Mage.Sets/src/mage/cards/f/Fylgja.java
+Generator Servant,68ac061a-e4a3-46df-9169-62f6a8481584,Track which creature spell spent the mana and grant that creature haste until end of turn.,Mage.Sets/src/mage/cards/g/GeneratorServant.java
+Goblin Ski Patrol,e98396d0-6952-4755-992f-813f565b9189,Keep a power bonus across cleanup until the creature leaves the battlefield.,Mage.Sets/src/mage/cards/g/GoblinSkiPatrol.java
+Luxa River Shrine,1eb64899-8865-48cc-bd58-529b1294ec99,Track brick counters and check their number before allowing the second activation.,Mage.Sets/src/mage/cards/l/LuxaRiverShrine.java
+Night Soil,3165fe8f-52d7-40f7-bb14-8f4300a564e6,Exile two creature cards from one graveyard as an activation cost.,Mage.Sets/src/mage/cards/n/NightSoil.java
+Petalmane Baku,f73f8eca-55fe-418f-a244-29ef82cfc47c,Spend a chosen number of ki counters to produce that much mana of a single chosen color.,Mage.Sets/src/mage/cards/p/PetalmaneBaku.java
+Rusted Relic,57b22bc3-23e8-4632-b10a-495fac5c77c7,"Apply and remove the artifact creature type, Golem subtype and base stats as artifact count changes.",Mage.Sets/src/mage/cards/r/RustedRelic.java
+Shadowborn Apostle,595a15f0-77f3-4544-8acc-10630e12cc14,Pay a cost by sacrificing exactly six creatures with the specified name.,Mage.Sets/src/mage/cards/s/ShadowbornApostle.java
+Tinder Wall,dd2f698c-b3b4-4dc8-9950-9be03ca7dc9e,Remember which attacker the source blocked when the source was sacrificed to pay the cost.,Mage.Sets/src/mage/cards/t/TinderWall.java
+Urborg Panther,0678beaf-564c-4e98-b45f-a544925683a1,Remember the blocker after sacrificing the source and support a cost requiring multiple named creatures.,Mage.Sets/src/mage/cards/u/UrborgPanther.java
+Wall of Corpses,16a7895a-ca23-4112-a91f-4b1528e75cea,Remember which attacker the source blocked when the source was sacrificed to pay the cost.,Mage.Sets/src/mage/cards/w/WallOfCorpses.java
+Wizard's Rockets,755153b5-81b8-4ebc-b6f8-9296654fcaa4,Use the declared X for both the mana payment and the total output distributed among colors.,Mage.Sets/src/mage/cards/w/WizardsRockets.java

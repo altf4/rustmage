@@ -360523,6 +360523,314 @@
         },
         "oracle_text_sha256": "3e256088f4d4cb1f3208c8a2dbfb59c90e810ee38a7b8acdf1f6597278e23c85"
       }
+    },
+    {
+      "facts_sha256": "f84bb4ccbe4d81ada6ef9539c2ebebae755e800ba41d83db99f760617f911ab4",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "128304af-4555-4276-bf26-638017beb3ff",
+        "name": "Aura Flux",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "a6be1542-70b8-4e97-a951-100966dc46ce",
+          "set": "ulg",
+          "collector_number": "27",
+          "released_at": "1999-02-15"
+        },
+        "oracle_text_sha256": "0eb6a3dd0d71fb113b719417dc5c4d264c1ad64b016069c8cc914baeadf38f5e"
+      }
+    },
+    {
+      "facts_sha256": "be9408849c424439b5d1b45ef9e56e002a5a45f94872c143849d686e3a80b083",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "fa131186-d730-460b-b9e5-b97d89857e24",
+        "name": "Caught in the Brights",
+        "layout": "normal",
+        "mana_cost": "{2}{W}",
+        "cmc": 3.0,
+        "type_line": "Enchantment — Aura",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Enchant"
+        ],
+        "reference_printing": {
+          "id": "4d5bea27-d825-4691-8ae0-c4831574ec53",
+          "set": "aer",
+          "collector_number": "10",
+          "released_at": "2017-01-20"
+        },
+        "oracle_text_sha256": "d8e7a445aa3fc8e9aa1130855cddfd39ddbcc797e916268158c16617e16b97d3"
+      }
+    },
+    {
+      "facts_sha256": "024836fa4d83b2ea04d7dd97d8a52ecb0b42d174b022466ef9ccc807529abf28",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "5f08f79e-bbbe-4af0-ade6-9ad006a5a0d3",
+        "name": "Fencer's Magemark",
+        "layout": "normal",
+        "mana_cost": "{2}{R}",
+        "cmc": 3.0,
+        "type_line": "Enchantment — Aura",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Enchant"
+        ],
+        "reference_printing": {
+          "id": "318a33fb-8b36-4dad-9eef-e0e601723f78",
+          "set": "gpt",
+          "collector_number": "65",
+          "released_at": "2006-02-03"
+        },
+        "oracle_text_sha256": "cacf7e6f5618477193043a620485b6c217c0cc0a5c82d56bd7772c141320816c"
+      }
+    },
+    {
+      "facts_sha256": "5aa77c22825523e776d61b58886601085211648e3afe01ed03799c32f81f521f",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "ddd053ea-5b91-4def-a003-2e297a170d99",
+        "name": "Gaea's Touch",
+        "layout": "normal",
+        "mana_cost": "{G}{G}",
+        "cmc": 2.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "produced_mana": [
+          "G"
+        ],
+        "reference_printing": {
+          "id": "2f23950c-f583-4559-8c3b-bd28bedecf80",
+          "set": "me3",
+          "collector_number": "120",
+          "released_at": "2009-09-07"
+        },
+        "oracle_text_sha256": "63900ce0ddc646093540457dd61d6d55eefe58ed7311fbffe11acfe3ec37c396"
+      }
+    },
+    {
+      "facts_sha256": "dd0134da5af281aa6858aacceabed5b9d3ba0b08b236d071197c767d9664e8a9",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "5e35df8a-2404-4b3b-888a-25d663bd4383",
+        "name": "Goblin Shrine",
+        "layout": "normal",
+        "mana_cost": "{1}{R}{R}",
+        "cmc": 3.0,
+        "type_line": "Enchantment — Aura",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Enchant"
+        ],
+        "reference_printing": {
+          "id": "07cc3153-ca6a-4a64-9e0b-955417e2c328",
+          "set": "me4",
+          "collector_number": "122",
+          "released_at": "2011-01-10"
+        },
+        "oracle_text_sha256": "555301ca268308c4201b2671048f73632fd615ccf430709615e91f613f8500e5"
+      }
+    },
+    {
+      "facts_sha256": "97114521caaf71d70ac43c9b194a27d659f1f16ec0a4117ca6a999be3018913f",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "9cd8ca01-e8a9-47ea-8899-b016a2dcaea8",
+        "name": "Infectious Bloodlust",
+        "layout": "normal",
+        "mana_cost": "{1}{R}",
+        "cmc": 2.0,
+        "type_line": "Enchantment — Aura",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Enchant"
+        ],
+        "reference_printing": {
+          "id": "ee44df88-45a4-46ef-a8bd-f7fb7b9542b8",
+          "set": "ori",
+          "collector_number": "152",
+          "released_at": "2015-07-17"
+        },
+        "oracle_text_sha256": "b218bc194181223c92c548b7929ba98dfb47fb7f89d368b003d663b7e3bcf3d8"
+      }
+    },
+    {
+      "facts_sha256": "2ac09312cfa1cb132498f7273b022a9e072d1daf5eaf82853cc70dd4828214a5",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "e7819a6d-a518-4400-8e30-2a528878fd8a",
+        "name": "Lavamancer's Skill",
+        "layout": "normal",
+        "mana_cost": "{1}{R}",
+        "cmc": 2.0,
+        "type_line": "Enchantment — Aura",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Enchant"
+        ],
+        "reference_printing": {
+          "id": "0d4dd156-a2c1-4fab-b9f4-3302a4e8835a",
+          "set": "ons",
+          "collector_number": "215",
+          "released_at": "2002-10-07"
+        },
+        "oracle_text_sha256": "2dcdc745c1f87507bd26f80c8dadc5626fb2cc0562cc2f1f17bfd5c6a9ee23d9"
+      }
+    },
+    {
+      "facts_sha256": "14fa0fe0a2fdcc15959dd17adc16309b1587f1d3bd523e95d4372cbb6a36c8e5",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "17841133-c526-42a3-a1d2-a874e9bb7138",
+        "name": "Sunken City",
+        "layout": "normal",
+        "mana_cost": "{U}{U}",
+        "cmc": 2.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "2262d907-2801-4314-813b-d9e14aba4826",
+          "set": "me1",
+          "collector_number": "51",
+          "released_at": "2007-09-10"
+        },
+        "oracle_text_sha256": "b0d7b56b9cfe198316c104e6dda415c719aa75f39c893dd19d90e2c16e329969"
+      }
+    },
+    {
+      "facts_sha256": "e4346a7dac2c00c62ae503d56140888dc209caefe2f7f2324d6d1364c19c0a89",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "c077f939-73a9-455f-8de5-385162121b94",
+        "name": "Voltaic Whip",
+        "layout": "normal",
+        "mana_cost": "{2}{B}",
+        "cmc": 3.0,
+        "type_line": "Artifact — Equipment",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Equip"
+        ],
+        "reference_printing": {
+          "id": "ebf68e1c-64d5-413b-84d8-8e0337108dcf",
+          "set": "msc",
+          "collector_number": "675",
+          "released_at": "2026-06-26"
+        },
+        "oracle_text_sha256": "af671765b75242abae73dd4c404539eb058bdfb3e0b6778e6f2004bd1d0a20e9"
+      }
+    },
+    {
+      "facts_sha256": "845c20fac07d7d85096bdc4972d8df30ed8848d9ac80eac5af37e11386dc9fbf",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "2e03e44a-9fff-4490-859f-b42e89e8563a",
+        "name": "Chromatic Sphere",
+        "layout": "normal",
+        "mana_cost": "{1}",
+        "cmc": 1.0,
+        "type_line": "Artifact",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "produced_mana": [
+          "B",
+          "G",
+          "R",
+          "U",
+          "W"
+        ],
+        "reference_printing": {
+          "id": "edabc8b2-4413-48e4-8d6f-521b19d839a6",
+          "set": "jmp",
+          "collector_number": "462",
+          "released_at": "2020-07-17"
+        },
+        "oracle_text_sha256": "ae7e755323db76f8781531c76fc7fac02814a481205c8de5d72ae5285426ad71"
+      }
     }
   ]
 }

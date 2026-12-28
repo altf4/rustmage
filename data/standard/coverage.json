@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "7f513b4f0c471a89336c49d71e780b5e93e262fd4027885c92a7d2b3dad792d6",
+  "catalogue_version": "5a1a21d6db66d77a918c0a0ba5f01ee06f4d27e8d7e4956edb38597b59ccbf03",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 16040,
+  "implemented_total": 16050,
   "token_definitions": 438,
   "emblem_definitions": 49,
   "adventure_definitions": 116,
@@ -128502,6 +128502,86 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/pauper/gelid_shackles.rs",
       "set": "csp"
+    },
+    {
+      "name": "Aura Flux",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/aura_flux.rs",
+      "set": "ulg"
+    },
+    {
+      "name": "Caught in the Brights",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/caught_in_the_brights.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Fencer's Magemark",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/fencer_s_magemark.rs",
+      "set": "gpt"
+    },
+    {
+      "name": "Gaea's Touch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/gaea_s_touch.rs",
+      "set": "me3"
+    },
+    {
+      "name": "Goblin Shrine",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/goblin_shrine.rs",
+      "set": "me4"
+    },
+    {
+      "name": "Infectious Bloodlust",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/infectious_bloodlust.rs",
+      "set": "ori"
+    },
+    {
+      "name": "Lavamancer's Skill",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/lavamancer_s_skill.rs",
+      "set": "ons"
+    },
+    {
+      "name": "Sunken City",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/sunken_city.rs",
+      "set": "me1"
+    },
+    {
+      "name": "Voltaic Whip",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/voltaic_whip.rs",
+      "set": "msc"
+    },
+    {
+      "name": "Chromatic Sphere",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/chromatic_sphere.rs",
+      "set": "jmp"
     }
   ]
 }

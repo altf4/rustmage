@@ -250,14 +250,29 @@ Tabletop snapshot through **2026-10-15**.
 
 ## Pauper tracker
 
-**4,954 / 10,986 unique Pauper-legal cards implemented · 45.1%**
+**8,826 / 10,986 unique Pauper-legal cards implemented · 80.3%**
 
-`█████████░░░░░░░░░░░`
+`████████████████░░░░`
 
 The [December 27, 2026 Oracle snapshot](https://data.scryfall.io/oracle-cards/oracle-cards-20261227100207.jsonl.gz)
 counts each legal, deckable card once across paper and Magic Online printings.
 Coverage includes five legacy cards matched by exact name. The
 [966-card batch](tests/pauper_scenarios/batch.rs) adds 246 vanilla creatures,
 293 keyword-only creatures and 427 cards with existing rules equivalents.
+
+The XMage dependency review identified 4,854 candidates. The first batch
+covered 961 of them. The next 3,872 have typed Rust definitions and
+[scenario tests](tests/pauper_scenarios/main.rs), bringing that group to
+4,833 of 4,854. The [remaining 21 candidates](docs/pauper-remaining.csv)
+need additional engine support.
+
+One combat case remains open. When three or more attackers share a blocker,
+the engine can require too much trample damage to be assigned to that blocker
+because it counts only one later attacker toward lethal damage.
+
+For cards with draft abilities, [`Draft`](crates/engine/src/draft.rs) takes
+prearranged booster packs and exposes each seat's picks and private views
+before deck construction.
+
 Use Constructed for normal deck size and copy limits, or Freeform for custom
 decks. Neither mode enforces Pauper legality.
