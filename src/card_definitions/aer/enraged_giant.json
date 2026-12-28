@@ -1,0 +1,66 @@
+{
+  "name": "Enraged Giant",
+  "catalogue_id": 17786,
+  "oracle_id": "dbf4e56e-57dd-4f41-95a9-8b9b096274ec",
+  "facts_sha256": "907d407a6bafded38f6ed5641b61ee73e1c7db3b36ace352079f33c887363679",
+  "physical_metadata_sha256": "71852cc5340aa827decf4159466ac0547381ce48b009a3d60d449bec0c34c837",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/EnragedGiant.java",
+  "java_sha256": "fcbc046ef52da15a04b159a1400031c69dd68130a2a63228ae5d44164c9c6d2f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
+      "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ImproviseAbility.java",
+      "sha256": "ea13d4ad02980b200fea9a3516144eebdb43571b66b9b6028619b1bfa958b529"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/aether-revolt-release-notes-2017-01-06",
+  "scryfall_reference": {
+    "scryfall_id": "40dc3b59-baae-4bf0-b5ce-fa9a915af066",
+    "set": "aer",
+    "collector_number": "80",
+    "uri": "https://scryfall.com/card/aer/80/enraged-giant?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/40dc3b59-baae-4bf0-b5ce-fa9a915af066",
+    "type_line": "Creature — Giant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aaer+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
+    "oracle_text_sha256": "e66677c220c311599c6c354b4483d79cbe6874d7a2518523abcf110f9380f690"
+  },
+  "complete": false,
+  "rules_tests": "tests/aer_black_red_cards.rs::enraged_giant_and_freejam_regent_improvise_but_keep_their_colored_costs"
+}

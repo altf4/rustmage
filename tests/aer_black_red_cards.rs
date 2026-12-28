@@ -286,3 +286,320 @@ fn weldfast_engineer_targets_an_artifact_creature_at_own_combat() {
     game.finish_cleanup();
     assert_eq!(stats(&game, valid), (1, 1));
 }
+
+const ENERGY: PlayerCounterKind = PlayerCounterKind::Energy;
+
+fn energy(game: &Game) -> u64 {
+    game.state.players[P.index()].player_counter(ENERGY)
+}
+
+fn gain_energy(game: &mut Game, amount: u64) {
+    game.state.players[P.index()].add_player_counter(ENERGY, amount);
+}
+
+fn announce_activation(game: &mut Game, card: CardId, ability: u16) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card,
+            ability,
+            counter_payment: Counters::default(),
+        },
+    );
+}
+
+fn activate_without_targets(game: &mut Game, card: CardId) {
+    choose(game, |action| {
+        matches!(
+            *action,
+            Action::Activate { card: source, ability: 0, .. }
+                | Action::AnnounceActivate { card: source, ability: 0, .. } if source == card
+        )
+    });
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(game);
+    }
+}
+
+fn next_main(game: &mut Game, player: Player) {
+    let turn = game.state.turn;
+    reach(game, |game| {
+        game.state.turn > turn && game.state.active == player && game.state.step == Step::Main1
+    });
+}
+
+#[test]
+fn aether_chaser_and_poisoner_can_spend_their_entry_energy_on_attacks() {
+    for (name, keyword) in [
+        ("Aether Chaser", Keywords::FIRST_STRIKE),
+        ("Aether Poisoner", Keywords::DEATHTOUCH),
+    ] {
+        let mut game = scenario(P);
+        let source = put(&mut game, P, name, Zone::Hand);
+        cast(&mut game, source, None);
+        settle(&mut game);
+        assert_eq!(energy(&game), 2);
+        assert!(game.keywords(source).contains(keyword));
+        next_main(&mut game, P);
+        assert_eq!(energy(&game), 2);
+        start_attack(&mut game, &[source]);
+        pass_pair(&mut game);
+        let mut decline = game.clone();
+        act(&mut decline, Action::ChooseOptional { accept: false });
+        assert_eq!(energy(&decline), 2);
+        assert!(decline.controlled_token_ids(P).next().is_none());
+        act(&mut game, Action::ChooseOptional { accept: true });
+        assert_eq!(energy(&game), 0);
+        let servo = game.controlled_token_ids(P).next().unwrap();
+        assert_eq!(game.object_view(servo).card, Card::from_catalogue_id(5487));
+        assert!(!game.object_view(servo).tapped);
+        assert!(game.state.attackers.iter().all(|row| row.card != servo));
+    }
+}
+
+#[test]
+fn scrapper_champion_spends_energy_even_if_counters_cannot_be_placed() {
+    let mut game = scenario(P);
+    let champion = put(&mut game, P, "Scrapper Champion", Zone::Hand);
+    cast(&mut game, champion, None);
+    settle(&mut game);
+    assert_eq!(energy(&game), 2);
+    assert!(game.keywords(champion).contains(Keywords::DOUBLE_STRIKE));
+    next_main(&mut game, P);
+    start_attack(&mut game, &[champion]);
+    pass_pair(&mut game);
+
+    let mut prohibited = game.clone();
+    put(&mut prohibited, Q, "Solemnity", Zone::Battlefield);
+    act(&mut prohibited, Action::ChooseOptional { accept: true });
+    assert_eq!(energy(&prohibited), 0);
+    assert_eq!(prohibited.counter_count(champion, CounterKind::PlusOne), 0);
+
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(energy(&game), 0);
+    assert_eq!(game.counter_count(champion, CounterKind::PlusOne), 1);
+    reach(&mut game, |game| game.state.step == Step::EndCombat);
+    assert_eq!(game.state.players[Q.index()].life, 14);
+}
+
+#[test]
+fn glint_sleeve_siphoner_gains_on_entry_and_attack_and_spends_on_own_upkeep() {
+    let mut game = scenario(P);
+    let source = put(&mut game, P, "Glint-Sleeve Siphoner", Zone::Hand);
+    cast(&mut game, source, None);
+    settle(&mut game);
+    assert_eq!(energy(&game), 1);
+    assert!(game.keywords(source).contains(Keywords::MENACE));
+    next_main(&mut game, P);
+    assert_eq!(energy(&game), 1);
+    assert_eq!(game.state.players[P.index()].life, 20);
+    start_attack(&mut game, &[source]);
+    pass_pair(&mut game);
+    assert_eq!(energy(&game), 2);
+    let turn = game.state.turn;
+    reach(&mut game, |game| {
+        game.state.turn > turn
+            && game.state.active == P
+            && game.state.step == Step::Upkeep
+            && !game.state.stack.is_empty()
+    });
+    pass_pair(&mut game);
+    let mut decline = game.clone();
+    act(&mut decline, Action::ChooseOptional { accept: false });
+    assert_eq!(energy(&decline), 2);
+    assert_eq!(decline.state.players[P.index()].life, 20);
+    let before = game.state.players[P.index()].library.len();
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(game.state.players[P.index()].life, 19);
+    assert_eq!(game.state.players[P.index()].library.len(), before - 1);
+    assert_eq!(energy(&game), 0);
+}
+
+#[test]
+fn gontis_machinations_counts_only_the_first_loss_then_pays_energy_and_source() {
+    let mut game = scenario(P);
+    let source = put(&mut game, P, "Gonti's Machinations", Zone::Hand);
+    let shocks = [(), ()].map(|_| put(&mut game, P, "Shock", Zone::Hand));
+    let opposing = put(&mut game, Q, "Shock", Zone::Hand);
+    let mountain = put(&mut game, Q, "Mountain", Zone::Battlefield);
+    cast(&mut game, source, None);
+    settle(&mut game);
+    for spell in shocks {
+        cast(&mut game, spell, Some(Target::Player(P)));
+        settle(&mut game);
+        assert_eq!(energy(&game), 1);
+    }
+    reject(
+        &mut game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    next_main(&mut game, Q);
+    act(&mut game, Action::TapMana { card: mountain });
+    cast(&mut game, opposing, Some(Target::Player(P)));
+    settle(&mut game);
+    assert_eq!(energy(&game), 2);
+    assert_eq!(game.state.players[P.index()].life, 14);
+    if game.actor() == Some(Q) {
+        act(&mut game, Action::Pass);
+    }
+    activate_without_targets(&mut game, source);
+    assert_eq!(energy(&game), 0);
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[Q.index()].life, 20);
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 17);
+    assert_eq!(game.state.players[Q.index()].life, 17);
+}
+
+#[test]
+fn lightning_runner_spends_the_settled_energy_and_repeats_in_extra_combat() {
+    let mut game = scenario(P);
+    let runner = put(&mut game, P, "Lightning Runner", Zone::Hand);
+    let helper = put(&mut game, P, "Llanowar Elves", Zone::Battlefield);
+    cast(&mut game, runner, None);
+    settle(&mut game);
+    assert!(
+        game.keywords(runner)
+            .contains(Keywords::HASTE.union(Keywords::DOUBLE_STRIKE))
+    );
+
+    let mut short = game.clone();
+    gain_energy(&mut short, 5);
+    start_attack(&mut short, &[runner]);
+    pass_pair(&mut short);
+    assert_eq!(energy(&short), 7);
+    assert_eq!(short.state.pending, Pending::Priority);
+
+    gain_energy(&mut game, 6);
+    start_attack(&mut game, &[runner, helper]);
+    pass_pair(&mut game);
+    assert_eq!(energy(&game), 8);
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(energy(&game), 0);
+    assert!(!game.object_view(helper).tapped && !game.object_view(runner).tapped);
+    let turn = game.state.turn;
+    start_attack(&mut game, &[runner]);
+    assert_eq!(game.state.turn, turn);
+    assert_eq!(game.state.players[Q.index()].life, 15);
+    pass_pair(&mut game);
+    assert_eq!(energy(&game), 2);
+}
+
+fn improvise(game: &mut Game, artifacts: &[CardId]) {
+    act(game, Action::BeginImprovise);
+    for &card in artifacts {
+        let object = game.object_ref(card);
+        act(game, Action::ChooseImproviser { object });
+    }
+}
+
+#[test]
+fn battle_at_the_bridge_improvises_only_generic_x_and_gains_that_much_life() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "Battle at the Bridge", Zone::Hand);
+    let target_card = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let artifacts = [(); 3].map(|_| put(&mut game, P, "Short Bow", Zone::Battlefield));
+    game.state.players[P.index()].mana = [0; 6];
+    reject(&mut game, Action::AnnounceCast { card: spell });
+    game.state.players[P.index()].mana = [0, 0, 1, 0, 0, 0];
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::ChooseX { value: 3 });
+    act(&mut game, target(target_card));
+    improvise(&mut game, &artifacts);
+    act(
+        &mut game,
+        Action::PayCosts {
+            payment: [0, 0, 1, 0, 0, 0],
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(target_card).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[P.index()].life, 23);
+    assert!(
+        artifacts
+            .into_iter()
+            .all(|card| game.object_view(card).tapped)
+    );
+}
+
+fn cast_improvised_creature(game: &mut Game, name: &str) -> CardId {
+    let helper = put(game, P, "Ornithopter", Zone::Hand);
+    cast(game, helper, None);
+    settle(game);
+    let source = put(game, P, name, Zone::Hand);
+    let (mut payment, generic) = Card::from_name(name).unwrap().cost();
+    payment[5] = generic - 1;
+    game.state.players[P.index()].mana = payment;
+    act(game, Action::AnnounceCast { card: source });
+    improvise(game, &[helper]);
+    act(game, Action::PayCosts { payment });
+    settle(game);
+    assert!(game.object_view(helper).tapped && game.on_battlefield(source));
+    source
+}
+
+#[test]
+fn enraged_giant_and_freejam_regent_improvise_but_keep_their_colored_costs() {
+    let mut red = scenario(P);
+    let giant = cast_improvised_creature(&mut red, "Enraged Giant");
+    assert!(
+        red.keywords(giant)
+            .contains(Keywords::TRAMPLE.union(Keywords::HASTE))
+    );
+    start_attack(&mut red, &[giant]);
+
+    let mut flying = scenario(P);
+    let regent = cast_improvised_creature(&mut flying, "Freejam Regent");
+    assert!(flying.keywords(regent).contains(Keywords::FLYING));
+    put(&mut flying, P, "Short Bow", Zone::Battlefield);
+    flying.state.players[P.index()].mana = [0, 0, 0, 1, 0, 0];
+    reject(
+        &mut flying,
+        Action::AnnounceActivate {
+            card: regent,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    flying.state.players[P.index()].mana = [0, 0, 0, 2, 0, 2];
+    for power in [6, 8] {
+        activate_without_targets(&mut flying, regent);
+        settle(&mut flying);
+        assert_eq!(stats(&flying, regent), (power, 4));
+    }
+    flying.finish_cleanup();
+    assert_eq!(stats(&flying, regent), (4, 4));
+}
+
+#[test]
+fn herald_of_anguish_spends_artifact_as_a_cost_and_demands_end_step_discard() {
+    let mut game = scenario(P);
+    let herald = cast_improvised_creature(&mut game, "Herald of Anguish");
+    let enemy = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let artifact = put(&mut game, P, "Short Bow", Zone::Battlefield);
+    let drop = put(&mut game, Q, "Island", Zone::Hand);
+    assert!(game.keywords(herald).contains(Keywords::FLYING));
+
+    game.state.players[P.index()].mana = [0, 0, 1, 0, 0, 1];
+    announce_activation(&mut game, herald, 0);
+    act(&mut game, target(enemy));
+    let object = game.object_ref(artifact);
+    act(&mut game, Action::ChooseAdditionalCost { object });
+    pay(&mut game);
+    assert_eq!(game.object_view(artifact).zone, Zone::Graveyard);
+    assert!(game.on_battlefield(enemy));
+    settle(&mut game);
+    assert_eq!(game.object_view(enemy).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(drop).zone, Zone::Hand);
+    reach(&mut game, |game| {
+        game.state.step == Step::End && !game.state.stack.is_empty()
+    });
+    pass_pair(&mut game);
+    assert_eq!(game.actor(), Some(Q));
+    act(&mut game, Action::Discard { card: drop });
+    assert_eq!(game.object_view(drop).zone, Zone::Graveyard);
+}
