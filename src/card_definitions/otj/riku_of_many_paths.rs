@@ -1,8 +1,5 @@
 // Complete typed behavior from the pinned Oracle and XMage implementation.
-const EXILE: Instruction = Instruction::ExileTopPlay {
-    amount: 1,
-    next_turn: true,
-};
+const EXILE: Instruction = Instruction::exile_and_play_through_next_turn(1);
 const COUNTER: Instruction = Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1);
 const TRAMPLE: Instruction = Instruction::GrantKeywords {
     subject: Subject::Source,

@@ -1,10 +1,5 @@
-const SACRIFICE: Instruction = Instruction::ChooseObjects {
-    kind: EffectChoiceKind::Sacrifice,
-    players: PlayerSet::Each,
-    filter: SacrificeFilter::CREATURE,
-    amount: 1,
-    optional_skip: None,
-};
+const SACRIFICE: Instruction =
+    Instruction::sacrifice(PlayerSet::Each, SacrificeFilter::CREATURE, 1);
 const DRAW: Instruction = Instruction::Draw(
     PlayerSet::Controller,
     AmountValue::Stat(StatValue::ControlledCreaturesDiedThisTurn),

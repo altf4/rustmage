@@ -9,7 +9,7 @@ const DRAW_AND_LINK: &[Instruction] = &[
         kind: EffectChoiceKind::ExileFromHandLinked,
         players: PlayerSet::Controller,
         filter: HAND_CARD,
-        amount: 1,
+        amount: AmountValue::Fixed(1),
         optional_skip: None,
     },
 ];

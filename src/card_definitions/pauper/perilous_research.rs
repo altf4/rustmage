@@ -3,13 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::draw(2),
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter::ANY,
-                amount: 1,
-                optional_skip: None,
-            },
+            Instruction::sacrifice(PlayerSet::Controller, SacrificeFilter::ANY, 1),
         ],
     ),
     ..CardRules::EMPTY

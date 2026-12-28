@@ -242,7 +242,7 @@ const CHOOSE_SACRIFICES: CardRules = CardRules {
             kind: EffectChoiceKind::SacrificeArtifactAndNonartifactCreatures,
             players: PlayerSet::Opponent,
             filter: CREATURES_TO_SACRIFICE,
-            amount: 2,
+            amount: AmountValue::Fixed(2),
             optional_skip: None,
         }],
     ),

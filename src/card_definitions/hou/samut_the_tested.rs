@@ -39,7 +39,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min: 1,
                 max: 2,
             }),
-            program: &[Instruction::DamageDivided { total: 2 }],
+            program: &[Instruction::DamageDivided {
+                total: AmountValue::Fixed(2),
+                remember_creatures: false,
+            }],
             cycling: false,
             exhaust: false,
             sorcery: true,

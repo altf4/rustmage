@@ -83,7 +83,10 @@ const MODAL: CardRules = CardRules {
                 min: 1,
                 max: 2,
             }),
-            program: &[Instruction::DamageDivided { total: 3 }],
+            program: &[Instruction::DamageDivided {
+                total: AmountValue::Fixed(3),
+                remember_creatures: false,
+            }],
         },
         SpellMode {
             text: "Draw a card",
@@ -101,7 +104,7 @@ const SCALED_COUNTERS: CardRules = CardRules {
             max: usize::MAX,
         }),
         &[
-            Instruction::DistributeCountersScaled {
+            Instruction::DistributeCounters {
                 kind: CounterKind::PlusOne,
                 total: AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Graveyard,

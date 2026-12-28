@@ -57,7 +57,10 @@ fn offer(game: &Game, id: CardId, face: CastFace) -> Action {
     }
 }
 
-const DISCOVER_FOUR: CardRules = spell(TargetPlan::NONE, &[Instruction::Discover(4)]);
+const DISCOVER_FOUR: CardRules = spell(
+    TargetPlan::NONE,
+    &[Instruction::Discover(AmountValue::Fixed(4))],
+);
 
 const LIBRARY_CAST_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -235,7 +238,7 @@ fn discover_filters_the_actual_cast_face_and_keeps_public_information_in_owned_b
 const DISCOVER_WITH_TREASURE: CardRules = spell(
     TargetPlan::NONE,
     &[
-        Instruction::Discover(10),
+        Instruction::Discover(AmountValue::Fixed(10)),
         Instruction::CreateTokens {
             players: PlayerSet::Controller,
             token: TREASURE,
@@ -394,16 +397,17 @@ fn shuffle_then_discover_uses_the_owner_and_can_find_the_shuffled_card() {
 
 const TWO_DISCOVERIES: CardRules = spell(
     TargetPlan::NONE,
-    &[Instruction::Discover(2), Instruction::Discover(3)],
+    &[
+        Instruction::Discover(AmountValue::Fixed(2)),
+        Instruction::Discover(AmountValue::Fixed(3)),
+    ],
 );
 const DISCOVER_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OncePerTurn(&TriggerCondition::DiscoveredYou),
         targets: TargetPlan::NONE,
-        program: &[Instruction::DiscoverScaled(
-            AmountValue::DiscoverEventAmount,
-        )],
+        program: &[Instruction::Discover(AmountValue::DiscoverEventAmount)],
     }],
     ..CardRules::EMPTY
 };

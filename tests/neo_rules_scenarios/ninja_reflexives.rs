@@ -45,7 +45,7 @@ const DISCARD_NINJA: CardRules = CardRules {
                     kind: EffectChoiceKind::Discard,
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter::CREATURE,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: Some(1),
                 },
                 Instruction::Reflexive { ability: 1 },

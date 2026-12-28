@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 keywords: Keywords::HEXPROOF,
             },
-            Instruction::RemoveCountersOfKindScaled {
+            Instruction::RemoveCountersOfKind {
                 subject: Subject::Targets,
                 kind: CounterKind::MinusOne,
                 amount: AmountValue::TargetPermanentStat {

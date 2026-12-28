@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
         targets: TargetPlan::NONE,
-        program: &[Instruction::AddCombatRed(2)],
+        program: &[Instruction::AddCombatRed(AmountValue::Fixed(2))],
     }],
     activated: &[ActivatedAbility {
         guard: ActivationGuard::Always,

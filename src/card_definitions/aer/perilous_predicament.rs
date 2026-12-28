@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kind: EffectChoiceKind::SacrificeArtifactAndNonartifactCreatures,
             players: PlayerSet::Opponent,
             filter: SacrificeFilter::CREATURE,
-            amount: 2,
+            amount: AmountValue::Fixed(2),
             optional_skip: None,
         }],
     ),

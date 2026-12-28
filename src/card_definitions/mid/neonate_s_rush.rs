@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::DamageWithController {
                 damage: 1,
-                controller_damage: 1,
+                controller_damage: AmountValue::Fixed(1),
             },
             Instruction::draw(1),
         ],

@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::TapPermanents(3),
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::CREATURE,
-                amount: 3,
+                amount: AmountValue::Fixed(3),
                 optional_skip: Some(1),
             },
             Instruction::COPY_SPELL,

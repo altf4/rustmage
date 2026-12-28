@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         nonland: true,
                         ..SacrificeFilter::ANY
                     },
-                    amount: 0,
+                    amount: AmountValue::Fixed(0),
                     optional_skip: None,
                 },
                 Instruction::ScheduleStepWithExiledResult {

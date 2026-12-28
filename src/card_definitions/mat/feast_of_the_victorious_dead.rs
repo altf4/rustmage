@@ -13,19 +13,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::RememberCount(AmountValue::Stat(StatValue::CreaturesDiedThisTurn)),
             Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
-            Instruction::DistributeCountersAmongPermanentsScaled {
-                total: AmountValue::RememberedCount,
-                kind: CounterKind::PlusOne,
-                allow_zero: true,
-                filter: BattlefieldFilter {
-                    kinds: 1,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::CounterDistribution {
+                    kind: CounterKind::PlusOne,
+                    filter: BattlefieldFilter {
+                        kinds: 1,
+                        relation: 0,
+                        nonland: false,
+                        tapped: None,
+                        without: Keywords::NONE,
+                        subtype: None,
+                        max_mana: u32::MAX,
+                    },
                 },
+                players: PlayerSet::Controller,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::RememberedCount,
+                optional_skip: Some(0),
             },
         ],
     }],

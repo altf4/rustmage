@@ -1,13 +1,8 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
 const DISCARD: Instruction = Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(2));
 const LOSE_LIFE: Instruction = Instruction::LoseLife(PlayerSet::Each, AmountValue::Fixed(4));
-const SACRIFICE: Instruction = Instruction::ChooseObjects {
-    kind: EffectChoiceKind::Sacrifice,
-    players: PlayerSet::Each,
-    filter: SacrificeFilter::CREATURE,
-    amount: 2,
-    optional_skip: None,
-};
+const SACRIFICE: Instruction =
+    Instruction::sacrifice(PlayerSet::Each, SacrificeFilter::CREATURE, 2);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[

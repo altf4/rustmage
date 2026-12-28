@@ -159,7 +159,7 @@ const RETURN_LANDS: CardRules = CardRules {
             kind: EffectChoiceKind::ReturnUpToPermanentsToHand { maximum: 2 },
             players: PlayerSet::Controller,
             filter: SacrificeFilter::LAND,
-            amount: 0,
+            amount: AmountValue::Fixed(0),
             optional_skip: None,
         }],
     }],

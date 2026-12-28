@@ -83,9 +83,10 @@ const DIVIDE: CardRules = CardRules {
             min: 0,
             max: usize::MAX,
         }),
-        program: &[Instruction::DamageDividedScaled(
-            AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
-        )],
+        program: &[Instruction::DamageDivided {
+            total: AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
+            remember_creatures: false,
+        }],
         ..ACTIVATE
     }],
     ..CardRules::EMPTY

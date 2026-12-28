@@ -5,13 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "You may sacrifice a permanent. If you do, draw two cards.",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter::ANY,
-                    amount: 1,
-                    optional_skip: Some(1),
-                },
+                Instruction::may_sacrifice(SacrificeFilter::ANY, 1),
                 Instruction::draw(2),
             ],
         },

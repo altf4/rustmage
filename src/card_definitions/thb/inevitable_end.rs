@@ -8,13 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::Sacrifice,
-            players: PlayerSet::Controller,
-            filter: SacrificeFilter::CREATURE,
-            amount: 1,
-            optional_skip: None,
-        }],
+        program: &[Instruction::sacrifice(
+            PlayerSet::Controller,
+            SacrificeFilter::CREATURE,
+            1,
+        )],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

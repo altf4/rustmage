@@ -2155,44 +2155,50 @@ impl Game {
             None,
         )
     }
-    pub(super) fn start_counter_distribution(
+    pub(super) fn start_program_choice(
         &mut self,
         item: &SpellView,
-        amount: u32,
         kind: EffectChoiceKind,
-        allow_zero: bool,
-    ) -> bool {
-        amount != 0
-            && self.start_effect_choice_inner(
-                item,
-                kind,
-                PlayerSet::Controller,
-                evidence::cost(0).filter,
-                amount,
-                allow_zero.then_some(0),
-                false,
-                None,
-            )
-    }
-
-    pub(super) fn start_scaled_sacrifice(
-        &mut self,
-        item: &SpellView,
         players: PlayerSet,
         filter: SacrificeFilter,
         amount: AmountValue,
-        remember_count: bool,
+        optional_skip: Option<usize>,
     ) -> bool {
-        let count = u32::try_from(self.item_amount(amount, item)).unwrap_or(u32::MAX);
-        let kind = if remember_count {
+        let amount = self.item_amount(amount, item);
+        if kind == EffectChoiceKind::SacrificeAndCount {
+            // A zero count or no eligible sacrifices still produces a result.
             self.state.active_resolution_mut().moved_count = Some(0);
-            EffectChoiceKind::SacrificeAndCount
-        } else {
-            EffectChoiceKind::Sacrifice
+        }
+        let count = match kind {
+            // Sacrifice as many as possible. No board can supply more than u32::MAX.
+            EffectChoiceKind::Sacrifice | EffectChoiceKind::SacrificeAndCount => {
+                u32::try_from(amount).unwrap_or(u32::MAX)
+            }
+            _ => u32::try_from(amount).capacity("object choice quantity exhausted"),
         };
-        count != 0
-            && self.start_effect_choice_inner(item, kind, players, filter, count, None, false, None)
+        // Other kinds can use a zero amount to request an unbounded choice.
+        if count == 0
+            && matches!(
+                kind,
+                EffectChoiceKind::Sacrifice
+                    | EffectChoiceKind::SacrificeAndCount
+                    | EffectChoiceKind::CounterDistribution { .. }
+            )
+        {
+            return false;
+        }
+        self.start_effect_choice_inner(
+            item,
+            kind,
+            players,
+            filter,
+            count,
+            optional_skip,
+            false,
+            None,
+        )
     }
+
     pub(super) fn start_filtered_hand_entry(
         &mut self,
         item: &SpellView,

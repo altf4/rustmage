@@ -9,13 +9,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one_or_more: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::Sacrifice,
-            players: PlayerSet::DamagedPlayer,
-            filter: SacrificeFilter::CREATURE,
-            amount: 1,
-            optional_skip: None,
-        }],
+        program: &[Instruction::sacrifice(
+            PlayerSet::DamagedPlayer,
+            SacrificeFilter::CREATURE,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

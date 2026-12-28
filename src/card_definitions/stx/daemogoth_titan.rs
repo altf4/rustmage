@@ -9,13 +9,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksOrBlocks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::Sacrifice,
-            players: PlayerSet::Controller,
-            filter: SacrificeFilter::CREATURE,
-            amount: 1,
-            optional_skip: None,
-        }],
+        program: &[Instruction::sacrifice(
+            PlayerSet::Controller,
+            SacrificeFilter::CREATURE,
+            1,
+        )],
     }],
     extras: &CardExtras {
         cost_alternatives: &[hybrid(1), hybrid(2), hybrid(3), hybrid(4)],

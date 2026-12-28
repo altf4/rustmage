@@ -78,7 +78,7 @@ const SHUFFLE_EACH_GRAVEYARD: CardRules = CardRules {
             kind: EffectChoiceKind::ShuffleFromEachGraveyard,
             players: PlayerSet::Controller,
             filter: SacrificeFilter::ANY,
-            amount: 3,
+            amount: AmountValue::Fixed(3),
             optional_skip: None,
         }],
     ),

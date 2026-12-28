@@ -24,14 +24,14 @@ const USURPER: CardRules = CardRules {
                     tokens: Some(false),
                     ..NONLAND
                 },
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileGraveyardLinked,
                 players: PlayerSet::Targeted,
                 filter: NONLAND,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
         ],

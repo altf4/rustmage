@@ -113,12 +113,12 @@ fn choose_opposing_permanents_for_counters(audit: &mut Audit) {
             kind: EffectChoiceKind::RememberOpposingPermanentsWithoutKinds(32),
             players: PlayerSet::Controller,
             filter: SacrificeFilter::ANY,
-            amount: 4,
+            amount: AmountValue::Fixed(4),
             optional_skip: None,
         },
         Instruction::PutRememberedPermanentCounters {
             kind: CounterKind::Aim,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
         },
     ]);
     let mut t = Deal::new(&["Opt", "Grizzly Bears"])

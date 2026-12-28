@@ -3,13 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
         &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter::ARTIFACT_OR_CREATURE,
-                amount: 1,
-                optional_skip: Some(1),
-            },
+            Instruction::may_sacrifice(SacrificeFilter::ARTIFACT_OR_CREATURE, 1),
             Instruction::draw(2),
         ],
     ),

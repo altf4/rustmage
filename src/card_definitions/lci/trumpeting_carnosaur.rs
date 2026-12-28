@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Discover(5)],
+        program: &[Instruction::Discover(AmountValue::Fixed(5))],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

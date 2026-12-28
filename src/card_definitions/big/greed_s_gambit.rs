@@ -20,13 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::discard(1),
                 Instruction::lose_life(2),
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter::CREATURE,
-                    amount: 1,
-                    optional_skip: None,
-                },
+                Instruction::sacrifice(PlayerSet::Controller, SacrificeFilter::CREATURE, 1),
             ],
         },
         TriggeredAbility {
@@ -35,13 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::discard(3),
                 Instruction::lose_life(6),
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter::CREATURE,
-                    amount: 3,
-                    optional_skip: None,
-                },
+                Instruction::sacrifice(PlayerSet::Controller, SacrificeFilter::CREATURE, 3),
             ],
         },
     ],

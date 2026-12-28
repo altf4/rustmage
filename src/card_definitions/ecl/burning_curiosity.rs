@@ -4,15 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfBlighted { skip: 2 },
-            Instruction::ExileTopPlay {
-                amount: 3,
-                next_turn: true,
-            },
+            Instruction::exile_and_play_through_next_turn(3),
             Instruction::Skip(1),
-            Instruction::ExileTopPlay {
-                amount: 2,
-                next_turn: true,
-            },
+            Instruction::exile_and_play_through_next_turn(2),
         ],
     ),
     extras: &CardExtras {

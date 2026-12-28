@@ -321,7 +321,7 @@ fn the_main_phase_keyword_grant_places_counters_only_on_its_exact_creatures() {
                 Instruction::IfCastDuringYourMainPhase { skip: 2 },
                 Instruction::PutRememberedPermanentCounters {
                     kind: CounterKind::PlusOne,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                 },
                 Instruction::GrantRememberedCreatures(Keywords::VIGILANCE),
             ],

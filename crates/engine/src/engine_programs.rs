@@ -7456,11 +7456,6 @@ impl Game {
                     }
                 }
                 Instruction::Discover(amount) => {
-                    if self.start_discover(item.controller, u64::from(amount)) {
-                        return Ok(());
-                    }
-                }
-                Instruction::DiscoverScaled(amount) => {
                     let amount = u64::try_from(self.item_amount(amount, &item))
                         .capacity("discover value exhausted");
                     if self.start_discover(item.controller, amount) {
@@ -8448,14 +8443,6 @@ impl Game {
                 Instruction::DamageWithController {
                     damage,
                     controller_damage,
-                } => self.damage_with_target_controller(
-                    &item,
-                    i128::from(damage),
-                    i128::from(controller_damage),
-                ),
-                Instruction::DamageWithControllerScaled {
-                    damage,
-                    controller_damage,
                 } => {
                     let amount = i128::try_from(self.item_amount(controller_damage, &item))
                         .capacity("damage amount exhausted");
@@ -8694,15 +8681,9 @@ impl Game {
                     }
                 }
                 Instruction::Ascend => self.ascend_spell(item.controller),
-                Instruction::AdditionalLandPlays(_) | Instruction::AdditionalLandPlaysScaled(_) => {
-                    let amount = match instruction {
-                        Instruction::AdditionalLandPlays(amount) => amount,
-                        Instruction::AdditionalLandPlaysScaled(value) => {
-                            u64::try_from(self.item_amount(value, &item))
-                                .capacity("land allowance exhausted")
-                        }
-                        _ => unreachable!(),
-                    };
+                Instruction::AdditionalLandPlays(value) => {
+                    let amount = u64::try_from(self.item_amount(value, &item))
+                        .capacity("land allowance exhausted");
                     let player = &mut self.state.players[item.controller.index()];
                     player.extra_land_plays_granted = player
                         .extra_land_plays_granted
@@ -8729,17 +8710,6 @@ impl Game {
                         .get_or_insert_default()
                         .uncast_creature_entry_exile
                         .get_or_insert(source);
-                }
-                Instruction::SacrificeAndCount { filter, amount } => {
-                    if self.start_scaled_sacrifice(
-                        &item,
-                        PlayerSet::Controller,
-                        filter,
-                        amount,
-                        true,
-                    ) {
-                        return Ok(());
-                    }
                 }
                 Instruction::PutOwnGraveyardTargetsOnTop => {
                     if self.start_order_graveyard_targets(&item) {
@@ -9997,11 +9967,7 @@ impl Game {
                         }),
                     );
                 }
-                Instruction::AddCombatRed(amount) => {
-                    self.add_combat_red(item.controller, u128::from(amount));
-                    self.record_bend(item.controller, bending::BendKind::Fire);
-                }
-                Instruction::AddCombatRedScaled(value) => {
+                Instruction::AddCombatRed(value) => {
                     let amount = self.item_amount(value, &item);
                     self.add_combat_red(item.controller, amount);
                     self.record_bend(item.controller, bending::BendKind::Fire);
@@ -13964,11 +13930,6 @@ impl Game {
                 }
                 Instruction::EnsureJaceToken => self.ensure_jace_token(item.controller),
                 Instruction::EmpowerJace(amount) => {
-                    if self.empower_jace(&item, u64::from(amount)) {
-                        return Ok(());
-                    }
-                }
-                Instruction::EmpowerJaceScaled(amount) => {
                     let amount = u64::try_from(self.item_amount(amount, &item))
                         .capacity("empower counter amount exhausted");
                     if self.empower_jace(&item, amount) {
@@ -14377,7 +14338,7 @@ impl Game {
                     amount,
                     optional_skip,
                 } => {
-                    if self.start_effect_choice(&item, kind, players, filter, amount, optional_skip)
+                    if self.start_program_choice(&item, kind, players, filter, amount, optional_skip)
                     {
                         return Ok(());
                     }
@@ -14422,15 +14383,6 @@ impl Game {
                         1,
                         None,
                     ) {
-                        return Ok(());
-                    }
-                }
-                Instruction::SacrificeScaled {
-                    players,
-                    filter,
-                    amount,
-                } => {
-                    if self.start_scaled_sacrifice(&item, players, filter, amount, false) {
                         return Ok(());
                     }
                 }
@@ -14712,28 +14664,14 @@ impl Game {
                     };
                     self.stage_token_creation(item.controller, token, 1, true, completion);
                 }
-                Instruction::CreateTokensAttacking { token, .. }
-                | Instruction::CreateUntappedTokensAttacking { token, .. }
-                | Instruction::CreateTokensAttackingScaled { token, .. } => {
-                    let amount = match instruction {
-                        Instruction::CreateTokensAttacking { amount, .. }
-                        | Instruction::CreateUntappedTokensAttacking { amount, .. } => {
-                            u128::from(amount)
-                        }
-                        Instruction::CreateTokensAttackingScaled { amount, .. } => {
-                            self.item_amount(amount, &item)
-                        }
-                        _ => unreachable!(),
-                    };
+                Instruction::CreateTokensAttacking { token, amount, tapped } => {
+                    let amount = self.item_amount(amount, &item);
                     let attacking = self.attacking_return_combat(item.controller);
                     self.stage_token_creation(
                         item.controller,
                         token,
                         amount,
-                        !matches!(
-                            instruction,
-                            Instruction::CreateUntappedTokensAttacking { .. }
-                        ),
+                        tapped,
                         if attacking {
                             replacements::TokenCompletion::Attacking
                         } else {
@@ -14771,25 +14709,8 @@ impl Game {
                         )),
                     );
                 }
-                Instruction::CreateTokensThenCleanup {
-                    token,
-                    attacking,
-                    cleanup,
-                    ..
-                }
-                | Instruction::CreateTokensThenCleanupScaled {
-                    token,
-                    attacking,
-                    cleanup,
-                    ..
-                } => {
-                    let amount = match instruction {
-                        Instruction::CreateTokensThenCleanup { amount, .. } => u128::from(amount),
-                        Instruction::CreateTokensThenCleanupScaled { amount, .. } => {
-                            self.item_amount(amount, &item)
-                        }
-                        _ => unreachable!(),
-                    };
+                Instruction::CreateTokensThenCleanup { token, amount, attacking, cleanup } => {
+                    let amount = self.item_amount(amount, &item);
                     self.stage_token_creation(
                         item.controller,
                         token,
@@ -15228,9 +15149,6 @@ impl Game {
                     self.destroy_objects_outcome(creatures);
                 }
                 Instruction::PutRememberedPermanentCounters { kind, amount } => {
-                    self.put_remembered_counters(kind, u64::from(amount));
-                }
-                Instruction::PutRememberedPermanentCountersScaled { kind, amount } => {
                     let count = u64::try_from(self.item_amount(amount, &item))
                         .capacity("counter amount exhausted");
                     self.put_remembered_counters(kind, count);
@@ -15555,50 +15473,11 @@ impl Game {
                     }
                 }
                 Instruction::ExileOtherNightmares => self.exile_other_nightmares(item.controller),
-                Instruction::DamageDivided { .. }
-                | Instruction::DamageDividedScaled(_)
-                | Instruction::DamageDividedScaledRememberCreatures(_) => self.damage_divided(
-                    &item,
-                    matches!(
-                        instruction,
-                        Instruction::DamageDividedScaledRememberCreatures(_)
-                    ),
-                ),
-                Instruction::DistributeCounters { kind, .. }
-                | Instruction::DistributeCountersX { kind }
-                | Instruction::DistributeCountersScaled { kind, .. } => {
+                Instruction::DamageDivided { remember_creatures, .. } => {
+                    self.damage_divided(&item, remember_creatures)
+                }
+                Instruction::DistributeCounters { kind, .. } => {
                     self.distribute_counters(&item, kind)
-                }
-                Instruction::DistributeCountersAmongPermanents {
-                    total,
-                    kind,
-                    filter,
-                } => {
-                    if self.start_counter_distribution(
-                        &item,
-                        u32::from(total),
-                        EffectChoiceKind::CounterDistribution { kind, filter },
-                        false,
-                    ) {
-                        return Ok(());
-                    }
-                }
-                Instruction::DistributeCountersAmongPermanentsScaled {
-                    total,
-                    kind,
-                    filter,
-                    allow_zero,
-                } => {
-                    let amount = u32::try_from(self.item_amount(total, &item))
-                        .capacity("counter distribution quantity exhausted");
-                    if self.start_counter_distribution(
-                        &item,
-                        amount,
-                        EffectChoiceKind::CounterDistribution { kind, filter },
-                        allow_zero,
-                    ) {
-                        return Ok(());
-                    }
                 }
                 Instruction::DistributeCountersAmongTargetPlayersPermanents {
                     total,
@@ -15607,15 +15486,17 @@ impl Game {
                 } => {
                     let target = self.program_players(PlayerSet::Targeted, &item).next();
                     if let Some(player) = target
-                        && self.start_counter_distribution(
+                        && self.start_effect_choice(
                             &item,
-                            u32::from(total),
                             EffectChoiceKind::CounterDistributionForPlayer {
                                 kind,
                                 player,
                                 filters,
                             },
-                            true,
+                            PlayerSet::Controller,
+                            SacrificeFilter::ANY,
+                            total,
+                            Some(0),
                         )
                     {
                         return Ok(());
@@ -16688,16 +16569,10 @@ impl Game {
                 Instruction::DamageAttackedPlayerOrPlaneswalker(amount) => {
                     self.damage_attacked_player_or_planeswalker(&item, i128::from(amount));
                 }
-                Instruction::DamageToEventObject(amount) => {
-                    self.damage_to_event_object(&item, i128::from(amount), None);
-                }
-                Instruction::DamageToEventObjectRememberSubtype { amount, subtype } => {
-                    self.damage_to_event_object(&item, i128::from(amount), Some(subtype));
-                }
-                Instruction::DamageToEventObjectScaled(amount) => {
+                Instruction::DamageToEventObject { amount, remember_subtype } => {
                     let amount = i128::try_from(self.item_amount(amount, &item))
                         .capacity("damage amount representation exhausted");
-                    self.damage_to_event_object(&item, amount, None);
+                    self.damage_to_event_object(&item, amount, remember_subtype);
                 }
                 Instruction::SwitchPowerToughnessUntilEndOfTurn(subject) => {
                     let targets = self.keyword_subjects(&item, subject);
@@ -18066,7 +17941,7 @@ impl Game {
                         self.exile_until_total_mana_value(owner, minimum, permission);
                     }
                 }
-                Instruction::ExileTopChoosePlayScaled { amount, next_turn } => {
+                Instruction::ExileTopChoosePlay { amount, next_turn } => {
                     let count = self.item_amount(amount, &item);
                     if self.exile_top_choose_play(item.controller, count, next_turn) {
                         return Ok(());
@@ -18083,19 +17958,10 @@ impl Game {
                     let amount = self.item_amount(AmountValue::DeathEventCounterTotal, &item);
                     self.exile_top_play_until_next_end_step(item.controller, amount);
                 }
-                Instruction::ExileTopChoosePlay { amount, next_turn } => {
-                    if self.exile_top_choose_play(item.controller, u128::from(amount), next_turn) {
-                        return Ok(());
-                    }
-                }
                 Instruction::RandomLinkedExileToBattlefield => {
                     self.random_linked_exile_to_battlefield(&item)
                 }
-                Instruction::ExileTopPlayScaled { amount, next_turn } => {
-                    let count = self.item_amount(amount, &item);
-                    self.exile_top_play(item.controller, count, next_turn);
-                }
-                Instruction::ExileTopPlayForPlayer {
+                Instruction::ExileTopPlay {
                     player,
                     amount,
                     next_turn,
@@ -18274,9 +18140,6 @@ impl Game {
                     if self.copy_exiled_source_offer_paid_cast(&item) {
                         return Ok(());
                     }
-                }
-                Instruction::ExileTopPlay { amount, next_turn } => {
-                    self.exile_top_play(item.controller, u128::from(amount), next_turn);
                 }
                 Instruction::GrantTargetOpponentLibraryTopPlayUntilEndTurn => {
                     let opponent = item.controller.other();
@@ -18910,18 +18773,12 @@ impl Game {
                         copies::SampledTokenSize::signed(*power),
                     );
                 }
-                Instruction::EndureScaled {
+                Instruction::Endure {
                     recipient,
                     amount,
                     token,
                 } => {
-                    let amount = self.item_amount(amount, &item);
-                    if self.start_scaled_endure(&item, recipient, amount, token) {
-                        return Ok(());
-                    }
-                }
-                Instruction::Endure { amount, token } => {
-                    if self.start_fixed_endure(&item, amount, token) {
+                    if self.start_endure(&item, recipient, amount, token) {
                         return Ok(());
                     }
                 }
@@ -22969,16 +22826,8 @@ impl Game {
                         .collect();
                     self.effect_counters(changes, replacements::ResumeMode::Program);
                 }
-                Instruction::RemoveCounter { subject, kind }
-                | Instruction::RemoveCountersOfKind { subject, kind, .. }
-                | Instruction::RemoveCountersOfKindScaled { subject, kind, .. } => {
-                    let requested = match instruction {
-                        Instruction::RemoveCountersOfKind { amount, .. } => u64::from(amount),
-                        Instruction::RemoveCountersOfKindScaled { amount, .. } => {
-                            u64::try_from(self.item_amount(amount, &item)).unwrap_or(u64::MAX)
-                        }
-                        _ => 1,
-                    };
+                Instruction::RemoveCountersOfKind { subject, kind, amount } => {
+                    let requested = u64::try_from(self.item_amount(amount, &item)).unwrap_or(u64::MAX);
                     for id in self.keyword_subjects(&item, subject) {
                         if self.on_battlefield(id) {
                             let removed = requested.min(self.counter_count(id, kind));

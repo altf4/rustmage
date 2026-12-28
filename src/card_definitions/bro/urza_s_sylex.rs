@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 players: PlayerSet::Each,
                 filter: SacrificeFilter::LAND,
-                amount: 6,
+                amount: AmountValue::Fixed(6),
                 optional_skip: None,
             },
             Instruction::DestroyPermanentsExceptRemembered,

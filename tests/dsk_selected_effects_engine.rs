@@ -32,7 +32,7 @@ const DAMAGE_CHOICE: CardRules = CardRules {
                 },
                 players: PlayerSet::Opponent,
                 filter: CREATURE_FILTER,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::GrantKeywordsToUnchosenTargets {
@@ -216,7 +216,7 @@ const GRAVE_RETURN: CardRules = CardRules {
                 kind: EffectChoiceKind::ReturnGraveyardToHandMatching(GRAVE_FILTER),
                 players: PlayerSet::Controller,
                 filter: CREATURE_FILTER,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(0),
             },
         ],

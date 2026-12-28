@@ -3,9 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OncePerTurn(&TriggerCondition::DiscoveredYou),
         targets: TargetPlan::NONE,
-        program: &[Instruction::DiscoverScaled(
-            AmountValue::DiscoverEventAmount,
-        )],
+        program: &[Instruction::Discover(AmountValue::DiscoverEventAmount)],
     }],
     ..CardRules::EMPTY
 };

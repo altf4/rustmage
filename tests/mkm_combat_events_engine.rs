@@ -53,7 +53,8 @@ const REPLACE_ATTACKER: CardRules = CardRules {
             Instruction::Destroy,
             Instruction::CreateTokensAttacking {
                 token: Card::from_catalogue_id(5329),
-                amount: 1,
+                amount: AmountValue::Fixed(1),
+                tapped: true,
             },
         ],
     ),

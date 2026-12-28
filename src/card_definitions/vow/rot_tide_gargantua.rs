@@ -9,13 +9,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfExploits,
             targets: TargetPlan::NONE,
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Opponent,
-                amount: 1,
-                optional_skip: None,
-                filter: SacrificeFilter::CREATURE,
-            }],
+            program: &[Instruction::sacrifice(
+                PlayerSet::Opponent,
+                SacrificeFilter::CREATURE,
+                1,
+            )],
         },
     ],
     ..CardRules::EMPTY

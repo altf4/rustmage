@@ -5,7 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::EnsureJaceToken, Instruction::EmpowerJace(2)],
+            program: &[
+                Instruction::EnsureJaceToken,
+                Instruction::EmpowerJace(AmountValue::Fixed(2)),
+            ],
         },
         TriggeredAbility {
             condition: TriggerCondition::CreatureDies {

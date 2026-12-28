@@ -10,28 +10,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Opponent,
-                filter: SacrificeFilter {
+            Instruction::sacrifice(
+                PlayerSet::Opponent,
+                SacrificeFilter {
                     kinds: 32,
                     tokens: Some(false),
                     ..CAST_SACRIFICE
                 },
-                amount: 1,
-                optional_skip: None,
-            },
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Opponent,
-                filter: SacrificeFilter {
+                1,
+            ),
+            Instruction::sacrifice(
+                PlayerSet::Opponent,
+                SacrificeFilter {
                     kinds: 1,
                     tokens: Some(false),
                     ..CAST_SACRIFICE
                 },
-                amount: 1,
-                optional_skip: None,
-            },
+                1,
+            ),
         ],
     }],
     extras: &CardExtras {

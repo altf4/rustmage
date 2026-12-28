@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::FLYING,
             },
             Instruction::EnsureJaceToken,
-            Instruction::EmpowerJace(2),
+            Instruction::EmpowerJace(AmountValue::Fixed(2)),
         ],
     ),
     ..CardRules::EMPTY

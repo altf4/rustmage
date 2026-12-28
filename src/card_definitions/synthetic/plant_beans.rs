@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
-        &[Instruction::AdditionalLandPlays(1)],
+        &[Instruction::AdditionalLandPlays(AmountValue::Fixed(1))],
     ),
     triggers: &[],
     activated: &[],

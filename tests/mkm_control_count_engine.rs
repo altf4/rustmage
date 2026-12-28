@@ -399,7 +399,7 @@ fn reflexive_target_limit_uses_the_actual_tap_count() {
                     kind: EffectChoiceKind::TapAnyUntappedPermanents,
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter::CREATURE,
-                    amount: 0,
+                    amount: AmountValue::Fixed(0),
                     optional_skip: None,
                 },
                 Instruction::ReflexiveWithTargetLimit {

@@ -14,13 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 text: "You may sacrifice another creature. If you do, scry 2, then draw a card.",
                 targets: TargetPlan::Single(TargetSpec::NONE),
                 program: &[
-                    Instruction::ChooseObjects {
-                        kind: EffectChoiceKind::Sacrifice,
-                        players: PlayerSet::Controller,
-                        filter: SacrificeFilter::OTHER_CREATURE,
-                        amount: 1,
-                        optional_skip: Some(2),
-                    },
+                    Instruction::may_sacrifice(SacrificeFilter::OTHER_CREATURE, 2),
                     Instruction::scry(2),
                     Instruction::draw(1),
                 ],

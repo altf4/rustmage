@@ -5,16 +5,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Opponent,
-                filter: SacrificeFilter {
+            program: &[Instruction::sacrifice(
+                PlayerSet::Opponent,
+                SacrificeFilter {
                     tokens: Some(false),
                     ..SacrificeFilter::CREATURE
                 },
-                amount: 1,
-                optional_skip: None,
-            }],
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
@@ -25,13 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter::ARTIFACT_OR_CREATURE,
-                    amount: 1,
-                    optional_skip: Some(1),
-                },
+                Instruction::may_sacrifice(SacrificeFilter::ARTIFACT_OR_CREATURE, 1),
                 Instruction::create_tokens(Card(6012), 2),
             ],
         },

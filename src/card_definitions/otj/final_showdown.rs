@@ -8,7 +8,7 @@ const CHOOSE: Instruction = Instruction::ChooseObjects {
     },
     players: PlayerSet::Controller,
     filter: SacrificeFilter::CREATURE,
-    amount: 1,
+    amount: AmountValue::Fixed(1),
     optional_skip: None,
 };
 const PROTECT: Instruction = Instruction::GrantRememberedCreatures(Keywords::INDESTRUCTIBLE);

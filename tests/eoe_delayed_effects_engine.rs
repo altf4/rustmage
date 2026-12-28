@@ -39,7 +39,7 @@ const NEXT_TURN: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::CreateTokensThenCleanup {
             token: Card::from_catalogue_id(5309),
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             attacking: false,
             cleanup: TokenCleanup::NextOwnTurnEndStepSacrifice,
         }],
@@ -352,7 +352,8 @@ const VAULT: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopPlayScaled {
+        program: &[Instruction::ExileTopPlay {
+            player: PlayerSet::Controller,
             amount: AmountValue::SacrificeCostManaValueWithBonus(1),
             next_turn: false,
         }],

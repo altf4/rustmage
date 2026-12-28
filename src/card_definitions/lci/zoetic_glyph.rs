@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Discover(3)],
+        program: &[Instruction::Discover(AmountValue::Fixed(3))],
     }],
     ..CardRules::EMPTY
 };

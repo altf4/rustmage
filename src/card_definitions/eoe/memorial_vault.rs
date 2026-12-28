@@ -15,7 +15,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopPlayScaled {
+        program: &[Instruction::ExileTopPlay {
+            player: PlayerSet::Controller,
             amount: AmountValue::SacrificeCostManaValueWithBonus(1),
             next_turn: false,
         }],

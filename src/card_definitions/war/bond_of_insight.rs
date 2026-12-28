@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kinds: 4 | 8,
                     ..SacrificeFilter::ANY
                 },
-                amount: 2,
+                amount: AmountValue::Fixed(2),
                 optional_skip: Some(0),
             },
             Instruction::ExileResolvingSpell,

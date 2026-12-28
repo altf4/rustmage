@@ -7,7 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[Instruction::CreateTokensAttacking {
                 token: Card::from_catalogue_id(7236),
-                amount: 1,
+                amount: AmountValue::Fixed(1),
+                tapped: true,
             }],
         },
         TriggeredAbility {

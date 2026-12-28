@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: true,
         }),
         &[
-            Instruction::SacrificeScaled {
-                players: PlayerSet::Targeted,
-                filter: SacrificeFilter::CREATURE,
-                amount: AmountValue::Fixed(1),
-            },
+            Instruction::sacrifice(PlayerSet::Targeted, SacrificeFilter::CREATURE, 1),
             Instruction::If {
                 guard: StepGuard::Threshold {
                     value: StepValue::GreatestCreaturePower,

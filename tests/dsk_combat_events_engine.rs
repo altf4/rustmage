@@ -36,7 +36,7 @@ const TAP_GROW: CardRules = CardRules {
                 kind: EffectChoiceKind::TapAnyUntappedPermanents,
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::CREATURE,
-                amount: 0,
+                amount: AmountValue::Fixed(0),
                 optional_skip: None,
             },
             Instruction::Grow {
@@ -265,10 +265,7 @@ const WATCH_DEATHS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopPlay {
-            amount: 1,
-            next_turn: true,
-        }],
+        program: &[Instruction::exile_and_play_through_next_turn(1)],
     }],
     ..CardRules::EMPTY
 };

@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateTokensThenCleanup {
             token: Card(5710),
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             attacking: true,
             cleanup: TokenCleanup::NextEndStepSacrifice,
         }],

@@ -92,7 +92,7 @@ fn repeated_target_counter_choices_resolve_separately_on_the_surviving_targets()
         },
         players: PlayerSet::Controller,
         filter: SacrificeFilter::ANY,
-        amount: 1,
+        amount: AmountValue::Fixed(1),
         optional_skip: None,
     };
     const SPELL: CardRules = CardRules {

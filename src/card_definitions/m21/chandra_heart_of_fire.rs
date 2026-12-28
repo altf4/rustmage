@@ -24,10 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             program: &[
                 Instruction::DiscardHand(PlayerSet::Controller),
-                Instruction::ExileTopPlay {
-                    amount: 3,
-                    next_turn: false,
-                },
+                Instruction::exile_and_play_this_turn(3),
             ],
             ..LOYALTY
         },

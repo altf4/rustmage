@@ -1261,7 +1261,7 @@ impl Game {
                 Instruction::MayForPlayer {
                     player: PlayerSet::EventObjectController,
                     ..
-                } | Instruction::ExileTopPlayForPlayer {
+                } | Instruction::ExileTopPlay {
                     player: PlayerSet::EventObjectController,
                     ..
                 }

@@ -4,16 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::EquippedAttacks,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter {
+            Instruction::may_sacrifice(
+                SacrificeFilter {
                     subtype: Some("Forest"),
                     ..SacrificeFilter::LAND
                 },
-                amount: 1,
-                optional_skip: Some(1),
-            },
+                1,
+            ),
             Instruction::GrantKeywords {
                 subject: Subject::Attached,
                 keywords: Keywords::TRAMPLE,

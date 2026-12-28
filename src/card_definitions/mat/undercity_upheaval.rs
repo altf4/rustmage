@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: usize::MAX,
         }),
         &[
-            Instruction::DistributeCountersScaled {
+            Instruction::DistributeCounters {
                 kind: CounterKind::PlusOne,
                 total: AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Graveyard,

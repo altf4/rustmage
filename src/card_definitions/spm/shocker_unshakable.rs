@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::Creature),
         program: &[Instruction::DamageWithController {
             damage: 2,
-            controller_damage: 2,
+            controller_damage: AmountValue::Fixed(2),
         }],
     }],
     static_groups: &[StaticAbilityGroup {

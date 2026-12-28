@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::gain_life(2),
-            Instruction::AdditionalLandPlays(1),
+            Instruction::AdditionalLandPlays(AmountValue::Fixed(1)),
             Instruction::draw(1),
         ],
     ),

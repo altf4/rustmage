@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::TapPermanents(2),
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::CREATURE,
-                amount: 2,
+                amount: AmountValue::Fixed(2),
                 optional_skip: Some(1),
             },
             Instruction::draw(1),

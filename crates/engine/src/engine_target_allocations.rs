@@ -36,36 +36,23 @@ pub struct TargetAmountChoiceView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpellView {
     /// A division belongs to the target group its instruction reads on resolution.
-    fn division_instruction(&self) -> Option<(u16, Instruction)> {
+    fn division_amount(&self) -> Option<(u16, AmountValue)> {
         let mut group = 0;
         for &instruction in self.program()?.1 {
             match instruction {
                 Instruction::SelectGroup(selected) => group = selected,
-                Instruction::DamageDivided { .. }
-                | Instruction::DamageDividedScaled(_)
-                | Instruction::DamageDividedScaledRememberCreatures(_)
-                | Instruction::DistributeCounters { .. }
-                | Instruction::DistributeCountersX { .. }
-                | Instruction::DistributeCountersScaled { .. } => {
-                    return Some((group, instruction));
-                }
+                Instruction::DamageDivided { total, .. }
+                | Instruction::DistributeCounters { total, .. } => return Some((group, total)),
                 _ => {}
             }
         }
         None
     }
     fn division(&self) -> Option<(u16, u64)> {
-        let (group, instruction) = self.division_instruction()?;
-        let total = match instruction {
-            Instruction::DamageDivided { total }
-            | Instruction::DistributeCounters { total, .. } => u64::from(total),
-            Instruction::DistributeCountersX { .. } => u64::from(self.x?),
-            Instruction::DamageDividedScaled(_)
-            | Instruction::DamageDividedScaledRememberCreatures(_)
-            | Instruction::DistributeCountersScaled { .. } => {
-                *self.announced_division.as_deref()?
-            }
-            _ => unreachable!(),
+        let (group, value) = self.division_amount()?;
+        let total = match value {
+            AmountValue::Fixed(total) => u64::from(total),
+            _ => *self.announced_division.as_deref()?,
         };
         Some((group, total))
     }
@@ -76,12 +63,8 @@ impl SpellView {
         self.scaled_division_amount().is_some()
     }
     fn scaled_division_amount(&self) -> Option<AmountValue> {
-        match self.division_instruction()?.1 {
-            Instruction::DamageDividedScaled(amount)
-            | Instruction::DamageDividedScaledRememberCreatures(amount)
-            | Instruction::DistributeCountersScaled { total: amount, .. } => Some(amount),
-            _ => None,
-        }
+        let (_, value) = self.division_amount()?;
+        (!matches!(value, AmountValue::Fixed(_))).then_some(value)
     }
     pub(super) fn chosen_x_division_amount(&self) -> Option<AmountValue> {
         self.scaled_division_amount().filter(|amount| {

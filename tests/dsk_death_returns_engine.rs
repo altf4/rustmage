@@ -427,10 +427,12 @@ fn a_cast_entry_owns_x_and_collects_both_players_sacrifices_before_moving_them()
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeScaled {
+            program: &[Instruction::ChooseObjects {
+                kind: EffectChoiceKind::Sacrifice,
                 players: PlayerSet::Each,
                 filter: SacrificeFilter::CREATURE,
                 amount: AmountValue::ChosenX,
+                optional_skip: None,
             }],
         }],
         extras: &CardExtras {

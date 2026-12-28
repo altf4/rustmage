@@ -437,7 +437,8 @@ fn entering_attacking_or_returning_after_a_blink_does_not_supply_a_boast_declara
             targets: TargetPlan::NONE,
             program: &[Instruction::CreateTokensAttacking {
                 token: TOKEN,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
+                tapped: true,
             }],
         }],
         ..FIGHTER

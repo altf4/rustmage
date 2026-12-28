@@ -279,18 +279,12 @@ fn crafted_creature_returns_tapped_against_a_separately_chosen_defender() {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    players: PlayerSet::Opponent,
-                    filter: NONLAND,
-                    amount: 1,
-                    optional_skip: None,
-                },
+                Instruction::sacrifice(PlayerSet::Opponent, NONLAND, 1),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ReturnCraftedCreatureAttacking,
                     players: PlayerSet::Controller,
                     filter: NONLAND,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: Some(0),
                 },
             ],

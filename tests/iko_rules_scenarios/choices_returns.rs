@@ -183,7 +183,7 @@ const DIFFERENT: CardRules = CardRules {
             kind: EffectChoiceKind::ReturnDifferentNamedPermanents,
             players: PlayerSet::Controller,
             filter: FREE,
-            amount: 0,
+            amount: AmountValue::Fixed(0),
             optional_skip: None,
         }],
     ),
@@ -296,7 +296,7 @@ const DELAY: CardRules = CardRules {
                         nonland: true,
                         ..FREE
                     },
-                    amount: 0,
+                    amount: AmountValue::Fixed(0),
                     optional_skip: None,
                 },
                 Instruction::ScheduleStepWithExiledResult {

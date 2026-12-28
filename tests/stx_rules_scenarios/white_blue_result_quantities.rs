@@ -380,7 +380,7 @@ const LOYALTY: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         }),
-        &[Instruction::RemoveCountersOfKindScaled {
+        &[Instruction::RemoveCountersOfKind {
             subject: Subject::Targets,
             kind: CounterKind::Loyalty,
             amount: AmountValue::Multiple {

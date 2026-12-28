@@ -7,16 +7,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Antimagic Cone",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    filter: SacrificeFilter {
+                program: &[Instruction::sacrifice(
+                    PlayerSet::Opponent,
+                    SacrificeFilter {
                         kinds: 32,
                         ..SacrificeFilter::ANY
                     },
-                    players: PlayerSet::Opponent,
-                    amount: 1,
-                    optional_skip: None,
-                }],
+                    1,
+                )],
             },
             SpellMode {
                 text: "Fear Ray",

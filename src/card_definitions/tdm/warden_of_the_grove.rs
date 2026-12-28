@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 include_source: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::EndureScaled {
+            program: &[Instruction::Endure {
                 recipient: EndureRecipient::Entering,
                 amount: AmountValue::SourceTotalCounters,
                 token: Card(5326),

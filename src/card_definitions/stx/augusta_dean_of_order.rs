@@ -48,7 +48,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::TapAnyUntappedPermanents,
                 players: PlayerSet::Controller,
-                amount: 0,
+                amount: AmountValue::Fixed(0),
                 optional_skip: None,
                 filter: SacrificeFilter::CREATURE,
             },

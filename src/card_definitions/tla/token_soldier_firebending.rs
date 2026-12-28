@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::AddCombatRed(1)],
+        program: &[Instruction::AddCombatRed(AmountValue::Fixed(1))],
     }],
     deck_limit: None,
     ..CardRules::EMPTY

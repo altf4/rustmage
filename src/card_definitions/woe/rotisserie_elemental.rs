@@ -13,17 +13,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::put_counters(Subject::Source, CounterKind::Skewer, 1),
             Instruction::RememberCount(AmountValue::SourceCounterQuantity(CounterKind::Skewer)),
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter {
+            Instruction::may_sacrifice(
+                SacrificeFilter {
                     source_only: true,
                     ..SacrificeFilter::ANY
                 },
-                amount: 1,
-                optional_skip: Some(1),
-            },
-            Instruction::ExileTopPlayScaled {
+                1,
+            ),
+            Instruction::ExileTopPlay {
+                player: PlayerSet::Controller,
                 amount: AmountValue::RememberedCount,
                 next_turn: false,
             },

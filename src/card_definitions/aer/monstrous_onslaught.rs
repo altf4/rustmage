@@ -6,9 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: usize::MAX,
         }),
-        &[Instruction::DamageDividedScaled(
-            AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
-        )],
+        &[Instruction::DamageDivided {
+            total: AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
+            remember_creatures: false,
+        }],
     ),
     ..CardRules::EMPTY
 };

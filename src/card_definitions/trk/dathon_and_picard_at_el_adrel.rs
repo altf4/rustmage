@@ -15,17 +15,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Shaka, When the Walls Fell",
             targets: TargetPlan::NONE,
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Opponent,
-                filter: SacrificeFilter {
+            program: &[Instruction::sacrifice(
+                PlayerSet::Opponent,
+                SacrificeFilter {
                     kinds: 16 | 32,
                     tokens: Some(false),
                     ..SacrificeFilter::ANY
                 },
-                amount: 1,
-                optional_skip: None,
-            }],
+                1,
+            )],
         },
     ]),
     ..CardRules::EMPTY

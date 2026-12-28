@@ -9,7 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopPlayScaled {
+        program: &[Instruction::ExileTopPlay {
+            player: PlayerSet::Controller,
             amount: AmountValue::ChosenX,
             next_turn: true,
         }],

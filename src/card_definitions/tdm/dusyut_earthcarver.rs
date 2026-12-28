@@ -4,7 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec::NONE),
         program: &[Instruction::Endure {
-            amount: 3,
+            recipient: EndureRecipient::Source,
+            amount: AmountValue::Fixed(3),
             token: Card(5311),
         }],
     }],

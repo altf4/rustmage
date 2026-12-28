@@ -12,10 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),
-            Instruction::ExileTopPlay {
-                amount: 1,
-                next_turn: true,
-            },
+            Instruction::exile_and_play_through_next_turn(1),
         ],
         sorcery: false,
         cycling: false,

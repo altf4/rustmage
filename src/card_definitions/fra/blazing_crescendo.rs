@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
             Instruction::grow(Subject::Targets, 3, 1),
-            Instruction::ExileTopPlay {
-                amount: 1,
-                next_turn: true,
-            },
+            Instruction::exile_and_play_through_next_turn(1),
         ],
     ),
     triggers: &[],

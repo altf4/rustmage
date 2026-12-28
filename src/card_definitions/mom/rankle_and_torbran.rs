@@ -4,13 +4,8 @@ const TREASURE: Instruction = Instruction::CreateTokens {
     amount: AmountValue::Fixed(1),
     tapped: false,
 };
-const SACRIFICE: Instruction = Instruction::ChooseObjects {
-    kind: EffectChoiceKind::Sacrifice,
-    players: PlayerSet::Each,
-    filter: SacrificeFilter::CREATURE,
-    amount: 1,
-    optional_skip: None,
-};
+const SACRIFICE: Instruction =
+    Instruction::sacrifice(PlayerSet::Each, SacrificeFilter::CREATURE, 1);
 const DAMAGE: Instruction = Instruction::IncreaseDamageToPlayersOrBattlesThisTurn(2);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

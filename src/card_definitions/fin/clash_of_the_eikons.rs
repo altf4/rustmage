@@ -27,9 +27,10 @@ const FIGHT: Instruction = Instruction::Fight {
     source: 0,
     recipient: 1,
 };
-const REMOVE_LORE: Instruction = Instruction::RemoveCounter {
+const REMOVE_LORE: Instruction = Instruction::RemoveCountersOfKind {
     subject: Subject::Targets,
     kind: CounterKind::Lore,
+    amount: AmountValue::Fixed(1),
 };
 const ADD_LORE: Instruction = Instruction::put_counters(Subject::Targets, CounterKind::Lore, 1);
 

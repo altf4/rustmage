@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
         targets: TargetPlan::NONE,
-        program: &[Instruction::AddCombatRed(5)],
+        program: &[Instruction::AddCombatRed(AmountValue::Fixed(5))],
     }],
     extras: &CardExtras {
         foretell_cost: Some(ManaCost {

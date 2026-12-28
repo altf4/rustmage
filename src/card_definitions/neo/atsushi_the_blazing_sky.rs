@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Exile and play two cards",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::ExileTopPlay {
-                    amount: 2,
-                    next_turn: true,
-                }],
+                program: &[Instruction::exile_and_play_through_next_turn(2)],
             },
             SpellMode {
                 text: "Create three Treasure tokens",

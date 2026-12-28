@@ -7,7 +7,7 @@ const RETURN_LAND: Instruction = Instruction::ChooseObjects {
     kind: EffectChoiceKind::ReturnTappedPermanentToHand,
     players: PlayerSet::Controller,
     filter: SacrificeFilter::LAND,
-    amount: 1,
+    amount: AmountValue::Fixed(1),
     optional_skip: None,
 };
 

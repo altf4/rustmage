@@ -5,13 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter::OTHER_CREATURE,
-                amount: 1,
-                optional_skip: Some(2),
-            },
+            Instruction::may_sacrifice(SacrificeFilter::OTHER_CREATURE, 2),
             Instruction::draw(1),
             Instruction::GrantKeywords {
                 subject: Subject::Source,

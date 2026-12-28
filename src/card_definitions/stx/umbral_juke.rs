@@ -5,16 +5,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: false,
             }),
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Targeted,
-                filter: SacrificeFilter {
+            program: &[Instruction::sacrifice(
+                PlayerSet::Targeted,
+                SacrificeFilter {
                     kinds: 65,
                     ..SacrificeFilter::ANY
                 },
-                amount: 1,
-                optional_skip: None,
-            }],
+                1,
+            )],
         },
         SpellMode {
             text: "Create an Inkling",

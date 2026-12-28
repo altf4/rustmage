@@ -77,7 +77,7 @@ const BOUNCE: CardRules = CardRules {
                 kind: EffectChoiceKind::Discard,
                 players: PlayerSet::Controller,
                 filter: ALL,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(1),
             },
             Instruction::ReturnResolvingSpellToHand,

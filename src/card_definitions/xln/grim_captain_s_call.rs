@@ -3,7 +3,7 @@ const fn recover(subtype: &'static str) -> Instruction {
         kind: EffectChoiceKind::ReturnGraveyardToHandMatching(SearchFilter::Subtype(subtype)),
         players: PlayerSet::Controller,
         filter: SacrificeFilter::ANY,
-        amount: 1,
+        amount: AmountValue::Fixed(1),
         optional_skip: None,
     }
 }

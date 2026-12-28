@@ -7,7 +7,7 @@ const MILL_AND_EXILE: &[Instruction] = &[
             kinds: 1 | 32,
             ..SacrificeFilter::ANY
         },
-        amount: 1,
+        amount: AmountValue::Fixed(1),
         optional_skip: Some(1),
     },
     Instruction::create_tokens(Card::from_catalogue_id(5258), 1),

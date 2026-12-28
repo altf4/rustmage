@@ -6,7 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: 5,
         }),
         &[
-            Instruction::DamageDivided { total: 5 },
+            Instruction::DamageDivided {
+                total: AmountValue::Fixed(5),
+                remember_creatures: false,
+            },
             Instruction::IfAmountAtLeast {
                 value: AmountValue::ManaSpentOfColor(ChoiceColor::White),
                 minimum: 1,

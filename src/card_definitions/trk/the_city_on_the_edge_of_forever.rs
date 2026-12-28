@@ -22,16 +22,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
+                Instruction::may_sacrifice(
+                    SacrificeFilter {
                         tokens: Some(true),
                         ..SacrificeFilter::CREATURE
                     },
-                    amount: 1,
-                    optional_skip: Some(1),
-                },
+                    1,
+                ),
                 Instruction::gain_life(5),
             ],
         },

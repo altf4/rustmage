@@ -30,7 +30,7 @@ const NAMED_COST: CardRules = CardRules {
                 },
                 players: PlayerSet::Controller,
                 filter: ANY,
-                amount: 4,
+                amount: AmountValue::Fixed(4),
                 optional_skip: Some(1),
             },
             Instruction::search(SearchSpec::to_battlefield(

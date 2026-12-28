@@ -26,11 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[
             Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
-            Instruction::SacrificeScaled {
-                players: PlayerSet::Targeted,
-                filter: CREATURE,
-                amount: AmountValue::Fixed(1),
-            },
+            Instruction::sacrifice(PlayerSet::Targeted, CREATURE, 1),
             Instruction::AddMana(ManaProduction::Fixed([0, 0, 2, 0, 0, 0])),
             Instruction::draw(1),
         ],

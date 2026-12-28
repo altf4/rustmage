@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::Blight(1),
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::CREATURE,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             }],
         },

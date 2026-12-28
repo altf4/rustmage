@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tokens: Some(false),
                 ..SacrificeFilter::OTHER_CREATURE
             },
-            amount: 0,
+            amount: AmountValue::Fixed(0),
             optional_skip: None,
         }],
     }],

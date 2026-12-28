@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: EffectChoiceKind::ExileFromHand,
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter::ANY,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: Some(2),
                 },
                 Instruction::IfAmountAtLeast {
@@ -47,16 +47,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Opponent,
-                filter: SacrificeFilter {
+            program: &[Instruction::sacrifice(
+                PlayerSet::Opponent,
+                SacrificeFilter {
                     tokens: Some(false),
                     ..SacrificeFilter::ANY
                 },
-                amount: 1,
-                optional_skip: None,
-            }],
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::AtStep {

@@ -190,10 +190,12 @@ const EXACT_SCALAR: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const BOUNDED_SCALAR: CardRules = CardRules {
-    effect: Effect::Spell(X_CREATURES, &[]),
+    effect: Effect::Spell(
+        X_CREATURES,
+        &[Instruction::UpToTargets(AmountValue::ChosenX)],
+    ),
     extras: &CardExtras {
         x_symbols: 1,
-        targets_up_to_x: true,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

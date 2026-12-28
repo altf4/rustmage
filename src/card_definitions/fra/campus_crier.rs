@@ -23,7 +23,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        program: &[Instruction::EnsureJaceToken, Instruction::EmpowerJace(2)],
+        program: &[
+            Instruction::EnsureJaceToken,
+            Instruction::EmpowerJace(AmountValue::Fixed(2)),
+        ],
     }],
     ..CardRules::EMPTY
 };

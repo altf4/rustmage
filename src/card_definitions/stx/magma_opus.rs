@@ -13,7 +13,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ]),
         &[
-            Instruction::DamageDivided { total: 4 },
+            Instruction::DamageDivided {
+                total: AmountValue::Fixed(4),
+                remember_creatures: false,
+            },
             Instruction::SelectGroup(1),
             Instruction::Tap,
             Instruction::create_tokens(Card::from_catalogue_id(8983), 1),

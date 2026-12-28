@@ -8,13 +8,6 @@ const fn band(minimum: i64, maximum: i64) -> Instruction {
     }
 }
 
-const fn impulse(amount: u16) -> Instruction {
-    Instruction::ExileTopPlay {
-        amount,
-        next_turn: false,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     triggers: &[TriggeredAbility {
@@ -23,11 +16,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             ROLL,
             band(1, 9),
-            impulse(1),
+            Instruction::exile_and_play_this_turn(1),
             band(10, 19),
-            impulse(2),
+            Instruction::exile_and_play_this_turn(2),
             band(20, 20),
-            impulse(3),
+            Instruction::exile_and_play_this_turn(3),
         ],
     }],
     ..CardRules::EMPTY

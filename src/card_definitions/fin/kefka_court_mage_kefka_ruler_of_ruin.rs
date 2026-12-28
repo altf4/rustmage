@@ -20,13 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Opponent,
-                filter: SacrificeFilter::ANY,
-                amount: 1,
-                optional_skip: None,
-            },
+            Instruction::sacrifice(PlayerSet::Opponent, SacrificeFilter::ANY, 1),
             Instruction::TransformSource,
         ],
         sorcery: true,

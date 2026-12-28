@@ -14,7 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: 1,
         }),
-        &[Instruction::ReturnToHand, Instruction::Discover(4)],
+        &[
+            Instruction::ReturnToHand,
+            Instruction::Discover(AmountValue::Fixed(4)),
+        ],
     ),
     ..CardRules::EMPTY
 };

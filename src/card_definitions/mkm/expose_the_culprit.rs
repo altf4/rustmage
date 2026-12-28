@@ -7,7 +7,7 @@ const SELECT_PILE: Instruction = Instruction::ChooseObjects {
     kind: EffectChoiceKind::ExileFaceUpDisguiseCreatures,
     players: PlayerSet::Controller,
     filter: SacrificeFilter::CREATURE,
-    amount: 0,
+    amount: AmountValue::Fixed(0),
     optional_skip: None,
 };
 const CLOAK: Instruction = Instruction::CloakShuffledRememberedExile;

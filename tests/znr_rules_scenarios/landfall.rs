@@ -107,7 +107,7 @@ const OPPONENT_LAND_RETURN: CardRules = CardRules {
             kind: EffectChoiceKind::ReturnToHand,
             players: PlayerSet::EventPlayer,
             filter: SacrificeFilter::LAND,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
         }],
     }],

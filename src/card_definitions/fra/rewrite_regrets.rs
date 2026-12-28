@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::ReturnTargets(ReturnSpec::OWNER),
             Instruction::EnsureJaceToken,
-            Instruction::EmpowerJace(2),
+            Instruction::EmpowerJace(AmountValue::Fixed(2)),
         ],
     ),
     ..CardRules::EMPTY

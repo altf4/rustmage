@@ -588,7 +588,7 @@ const UNATTACH: CardRules = CardRules {
             kind: EffectChoiceKind::UnattachEquipmentTapBearer(Keywords::INDESTRUCTIBLE),
             players: PlayerSet::Controller,
             filter: SacrificeFilter::ANY,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: Some(0),
         }],
         cycling: false,

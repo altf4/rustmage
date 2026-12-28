@@ -20,10 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: None,
                 skip: 1,
             },
-            Instruction::ExileTopPlay {
-                amount: 1,
-                next_turn: true,
-            },
+            Instruction::exile_and_play_through_next_turn(1),
         ],
     }],
     ..CardRules::EMPTY

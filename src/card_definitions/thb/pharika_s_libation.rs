@@ -3,16 +3,14 @@ const OPPONENT: TargetPlan = one(TargetRule::Player {
 });
 
 const fn sacrifice(kinds: u8) -> Instruction {
-    Instruction::ChooseObjects {
-        kind: EffectChoiceKind::Sacrifice,
-        players: PlayerSet::Targeted,
-        filter: SacrificeFilter {
+    Instruction::sacrifice(
+        PlayerSet::Targeted,
+        SacrificeFilter {
             kinds,
             ..SacrificeFilter::ANY
         },
-        amount: 1,
-        optional_skip: None,
-    }
+        1,
+    )
 }
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

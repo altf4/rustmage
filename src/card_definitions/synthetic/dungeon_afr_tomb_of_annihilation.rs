@@ -58,7 +58,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::discard(1),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::SacrificeDistinctCardTypes(PERMANENTS.kinds as u16),
-                    amount: 3,
+                    amount: AmountValue::Fixed(3),
                     players: PlayerSet::Controller,
                     filter: PERMANENTS,
                     optional_skip: None,

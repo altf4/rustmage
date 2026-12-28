@@ -37,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             &[
                 Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 3, 0, 0])),
                 Instruction::ExileTopChoosePlay {
-                    amount: 3,
+                    amount: AmountValue::Fixed(3),
                     next_turn: false,
                 },
             ],
@@ -67,7 +67,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min: 0,
                 max: 8,
             }),
-            &[Instruction::DamageDivided { total: 8 }],
+            &[Instruction::DamageDivided {
+                total: AmountValue::Fixed(8),
+                remember_creatures: false,
+            }],
         ),
     ],
     extras: &CardExtras {

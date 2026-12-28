@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::AddCombatRedScaled(AmountValue::SourcePower)],
+            program: &[Instruction::AddCombatRed(AmountValue::SourcePower)],
         },
     ],
     ..CardRules::EMPTY

@@ -5,14 +5,14 @@ const CHOOSE: Instruction = Instruction::ChooseObjects {
     },
     players: PlayerSet::Controller,
     filter: SacrificeFilter::CREATURE,
-    amount: 1,
+    amount: AmountValue::Fixed(1),
     optional_skip: None,
 };
 const BOOST: [Instruction; 3] = [
     CHOOSE,
     Instruction::PutRememberedPermanentCounters {
         kind: CounterKind::PlusOne,
-        amount: 1,
+        amount: AmountValue::Fixed(1),
     },
     Instruction::GrantRememberedCreatures(Keywords::VIGILANCE.union(Keywords::TRAMPLE)),
 ];

@@ -336,12 +336,12 @@ const BOMBARDMENT_ENTRY: &[Instruction] = &[
         kind: EffectChoiceKind::RememberOpposingPermanentsWithoutKinds(32),
         players: PlayerSet::Controller,
         filter: SacrificeFilter::ANY,
-        amount: 4,
+        amount: AmountValue::Fixed(4),
         optional_skip: None,
     },
     Instruction::PutRememberedPermanentCounters {
         kind: CounterKind::Aim,
-        amount: 1,
+        amount: AmountValue::Fixed(1),
     },
 ];
 
@@ -489,7 +489,7 @@ const MOUNTAIN_SACRIFICE: Instruction = Instruction::ChooseObjects {
         subtype: Some("Mountain"),
         ..SacrificeFilter::ANY
     },
-    amount: 1,
+    amount: AmountValue::Fixed(1),
     optional_skip: None,
 };
 
@@ -593,7 +593,7 @@ fn mandatory_other_creature_sacrifice_uses_the_unable_branch_only_when_it_fails(
                     kind: EffectChoiceKind::SacrificeAndCount,
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter::OTHER_CREATURE,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: None,
                 },
                 SACRIFICE_SUCCEEDED,
@@ -1970,7 +1970,10 @@ const KICKED_DIVISION: CardRules = CardRules {
         &[
             Instruction::IfKicked { skip: 3 },
             Instruction::SelectGroup(1),
-            Instruction::DamageDivided { total: 10 },
+            Instruction::DamageDivided {
+                total: AmountValue::Fixed(10),
+                remember_creatures: false,
+            },
             Instruction::Skip(1),
             Instruction::damage(5),
         ],

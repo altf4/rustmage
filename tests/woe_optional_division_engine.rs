@@ -14,7 +14,7 @@ const OPTIONAL_FIXED: CardRules = CardRules {
             max: 3,
         }),
         &[Instruction::DistributeCounters {
-            total: 3,
+            total: AmountValue::Fixed(3),
             kind: CounterKind::PlusOne,
         }],
     ),

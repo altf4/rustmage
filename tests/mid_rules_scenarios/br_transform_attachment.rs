@@ -89,16 +89,14 @@ const TAX: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::RememberAttachedController { skip: 2 },
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::EventPlayer,
-                amount: 1,
-                optional_skip: None,
-                filter: SacrificeFilter {
+            Instruction::sacrifice(
+                PlayerSet::EventPlayer,
+                SacrificeFilter {
                     nonland: true,
                     ..SacrificeFilter::ANY
                 },
-            },
+                1,
+            ),
             Instruction::LoseLife(PlayerSet::EventPlayer, AmountValue::Fixed(1)),
         ],
     }],

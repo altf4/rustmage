@@ -3,7 +3,7 @@ const fn combatant_sacrifice(amount: u16) -> Instruction {
         kind: EffectChoiceKind::SacrificeDeclaredCombatants,
         players: PlayerSet::Targeted,
         filter: SacrificeFilter::CREATURE,
-        amount,
+        amount: AmountValue::Fixed(amount),
         optional_skip: None,
     }
 }

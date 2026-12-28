@@ -3,13 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Opponent,
-                filter: SacrificeFilter::CREATURE,
-                amount: 1,
-                optional_skip: None,
-            },
+            Instruction::sacrifice(PlayerSet::Opponent, SacrificeFilter::CREATURE, 1),
             Instruction::If {
                 guard: StepGuard::Expression {
                     value: StatValue::Count(CountFilter {

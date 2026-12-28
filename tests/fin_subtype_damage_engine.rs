@@ -336,9 +336,9 @@ fn entrant_subtype_damage_checks_the_exact_recipient_after_prevention_and_redire
             condition: TriggerCondition::OtherCreatureEntersYou,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::DamageToEventObjectRememberSubtype {
-                    amount: 2,
-                    subtype: "Dinosaur",
+                Instruction::DamageToEventObject {
+                    amount: AmountValue::Fixed(2),
+                    remember_subtype: Some("Dinosaur"),
                 },
                 Instruction::IfDealtDamageToRememberedPermanent { skip: 1 },
                 Instruction::grow(Subject::Source, 2, 0),
@@ -356,7 +356,7 @@ fn entrant_subtype_damage_checks_the_exact_recipient_after_prevention_and_redire
                     },
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter::CREATURE,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: None,
                 },
                 Instruction::RedirectControlledCreatureDamageToRememberedUntilNextTurn,

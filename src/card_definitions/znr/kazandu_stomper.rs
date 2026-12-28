@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kind: EffectChoiceKind::ReturnUpToPermanentsToHand { maximum: 2 },
             players: PlayerSet::Controller,
             filter: LAND,
-            amount: 0,
+            amount: AmountValue::Fixed(0),
             optional_skip: None,
         }],
     }],

@@ -16,7 +16,7 @@ const EXILE_COPY: CardRules = CardRules {
                 kind: EffectChoiceKind::ExileCardFromAnyGraveyardRemember,
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::ANY,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(0),
             },
             Instruction::MayIfRememberedExiledCreature { skip: 1 },

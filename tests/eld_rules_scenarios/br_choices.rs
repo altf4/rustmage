@@ -216,7 +216,7 @@ fn choosing_an_ally_pays_the_damage_instruction_even_when_prevented() {
                         other: true,
                         ..CREATURE
                     },
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: Some(1),
                 },
                 Instruction::draw(1),

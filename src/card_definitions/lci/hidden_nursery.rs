@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 sacrifice: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::Discover(4)],
+            program: &[Instruction::Discover(AmountValue::Fixed(4))],
             sorcery: true,
             ..ABILITY
         },

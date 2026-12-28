@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::GraveyardTargetForHand,
                 players: PlayerSet::Opponent,
                 filter: SacrificeFilter::CREATURE,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::CaptureEntryResult,

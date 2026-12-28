@@ -141,12 +141,13 @@ const SMASHING: CardRules = CardRules {
             min: 0,
             max: 2,
         }),
-        &[Instruction::DamageDividedScaled(
-            AmountValue::ChosenXWithThresholdMultiplier {
+        &[Instruction::DamageDivided {
+            total: AmountValue::ChosenXWithThresholdMultiplier {
                 minimum: 6,
                 factor: 2,
             },
-        )],
+            remember_creatures: false,
+        }],
     ),
     extras: &CardExtras {
         x_symbols: 1,

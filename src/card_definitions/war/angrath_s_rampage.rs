@@ -5,42 +5,36 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: false,
             }),
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Targeted,
-                filter: SacrificeFilter::ARTIFACT,
-                amount: 1,
-                optional_skip: None,
-            }],
+            program: &[Instruction::sacrifice(
+                PlayerSet::Targeted,
+                SacrificeFilter::ARTIFACT,
+                1,
+            )],
         },
         SpellMode {
             text: "Target player sacrifices a creature.",
             targets: one(TargetRule::Player {
                 opponent_only: false,
             }),
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Targeted,
-                filter: SacrificeFilter::CREATURE,
-                amount: 1,
-                optional_skip: None,
-            }],
+            program: &[Instruction::sacrifice(
+                PlayerSet::Targeted,
+                SacrificeFilter::CREATURE,
+                1,
+            )],
         },
         SpellMode {
             text: "Target player sacrifices a planeswalker.",
             targets: one(TargetRule::Player {
                 opponent_only: false,
             }),
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Targeted,
-                filter: SacrificeFilter {
+            program: &[Instruction::sacrifice(
+                PlayerSet::Targeted,
+                SacrificeFilter {
                     kinds: 64,
                     ..SacrificeFilter::ANY
                 },
-                amount: 1,
-                optional_skip: None,
-            }],
+                1,
+            )],
         },
     ]),
     ..CardRules::EMPTY

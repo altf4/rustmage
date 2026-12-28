@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     skip: 1,
                 },
-                Instruction::CreateTokensThenCleanupScaled {
+                Instruction::CreateTokensThenCleanup {
                     token: Card::from_catalogue_id(10915),
                     amount: AmountValue::ResolutionManaPaid,
                     attacking: true,

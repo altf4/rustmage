@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateTokensThenCleanup {
             token: Card(6978),
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             attacking: false,
             cleanup: rustmage_core::engine::temporary_tokens::TokenCleanup::NextEndStepSacrifice,
         }],

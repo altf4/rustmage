@@ -19,16 +19,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Opponent,
-                filter: SacrificeFilter {
+            program: &[Instruction::sacrifice(
+                PlayerSet::Opponent,
+                SacrificeFilter {
                     tokens: Some(false),
                     ..SacrificeFilter::CREATURE
                 },
-                amount: 1,
-                optional_skip: None,
-            }],
+                1,
+            )],
         },
     ],
     activated: &[],

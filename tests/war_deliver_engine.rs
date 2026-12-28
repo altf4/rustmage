@@ -45,7 +45,7 @@ const DELIVER: CardRules = CardRules {
                 kind: EffectChoiceKind::ReturnUnchosenGraveyardTargetsToHand { group: 0 },
                 players: PlayerSet::Opponent,
                 filter: SacrificeFilter::ANY,
-                amount: 2,
+                amount: AmountValue::Fixed(2),
                 optional_skip: None,
             },
             Instruction::ExileResolvingSpell,

@@ -15,7 +15,7 @@ const fn required_program(amount: u16) -> [Instruction; 4] {
             kind: EffectChoiceKind::SacrificeAsCost,
             players: PlayerSet::Controller,
             filter: ARTIFACT,
-            amount,
+            amount: AmountValue::Fixed(amount),
             optional_skip: None,
         },
         Instruction::IfAmountAtLeast {
@@ -58,16 +58,7 @@ const OPTIONAL: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Controller,
-                filter: ARTIFACT,
-                amount: 1,
-                optional_skip: Some(1),
-            },
-            COUNTERS,
-        ],
+        program: &[Instruction::may_sacrifice(ARTIFACT, 1), COUNTERS],
     }],
     ..CardRules::EMPTY
 };

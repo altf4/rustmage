@@ -804,7 +804,10 @@ const URENI: CardRules = CardRules {
             min: 0,
             max: usize::MAX,
         }),
-        program: &[Instruction::DamageDividedScaled(LAND_AMOUNT)],
+        program: &[Instruction::DamageDivided {
+            total: LAND_AMOUNT,
+            remember_creatures: false,
+        }],
     }],
     ..CardRules::EMPTY
 };

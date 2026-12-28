@@ -15,11 +15,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: usize::MAX,
         }),
-        &[Instruction::ReturnToHand, Instruction::ExileResolvingSpell],
+        &[
+            Instruction::UpToTargets(AmountValue::ChosenX),
+            Instruction::ReturnToHand,
+            Instruction::ExileResolvingSpell,
+        ],
     ),
     extras: &CardExtras {
         x_symbols: 2,
-        targets_up_to_x: true,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: 3,
         }),
         program: &[Instruction::DistributeCounters {
-            total: 3,
+            total: AmountValue::Fixed(3),
             kind: CounterKind::PlusOne,
         }],
     }],

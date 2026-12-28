@@ -11,13 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter::CREATURE,
-                    amount: 1,
-                    optional_skip: Some(1),
-                },
+                Instruction::may_sacrifice(SacrificeFilter::CREATURE, 1),
                 Instruction::search(SearchSpec::reveal_to_hand(
                     SearchFilter::AnyOf(&[SearchFilter::Creature, SearchFilter::BasicLand]),
                     1,

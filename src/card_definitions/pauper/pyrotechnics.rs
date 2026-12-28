@@ -5,7 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: usize::MAX,
         }),
-        &[Instruction::DamageDivided { total: 4 }],
+        &[Instruction::DamageDivided {
+            total: AmountValue::Fixed(4),
+            remember_creatures: false,
+        }],
     ),
     ..CardRules::EMPTY
 };

@@ -373,7 +373,7 @@ fn filtered_returns_match_current_creature_colors_and_count_each_creature_once()
                     },
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter::CREATURE,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: None,
                 },
             ],

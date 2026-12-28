@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         subtype: Some("Elf"),
                         ..SacrificeFilter::ANY
                     },
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: Some(1),
                 },
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),

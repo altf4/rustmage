@@ -14,7 +14,7 @@ const CONQUEROR: CardRules = CardRules {
                 kind: EffectChoiceKind::ReturnGraveyardToHandMatching(SearchFilter::Land),
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::ANY,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::IfAmountAtLeast {
@@ -175,7 +175,7 @@ const OPTIONAL_HAND_EXILE: CardRules = CardRules {
                 kind: EffectChoiceKind::ExileFromHand,
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::ANY,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(2),
             },
             Instruction::IfAmountAtLeast {

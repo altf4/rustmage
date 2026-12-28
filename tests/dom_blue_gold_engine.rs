@@ -1006,7 +1006,7 @@ const EACH_GRAVEYARD_LANDS: CardRules = CardRules {
             kind: EffectChoiceKind::ReturnOwnGraveyardLands,
             players: PlayerSet::Each,
             filter: HISTORIC_HAND_FILTER,
-            amount: 2,
+            amount: AmountValue::Fixed(2),
             optional_skip: None,
         }],
     ),

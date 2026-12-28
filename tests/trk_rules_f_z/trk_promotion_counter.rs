@@ -20,9 +20,10 @@ const PROMOTE: CardRules = CardRules {
 const DEMOTE: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
-        &[Instruction::RemoveCounter {
+        &[Instruction::RemoveCountersOfKind {
             subject: Subject::Targets,
             kind: CounterKind::Promotion,
+            amount: AmountValue::Fixed(1),
         }],
     ),
     ..CardRules::EMPTY

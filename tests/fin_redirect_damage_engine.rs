@@ -25,7 +25,7 @@ const TWO_HITS: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[Instruction::DamageWithController {
             damage: 2,
-            controller_damage: 3,
+            controller_damage: AmountValue::Fixed(3),
         }],
     ),
     keywords: Keywords::LIFELINK,

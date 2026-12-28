@@ -10,7 +10,7 @@ pub(super) fn exercise(audit: &mut Audit) {
                 kind: EffectChoiceKind::KeepGraveyardCardsThenExileOthers,
                 players: PlayerSet::Opponent,
                 filter: UNFILTERED,
-                amount: 2,
+                amount: AmountValue::Fixed(2),
                 optional_skip: None,
             },
         ]);
@@ -40,7 +40,7 @@ pub(super) fn exercise(audit: &mut Audit) {
             kind: EffectChoiceKind::ChooseCreatureForOpponentToControl,
             players: PlayerSet::Opponent,
             filter: UNFILTERED,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
         }]);
         let mut t = Deal::new(&["Opt"])

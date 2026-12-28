@@ -37,7 +37,7 @@ const fn deploy(to_opponent: bool, amount: u16) -> Instruction {
         },
         players: PlayerSet::Controller,
         filter: SacrificeFilter::LAND,
-        amount,
+        amount: AmountValue::Fixed(amount),
         optional_skip: None,
     }
 }

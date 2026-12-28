@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::ActivationX,
             Instruction::ActivationLifeX,
-            Instruction::EndureScaled {
+            Instruction::Endure {
                 recipient: EndureRecipient::Source,
                 amount: AmountValue::ChosenX,
                 token: Card(5243),

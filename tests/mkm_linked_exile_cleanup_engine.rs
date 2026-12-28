@@ -49,7 +49,7 @@ const DAMAGE_PLAY: CardRules = CardRules {
                 player: PlayerSet::EventObjectController,
                 skip: 1,
             },
-            Instruction::ExileTopPlayForPlayer {
+            Instruction::ExileTopPlay {
                 player: PlayerSet::EventObjectController,
                 amount: AmountValue::DamageReceivedAmount,
                 next_turn: true,

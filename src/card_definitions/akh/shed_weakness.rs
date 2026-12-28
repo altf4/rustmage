@@ -10,9 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 2,
             },
             Instruction::May { skip: 1 },
-            Instruction::RemoveCounter {
+            Instruction::RemoveCountersOfKind {
                 subject: Subject::Targets,
                 kind: CounterKind::MinusOne,
+                amount: AmountValue::Fixed(1),
             },
         ],
     ),

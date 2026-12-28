@@ -8,10 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::TapPermanents(2),
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::ARTIFACT_OR_CREATURE,
-                amount: 2,
+                amount: AmountValue::Fixed(2),
                 optional_skip: Some(1),
             },
-            Instruction::Discover(3),
+            Instruction::Discover(AmountValue::Fixed(3)),
         ],
     }],
     ..CardRules::EMPTY

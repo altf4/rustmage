@@ -108,8 +108,8 @@ pub(super) fn exercise(audit: &mut Audit) {
     }
     {
         const EXILE: CardRules = spell(&[
-            ExileTopChoosePlay {
-                amount: 2,
+            Instruction::ExileTopChoosePlay {
+                amount: AmountValue::Fixed(2),
                 next_turn: false,
             },
             ExileTopMayCastPaid,

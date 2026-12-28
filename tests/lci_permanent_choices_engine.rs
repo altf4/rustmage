@@ -26,7 +26,7 @@ const COPY: CardRules = CardRules {
                     other: true,
                     ..ANY
                 },
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(1),
             },
             Instruction::CopySourceFromRememberedPermanent,
@@ -51,12 +51,12 @@ const CHOOSE_CAVE: Instruction = Instruction::ChooseObjects {
         subtype: Some("Cave"),
         ..ANY
     },
-    amount: 1,
+    amount: AmountValue::Fixed(1),
     optional_skip: None,
 };
 const COUNTERS: Instruction = Instruction::PutRememberedPermanentCounters {
     kind: CounterKind::PlusOne,
-    amount: 3,
+    amount: AmountValue::Fixed(3),
 };
 const ANIMATE: Instruction = Instruction::AnimateRememberedPermanents(AnimationSpec {
     artifact: false,
@@ -103,7 +103,7 @@ const PAYMENT: CardRules = CardRules {
                 kind: EffectChoiceKind::SacrificeOrDiscard { nonland: false },
                 players: PlayerSet::Opponent,
                 filter: ANY,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(1),
             },
             Instruction::Skip(1),

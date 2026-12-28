@@ -17,16 +17,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Controller,
-                amount: 1,
-                optional_skip: Some(2),
-                filter: SacrificeFilter {
+            Instruction::may_sacrifice(
+                SacrificeFilter {
                     kinds: 17,
                     ..SacrificeFilter::OTHER_CREATURE
                 },
-            },
+                2,
+            ),
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::GrantKeywords {
                 subject: Subject::Source,

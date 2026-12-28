@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     nonland: true,
                     ..SacrificeFilter::ANY
                 },
-                amount: 2,
+                amount: AmountValue::Fixed(2),
                 optional_skip: None,
             },
             Instruction::Skip(1),
@@ -37,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     nonland: true,
                     ..SacrificeFilter::ANY
                 },
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::MoveBattlefield {

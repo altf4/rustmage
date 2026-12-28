@@ -2,19 +2,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::DistributeCountersAmongPermanentsScaled {
-                total: AmountValue::SnowManaSpent,
-                kind: CounterKind::PlusOne,
-                filter: BattlefieldFilter {
-                    kinds: 1,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::CounterDistribution {
+                    kind: CounterKind::PlusOne,
+                    filter: BattlefieldFilter {
+                        kinds: 1,
+                        relation: 0,
+                        nonland: false,
+                        tapped: None,
+                        without: Keywords::NONE,
+                        subtype: None,
+                        max_mana: u32::MAX,
+                    },
                 },
-                allow_zero: true,
+                players: PlayerSet::Controller,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::SnowManaSpent,
+                optional_skip: Some(0),
             },
             Instruction::Draw(
                 PlayerSet::Controller,

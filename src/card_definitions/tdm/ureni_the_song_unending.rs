@@ -18,8 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: usize::MAX,
         }),
-        program: &[Instruction::DamageDividedScaled(AmountValue::Stat(
-            StatValue::Count(CountFilter {
+        program: &[Instruction::DamageDivided {
+            total: AmountValue::Stat(StatValue::Count(CountFilter {
                 zone: CountZone::Battlefield,
                 relation: 0,
                 kind: 2,
@@ -28,8 +28,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 basic: false,
                 other: false,
                 cards_only: false,
-            }),
-        ))],
+            })),
+            remember_creatures: false,
+        }],
     }],
     activated: &[],
     enters: Counters {

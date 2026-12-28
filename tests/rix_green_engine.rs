@@ -34,7 +34,7 @@ const GATEWAY: CardRules = CardRules {
                 kind: EffectChoiceKind::ExileFromHandLinked,
                 players: PlayerSet::Controller,
                 filter: LINKED_HAND,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::IfLinkedExileDistinctManaValues {

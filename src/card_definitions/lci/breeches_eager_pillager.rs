@@ -16,10 +16,7 @@ const MODES: &[SpellMode] = &[
     SpellMode {
         text: "Exile the top card of your library. You may play it this turn.",
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopPlay {
-            amount: 1,
-            next_turn: false,
-        }],
+        program: &[Instruction::exile_and_play_this_turn(1)],
     },
 ];
 

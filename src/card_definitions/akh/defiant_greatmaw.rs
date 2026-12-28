@@ -20,9 +20,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::creature_you_control(),
                 predicate: &TargetPredicate::OtherThanSource,
             }),
-            program: &[Instruction::RemoveCounter {
+            program: &[Instruction::RemoveCountersOfKind {
                 subject: Subject::Targets,
                 kind: CounterKind::MinusOne,
+                amount: AmountValue::Fixed(1),
             }],
         },
     ],

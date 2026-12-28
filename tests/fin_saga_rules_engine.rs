@@ -35,9 +35,10 @@ const REPEAT_CHAPTER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[CONTROLLED_SAGA, CONTROLLED_SAGA]),
         &[
-            Instruction::RemoveCounter {
+            Instruction::RemoveCountersOfKind {
                 subject: Subject::Targets,
                 kind: CounterKind::Lore,
+                amount: AmountValue::Fixed(1),
             },
             Instruction::SelectGroup(1),
             Instruction::put_counters(Subject::Targets, CounterKind::Lore, 1),

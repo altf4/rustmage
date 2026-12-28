@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::DistributeCounters {
-                total: 3,
+                total: AmountValue::Fixed(3),
                 kind: CounterKind::PlusOne,
             },
             Instruction::DoubleCounterKind {

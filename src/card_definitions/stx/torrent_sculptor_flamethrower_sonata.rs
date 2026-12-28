@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         to_bottom: false,
                     },
                     players: PlayerSet::Controller,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: None,
                     filter: SacrificeFilter::ANY,
                 },

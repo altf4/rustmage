@@ -36,7 +36,7 @@ const REANIMATOR: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::AddCombatRed(2)],
+            program: &[Instruction::AddCombatRed(AmountValue::Fixed(2))],
         },
     ],
     ..CardRules::EMPTY

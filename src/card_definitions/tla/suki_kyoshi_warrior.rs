@@ -23,7 +23,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateTokensAttacking {
             token: Card(5272),
-            amount: 1,
+            amount: AmountValue::Fixed(1),
+            tapped: true,
         }],
     }],
     static_groups: &[StaticAbilityGroup {

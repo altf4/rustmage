@@ -23,29 +23,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
+                Instruction::may_sacrifice(
+                    SacrificeFilter {
                         kinds: 1 | 64,
                         ..SacrificeFilter::ANY
                     },
-                    amount: 1,
-                    optional_skip: Some(1),
-                },
+                    1,
+                ),
                 Instruction::Reflexive { ability: 1 },
             ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Opponent,
-                filter: SacrificeFilter::CREATURE,
-                amount: 1,
-                optional_skip: None,
-            }],
+            program: &[Instruction::sacrifice(
+                PlayerSet::Opponent,
+                SacrificeFilter::CREATURE,
+                1,
+            )],
         },
     ],
     static_groups: &[StaticAbilityGroup {

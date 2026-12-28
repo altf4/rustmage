@@ -30,7 +30,7 @@ const PLUS_ONE: CardRules = CardRules {
                 kind: EffectChoiceKind::ExileFromHandOrControlledPermanent,
                 players: PlayerSet::Opponent,
                 filter: SacrificeFilter::ANY,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
         ],

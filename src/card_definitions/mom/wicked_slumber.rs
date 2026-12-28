@@ -6,7 +6,7 @@ const PLACE_STUN: Instruction = Instruction::ChooseObjects {
     },
     players: PlayerSet::Controller,
     filter: SacrificeFilter::ANY,
-    amount: 1,
+    amount: AmountValue::Fixed(1),
     optional_skip: None,
 };
 

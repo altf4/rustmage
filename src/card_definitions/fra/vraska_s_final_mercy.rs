@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::lose_life(2),
                 Instruction::EnsureJaceToken,
-                Instruction::EmpowerJace(6),
+                Instruction::EmpowerJace(AmountValue::Fixed(6)),
             ],
         },
     ]),

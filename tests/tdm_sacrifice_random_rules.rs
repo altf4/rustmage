@@ -53,7 +53,10 @@ const NAHIRI_SACRIFICE: CardRules = CardRules {
             min: 0,
             max: usize::MAX,
         }),
-        &[Instruction::DamageDividedScaled(AmountValue::ChosenX)],
+        &[Instruction::DamageDivided {
+            total: AmountValue::ChosenX,
+            remember_creatures: false,
+        }],
     ),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {

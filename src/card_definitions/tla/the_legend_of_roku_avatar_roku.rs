@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::ExileTopPlay {
-                amount: 3,
-                next_turn: true,
-            }],
+            program: &[Instruction::exile_and_play_through_next_turn(3)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },

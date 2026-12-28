@@ -1,9 +1,6 @@
 // The 16 legal multiplicities of the printed pawprint modes.
 const TREASURE: Instruction = Instruction::create_tapped_tokens(Card(5302), 1);
-const PLAY: Instruction = Instruction::ExileTopPlay {
-    amount: 2,
-    next_turn: true,
-};
+const PLAY: Instruction = Instruction::exile_and_play_through_next_turn(2);
 const DAMAGE: Instruction = Instruction::ScheduleCastTriggerUntilEndOfNextTurn { ability: 0 };
 
 const fn mode(text: &'static str, program: &'static [Instruction]) -> SpellMode {

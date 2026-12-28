@@ -11,17 +11,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    players: PlayerSet::Controller,
-                    amount: 1,
-                    optional_skip: Some(1),
-                    filter: SacrificeFilter {
+                Instruction::may_sacrifice(
+                    SacrificeFilter {
                         subtype: Some("Blood"),
                         tokens: Some(true),
                         ..SacrificeFilter::ANY
                     },
-                },
+                    1,
+                ),
                 Instruction::grow(Subject::Source, 2, 2),
             ],
         },

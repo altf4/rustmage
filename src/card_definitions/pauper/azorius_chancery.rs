@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kind: EffectChoiceKind::ReturnToHand,
             players: PlayerSet::Controller,
             filter: SacrificeFilter::LAND,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
         }],
     }],

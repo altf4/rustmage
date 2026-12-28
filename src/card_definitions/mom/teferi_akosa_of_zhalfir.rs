@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: EffectChoiceKind::Discard,
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter::CREATURE,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: Some(1),
                 },
                 Instruction::Skip(1),
@@ -54,7 +54,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: EffectChoiceKind::TapAnyUntappedPermanents,
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter::CREATURE,
-                    amount: 0,
+                    amount: AmountValue::Fixed(0),
                     optional_skip: None,
                 },
                 Instruction::ReflexiveWithTargetLimit {

@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: EffectChoiceKind::ExileControlledLinked,
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter::OTHER_CREATURE,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: Some(1),
                 },
                 Instruction::Skip(1),

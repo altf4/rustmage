@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         subtype: Some("Gate"),
                         ..SacrificeFilter::LAND
                     },
-                    amount: 0,
+                    amount: AmountValue::Fixed(0),
                     optional_skip: None,
                 },
                 Instruction::Draw(PlayerSet::Controller, AmountValue::RememberedCount),

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Tap,
             Instruction::put_counters(Subject::Targets, CounterKind::Stun, 3),
             Instruction::ExileTopChoosePlay {
-                amount: 2,
+                amount: AmountValue::Fixed(2),
                 next_turn: true,
             },
         ],

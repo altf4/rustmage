@@ -29,18 +29,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             1,
             TargetPlan::NONE,
-            &[Instruction::ExileTopPlay {
-                amount: 1,
-                next_turn: false,
-            }],
+            &[Instruction::exile_and_play_this_turn(1)],
         ),
         loyalty(
             -7,
             TargetPlan::NONE,
-            &[Instruction::ExileTopPlay {
-                amount: 7,
-                next_turn: false,
-            }],
+            &[Instruction::exile_and_play_this_turn(7)],
         ),
     ],
     triggers: &[TriggeredAbility {

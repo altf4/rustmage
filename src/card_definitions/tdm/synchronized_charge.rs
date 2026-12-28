@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::DistributeCounters {
-                total: 2,
+                total: AmountValue::Fixed(2),
                 kind: CounterKind::PlusOne,
             },
             Instruction::GrantCounterBearingCreatures(Keywords::VIGILANCE.union(Keywords::TRAMPLE)),

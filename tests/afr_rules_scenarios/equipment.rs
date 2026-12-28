@@ -39,7 +39,7 @@ const EQUIPMENT: CardRules = CardRules {
             kind: EffectChoiceKind::GrowEquippedOrControlledNamedByHand("Vecna"),
             players: PlayerSet::Controller,
             filter: SacrificeFilter::CREATURE,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
         }],
     }],

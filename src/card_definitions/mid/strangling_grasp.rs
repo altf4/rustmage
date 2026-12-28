@@ -22,16 +22,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::RememberAttachedController { skip: 2 },
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::EventPlayer,
-                filter: SacrificeFilter {
+            Instruction::sacrifice(
+                PlayerSet::EventPlayer,
+                SacrificeFilter {
                     nonland: true,
                     ..SacrificeFilter::ANY
                 },
-                amount: 1,
-                optional_skip: None,
-            },
+                1,
+            ),
             Instruction::LoseLife(PlayerSet::EventPlayer, AmountValue::Fixed(1)),
         ],
     }],

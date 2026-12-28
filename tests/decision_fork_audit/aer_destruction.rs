@@ -48,7 +48,7 @@ fn aer_grouped_sacrifice_replays_the_first_pick_before_a_shared_move() {
                 kind: EffectChoiceKind::SacrificeArtifactAndNonartifactCreatures,
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::CREATURE,
-                amount: 2,
+                amount: AmountValue::Fixed(2),
                 optional_skip: None,
             }],
         ),

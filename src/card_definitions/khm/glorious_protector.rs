@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             players: PlayerSet::Controller,
             filter: SacrificeFilter::CREATURE,
-            amount: 0,
+            amount: AmountValue::Fixed(0),
             optional_skip: None,
         }],
     }],

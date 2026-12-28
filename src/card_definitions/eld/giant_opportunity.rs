@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     subtype: Some("Food"),
                     ..SacrificeFilter::ANY
                 },
-                amount: 2,
+                amount: AmountValue::Fixed(2),
                 optional_skip: Some(2),
             },
             Instruction::create_tokens(Card::from_catalogue_id(10644), 1),

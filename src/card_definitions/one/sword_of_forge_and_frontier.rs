@@ -18,11 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::AttachedDealtCombatDamageToPlayer,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileTopPlay {
-                amount: 2,
-                next_turn: false,
-            },
-            Instruction::AdditionalLandPlays(1),
+            Instruction::exile_and_play_this_turn(2),
+            Instruction::AdditionalLandPlays(AmountValue::Fixed(1)),
         ],
     }],
     activated: &[ActivatedAbility {

@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     subtype: Some("Food"),
                     ..SacrificeFilter::ANY
                 },
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(2),
             },
             Instruction::grow(Subject::Targets, 5, 5),

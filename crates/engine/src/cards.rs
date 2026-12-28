@@ -4704,12 +4704,7 @@ pub enum Instruction {
     /// Create a Jace token if none is controlled; replacements finish before empower.
     EnsureJaceToken,
     /// Put loyalty counters on a chosen controlled Jace planeswalker token.
-    EmpowerJace(u16),
-    #[allow(
-        dead_code,
-        reason = "Dynamic consumers remain gated until their interactions are tested"
-    )]
-    EmpowerJaceScaled(AmountValue),
+    EmpowerJace(AmountValue),
     /// First half of amass: create an Army only if none is controlled.
     EnsureArmy {
         player: PlayerSet,
@@ -4877,8 +4872,7 @@ pub enum Instruction {
     /// Use the triggering spell's stack mana value. Grant the exact exiled hit until cleanup.
     ExileUntilLesserInstantSorceryCastFreeThisTurn,
     /// Exile until a nonland card at or below this value; cast it or take it.
-    Discover(u16),
-    DiscoverScaled(AmountValue),
+    Discover(AmountValue),
     /// Use the target spell's stack mana value, even if the counter is prohibited.
     CounterTargetThenDiscover,
     /// The targeted spell's controller mills one to three at random, then may cast
@@ -5075,12 +5069,8 @@ pub enum Instruction {
     GrantExiledResultCastAfterCastingSpell,
     /// Paid, spell-only permission during turns this controller attacked with that subtype.
     GrantExiledResultCastAfterSubtypeAttack(&'static str),
-    ExileTopPlayScaled {
-        amount: AmountValue,
-        next_turn: bool,
-    },
     /// Exile from the selected player's library and grant them ordinary paid plays.
-    ExileTopPlayForPlayer {
+    ExileTopPlay {
         player: PlayerSet,
         amount: AmountValue,
         next_turn: bool,
@@ -5985,15 +5975,8 @@ pub enum Instruction {
     CreateTokenAttackingEachOpponent(Card),
     CreateTokensAttacking {
         token: Card,
-        amount: u16,
-    },
-    CreateUntappedTokensAttacking {
-        token: Card,
-        amount: u16,
-    },
-    CreateTokensAttackingScaled {
-        token: Card,
         amount: AmountValue,
+        tapped: bool,
     },
     /// Create one tapped token, using the sampled stat as both copiable base values.
     CreateSizedAttackingToken {
@@ -6005,14 +5988,8 @@ pub enum Instruction {
     IfSneakPaid {
         skip: usize,
     },
+    /// Create a replacement-aware cohort with its own cleanup.
     CreateTokensThenCleanup {
-        token: Card,
-        amount: u16,
-        attacking: bool,
-        cleanup: crate::engine::temporary_tokens::TokenCleanup,
-    },
-    /// Use the resolving scalar for a replacement-aware cohort with its own cleanup.
-    CreateTokensThenCleanupScaled {
         token: Card,
         amount: AmountValue,
         attacking: bool,
@@ -6068,12 +6045,8 @@ pub enum Instruction {
     DestroyRandomCreatureThatAttackedThisTurn,
     /// Simultaneously destroy all opposing creatures bearing this exact kind.
     DestroyOpposingCreaturesWithCounter(CounterKind),
-    PutRememberedPermanentCounters {
-        kind: CounterKind,
-        amount: u16,
-    },
     /// Sample the amount after the complete event that produced these permanents.
-    PutRememberedPermanentCountersScaled {
+    PutRememberedPermanentCounters {
         kind: CounterKind,
         amount: AmountValue,
     },
@@ -6225,12 +6198,8 @@ pub enum Instruction {
         damage: i32,
         controller_damage: i32,
     },
-    DamageWithController {
-        damage: i32,
-        controller_damage: i32,
-    },
     /// Sample the amount once, then damage each target and its controller simultaneously.
-    DamageWithControllerScaled {
+    DamageWithController {
         damage: i32,
         controller_damage: AmountValue,
     },
@@ -6516,12 +6485,9 @@ pub enum Instruction {
         costs: &'static [ManaCost],
         skip: usize,
     },
+    /// Endure on the exact recipient. Fixed amounts use the matching printed
+    /// Spirit. Other amounts set its copiable base size at resolution.
     Endure {
-        amount: u16,
-        token: Card,
-    },
-    /// A sampled quantity and exact recipient, independent of the ability source.
-    EndureScaled {
         recipient: EndureRecipient,
         amount: AmountValue,
         token: Card,
@@ -6680,38 +6646,16 @@ pub enum Instruction {
         exceptions: &'static CopyExceptions,
     },
     ExileOtherNightmares,
+    /// Lock the total and the shares for the selected target group at announcement.
     DamageDivided {
-        total: u16,
+        total: AmountValue,
+        /// Retain only the creatures actually dealt damage.
+        remember_creatures: bool,
     },
-    /// Sample once as targets are announced, retaining total/shares on copies.
-    DamageDividedScaled(AmountValue),
-    /// Retain exact creature recipients that actually took the divided damage.
-    DamageDividedScaledRememberCreatures(AmountValue),
+    /// Uses the same announcement and copy rules as divided damage.
     DistributeCounters {
-        total: u16,
-        kind: CounterKind,
-    },
-    DistributeCountersX {
-        kind: CounterKind,
-    },
-    /// Capture the total while announcing targets and keep their declared shares.
-    DistributeCountersScaled {
-        kind: CounterKind,
-        total: AmountValue,
-    },
-    /// Distribute at resolution without targeting the recipients.
-    DistributeCountersAmongPermanents {
-        total: u16,
-        kind: CounterKind,
-        filter: BattlefieldFilter,
-    },
-    /// Determine the quantity as this instruction resolves, without targeting.
-    DistributeCountersAmongPermanentsScaled {
         total: AmountValue,
         kind: CounterKind,
-        filter: BattlefieldFilter,
-        /// If true, choosing zero recipients skips the entire distribution.
-        allow_zero: bool,
     },
     /// The controller may divide the whole amount among matching permanents of a targeted player.
     DistributeCountersAmongTargetPlayersPermanents {
@@ -7035,10 +6979,6 @@ pub enum Instruction {
     /// Choose current exact riders without targeting. Repeat the instruction
     /// for an independent choice from the same paid history.
     ChooseSaddleRiders(SaddleRiderEffect),
-    ExileTopChoosePlay {
-        amount: u16,
-        next_turn: bool,
-    },
     /// Exile cards with paid play permission until the controller next begins an end step.
     ExileTopPlayUntilNextEndStep(u16),
     /// Exile together; each player may play their own result until the controller's next end step.
@@ -7079,10 +7019,6 @@ pub enum Instruction {
     /// The exiled activation source creates one copiable card copy and offers
     /// its controller an ordinary paid cast during this ability's resolution.
     CopyExiledSourceOfferPaidCast,
-    ExileTopPlay {
-        amount: u16,
-        next_turn: bool,
-    },
     /// Look at and play the live top card, using a life alternative for spells.
     GrantLibraryTopLifePlayUntilEndTurn,
     /// Grant normal play and private access to the live library top this turn.
@@ -8442,11 +8378,12 @@ pub enum Instruction {
         power: i32,
         toughness: i32,
     },
+    /// Choose during resolution, after sampling the quantity once for every player.
     ChooseObjects {
         kind: EffectChoiceKind,
         players: PlayerSet,
         filter: SacrificeFilter,
-        amount: u16,
+        amount: AmountValue,
         optional_skip: Option<usize>,
     },
     /// Choose one controlled permanent during resolution, even if the quantity is zero.
@@ -8465,14 +8402,9 @@ pub enum Instruction {
         filter: SacrificeFilter,
         life: u16,
     },
-    SacrificeScaled {
-        players: PlayerSet,
-        filter: SacrificeFilter,
-        amount: AmountValue,
-    },
-    /// Sacrifice any number of matching permanents together and remember the actual count.
     /// Resolve exploit by optionally sacrificing exactly one creature.
     Exploit,
+    /// Sacrifice any number of matching permanents together and remember the actual count.
     MaySacrificeAnyNumber(SacrificeFilter),
     /// Save the actual sacrificed creatures' combined last-known power.
     MaySacrificeAnyNumberForPower(SacrificeFilter),
@@ -8611,8 +8543,7 @@ pub enum Instruction {
         amount: AmountValue,
     },
     /// Resolve one instance of firebending and add its combat-retained red mana.
-    AddCombatRed(u16),
-    AddCombatRedScaled(AmountValue),
+    AddCombatRed(AmountValue),
     AddRetainedManaScaled {
         color: u8,
         amount: AmountValue,
@@ -9226,7 +9157,7 @@ pub enum Instruction {
         minimum: u16,
         skip: usize,
     },
-    ExileTopChoosePlayScaled {
+    ExileTopChoosePlay {
         amount: AmountValue,
         next_turn: bool,
     },
@@ -9302,18 +9233,15 @@ pub enum Instruction {
     /// Damage the player or planeswalker the source is attacking.
     DamageAttackedPlayerOrPlaneswalker(i32),
     /// Deal damage to the exact battlefield object referenced by the event, without targeting.
-    DamageToEventObject(i32),
-    /// Save actual damage recipients that had this subtype when damage was dealt.
-    DamageToEventObjectRememberSubtype {
-        amount: i32,
-        subtype: &'static str,
+    DamageToEventObject {
+        amount: AmountValue,
+        /// Optionally retain actual damage recipients that had this subtype.
+        remember_subtype: Option<&'static str>,
     },
     /// Require a qualifying permanent to appear in the preceding damage receipt.
     IfDealtDamageToRememberedPermanent {
         skip: usize,
     },
-    /// Deal a live amount of damage to the exact event object without targeting.
-    DamageToEventObjectScaled(AmountValue),
     UntapSource,
     RemoveFromCombat(Subject),
     /// Untap the exact non-targeted object captured by an event packet.
@@ -9929,19 +9857,13 @@ pub enum Instruction {
     TopLibrary,
     /// Simultaneously put the surviving targets on top in their owner's private order.
     PutOwnGraveyardTargetsOnTop,
-    AdditionalLandPlays(u64),
+    AdditionalLandPlays(AmountValue),
     /// Spell ascend checks the resolving controller's board at this instruction.
     Ascend,
-    AdditionalLandPlaysScaled(AmountValue),
     /// Controlled lands enter tapped for the rest of the current turn.
     ControlledLandsEnterTappedUntilCleanup,
     /// Exile nontoken creature entrants that were not cast, through cleanup.
     ExileUncastCreatureEntriesUntilCleanup,
-    /// Sacrifice as many as possible up to the required count, then retain the actual total.
-    SacrificeAndCount {
-        filter: SacrificeFilter,
-        amount: AmountValue,
-    },
     OwnerLibrary,
     /// Its owner chooses top or bottom; successful top movement deals damage.
     OwnerLibraryTopOrBottomDamage(u16),
@@ -10234,19 +10156,8 @@ pub enum Instruction {
     RemoveAllPlayerCounters(PlayerSet),
     PreventCountersOnTargetsWhileSourceRemains,
     RemoveAllCountersFrom(Subject),
-    /// Remove one counter of this kind from each exact subject that has it.
-    RemoveCounter {
-        subject: Subject,
-        kind: CounterKind,
-    },
-    /// Remove up to the printed amount of this counter kind from each exact subject.
-    RemoveCountersOfKind {
-        subject: Subject,
-        kind: CounterKind,
-        amount: u16,
-    },
     /// Remove up to a resolved amount of the named counter from each exact subject.
-    RemoveCountersOfKindScaled {
+    RemoveCountersOfKind {
         subject: Subject,
         kind: CounterKind,
         amount: AmountValue,
@@ -10804,6 +10715,22 @@ impl Instruction {
         }
     }
 
+    pub const fn exile_and_play_this_turn(amount: u16) -> Self {
+        Self::ExileTopPlay {
+            player: PlayerSet::Controller,
+            amount: AmountValue::Fixed(amount),
+            next_turn: false,
+        }
+    }
+
+    pub const fn exile_and_play_through_next_turn(amount: u16) -> Self {
+        Self::ExileTopPlay {
+            player: PlayerSet::Controller,
+            amount: AmountValue::Fixed(amount),
+            next_turn: true,
+        }
+    }
+
     pub const fn create_tokens(token: Card, amount: u16) -> Self {
         Self::CreateTokens {
             players: PlayerSet::Controller,
@@ -10830,6 +10757,26 @@ impl Instruction {
         }
     }
 
+    pub const fn sacrifice(players: PlayerSet, filter: SacrificeFilter, amount: u16) -> Self {
+        Self::ChooseObjects {
+            kind: EffectChoiceKind::Sacrifice,
+            players,
+            filter,
+            amount: AmountValue::Fixed(amount),
+            optional_skip: None,
+        }
+    }
+
+    pub const fn may_sacrifice(filter: SacrificeFilter, skip: usize) -> Self {
+        Self::ChooseObjects {
+            kind: EffectChoiceKind::Sacrifice,
+            players: PlayerSet::Controller,
+            filter,
+            amount: AmountValue::Fixed(1),
+            optional_skip: Some(skip),
+        }
+    }
+
     pub const fn may_recover_milled(filter: MilledFilter) -> Self {
         Self::RecoverMilled { filter, skip: 0 }
     }
@@ -10840,7 +10787,7 @@ impl Instruction {
             kind: EffectChoiceKind::ReturnGraveyardToHand { kinds },
             players: PlayerSet::Controller,
             filter: SacrificeFilter::ANY,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: Some(0),
         }
     }
@@ -10938,14 +10885,14 @@ impl Instruction {
             | Self::AddCastEntryCounters { amount: value, .. }
             | Self::AddColorlessScaled(value)
             | Self::AddColorlessScaledFor(_, value)
-            | Self::AddCombatRedScaled(value)
+            | Self::AddCombatRed(value)
             | Self::AddManaChosenScaled { amount: value, .. }
             | Self::AddManaScaled { amount: value, .. }
             | Self::AddManaSplitScaled { amount: value, .. }
             | Self::AddRetainedManaScaled { amount: value, .. }
             | Self::AddTurnColorlessManaExceptNonArtifactSpells(value)
             | Self::AddTurnRetainedManaSplitScaled { amount: value, .. }
-            | Self::AdditionalLandPlaysScaled(value)
+            | Self::AdditionalLandPlays(value)
             | Self::AdditionalUpkeepsAfterCombat(value)
             | Self::Amass { amount: value, .. }
             | Self::AmassGoblinsScaled { amount: value, .. }
@@ -10962,6 +10909,7 @@ impl Instruction {
             | Self::CastLibraryTopBelowManaValue(value)
             | Self::CastSpellDamagePlayersScaled(_, value)
             | Self::ChooseControlledPermanentForCounters { amount: value, .. }
+            | Self::ChooseObjects { amount: value, .. }
             | Self::ChooseGraveyardCreatureReturnTappedAtMost(value)
             | Self::ChooseGraveyardPermanentReturnAtMost { amount: value, .. }
             | Self::ChooseGraveyardReturnCount(value)
@@ -10979,14 +10927,14 @@ impl Instruction {
             | Self::CreateTemporaryTokens { amount: value, .. }
             | Self::CreateTemporaryTokensThenCleanup { amount: value, .. }
             | Self::CreateTokens { amount: value, .. }
-            | Self::CreateTokensAttackingScaled { amount: value, .. }
+            | Self::CreateTokensAttacking { amount: value, .. }
             | Self::CreateTokensEnteringWithCounters {
                 counters: value, ..
             }
             | Self::CreateTokensRepeated { amount: value, .. }
             | Self::CreateTokensRepeatedEnteringWithCounters { amount: value, .. }
             | Self::CreateTokensScaledRememberEntrants { amount: value, .. }
-            | Self::CreateTokensThenCleanupScaled { amount: value, .. }
+            | Self::CreateTokensThenCleanup { amount: value, .. }
             | Self::CreateTokensThenCounters {
                 counters: value, ..
             }
@@ -11000,8 +10948,7 @@ impl Instruction {
             | Self::DamageBattlefieldExceptSubtypeScaled { amount: value, .. }
             | Self::DamageBattlefieldScaled { amount: value, .. }
             | Self::DamageCreaturesWithKeyword { amount: value, .. }
-            | Self::DamageDividedScaled(value)
-            | Self::DamageDividedScaledRememberCreatures(value)
+            | Self::DamageDivided { total: value, .. }
             | Self::DamageForExcess(value)
             | Self::DamagePlayerCreaturesWithKeyword { amount: value, .. }
             | Self::DamagePlayerPermanents { amount: value, .. }
@@ -11010,8 +10957,8 @@ impl Instruction {
             | Self::DamagePlayers(_, value)
             | Self::DamageRememberPlayers(value)
             | Self::Damage(value)
-            | Self::DamageToEventObjectScaled(value)
-            | Self::DamageWithControllerScaled {
+            | Self::DamageToEventObject { amount: value, .. }
+            | Self::DamageWithController {
                 controller_damage: value,
                 ..
             }
@@ -11025,17 +10972,16 @@ impl Instruction {
                 count: DiscardCount::UpTo(value),
                 ..
             }
-            | Self::DiscoverScaled(value)
-            | Self::DistributeCountersAmongPermanentsScaled { total: value, .. }
-            | Self::DistributeCountersScaled { total: value, .. }
+            | Self::Discover(value)
+            | Self::DistributeCounters { total: value, .. }
             | Self::DoubleTargetPowerTimes(value)
             | Self::DrainLifeScaled(value)
             | Self::DrawAndLoseLife(value)
             | Self::DrawRemembered(value)
             | Self::Draw(_, value)
             | Self::DrawThenDiscardIfDrew { amount: value, .. }
-            | Self::EmpowerJaceScaled(value)
-            | Self::EndureScaled { amount: value, .. }
+            | Self::EmpowerJace(value)
+            | Self::Endure { amount: value, .. }
             | Self::ExileColoredPermanentsAtMost(value)
             | Self::ExileOpponentTopChooseLandPlayWhileExiled(value)
             | Self::ExileOwnCardsOrControlledPermanentsRepeated(value)
@@ -11043,12 +10989,11 @@ impl Instruction {
             | Self::ExileTargetLibraryPlayLife { amount: value }
             | Self::ExileTargetTopPlayFree(value)
             | Self::ExileTopCastFree { amount: value, .. }
-            | Self::ExileTopChoosePlayScaled { amount: value, .. }
+            | Self::ExileTopChoosePlay { amount: value, .. }
             | Self::ExileTopLibrary { amount: value, .. }
             | Self::ExileTopLibraryRemember { amount: value, .. }
             | Self::ExileTopLibraryRememberLinked { amount: value, .. }
-            | Self::ExileTopPlayForPlayer { amount: value, .. }
-            | Self::ExileTopPlayScaled { amount: value, .. }
+            | Self::ExileTopPlay { amount: value, .. }
             | Self::ExileUntilNonlandCastBelowOrHand(value)
             | Self::ExileUntilPermanents { amount: value, .. }
             | Self::ExploreRepeated { amount: value, .. }
@@ -11100,20 +11045,18 @@ impl Instruction {
             | Self::PutPermanentCountersWithAnyColor { amount: value, .. }
             | Self::PutPermanentCountersWithColors { amount: value, .. }
             | Self::PutPlayerCountersScaled { amount: value, .. }
-            | Self::PutRememberedPermanentCountersScaled { amount: value, .. }
+            | Self::PutRememberedPermanentCounters { amount: value, .. }
             | Self::ReduceColoredSpellCostsThisTurn { amount: value, .. }
             | Self::ReduceNextInstantSorceryCostThisTurn(value)
             | Self::ReflexiveWithTargetLimit { limit: value, .. }
             | Self::RememberCount(value)
             | Self::RemoveAbilitiesThenDestroyCreaturesManaAtMost(value)
-            | Self::RemoveCountersOfKindScaled { amount: value, .. }
+            | Self::RemoveCountersOfKind { amount: value, .. }
             | Self::ReturnGraveyardManaValue { value, .. }
             | Self::ReturnToBattlefieldThenExplore(value)
             | Self::RevealHandForControlledCast(value)
             | Self::RevealLibraryTopMayCastFreeUpTo(value)
             | Self::RevealTargetHandSubsetDiscard(value)
-            | Self::SacrificeAndCount { amount: value, .. }
-            | Self::SacrificeScaled { amount: value, .. }
             | Self::Scry(value)
             | Self::SearchColorsAtMostManaValue { maximum: value, .. }
             | Self::SearchCreatureExactManaValueWithoutShuffle(value)
@@ -16932,10 +16875,6 @@ impl Card {
     #[doc(hidden)]
     pub fn life_x_cost(self) -> bool {
         authored::rules(self).is_some_and(|r| r.extras.life_x_cost)
-    }
-    #[doc(hidden)]
-    pub fn targets_up_to_x(self) -> bool {
-        authored::rules(self).is_some_and(|rules| rules.extras.targets_up_to_x)
     }
     #[doc(hidden)]
     pub fn spell_cannot_be_copied(self) -> bool {

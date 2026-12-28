@@ -10,10 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MayExileTop { skip: 1 },
-            Instruction::ExileTopPlay {
-                amount: 1,
-                next_turn: false,
-            },
+            Instruction::exile_and_play_this_turn(1),
         ],
     }],
     ..CardRules::EMPTY

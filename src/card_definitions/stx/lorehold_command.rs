@@ -13,13 +13,8 @@ const TWO_TARGETS: TargetPlan = TargetPlan::Groups(&[
 ]);
 const DAMAGE: Instruction = Instruction::damage(3);
 const LIFE: Instruction = Instruction::GainLife(PlayerSet::Targeted, AmountValue::Fixed(3));
-const SACRIFICE: Instruction = Instruction::ChooseObjects {
-    kind: EffectChoiceKind::Sacrifice,
-    players: PlayerSet::Controller,
-    filter: SacrificeFilter::ANY,
-    amount: 1,
-    optional_skip: None,
-};
+const SACRIFICE: Instruction =
+    Instruction::sacrifice(PlayerSet::Controller, SacrificeFilter::ANY, 1);
 const DRAW: Instruction = Instruction::draw(2);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[

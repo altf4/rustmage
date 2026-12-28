@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::draw(1),
                 Instruction::EnsureJaceToken,
-                Instruction::EmpowerJace(2),
+                Instruction::EmpowerJace(AmountValue::Fixed(2)),
             ],
         },
         SpellMode {

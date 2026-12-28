@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         subtype: Some("Merfolk"),
                         ..SacrificeFilter::ANY
                     },
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: Some(1),
                 },
                 Instruction::Reflexive { ability: 1 },

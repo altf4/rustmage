@@ -7,13 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Opponent,
-                filter: CREATURE,
-                amount: 1,
-                optional_skip: None,
-            },
+            Instruction::sacrifice(PlayerSet::Opponent, CREATURE, 1),
             Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
             Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(4)),
         ],

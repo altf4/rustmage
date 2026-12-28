@@ -50,7 +50,7 @@ fn historic_graveyard_cost(audit: &mut Audit) {
             kind: EffectChoiceKind::ExileGraveyardAsCostMatching(SearchFilter::Historic),
             players: PlayerSet::Controller,
             filter: SacrificeFilter::ANY,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: Some(0),
         },
     ]);
@@ -148,7 +148,7 @@ fn shared_graveyard_lands_enter_after_both_seats_choose(audit: &mut Audit) {
             kind: EffectChoiceKind::ReturnOwnGraveyardLands,
             players: PlayerSet::Each,
             filter: SacrificeFilter::ANY,
-            amount: 2,
+            amount: AmountValue::Fixed(2),
             optional_skip: None,
         },
     ]);

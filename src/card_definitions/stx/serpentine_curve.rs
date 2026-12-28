@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::Fixed(1),
                 tapped: false,
             },
-            Instruction::PutRememberedPermanentCountersScaled {
+            Instruction::PutRememberedPermanentCounters {
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::Sum(&[
                     AmountValue::Fixed(1),

@@ -121,7 +121,7 @@ const ZERO_FIRE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::AddCombatRedScaled(AmountValue::Fixed(0))],
+        program: &[Instruction::AddCombatRed(AmountValue::Fixed(0))],
     }],
     ..CardRules::EMPTY
 };
@@ -130,7 +130,7 @@ const CADETS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
         targets: TargetPlan::NONE,
-        program: &[Instruction::AddCombatRed(2)],
+        program: &[Instruction::AddCombatRed(AmountValue::Fixed(2))],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,
@@ -391,7 +391,7 @@ fn a_countered_firebending_copy_uses_the_source_power_at_its_later_departure() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::AddCombatRedScaled(AmountValue::SourcePower)],
+            program: &[Instruction::AddCombatRed(AmountValue::SourcePower)],
         }],
         ..CardRules::EMPTY
     };

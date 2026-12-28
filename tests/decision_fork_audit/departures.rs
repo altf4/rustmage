@@ -204,11 +204,11 @@ fn defenders(audit: &mut Audit) {
 
 fn optional_sacrifice(audit: &mut Audit) {
     const OFFER: CardRules = spell(&[
-        ChooseObjects {
+        Instruction::ChooseObjects {
             kind: EffectChoiceKind::SacrificeAsCost,
             players: PlayerSet::Controller,
             filter: SacrificeFilter::ARTIFACT,
-            amount: 2,
+            amount: AmountValue::Fixed(2),
             optional_skip: Some(1),
         },
         Instruction::gain_life(2),
@@ -430,11 +430,11 @@ fn targeted_player_exiles_from_their_own_graveyard(audit: &mut Audit) {
             TargetPlan::Single(TargetSpec::one(TargetRule::Player {
                 opponent_only: false,
             })),
-            &[ChooseObjects {
+            &[Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileGraveyard,
                 players: PlayerSet::Targeted,
                 filter: SacrificeFilter::ANY,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             }],
         ),

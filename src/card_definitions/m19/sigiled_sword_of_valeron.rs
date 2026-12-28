@@ -12,9 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::EquippedAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateUntappedTokensAttacking {
+        program: &[Instruction::CreateTokensAttacking {
             token: Card::from_catalogue_id(5259),
-            amount: 1,
+            amount: AmountValue::Fixed(1),
+            tapped: false,
         }],
     }],
     activated: &[ActivatedAbility {

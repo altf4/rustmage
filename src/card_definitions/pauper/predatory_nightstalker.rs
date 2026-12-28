@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[
             Instruction::May { skip: 1 },
-            Instruction::SacrificeScaled {
-                players: PlayerSet::Targeted,
-                filter: SacrificeFilter::CREATURE,
-                amount: AmountValue::Fixed(1),
-            },
+            Instruction::sacrifice(PlayerSet::Targeted, SacrificeFilter::CREATURE, 1),
         ],
     }],
     ..CardRules::EMPTY

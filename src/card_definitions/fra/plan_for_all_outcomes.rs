@@ -27,7 +27,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::EnsureJaceToken, Instruction::EmpowerJace(1)],
+            program: &[
+                Instruction::EnsureJaceToken,
+                Instruction::EmpowerJace(AmountValue::Fixed(1)),
+            ],
         },
     ],
     ..CardRules::EMPTY

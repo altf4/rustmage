@@ -5,10 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: usize::MAX,
         }),
-        &[Instruction::DamageDividedScaled(AmountValue::Sum(&[
-            AmountValue::ChosenX,
-            AmountValue::Fixed(1),
-        ]))],
+        &[Instruction::DamageDivided {
+            total: AmountValue::Sum(&[AmountValue::ChosenX, AmountValue::Fixed(1)]),
+            remember_creatures: false,
+        }],
     ),
     extras: &CardExtras {
         x_symbols: 2,

@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Come in Peace — Exile the top two cards of your library. Until the end of your next turn, you may play those cards.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::ExileTopPlay {
-                amount: 2,
-                next_turn: true,
-            }],
+            program: &[Instruction::exile_and_play_through_next_turn(2)],
         },
         SpellMode {
             text: "Shoot to Kill — Encounter the Unknown deals 2 damage to each creature and each player.",

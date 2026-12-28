@@ -603,7 +603,6 @@ pub struct CardExtras {
     pub prototype: Option<Card>,
     /// Underlying physical card of this single-faced prototype inset.
     pub prototype_parent: Option<Card>,
-    pub targets_up_to_x: bool,
     pub life_x_cost: bool,
     pub spell_cannot_be_copied: bool,
     /// Capture the caster's modified-creature count at the completed cast event.
@@ -837,7 +836,6 @@ impl CardExtras {
         aftermath: false,
         prototype: None,
         prototype_parent: None,
-        targets_up_to_x: false,
         life_x_cost: false,
         spell_cannot_be_copied: false,
         record_modified_creatures_at_cast: false,

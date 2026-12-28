@@ -898,7 +898,7 @@ fn live_battle_protector_branches_on_the_ability_controller_and_current_protecto
                 Instruction::RemoveCountersOfKind {
                     subject: Subject::Targets,
                     kind: CounterKind::Defense,
-                    amount: 3,
+                    amount: AmountValue::Fixed(3),
                 },
                 Instruction::Skip(1),
                 Instruction::put_counters(Subject::Targets, CounterKind::Defense, 2),
@@ -1037,7 +1037,7 @@ fn private_hand_bottom_counts_actual_moves_before_the_draw() {
                     kind: EffectChoiceKind::BottomHandRememberCount,
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter::ANY,
-                    amount: 0,
+                    amount: AmountValue::Fixed(0),
                     optional_skip: None,
                 },
                 Instruction::Draw(

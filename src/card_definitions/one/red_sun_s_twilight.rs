@@ -8,6 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: usize::MAX,
         }),
         &[
+            Instruction::UpToTargets(AmountValue::ChosenX),
             Instruction::DestroyTargetsRememberCopies { minimum_x: 5 },
             Instruction::CreateRememberedCopiesThenCleanup {
                 keywords: Keywords::HASTE,
@@ -22,7 +23,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         x_symbols: 1,
-        targets_up_to_x: true,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -216,7 +216,10 @@ fn seven_red_overrides_the_division_but_a_lower_payment_keeps_every_share() {
                 },
                 Instruction::DamageAllTargetsScaled(AmountValue::Fixed(7)),
                 Instruction::Skip(1),
-                Instruction::DamageDivided { total: 7 },
+                Instruction::DamageDivided {
+                    total: AmountValue::Fixed(7),
+                    remember_creatures: false,
+                },
             ],
         ),
         ..CardRules::EMPTY

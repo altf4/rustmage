@@ -449,7 +449,7 @@ fn manifest_observer_returns_only_a_card_from_its_own_graveyard_receipt() {
                 kind: EffectChoiceKind::ReturnManifestGraveyardToHand,
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::ANY,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             }],
         }],

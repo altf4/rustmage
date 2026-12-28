@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::IfCastDuringYourMainPhase { skip: 2 },
             Instruction::PutRememberedPermanentCounters {
                 kind: CounterKind::PlusOne,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
             },
             Instruction::GrantRememberedCreatures(Keywords::VIGILANCE),
         ],

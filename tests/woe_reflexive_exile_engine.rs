@@ -15,7 +15,7 @@ const SPECTER: CardRules = CardRules {
                 kind: EffectChoiceKind::ExileGraveyardCreaturesReflexive { ability: 1 },
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::CREATURE,
-                amount: 0,
+                amount: AmountValue::Fixed(0),
                 optional_skip: None,
             }],
         },

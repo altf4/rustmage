@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::AddCombatRedScaled(AmountValue::Stat(
+        program: &[Instruction::AddCombatRed(AmountValue::Stat(
             StatValue::Count(CountFilter {
                 zone: CountZone::Battlefield,
                 relation: 0,

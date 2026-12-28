@@ -178,7 +178,8 @@ const CREATE_ATTACKER: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateTokensAttacking {
             token: ATTACKING_TOKEN,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
+            tapped: true,
         }],
     }],
     ..CardRules::EMPTY

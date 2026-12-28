@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 excluded_kinds: 2 | 4 | 8,
             },
             Instruction::EnsureJaceToken,
-            Instruction::EmpowerJace(1),
+            Instruction::EmpowerJace(AmountValue::Fixed(1)),
         ],
     ),
     ..CardRules::EMPTY

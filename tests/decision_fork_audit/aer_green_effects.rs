@@ -21,7 +21,7 @@ fn combat_prevention(audit: &mut Audit) {
                     kind: EffectChoiceKind::RememberAnyPermanents,
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter::CREATURE,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: None,
                 },
                 Instruction::PreventCombatDamageFromRememberedPermanents,

@@ -24,13 +24,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter::LAND,
-                amount: 1,
-                optional_skip: None,
-            }],
+            program: &[Instruction::sacrifice(
+                PlayerSet::Controller,
+                SacrificeFilter::LAND,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::DelayedTargetEvent,

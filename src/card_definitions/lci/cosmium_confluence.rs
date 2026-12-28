@@ -12,12 +12,12 @@ const CHOOSE_CAVE: Instruction = Instruction::ChooseObjects {
         subtype: Some("Cave"),
         ..SacrificeFilter::LAND
     },
-    amount: 1,
+    amount: AmountValue::Fixed(1),
     optional_skip: None,
 };
 const COUNTERS: Instruction = Instruction::PutRememberedPermanentCounters {
     kind: CounterKind::PlusOne,
-    amount: 3,
+    amount: AmountValue::Fixed(3),
 };
 const ANIMATE: Instruction = Instruction::AnimateRememberedPermanents(AnimationSpec {
     artifact: false,

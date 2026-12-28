@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::BottomHandRememberCount,
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::ANY,
-                amount: 0,
+                amount: AmountValue::Fixed(0),
                 optional_skip: None,
             },
             Instruction::Draw(

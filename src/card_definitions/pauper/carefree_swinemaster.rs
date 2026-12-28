@@ -13,7 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::CreateTokensAttacking {
                 token: Card(15989),
-                amount: 1,
+                amount: AmountValue::Fixed(1),
+                tapped: true,
             },
         ],
     }],

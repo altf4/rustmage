@@ -48,7 +48,7 @@ const RECOVER: CardRules = CardRules {
                 kind: EffectChoiceKind::ReturnGraveyardToHandMatching(SearchFilter::Artifact),
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::ANY,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::Skip(1),

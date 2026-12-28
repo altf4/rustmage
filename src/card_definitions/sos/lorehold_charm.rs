@@ -4,16 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Each opponent sacrifices a nontoken artifact of their choice.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Opponent,
-                filter: SacrificeFilter {
+            program: &[Instruction::sacrifice(
+                PlayerSet::Opponent,
+                SacrificeFilter {
                     tokens: Some(false),
                     ..SacrificeFilter::ARTIFACT
                 },
-                amount: 1,
-                optional_skip: None,
-            }],
+                1,
+            )],
         },
         SpellMode {
             text: "Return target artifact or creature card with mana value 2 or less from your graveyard to the battlefield.",

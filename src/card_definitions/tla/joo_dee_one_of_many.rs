@@ -20,13 +20,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 1,
                 exceptions: CopyExceptions::NONE,
             },
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter::ARTIFACT_OR_CREATURE,
-                amount: 1,
-                optional_skip: None,
-            },
+            Instruction::sacrifice(
+                PlayerSet::Controller,
+                SacrificeFilter::ARTIFACT_OR_CREATURE,
+                1,
+            ),
         ],
         sorcery: true,
         once_per_turn: false,

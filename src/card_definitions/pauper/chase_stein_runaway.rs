@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopPlay {
-            amount: 1,
-            next_turn: true,
-        }],
+        program: &[Instruction::exile_and_play_through_next_turn(1)],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

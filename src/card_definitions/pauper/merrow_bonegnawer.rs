@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kind: EffectChoiceKind::ExileGraveyard,
             players: PlayerSet::Targeted,
             filter: SacrificeFilter::ANY,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
         }],
         once_per_turn: false,

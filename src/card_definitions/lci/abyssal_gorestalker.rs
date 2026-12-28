@@ -4,13 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::Sacrifice,
-            players: PlayerSet::Each,
-            filter: SacrificeFilter::CREATURE,
-            amount: 2,
-            optional_skip: None,
-        }],
+        program: &[Instruction::sacrifice(
+            PlayerSet::Each,
+            SacrificeFilter::CREATURE,
+            2,
+        )],
     }],
     activated: &[],
     enters: Counters {

@@ -79,7 +79,7 @@ const TARGET_PLACES: CardRules = CardRules {
             },
             players: PlayerSet::Targeted,
             filter: SacrificeFilter::ANY,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
         }],
     ),

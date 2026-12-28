@@ -17,7 +17,7 @@ const KEEP: CardRules = CardRules {
                     kinds: ELIGIBLE,
                     ..SacrificeFilter::ANY
                 },
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::DestroyKindsExceptRemembered(ELIGIBLE as u16),

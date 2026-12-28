@@ -57,7 +57,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     filter: CreatureFilter::YOURS,
                     keywords: Keywords::NONE,
                 },
-                Instruction::PutRememberedPermanentCountersScaled {
+                Instruction::PutRememberedPermanentCounters {
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::Stat(StatValue::Count(CountFilter {
                         zone: CountZone::Graveyard,

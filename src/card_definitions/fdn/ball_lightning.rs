@@ -7,16 +7,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::Sacrifice,
-            players: PlayerSet::Controller,
-            filter: SacrificeFilter {
+        program: &[Instruction::sacrifice(
+            PlayerSet::Controller,
+            SacrificeFilter {
                 source_only: true,
                 ..SacrificeFilter::CREATURE
             },
-            amount: 1,
-            optional_skip: None,
-        }],
+            1,
+        )],
     }],
     activated: &[],
     enters: Counters {

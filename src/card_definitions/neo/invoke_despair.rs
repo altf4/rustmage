@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeAsCost,
                 players: PlayerSet::Targeted,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
                 filter: SacrificeFilter::CREATURE,
             },
@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeAsCost,
                 players: PlayerSet::Targeted,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
                 filter: SacrificeFilter {
                     kinds: 32,
@@ -40,7 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeAsCost,
                 players: PlayerSet::Targeted,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
                 filter: SacrificeFilter {
                     kinds: 64,

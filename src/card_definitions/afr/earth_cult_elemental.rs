@@ -9,13 +9,7 @@ const fn band(minimum: i64, maximum: i64) -> Instruction {
 }
 
 const fn sacrifice(players: PlayerSet, amount: u16) -> Instruction {
-    Instruction::ChooseObjects {
-        kind: EffectChoiceKind::Sacrifice,
-        players,
-        filter: SacrificeFilter::ANY,
-        amount,
-        optional_skip: None,
-    }
+    Instruction::sacrifice(players, SacrificeFilter::ANY, amount)
 }
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

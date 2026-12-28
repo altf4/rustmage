@@ -12,7 +12,7 @@ const DESTROY: CardRules = CardRules {
             kind: EffectChoiceKind::DestroyNonbasicLandsForEachPlayer,
             players: PlayerSet::Controller,
             filter: SacrificeFilter::LAND,
-            amount: 0,
+            amount: AmountValue::Fixed(0),
             optional_skip: None,
         }],
     ),

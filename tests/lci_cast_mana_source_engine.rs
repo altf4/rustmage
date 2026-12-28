@@ -927,7 +927,7 @@ fn a_pending_public_copy_can_preserve_its_producers_mana_for_the_copied_ability(
                             other: true,
                             ..SacrificeFilter::ANY
                         },
-                        amount: 1,
+                        amount: AmountValue::Fixed(1),
                         optional_skip: Some(1),
                     },
                     Instruction::CopySourceFromRememberedPermanent,

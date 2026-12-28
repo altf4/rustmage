@@ -1,15 +1,13 @@
 const fn sacrifice(kinds: u8, tokens: Option<bool>) -> Instruction {
-    Instruction::ChooseObjects {
-        kind: EffectChoiceKind::Sacrifice,
-        players: PlayerSet::Opponent,
-        filter: SacrificeFilter {
+    Instruction::sacrifice(
+        PlayerSet::Opponent,
+        SacrificeFilter {
             kinds,
             tokens,
             ..SacrificeFilter::ANY
         },
-        amount: 1,
-        optional_skip: None,
-    }
+        1,
+    )
 }
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

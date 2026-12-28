@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::AddCombatRed(2)],
+            program: &[Instruction::AddCombatRed(AmountValue::Fixed(2))],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
@@ -26,14 +26,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         tokens: Some(false),
                         ..NONLAND
                     },
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: None,
                 },
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ExileGraveyardLinked,
                     players: PlayerSet::Targeted,
                     filter: NONLAND,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: None,
                 },
             ],

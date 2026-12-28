@@ -570,36 +570,20 @@ impl Game {
         let Some((plan, program)) = a.item.program() else {
             return false;
         };
-        let mut threshold_cuts = program
-            .iter()
-            .filter_map(|instruction| match *instruction {
-                Instruction::DamageDividedScaled(AmountValue::ChosenXWithThresholdMultiplier {
-                    minimum,
-                    ..
-                })
-                | Instruction::DistributeCountersScaled {
-                    total: AmountValue::ChosenXWithThresholdMultiplier { minimum, .. },
-                    ..
-                } => Some(u64::from(minimum)),
-                _ => None,
-            })
-            .peekable();
-        let threshold_division = threshold_cuts.peek().is_some();
-        cuts.extend(threshold_cuts);
+        let division = a.item.chosen_x_division_amount();
+        let threshold_division =
+            if let Some(AmountValue::ChosenXWithThresholdMultiplier { minimum, .. }) = division {
+                cuts.push(u64::from(minimum));
+                true
+            } else {
+                false
+            };
         let card = a.item.source.or_rollback("spell cost source").card;
         let target_factor = program.first().and_then(Instruction::x_target_factor);
         let group = self
             .exact_x_target_group(&a.item)
             .map(|(group, _)| group)
-            .or_else(|| {
-                (card.targets_up_to_x()
-                    || a.item.chosen_x_division_amount().is_some()
-                    || target_factor.is_some()
-                    || program.iter().any(|instruction| {
-                        matches!(instruction, Instruction::DistributeCountersX { .. })
-                    }))
-                .then_some(0)
-            });
+            .or_else(|| (division.is_some() || target_factor.is_some()).then_some(0));
         if let Some((_, base)) = plan.chosen_x_exact_mana_value() {
             // A target of value v qualifies only at X = v. An optional target can
             // therefore change the price at v while leaving both neighbors unchanged.

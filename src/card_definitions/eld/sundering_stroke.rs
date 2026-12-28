@@ -13,7 +13,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::DamageAllTargetsScaled(AmountValue::Fixed(7)),
             Instruction::Skip(1),
-            Instruction::DamageDivided { total: 7 },
+            Instruction::DamageDivided {
+                total: AmountValue::Fixed(7),
+                remember_creatures: false,
+            },
         ],
     ),
     ..CardRules::EMPTY

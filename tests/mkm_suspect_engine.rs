@@ -125,7 +125,7 @@ const ENTRY_OBSERVER: CardRules = CardRules {
             kind: EffectChoiceKind::TransferSuspectToEventCreature,
             players: PlayerSet::Controller,
             filter: OTHER_CREATURE,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: Some(0),
         }],
     }],

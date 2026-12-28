@@ -12,7 +12,7 @@ const LURKER: CardRules = CardRules {
                 kind: EffectChoiceKind::SacrificeOrDiscardCreature,
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::CREATURE,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(1),
             },
             Instruction::draw(1),

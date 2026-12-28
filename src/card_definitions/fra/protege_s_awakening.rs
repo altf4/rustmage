@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::EnsureJaceToken,
-            Instruction::EmpowerJace(6),
+            Instruction::EmpowerJace(AmountValue::Fixed(6)),
             Instruction::draw(1),
         ],
     ),

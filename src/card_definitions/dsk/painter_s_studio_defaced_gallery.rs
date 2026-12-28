@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
             targets: TargetPlan::NONE,
-            program: &[Instruction::ExileTopPlay {
-                amount: 2,
-                next_turn: true,
-            }],
+            program: &[Instruction::exile_and_play_through_next_turn(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::AttackDeclared {

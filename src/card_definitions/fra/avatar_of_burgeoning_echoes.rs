@@ -4,7 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::LandEntersYou,
         targets: TargetPlan::NONE,
-        program: &[Instruction::EnsureJaceToken, Instruction::EmpowerJace(2)],
+        program: &[
+            Instruction::EnsureJaceToken,
+            Instruction::EmpowerJace(AmountValue::Fixed(2)),
+        ],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

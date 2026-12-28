@@ -35,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::EnsureJaceToken,
-                Instruction::EmpowerJaceScaled(AmountValue::Stat(StatValue::Count(CountFilter {
+                Instruction::EmpowerJace(AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,
                     relation: 0,
                     kind: 0,

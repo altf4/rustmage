@@ -60,13 +60,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-4),
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Each,
-                filter: SacrificeFilter::CREATURE,
-                amount: 2,
-                optional_skip: None,
-            }],
+            program: &[Instruction::sacrifice(
+                PlayerSet::Each,
+                SacrificeFilter::CREATURE,
+                2,
+            )],
             sorcery: true,
             once_per_turn: false,
         },

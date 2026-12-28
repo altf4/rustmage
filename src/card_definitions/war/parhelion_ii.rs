@@ -15,9 +15,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateUntappedTokensAttacking {
+        program: &[Instruction::CreateTokensAttacking {
             token: ANGEL,
-            amount: 2,
+            amount: AmountValue::Fixed(2),
+            tapped: false,
         }],
     }],
     activated: &[ActivatedAbility {

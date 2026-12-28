@@ -379,7 +379,7 @@ mod room_effects {
             Instruction::discard(1),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeDistinctCardTypes(16 | 1 | 2),
-                amount: 3,
+                amount: AmountValue::Fixed(3),
                 players: PlayerSet::Controller,
                 filter: ARTIFACT_CREATURE_LAND,
                 optional_skip: None,

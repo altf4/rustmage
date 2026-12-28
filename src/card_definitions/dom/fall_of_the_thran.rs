@@ -2,7 +2,7 @@ const RETURN_LANDS: &[Instruction] = &[Instruction::ChooseObjects {
     kind: EffectChoiceKind::ReturnOwnGraveyardLands,
     players: PlayerSet::Each,
     filter: SacrificeFilter::LAND,
-    amount: 2,
+    amount: AmountValue::Fixed(2),
     optional_skip: None,
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {

@@ -438,7 +438,7 @@ const DAMAGE_OBSERVER: CardRules = CardRules {
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         program: &[Instruction::DamageWithController {
             damage: 2,
-            controller_damage: 2,
+            controller_damage: AmountValue::Fixed(2),
         }],
         sorcery: false,
         once_per_turn: false,

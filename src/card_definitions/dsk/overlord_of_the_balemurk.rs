@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: EffectChoiceKind::ReturnGraveyardToHandMatching(RECOVER),
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter::ANY,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: Some(0),
                 },
             ],

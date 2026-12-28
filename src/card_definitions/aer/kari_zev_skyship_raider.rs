@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[Instruction::CreateTokensThenCleanup {
                 token: Card::from_catalogue_id(17719),
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 attacking: true,
                 cleanup:
                     rustmage_card_types::engine::temporary_tokens::TokenCleanup::EndCombatExile {

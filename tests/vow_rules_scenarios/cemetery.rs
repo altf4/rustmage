@@ -39,7 +39,7 @@ const PROVIDER: CardRules = CardRules {
                     kind: EffectChoiceKind::ExileCardFromAnyGraveyardRemember,
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter::ANY,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: None,
                 },
                 Instruction::LinkRememberedExiledCards,
@@ -151,7 +151,7 @@ const OTHER_GRAVE: CardRules = CardRules {
                         other: true,
                         ..SacrificeFilter::ANY
                     },
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: None,
                 },
                 Instruction::ReflexiveForChosenGraveyardExile { ability: 1 },

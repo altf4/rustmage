@@ -12,7 +12,7 @@ const CHOOSE_CREATURE: Instruction = Instruction::ChooseObjects {
     },
     players: PlayerSet::Controller,
     filter: SacrificeFilter::CREATURE,
-    amount: 1,
+    amount: AmountValue::Fixed(1),
     optional_skip: None,
 };
 const REDIRECT: CardRules = CardRules {
@@ -351,7 +351,7 @@ const DISTINCT_TOKEN_COPIES: CardRules = CardRules {
                 tokens: Some(true),
                 ..SacrificeFilter::ARTIFACT_OR_CREATURE
             },
-            amount: 0,
+            amount: AmountValue::Fixed(0),
             optional_skip: None,
         }],
     ),
@@ -846,7 +846,7 @@ const FALL_EXILE: TriggeredAbility = TriggeredAbility {
         kind: EffectChoiceKind::ExileTargetPlayersGreatestPowerCreature,
         players: PlayerSet::Controller,
         filter: SacrificeFilter::CREATURE,
-        amount: 1,
+        amount: AmountValue::Fixed(1),
         optional_skip: None,
     }],
 };

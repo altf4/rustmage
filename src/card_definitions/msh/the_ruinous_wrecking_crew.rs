@@ -141,13 +141,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Each player sacrifices",
                     targets: TargetPlan::NONE,
-                    program: &[Instruction::ChooseObjects {
-                        kind: EffectChoiceKind::Sacrifice,
-                        players: PlayerSet::Each,
-                        filter: SacrificeFilter::CREATURE,
-                        amount: 1,
-                        optional_skip: None,
-                    }],
+                    program: &[Instruction::sacrifice(
+                        PlayerSet::Each,
+                        SacrificeFilter::CREATURE,
+                        1,
+                    )],
                 },
                 SpellMode {
                     text: "Rummage + Each player sacrifices",
@@ -155,13 +153,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     program: &[
                         Instruction::discard(1),
                         Instruction::draw(1),
-                        Instruction::ChooseObjects {
-                            kind: EffectChoiceKind::Sacrifice,
-                            players: PlayerSet::Each,
-                            filter: SacrificeFilter::CREATURE,
-                            amount: 1,
-                            optional_skip: None,
-                        },
+                        Instruction::sacrifice(PlayerSet::Each, SacrificeFilter::CREATURE, 1),
                     ],
                 },
                 SpellMode {
@@ -172,13 +164,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     program: &[
                         Instruction::SelectGroup(0),
                         Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
-                        Instruction::ChooseObjects {
-                            kind: EffectChoiceKind::Sacrifice,
-                            players: PlayerSet::Each,
-                            filter: SacrificeFilter::CREATURE,
-                            amount: 1,
-                            optional_skip: None,
-                        },
+                        Instruction::sacrifice(PlayerSet::Each, SacrificeFilter::CREATURE, 1),
                     ],
                 },
                 SpellMode {
@@ -191,13 +177,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         Instruction::draw(1),
                         Instruction::SelectGroup(0),
                         Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
-                        Instruction::ChooseObjects {
-                            kind: EffectChoiceKind::Sacrifice,
-                            players: PlayerSet::Each,
-                            filter: SacrificeFilter::CREATURE,
-                            amount: 1,
-                            optional_skip: None,
-                        },
+                        Instruction::sacrifice(PlayerSet::Each, SacrificeFilter::CREATURE, 1),
                     ],
                 },
                 SpellMode {
@@ -218,13 +198,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     program: &[
                         Instruction::SelectGroup(0),
                         Instruction::Destroy,
-                        Instruction::ChooseObjects {
-                            kind: EffectChoiceKind::Sacrifice,
-                            players: PlayerSet::Each,
-                            filter: SacrificeFilter::CREATURE,
-                            amount: 1,
-                            optional_skip: None,
-                        },
+                        Instruction::sacrifice(PlayerSet::Each, SacrificeFilter::CREATURE, 1),
                     ],
                 },
                 SpellMode {
@@ -247,13 +221,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         Instruction::draw(1),
                         Instruction::SelectGroup(0),
                         Instruction::Destroy,
-                        Instruction::ChooseObjects {
-                            kind: EffectChoiceKind::Sacrifice,
-                            players: PlayerSet::Each,
-                            filter: SacrificeFilter::CREATURE,
-                            amount: 1,
-                            optional_skip: None,
-                        },
+                        Instruction::sacrifice(PlayerSet::Each, SacrificeFilter::CREATURE, 1),
                     ],
                 },
                 SpellMode {
@@ -281,13 +249,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
                         Instruction::SelectGroup(1),
                         Instruction::Destroy,
-                        Instruction::ChooseObjects {
-                            kind: EffectChoiceKind::Sacrifice,
-                            players: PlayerSet::Each,
-                            filter: SacrificeFilter::CREATURE,
-                            amount: 1,
-                            optional_skip: None,
-                        },
+                        Instruction::sacrifice(PlayerSet::Each, SacrificeFilter::CREATURE, 1),
                     ],
                 },
                 SpellMode {
@@ -317,13 +279,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
                         Instruction::SelectGroup(1),
                         Instruction::Destroy,
-                        Instruction::ChooseObjects {
-                            kind: EffectChoiceKind::Sacrifice,
-                            players: PlayerSet::Each,
-                            filter: SacrificeFilter::CREATURE,
-                            amount: 1,
-                            optional_skip: None,
-                        },
+                        Instruction::sacrifice(PlayerSet::Each, SacrificeFilter::CREATURE, 1),
                     ],
                 },
             ],

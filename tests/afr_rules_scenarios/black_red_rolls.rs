@@ -13,12 +13,6 @@ const fn band(minimum: i64, maximum: i64) -> Instruction {
         skip: 1,
     }
 }
-const fn impulse(amount: u16) -> Instruction {
-    Instruction::ExileTopPlay {
-        amount,
-        next_turn: false,
-    }
-}
 const CHANNELER: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     triggers: &[TriggeredAbility {
@@ -27,24 +21,18 @@ const CHANNELER: CardRules = CardRules {
         program: &[
             ROLL,
             band(1, 9),
-            impulse(1),
+            Instruction::exile_and_play_this_turn(1),
             band(10, 19),
-            impulse(2),
+            Instruction::exile_and_play_this_turn(2),
             band(20, 20),
-            impulse(3),
+            Instruction::exile_and_play_this_turn(3),
         ],
     }],
     ..CardRules::EMPTY
 };
 const ANY_PERMANENT: SacrificeFilter = SacrificeFilter::ANY;
 const fn sacrifice(players: PlayerSet, amount: u16) -> Instruction {
-    Instruction::ChooseObjects {
-        kind: EffectChoiceKind::Sacrifice,
-        players,
-        filter: ANY_PERMANENT,
-        amount,
-        optional_skip: None,
-    }
+    Instruction::sacrifice(players, ANY_PERMANENT, amount)
 }
 const ELEMENTAL: CardRules = CardRules {
     effect: Effect::Creature(6, 6),

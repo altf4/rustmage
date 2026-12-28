@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SpellCastUsingSourceMana(CastFilter::Permanent),
         targets: TargetPlan::NONE,
-        program: &[Instruction::DiscoverScaled(AmountValue::CastSpellManaValue)],
+        program: &[Instruction::Discover(AmountValue::CastSpellManaValue)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

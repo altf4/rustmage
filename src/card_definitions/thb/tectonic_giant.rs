@@ -8,7 +8,7 @@ const MODES: &[Instruction] = &[Instruction::Modal(&[
         text: "Exile the top two cards of your library. Choose one of them. Until the end of your next turn, you may play that card.",
         targets: TargetPlan::NONE,
         program: &[Instruction::ExileTopChoosePlay {
-            amount: 2,
+            amount: AmountValue::Fixed(2),
             next_turn: true,
         }],
     },

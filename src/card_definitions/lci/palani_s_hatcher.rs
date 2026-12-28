@@ -47,16 +47,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
+                Instruction::sacrifice(
+                    PlayerSet::Controller,
+                    SacrificeFilter {
                         subtype: Some("Egg"),
                         ..SacrificeFilter::ANY
                     },
-                    amount: 1,
-                    optional_skip: None,
-                },
+                    1,
+                ),
                 Instruction::create_tokens(Card::from_catalogue_id(5327), 1),
             ],
         },

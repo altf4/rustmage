@@ -3,22 +3,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Opponent,
-                filter: SacrificeFilter {
+            Instruction::sacrifice(
+                PlayerSet::Opponent,
+                SacrificeFilter {
                     kinds: 1 | 64,
                     ..SacrificeFilter::ANY
                 },
-                amount: 1,
-                optional_skip: None,
-            },
+                1,
+            ),
             Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnGraveyardToHand { kinds: 1 | 64 },
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::ANY,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::draw(1),

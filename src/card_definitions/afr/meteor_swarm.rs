@@ -21,7 +21,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::TargetsExactlyX,
-            Instruction::DamageDivided { total: 8 },
+            Instruction::DamageDivided {
+                total: AmountValue::Fixed(8),
+                remember_creatures: false,
+            },
         ],
     ),
     extras: &X,

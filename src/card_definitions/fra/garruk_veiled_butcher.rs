@@ -70,13 +70,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    players: PlayerSet::Each,
-                    filter: SacrificeFilter::CREATURE,
-                    amount: 1,
-                    optional_skip: None,
-                },
+                Instruction::sacrifice(PlayerSet::Each, SacrificeFilter::CREATURE, 1),
                 Instruction::CreateTokenIfControllerSacrificed(Card(5239)),
             ],
         },

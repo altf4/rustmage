@@ -38,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::ShuffleFromEachGraveyard,
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::ANY,
-                amount: 3,
+                amount: AmountValue::Fixed(3),
                 optional_skip: None,
             }],
         },

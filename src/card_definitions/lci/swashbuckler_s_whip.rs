@@ -63,7 +63,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Discover(10)],
+            program: &[Instruction::Discover(AmountValue::Fixed(10))],
             sorcery: false,
             ..EQUIP
         },

@@ -288,7 +288,7 @@ const DELAY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopChoosePlayScaled {
+        program: &[Instruction::ExileTopChoosePlay {
             amount: AmountValue::DeathEventPower,
             next_turn: true,
         }],
@@ -488,7 +488,7 @@ fn hand_exile_keeps_apnap_selections_private_until_the_simultaneous_move() {
                 kind: EffectChoiceKind::ExileFromHand,
                 players: PlayerSet::Each,
                 filter: SacrificeFilter::ANY,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             }],
         ),

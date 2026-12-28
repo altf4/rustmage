@@ -15,16 +15,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 players: PlayerSet::DamagedPlayer,
                 amount: AmountValue::Fixed(1),
             },
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter {
+            Instruction::may_sacrifice(
+                SacrificeFilter {
                     kinds: 17,
                     ..SacrificeFilter::OTHER_CREATURE
                 },
-                amount: 1,
-                optional_skip: Some(1),
-            },
+                1,
+            ),
             Instruction::GrantExiledResultFlexiblePlay,
         ],
     }],

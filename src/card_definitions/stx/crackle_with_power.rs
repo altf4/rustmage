@@ -5,14 +5,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: usize::MAX,
         }),
-        &[Instruction::Damage(AmountValue::Multiple {
-            value: &AmountValue::ChosenX,
-            factor: 5,
-        })],
+        &[
+            Instruction::UpToTargets(AmountValue::ChosenX),
+            Instruction::Damage(AmountValue::Multiple {
+                value: &AmountValue::ChosenX,
+                factor: 5,
+            }),
+        ],
     ),
     extras: &CardExtras {
         x_symbols: 3,
-        targets_up_to_x: true,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

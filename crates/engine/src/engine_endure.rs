@@ -4,41 +4,6 @@ use crate::cards::EndureRecipient;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    /// CR701.63: the enduring permanent's controller makes this choice. The
-    /// packet already freezes its actual battlefield controller on departure.
-    pub(super) fn start_fixed_endure(
-        &mut self,
-        item: &SpellView,
-        amount: u16,
-        token: Card,
-    ) -> bool {
-        if amount == 0 {
-            return false;
-        }
-        let source = item.source.or_rollback("endure requires an object source");
-        let live = self.on_battlefield(source.id) && self.object_ref(source.id) == source.object;
-        let player = if live {
-            self.state.objects[source.id as usize].controller
-        } else {
-            source.facts.controller
-        };
-        if live && !replacements::counter_kind_prohibited(self, source.object, CounterKind::PlusOne)
-        {
-            self.state.pending = Pending::Endure {
-                player,
-                source: source.object,
-                amount: u128::from(amount),
-                token,
-                sampled_size: None,
-            };
-            return true;
-        }
-        // A prohibited placement cannot be chosen instead of creating the
-        // Spirit. Nor may a departed source bind a later incarnation.
-        self.create_tokens(player, token, 1, false);
-        false
-    }
-
     pub(super) fn create_sized_token(&mut self, player: Player, token: Card, size: u128) {
         self.create_token_with_sampled_base(player, token, copies::SampledTokenSize::new(size));
     }
@@ -53,17 +18,21 @@ impl Game {
         self.stage_copy_creation(player, recipe, 1);
     }
 
-    pub(super) fn start_scaled_endure(
+    /// CR701.63. The enduring permanent's controller makes the choice.
+    /// The event or source packet freezes that controller on departure.
+    pub(super) fn start_endure(
         &mut self,
         item: &SpellView,
         recipient: EndureRecipient,
-        amount: u128,
+        value: AmountValue,
         token: Card,
     ) -> bool {
+        let amount = self.item_amount(value, item);
         if amount == 0 {
             return false;
         }
-        let _ = i128::try_from(amount).capacity("endure token size exhausted");
+        let sampled_size = (!matches!(value, AmountValue::Fixed(_)))
+            .then(|| copies::SampledTokenSize::new(amount));
         let (source, previous_controller) = match recipient {
             EndureRecipient::Source => {
                 let source = item.source.or_rollback("endure requires an object source");
@@ -92,12 +61,27 @@ impl Game {
                 source,
                 amount,
                 token,
-                sampled_size: Some(copies::SampledTokenSize::new(amount)),
+                sampled_size,
             };
             return true;
         }
-        self.create_sized_token(player, token, amount);
+        // A departed source cannot bind a later incarnation. If placement
+        // is impossible, create the Spirit without offering a choice.
+        self.create_endure_spirit(player, token, sampled_size);
         false
+    }
+
+    fn create_endure_spirit(
+        &mut self,
+        player: Player,
+        token: Card,
+        sampled_size: Option<copies::SampledTokenSize>,
+    ) {
+        if let Some(size) = sampled_size {
+            self.create_token_with_sampled_base(player, token, size);
+        } else {
+            self.create_tokens(player, token, 1, false);
+        }
     }
 
     pub(super) fn choose_endure(&mut self, put_counters: bool) {
@@ -122,10 +106,8 @@ impl Game {
                 player,
                 replacements::ResumeMode::Program,
             );
-        } else if let Some(size) = sampled_size {
-            self.create_token_with_sampled_base(player, token, size);
         } else {
-            self.create_tokens(player, token, 1, false);
+            self.create_endure_spirit(player, token, sampled_size);
         }
         self.run_program();
     }

@@ -305,7 +305,7 @@ const SAGA: CardRules = CardRules {
                     kind: EffectChoiceKind::ExileOnePerGraveyardLinked { kinds: 1 | 64 },
                     players: PlayerSet::Controller,
                     filter: GRAVE_CARDS,
-                    amount: 0,
+                    amount: AmountValue::Fixed(0),
                     optional_skip: None,
                 },
             ],

@@ -98,9 +98,10 @@ const REMOVE_CHARGE: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         })),
-        &[Instruction::RemoveCounter {
+        &[Instruction::RemoveCountersOfKind {
             subject: Subject::Targets,
             kind: CounterKind::Charge,
+            amount: AmountValue::Fixed(1),
         }],
     ),
     ..CardRules::EMPTY

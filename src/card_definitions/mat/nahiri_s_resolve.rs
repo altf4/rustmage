@@ -35,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         tokens: Some(false),
                         ..SacrificeFilter::ARTIFACT_OR_CREATURE
                     },
-                    amount: 0,
+                    amount: AmountValue::Fixed(0),
                     optional_skip: None,
                 },
                 Instruction::ScheduleStepWithExiledResult {

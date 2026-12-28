@@ -8,13 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter::OTHER_CREATURE,
-                amount: 1,
-                optional_skip: Some(2),
-            },
+            Instruction::may_sacrifice(SacrificeFilter::OTHER_CREATURE, 2),
             Instruction::grow(Subject::Source, 2, 2),
             Instruction::GrantKeywords {
                 subject: Subject::Source,

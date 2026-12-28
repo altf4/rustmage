@@ -7,13 +7,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: true,
             }),
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Targeted,
-                filter: SacrificeFilter::CREATURE,
-                amount: 1,
-                optional_skip: None,
-            }],
+            program: &[Instruction::sacrifice(
+                PlayerSet::Targeted,
+                SacrificeFilter::CREATURE,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::SubtypeEntersYou("Cartouche"),

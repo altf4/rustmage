@@ -4,7 +4,7 @@ const CHOOSE_CREATURE: Instruction = Instruction::ChooseObjects {
     },
     players: PlayerSet::Controller,
     filter: SacrificeFilter::CREATURE,
-    amount: 1,
+    amount: AmountValue::Fixed(1),
     optional_skip: None,
 };
 

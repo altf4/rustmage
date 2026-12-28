@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::ReturnToHandCounting,
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::OTHER_CREATURE,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::IfAmountAtLeast {

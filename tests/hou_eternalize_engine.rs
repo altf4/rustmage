@@ -349,7 +349,7 @@ const GIFT: CardRules = CardRules {
                 kind: EffectChoiceKind::ExileGraveyardCreatureForZombieCopy,
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::ANY,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(1),
             },
             Instruction::CreateRememberedCopiesWithKeywords(Keywords::HASTE),

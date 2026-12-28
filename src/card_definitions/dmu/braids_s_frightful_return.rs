@@ -9,13 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter::CREATURE,
-                    amount: 1,
-                    optional_skip: Some(1),
-                },
+                Instruction::may_sacrifice(SacrificeFilter::CREATURE, 1),
                 Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
             ],
         },
@@ -47,7 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         tokens: Some(false),
                         ..SacrificeFilter::ANY
                     },
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: Some(1),
                 },
                 Instruction::Skip(2),

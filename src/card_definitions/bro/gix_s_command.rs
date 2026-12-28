@@ -2,12 +2,12 @@ const CHOOSE_CREATURE: Instruction = Instruction::ChooseObjects {
     kind: EffectChoiceKind::RememberAnyPermanents,
     players: PlayerSet::Controller,
     filter: SacrificeFilter::CREATURE,
-    amount: 1,
+    amount: AmountValue::Fixed(1),
     optional_skip: Some(2),
 };
 const COUNTERS: Instruction = Instruction::PutRememberedPermanentCounters {
     kind: CounterKind::PlusOne,
-    amount: 2,
+    amount: AmountValue::Fixed(2),
 };
 const LIFELINK: Instruction = Instruction::GrantRememberedCreatures(Keywords::LIFELINK);
 const DESTROY: Instruction = Instruction::DestroyCreaturesWithPowerAtMost(2);
@@ -15,7 +15,7 @@ const RECOVER: Instruction = Instruction::ChooseObjects {
     kind: EffectChoiceKind::ReturnUpToGraveyardToHand { kinds: 1 },
     players: PlayerSet::Controller,
     filter: SacrificeFilter::CREATURE,
-    amount: 2,
+    amount: AmountValue::Fixed(2),
     optional_skip: Some(0),
 };
 const SACRIFICE: Instruction = Instruction::SacrificeGreatestPower;

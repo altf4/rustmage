@@ -4,7 +4,8 @@ const ATTACK_MODES: &[SpellMode] = &[
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateTokensAttacking {
             token: Card(5285),
-            amount: 1,
+            amount: AmountValue::Fixed(1),
+            tapped: true,
         }],
     },
     SpellMode {

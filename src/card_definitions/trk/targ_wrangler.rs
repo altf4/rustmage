@@ -9,16 +9,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::SourceAttackedThisTurn,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::Sacrifice,
-            players: PlayerSet::Controller,
-            filter: SacrificeFilter {
+        program: &[Instruction::sacrifice(
+            PlayerSet::Controller,
+            SacrificeFilter {
                 nonland: true,
                 ..SacrificeFilter::ANY
             },
-            amount: 1,
-            optional_skip: None,
-        }],
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

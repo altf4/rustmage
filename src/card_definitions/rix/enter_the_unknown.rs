@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::creature_you_control()),
         &[
             Instruction::Explore(Subject::Targets),
-            Instruction::AdditionalLandPlays(1),
+            Instruction::AdditionalLandPlays(AmountValue::Fixed(1)),
         ],
     ),
     ..CardRules::EMPTY

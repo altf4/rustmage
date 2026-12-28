@@ -21,7 +21,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopPlayScaled {
+        program: &[Instruction::ExileTopPlay {
+            player: PlayerSet::Controller,
             amount: AmountValue::SourcePower,
             next_turn: false,
         }],

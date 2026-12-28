@@ -4,20 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
         }),
         &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Targeted,
-                filter: SacrificeFilter::ARTIFACT,
-                amount: 1,
-                optional_skip: None,
-            },
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Targeted,
-                filter: SacrificeFilter::LAND,
-                amount: 1,
-                optional_skip: None,
-            },
+            Instruction::sacrifice(PlayerSet::Targeted, SacrificeFilter::ARTIFACT, 1),
+            Instruction::sacrifice(PlayerSet::Targeted, SacrificeFilter::LAND, 1),
             Instruction::damage(2),
         ],
     ),

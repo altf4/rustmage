@@ -6,13 +6,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
             opponent_only: false,
         })),
-        program: &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::Sacrifice,
-            players: PlayerSet::Targeted,
-            filter: SacrificeFilter::CREATURE,
-            amount: 1,
-            optional_skip: None,
-        }],
+        program: &[Instruction::sacrifice(
+            PlayerSet::Targeted,
+            SacrificeFilter::CREATURE,
+            1,
+        )],
     }],
     activated: &[],
     enters: Counters {

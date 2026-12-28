@@ -4,7 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::EnsureJaceToken, Instruction::EmpowerJace(5)],
+        program: &[
+            Instruction::EnsureJaceToken,
+            Instruction::EmpowerJace(AmountValue::Fixed(5)),
+        ],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,
@@ -34,13 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: Some(-2),
         },
         program: &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter::CREATURE,
-                amount: 1,
-                optional_skip: Some(1),
-            },
+            Instruction::may_sacrifice(SacrificeFilter::CREATURE, 1),
             Instruction::create_tokens(Card(5239), 1),
         ],
     }],

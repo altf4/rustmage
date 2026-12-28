@@ -29,7 +29,8 @@ const PUT_ATTACKING: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateTokensAttacking {
             token: SMALL_TOKEN,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
+            tapped: true,
         }],
     }],
     ..CardRules::EMPTY

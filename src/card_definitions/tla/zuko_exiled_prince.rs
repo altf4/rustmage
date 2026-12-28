@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::AddCombatRed(3)],
+        program: &[Instruction::AddCombatRed(AmountValue::Fixed(3))],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -26,10 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::ExileTopPlay {
-            amount: 1,
-            next_turn: false,
-        }],
+        program: &[Instruction::exile_and_play_this_turn(1)],
         sorcery: false,
         once_per_turn: false,
     }],

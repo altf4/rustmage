@@ -26,9 +26,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::CombatDamageToController,
             targets: TargetPlan::NONE,
-            program: &[Instruction::RemoveCounter {
+            program: &[Instruction::RemoveCountersOfKind {
                 subject: Subject::Source,
                 kind: CounterKind::Indestructible,
+                amount: AmountValue::Fixed(1),
             }],
         },
     ],

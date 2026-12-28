@@ -12,9 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamageToEventObjectScaled(AmountValue::Fixed(
-                1,
-            ))],
+            program: &[Instruction::DamageToEventObject {
+                amount: AmountValue::Fixed(1),
+                remember_subtype: None,
+            }],
         },
     ],
     ..CardRules::EMPTY

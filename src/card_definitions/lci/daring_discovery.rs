@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 keywords: Keywords::CANT_BLOCK,
             },
-            Instruction::Discover(4),
+            Instruction::Discover(AmountValue::Fixed(4)),
         ],
     ),
     ..CardRules::EMPTY

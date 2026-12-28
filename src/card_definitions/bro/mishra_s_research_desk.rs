@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::ExileTopChoosePlay {
-                amount: 2,
+                amount: AmountValue::Fixed(2),
                 next_turn: true,
             }],
             guard: ActivationGuard::Always,

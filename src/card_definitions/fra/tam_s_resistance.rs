@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::VIGILANCE,
             },
             Instruction::EnsureJaceToken,
-            Instruction::EmpowerJace(4),
+            Instruction::EmpowerJace(AmountValue::Fixed(4)),
         ],
     ),
     extras: &CardExtras {

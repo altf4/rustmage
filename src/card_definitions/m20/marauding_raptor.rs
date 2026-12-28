@@ -18,9 +18,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::OtherCreatureEntersYou,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DamageToEventObjectRememberSubtype {
-                amount: 2,
-                subtype: "Dinosaur",
+            Instruction::DamageToEventObject {
+                amount: AmountValue::Fixed(2),
+                remember_subtype: Some("Dinosaur"),
             },
             Instruction::IfDealtDamageToRememberedPermanent { skip: 1 },
             Instruction::grow(Subject::Source, 2, 0),

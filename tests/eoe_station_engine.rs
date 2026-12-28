@@ -95,9 +95,10 @@ const SHIP: CardRules = CardRules {
 const REMOVE_CHARGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::RemoveCounter {
+        &[Instruction::RemoveCountersOfKind {
             subject: Subject::Targets,
             kind: CounterKind::Charge,
+            amount: AmountValue::Fixed(1),
         }],
     ),
     ..CardRules::EMPTY

@@ -39,9 +39,10 @@ fn non_gnome_attack_group_creates_scaled_attackers_from_live_or_departure_counte
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
-                Instruction::CreateTokensAttackingScaled {
+                Instruction::CreateTokensAttacking {
                     token: GNOME,
                     amount: AmountValue::SourceCounterQuantity(CounterKind::PlusOne),
+                    tapped: true,
                 },
             ],
         }],

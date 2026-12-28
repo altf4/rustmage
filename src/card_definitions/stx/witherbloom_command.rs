@@ -25,7 +25,7 @@ const RECOVER: Instruction = Instruction::ChooseObjects {
     kind: EffectChoiceKind::ReturnGraveyardToHand { kinds: 2 },
     players: PlayerSet::Controller,
     filter: SacrificeFilter::LAND,
-    amount: 1,
+    amount: AmountValue::Fixed(1),
     optional_skip: None,
 };
 const WEAKEN: Instruction = Instruction::grow(Subject::Targets, -3, -1);

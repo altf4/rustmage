@@ -6,7 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::IfSneakPaid { skip: 2 },
             Instruction::CreateTokensAttacking {
                 token: Card(5491),
-                amount: 3,
+                amount: AmountValue::Fixed(3),
+                tapped: true,
             },
             Instruction::Skip(1),
             Instruction::create_tokens(Card(5491), 3),

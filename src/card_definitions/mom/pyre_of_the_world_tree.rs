@@ -23,10 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kinds: 2,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopPlay {
-            amount: 1,
-            next_turn: false,
-        }],
+        program: &[Instruction::exile_and_play_this_turn(1)],
     }],
     ..CardRules::EMPTY
 };

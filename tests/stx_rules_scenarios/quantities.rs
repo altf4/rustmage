@@ -24,11 +24,11 @@ const MAKE: CardRules = CardRules {
                 amount: AmountValue::Fixed(1),
                 tapped: false,
             },
-            Instruction::PutRememberedPermanentCountersScaled {
+            Instruction::PutRememberedPermanentCounters {
                 kind: CounterKind::Book,
                 amount: AmountValue::Stat(StatValue::GraveyardCards),
             },
-            Instruction::PutRememberedPermanentCountersScaled {
+            Instruction::PutRememberedPermanentCounters {
                 kind: CounterKind::Study,
                 amount: AmountValue::ControllerLibrarySize,
             },

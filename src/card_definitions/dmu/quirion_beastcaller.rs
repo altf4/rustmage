@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min: 0,
                 max: usize::MAX,
             }),
-            program: &[Instruction::DistributeCountersScaled {
+            program: &[Instruction::DistributeCounters {
                 total: AmountValue::SourceCounterQuantity(CounterKind::PlusOne),
                 kind: CounterKind::PlusOne,
             }],

@@ -38,7 +38,7 @@ const DISCOVER: CardRules = CardRules {
         once_per_turn: false,
         sorcery: false,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Discover(2)],
+        program: &[Instruction::Discover(AmountValue::Fixed(2))],
     }],
     ..CardRules::EMPTY
 };

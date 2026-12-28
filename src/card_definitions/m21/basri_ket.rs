@@ -60,9 +60,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensAttackingScaled {
+        program: &[Instruction::CreateTokensAttacking {
             token: Card(5318),
             amount: AmountValue::DeclaredAttackerCount,
+            tapped: true,
         }],
     }],
     ..CardRules::EMPTY

@@ -38,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 cost: generic(4),
                 skip: 1,
             },
-            Instruction::Discover(4),
+            Instruction::Discover(AmountValue::Fixed(4)),
         ],
     }],
     ..CardRules::EMPTY

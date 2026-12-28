@@ -5,13 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec::NONE),
         program: &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter::LAND,
-                amount: 1,
-                optional_skip: Some(1),
-            },
+            Instruction::may_sacrifice(SacrificeFilter::LAND, 1),
             Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 2, true)),
         ],
     }],

@@ -37,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::GrowEquippedOrControlledNamedByHand("Vecna"),
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             players: PlayerSet::Controller,
             filter: SacrificeFilter::CREATURE,
             optional_skip: None,

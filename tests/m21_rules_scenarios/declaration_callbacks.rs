@@ -47,9 +47,10 @@ const DECLARATION_CALLBACKS: CardRules = CardRules {
         },
     ],
     triggers: &[
-        delayed(&[Instruction::CreateTokensAttackingScaled {
+        delayed(&[Instruction::CreateTokensAttacking {
             token: SOLDIER,
             amount: AmountValue::DeclaredAttackerCount,
+            tapped: true,
         }]),
         delayed(&[Instruction::put_counters(
             Subject::Entering,

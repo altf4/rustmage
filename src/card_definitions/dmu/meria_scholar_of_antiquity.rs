@@ -38,7 +38,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 additional: Some(artifact_taps(2)),
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::ExileTopPlayScaled {
+            program: &[Instruction::ExileTopPlay {
+                player: PlayerSet::Controller,
                 amount: AmountValue::Fixed(1),
                 next_turn: false,
             }],

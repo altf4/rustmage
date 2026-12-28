@@ -6,7 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::lose_life(1),
             Instruction::Endure {
-                amount: 1,
+                recipient: EndureRecipient::Source,
+                amount: AmountValue::Fixed(1),
                 token: Card(5243),
             },
         ],

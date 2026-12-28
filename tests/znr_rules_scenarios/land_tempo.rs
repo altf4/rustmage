@@ -11,12 +11,15 @@ const LITHOFORM: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::SacrificeAndCount {
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::SacrificeAndCount,
+                players: PlayerSet::Controller,
                 filter: CONTROLLED_LANDS,
                 amount: AmountValue::ChosenX,
+                optional_skip: None,
             },
             Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
-            Instruction::AdditionalLandPlaysScaled(AmountValue::ChosenX),
+            Instruction::AdditionalLandPlays(AmountValue::ChosenX),
             Instruction::ControlledLandsEnterTappedUntilCleanup,
         ],
     ),

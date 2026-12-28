@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::ExileAllCreaturesCount,
             Instruction::EnsureJaceToken,
-            Instruction::EmpowerJaceScaled(AmountValue::MovedCount),
+            Instruction::EmpowerJace(AmountValue::MovedCount),
         ],
     ),
     ..CardRules::EMPTY

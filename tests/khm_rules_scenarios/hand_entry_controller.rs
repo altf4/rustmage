@@ -15,7 +15,7 @@ const EXILE_THEN_OFFER: CardRules = CardRules {
                 },
                 players: PlayerSet::TargetController,
                 filter: SacrificeFilter::ANY,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(0),
             },
         ],

@@ -28,7 +28,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopPlayScaled {
+        program: &[Instruction::ExileTopPlay {
+            player: PlayerSet::Controller,
             amount: AmountValue::DamageEventAmount,
             next_turn: true,
         }],

@@ -1890,20 +1890,6 @@ impl Game {
                 panic!("scaled division requires one homogeneous target group");
             }
         }
-        if item.kind == StackKind::Spell
-            && item
-                .source
-                .or_rollback("spell has source")
-                .card
-                .targets_up_to_x()
-        {
-            let TargetPlan::Single(mut spec) = plan else {
-                panic!("X target maximum requires one homogeneous target group")
-            };
-            assert_eq!(spec.min, 0);
-            spec.max = usize::try_from(item.x.unwrap_or(0)).unwrap_or(usize::MAX);
-            return TargetPlan::Single(spec);
-        }
         if let TargetPlan::Single(mut spec) = plan {
             let ability_origin = Some(item.source_ability_origin);
             match spec.rule {
@@ -2014,7 +2000,6 @@ impl Game {
         let plan = if dynamic
             || item.chosen_x_division_amount().is_some()
             || self.exact_x_target_group(item).is_some()
-            || item.source.is_some_and(|s| s.card.targets_up_to_x())
             || a.declares_target_value_x()
         {
             self.target_spec(item)

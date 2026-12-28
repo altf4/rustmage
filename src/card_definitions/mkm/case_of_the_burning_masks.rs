@@ -43,7 +43,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::ExileTopChoosePlay {
-            amount: 3,
+            amount: AmountValue::Fixed(3),
             next_turn: false,
         }],
         sorcery: false,

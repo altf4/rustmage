@@ -32,9 +32,10 @@ const CALLBACK: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamageToEventObjectScaled(AmountValue::Stat(
-            StatValue::AllAttackingCreatures,
-        ))],
+        program: &[Instruction::DamageToEventObject {
+            amount: AmountValue::Stat(StatValue::AllAttackingCreatures),
+            remember_subtype: None,
+        }],
     }],
     ..CardRules::EMPTY
 };

@@ -8,7 +8,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::RememberCount(AmountValue::Fixed(0)),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeAndCount,
                 players: PlayerSet::Active,
@@ -17,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     tokens: Some(false),
                     ..SacrificeFilter::ANY
                 },
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::IfAmountAtLeast {

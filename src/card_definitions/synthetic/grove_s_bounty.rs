@@ -6,14 +6,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: usize::MAX,
         }),
-        &[Instruction::DistributeCountersX {
+        &[Instruction::DistributeCounters {
+            total: AmountValue::ChosenX,
             kind: CounterKind::PlusOne,
         }],
     ),
     extras: &CardExtras {
         adventure_parent: Some(Card(1294)),
         x_symbols: 1,
-        targets_up_to_x: true,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

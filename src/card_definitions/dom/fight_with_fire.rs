@@ -4,7 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::IfKicked { skip: 3 },
             Instruction::SelectGroup(1),
-            Instruction::DamageDivided { total: 10 },
+            Instruction::DamageDivided {
+                total: AmountValue::Fixed(10),
+                remember_creatures: false,
+            },
             Instruction::Skip(1),
             Instruction::damage(5),
         ],

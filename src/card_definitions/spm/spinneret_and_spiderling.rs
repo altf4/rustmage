@@ -17,7 +17,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SourceDealtDamageAtLeast(4),
             targets: TargetPlan::NONE,
-            program: &[Instruction::ExileTopPlayScaled {
+            program: &[Instruction::ExileTopPlay {
+                player: PlayerSet::Controller,
                 amount: AmountValue::Fixed(1),
                 next_turn: true,
             }],

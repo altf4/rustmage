@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileControlled,
                 players: PlayerSet::Targeted,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
                 filter: SacrificeFilter::CREATURE,
             }],
@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileControlled,
                 players: PlayerSet::Targeted,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
                 filter: SacrificeFilter {
                     kinds: 32,

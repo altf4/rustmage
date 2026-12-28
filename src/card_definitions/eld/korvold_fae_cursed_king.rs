@@ -5,16 +5,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEntersOrAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Controller,
-                amount: 1,
-                optional_skip: None,
-                filter: SacrificeFilter {
+            program: &[Instruction::sacrifice(
+                PlayerSet::Controller,
+                SacrificeFilter {
                     other: true,
                     ..SacrificeFilter::ANY
                 },
-            }],
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::Sacrificed {

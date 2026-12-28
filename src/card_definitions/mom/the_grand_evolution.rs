@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max: 7,
             }),
             program: &[Instruction::DistributeCounters {
-                total: 7,
+                total: AmountValue::Fixed(7),
                 kind: CounterKind::PlusOne,
             }],
         },

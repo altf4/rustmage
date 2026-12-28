@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Exile the top two cards of your library. Until the end of your next turn, you may play those cards.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::ExileTopPlay {
-                amount: 2,
-                next_turn: true,
-            }],
+            program: &[Instruction::exile_and_play_through_next_turn(2)],
         },
         SpellMode {
             text: "Up to two target creatures each get +2/+1 until end of turn.",

@@ -32,7 +32,7 @@ const HAND: CardRules = CardRules {
             kind: EffectChoiceKind::ExileFromHand,
             players: PlayerSet::Controller,
             filter: SacrificeFilter::ANY,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
         }],
     ),

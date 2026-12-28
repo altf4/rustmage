@@ -61,11 +61,11 @@ fn graveyard_forms(audit: &mut Audit) {
     use Instruction::*;
     const TOP_LAND: CardRules = spell(&[
         Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
-        ChooseObjects {
+        Instruction::ChooseObjects {
             kind: EffectChoiceKind::PutOwnedGraveyardCardOnTop { kinds: 2 },
             players: PlayerSet::Controller,
             filter: SacrificeFilter::ANY,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: Some(0),
         },
     ]);
@@ -154,7 +154,7 @@ fn greatest_mana_value_return(audit: &mut Audit) {
             kind: EffectChoiceKind::ReturnGreatestManaValueNonlandToHand,
             players: PlayerSet::Opponent,
             filter: SacrificeFilter::ANY,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
         },
         Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),

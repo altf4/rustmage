@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             },
             players: PlayerSet::Targeted,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
             filter: SacrificeFilter::ANY,
         }],

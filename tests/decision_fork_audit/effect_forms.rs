@@ -71,11 +71,11 @@ fn choose_amassed_army(audit: &mut Audit) {
 }
 
 fn return_tapped_permanent(audit: &mut Audit) {
-    const RETURN: CardRules = spell(&[ChooseObjects {
+    const RETURN: CardRules = spell(&[Instruction::ChooseObjects {
         kind: EffectChoiceKind::ReturnTappedPermanentToHand,
         players: PlayerSet::Controller,
         filter: SacrificeFilter::LAND,
-        amount: 1,
+        amount: AmountValue::Fixed(1),
         optional_skip: None,
     }]);
     let mut t = Deal::new(&["Opt", "Zagoth Triome"])
@@ -178,11 +178,11 @@ fn move_adventure_and_damage_ally(audit: &mut Audit) {
         ),
         ..CardRules::EMPTY
     };
-    const DAMAGE: CardRules = spell(&[ChooseObjects {
+    const DAMAGE: CardRules = spell(&[Instruction::ChooseObjects {
         kind: EffectChoiceKind::DamageChosenPermanent(2),
         players: PlayerSet::Controller,
         filter: SacrificeFilter::CREATURE,
-        amount: 1,
+        amount: AmountValue::Fixed(1),
         optional_skip: Some(0),
     }]);
     const ALLY: CardRules = opener(3, 3);
@@ -425,19 +425,23 @@ fn mixed_zones(audit: &mut Audit) {
 fn divide_and_pay(audit: &mut Audit) {
     const BODY: CardRules = opener(2, 2);
     const DIVIDE: CardRules = spell(&[
-        DistributeCountersAmongPermanentsScaled {
-            total: AmountValue::Fixed(2),
-            kind: CounterKind::PlusOne,
-            allow_zero: true,
-            filter: BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
+        Instruction::ChooseObjects {
+            kind: EffectChoiceKind::CounterDistribution {
+                kind: CounterKind::PlusOne,
+                filter: BattlefieldFilter {
+                    kinds: 1,
+                    relation: 0,
+                    nonland: false,
+                    tapped: None,
+                    without: Keywords::NONE,
+                    subtype: None,
+                    max_mana: u32::MAX,
+                },
             },
+            players: PlayerSet::Controller,
+            filter: SacrificeFilter::ANY,
+            amount: AmountValue::Fixed(2),
+            optional_skip: Some(0),
         },
         MayRemoveCounterFromControlledPermanent {
             bearer_kinds: 1,
@@ -719,11 +723,11 @@ fn choose_announced_graveyard_targets_to_keep(audit: &mut Audit) {
                 max: 4,
             }),
             &[
-                ChooseObjects {
+                Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ReturnUnchosenGraveyardTargetsToHand { group: 0 },
                     players: PlayerSet::Opponent,
                     filter: SacrificeFilter::ANY,
-                    amount: 2,
+                    amount: AmountValue::Fixed(2),
                     optional_skip: None,
                 },
                 ExileResolvingSpell,
@@ -770,11 +774,11 @@ fn choose_a_hand_card_or_permanent_to_exile(audit: &mut Audit) {
             sorcery: true,
             ..ability(&[
                 Instruction::draw(1),
-                ChooseObjects {
+                Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ExileFromHandOrControlledPermanent,
                     players: PlayerSet::Opponent,
                     filter: SacrificeFilter::ANY,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: None,
                 },
             ])

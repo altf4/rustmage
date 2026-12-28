@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::ANY,
-                amount: 4,
+                amount: AmountValue::Fixed(4),
                 optional_skip: Some(1),
             },
             Instruction::search(SearchSpec::to_battlefield(

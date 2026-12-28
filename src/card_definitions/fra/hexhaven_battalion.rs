@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::create_tokens(Card(5298), 3),
             Instruction::EnsureJaceToken,
-            Instruction::EmpowerJace(2),
+            Instruction::EmpowerJace(AmountValue::Fixed(2)),
         ],
     ),
     activated: &[ActivatedAbility {

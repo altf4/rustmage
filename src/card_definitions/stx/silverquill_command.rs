@@ -22,13 +22,8 @@ const FLY: Instruction = Instruction::GrantKeywords {
 };
 const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(1));
 const LOSE: Instruction = Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1));
-const SACRIFICE: Instruction = Instruction::ChooseObjects {
-    kind: EffectChoiceKind::Sacrifice,
-    players: PlayerSet::Targeted,
-    filter: SacrificeFilter::CREATURE,
-    amount: 1,
-    optional_skip: None,
-};
+const SACRIFICE: Instruction =
+    Instruction::sacrifice(PlayerSet::Targeted, SacrificeFilter::CREATURE, 1);
 const SECOND: Instruction = Instruction::SelectGroup(1);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[

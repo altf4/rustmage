@@ -6,7 +6,7 @@ use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
 const SPIRIT: Card = Card(5326);
-const ENDURE: &[Instruction] = &[Instruction::EndureScaled {
+const ENDURE: &[Instruction] = &[Instruction::Endure {
     recipient: EndureRecipient::Entering,
     amount: AmountValue::SourceTotalCounters,
     token: SPIRIT,
@@ -435,7 +435,7 @@ fn dynamic_source_endure_uses_the_sample_and_exact_source_for_each_outcome() {
                 generic: 1,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::EndureScaled {
+            program: &[Instruction::Endure {
                 recipient: EndureRecipient::Source,
                 amount: AmountValue::SourceTotalCounters,
                 token: SPIRIT,

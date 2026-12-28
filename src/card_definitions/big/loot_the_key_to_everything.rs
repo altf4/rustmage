@@ -22,7 +22,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::ExileTopPlayScaled {
+            program: &[Instruction::ExileTopPlay {
+                player: PlayerSet::Controller,
                 amount: AmountValue::Stat(StatValue::CardTypes(CountFilter {
                     zone: CountZone::Battlefield,
                     relation: 0,

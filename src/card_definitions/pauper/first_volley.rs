@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Creature),
         &[Instruction::DamageWithController {
             damage: 1,
-            controller_damage: 1,
+            controller_damage: AmountValue::Fixed(1),
         }],
     ),
     ..CardRules::EMPTY

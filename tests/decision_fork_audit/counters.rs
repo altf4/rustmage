@@ -69,8 +69,8 @@ fn distribution(audit: &mut Audit) {
                 min: 2,
                 max: 2,
             }),
-            &[DistributeCounters {
-                total: 100,
+            &[Instruction::DistributeCounters {
+                total: AmountValue::Fixed(100),
                 kind: CounterKind::PlusOne,
             }],
         ),

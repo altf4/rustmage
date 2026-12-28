@@ -16,11 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::SacrificeScaled {
-                players: PlayerSet::Opponent,
-                filter: SacrificeFilter::ANY,
-                amount: AmountValue::Fixed(1),
-            },
+            Instruction::sacrifice(PlayerSet::Opponent, SacrificeFilter::ANY, 1),
         ],
     }],
     ..CardRules::EMPTY

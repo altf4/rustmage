@@ -176,7 +176,7 @@ const RETURN_ENCHANTMENT: Instruction = Instruction::ChooseObjects {
     kind: EffectChoiceKind::ReturnGraveyardToHand { kinds: 32 },
     players: PlayerSet::Controller,
     filter: RETURN_FILTER,
-    amount: 1,
+    amount: AmountValue::Fixed(1),
     optional_skip: None,
 };
 
@@ -193,7 +193,7 @@ const RETURN_OR_UNLOCK: CardRules = CardRules {
                 kind: EffectChoiceKind::ReturnGraveyardToHand { kinds: 32 },
                 players: PlayerSet::Controller,
                 filter: RETURN_FILTER,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(1),
             },
             Instruction::Skip(3),

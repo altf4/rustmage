@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             origin: ActivationOrigin::Battlefield,
             targets: TargetPlan::NONE,
             program: &[Instruction::ExileTopChoosePlay {
-                amount: 2,
+                amount: AmountValue::Fixed(2),
                 next_turn: false,
             }],
             cycling: false,
@@ -77,9 +77,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamageToEventObjectScaled(AmountValue::Stat(
-            StatValue::AllAttackingCreatures,
-        ))],
+        program: &[Instruction::DamageToEventObject {
+            amount: AmountValue::Stat(StatValue::AllAttackingCreatures),
+            remember_subtype: None,
+        }],
     }],
     ..CardRules::EMPTY
 };

@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfBlocksOrBecomesBlockedByCreature,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamageToEventObject(1)],
+        program: &[Instruction::DamageToEventObject {
+            amount: AmountValue::Fixed(1),
+            remember_subtype: None,
+        }],
     }],
     ..CardRules::EMPTY
 };

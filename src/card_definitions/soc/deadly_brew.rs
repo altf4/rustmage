@@ -4,16 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::RememberOwnSacrifice,
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Each,
-                filter: SacrificeFilter {
+            Instruction::sacrifice(
+                PlayerSet::Each,
+                SacrificeFilter {
                     kinds: 1 | 64,
                     ..SacrificeFilter::ANY
                 },
-                amount: 1,
-                optional_skip: None,
-            },
+                1,
+            ),
             Instruction::RecoverAnotherPermanent,
         ],
     ),

@@ -83,7 +83,7 @@ const TEMPORARY: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::CreateTokensThenCleanup {
             token: Card::from_catalogue_id(5710),
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             attacking: true,
             cleanup: TokenCleanup::EndCombatSacrifice,
         }],

@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::HandToTop,
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::ANY,
-                amount: 2,
+                amount: AmountValue::Fixed(2),
                 optional_skip: None,
             },
         ],

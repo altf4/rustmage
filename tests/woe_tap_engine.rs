@@ -43,7 +43,7 @@ const OPPONENT_TAPS: CardRules = CardRules {
             kind: EffectChoiceKind::TapPermanents(1),
             players: PlayerSet::Opponent,
             filter: SacrificeFilter::CREATURE,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
         }],
     ),

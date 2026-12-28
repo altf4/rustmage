@@ -11,7 +11,7 @@ const SELECT: Instruction = Instruction::ChooseObjects {
     },
     players: PlayerSet::Controller,
     filter: SacrificeFilter::ARTIFACT_OR_CREATURE,
-    amount: 1,
+    amount: AmountValue::Fixed(1),
     optional_skip: None,
 };
 const COPY_TWICE: CardRules = CardRules {

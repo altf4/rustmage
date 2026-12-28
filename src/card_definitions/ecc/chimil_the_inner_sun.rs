@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Discover(5)],
+        program: &[Instruction::Discover(AmountValue::Fixed(5))],
     }],
     ..CardRules::EMPTY
 };

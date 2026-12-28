@@ -25,7 +25,7 @@ const CLOAK_PILE: CardRules = CardRules {
                 kind: EffectChoiceKind::ExileFaceUpDisguiseCreatures,
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::CREATURE,
-                amount: 0,
+                amount: AmountValue::Fixed(0),
                 optional_skip: None,
             },
             Instruction::CloakShuffledRememberedExile,

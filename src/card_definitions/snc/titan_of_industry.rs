@@ -13,19 +13,23 @@ const PLAYER: TargetSpec = TargetSpec::one(TargetRule::Player {
 });
 const GAIN: Instruction = Instruction::GainLife(PlayerSet::Targeted, AmountValue::Fixed(5));
 const RHINO: Instruction = Instruction::create_tokens(Card(7239), 1);
-const SHIELD: Instruction = Instruction::DistributeCountersAmongPermanentsScaled {
-    total: AmountValue::Fixed(1),
-    kind: CounterKind::Shield,
-    filter: BattlefieldFilter {
-        kinds: 1,
-        relation: 0,
-        nonland: false,
-        tapped: None,
-        without: Keywords::NONE,
-        subtype: None,
-        max_mana: u32::MAX,
+const SHIELD: Instruction = Instruction::ChooseObjects {
+    kind: EffectChoiceKind::CounterDistribution {
+        kind: CounterKind::Shield,
+        filter: BattlefieldFilter {
+            kinds: 1,
+            relation: 0,
+            nonland: false,
+            tapped: None,
+            without: Keywords::NONE,
+            subtype: None,
+            max_mana: u32::MAX,
+        },
     },
-    allow_zero: false,
+    players: PlayerSet::Controller,
+    filter: SacrificeFilter::ANY,
+    amount: AmountValue::Fixed(1),
+    optional_skip: None,
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
