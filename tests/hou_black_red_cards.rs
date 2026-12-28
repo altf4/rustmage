@@ -5,6 +5,7 @@ mod choices;
 mod combat;
 mod core;
 mod graveyard;
+mod reprints;
 
 const P: Player = Player::P0;
 const Q: Player = Player::P1;
