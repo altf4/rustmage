@@ -1,0 +1,61 @@
+{
+  "name": "Uncage the Menagerie",
+  "catalogue_id": 17520,
+  "oracle_id": "d2043685-f091-444f-9c35-d238afa24d7b",
+  "facts_sha256": "a01a5a23c7f4ad41ed5f8dbc82bc3d8f77ad3f4926b30d786eed15afed1988e7",
+  "physical_metadata_sha256": "601a3397f4f29bb48615958e5c0a8f8dd1ffb4b76e1a1878cb6d00fd781974cc",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/UncageTheMenagerie.java",
+  "java_sha256": "098e2f04b2f158c41de049055bc8688b6586598dc7027723026a47a681bece0e",
+  "xmage_dependencies": [
+    {
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/OneShotEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "9a6cf80e7a4e1469175b851daa10548a861b53cf7bb3b6d4658c983b82d63863"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutInHandEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "d627ed22804c7861e4c4eba4a79711c429ab9a5ca2a975c26a0e174eca75a97a"
+    },
+    {
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    },
+    {
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreatureCard.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "ee796c20588a1c0975306824c57d1c173bfa54b4afaf8c3526aaf32e15d02739"
+    },
+    {
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/ManaValuePredicate.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "d3da4263d5b58245e80ab5ed54f19bd8d0ca5ade58cb6360e49a40747c075262"
+    },
+    {
+      "path": "Mage/src/main/java/mage/target/common/TargetCardWithDifferentNameInLibrary.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "9b476ca557a122039f3b6e71a99683785f4ca8242e526d0f0434f827644ae9b0"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "bc4aa918-53b9-4177-a859-f5a8eff09fe5",
+    "set": "hou",
+    "collector_number": "137",
+    "uri": "https://scryfall.com/card/hou/137/uncage-the-menagerie?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/bc4aa918-53b9-4177-a859-f5a8eff09fe5",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "226a15e89279e73beaeb9f3cd8ffada6794f6d20eecc94f44dd1d541922147f6"
+  },
+  "complete": false,
+  "rules_tests": "tests/hou_green_gold_cards.rs::uncage_the_menagerie_restricts_exact_x_and_distinct_names"
+}

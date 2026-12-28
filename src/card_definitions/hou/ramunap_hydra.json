@@ -1,0 +1,81 @@
+{
+  "name": "Ramunap Hydra",
+  "catalogue_id": 17499,
+  "oracle_id": "a2dadaf5-eaa1-4c43-9e21-bb2334ceb918",
+  "facts_sha256": "9f9289dd7ad48ac1ff312bb46adc24f3ef48e4bd78bbf64ca9395a97f9fa8462",
+  "physical_metadata_sha256": "c9f13a2a34b450981b4c513160ddca7704d6890c4688040567cc44f89958ed57",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RamunapHydra.java",
+  "java_sha256": "ea804028b94831ece6756bbd93075d1e1d8c7c8c7e0d5ce4ddfe0a427928d50f",
+  "xmage_dependencies": [
+    {
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/condition/common/CardsInControllerGraveyardCondition.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "e166edec7baa8ef4ba55eb826264e0dbaee21891cd2928ffcd8add99d06c5bce"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/condition/common/DesertControlledOrGraveyardCondition.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "a9098134c784a3b7fde4151bc4ef7a613247baaf0c35a68779516afba5f3aff2"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/WhileConditionContinuousEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "0d3c211d3af56f5b579160ce5164c1f50c658f50387a2d513351d75cda7b2c66"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostSourceWhileControlsEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "220c3afe434a0f094aa899dcfb304a657c223303cdb43f16e06288becb1c04d0"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReachAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "99cf1067899dff68c26a4d403159b7f70653df59b029831c5b4979f4e2afc559"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    },
+    {
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "953f3722-2126-4eb3-a3d8-cff4b0703a9c",
+    "set": "hou",
+    "collector_number": "130",
+    "uri": "https://scryfall.com/card/hou/130/ramunap-hydra?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/953f3722-2126-4eb3-a3d8-cff4b0703a9c",
+    "type_line": "Creature — Snake Hydra",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "41019c51cff6833719e45a5d7eeaf6465ee7a1798fb9bd9f5ed50d04f5f90823"
+  },
+  "complete": false,
+  "rules_tests": "tests/hou_green_gold_cards.rs::ramunap_excavator_moves_the_desert_condition_without_granting_extra_land_plays"
+}

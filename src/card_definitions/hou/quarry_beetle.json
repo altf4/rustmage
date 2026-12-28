@@ -1,0 +1,51 @@
+{
+  "name": "Quarry Beetle",
+  "catalogue_id": 17497,
+  "oracle_id": "fff66029-24bb-4354-a650-99a205fd168f",
+  "facts_sha256": "9f82fceedf29115ff549fa312bea77e6c17d1497f9966e807bf9e4727cc147ce",
+  "physical_metadata_sha256": "2e938dc5ae1e1b7ec95aef0045d5b2a702d63e173457a585ec1ea832e888febe",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/q/QuarryBeetle.java",
+  "java_sha256": "d6b3e2279b69709338cdf767f075cda03dd651e0b1cb6a1d05f1e06ca0556388",
+  "xmage_dependencies": [
+    {
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardToBattlefieldTargetEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "abe66ed520da230ceeb0b52a5f89f86e188e49e6606da66ff0f83b2d55747287"
+    },
+    {
+      "path": "Mage/src/main/java/mage/filter/common/FilterLandCard.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "e9e31535856250c875e2036b551236be506dd0b4229c3e7a4f3f4f639ac257df"
+    },
+    {
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "69e11478-bfc7-4bcc-b65c-dc2d4449e99f",
+    "set": "hou",
+    "collector_number": "127",
+    "uri": "https://scryfall.com/card/hou/127/quarry-beetle?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/69e11478-bfc7-4bcc-b65c-dc2d4449e99f",
+    "type_line": "Creature — Insect",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "5f8efebe67e143b162c4bdff1822008f0b4c830db0a7b651a550eb248296f4ba"
+  },
+  "complete": false,
+  "rules_tests": "tests/hou_green_gold_cards.rs::quarry_beetle_offers_an_independent_optional_return_of_a_targeted_land"
+}

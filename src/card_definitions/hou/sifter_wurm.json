@@ -1,0 +1,46 @@
+{
+  "name": "Sifter Wurm",
+  "catalogue_id": 17513,
+  "oracle_id": "ed36b1f6-2922-46a9-b48d-b9ebedb9a142",
+  "facts_sha256": "56d2c95a9009df7711feb1133b195e008a93ff827bab1c8e9d4862fd2278eb7b",
+  "physical_metadata_sha256": "f39fd50d215a938f55c9130071503fd2b1fac855eb2e34c6214de55fa80419fe",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SifterWurm.java",
+  "java_sha256": "005a12498e08e0299e548d00081c2dcb1205ad33183a2d6ce29e757b933b0d8c",
+  "xmage_dependencies": [
+    {
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/OneShotEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "9a6cf80e7a4e1469175b851daa10548a861b53cf7bb3b6d4658c983b82d63863"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "5dbaf7e3-e2fc-4399-aa83-c13df43008a0",
+    "set": "hou",
+    "collector_number": "135",
+    "uri": "https://scryfall.com/card/hou/135/sifter-wurm?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5dbaf7e3-e2fc-4399-aa83-c13df43008a0",
+    "type_line": "Creature — Wurm",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "6385dffe38027c2d18cce3bb59fcc07942d6e3102c3143c0c6e9e560df65528c"
+  },
+  "complete": false,
+  "rules_tests": "tests/hou_green_gold_cards.rs::sifter_wurm_scries_before_it_reveals_a_combined_split_mana_value"
+}

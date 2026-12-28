@@ -1,0 +1,36 @@
+{
+  "name": "Ramunap Excavator",
+  "catalogue_id": 17498,
+  "oracle_id": "4f819ba4-52ef-4fdd-8e4c-5ae3b2f44db5",
+  "facts_sha256": "491503af3b562c3c5813282b5740bd8c84f7c335d4fa15e54fd9a2d8b7af7610",
+  "physical_metadata_sha256": "97b72c67efe28eee830078d8ed09e377f19b19aad0acf09a4d13804ef73ca395",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RamunapExcavator.java",
+  "java_sha256": "7857f52cb26450e651b1e054246e25fafb5b0b2a74ea8cbd5891925017fd6869",
+  "xmage_dependencies": [
+    {
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ruleModifying/PlayFromGraveyardControllerEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "72cc948dd1f65f347eb25cc2f8b19dab87326c3aa0ae77945c2fd4b6e142c6a4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "90a54d18-8403-441d-a115-ee462fabdabb",
+    "set": "hou",
+    "collector_number": "129",
+    "uri": "https://scryfall.com/card/hou/129/ramunap-excavator?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/90a54d18-8403-441d-a115-ee462fabdabb",
+    "type_line": "Creature — Snake Cleric",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "1b0f605613678baf4d5b39c840009061823b7db0cf8620695622eeda8c8c0e25"
+  },
+  "complete": false,
+  "rules_tests": "tests/hou_green_gold_cards.rs::ramunap_excavator_moves_the_desert_condition_without_granting_extra_land_plays"
+}

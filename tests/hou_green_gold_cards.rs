@@ -220,7 +220,10 @@ fn reason_orders_three_and_believe_privately_enters_the_exact_top_creature() {
     ] {
         act(&mut game, Action::ArrangeLibrary { card, destination });
     }
-    assert_eq!(game.top_library_card(p), Some(creature));
+    assert_eq!(
+        game.state.players[p.index()].library.last(),
+        Some(&creature)
+    );
     cast_half(&mut game, card, SplitHalf::Right, &[]);
     pass_pair(&mut game);
     assert!(game.observe(p.other()).library_selection.is_none());
@@ -569,4 +572,343 @@ fn scarab_god_samples_zombies_copies_a_creature_and_returns_at_end_step() {
     game.prepare_triggers();
     settle(&mut game);
     assert_eq!(game.object_view(god).zone, Zone::Hand);
+}
+
+#[test]
+fn devotee_and_river_hoopoe_offer_repeatable_instant_speed_abilities() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let devotee = put(&mut game, player, "Devotee of Strength", Zone::Battlefield);
+    let hoopoe = put(&mut game, player, "River Hoopoe", Zone::Battlefield);
+    let other = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    game.state.players[player.index()].mana = [4; 6];
+    activate(&mut game, devotee, 0, &[Target::Card(other)]);
+    activate(&mut game, devotee, 0, &[Target::Card(devotee)]);
+    game.state.players[player.index()].mana = [4; 6];
+    activate(&mut game, hoopoe, 0, &[]);
+    settle(&mut game);
+    assert_eq!(stats(&game, other), (4, 4));
+    assert_eq!(stats(&game, devotee), (5, 4));
+    assert_eq!(stats(&game, hoopoe), (1, 3));
+    assert!(game.keywords(hoopoe).contains(Keywords::FLYING));
+    assert_eq!(game.state.players[player.index()].life, 22);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+}
+
+#[test]
+fn dune_diviner_uses_an_untapped_desert_separately_from_its_mana() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let diviner = put(&mut game, player, "Dune Diviner", Zone::Battlefield);
+    let desert = put(
+        &mut game,
+        player,
+        "Desert of the Indomitable",
+        Zone::Battlefield,
+    );
+    let other_desert = put(
+        &mut game,
+        player.other(),
+        "Desert of the Indomitable",
+        Zone::Battlefield,
+    );
+    game.state.objects[diviner as usize].summoning_sick = true;
+    game.state.players[player.index()].mana = [0; 6];
+    let announce = Action::AnnounceActivate {
+        card: diviner,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    reject(&mut game, announce);
+    let land = put(&mut game, player, "Forest", Zone::Battlefield);
+    act(&mut game, announce);
+    let desert_ref = game.object_ref(desert);
+    act(
+        &mut game,
+        Action::ChooseAdditionalCost { object: desert_ref },
+    );
+    act(&mut game, Action::TapMana { card: land });
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.object_view(desert).tapped);
+    assert!(game.object_view(land).tapped);
+    assert!(!game.object_view(other_desert).tapped);
+    assert!(!game.object_view(diviner).tapped);
+    assert_eq!(game.state.players[player.index()].life, 21);
+}
+
+#[test]
+fn hour_of_promise_counts_its_two_new_tapped_deserts_before_creating_zombies() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Hour of Promise", Zone::Hand);
+    put(
+        &mut game,
+        player,
+        "Desert of the Indomitable",
+        Zone::Battlefield,
+    );
+    put(&mut game, player, "Desert of the True", Zone::Graveyard);
+    let first = put(&mut game, player, "Desert of the Glorified", Zone::Library);
+    let second = put(&mut game, player, "Desert of the Fervent", Zone::Library);
+    let bear = put(&mut game, player, "Bear Cub", Zone::Library);
+    cast(&mut game, spell, None);
+    pass_pair(&mut game);
+    reject(&mut game, Action::ChooseSearch { card: bear });
+    act(&mut game, Action::ChooseSearch { card: first });
+    let mut fewer = game.clone();
+    act(&mut fewer, Action::FinishSearch);
+    assert_eq!(fewer.controlled_token_ids(player).count(), 0);
+    act(&mut game, Action::ChooseSearch { card: second });
+    if game.legal_actions().contains(&Action::FinishSearch) {
+        act(&mut game, Action::FinishSearch);
+    }
+    assert!([first, second].iter().all(|&id| {
+        let view = game.object_view(id);
+        view.zone == Zone::Battlefield && view.tapped
+    }));
+    let zombies: Vec<_> = game.controlled_token_ids(player).collect();
+    assert_eq!(zombies.len(), 2);
+    assert!(zombies.iter().all(|&id| stats(&game, id) == (2, 2)));
+}
+
+#[test]
+fn majestic_myriarch_defines_its_power_and_snapshots_only_its_combat_donors() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let hero = put(&mut game, player, "Majestic Myriarch", Zone::Hand);
+    let donor = put(&mut game, player, "Warden of Evos Isle", Zone::Battlefield);
+    put(&mut game, player.other(), "Serra Angel", Zone::Battlefield);
+    assert_eq!(stats(&game, hero), (2, 2));
+    cast(&mut game, hero, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, hero), (4, 4));
+    game.begin_step(Step::BeginCombat);
+    game.prepare_triggers();
+    settle(&mut game);
+    assert!(game.keywords(hero).contains(Keywords::FLYING));
+    assert!(!game.keywords(hero).contains(Keywords::VIGILANCE));
+    game.state.players[player.index()].mana = [0, 1, 0, 0, 0, 0];
+    let bounce = put(&mut game, player, "Unsummon", Zone::Hand);
+    cast(&mut game, bounce, Some(Target::Card(donor)));
+    settle(&mut game);
+    assert_eq!(stats(&game, hero), (2, 2));
+    assert!(game.keywords(hero).contains(Keywords::FLYING));
+}
+
+#[test]
+fn pride_sovereign_grows_with_other_cats_and_exerts_for_lifelink_tokens() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let pride = put(&mut game, player, "Pride Sovereign", Zone::Battlefield);
+    put(&mut game, player, "Feral Prowler", Zone::Battlefield);
+    put(
+        &mut game,
+        player.other(),
+        "Feral Prowler",
+        Zone::Battlefield,
+    );
+    assert_eq!(stats(&game, pride), (3, 3));
+    activate(&mut game, pride, 0, &[]);
+    settle(&mut game);
+    let cats: Vec<_> = game.controlled_token_ids(player).collect();
+    assert_eq!(cats.len(), 2);
+    assert!(
+        cats.iter()
+            .all(|&cat| stats(&game, cat) == (1, 1)
+                && game.keywords(cat).contains(Keywords::LIFELINK))
+    );
+    assert_eq!(stats(&game, pride), (5, 5));
+    assert!(game.object_view(pride).tapped);
+    game.begin_step(Step::Cleanup);
+    game.finish_cleanup();
+    game.begin_step(Step::Cleanup);
+    game.finish_cleanup();
+    assert!(game.object_view(pride).tapped);
+}
+
+#[test]
+fn quarry_beetle_offers_an_independent_optional_return_of_a_targeted_land() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let beetle = put(&mut game, player, "Quarry Beetle", Zone::Hand);
+    let own = put(&mut game, player, "Forest", Zone::Graveyard);
+    let other = put(&mut game, player.other(), "Mountain", Zone::Graveyard);
+    cast(&mut game, beetle, None);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(other),
+        },
+    );
+    target(&mut game, Target::Card(own));
+    pass_pair(&mut game);
+    let mut decline = game.clone();
+    act(&mut decline, Action::ChooseOptional { accept: false });
+    assert_eq!(decline.object_view(own).zone, Zone::Graveyard);
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(stats(&game, beetle), (4, 5));
+    assert_eq!(game.object_view(own).zone, Zone::Battlefield);
+    assert!(!game.object_view(own).tapped);
+}
+
+#[test]
+fn ramunap_excavator_moves_the_desert_condition_without_granting_extra_land_plays() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let naga = put(&mut game, player, "Sidewinder Naga", Zone::Battlefield);
+    let hydra = put(&mut game, player, "Ramunap Hydra", Zone::Battlefield);
+    let first = put(
+        &mut game,
+        player,
+        "Desert of the Indomitable",
+        Zone::Graveyard,
+    );
+    let second = put(&mut game, player, "Desert of the Fervent", Zone::Graveyard);
+    put(
+        &mut game,
+        player.other(),
+        "Desert of the Glorified",
+        Zone::Battlefield,
+    );
+    let excavator = put(&mut game, player, "Ramunap Excavator", Zone::Hand);
+    assert_eq!(stats(&game, naga), (4, 2));
+    assert!(game.keywords(naga).contains(Keywords::TRAMPLE));
+    assert_eq!(stats(&game, hydra), (4, 4));
+    assert!(
+        game.keywords(hydra).contains(
+            Keywords::VIGILANCE
+                .union(Keywords::REACH)
+                .union(Keywords::TRAMPLE)
+        )
+    );
+    reject(&mut game, Action::PlayLand { card: first });
+    cast(&mut game, excavator, None);
+    settle(&mut game);
+    act(&mut game, Action::PlayLand { card: first });
+    assert_eq!(stats(&game, hydra), (5, 5));
+    assert_eq!(stats(&game, naga), (4, 2));
+    reject(&mut game, Action::PlayLand { card: second });
+    game.move_object(second, Zone::Exile);
+    assert_eq!(stats(&game, hydra), (4, 4));
+    game.move_object(first, Zone::Exile);
+    assert_eq!(stats(&game, hydra), (3, 3));
+    assert_eq!(stats(&game, naga), (3, 2));
+    assert!(!game.keywords(naga).contains(Keywords::TRAMPLE));
+}
+
+#[test]
+fn rhonass_last_stand_makes_the_snake_and_locks_only_its_next_land_untap() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Rhonas's Last Stand", Zone::Hand);
+    let forest = put(&mut game, player, "Forest", Zone::Battlefield);
+    let elf = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    let snakes: Vec<_> = game.controlled_token_ids(player).collect();
+    assert_eq!(snakes.len(), 1);
+    assert_eq!(stats(&game, snakes[0]), (5, 4));
+    assert!(!game.object_view(forest).tapped);
+    let late = put(&mut game, player, "Forest", Zone::Hand);
+    act(&mut game, Action::PlayLand { card: late });
+    for card in [forest, late, elf] {
+        act(&mut game, Action::TapMana { card });
+    }
+    game.begin_step(Step::Cleanup);
+    game.finish_cleanup();
+    game.begin_step(Step::Cleanup);
+    game.finish_cleanup();
+    assert!(game.object_view(forest).tapped);
+    assert!(game.object_view(late).tapped);
+    assert!(!game.object_view(elf).tapped);
+    game.begin_step(Step::Cleanup);
+    game.finish_cleanup();
+    game.begin_step(Step::Cleanup);
+    game.finish_cleanup();
+    assert!(!game.object_view(forest).tapped);
+    assert!(!game.object_view(late).tapped);
+}
+
+#[test]
+fn sifter_wurm_scries_before_it_reveals_a_combined_split_mana_value() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let wurm = put(&mut game, player, "Sifter Wurm", Zone::Hand);
+    let top = put(&mut game, player, "Rhonas's Last Stand", Zone::Library);
+    let high = put(&mut game, player, "Refuse // Cooperate", Zone::Library);
+    let forest = put(&mut game, player, "Forest", Zone::Library);
+    cast(&mut game, wurm, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    assert!(game.observe(player.other()).last_library_reveal.is_none());
+    for (card, destination) in [
+        (high, LibraryDestination::Top),
+        (top, LibraryDestination::Bottom),
+        (forest, LibraryDestination::Bottom),
+    ] {
+        act(&mut game, Action::ArrangeLibrary { card, destination });
+    }
+    assert_eq!(stats(&game, wurm), (7, 7));
+    assert!(game.keywords(wurm).contains(Keywords::TRAMPLE));
+    assert_eq!(
+        game.state.players[player.index()].library.last(),
+        Some(&high)
+    );
+    let reveal = game.observe(player.other()).last_library_reveal.unwrap();
+    assert_eq!(reveal.revealed.card, game.object_view(high).card);
+    assert_eq!(reveal.revealed.object, RevealedLibraryCard::FACE_ONLY);
+    assert_eq!(game.state.players[player.index()].life, 27);
+}
+
+#[test]
+fn tenacious_hunter_notices_opposing_creatures_and_loses_keywords_when_they_leave() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let hunter = put(&mut game, player, "Tenacious Hunter", Zone::Hand);
+    let witness = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    let grind = put(&mut game, player, "Grind // Dust", Zone::Hand);
+    let flags = Keywords::VIGILANCE.union(Keywords::DEATHTOUCH);
+    cast(&mut game, hunter, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, hunter), (4, 4));
+    assert!(!game.keywords(hunter).intersects(flags));
+    cast_half(&mut game, grind, SplitHalf::Left, &[Target::Card(witness)]);
+    settle(&mut game);
+    assert_eq!(game.counter_count(witness, CounterKind::MinusOne), 1);
+    assert!(game.keywords(hunter).contains(flags));
+    cast_half(&mut game, grind, SplitHalf::Right, &[Target::Card(witness)]);
+    settle(&mut game);
+    assert_eq!(game.object_view(witness).zone, Zone::Exile);
+    assert!(!game.keywords(hunter).intersects(flags));
+}
+
+#[test]
+fn uncage_the_menagerie_restricts_exact_x_and_distinct_names() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Uncage the Menagerie", Zone::Hand);
+    let first = put(&mut game, player, "Bear Cub", Zone::Library);
+    let duplicate = put(&mut game, player, "Bear Cub", Zone::Library);
+    let second = put(&mut game, player, "Quirion Dryad", Zone::Library);
+    let wrong = put(&mut game, player, "Llanowar Elves", Zone::Library);
+    let noncreature = put(&mut game, player, "Negate", Zone::Library);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::ChooseX { value: 2 });
+    pay(&mut game);
+    pass_pair(&mut game);
+    for card in [wrong, noncreature] {
+        reject(&mut game, Action::ChooseSearch { card });
+    }
+    act(&mut game, Action::ChooseSearch { card: first });
+    reject(&mut game, Action::ChooseSearch { card: duplicate });
+    assert!(game.observe(player.other()).search_choice.is_none());
+    act(&mut game, Action::ChooseSearch { card: second });
+    if game.legal_actions().contains(&Action::FinishSearch) {
+        act(&mut game, Action::FinishSearch);
+    }
+    assert_eq!(game.object_view(first).zone, Zone::Hand);
+    assert_eq!(game.object_view(second).zone, Zone::Hand);
+    assert_eq!(game.object_view(duplicate).zone, Zone::Library);
 }

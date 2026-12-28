@@ -1,0 +1,66 @@
+{
+  "name": "Hour of Promise",
+  "catalogue_id": 17485,
+  "oracle_id": "51ff3e53-90bb-41bf-80e4-bb3fd51d574a",
+  "facts_sha256": "f0b6ec13418339dc7692fa236c82ec1eacdd6ee1c8e7d8c5a98c0e6235185027",
+  "physical_metadata_sha256": "a559ed36970df144d01f91d0d9e88e3687d224e0a2e5f2cd3c7d96c0ac964d89",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HourOfPromise.java",
+  "java_sha256": "e675eca4b019815a124908c41bccc2924936b7027e7f6a106cf364935312b691",
+  "xmage_dependencies": [
+    {
+      "path": "Mage/src/main/java/mage/abilities/condition/common/PermanentsOnTheBattlefieldCondition.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "d4bb4e37ded82f75909b5acd27a92ddfad615ff3f1aa70c443e375fd5dd569e4"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalOneShotEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "f2c65781fd6b4afa9420ae66cad6d37dfa52e0bcfd6fb0ae6ad91ae6f3929c7c"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutInPlayEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "0bb9a67ad4f01956cd50eb190b2086d6d070c993cccbecece569b37726129394"
+    },
+    {
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    },
+    {
+      "path": "Mage/src/main/java/mage/filter/common/FilterLandCard.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "e9e31535856250c875e2036b551236be506dd0b4229c3e7a4f3f4f639ac257df"
+    },
+    {
+      "path": "Mage/src/main/java/mage/game/permanent/token/ZombieToken.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "5f597b5065b0c9b6edcef5cac9ca6a7a3018a1a7588ef4b983e700bc6a473e4d"
+    },
+    {
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "c5ee374f-31dc-4b2c-beba-431d5b1126d0",
+    "set": "hou",
+    "collector_number": "120",
+    "uri": "https://scryfall.com/card/hou/120/hour-of-promise?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c5ee374f-31dc-4b2c-beba-431d5b1126d0",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "af687cce18992086d713a4a646c72c693a9458484eb25e6e3e8bdd64f0f7e0f5"
+  },
+  "complete": false,
+  "rules_tests": "tests/hou_green_gold_cards.rs::hour_of_promise_counts_its_two_new_tapped_deserts_before_creating_zombies"
+}
