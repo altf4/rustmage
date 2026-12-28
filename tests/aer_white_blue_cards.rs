@@ -39,6 +39,14 @@ fn cast_free_from_hand(game: &mut Game, card: CardId) {
         act(game, Action::PayCosts { payment: [0; 6] });
     }
     assert_eq!(game.state.players[player.index()].mana, mana);
+    if matches!(game.state.pending, Pending::ResolutionCasts { .. }) {
+        assert!(
+            game.legal_actions()
+                .iter()
+                .all(|action| { !matches!(action, Action::CastFreeDuringResolution { .. }) })
+        );
+        act(game, Action::FinishResolutionCasts);
+    }
 }
 
 fn stats(game: &Game, card: CardId) -> (i128, i128) {
