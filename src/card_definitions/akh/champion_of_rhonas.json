@@ -1,0 +1,71 @@
+{
+  "name": "Champion of Rhonas",
+  "catalogue_id": 17662,
+  "oracle_id": "517502e4-4588-4327-b2c0-451f4531fecc",
+  "facts_sha256": "85d38171de9acd077b7c70c29b4dbf580359c966c937bb06cc3ae21eb2c0ceb2",
+  "physical_metadata_sha256": "e35685d6352fbced126219987e75cb2956252d82d86367b49c133082e37cdfef",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ChampionOfRhonas.java",
+  "java_sha256": "13702b87b98bf107d2c181eb06f6cba72d0e9fcad64ed0cc8c33b01f72ea72d8",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesExertSourceTriggeredAbility.java",
+      "sha256": "c4c4655e70a8c4aa7848c8c9f132230e6b980010ef8a98529ea488f2acaf75dc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PutCardFromHandOntoBattlefieldEffect.java",
+      "sha256": "60ead6e7cba07c849019361189b61b541490b8f4ec1bdda1e91b3315a673788a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ExertAbility.java",
+      "sha256": "a379ebd33134a8c726a15fe30faf25365c5802a2b276973e69e713735e75433f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/amonkhet-release-notes-2017-04-14",
+  "scryfall_reference": {
+    "scryfall_id": "b185b24d-ae33-48ca-966a-511627fdac6d",
+    "set": "akh",
+    "collector_number": "159",
+    "uri": "https://scryfall.com/card/akh/159/champion-of-rhonas?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b185b24d-ae33-48ca-966a-511627fdac6d",
+    "type_line": "Creature — Jackal Warrior",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aakh+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
+    "oracle_text_sha256": "916fa19aa12eab9ee57278dba8e81e5c82fdf90afccd0fd3decd9c272ddf4e01"
+  },
+  "complete": false,
+  "rules_tests": "tests/akh_green_gold_cards.rs::champion_and_watchful_naga_turn_exert_into_private_deploy_and_draw"
+}

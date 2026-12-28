@@ -1,0 +1,56 @@
+{
+  "name": "Scaled Behemoth",
+  "catalogue_id": 17702,
+  "oracle_id": "abb39d0e-bf11-4982-b06a-ca7be16bce2c",
+  "facts_sha256": "8122b3cc1da6e92db90b902c72d8dd820e937b42c2c72fdddad2f7b4d138ab4f",
+  "physical_metadata_sha256": "cd2e4be5ebe48686444b95277b7c1654eaa77e4a4c7be3de41393e0e64b2dd6a",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/ScaledBehemoth.java",
+  "java_sha256": "ba8b8dad968be7ec62320251f2f301ff9c48ed09611f147948df25de313e40bc",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HexproofAbility.java",
+      "sha256": "dd6ceb5e1dac42ece34947ba678be1057bf0f4ecc5e5eb24fc1995763954259a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/amonkhet-release-notes-2017-04-14",
+  "scryfall_reference": {
+    "scryfall_id": "5c05a60f-660a-42d3-82b3-06984366afb4",
+    "set": "akh",
+    "collector_number": "184",
+    "uri": "https://scryfall.com/card/akh/184/scaled-behemoth?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5c05a60f-660a-42d3-82b3-06984366afb4",
+    "type_line": "Creature — Crocodile",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=set&page=2&q=set%3Aakh+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
+    "oracle_text_sha256": "c4368931a6bfb4eda8ba006e6420a1466c621ccb96cbf075422e91c3d23c0f05"
+  },
+  "complete": false,
+  "rules_tests": "tests/akh_green_gold_cards.rs::scaled_behemoth_rejects_opposing_targets_but_accepts_its_controllers_spell"
+}
