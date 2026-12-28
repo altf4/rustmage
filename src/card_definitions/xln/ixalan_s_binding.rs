@@ -17,7 +17,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::OpponentCannotCastLinkedNames],
+        fragments: &[StaticAbilityFragment::OpponentCannotCastAbilityLinkedNames(
+            0,
+        )],
     }],
     ..CardRules::EMPTY
 };
