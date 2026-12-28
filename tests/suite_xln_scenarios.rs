@@ -1,6 +1,6 @@
-use rustmage as _;
-
 #![allow(dead_code)]
+
+use rustmage as _;
 mod support;
 
 mod xln_black_red_engine;
