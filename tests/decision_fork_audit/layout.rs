@@ -74,6 +74,20 @@ check_record!(
     ]
 );
 
+// A pending ability reconstructs the source's last exact combat relation
+// from the public declaration and the source's own departure.
+check_record!(
+    TargetingLki,
+    switch [],
+    replay [source_details, source_combat_opponents, target_types]
+);
+
+check_record!(
+    SourceCombatOpponent,
+    switch [],
+    replay [reference, blocking]
+);
+
 // Draw replacements are rebuilt from the proposed library and ordered draw choices.
 check_record!(
     miracle::MiracleState,
